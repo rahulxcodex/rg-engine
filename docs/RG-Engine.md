@@ -2,6 +2,10 @@
 
 **Architecture proposal   /   01**
 
+[Expanded engine systems plan](systems/README.md) · [Original PDF edition](RG-Engine.pdf)
+
+**Scope update.** The engine must let developers build offline story projects, multiplayer projects and cooperative campaigns independently. The [story module](systems/13-story.md) and [networking module](systems/09-multiplayer.md) can be selected separately or together. The examples in sections 12–17 describe acceptance workloads. All game-specific content, tuning and rules remain project choices. The PDF preserves the original proposal.
+
 A first-person engine for Android, browsers and PC
 
 > Build one small room. Edit it on a phone. Join it from a browser and a PC. Prove that all three players see the same doorway, hear the same step and agree on who got there first.
@@ -12,7 +16,7 @@ Own the simulation, renderer, authoring tools, network protocol and content form
 
 ### The proof
 
-Two projects must fit. A small offline Android training game must ship without teams, matchmaking or a large arsenal. A separate online 4v4 test project must support six roles, 24 firearms, three rule sets and a hidden robotic puppy that stays put once deployed.
+Use small test configurations to verify module boundaries. An offline Android project must be able to exclude teams, matchmaking and unused equipment. A separate online 4v4 test project must support six roles, 24 firearms, three rule sets and a hidden robotic puppy that stays put once deployed. A story-only test must support branching and checkpoint restoration without a server. Enabling co-op must preserve the same progress rules on reconnect.
 
 ### The boundary
 
@@ -33,6 +37,8 @@ The biggest risk is spending a year making a PC scene look good and discovering 
 | Grow over time | Independently versioned game packages | Add a map and a firearm without rebuilding the engine, then restore the prior release |
 
 ### Reading guide
+
+See the [systems index](systems/README.md) for the detailed logic behind these sections, including the [movement flow](systems/movement.png), [entity lifecycle](systems/06-scenes.md), [gameplay scripting](systems/07-scripting.md), [bot decisions](systems/08-ai.md) and [creator tools](systems/11-tools.md).
 
 - **02–04** explain the research, technology choices and ownership boundaries.
 - **05–11** describe the runtime, presentation, budgets, networking and services.
