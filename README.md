@@ -1,8 +1,20 @@
 # RG Engine
 
-A proposed first-person game engine for Android, browsers and PC, with game creation tools for phones and desktops.
+A first-person game engine in development for Android, browsers and PC, with game creation tools for phones and desktops.
 
-**Current status:** Planning documents are complete, and **Gemini** has implemented the zero-dependency **Audio (`rg-audio`)**, **Input (`rg-input`)**, and shared handoff contracts (`rg-contracts`) workspace crates (28/28 acceptance tests passing). Rendering and Physics are being developed separately by **ChatGPT**.
+The initial runtime includes a GPU-free 60 Hz physics library, a custom wgpu renderer, and an original reference room that exercises both.
+
+## Run the reference room
+
+```sh
+cargo run --locked -p rg-demo --bin rg-headless
+cargo run --locked -p rg-demo --features desktop,dynamics --bin rg-desktop
+cargo test --locked --workspace --all-features
+```
+
+The desktop room uses Vulkan on Linux and Direct3D 12 on Windows. Click to capture the mouse. Use **WASD** to move, **Space** to jump, **C** to crouch, **Shift** to sprint, **E** for the door, and **L** for the lift. Hold the right mouse button to zoom. **V** selects the second-view optic, **F** toggles smoke, and **Q** changes quality.
+
+The [rendering and physics implementation notes](docs/rendering-physics-implementation.md) cover browser builds, offscreen captures, technical decisions and remaining delivery gates.
 
 ## Implementation (Audio & Input — Gemini)
 

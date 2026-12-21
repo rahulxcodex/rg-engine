@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>RG Engine · Reference Room</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./room.css">
+</head>
+<body>
+  <canvas id="room" aria-label="Interactive 3D reference room"></canvas>
+  <header>
+    <h1>RG Engine</h1>
+    <span>Reference Room</span>
+  </header>
+  <aside id="controls" aria-label="Room controls">
+    <button data-toggle="door">Door <kbd>E</kbd></button>
+    <button data-toggle="lift">Lift <kbd>L</kbd></button>
+    <button data-toggle="smoke" aria-pressed="false">Smoke</button>
+    <button data-toggle="optic" aria-pressed="false">Optic</button>
+    <button data-toggle="quality" aria-pressed="false">Low quality</button>
+  </aside>
+  <section id="welcome" aria-labelledby="welcome-title">
+    <h2 id="welcome-title">Reference Room</h2>
+    <p id="status" role="status">Starting the WebGPU renderer…</p>
+    <button id="enter" disabled>Enter room</button>
+    <p class="keys"><kbd>WASD</kbd> Move · <kbd>Space</kbd> Jump · <kbd>C</kbd> Crouch · <kbd>Shift</kbd> Sprint · <kbd>RMB</kbd> Zoom</p>
+  </section>
+  <div id="touch-controls" aria-hidden="true">
+    <div id="stick"><div></div></div>
+    <button data-hold="crouch" aria-label="Crouch">Crouch</button>
+    <button data-hold="jump" aria-label="Jump">Jump</button>
+  </div>
+  <output id="checkpoint" aria-live="polite" hidden>Checkpoint reached</output>
+  <script type="module" src="./room.js"></script>
+</body>
+</html>

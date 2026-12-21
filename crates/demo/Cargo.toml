@@ -1,0 +1,41 @@
+[package]
+name = "rg-demo"
+version.workspace = true
+edition = "2024"
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[features]
+default = []
+graphics = ["dep:rg-render", "dep:wgpu", "dep:pollster"]
+desktop = ["graphics", "dep:winit"]
+dynamics = ["rg-physics/dynamics"]
+
+[dependencies]
+rg-core.workspace = true
+rg-physics.workspace = true
+glam.workspace = true
+rg-render = { workspace = true, optional = true }
+wgpu = { workspace = true, optional = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+pollster = { version = "0.4", optional = true }
+winit = { version = "0.30", default-features = false, features = ["rwh_06", "x11"], optional = true }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = ["HtmlCanvasElement"] }
+
+[[bin]]
+name = "rg-capture"
+path = "src/bin/rg-capture.rs"
+required-features = ["graphics"]
+
+[[bin]]
+name = "rg-desktop"
+path = "src/bin/rg-desktop.rs"
+required-features = ["desktop"]
+
+[lints]
