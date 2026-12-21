@@ -2,7 +2,7 @@
 
 A first-person game engine in development for Android, browsers and PC, with game creation tools for phones and desktops.
 
-The initial runtime includes a GPU-free 60 Hz physics library, a custom wgpu renderer, and an original reference room that exercises both.
+The runtime includes a GPU-free 60 Hz physics library, a custom wgpu renderer, and an original reference room that exercises physics, scene setup, scripting, and bot input.
 
 ## Run the reference room
 
@@ -18,9 +18,13 @@ The [rendering and physics implementation notes](docs/rendering-physics-implemen
 
 ## Implementation (Audio & Input — Gemini)
 
-- **[Audio & input implementation notes](docs/audio-input-implementation.md)** cover crate consolidation on `crates/core`, swarm audit fixes, `rg-demo`/`rg-render`/`rg-physics` integration hooks, offline shim verification limits, and remaining platform/codec work.
+- **[Audio & input implementation notes](docs/audio-input-implementation.md)** cover crate consolidation on `crates/core`, swarm audit fixes, `rg-demo`/`rg-render`/`rg-physics` integration hooks, real-dependency verification, and remaining platform and codec work.
 - **`crates/audio` (`rg-audio`)** provides stride footsteps, portal Dijkstra propagation, disclosure-first captions/AI hearing, lock-free SPSC rings, WAV decoding/resampling, spatial DSP, reverb, ducking, virtualization, and pull callback bridges (no `cpal`/`AudioWorklet`/compressed codecs yet).
 - **`crates/input` (`rg-input`)** provides half-open tick windowing, subinterval rate integration, contact-locked multitouch, context stack, synthetic cancellations, wire codec, authoritative `ServerCommandReceiver`, and replay verification (no `winit`/`GameActivity`/`wasm-bindgen` wiring yet).
+
+## World, scenes, scripting and AI
+
+The headless reference room runs both the original movement replay and a guard investigation at 30, 60 and 120 fps. The [world implementation notes](docs/world-implementation.md) describe the scene registry, typed rules, waypoint navigation, audio and input handoffs, and remaining milestones.
 
 ## Start here
 
