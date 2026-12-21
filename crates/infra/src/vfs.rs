@@ -371,7 +371,7 @@ pub struct AtomicSlotStore {
 }
 
 impl AtomicSlotStore {
-    /// Creates or attaches a slot store under `MountKind::Saves`.
+    /// Creates state for a new slot under `MountKind::Saves`. Use [Self::open] for an existing slot.
     pub fn new(slot_name: impl Into<String>) -> Result<Self, InfraError> {
         let name = slot_name.into();
         let _ = MountPath::new(MountKind::Saves, &format!("{name}/active.ptr"), 4)?;
@@ -381,6 +381,31 @@ impl AtomicSlotStore {
             current_gen: 0,
             previous_gen: None,
         })
+    }
+
+    /// Opens an existing slot at its last verified generation.
+    pub fn open<S: StorageBackend>(slot_name: impl Into<String>, storage: &S) -> Result<Self, InfraError> {
+        let mut store = Self::new(slot_name)?;
+        let (info, _, _) = store.load_verified(storage)?;
+        store.current_gen = info.generation;
+        store.active_token = info.owner_token;
+        store.previous_gen = store.disk_generations(storage).into_iter().find(|&generation| generation < info.generation);
+        Ok(store)
+    }
+
+    fn disk_generations<S: StorageBackend>(&self, storage: &S) -> Vec<u64> {
+        let prefix = format!("{}/gen_", self.slot_name);
+        let mut generations: Vec<u64> = storage
+            .list(MountKind::Saves)
+            .into_iter()
+            .filter_map(|path| {
+                let name = path.relative().strip_prefix(&prefix)?;
+                let generation = name.strip_suffix(".bin")?.parse().ok()?;
+                (self.gen_path(generation) == path).then_some(generation)
+            })
+            .collect();
+        generations.sort_unstable_by(|a, b| b.cmp(a));
+        generations
     }
 
     fn gen_path(&self, slot_gen: u64) -> MountPath {
@@ -416,7 +441,29 @@ impl AtomicSlotStore {
                 got_gen: lease.expected_generation,
             });
         }
-        let next_gen = self.current_gen.saturating_add(1);
+        let generations = self.disk_generations(storage);
+        let pointer = self.ptr_path();
+        let previous_pointer = match storage.read(&pointer) {
+            Ok(bytes) => Some(bytes),
+            Err(InfraError::Missing(_)) => None,
+            Err(error) => return Err(error),
+        };
+        let disk_gen = if previous_pointer.is_some() || !generations.is_empty() {
+            self.load_verified(storage)?.0.generation
+        } else {
+            0
+        };
+        if disk_gen != self.current_gen {
+            return Err(InfraError::LeaseConflict {
+                expected_token: self.active_token,
+                expected_gen: disk_gen,
+                got_token: lease.owner_token,
+                got_gen: lease.expected_generation,
+            });
+        }
+        let next_gen = self.current_gen.max(generations.first().copied().unwrap_or_default())
+            .checked_add(1)
+            .ok_or(InfraError::Invalid("slot generation exhausted"))?;
         let blob = encode_slot_blob(next_gen, lease.owner_token, payload);
         let ptr_bytes = next_gen.to_le_bytes();
         let needed = (blob.len() as u64).saturating_add(ptr_bytes.len() as u64);
@@ -429,20 +476,33 @@ impl AtomicSlotStore {
             });
         }
         let stage_path = self.gen_path(next_gen);
-        storage.write(&stage_path, &blob)?;
-        // Verify read-back before switching pointer.
-        let read_back = storage.read(&stage_path)?;
-        let (info, _) = match decode_slot_blob(&read_back) {
-            Ok(v) => v,
-            Err(e) => {
+        let stage = storage.write(&stage_path, &blob).and_then(|()| {
+            let read_back = storage.read(&stage_path)?;
+            if read_back != blob {
+                return Err(InfraError::Integrity("slot stage did not survive read-back".into()));
+            }
+            decode_slot_blob(&read_back).map(|(info, _)| info)
+        });
+        let info = match stage {
+            Ok(info) => info,
+            Err(error) => {
                 let _ = storage.remove(&stage_path);
-                return Err(e);
+                return Err(error);
             }
         };
-        // Swap pointer only after stage verified.
-        if let Err(e) = storage.write(&self.ptr_path(), &ptr_bytes) {
+        let published = storage.write(&pointer, &ptr_bytes).and_then(|()| {
+            if storage.read(&pointer)? != ptr_bytes {
+                return Err(InfraError::Integrity("slot pointer did not survive read-back".into()));
+            }
+            Ok(())
+        });
+        if let Err(error) = published {
             let _ = storage.remove(&stage_path);
-            return Err(e);
+            match previous_pointer {
+                Some(bytes) => { let _ = storage.write(&pointer, &bytes); }
+                None => { let _ = storage.remove(&pointer); }
+            }
+            return Err(error);
         }
         let obsolete = self.previous_gen.replace(self.current_gen);
         self.current_gen = next_gen;
@@ -472,17 +532,7 @@ impl AtomicSlotStore {
             try_gens.push(prev);
         }
         // Also discover surviving generations on disk if reopening a fresh AtomicSlotStore after restart.
-        let prefix = format!("{}/gen_", self.slot_name);
-        let mut discovered: Vec<u64> = storage
-            .list(MountKind::Saves)
-            .into_iter()
-            .filter_map(|p| {
-                let rest = p.relative().strip_prefix(&prefix)?;
-                rest.strip_suffix(".bin")?.parse::<u64>().ok()
-            })
-            .collect();
-        discovered.sort_unstable_by(|a, b| b.cmp(a));
-        for g in discovered {
+        for g in self.disk_generations(storage) {
             if !try_gens.contains(&g) {
                 try_gens.push(g);
             }
@@ -490,6 +540,7 @@ impl AtomicSlotStore {
         for (idx, slot_gen) in try_gens.into_iter().enumerate() {
             if let Ok(raw) = storage.read(&self.gen_path(slot_gen))
                 && let Ok((info, payload)) = decode_slot_blob(&raw)
+                && info.generation == slot_gen
             {
                 return Ok((info, payload, idx > 0));
             }
