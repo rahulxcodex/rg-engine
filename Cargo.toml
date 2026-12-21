@@ -6,6 +6,7 @@ members = [
     "crates/demo",
     "crates/input",
     "crates/audio",
+    "crates/world",
     "crates/infra",
     "crates/assets",
     "crates/tools",
@@ -24,6 +25,7 @@ rg-physics = { path = "crates/physics", default-features = false }
 rg-render = { path = "crates/render" }
 rg-input = { path = "crates/input" }
 rg-audio = { path = "crates/audio" }
+rg-world = { path = "crates/world" }
 rg-infra = { path = "crates/infra" }
 rg-assets = { path = "crates/assets" }
 rg-tools = { path = "crates/tools" }

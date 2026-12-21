@@ -1585,9 +1585,12 @@ version = "0.1.0"
 dependencies = [
  "glam",
  "pollster",
+ "rg-audio",
  "rg-core",
+ "rg-input",
  "rg-physics",
  "rg-render",
+ "rg-world",
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-sys",
@@ -1644,6 +1647,16 @@ dependencies = [
  "rg-assets",
  "rg-core",
  "rg-infra",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "rg-world"
+version = "0.1.0"
+dependencies = [
+ "glam",
+ "rg-audio",
+ "rg-core",
  "thiserror 2.0.21",
 ]
 

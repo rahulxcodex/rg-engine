@@ -4,6 +4,7 @@
 use crate::ToolError;
 use crate::project::{ComponentKind, FieldValue, ObjectId, ProjectDocument, ProjectObject};
 use rg_infra::hash::crc32;
+use rg_infra::InfraError;
 use rg_infra::vfs::{MountKind, MountPath, StorageBackend};
 use std::collections::BTreeSet;
 
@@ -389,28 +390,46 @@ impl AutosaveJournal {
         MountPath::new(MountKind::EditableProjects, &format!("{}/snapshot.rgpr", self.project_key), 4).unwrap()
     }
 
+    fn snapshot_backup_path(&self) -> MountPath {
+        MountPath::new(MountKind::EditableProjects, &format!("{}/snapshot.backup.rgpr", self.project_key), 4).unwrap()
+    }
+
     fn journal_path(&self) -> MountPath {
         MountPath::new(MountKind::EditableProjects, &format!("{}/journal.rgjn", self.project_key), 4).unwrap()
     }
 
-    /// Persists an initial verified snapshot.
+    /// Persists a verified snapshot, retaining the previous snapshot during compaction.
     pub fn write_snapshot<S: StorageBackend>(
         &mut self,
         storage: &mut S,
         doc: &ProjectDocument,
     ) -> Result<(), ToolError> {
+        let snapshot = self.snapshot_path();
         let encoded = doc.encode();
-        if let Err(e) = storage.write(&self.snapshot_path(), &encoded) {
-            self.unsaved = true;
-            return Err(ToolError::Infra(e));
+        let _ = ProjectDocument::decode(&encoded)?;
+
+        match storage.read(&snapshot) {
+            Ok(previous) if ProjectDocument::decode(&previous).is_ok() => {
+                Self::write_verified(storage, &self.snapshot_backup_path(), &previous)?;
+            }
+            Ok(_) | Err(InfraError::Missing(_)) => {}
+            Err(error) => return Err(error.into()),
         }
-        // Verify snapshot before clearing journal.
-        let verify = storage.read(&self.snapshot_path())?;
-        let _ = ProjectDocument::decode(&verify)?;
+        Self::write_verified(storage, &snapshot, &encoded)?;
+
         self.journal_buf.clear();
         self.entries_since_snapshot = 0;
-        let _ = storage.write(&self.journal_path(), &[]);
         self.unsaved = false;
+        storage.write(&self.journal_path(), &[])?;
+        let _ = storage.remove(&self.snapshot_backup_path());
+        Ok(())
+    }
+
+    fn write_verified<S: StorageBackend>(storage: &mut S, path: &MountPath, bytes: &[u8]) -> Result<(), ToolError> {
+        storage.write(path, bytes)?;
+        if storage.read(path)? != bytes {
+            return Err(InfraError::Integrity("autosave write did not survive read-back".into()).into());
+        }
         Ok(())
     }
 
@@ -436,16 +455,19 @@ impl AutosaveJournal {
         record.extend_from_slice(&crc32(&payload).to_le_bytes());
         record.extend_from_slice(&payload);
 
-        let mut candidate = self.journal_buf.clone();
-        candidate.extend_from_slice(&record);
-        if let Err(e) = storage.write(&self.journal_path(), &candidate) {
-            self.unsaved = true;
-            return Err(ToolError::Infra(e));
+        // A retry after failed compaction must not append the durable transaction twice.
+        if !self.journal_buf.ends_with(&record) {
+            let mut candidate = self.journal_buf.clone();
+            candidate.extend_from_slice(&record);
+            if let Err(error) = Self::write_verified(storage, &self.journal_path(), &candidate) {
+                self.unsaved = true;
+                return Err(error);
+            }
+            self.journal_buf = candidate;
+            self.entries_since_snapshot += 1;
+            self.durable_tx_count += 1;
+            self.unsaved = false;
         }
-        self.journal_buf = candidate;
-        self.entries_since_snapshot += 1;
-        self.durable_tx_count += 1;
-        self.unsaved = false;
 
         if self.entries_since_snapshot >= self.compact_every {
             self.write_snapshot(storage, current_doc)?;
@@ -460,8 +482,11 @@ impl AutosaveJournal {
         &mut self,
         storage: &S,
     ) -> Result<(ProjectDocument, usize, bool), ToolError> {
-        let snap_bytes = storage.read(&self.snapshot_path())?;
-        let mut doc = ProjectDocument::decode(&snap_bytes)?;
+        let read_snapshot = |path: MountPath| -> Result<ProjectDocument, ToolError> {
+            ProjectDocument::decode(&storage.read(&path)?)
+        };
+        let mut doc = read_snapshot(self.snapshot_path())
+            .or_else(|primary_error| read_snapshot(self.snapshot_backup_path()).map_err(|_| primary_error))?;
         let journal = storage.read(&self.journal_path()).unwrap_or_default();
 
         let mut cursor = 0usize;
@@ -532,6 +557,8 @@ impl AutosaveJournal {
         }
 
         self.journal_buf = journal[..cursor].to_vec();
+        self.entries_since_snapshot = replayed;
+        self.unsaved = false;
         Ok((doc, replayed, had_torn_tail))
     }
 }

@@ -2,7 +2,7 @@
 
 A first-person game engine in development for Android, browsers and PC, with game creation tools for phones and desktops.
 
-The initial runtime includes a GPU-free 60 Hz physics library, a custom wgpu renderer, and an original reference room that exercises both.
+The runtime includes a GPU-free 60 Hz physics library, a custom wgpu renderer, and an original reference room that exercises physics, scene setup, scripting, and bot input.
 
 ## Run the reference room
 
@@ -18,13 +18,17 @@ The [rendering and physics implementation notes](docs/rendering-physics-implemen
 
 ## Implementation (Audio & Input — Gemini)
 
-- **[Audio & input implementation notes](docs/audio-input-implementation.md)** cover crate consolidation on `crates/core`, swarm audit fixes, `rg-demo`/`rg-render`/`rg-physics` integration hooks, offline shim verification limits, and remaining platform/codec work.
+- **[Audio & input implementation notes](docs/audio-input-implementation.md)** cover crate consolidation on `crates/core`, swarm audit fixes, `rg-demo`/`rg-render`/`rg-physics` integration hooks, real-dependency verification, and remaining platform and codec work.
 - **`crates/audio` (`rg-audio`)** provides stride footsteps, portal Dijkstra propagation, disclosure-first captions/AI hearing, lock-free SPSC rings, WAV decoding/resampling, spatial DSP, reverb, ducking, virtualization, and pull callback bridges (no `cpal`/`AudioWorklet`/compressed codecs yet).
 - **`crates/input` (`rg-input`)** provides half-open tick windowing, subinterval rate integration, contact-locked multitouch, context stack, synthetic cancellations, wire codec, authoritative `ServerCommandReceiver`, and replay verification (no `winit`/`GameActivity`/`wasm-bindgen` wiring yet).
 
+## World, scenes, scripting and AI
+
+The headless reference room runs both the original movement replay and a guard investigation at 30, 60 and 120 fps. The [world implementation notes](docs/world-implementation.md) describe the scene registry, typed rules, waypoint navigation, audio and input handoffs, and remaining milestones.
+
 ## Implementation (Infrastructure, Assets & Tools — Gemini)
 
-- **[Infrastructure, assets, and tools implementation notes](docs/infrastructure-assets-tools-implementation.md)** cover the three standalone crates built on `rg-core` (leaving existing crates untouched for conflict-free merging with concurrent scripting, AI, and voice-chain work), self-audit fixes, integration hooks, and live `cargo test` verification.
+- **[Infrastructure, assets, and tools implementation notes](docs/infrastructure-assets-tools-implementation.md)** cover the three standalone crates built on `rg-core`, self-audit fixes, integration hooks, and live `cargo test` verification.
 - **`crates/infra` (`rg-infra`)** provides platform capability negotiation, launch-profile DFS closure, lifecycle controller, drift-free fixed clock, server deadlines, rational cadence, RTT sync, isolated RNG, memory budgets, fence-gated frame arenas, Kahn DAG job scheduler, mounts/atomic save store/write lease/outbox, scoped event bus, canonical reparenting/cell-offset/fixed-damage math, SHA-256/HMAC/CRC-32, redacted logger, and degradation controller.
 - **`crates/assets` (`rg-assets`)** provides stable `AssetId`/4-version compatibility, dependency graph & incremental cooker, GLB/KTX2/WAV/rig/font/WGSL/Watchdog importers & validators, deduplicated `RGPK` packs & manifests, runtime `AssetManager` (coalescing, overlap serialization, LRU, uniform Watchdog preloading), and staged rollback upgrades.
 - **`crates/tools` (`rg-tools`)** provides unified `RGPR` project documents, 3-way merge, viewport picking/gizmos, undo/redo & crash-safe `RGJN` autosave journal, multi-editor dispatch, 5-pass script (Tarjan SCC)/story/equipment/role/Watchdog (max-flow=2, 8,100 cases)/nav-grid validators, isolated preview, profiler, portable export, and build pipeline.

@@ -143,7 +143,12 @@ impl AssetManager {
 
     /// Advances the active manifest version (between sessions only).
     pub fn set_manifest_version(&mut self, manifest_version: u64) {
-        self.active_manifest_version = manifest_version;
+        if self.active_manifest_version != manifest_version {
+            self.active_manifest_version = manifest_version;
+            for claim in std::mem::take(&mut self.in_flight).into_values().flatten() {
+                self.claim_to_key.remove(&claim);
+            }
+        }
     }
 
     /// Bumps device generation after GPU/audio loss so old uploads cannot publish.
@@ -158,6 +163,7 @@ impl AssetManager {
             }
         }
         self.in_flight.clear();
+        self.claim_to_key.clear();
     }
 
     /// Advances completed reader/GPU fence so retired entries become evictable.
@@ -254,20 +260,17 @@ impl AssetManager {
         budget: &mut MemoryBudget,
     ) -> Result<bool, AssetError> {
         if manifest_version != self.active_manifest_version || key.device_gen != self.device_gen {
-            self.in_flight.remove(&key);
             return Ok(false);
         }
         if sha256(&payload) != expected_hash {
             self.corrupt_evictions = self.corrupt_evictions.saturating_add(1);
             return Err(AssetError::Verification("loaded payload hash mismatch".into()));
         }
-        let Some(claims) = self.in_flight.remove(&key) else {
-            return Ok(false); // Last claimant canceled before completion!
-        };
-        if claims.is_empty() {
+        if self.in_flight.get(&key).is_none_or(BTreeSet::is_empty) {
             return Ok(false);
         }
         let res = budget.reserve(MemoryPoolKind::GpuResidency, footprint.resident_bytes, key.device_gen)?;
+        let claims = self.in_flight.remove(&key).expect("waiters checked before reserving memory");
         self.use_seq = self.use_seq.saturating_add(1);
         self.entries.insert(
             key,

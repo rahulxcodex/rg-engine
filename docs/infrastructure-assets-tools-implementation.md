@@ -1,6 +1,6 @@
 # Infrastructure, assets, and tools implementation notes
 
-Implemented by **Gemini** on top of ChatGPT's `rg-core` (`edition = "2024"`, `glam`, `thiserror`, deterministic `BTreeMap`/`BTreeSet`/`VecDeque` collections) without modifying any existing engine crate (`crates/core`, `crates/physics`, `crates/render`, `crates/demo`, `crates/input`, `crates/audio`, `web/`). That keeps concurrent work on voice chains, scripting, and AI free of merge conflicts.
+Implemented by **Gemini** on top of ChatGPT's `rg-core` (`edition = "2024"`, `glam`, `thiserror`, deterministic `BTreeMap`/`BTreeSet`/`VecDeque` collections) without modifying any existing engine crate (`crates/core`, `crates/physics`, `crates/render`, `crates/demo`, `crates/input`, `crates/audio`, `web/`). The final branch combines the workspace manifests, lockfile, and README with the world, scripting, and AI changes from PR #3.
 
 This document mirrors the structure and verification honesty of [rendering-physics-implementation.md](rendering-physics-implementation.md) and [audio-input-implementation.md](audio-input-implementation.md).
 
@@ -39,7 +39,7 @@ All three crates enforce `missing_docs = "warn"`, `unreachable_pub = "warn"`, `u
 - Gate async asset/bake completions with `JobScheduler` + `validate_job_result(result, owner, current_world_gen, current_input_revision)`.
 
 ### `rg-assets` → `rg-render` & `rg-physics`
-- Convert `rg_assets::importers::PreparedMesh` directly into `rg_render::Vertex`/`Mesh` (same `position`/`normal`/`uv`/`tangent: [f32; 4]` contract) and `rg_physics::ColliderShape::triangle_mesh` using the independent `collision_proxy`.
+- Convert `rg_assets::importers::PreparedMesh` directly into `rg_render::Vertex`/`Mesh` (same `position`/`normal`/`uv`/`tangent: [f32; 4]` contract) and `rg_physics::ColliderShape::triangle_mesh` by passing mesh positions and grouping indices into triangles. `collision_proxy` records bounds, triangle count, and mandatory-cover status. A separate collision mesh needs its own geometry.
 - Upload `MipLevel` RGBA8 chains or KTX2 payloads through `AssetManager::plan_load_stages` / `request_claim` / `publish_loaded`, bumping `AssetManager::bump_device_gen` on `DeviceLost`.
 
 ### `rg-tools` → `rg-demo` / editor shell
@@ -63,6 +63,13 @@ Verified live against `crates.io` packages using Rust `1.100.1` (`edition = "202
   - `rg-audio`: **12/12** `audio_acceptance` passed (unit tests not separately re-listed here).
   - `rg-physics`: **11/11** `motion` tests passed (confirming PR #2's `pub use rg_core::SurfaceId;` re-export links cleanly with live `parry3d` `0.21.1` / `rapier3d` `0.26.1`).
 - **Note:** Pre-existing workspace manifest warnings (`unused_workspace_dependencies` / `unused_workspace_package_fields` in root `Cargo.toml`) were left untouched to avoid editing unrelated entries.
+
+## Merge review fixes
+
+- Use `AtomicSlotStore::new` for an empty slot and `AtomicSlotStore::open` to resume an existing slot. Open restores the verified generation and lease token. Commit checks the current generation on disk before writing and verifies publication by reading back the pointer.
+- Autosave compaction keeps a verified backup of the previous snapshot until the replacement and journal reset succeed. Recovery can replay the journal from that backup after an interrupted snapshot write. Retrying an already durable edit after a compaction error avoids appending a duplicate.
+- Asset publication reserves residency before consuming waiters. An old manifest completion leaves newer loads alone, and device resets retire their old claims.
+- The regression suite exercises save restart and stale writers, snapshot compaction recovery, and retries for coalesced asset loads.
 
 ## Remaining external / shipping work
 

@@ -1,12 +1,17 @@
 //! Original reference room and deterministic headless fixture.
 use glam::{Quat, Vec2, Vec3};
-use rg_core::{EntityId, FixedClock, Pose, TICK_SECONDS};
+use rg_core::{EntityId, EventId, FixedClock, Pose, SystemId, TICK_SECONDS};
 use rg_physics::{
     BlockPolicy, Character, ColliderKey, ColliderShape, Layers, Mobility, MotionIntent,
     MotorSettings, OverlapEvent, OverlapPhase, PhysicsError, QueryFilter, QueryHistory, QueryScene,
     SceneCollider, SensorTracker, SurfaceId,
 };
+use rg_world::scene::{Object, ObjectId, Scene};
+use rg_world::script::{FlagId, Node, Script, ScriptRunner, Trigger};
 use std::time::Duration;
+
+mod bot;
+pub use bot::bot_replay;
 
 #[cfg(feature = "graphics")]
 pub mod presentation;
@@ -19,6 +24,7 @@ const LIFT: ColliderKey = key(3);
 #[cfg(feature = "dynamics")]
 const CRATE: ColliderKey = key(4);
 const SENSOR: ColliderKey = key(5);
+const CHECKPOINT_FLAG: FlagId = FlagId(1);
 
 const fn key(serial: u64) -> ColliderKey {
     ColliderKey::new(EntityId::new(1, serial), 0)
@@ -180,6 +186,8 @@ pub struct Room {
     door_open: bool,
     lift_up: bool,
     sensors: SensorTracker,
+    world: Scene,
+    checkpoint_rule: ScriptRunner,
     history: QueryHistory,
     last: RoomFrame,
     previous: RoomFrame,
@@ -211,11 +219,48 @@ impl Room {
             collider.mobility = Mobility::Moving;
             statics.push((key, collider));
         }
+        let sensor_object = ObjectId(SENSOR.owner.serial);
+        let world = Scene::stage(
+            SENSOR.owner.epoch,
+            [
+                Object {
+                    id: ObjectId(0),
+                    parent: None,
+                    local_pose: pose(Vec3::new(0.0, 0.0, -3.1)),
+                    enabled: true,
+                },
+                Object {
+                    id: sensor_object,
+                    parent: Some(ObjectId(0)),
+                    local_pose: pose(Vec3::new(0.0, 0.95, 0.0)),
+                    enabled: true,
+                },
+            ],
+        )
+        .map_err(|_| PhysicsError::InvalidInput)?;
+        let sensor_pose = world
+            .get(SENSOR.owner)
+            .ok_or(PhysicsError::MissingCollider(SENSOR))?
+            .world_pose();
+        let checkpoint_rule = ScriptRunner::new(
+            Script::new(
+                0,
+                vec![
+                    Node::SetFlag {
+                        flag: CHECKPOINT_FLAG,
+                        value: true,
+                        next: 1,
+                    },
+                    Node::End,
+                ],
+            )
+            .map_err(|_| PhysicsError::InvalidInput)?,
+        );
         statics.push((
             SENSOR,
             SceneCollider {
                 shape: ColliderShape::cuboid(Vec3::new(1.12, 0.95, 0.26))?,
-                pose: pose(Vec3::new(0.0, 0.95, -3.1)),
+                pose: sensor_pose,
                 layers: Layers::SENSOR,
                 mask: Layers::ACTOR,
                 surface: SurfaceId(0),
@@ -273,6 +318,8 @@ impl Room {
             door_open: false,
             lift_up: false,
             sensors,
+            world,
+            checkpoint_rule,
             history,
             last: frame,
             previous: frame,
@@ -323,12 +370,31 @@ impl Room {
         self.walking += report.walking_distance();
         publish_actor(&mut self.scene, &self.character)?;
         self.events = self.sensors.update(&self.scene)?;
-        self.history.record(next, &self.scene)?;
+        let crossed = self.events.iter().any(|event| {
+            event.pair.sensor == SENSOR.owner
+                && event.pair.other == ACTOR.owner
+                && event.phase == OverlapPhase::Enter
+        });
+        let trigger = crossed.then_some(Trigger {
+            owner: SENSOR.owner,
+            fact: EventId {
+                epoch: self.world.epoch(),
+                tick: next,
+                system: SystemId::Physics,
+                order: 0,
+            },
+        });
+        let dispatch = self
+            .checkpoint_rule
+            .advance(next, &self.world, trigger.as_slice())
+            .map_err(|_| PhysicsError::InvalidInput)?;
         let checkpoint = self.last.checkpoint
-            || self
-                .events
-                .iter()
-                .any(|e| e.pair.sensor == SENSOR.owner && e.phase == OverlapPhase::Enter);
+            || dispatch.requests.iter().any(|request| {
+                request.trigger.owner == SENSOR.owner
+                    && request.flag == CHECKPOINT_FLAG
+                    && request.value
+            });
+        self.history.record(next, &self.scene)?;
         self.previous = self.last;
         self.last = RoomFrame {
             tick: next,
@@ -418,17 +484,26 @@ pub struct Replay {
 }
 
 pub fn replay(render_rate: u32) -> Result<Replay, PhysicsError> {
+    run_replay(render_rate, |room| {
+        Ok(Input {
+            movement: Vec2::Y,
+            toggle_door: room.tick == 145,
+            ..Default::default()
+        })
+    })
+}
+
+fn run_replay(
+    render_rate: u32,
+    mut input: impl FnMut(&Room) -> Result<Input, PhysicsError>,
+) -> Result<Replay, PhysicsError> {
     let mut room = Room::new()?;
     let mut clock = FixedClock::default();
     for frame in 0..render_rate * 6 {
         let time = |frame| u64::from(frame) * 1_000_000_000 / u64::from(render_rate);
         let frame = clock.advance(Duration::from_nanos(time(frame + 1) - time(frame)));
         for _ in 0..frame.ticks {
-            room.tick(Input {
-                movement: Vec2::Y,
-                toggle_door: room.tick == 145,
-                ..Default::default()
-            })?;
+            room.tick(input(&room)?)?;
         }
     }
     Ok(Replay {
@@ -459,6 +534,16 @@ mod tests {
         assert_ne!(open.collider, DOOR);
         assert!(open.distance > closed.distance + 4.0);
         assert_eq!(room.walking_distance(), 0.0);
+    }
+
+    #[test]
+    fn bot_investigates_and_crosses_the_physics_sensor() {
+        let baseline = bot_replay(60).unwrap();
+        assert_eq!(baseline.tick, 360);
+        assert!(baseline.checkpoint);
+        assert!((-4.5..=-4.2).contains(&baseline.feet.z));
+        assert_eq!(baseline, bot_replay(30).unwrap());
+        assert_eq!(baseline, bot_replay(120).unwrap());
     }
 
     #[test]
