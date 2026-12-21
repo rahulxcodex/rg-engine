@@ -1,0 +1,34 @@
+:root {
+  color-scheme: dark;
+  font: 16px/1.5 system-ui, sans-serif;
+  color: #e4f1f0;
+  background: #101c22;
+}
+* { box-sizing: border-box; }
+body { margin: 0; overflow: hidden; }
+canvas { display: block; width: 100vw; height: 100dvh; touch-action: none; outline: none; }
+header, aside, section, output { position: absolute; }
+header { top: max(1rem, env(safe-area-inset-top)); left: max(1rem, env(safe-area-inset-left)); pointer-events: none; }
+h1 { font-size: 1.08rem; margin: 0; letter-spacing: .08em; text-transform: uppercase; }
+header span { display: block; color: #adcbcb; font-size: .8rem; }
+aside { right: max(1rem, env(safe-area-inset-right)); top: max(1rem, env(safe-area-inset-top)); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .38rem; max-width: calc(100vw - 10rem); }
+button { color: inherit; font: inherit; cursor: pointer; border: 1px solid #708e93; border-radius: .35rem; background: #102128ed; padding: .36rem .68rem; }
+button:hover, button:focus-visible, button[aria-pressed="true"] { border-color: #9bf8e9; color: #a7f4e9; }
+button:disabled { cursor: wait; opacity: .5; }
+kbd { font: .8em ui-monospace, monospace; color: #a2d8d6; }
+section { left: 50%; top: 52%; transform: translate(-50%, -50%); width: min(90vw, 29rem); padding: 1.6rem; background: #0d1b23f2; border: 1px solid #5e8288; border-radius: .65rem; backdrop-filter: blur(12px); }
+section h2 { margin: 0 0 .4rem; font-size: clamp(1.5rem, 5vw, 2.15rem); }
+section p { margin: .45rem 0 1rem; color: #bed3d3; }
+section .keys { font-size: .82rem; margin: 1rem 0 0; }
+#enter { color: #0b2527; background: #9bf8e3; border-color: transparent; font-weight: 700; }
+output { bottom: max(1rem, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); background: #10262c; border: 1px solid #78dfb0; padding: .3rem .7rem; border-radius: .4rem; white-space: nowrap; }
+#touch-controls { display: none; }
+[hidden] { display: none !important; }
+@media (pointer: coarse) {
+  body.playing #touch-controls { position: absolute; inset: 0; display: block; pointer-events: none; }
+  #stick { position: absolute; bottom: 1.5rem; left: 1.5rem; width: 6rem; height: 6rem; border: 1px solid #bde4e8; border-radius: 50%; touch-action: none; pointer-events: auto; }
+  #stick div { position: absolute; width: 1.9rem; height: 1.9rem; top: calc(50% - .95rem); left: calc(50% - .95rem); border-radius: 50%; background: #b5e2e7bc; }
+  #touch-controls button { position: absolute; right: 1rem; bottom: 1.5rem; pointer-events: auto; touch-action: none; }
+  #touch-controls button[data-hold="crouch"] { bottom: 4.35rem; }
+  section .keys { display: none; }
+}

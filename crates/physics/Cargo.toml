@@ -1,0 +1,15 @@
+[package]
+name = "rg-physics"
+version.workspace = true
+edition.workspace = true
+
+[features]
+default = ["dynamics"]
+dynamics = ["dep:rapier3d"]
+
+[dependencies]
+rg-core.workspace = true
+glam.workspace = true
+parry3d.workspace = true
+rapier3d = { workspace = true, optional = true }
+thiserror.workspace = true

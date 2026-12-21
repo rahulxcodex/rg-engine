@@ -1,0 +1,14 @@
+[package]
+name = "rg-render"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+rg-core.workspace = true
+glam.workspace = true
+thiserror.workspace = true
+wgpu.workspace = true
+bytemuck.workspace = true
+
+[dev-dependencies]
+pollster = "0.4"

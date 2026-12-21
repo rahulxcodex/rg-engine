@@ -1,0 +1,18 @@
+[workspace]
+members = ["crates/core", "crates/physics", "crates/render", "crates/demo"]
+resolver = "2"
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+
+[workspace.dependencies]
+rg-core = { path = "crates/core" }
+rg-physics = { path = "crates/physics", default-features = false }
+rg-render = { path = "crates/render" }
+glam = "0.30"
+thiserror = "2"
+parry3d = { version = "0.21.1", features = ["enhanced-determinism"] }
+rapier3d = { version = "0.26.1", features = ["enhanced-determinism"] }
+bytemuck = { version = "1", features = ["derive"] }
+wgpu = "29.0.3"

@@ -1,0 +1,235 @@
+use crate::{RoomFrame, look, room_blocks};
+use glam::{Vec2, Vec3, Vec4};
+use rg_core::{EntityId, Obscurant, Pose};
+use rg_render::{
+    AlphaMode, AuthorizedView, Camera, FrameIdentity, HudQuad, Instance, Lens, Material,
+    MaterialId, Mesh, MeshId, PointLight, Projection, RenderAssets, RenderError, Sun, Texture,
+    ViewContents, Viewport,
+};
+
+const BOX: MeshId = MeshId(1);
+
+pub fn room_assets() -> Result<RenderAssets, RenderError> {
+    let mut assets = RenderAssets::default();
+    assets.insert_mesh(BOX, Mesh::unit_cube())?;
+    for (id, rgb, roughness, metallic) in [
+        (1, [0.22, 0.29, 0.31], 0.83, 0.32),
+        (2, [0.11, 0.18, 0.21], 0.68, 0.43),
+        (3, [0.33, 0.41, 0.43], 0.72, 0.24),
+        (4, [0.115, 0.18, 0.20], 0.53, 0.62),
+        (5, [0.041, 0.065, 0.075], 0.56, 0.40),
+        (6, [0.30, 0.18, 0.105], 0.56, 0.60),
+        (7, [0.12, 0.43, 0.44], 0.39, 0.15),
+        (8, [0.63, 0.29, 0.06], 0.51, 0.38),
+        (9, [0.09, 0.28, 0.30], 0.24, 0.12),
+    ] {
+        let base = if id == 9 { 0.36 } else { 1.0 };
+        let base_map = if matches!(id, 1 | 2 | 3 | 4 | 6) {
+            Some(panel_texture(id)?)
+        } else {
+            None
+        };
+        let emissive = match id {
+            7 => Vec3::new(0.18, 0.86, 0.88),
+            8 => Vec3::new(0.98, 0.28, 0.025),
+            _ => Vec3::ZERO,
+        };
+        assets.insert_material(
+            MaterialId(id),
+            Material {
+                base_color: Vec3::from_array(rgb).extend(base),
+                roughness,
+                metallic,
+                base_map,
+                emissive,
+                alpha: if id == 9 {
+                    AlphaMode::Blend
+                } else {
+                    AlphaMode::Opaque
+                },
+                ..Default::default()
+            },
+        )?;
+    }
+    Ok(assets)
+}
+
+fn panel_texture(seed: u32) -> Result<Texture, RenderError> {
+    let size = 64;
+    let mut pixels = Vec::with_capacity(size * size * 4);
+    for y in 0..size {
+        for x in 0..size {
+            let grain =
+                ((x as u32 * 37 + y as u32 * 73 + seed * 31) ^ (x as u32 * y as u32 * 13)) % 19;
+            let seam = if x == 0 || y == 0 { 37 } else { 0 };
+            let c = (236 + grain - seam) as u8;
+            pixels.extend([c, c, c, 255]);
+        }
+    }
+    Texture::new(size as u32, size as u32, pixels)
+}
+
+fn instance(serial: u64, transform: Pose, scale: Vec3, material: u32) -> Instance {
+    Instance {
+        id: EntityId::new(1, serial),
+        discontinuity: 0,
+        transform,
+        scale,
+        mesh: BOX,
+        lods: Vec::new(),
+        material: MaterialId(material),
+        cast_shadow: !matches!(material, 5 | 7 | 8 | 9),
+        blend_layer: 0,
+    }
+}
+
+#[derive(Debug, Default, Clone, Copy)]
+pub struct ViewOptions {
+    pub zoom: bool,
+    pub optic: bool,
+    pub smoke: bool,
+    pub immediate_look: Option<Vec2>,
+}
+
+pub fn room_view(
+    frame: RoomFrame,
+    width: u32,
+    height: u32,
+    options: ViewOptions,
+) -> Result<AuthorizedView, RenderError> {
+    let mut instances: Vec<_> = room_blocks()
+        .into_iter()
+        .map(|block| {
+            instance(
+                block.serial,
+                Pose::new(block.center, block.rotation).unwrap(),
+                block.size,
+                block.material,
+            )
+        })
+        .collect();
+    instances.extend([
+        instance(2, frame.door, Vec3::new(2.46, 2.72, 0.18), 6),
+        instance(3, frame.lift, Vec3::new(2.40, 0.20, 1.64), 6),
+    ]);
+    for i in 0..5 {
+        let offset = Vec3::new(0.0, -0.89 + i as f32 * 0.40, 0.102);
+        instances.push(instance(
+            501 + i,
+            Pose::at(frame.door.point(offset)).unwrap(),
+            Vec3::new(2.29, 0.026, 0.024),
+            4,
+        ));
+    }
+    for (i, sign) in [-1.0f32, 1.0].into_iter().enumerate() {
+        instances.push(instance(
+            510 + i as u64,
+            Pose::at(frame.door.point(Vec3::new(sign * 0.93, 0.04, 0.117))).unwrap(),
+            Vec3::new(0.058, 0.38, 0.025),
+            8,
+        ));
+    }
+    #[cfg(feature = "dynamics")]
+    instances.push(instance(4, frame.crate_pose, Vec3::splat(0.84), 6));
+    for (i, z) in [2.75, -0.52, -4.5, -7.02].into_iter().enumerate() {
+        instances.push(instance(
+            600 + i as u64,
+            Pose::at(Vec3::new(0.0, 5.33, z)).unwrap(),
+            Vec3::new(3.15, 0.11, 0.18),
+            if i < 2 { 7 } else { 8 },
+        ));
+    }
+    let angles = options
+        .immediate_look
+        .unwrap_or(Vec2::new(frame.yaw, frame.pitch));
+    let camera = Camera {
+        id: EntityId::new(1, 1),
+        revision: 0,
+        pose: Pose::new(frame.eye, look(angles.x, angles.y)).unwrap(),
+        near: 0.045,
+        far: 70.0,
+        aspect_cap: 2.0,
+        projection: Projection::Perspective {
+            vertical_fov: 68_f32.to_radians(),
+            magnification: if options.zoom && !options.optic {
+                2.0
+            } else {
+                1.0
+            },
+        },
+    };
+    let center = Vec2::new(width as f32, height as f32) * 0.5;
+    let x = width / 2;
+    let y = height / 2;
+    let bright = if frame.checkpoint {
+        Vec4::new(0.47, 1.0, 0.72, 0.91)
+    } else {
+        Vec4::new(0.78, 0.93, 0.93, 0.86)
+    };
+    let hud = [(-7, 0, 5, 1), (3, 0, 5, 1), (0, -7, 1, 5), (0, 3, 1, 5)]
+        .into_iter()
+        .enumerate()
+        .map(|(i, (dx, dy, width, height))| HudQuad {
+            id: i as u64,
+            layer: 0,
+            sibling: i as u32,
+            rect: Viewport {
+                x: x.saturating_add_signed(dx),
+                y: y.saturating_add_signed(dy),
+                width,
+                height,
+            },
+            clip: None,
+            color: bright,
+        })
+        .collect();
+    let optic = (options.zoom && options.optic && height > 0 && width > 0).then_some(Lens {
+        center,
+        radius: width.min(height) as f32 * 0.25,
+        magnification: 3.0,
+    });
+    let lights = [
+        ([0.0, 3.9, 2.7], [20.0, 34.0, 40.0], 9.0),
+        ([-2.3, 2.8, -0.95], [8.0, 19.5, 23.0], 7.0),
+        ([2.3, 2.4, -0.9], [25.0, 12.0, 4.0], 6.5),
+        ([0.0, 3.6, -5.0], [33.0, 16.0, 5.0], 9.0),
+        ([0.0, 1.95, -7.05], [5.0, 10.0, 12.0], 5.5),
+    ]
+    .into_iter()
+    .enumerate()
+    .map(|(i, (position, intensity, range))| PointLight {
+        id: EntityId::new(1, 700 + i as u64),
+        position: Vec3::from_array(position),
+        intensity: Vec3::from_array(intensity),
+        priority: 0,
+        range,
+    })
+    .collect();
+    let smoke = if options.smoke {
+        vec![Obscurant::sphere(Vec3::new(0.0, 1.34, -4.3), 1.35, 1.65).unwrap()]
+    } else {
+        Vec::new()
+    };
+    AuthorizedView::publish(
+        FrameIdentity {
+            tick: frame.tick,
+            epoch: 1,
+            audience: 0,
+            disclosure_revision: 0,
+        },
+        ViewContents {
+            camera,
+            instances,
+            lights,
+            sun: Sun {
+                direction: Vec3::new(-0.42, 0.85, 0.26),
+                intensity: Vec3::new(0.9, 1.02, 1.18),
+                shadow_range: 13.0,
+            },
+            ambient: Vec3::new(0.31, 0.34, 0.40),
+            smoke,
+            hud,
+            optic,
+        },
+    )
+}

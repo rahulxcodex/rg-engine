@@ -1,0 +1,473 @@
+//! Original reference room and deterministic headless fixture.
+use glam::{Quat, Vec2, Vec3};
+use rg_core::{EntityId, FixedClock, Pose, TICK_SECONDS};
+use rg_physics::{
+    BlockPolicy, Character, ColliderKey, ColliderShape, Layers, Mobility, MotionIntent,
+    MotorSettings, OverlapEvent, OverlapPhase, PhysicsError, QueryFilter, QueryHistory, QueryScene,
+    SceneCollider, SensorTracker, SurfaceId,
+};
+use std::time::Duration;
+
+#[cfg(feature = "graphics")]
+pub mod presentation;
+#[cfg(all(feature = "graphics", target_arch = "wasm32"))]
+mod web;
+
+const ACTOR: ColliderKey = key(1);
+const DOOR: ColliderKey = key(2);
+const LIFT: ColliderKey = key(3);
+#[cfg(feature = "dynamics")]
+const CRATE: ColliderKey = key(4);
+const SENSOR: ColliderKey = key(5);
+
+const fn key(serial: u64) -> ColliderKey {
+    ColliderKey::new(EntityId::new(1, serial), 0)
+}
+
+#[derive(Debug, Default, Clone, Copy)]
+pub struct Input {
+    pub movement: Vec2,
+    pub yaw: f32,
+    pub pitch: f32,
+    pub crouch: bool,
+    pub sprint: bool,
+    pub jump: bool,
+    pub toggle_door: bool,
+    pub toggle_lift: bool,
+}
+
+#[derive(Debug, Clone, Copy)]
+struct Block {
+    serial: u64,
+    center: Vec3,
+    size: Vec3,
+    rotation: Quat,
+    surface: u16,
+    #[cfg_attr(not(feature = "graphics"), allow(dead_code))]
+    material: u32,
+    solid: bool,
+}
+
+fn block(
+    serial: u64,
+    center: [f32; 3],
+    size: [f32; 3],
+    surface: u16,
+    material: u32,
+    solid: bool,
+) -> Block {
+    Block {
+        serial,
+        center: Vec3::from_array(center),
+        size: Vec3::from_array(size),
+        rotation: Quat::IDENTITY,
+        surface,
+        material,
+        solid,
+    }
+}
+
+fn room_blocks() -> Vec<Block> {
+    let mut blocks = vec![
+        block(10, [0.0, -0.15, 1.25], [10.0, 0.3, 6.5], 1, 1, true),
+        block(11, [0.0, -0.15, -5.25], [10.0, 0.3, 6.5], 2, 2, true),
+        block(12, [-5.05, 2.75, -2.0], [0.2, 5.5, 13.0], 1, 3, true),
+        block(13, [5.05, 2.75, -2.0], [0.2, 5.5, 13.0], 1, 3, true),
+        block(14, [0.0, 2.75, -8.55], [10.0, 5.5, 0.2], 1, 3, true),
+        block(15, [0.0, 2.75, 4.55], [10.0, 5.5, 0.2], 1, 3, true),
+        block(16, [0.0, 5.55, -2.0], [10.0, 0.2, 13.0], 1, 2, true),
+        block(17, [-3.12, 2.75, -2.0], [3.76, 5.5, 0.34], 1, 3, true),
+        block(18, [3.12, 2.75, -2.0], [3.76, 5.5, 0.34], 1, 3, true),
+        block(19, [0.0, 0.65, -7.25], [1.55, 1.3, 0.65], 2, 4, true),
+        block(20, [0.0, 1.7, -7.34], [1.12, 0.68, 0.22], 2, 7, false),
+        block(21, [-3.2, 0.1, 0.15], [1.6, 0.2, 0.75], 2, 4, true),
+        block(22, [-3.2, 0.2, -0.58], [1.6, 0.4, 0.75], 2, 4, true),
+        block(23, [-3.2, 0.3, -1.29], [1.6, 0.6, 0.75], 2, 4, true),
+        block(24, [2.8, 0.56, 1.7], [1.7, 0.12, 2.8], 2, 4, true),
+        block(25, [3.25, 1.5, -6.75], [2.4, 0.15, 1.8], 2, 4, true),
+        block(26, [-3.35, 1.55, -7.35], [1.5, 2.2, 0.06], 2, 9, false),
+        block(27, [0.0, 3.24, -1.76], [2.7, 0.19, 0.09], 2, 4, false),
+        block(28, [0.0, 3.23, -1.70], [1.0, 0.064, 0.02], 2, 7, false),
+    ];
+    blocks[14].rotation = Quat::from_rotation_x(25_f32.to_radians());
+    for i in 0..10 {
+        let x = -4.5 + i as f32;
+        for z in [1.4, -5.3] {
+            let serial = 100 + blocks.len() as u64;
+            blocks.push(block(
+                serial,
+                [x, 0.002, z],
+                [0.012, 0.004, 6.0],
+                0,
+                5,
+                false,
+            ));
+        }
+    }
+    for (index, z) in [2.8, 0.25, -4.5, -7.0].into_iter().enumerate() {
+        for side in [-1.0f32, 1.0] {
+            let serial = 200 + blocks.len() as u64;
+            blocks.push(block(
+                serial,
+                [4.925 * side, 1.6, z],
+                [0.032, 2.7, 2.0],
+                0,
+                4,
+                false,
+            ));
+            blocks.push(block(
+                serial + 1,
+                [4.90 * side, 2.64, z],
+                [0.02, 0.046, 1.35],
+                0,
+                if index < 2 { 7 } else { 8 },
+                false,
+            ));
+        }
+    }
+    for side in [-1.0f32, 1.0] {
+        let serial = 400 + blocks.len() as u64;
+        blocks.push(block(
+            serial,
+            [side * 1.28, 1.58, -1.74],
+            [0.16, 3.2, 0.20],
+            0,
+            4,
+            false,
+        ));
+        blocks.push(block(
+            serial + 1,
+            [side * 1.29, 1.60, -1.63],
+            [0.048, 2.30, 0.024],
+            0,
+            8,
+            false,
+        ));
+        blocks.push(block(
+            serial + 2,
+            [side * 0.74, 0.006, -0.20],
+            [0.045, 0.009, 2.0],
+            0,
+            8,
+            false,
+        ));
+    }
+    blocks
+}
+
+fn block_pose(block: Block) -> Pose {
+    Pose::new(block.center, block.rotation).unwrap()
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct RoomFrame {
+    pub tick: u64,
+    pub feet: Vec3,
+    pub eye: Vec3,
+    pub yaw: f32,
+    pub pitch: f32,
+    pub door: Pose,
+    pub lift: Pose,
+    #[cfg(feature = "dynamics")]
+    pub crate_pose: Pose,
+    pub checkpoint: bool,
+}
+
+pub struct Room {
+    pub scene: QueryScene,
+    pub character: Character,
+    tick: u64,
+    door_open: bool,
+    lift_up: bool,
+    sensors: SensorTracker,
+    history: QueryHistory,
+    last: RoomFrame,
+    previous: RoomFrame,
+    walking: f32,
+    events: Vec<OverlapEvent>,
+    #[cfg(feature = "dynamics")]
+    dynamics: rg_physics::Dynamics,
+}
+
+impl Room {
+    pub fn new() -> Result<Self, PhysicsError> {
+        let blocks = room_blocks();
+        let mut statics = Vec::new();
+        for &b in blocks.iter().filter(|b| b.solid) {
+            let shape = ColliderShape::cuboid(b.size * 0.5)?;
+            statics.push((
+                key(b.serial),
+                SceneCollider::solid(shape, block_pose(b), SurfaceId(b.surface)),
+            ));
+        }
+        let door = pose(Vec3::new(0.0, 1.36, -2.0));
+        let lift = pose(Vec3::new(3.25, 0.10, -5.05));
+        for (key, half, pose, surface) in [
+            (DOOR, Vec3::new(1.23, 1.36, 0.09), door, 2),
+            (LIFT, Vec3::new(1.20, 0.1, 0.82), lift, 2),
+        ] {
+            let mut collider =
+                SceneCollider::solid(ColliderShape::cuboid(half)?, pose, SurfaceId(surface));
+            collider.mobility = Mobility::Moving;
+            statics.push((key, collider));
+        }
+        statics.push((
+            SENSOR,
+            SceneCollider {
+                shape: ColliderShape::cuboid(Vec3::new(1.12, 0.95, 0.26))?,
+                pose: pose(Vec3::new(0.0, 0.95, -3.1)),
+                layers: Layers::SENSOR,
+                mask: Layers::ACTOR,
+                surface: SurfaceId(0),
+                mobility: Mobility::Static,
+                sensor: true,
+            },
+        ));
+        let mut scene = QueryScene::from_colliders(statics)?;
+        let character = Character::spawn(
+            ACTOR.owner,
+            Vec3::new(0.0, 0.01, 3.4),
+            MotorSettings::default(),
+            &scene,
+        )?;
+        publish_actor(&mut scene, &character)?;
+        let mut sensors = SensorTracker::default();
+        sensors.set_continuous(SENSOR, true);
+        sensors.update(&scene)?;
+        let mut history = QueryHistory::new(12);
+        history.record(0, &scene)?;
+        #[cfg(feature = "dynamics")]
+        let (dynamics, crate_pose) = {
+            let crate_pose = pose(Vec3::new(-2.45, 2.0, -5.8));
+            let mut dynamics = rg_physics::Dynamics::new(-9.81 * Vec3::Y)?;
+            dynamics.spawn(
+                &mut scene,
+                CRATE,
+                SceneCollider::solid(
+                    ColliderShape::cuboid(Vec3::splat(0.42))?,
+                    crate_pose,
+                    SurfaceId(2),
+                ),
+                12.0,
+                rg_physics::BodyMaterial::default(),
+                true,
+            )?;
+            (dynamics, crate_pose)
+        };
+        let frame = RoomFrame {
+            tick: 0,
+            feet: character.feet(),
+            eye: character.eye(&scene)?,
+            yaw: 0.0,
+            pitch: 0.0,
+            door,
+            lift,
+            checkpoint: false,
+            #[cfg(feature = "dynamics")]
+            crate_pose,
+        };
+        Ok(Self {
+            scene,
+            character,
+            tick: 0,
+            door_open: false,
+            lift_up: false,
+            sensors,
+            history,
+            last: frame,
+            previous: frame,
+            walking: 0.0,
+            events: Vec::new(),
+            #[cfg(feature = "dynamics")]
+            dynamics,
+        })
+    }
+
+    pub fn tick(&mut self, input: Input) -> Result<(), PhysicsError> {
+        if !input.movement.is_finite()
+            || !input.movement.length_squared().is_finite()
+            || !input.yaw.is_finite()
+            || !input.pitch.is_finite()
+        {
+            return Err(PhysicsError::InvalidInput);
+        }
+        let next = self.tick.checked_add(1).ok_or(PhysicsError::InvalidInput)?;
+        self.door_open ^= input.toggle_door;
+        self.lift_up ^= input.toggle_lift;
+        let door_goal = if self.door_open { 4.13 } else { 1.36 };
+        let lift_goal = if self.lift_up { 1.40 } else { 0.10 };
+        let target_door = move_y(self.last.door, door_goal, 3.0);
+        let target_lift = move_y(self.last.lift, lift_goal, 1.2);
+        let door =
+            self.scene
+                .move_fixture(DOOR, target_door, &[&self.character], BlockPolicy::Reopen)?;
+        if door.reopen && !self.door_open {
+            self.door_open = true;
+        }
+        let lift =
+            self.scene
+                .move_fixture(LIFT, target_lift, &[&self.character], BlockPolicy::Stop)?;
+        #[cfg(feature = "dynamics")]
+        self.dynamics.tick(&mut self.scene)?;
+        let report = self.character.tick(
+            &self.scene,
+            MotionIntent {
+                movement: input.movement,
+                yaw: input.yaw,
+                crouch: input.crouch,
+                sprint: input.sprint,
+                sprint_allowed: true,
+                jump_pressed: input.jump,
+            },
+        )?;
+        self.walking += report.walking_distance();
+        publish_actor(&mut self.scene, &self.character)?;
+        self.events = self.sensors.update(&self.scene)?;
+        self.history.record(next, &self.scene)?;
+        let checkpoint = self.last.checkpoint
+            || self
+                .events
+                .iter()
+                .any(|e| e.pair.sensor == SENSOR.owner && e.phase == OverlapPhase::Enter);
+        self.previous = self.last;
+        self.last = RoomFrame {
+            tick: next,
+            feet: self.character.feet(),
+            eye: self.character.eye(&self.scene)?,
+            yaw: input.yaw,
+            pitch: input.pitch.clamp(-1.52, 1.52),
+            door: door.pose,
+            lift: lift.pose,
+            checkpoint,
+            #[cfg(feature = "dynamics")]
+            crate_pose: self
+                .dynamics
+                .state(CRATE)
+                .ok_or(PhysicsError::MissingCollider(CRATE))?
+                .pose,
+        };
+        self.tick = next;
+        Ok(())
+    }
+
+    pub fn frames(&self) -> (RoomFrame, RoomFrame) {
+        (self.previous, self.last)
+    }
+    pub fn history(&self) -> &QueryHistory {
+        &self.history
+    }
+    pub fn walking_distance(&self) -> f32 {
+        self.walking
+    }
+    pub fn events(&self) -> &[OverlapEvent] {
+        &self.events
+    }
+
+    pub fn aim(&self) -> Result<Option<rg_physics::Hit>, PhysicsError> {
+        self.scene.raycast(
+            self.last.eye,
+            look(self.last.yaw, self.last.pitch) * Vec3::NEG_Z,
+            60.0,
+            QueryFilter::new(Layers::COVER.union(Layers::HURT)).excluding(ACTOR.owner),
+        )
+    }
+}
+
+fn publish_actor(scene: &mut QueryScene, actor: &Character) -> Result<(), PhysicsError> {
+    let prism = actor.capsule_pose();
+    if let Some(current) = scene.get(ACTOR) {
+        let resize = (current.shape.bounds_height(current.pose)? - actor.height()).abs() > 1e-4;
+        if !resize {
+            return scene.set_pose(ACTOR, prism);
+        }
+        scene.remove(ACTOR);
+    }
+    scene.insert(
+        ACTOR,
+        SceneCollider {
+            shape: actor.capsule().clone(),
+            pose: prism,
+            layers: Layers::ACTOR.union(Layers::HURT),
+            mask: Layers::ALL,
+            surface: SurfaceId(0),
+            mobility: Mobility::Moving,
+            sensor: false,
+        },
+    )
+}
+
+fn pose(position: Vec3) -> Pose {
+    Pose::at(position).unwrap()
+}
+
+fn move_y(start: Pose, goal: f32, speed: f32) -> Pose {
+    let offset = (goal - start.position().y).clamp(-speed * TICK_SECONDS, speed * TICK_SECONDS);
+    pose(start.position() + Vec3::Y * offset)
+}
+
+pub fn look(yaw: f32, pitch: f32) -> Quat {
+    Quat::from_rotation_y(yaw) * Quat::from_rotation_x(pitch)
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Replay {
+    pub tick: u64,
+    pub feet: Vec3,
+    pub walking_distance: f32,
+    pub checkpoint: bool,
+}
+
+pub fn replay(render_rate: u32) -> Result<Replay, PhysicsError> {
+    let mut room = Room::new()?;
+    let mut clock = FixedClock::default();
+    for frame in 0..render_rate * 6 {
+        let time = |frame| u64::from(frame) * 1_000_000_000 / u64::from(render_rate);
+        let frame = clock.advance(Duration::from_nanos(time(frame + 1) - time(frame)));
+        for _ in 0..frame.ticks {
+            room.tick(Input {
+                movement: Vec2::Y,
+                toggle_door: room.tick == 145,
+                ..Default::default()
+            })?;
+        }
+    }
+    Ok(Replay {
+        tick: room.tick,
+        feet: room.character.feet(),
+        walking_distance: room.walking_distance(),
+        checkpoint: room.last.checkpoint,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn opening_the_door_exposes_the_same_center_ray() {
+        let mut room = Room::new().unwrap();
+        let closed = room.aim().unwrap().unwrap();
+        assert_eq!(closed.collider, DOOR);
+        for tick in 0..62 {
+            room.tick(Input {
+                toggle_door: tick == 0,
+                ..Default::default()
+            })
+            .unwrap();
+        }
+        let open = room.aim().unwrap().unwrap();
+        assert_ne!(open.collider, DOOR);
+        assert!(open.distance > closed.distance + 4.0);
+        assert_eq!(room.walking_distance(), 0.0);
+    }
+
+    #[test]
+    fn room_clears_door_and_crosses_checkpoint_at_every_cadence() {
+        let baseline = replay(60).unwrap();
+        assert_eq!(baseline.tick, 360);
+        assert!(baseline.checkpoint);
+        assert!(baseline.feet.z < -5.0);
+        assert_eq!(baseline, replay(30).unwrap());
+        assert_eq!(baseline, replay(120).unwrap());
+    }
+}
