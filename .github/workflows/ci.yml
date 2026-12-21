@@ -13,7 +13,7 @@ jobs:
     name: Rust workspace
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
       - name: Install pinned Rust toolchain
         run: rustup show
       - name: Test the locked workspace with all features
