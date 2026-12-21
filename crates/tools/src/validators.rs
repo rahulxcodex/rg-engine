@@ -627,6 +627,9 @@ pub struct WatchdogSocketSpec {
 /// Checks whether two mirrored travel/exposure times differ strictly above `10%` (`17.1`).
 /// `20` vs `22` = `10.0%` passes; `20` vs `23` = `15%` flags; two zeros = equal; single zero flags.
 pub fn is_asymmetry_flagged(a: f32, b: f32) -> (bool, f32) {
+    if !a.is_finite() || !b.is_finite() || a < 0.0 || b < 0.0 {
+        return (true, f32::INFINITY);
+    }
     if a == 0.0 && b == 0.0 {
         return (false, 0.0);
     }
@@ -745,13 +748,16 @@ pub fn choke_disjoint_max_flow(
 pub struct WatchdogValidationReport {
     /// Blocking and review diagnostics.
     pub diagnostics: Vec<Diagnostic>,
-    /// Total `(placement_pair × role_lineup)` rule cases checked (target: `36 × 225 = 8,100`).
+    /// Number of required placement and lineup cases (`36 × 225 = 8,100` for the reference layout).
+    pub candidate_rule_cases: usize,
+    /// Number of placement and lineup cases checked against runtime evidence.
     pub rule_cases_checked: usize,
     /// Whether leave-one-out check passed for both halves.
     pub leave_one_out_ok: bool,
 }
 
-/// Validates a Watchdog map layout against every publish-time check in `docs/logic/17.1`.
+/// Validates socket metadata and the static route graph for `docs/logic/17.1`.
+/// Runtime placement and role cases require separate coverage with actual geometry and blockers.
 pub fn validate_watchdog_layout(
     sockets: &[WatchdogSocketSpec],
     routes: &[RouteEdge],
@@ -795,7 +801,19 @@ pub fn validate_watchdog_layout(
         }
     }
 
+    let mut socket_ids = BTreeSet::new();
     for s in sockets {
+        if s.id.is_empty() || !socket_ids.insert(&s.id) || s.team > 1 || s.zone.is_empty() {
+            diagnostics.push(Diagnostic {
+                severity: DiagnosticSeverity::Error,
+                editor: EditorKind::Level,
+                object_id: None,
+                rule_id: "watchdog.socket_identity".into(),
+                measured: s.id.clone(),
+                expected: "unique socket ID, valid side, and named hint zone".into(),
+                message: format!("Socket '{}' has invalid identity or scope", s.id),
+            });
+        }
         if s.visible_from_enemy_spawn {
             diagnostics.push(Diagnostic {
                 severity: DiagnosticSeverity::Error,
@@ -845,24 +863,22 @@ pub fn validate_watchdog_layout(
         }
     }
 
-    // 36 placement pairs × 225 role lineups = 8,100 rule cases.
-    let lineups = generate_role_lineups(role_count, team_size);
-    let mut rule_cases_checked = 0usize;
-    for _a in &team_a {
-        for _b in &team_b {
-            for _la in &lineups {
-                for _lb in &lineups {
-                    rule_cases_checked += 1;
-                }
+    let lineups = generate_role_lineups(role_count, team_size).len();
+    let candidate_rule_cases = team_a.len().saturating_mul(team_b.len())
+        .saturating_mul(lineups).saturating_mul(lineups);
+    let leave_one_out_ok = !diagnostics.iter().any(|d| d.severity == DiagnosticSeverity::Error)
+        && [&team_a, &team_b].into_iter().all(|half| {
+            let mut zones = BTreeMap::new();
+            for socket in half {
+                *zones.entry(&socket.zone).or_insert(0) += 1;
             }
-        }
-    }
-    let leave_one_out_ok = team_a.len() >= 7 && team_b.len() >= 7
-        || (team_a.len() == 6 && team_b.len() == 6 && !diagnostics.iter().any(|d| d.rule_id == "watchdog.single_choke"));
+            half.len() >= 7 && zones.values().all(|&count| count >= 3)
+        });
 
     WatchdogValidationReport {
         diagnostics,
-        rule_cases_checked,
+        candidate_rule_cases,
+        rule_cases_checked: 0,
         leave_one_out_ok,
     }
 }

@@ -30,14 +30,31 @@ impl LocalJointPose {
         scale: Vec3::ONE,
     };
 
+    pub(crate) fn is_valid(self) -> bool {
+        let rotation_length = self.rotation.length_squared();
+        self.translation.is_finite()
+            && rotation_length.is_finite()
+            && rotation_length > 1e-12
+            && self.scale.is_finite()
+            && self.scale.min_element() > 0.0
+    }
+
     /// Converts to TRS column-vector matrix.
     pub fn to_matrix(self) -> Mat4 {
-        Mat4::from_scale_rotation_translation(self.scale, self.rotation.normalize(), self.translation)
+        Mat4::from_scale_rotation_translation(
+            self.scale,
+            self.rotation.normalize(),
+            self.translation,
+        )
     }
 
     /// Blends two poses linearly for translation/scale and shortest-arc slerp for rotation (`05.2`).
     pub fn blend(self, other: Self, t: f32) -> Self {
-        let f = if t.is_finite() { t.clamp(0.0, 1.0) } else { 0.0 };
+        let f = if t.is_finite() {
+            t.clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
         let q1 = self.rotation.normalize();
         let mut q2 = other.rotation.normalize();
         if q1.dot(q2) < 0.0 {
@@ -161,6 +178,9 @@ impl Skeleton {
         let mut parents = Vec::with_capacity(ordered.len());
         let mut rest_model = Vec::with_capacity(ordered.len());
         for (idx, j) in ordered.iter().enumerate() {
+            if !j.rest_local.is_valid() {
+                return Err(AnimationError::SingularBind(j.name.clone()));
+            }
             by_name.insert(j.name.clone(), idx);
             let p_idx = j.parent.as_ref().map(|p| by_name[p]);
             parents.push(p_idx);
@@ -182,7 +202,7 @@ impl Skeleton {
                 .iter()
                 .map(|v| v.abs())
                 .fold(0.0f32, f32::max);
-            if err > 0.02 {
+            if !check.is_finite() || err > 0.02 {
                 return Err(AnimationError::SingularBind(format!(
                     "{} (inconsistent inverse bind, err={err:.4})",
                     j.name
@@ -194,6 +214,9 @@ impl Skeleton {
         let mut sockets = BTreeMap::new();
         let mut seen_sock = BTreeSet::new();
         for (sname, bname, offset) in raw_sockets {
+            if !offset.is_valid() {
+                return Err(AnimationError::Invalid("invalid socket pose"));
+            }
             if !seen_sock.insert(sname.as_str()) {
                 return Err(AnimationError::Invalid("duplicate socket name"));
             }
@@ -220,7 +243,10 @@ impl Skeleton {
     }
 
     /// Computes model-space matrices parent-first from `locals`.
-    pub fn compute_model_poses(&self, locals: &[LocalJointPose]) -> Result<Vec<Mat4>, AnimationError> {
+    pub fn compute_model_poses(
+        &self,
+        locals: &[LocalJointPose],
+    ) -> Result<Vec<Mat4>, AnimationError> {
         if locals.len() != self.joints.len() {
             return Err(AnimationError::Invalid("pose joint count mismatch"));
         }
@@ -249,7 +275,11 @@ impl Skeleton {
     }
 
     /// Evaluates a named socket transform in model space.
-    pub fn socket_matrix(&self, model_poses: &[Mat4], socket: &str) -> Result<Mat4, AnimationError> {
+    pub fn socket_matrix(
+        &self,
+        model_poses: &[Mat4],
+        socket: &str,
+    ) -> Result<Mat4, AnimationError> {
         let def = self
             .sockets
             .get(socket)
@@ -273,7 +303,9 @@ pub fn truncate_and_normalize_weights(
     let mut filtered: Vec<(u16, f32)> = Vec::new();
     for &(joint, w) in weights {
         if !w.is_finite() || w < 0.0 {
-            return Err(AnimationError::Invalid("negative or non-finite skin weight"));
+            return Err(AnimationError::Invalid(
+                "negative or non-finite skin weight",
+            ));
         }
         if w > 0.0 {
             filtered.push((joint, w));
@@ -300,7 +332,9 @@ pub fn retarget_joint_pose(
     limb_ratio: f32,
 ) -> Result<LocalJointPose, AnimationError> {
     if !limb_ratio.is_finite() || limb_ratio <= 0.0 {
-        return Err(AnimationError::Invalid("limb_ratio must be finite and positive"));
+        return Err(AnimationError::Invalid(
+            "limb_ratio must be finite and positive",
+        ));
     }
     let delta_rot = src_sample.rotation.normalize() * src_rest.rotation.normalize().conjugate();
     let dst_rot = (delta_rot * dst_rest.rotation.normalize()).normalize();

@@ -110,14 +110,22 @@ pub struct AnimClipTrack {
 
 impl AnimClipTrack {
     /// Validates strictly increasing key times and duration.
-    pub fn new(duration_sec: f32, looping: bool, keys: Vec<PoseKey>) -> Result<Self, AnimationError> {
+    pub fn new(
+        duration_sec: f32,
+        looping: bool,
+        keys: Vec<PoseKey>,
+    ) -> Result<Self, AnimationError> {
         if !duration_sec.is_finite() || duration_sec <= 0.0 || keys.is_empty() {
-            return Err(AnimationError::Invalid("invalid clip duration or empty keys"));
+            return Err(AnimationError::Invalid(
+                "invalid clip duration or empty keys",
+            ));
         }
-        for w in keys.windows(2) {
-            if !w[0].time_sec.is_finite() || !w[1].time_sec.is_finite() || w[1].time_sec <= w[0].time_sec {
-                return Err(AnimationError::Invalid("key times must strictly increase"));
-            }
+        if keys
+            .iter()
+            .any(|key| !(0.0..=duration_sec).contains(&key.time_sec) || !key.pose.is_valid())
+            || keys.windows(2).any(|w| w[1].time_sec <= w[0].time_sec)
+        {
+            return Err(AnimationError::Invalid("invalid poses or key times"));
         }
         Ok(Self {
             duration_sec,
@@ -161,7 +169,7 @@ impl AnimClipTrack {
         *cursor = idx;
         let a = self.keys[idx];
         let b = self.keys[idx + 1];
-        let span = (b.time_sec - a.time_sec).max(1e-6);
+        let span = b.time_sec - a.time_sec;
         a.pose.blend(b.pose, (t - a.time_sec) / span)
     }
 }
@@ -228,8 +236,17 @@ pub struct BlendSpace2D {
 impl BlendSpace2D {
     /// Returns normalized barycentric weights `[(sample_index, weight); 3]` for `(right, forward)`.
     pub fn weights(&self, point: Vec2) -> Result<[(usize, f32); 3], AnimationError> {
-        if self.triangles.is_empty() {
-            return Err(AnimationError::Invalid("blend space has no triangles"));
+        if !point.is_finite()
+            || self.triangles.is_empty()
+            || self.triangles.iter().any(|tri| {
+                tri.indices
+                    .iter()
+                    .any(|&i| self.samples.get(i).is_none_or(|p| !p.is_finite()))
+            })
+        {
+            return Err(AnimationError::Invalid(
+                "invalid blend space or sample point",
+            ));
         }
         let mut best_proj: Option<(f32, [usize; 3], [f32; 3])> = None;
         for tri in &self.triangles {
@@ -246,7 +263,7 @@ impl BlendSpace2D {
             let d20 = v2.dot(v0);
             let d21 = v2.dot(v1);
             let denom = d00 * d11 - d01 * d01;
-            if denom.abs() < 1e-8 {
+            if !denom.is_finite() || denom < 1e-8 {
                 continue;
             }
             let v = (d11 * d20 - d01 * d21) / denom;
@@ -259,18 +276,18 @@ impl BlendSpace2D {
                 let s = (cu + cv + cw).max(1e-8);
                 return Ok([(ia, cu / s), (ib, cv / s), (ic, cw / s)]);
             }
-            // Clamp to nearest triangle boundary fallback.
-            let cu = u.clamp(0.0, 1.0);
-            let cv = v.clamp(0.0, 1.0);
-            let cw = w.clamp(0.0, 1.0);
-            let s = (cu + cv + cw).max(1e-8);
-            let bu = cu / s;
-            let bv = cv / s;
-            let bw = cw / s;
-            let closest = a * bu + b * bv + c * bw;
-            let dist_sq = (point - closest).length_squared();
-            if best_proj.is_none_or(|(bd, _, _)| dist_sq < bd) {
-                best_proj = Some((dist_sq, tri.indices, [bu, bv, bw]));
+            let vertices = [a, b, c];
+            for (from, to) in [(0, 1), (1, 2), (2, 0)] {
+                let start = vertices[from];
+                let edge = vertices[to] - start;
+                let fraction = ((point - start).dot(edge) / edge.length_squared()).clamp(0.0, 1.0);
+                let dist_sq = (point - (start + edge * fraction)).length_squared();
+                if best_proj.is_none_or(|(bd, _, _)| dist_sq < bd) {
+                    let mut weights = [0.0; 3];
+                    weights[from] = 1.0 - fraction;
+                    weights[to] = fraction;
+                    best_proj = Some((dist_sq, tri.indices, weights));
+                }
             }
         }
         let (_, idx, bary) = best_proj.ok_or(AnimationError::Invalid("degenerate blend space"))?;

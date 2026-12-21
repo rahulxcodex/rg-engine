@@ -103,9 +103,9 @@ pub struct FinalizedReceipt {
     pub seat: SeatId,
     /// Finalized simulation tick.
     pub tick: u64,
-    /// Client sequence number, or `None` when the server substituted a neutral command.
+    /// Client sequence number, or `None` when the server substituted a command.
     pub sequence: Option<u32>,
-    /// `true` if the server synthesized neutral fallback input.
+    /// `true` if the server synthesized fallback input.
     pub is_substituted: bool,
     /// Client-reported rendered view tick (if provided).
     pub rendered_view_tick: Option<u64>,
@@ -122,7 +122,7 @@ pub struct SeatCommandStats {
     pub accepted: u64,
     /// Total rejected commands or bundles.
     pub rejected: u64,
-    /// Total ticks substituted with neutral fallback input.
+    /// Total ticks substituted with fallback input.
     pub substituted: u64,
     /// Total duplicate or obsolete sequence rejections.
     pub duplicates: u64,
@@ -137,11 +137,13 @@ pub struct SeatCommandStats {
 #[derive(Debug)]
 struct SeatQueue {
     connection_gen: ConnectionGen,
+    connected: bool,
     has_finalized: bool,
     last_finalized_seq: u32,
     last_finalized_tick: Option<u64>,
     last_held_mask: u64,
     last_aim_q: (i32, i16),
+    last_movement: Option<(u64, i16, i16)>,
     pending_disconnect_cancel_mask: u64,
     bundles_this_tick: u32,
     buffer: BTreeMap<u64, TickCommand>,
@@ -152,11 +154,13 @@ impl SeatQueue {
     fn new(connection_gen: ConnectionGen) -> Self {
         Self {
             connection_gen,
+            connected: true,
             has_finalized: false,
             last_finalized_seq: 0,
             last_finalized_tick: None,
             last_held_mask: 0,
             last_aim_q: (0, 0),
+            last_movement: None,
             pending_disconnect_cancel_mask: 0,
             bundles_this_tick: 0,
             buffer: BTreeMap::new(),
@@ -198,16 +202,34 @@ impl ServerCommandReceiver {
                 q.stats.rejected = q.stats.rejected.saturating_add(1);
                 return Err(CommandRejectReason::ConnectionGenMismatch);
             }
-            q.pending_disconnect_cancel_mask |= q.last_held_mask;
-            q.last_held_mask = 0;
-            q.buffer.clear();
-            q.bundles_this_tick = 0;
+            Self::clear_connection_input(q);
             q.connection_gen = connection_gen;
+            q.connected = true;
             Ok(())
         } else {
             self.seats.insert(seat, SeatQueue::new(connection_gen));
             Ok(())
         }
+    }
+
+    /// Disconnects the current connection and neutralizes the seat at the next finalization.
+    /// A delayed disconnect for an earlier connection leaves the replacement intact.
+    pub fn disconnect_seat(&mut self, seat: SeatId, connection_gen: ConnectionGen) -> bool {
+        let Some(queue) = self.seats.get_mut(&seat) else { return false; };
+        if queue.connection_gen != connection_gen || !queue.connected {
+            return false;
+        }
+        queue.connected = false;
+        Self::clear_connection_input(queue);
+        true
+    }
+
+    fn clear_connection_input(queue: &mut SeatQueue) {
+        queue.pending_disconnect_cancel_mask |= queue.last_held_mask;
+        queue.last_held_mask = 0;
+        queue.last_movement = None;
+        queue.buffer.clear();
+        queue.bundles_this_tick = 0;
     }
 
     /// Resets per-seat bundle arrival counters at the start of a new server tick.
@@ -271,7 +293,7 @@ impl ServerCommandReceiver {
         let Some(q) = self.seats.get_mut(&bundle.seat) else {
             return vec![Err(CommandRejectReason::UnknownSeat)];
         };
-        if bundle.connection_gen != q.connection_gen {
+        if !q.connected || bundle.connection_gen != q.connection_gen {
             q.stats.rejected = q.stats.rejected.saturating_add(1);
             return vec![Err(CommandRejectReason::ConnectionGenMismatch)];
         }
@@ -324,7 +346,7 @@ impl ServerCommandReceiver {
         let Some(q) = self.seats.get_mut(&cmd.seat) else {
             return Err(CommandRejectReason::UnknownSeat);
         };
-        if cmd.connection_gen != q.connection_gen {
+        if !q.connected || cmd.connection_gen != q.connection_gen {
             q.stats.rejected = q.stats.rejected.saturating_add(1);
             return Err(CommandRejectReason::ConnectionGenMismatch);
         }
@@ -403,7 +425,7 @@ impl ServerCommandReceiver {
     /// Finalizes exactly one command for `(seat, tick)`, returning `None` if `seat` is unknown or
     /// if `tick <= last_finalized_tick` (preventing double finalization).
     ///
-    /// When a client command is missing, synthesizes a neutral substituted command and emits
+    /// Holds movement for up to two missing ticks on the same connection and emits
     /// `ActionEdgeKind::Canceled` in deterministic combat-priority order, setting
     /// `edges_truncated = true` if more than 16 held bits required cancellation.
     pub fn finalize_tick_for_seat(&mut self, seat: SeatId, tick: u64) -> Option<TickCommand> {
@@ -453,6 +475,7 @@ impl ServerCommandReceiver {
             q.last_finalized_tick = Some(tick);
             q.last_held_mask = incoming.held_mask;
             q.last_aim_q = (incoming.aim_yaw_q, incoming.aim_pitch_q);
+            q.last_movement = Some((tick, incoming.move_x_q, incoming.move_y_q));
             q.stats.last_acked_seq = Some(incoming.sequence);
             q.stats.last_finalized_tick = Some(tick);
             receipt = FinalizedReceipt {
@@ -488,6 +511,12 @@ impl ServerCommandReceiver {
             );
             sub.aim_yaw_q = q.last_aim_q.0;
             sub.aim_pitch_q = q.last_aim_q.1;
+            if let Some((last_tick, x, y)) = q.last_movement
+                && tick - last_tick <= 2
+            {
+                sub.move_x_q = x;
+                sub.move_y_q = y;
+            }
             sub.edges = edges;
             sub.edges_truncated = truncated;
             sub.is_substituted = true;

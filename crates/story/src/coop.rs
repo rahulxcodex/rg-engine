@@ -66,10 +66,12 @@ impl SharedDecisionVote {
 
     /// Submits a ballot for `seat`; disconnected voter ballots remain retained (`13.4`).
     /// Late joiners outside `frozen_seats` and stale sequences are rejected.
-    pub fn cast_ballot(&mut self, seat: SeatId, seq: u32, option_id: &str) -> bool {
+    pub fn cast_ballot(&mut self, tick: u64, seat: SeatId, seq: u32, option_id: &str) -> bool {
         if self.committed.is_some()
+            || tick >= self.deadline_tick
             || !self.frozen_seats.contains(&seat)
             || !self.authored_options.iter().any(|o| o == option_id)
+            || matches!(self.policy, SharedVotePolicy::DesignatedDecider { leader } if leader != seat)
         {
             return false;
         }
@@ -183,7 +185,10 @@ impl PauseControlChannel {
             return !self.shared_paused;
         }
         self.resume_votes.insert(seat);
-        if active_participants.iter().all(|s| self.resume_votes.contains(s)) {
+        if active_participants
+            .iter()
+            .all(|s| self.resume_votes.contains(s))
+        {
             self.shared_paused = false;
             self.resume_votes.clear();
             return true;

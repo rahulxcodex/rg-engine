@@ -136,7 +136,9 @@ impl CampaignState {
         for obj in &mut m.objectives {
             obj.count = 0;
         }
-        m.state = MissionState::Active { iteration: next_iter };
+        m.state = MissionState::Active {
+            iteration: next_iter,
+        };
         Some(next_iter)
     }
 
@@ -153,7 +155,10 @@ impl CampaignState {
                 continue;
             };
             for &(event_id, fact_class) in facts {
-                if !self.consumed_facts.insert((id.clone(), iteration, event_id)) {
+                if !self
+                    .consumed_facts
+                    .insert((id.clone(), iteration, event_id))
+                {
                     continue;
                 }
                 for obj in &mut m.objectives {
@@ -169,7 +174,10 @@ impl CampaignState {
                 ObjectiveJoin::Threshold(n) => done_count >= n,
             };
             if met {
-                m.state = MissionState::Terminal { iteration, succeeded: true };
+                m.state = MissionState::Terminal {
+                    iteration,
+                    succeeded: true,
+                };
                 self.completed.insert(id.clone());
                 newly_completed.push(id.clone());
                 cancel_list.extend(m.cancel_branches_on_complete.iter().cloned());
@@ -189,7 +197,10 @@ impl CampaignState {
             if let Some(b) = self.missions.get_mut(&bid)
                 && let MissionState::Active { iteration } = b.state
             {
-                b.state = MissionState::Terminal { iteration, succeeded: false };
+                b.state = MissionState::Terminal {
+                    iteration,
+                    succeeded: false,
+                };
             }
         }
         self.refresh_availability();
@@ -241,7 +252,9 @@ pub fn skip_sequence(
     already_applied: &mut BTreeSet<(u64, u32)>,
 ) -> (Vec<String>, Option<u32>) {
     let mut facts = Vec::new();
-    for m in markers {
+    let mut ordered: Vec<_> = markers.iter().collect();
+    ordered.sort_by_key(|m| m.tick_offset);
+    for m in ordered {
         if m.is_decision_point {
             return (facts, Some(m.id));
         }

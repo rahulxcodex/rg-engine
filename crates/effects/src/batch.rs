@@ -100,16 +100,26 @@ pub fn resolve_effect_batch(
     heal_proposals: &[HealProposal],
     friendly_fire: bool,
 ) -> EffectBatchResult {
-    let mut states: BTreeMap<EntityId, CombatantState> = initial.iter().copied().map(|s| (s.id, s)).collect();
-    let mut seen_contacts = BTreeSet::new();
+    let mut states: BTreeMap<EntityId, CombatantState> =
+        initial.iter().copied().map(|s| (s.id, s)).collect();
+    let mut contacts = BTreeMap::new();
     let mut dup_count = 0usize;
-
-    let mut accepted: Vec<DamageProposal> = Vec::new();
-    for &p in damage_proposals {
-        if !seen_contacts.insert(p.contact_id) {
-            dup_count += 1;
-            continue;
+    for &proposal in damage_proposals {
+        match contacts.entry(proposal.contact_id) {
+            std::collections::btree_map::Entry::Vacant(slot) => {
+                slot.insert(Some(proposal));
+            }
+            std::collections::btree_map::Entry::Occupied(mut slot) => {
+                dup_count += 1;
+                if *slot.get() != Some(proposal) {
+                    slot.insert(None);
+                }
+            }
         }
+    }
+
+    let mut accepted = Vec::new();
+    for p in contacts.into_values().flatten() {
         if p.amount < 0 {
             continue;
         }
@@ -128,36 +138,35 @@ pub fn resolve_effect_batch(
         }
         accepted.push(p);
     }
-
-    // Sort deterministically so arrival order never changes armor depletion or tie credit!
     accepted.sort_by_key(|p| (p.target, p.action_order, p.contact_index, p.contact_id));
 
     let mut interrupted_casters = BTreeSet::new();
     // Per target: map source -> (total_post_dmg, earliest_key, action_totals)
-    type ContribMap = BTreeMap<EntityId, (i64, (u32, u16, u64), BTreeMap<u64, (i64, (u32, u16, u64))>)>;
+    type ContactOrder = (u32, u16, u64);
+    type Contribution = (i128, ContactOrder);
+    type ContribMap = BTreeMap<EntityId, (i128, ContactOrder, BTreeMap<u64, Contribution>)>;
     let mut contribs: BTreeMap<EntityId, ContribMap> = BTreeMap::new();
 
     for p in accepted {
         let target = states.get_mut(&p.target).unwrap();
         let bd = apply_fixed_damage(&mut target.pool, p.amount);
-        let lost_any = bd.shield_lost + bd.armor_lost + bd.health_lost;
-        if lost_any > 0 {
+        if bd.shield_lost > 0 || bd.armor_lost > 0 || bd.health_lost > 0 {
             interrupted_casters.insert(target.id);
         }
-        let post_dmg = bd.shield_lost + bd.armor_lost + bd.health_lost;
-        if post_dmg > 0 {
+        let health_damage = i128::from(p.amount - bd.shield_lost - bd.armor_lost);
+        if health_damage > 0 {
             let order_key = (p.action_order, p.contact_index, p.contact_id);
             let entry = contribs
                 .entry(p.target)
                 .or_default()
                 .entry(p.source)
                 .or_insert((0, order_key, BTreeMap::new()));
-            entry.0 = entry.0.saturating_add(post_dmg);
+            entry.0 += health_damage;
             if order_key < entry.1 {
                 entry.1 = order_key;
             }
             let act = entry.2.entry(p.cause_action_id).or_insert((0, order_key));
-            act.0 = act.0.saturating_add(post_dmg);
+            act.0 += health_damage;
             if order_key < act.1 {
                 act.1 = order_key;
             }
@@ -171,11 +180,12 @@ pub fn resolve_effect_batch(
             st.pool.health = 0;
             st.alive = false;
             if let Some(target_contribs) = contribs.get(&id)
-                && let Some((&killer, (_, _, actions))) = target_contribs
-                    .iter()
-                    .max_by(|(sa, (da, ka, _)), (sb, (db, kb, _))| {
-                        da.cmp(db).then(kb.cmp(ka)).then(sb.cmp(sa))
-                    })
+                && let Some((&killer, (_, _, actions))) =
+                    target_contribs
+                        .iter()
+                        .max_by(|(sa, (da, ka, _)), (sb, (db, kb, _))| {
+                            da.cmp(db).then(kb.cmp(ka)).then(sb.cmp(sa))
+                        })
             {
                 let cause_action_id = actions
                     .iter()
@@ -199,7 +209,8 @@ pub fn resolve_effect_batch(
             continue;
         }
         if let Some(caster) = h.from_channel_caster
-            && interrupted_casters.contains(&caster)
+            && (interrupted_casters.contains(&caster)
+                || !states.get(&caster).is_some_and(|s| s.alive))
         {
             continue;
         }

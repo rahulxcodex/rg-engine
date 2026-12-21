@@ -61,7 +61,7 @@ pub fn matchmake_intact_parties(
         return None;
     }
     let anchor = &parties[0];
-    if !anchor.ready || anchor.members.len() > team_size {
+    if !anchor.ready || anchor.members.is_empty() || anchor.members.len() > team_size {
         return None;
     }
     let mut compat: Vec<&Party> = parties
@@ -70,6 +70,7 @@ pub fn matchmake_intact_parties(
             p.ready
                 && p.protocol == anchor.protocol
                 && p.manifest_version == anchor.manifest_version
+                && !p.members.is_empty()
                 && p.members.len() <= team_size
                 && !p.regions.is_disjoint(&anchor.regions)
         })
@@ -82,16 +83,13 @@ pub fn matchmake_intact_parties(
     compat.sort_by(|a, b| b.members.len().cmp(&a.members.len()).then(a.id.cmp(&b.id)));
     compat.insert(0, first);
 
-    let mut suffix_seats = vec![0usize; compat.len() + 1];
-    for i in (0..compat.len()).rev() {
-        suffix_seats[i] = suffix_seats[i + 1] + compat[i].members.len();
+    let mut party_ids = BTreeSet::new();
+    let mut member_ids = BTreeSet::new();
+    if compat.iter().any(|party| {
+        !party_ids.insert(party.id) || party.members.iter().any(|id| !member_ids.insert(*id))
+    }) {
+        return None;
     }
-
-    let mut best: Option<MatchAssignment> = None;
-    let mut ta = vec![first.id];
-    let mut tb = Vec::new();
-    let sa = first.members.len();
-    let sk_a = first.skill * (sa as i32);
 
     #[allow(clippy::too_many_arguments)]
     fn backtrack(
@@ -102,16 +100,16 @@ pub fn matchmake_intact_parties(
         max_skill_gap: u32,
         sa: usize,
         sb: usize,
-        sk_a: i32,
-        sk_b: i32,
+        sk_a: i128,
+        sk_b: i128,
         ta: &mut Vec<u64>,
         tb: &mut Vec<u64>,
         best: &mut Option<MatchAssignment>,
     ) {
-        let rem_needed = (team_size - sa) + (team_size - sb);
+        let rem_needed = (team_size - sa).saturating_add(team_size - sb);
         if rem_needed == 0 {
-            let gap = (sk_a - sk_b).unsigned_abs();
-            if gap <= max_skill_gap
+            if let Ok(gap) = u32::try_from(sk_a.abs_diff(sk_b))
+                && gap <= max_skill_gap
                 && best.as_ref().is_none_or(|b| gap < b.skill_gap)
             {
                 *best = Some(MatchAssignment {
@@ -127,21 +125,90 @@ pub fn matchmake_intact_parties(
         }
         let p = compat[idx];
         let n = p.members.len();
-        if sa + n <= team_size {
+        if n <= team_size - sa {
             ta.push(p.id);
-            backtrack(idx + 1, compat, suffix_seats, team_size, max_skill_gap, sa + n, sb, sk_a + p.skill * (n as i32), sk_b, ta, tb, best);
+            backtrack(
+                idx + 1,
+                compat,
+                suffix_seats,
+                team_size,
+                max_skill_gap,
+                sa + n,
+                sb,
+                sk_a + i128::from(p.skill) * n as i128,
+                sk_b,
+                ta,
+                tb,
+                best,
+            );
             ta.pop();
         }
-        if sb + n <= team_size {
+        if n <= team_size - sb {
             tb.push(p.id);
-            backtrack(idx + 1, compat, suffix_seats, team_size, max_skill_gap, sa, sb + n, sk_a, sk_b + p.skill * (n as i32), ta, tb, best);
+            backtrack(
+                idx + 1,
+                compat,
+                suffix_seats,
+                team_size,
+                max_skill_gap,
+                sa,
+                sb + n,
+                sk_a,
+                sk_b + i128::from(p.skill) * n as i128,
+                ta,
+                tb,
+                best,
+            );
             tb.pop();
         }
         // Option to skip party.
-        backtrack(idx + 1, compat, suffix_seats, team_size, max_skill_gap, sa, sb, sk_a, sk_b, ta, tb, best);
+        backtrack(
+            idx + 1,
+            compat,
+            suffix_seats,
+            team_size,
+            max_skill_gap,
+            sa,
+            sb,
+            sk_a,
+            sk_b,
+            ta,
+            tb,
+            best,
+        );
     }
 
-    backtrack(1, &compat, &suffix_seats, team_size, max_skill_gap, sa, 0, sk_a, 0, &mut ta, &mut tb, &mut best);
+    let mut best = None;
+    let sa = first.members.len();
+    let sk_a = i128::from(first.skill) * sa as i128;
+    for region in &anchor.regions {
+        let regional: Vec<_> = compat
+            .iter()
+            .copied()
+            .filter(|p| p.regions.contains(region))
+            .collect();
+        let mut suffix_seats = vec![0usize; regional.len() + 1];
+        for i in (0..regional.len()).rev() {
+            suffix_seats[i] = suffix_seats[i + 1].saturating_add(regional[i].members.len());
+        }
+        backtrack(
+            1,
+            &regional,
+            &suffix_seats,
+            team_size,
+            max_skill_gap,
+            sa,
+            0,
+            sk_a,
+            0,
+            &mut vec![first.id],
+            &mut Vec::new(),
+            &mut best,
+        );
+        if best.as_ref().is_some_and(|result| result.skill_gap == 0) {
+            break;
+        }
+    }
     best
 }
 
@@ -174,19 +241,25 @@ pub fn validate_admission_ticket(
     manifest_version: u64,
 ) -> Result<(), NetError> {
     if ticket.server_id != server_id {
-        return Err(NetError::AdmissionRejected("ticket issued for a different server".into()));
+        return Err(NetError::AdmissionRejected(
+            "ticket issued for a different server".into(),
+        ));
     }
     if now_sec >= ticket.expires_at_sec {
         return Err(NetError::AdmissionRejected("ticket expired".into()));
     }
     if ticket.protocol != versions.protocol {
-        return Err(NetError::AdmissionRejected("protocol version mismatch".into()));
+        return Err(NetError::AdmissionRejected(
+            "protocol version mismatch".into(),
+        ));
     }
     if ticket.gameplay_hash != gameplay_hash {
         return Err(NetError::AdmissionRejected("gameplay hash mismatch".into()));
     }
     if ticket.manifest_version != manifest_version {
-        return Err(NetError::AdmissionRejected("content manifest mismatch".into()));
+        return Err(NetError::AdmissionRejected(
+            "content manifest mismatch".into(),
+        ));
     }
     Ok(())
 }
@@ -217,16 +290,20 @@ pub fn split_baseline(
     tick: u64,
     payload: &[u8],
     max_chunk_bytes: usize,
-) -> Vec<BaselineChunk> {
-    let chunk_size = max_chunk_bytes.max(1);
+) -> Result<Vec<BaselineChunk>, NetError> {
+    if max_chunk_bytes == 0 {
+        return Err(NetError::Invalid("baseline chunk size must be positive"));
+    }
+    let chunk_size = max_chunk_bytes;
+    let total = u16::try_from(payload.len().div_ceil(chunk_size).max(1))
+        .map_err(|_| NetError::Invalid("baseline exceeds chunk count limit"))?;
     let full_sha256 = sha256(payload);
     let chunks: Vec<&[u8]> = if payload.is_empty() {
         vec![&[]]
     } else {
         payload.chunks(chunk_size).collect()
     };
-    let total = chunks.len() as u16;
-    chunks
+    Ok(chunks
         .into_iter()
         .enumerate()
         .map(|(i, bytes)| BaselineChunk {
@@ -238,7 +315,7 @@ pub fn split_baseline(
             full_sha256,
             bytes: bytes.to_vec(),
         })
-        .collect()
+        .collect())
 }
 
 /// Side-buffer assembler that installs a baseline atomically only when complete and verified (`09.2`).
@@ -246,7 +323,9 @@ pub fn split_baseline(
 pub struct BaselineAssembler {
     active_id: Option<u64>,
     epoch: u64,
+    tick: u64,
     total: u16,
+    complete: bool,
     full_sha256: Sha256Digest,
     chunks: BTreeMap<u16, Vec<u8>>,
 }
@@ -255,28 +334,39 @@ impl BaselineAssembler {
     /// Accepts one chunk; discards incomplete previous baselines on supersession.
     /// Returns `Some(verified_bytes)` once all chunks arrive and match SHA-256.
     pub fn push(&mut self, chunk: BaselineChunk) -> Result<Option<Vec<u8>>, NetError> {
+        if chunk.index >= chunk.total {
+            return Err(NetError::Invalid("baseline chunk index out of bounds"));
+        }
         if self.active_id.is_some_and(|cur| chunk.baseline_id < cur) {
             return Err(NetError::Stale("superseded baseline chunk"));
         }
         if self.active_id != Some(chunk.baseline_id) {
-            if chunk.total == 0 {
-                return Err(NetError::Invalid("baseline chunk total must be > 0"));
-            }
             self.active_id = Some(chunk.baseline_id);
             self.epoch = chunk.epoch;
+            self.tick = chunk.tick;
             self.total = chunk.total;
+            self.complete = false;
             self.full_sha256 = chunk.full_sha256;
             self.chunks.clear();
         } else if chunk.epoch != self.epoch
+            || chunk.tick != self.tick
             || chunk.total != self.total
             || chunk.full_sha256 != self.full_sha256
         {
             return Err(NetError::Invalid("baseline chunk header mismatch"));
         }
-        if chunk.index >= self.total {
-            return Err(NetError::Invalid("baseline chunk index out of bounds"));
+        if self.complete {
+            return Ok(None);
         }
-        self.chunks.insert(chunk.index, chunk.bytes);
+        match self.chunks.entry(chunk.index) {
+            std::collections::btree_map::Entry::Vacant(slot) => {
+                slot.insert(chunk.bytes);
+            }
+            std::collections::btree_map::Entry::Occupied(slot) if slot.get() != &chunk.bytes => {
+                return Err(NetError::Invalid("conflicting duplicate baseline chunk"));
+            }
+            std::collections::btree_map::Entry::Occupied(_) => return Ok(None),
+        }
         if self.chunks.len() == usize::from(self.total) {
             let mut full = Vec::new();
             for i in 0..self.total {
@@ -284,10 +374,12 @@ impl BaselineAssembler {
             }
             let got_hash = sha256(&full);
             self.chunks.clear();
-            self.active_id = None;
             if got_hash != self.full_sha256 {
-                return Err(NetError::AdmissionRejected("baseline SHA-256 mismatch".into()));
+                return Err(NetError::AdmissionRejected(
+                    "baseline SHA-256 mismatch".into(),
+                ));
             }
+            self.complete = true;
             return Ok(Some(full));
         }
         Ok(None)
@@ -319,8 +411,13 @@ impl SeatReservationTable {
     }
 
     /// Marks `seat` disconnected, reserving it until `now_tick + reserve_window_ticks`.
-    pub fn mark_disconnected(&mut self, seat: SeatId, now_tick: u64) {
-        if self.active_gen.contains_key(&seat) {
+    pub fn mark_disconnected(
+        &mut self,
+        seat: SeatId,
+        connection_gen: ConnectionGen,
+        now_tick: u64,
+    ) {
+        if self.is_current(seat, connection_gen) {
             self.disconnected_deadline
                 .insert(seat, now_tick.saturating_add(self.reserve_window_ticks));
         }
@@ -330,14 +427,23 @@ impl SeatReservationTable {
     /// bumping `ConnectionGen` to invalidate the old connection immediately (`09.5`).
     pub fn reconnect(&mut self, seat: SeatId, now_tick: u64) -> Result<ConnectionGen, NetError> {
         let Some(&deadline) = self.disconnected_deadline.get(&seat) else {
-            return Err(NetError::AdmissionRejected("seat not reserved for reconnect".into()));
+            return Err(NetError::AdmissionRejected(
+                "seat not reserved for reconnect".into(),
+            ));
         };
         if now_tick >= deadline {
             self.disconnected_deadline.remove(&seat);
             self.active_gen.remove(&seat);
-            return Err(NetError::AdmissionRejected("seat reservation expired".into()));
+            return Err(NetError::AdmissionRejected(
+                "seat reservation expired".into(),
+            ));
         }
-        let next_gen = ConnectionGen(self.active_gen[&seat].0.saturating_add(1));
+        let next_gen = ConnectionGen(
+            self.active_gen[&seat]
+                .0
+                .checked_add(1)
+                .ok_or(NetError::Invalid("connection generation exhausted"))?,
+        );
         self.active_gen.insert(seat, next_gen);
         self.disconnected_deadline.remove(&seat);
         Ok(next_gen)

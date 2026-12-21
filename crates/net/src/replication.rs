@@ -2,7 +2,9 @@
 //! cell-offset deltas, reliable tombstones, and bandwidth budget accounting (`docs/logic/09.2`, `09.3`).
 
 use crate::NetError;
-use rg_core::{AudiencePolicy, DisclosureLevel, DisclosureOracle, EntityId, GrantRevision, SeatId, TeamId};
+use rg_core::{
+    AudiencePolicy, DisclosureLevel, DisclosureOracle, EntityId, GrantRevision, SeatId, TeamId,
+};
 use rg_infra::math::QuantizedCellPos;
 use std::collections::BTreeMap;
 
@@ -94,6 +96,9 @@ impl RecipientReplicator {
 
     /// Clears history on epoch or audience change (`09.3`).
     pub fn reset_for_epoch(&mut self, epoch: u64, team: Option<TeamId>) {
+        if self.epoch != epoch {
+            self.public_occurrence = 0;
+        }
         self.epoch = epoch;
         self.recipient_team = team;
         self.last_sent.clear();
@@ -106,7 +111,13 @@ impl RecipientReplicator {
         if revision.0 > cur.0 {
             *cur = revision;
         }
-        self.last_sent.remove(&id);
+        if self
+            .last_sent
+            .get(&id)
+            .is_some_and(|entry| entry.grant_revision <= *cur)
+        {
+            self.last_sent.remove(&id);
+        }
         ReplicationOp::Tombstone {
             id,
             grant_revision: *cur,
@@ -122,6 +133,7 @@ impl RecipientReplicator {
         oracle: &O,
     ) -> Result<Option<FilteredDelta>, NetError> {
         let mut authorized: BTreeMap<EntityId, AuthorizedEntityState> = BTreeMap::new();
+        let mut revoked_revisions = BTreeMap::new();
         for src in sources {
             let dec = oracle.authorize(
                 src.team,
@@ -141,7 +153,10 @@ impl RecipientReplicator {
                 {
                     continue;
                 }
-                let qpos = QuantizedCellPos::from_meters(position, QuantizedCellPos::DEFAULT_CELL_SIZE_MM)?;
+                let qpos = QuantizedCellPos::from_meters(
+                    position,
+                    QuantizedCellPos::DEFAULT_CELL_SIZE_MM,
+                )?;
                 authorized.insert(
                     src.id,
                     AuthorizedEntityState {
@@ -151,6 +166,8 @@ impl RecipientReplicator {
                         grant_revision: dec.grant_revision,
                     },
                 );
+            } else if self.last_sent.contains_key(&src.id) {
+                revoked_revisions.insert(src.id, dec.grant_revision);
             }
         }
 
@@ -163,11 +180,13 @@ impl RecipientReplicator {
             .copied()
             .collect();
         for id in removed {
-            let rev = self
-                .tombstones
+            let next_revision =
+                GrantRevision(self.last_sent[&id].grant_revision.0.saturating_add(1));
+            let rev = revoked_revisions
                 .get(&id)
                 .copied()
-                .unwrap_or_else(|| GrantRevision(self.last_sent[&id].grant_revision.0.saturating_add(1)));
+                .unwrap_or(next_revision)
+                .max(next_revision);
             ops.push(self.revoke(id, rev));
         }
 
@@ -200,6 +219,12 @@ pub fn apply_op_with_tombstones(
 ) -> bool {
     match op {
         ReplicationOp::Tombstone { id, grant_revision } => {
+            if state
+                .get(&id)
+                .is_some_and(|entity| entity.grant_revision > grant_revision)
+            {
+                return false;
+            }
             let prev = tombstones.entry(id).or_insert(grant_revision);
             if grant_revision.0 >= prev.0 {
                 *prev = grant_revision;
@@ -212,6 +237,10 @@ pub fn apply_op_with_tombstones(
             if tombstones
                 .get(&entity.id)
                 .is_some_and(|&rev| entity.grant_revision.0 <= rev.0)
+                || state.get(&entity.id).is_some_and(|prior| {
+                    entity.grant_revision < prior.grant_revision
+                        || entity.spawn_gen < prior.spawn_gen
+                })
             {
                 return false; // Reordered reveal behind revoke ignored!
             }

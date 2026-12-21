@@ -97,6 +97,7 @@ pub struct ObjectiveKnowledgeTracker {
     current_sight: BTreeSet<SeatId>,
     /// Consecutive qualifying sight ticks `(<= 18 m)` per observer seat.
     streaks: BTreeMap<SeatId, u32>,
+    last_sight_tick: Option<u64>,
 }
 
 impl ObjectiveKnowledgeTracker {
@@ -111,6 +112,7 @@ impl ObjectiveKnowledgeTracker {
             hint_active: false,
             current_sight: BTreeSet::new(),
             streaks: BTreeMap::new(),
+            last_sight_tick: None,
         }
     }
 
@@ -126,31 +128,45 @@ impl ObjectiveKnowledgeTracker {
         }
     }
 
-    /// Records one post-motion sight sample for an opposing seat (`17.3`).
+    /// Commits the post-motion sight samples of all opposing seats for one active tick.
     ///
     /// Offsets `10..=38` yield 29 ticks (no mark); holding through `39` yields 30 (persistent mark!).
     /// Leaving 18 m range resets streak even while visible.
-    pub fn record_sight_sample(&mut self, seat: SeatId, has_direct_sight: bool, distance_m: f32) {
-        if has_direct_sight {
-            if self.current_sight.insert(seat) {
-                self.grant_revision.0 = self.grant_revision.0.saturating_add(1);
-            }
-            if distance_m.is_finite() && distance_m <= TEAM_MARK_MAX_RANGE_M {
-                let s = self.streaks.entry(seat).or_insert(0);
-                *s = s.saturating_add(1);
-                if *s >= TEAM_MARK_STREAK_TICKS && !self.team_marked {
-                    self.team_marked = true;
-                    self.grant_revision.0 = self.grant_revision.0.saturating_add(1);
+    pub fn record_sight_tick(&mut self, active_offset: u64, samples: &[(SeatId, bool, f32)]) {
+        if self
+            .last_sight_tick
+            .is_some_and(|tick| tick >= active_offset)
+        {
+            return;
+        }
+        if self.last_sight_tick.and_then(|tick| tick.checked_add(1)) != Some(active_offset) {
+            self.streaks.clear();
+        }
+        self.last_sight_tick = Some(active_offset);
+        self.update_timers(active_offset);
+
+        let mut sight = BTreeSet::new();
+        let mut qualifying = BTreeSet::new();
+        for &(seat, visible, distance_m) in samples {
+            if visible {
+                sight.insert(seat);
+                if (0.0..=TEAM_MARK_MAX_RANGE_M).contains(&distance_m) {
+                    qualifying.insert(seat);
                 }
-            } else {
-                // Leaving range resets streak even if still visible!
-                self.streaks.remove(&seat);
             }
-        } else {
-            if self.current_sight.remove(&seat) {
+        }
+        if sight != self.current_sight {
+            self.current_sight = sight;
+            self.grant_revision.0 = self.grant_revision.0.saturating_add(1);
+        }
+        self.streaks.retain(|seat, _| qualifying.contains(seat));
+        for seat in qualifying {
+            let count = self.streaks.entry(seat).or_default();
+            *count = count.saturating_add(1);
+            if *count >= TEAM_MARK_STREAK_TICKS && !self.team_marked {
+                self.team_marked = true;
                 self.grant_revision.0 = self.grant_revision.0.saturating_add(1);
             }
-            self.streaks.remove(&seat);
         }
     }
 
@@ -163,8 +179,17 @@ impl ObjectiveKnowledgeTracker {
     }
 
     /// Authorizes visibility level identically across any of the 14 [`DisclosureSurface`]s.
-    pub fn authorize(&self, seat: SeatId, team: TeamId, _surface: DisclosureSurface) -> ObjectiveKnowledge {
-        if team == self.owner_team || self.team_marked || self.exact_revealed || self.current_sight.contains(&seat) {
+    pub fn authorize(
+        &self,
+        seat: SeatId,
+        team: TeamId,
+        _surface: DisclosureSurface,
+    ) -> ObjectiveKnowledge {
+        if team == self.owner_team
+            || self.team_marked
+            || self.exact_revealed
+            || self.current_sight.contains(&seat)
+        {
             return ObjectiveKnowledge::Exact;
         }
         if self.hint_active {
@@ -174,15 +199,26 @@ impl ObjectiveKnowledgeTracker {
     }
 
     /// Authorizes spectator view strictly as the selected teammate's view (never union — `17.3`).
-    pub fn authorize_spectator(&self, spectated_seat: SeatId, spectated_team: TeamId, surface: DisclosureSurface) -> ObjectiveKnowledge {
+    pub fn authorize_spectator(
+        &self,
+        spectated_seat: SeatId,
+        spectated_team: TeamId,
+        surface: DisclosureSurface,
+    ) -> ObjectiveKnowledge {
         self.authorize(spectated_seat, spectated_team, surface)
     }
 
     /// Checks whether `seat` may deal direct weapon damage (immediate on current sight or exact grant;
     /// coarse hint alone never authorizes a precise target — `17.4`).
-    pub fn allows_direct_damage(&self, seat: SeatId, team: TeamId, has_clear_weapon_path: bool) -> bool {
+    pub fn allows_direct_damage(
+        &self,
+        seat: SeatId,
+        team: TeamId,
+        has_clear_weapon_path: bool,
+    ) -> bool {
         has_clear_weapon_path
             && team != self.owner_team
-            && self.authorize(seat, team, DisclosureSurface::HitResponse) == ObjectiveKnowledge::Exact
+            && self.authorize(seat, team, DisclosureSurface::HitResponse)
+                == ObjectiveKnowledge::Exact
     }
 }

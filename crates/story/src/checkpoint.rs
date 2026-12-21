@@ -24,6 +24,97 @@ pub struct StoryCheckpoint {
     pub facts: BTreeMap<String, String>,
 }
 
+const CHECKPOINT_HEADER: &[u8] = b"RGST\x01";
+
+impl StoryCheckpoint {
+    /// Encodes a complete checkpoint without restricting the text used in IDs or facts.
+    pub fn encode(&self) -> Result<Vec<u8>, StoryError> {
+        fn write_len(out: &mut Vec<u8>, len: usize) -> Result<(), StoryError> {
+            let len = u32::try_from(len)
+                .map_err(|_| StoryError::Invalid("checkpoint field too large"))?;
+            out.extend_from_slice(&len.to_le_bytes());
+            Ok(())
+        }
+        fn write_text(out: &mut Vec<u8>, text: &str) -> Result<(), StoryError> {
+            write_len(out, text.len())?;
+            out.extend_from_slice(text.as_bytes());
+            Ok(())
+        }
+        let mut out = CHECKPOINT_HEADER.to_vec();
+        out.extend_from_slice(&self.schema_version.to_le_bytes());
+        out.extend_from_slice(&self.epoch.to_le_bytes());
+        out.extend_from_slice(&self.rng_state.to_le_bytes());
+        write_text(&mut out, &self.chapter_id)?;
+        for entries in [&self.completed_missions, &self.granted_rewards] {
+            write_len(&mut out, entries.len())?;
+            for entry in entries {
+                write_text(&mut out, entry)?;
+            }
+        }
+        write_len(&mut out, self.facts.len())?;
+        for (key, value) in &self.facts {
+            write_text(&mut out, key)?;
+            write_text(&mut out, value)?;
+        }
+        Ok(out)
+    }
+
+    /// Decodes a verified checkpoint payload for migration and restore.
+    pub fn decode(payload: &[u8]) -> Result<Self, StoryError> {
+        const INVALID: StoryError = StoryError::Invalid("malformed checkpoint payload");
+        fn read_array<const N: usize>(input: &mut &[u8]) -> Result<[u8; N], StoryError> {
+            let (field, rest) = input.split_first_chunk::<N>().ok_or(INVALID)?;
+            *input = rest;
+            Ok(*field)
+        }
+        fn read_len(input: &mut &[u8]) -> Result<usize, StoryError> {
+            Ok(u32::from_le_bytes(read_array(input)?) as usize)
+        }
+        fn read_text(input: &mut &[u8]) -> Result<String, StoryError> {
+            let len = read_len(input)?;
+            let (text, rest) = input.split_at_checked(len).ok_or(INVALID)?;
+            *input = rest;
+            Ok(std::str::from_utf8(text).map_err(|_| INVALID)?.to_owned())
+        }
+        fn read_list(input: &mut &[u8]) -> Result<Vec<String>, StoryError> {
+            let count = read_len(input)?;
+            if count > input.len() / 4 {
+                return Err(INVALID);
+            }
+            (0..count).map(|_| read_text(input)).collect()
+        }
+
+        let mut input = payload.strip_prefix(CHECKPOINT_HEADER).ok_or(INVALID)?;
+        let schema_version = u32::from_le_bytes(read_array(&mut input)?);
+        let epoch = u64::from_le_bytes(read_array(&mut input)?);
+        let rng_state = u64::from_le_bytes(read_array(&mut input)?);
+        let chapter_id = read_text(&mut input)?;
+        let completed_missions = read_list(&mut input)?;
+        let granted_rewards = read_list(&mut input)?;
+        let fact_count = read_len(&mut input)?;
+        let mut facts = BTreeMap::new();
+        for _ in 0..fact_count {
+            let key = read_text(&mut input)?;
+            let value = read_text(&mut input)?;
+            if facts.insert(key, value).is_some() {
+                return Err(INVALID);
+            }
+        }
+        if !input.is_empty() {
+            return Err(INVALID);
+        }
+        Ok(Self {
+            schema_version,
+            epoch,
+            chapter_id,
+            completed_missions,
+            granted_rewards,
+            rng_state,
+            facts,
+        })
+    }
+}
+
 /// Ordered copy-based migration rule renaming nodes/items/grants (`13.5`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SchemaMigration {
@@ -48,12 +139,23 @@ pub fn migrate_checkpoint_copy(
     }
     let mut copy = source.clone();
     while copy.schema_version < target_version {
-        let Some(step) = migrations.iter().find(|m| m.from_version == copy.schema_version) else {
+        let mut steps = migrations
+            .iter()
+            .filter(|m| m.from_version == copy.schema_version);
+        let Some(step) = steps.next() else {
             return Err(StoryError::MissingMigration(format!(
                 "v{} -> v{target_version}",
                 copy.schema_version
             )));
         };
+        if steps.next().is_some()
+            || step.to_version <= copy.schema_version
+            || step.to_version > target_version
+        {
+            return Err(StoryError::Invalid(
+                "ambiguous or non-progressing checkpoint migration",
+            ));
+        }
         copy.completed_missions = copy
             .completed_missions
             .into_iter()
@@ -87,28 +189,21 @@ pub fn convert_solo_to_shared<S: StorageBackend>(
     shared_store: &mut AtomicSlotStore,
     storage: &mut S,
 ) -> Result<(WriteLease, u64), StoryError> {
+    if shared_store.current_generation() != 0 {
+        return Err(StoryError::Invalid(
+            "solo conversion requires a fresh shared slot",
+        ));
+    }
+    let payload = solo_snapshot.encode()?;
     let lease = shared_store.acquire_lease();
-    let mut completed = solo_snapshot.completed_missions.clone();
-    completed.sort();
-    let mut rewards = solo_snapshot.granted_rewards.clone();
-    rewards.sort();
-    let facts: Vec<String> = solo_snapshot
-        .facts
-        .iter()
-        .map(|(k, v)| format!("{k}={v}"))
-        .collect();
-    let payload = format!(
-        "v={};epoch={};ch={};rng={};completed={};rewards={};facts={}",
-        solo_snapshot.schema_version,
-        solo_snapshot.epoch,
-        solo_snapshot.chapter_id,
-        solo_snapshot.rng_state,
-        completed.join(","),
-        rewards.join(","),
-        facts.join(","),
-    );
-    let gen_id = commit_checkpoint_atomic(shared_store, storage, lease, payload.as_bytes())?;
-    Ok((lease, gen_id))
+    let gen_id = commit_checkpoint_atomic(shared_store, storage, lease, &payload)?;
+    Ok((
+        WriteLease {
+            expected_generation: gen_id,
+            ..lease
+        },
+        gen_id,
+    ))
 }
 
 #[cfg(test)]
@@ -134,14 +229,15 @@ mod tests {
             SharedVotePolicy::Majority { leader: SeatId(3) },
             100,
         );
-        vote.cast_ballot(SeatId(1), 1, "North");
-        vote.cast_ballot(SeatId(2), 1, "North");
+        vote.cast_ballot(49, SeatId(1), 1, "North");
+        vote.cast_ballot(49, SeatId(2), 1, "North");
         // Late joiner outside frozen seats cannot vote!
-        assert!(!vote.cast_ballot(SeatId(99), 1, "North"));
+        assert!(!vote.cast_ballot(49, SeatId(99), 1, "North"));
         // 2 votes < 3 required early.
         assert_eq!(vote.evaluate(50), None);
-        vote.cast_ballot(SeatId(3), 1, "South"); // leader
-        vote.cast_ballot(SeatId(4), 1, "South");
+        vote.cast_ballot(49, SeatId(3), 1, "South"); // leader
+        vote.cast_ballot(49, SeatId(4), 1, "South");
+        assert!(!vote.cast_ballot(100, SeatId(3), 2, "North"));
         // At timeout: 2-2 tie resolved by leader (South).
         assert_eq!(vote.evaluate(100), Some("South".into()));
 
@@ -163,7 +259,12 @@ mod tests {
                 id: "m1".into(),
                 state: MissionState::Available,
                 prerequisites: vec![],
-                objectives: vec![ObjectiveProgress { id: "o1".into(), fact_class: 7, count: 0, threshold: 1 }],
+                objectives: vec![ObjectiveProgress {
+                    id: "o1".into(),
+                    fact_class: 7,
+                    count: 0,
+                    threshold: 1,
+                }],
                 join: ObjectiveJoin::All,
                 cancel_branches_on_complete: vec![],
                 reward_id: Some("relic".into()),
@@ -171,11 +272,21 @@ mod tests {
             },
         );
         assert_eq!(c.start_mission("m1"), Some(1));
-        let ev1 = EventId { epoch: 1, tick: 5, system: SystemId::Story, order: 0 };
+        let ev1 = EventId {
+            epoch: 1,
+            tick: 5,
+            system: SystemId::Story,
+            order: 0,
+        };
         assert_eq!(c.advance_phase5(&[(ev1, 7)], "p1"), vec!["m1"]);
         // Retry uses iteration 2 while durable one-time reward remains claimed once!
         assert_eq!(c.start_mission("m1"), Some(2));
-        let ev2 = EventId { epoch: 1, tick: 9, system: SystemId::Story, order: 0 };
+        let ev2 = EventId {
+            epoch: 1,
+            tick: 9,
+            system: SystemId::Story,
+            order: 0,
+        };
         assert_eq!(c.advance_phase5(&[(ev2, 7)], "p1"), vec!["m1"]);
         assert!(c.reward_ledger.has_reward(&rg_infra::vfs::RewardGrantKey {
             slot_id: "slot_1".into(),
@@ -187,16 +298,38 @@ mod tests {
 
         let mut seen = BTreeSet::new();
         let markers = [
-            SequenceMarker { id: 1, tick_offset: 10, is_decision_point: false, required_fact: Some("door_open".into()) },
-            SequenceMarker { id: 2, tick_offset: 20, is_decision_point: true, required_fact: None },
-            SequenceMarker { id: 3, tick_offset: 30, is_decision_point: false, required_fact: Some("after".into()) },
+            SequenceMarker {
+                id: 1,
+                tick_offset: 10,
+                is_decision_point: false,
+                required_fact: Some("door_open".into()),
+            },
+            SequenceMarker {
+                id: 2,
+                tick_offset: 20,
+                is_decision_point: true,
+                required_fact: None,
+            },
+            SequenceMarker {
+                id: 3,
+                tick_offset: 30,
+                is_decision_point: false,
+                required_fact: Some("after".into()),
+            },
         ];
         let (facts, stop) = skip_sequence(1, &markers, &mut seen);
         assert_eq!(facts, vec!["door_open"]);
         assert_eq!(stop, Some(2));
 
-        let dlg = DialogueOption { id: "yes".into(), text: BTreeMap::from([(LocaleId::EN, "Yes".into())]), condition_met: true };
-        assert_eq!(resolve_dialogue_text(&dlg, LocaleId::try_from_tag("ja").unwrap(), LocaleId::EN), Some("Yes"));
+        let dlg = DialogueOption {
+            id: "yes".into(),
+            text: BTreeMap::from([(LocaleId::EN, "Yes".into())]),
+            condition_met: true,
+        };
+        assert_eq!(
+            resolve_dialogue_text(&dlg, LocaleId::try_from_tag("ja").unwrap(), LocaleId::EN),
+            Some("Yes")
+        );
     }
 
     #[test]
@@ -220,15 +353,27 @@ mod tests {
         assert_eq!(src.completed_missions, vec!["old_m"]);
         assert_eq!(dst.completed_missions, vec!["new_m"]);
         assert_eq!(dst.granted_rewards, vec!["new_r"]);
+        let mut invalid = mig[0].clone();
+        invalid.to_version = 1;
+        assert!(migrate_checkpoint_copy(&src, 2, &[invalid]).is_err());
+        assert!(migrate_checkpoint_copy(&src, 2, &[mig[0].clone(), mig[0].clone()]).is_err());
 
         let mut storage = MemoryStorageBackend::new(4096);
         let mut shared = AtomicSlotStore::new("shared_1").unwrap();
         let mut dst_with_facts = dst;
-        dst_with_facts.facts.insert("gate".into(), "open".into());
-        let (_lease, g) = convert_solo_to_shared(&dst_with_facts, &mut shared, &mut storage).unwrap();
+        dst_with_facts
+            .facts
+            .insert("gate;=,☃".into(), "open;=,".into());
+        let (lease, g) =
+            convert_solo_to_shared(&dst_with_facts, &mut shared, &mut storage).unwrap();
         assert_eq!(g, 1);
         let (_info, bytes, _recovered) = shared.load_verified(&storage).unwrap();
-        let saved = String::from_utf8(bytes).unwrap();
-        assert!(saved.contains("completed=new_m") && saved.contains("rewards=new_r") && saved.contains("facts=gate=open"));
+        assert_eq!(StoryCheckpoint::decode(&bytes).unwrap(), dst_with_facts);
+        assert!(StoryCheckpoint::decode(&bytes[..bytes.len() - 1]).is_err());
+        assert!(convert_solo_to_shared(&src, &mut shared, &mut storage).is_err());
+        assert_eq!(
+            commit_checkpoint_atomic(&mut shared, &mut storage, lease, &bytes).unwrap(),
+            2
+        );
     }
 }

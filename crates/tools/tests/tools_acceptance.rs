@@ -236,8 +236,9 @@ fn story_roles_nav_and_full_8100_watchdog_matrix() {
         RouteEdge { from: "r1".into(), to: "f2_1".into(), choke_group: None },
     ];
     let wd = validate_watchdog_layout(&sockets, &routes, "sa", "sb", 6, 4);
-    assert_eq!(wd.rule_cases_checked, 8_100);
-    assert!(wd.leave_one_out_ok);
+    assert_eq!(wd.candidate_rule_cases, 8_100);
+    assert_eq!(wd.rule_cases_checked, 0);
+    assert!(!wd.leave_one_out_ok);
     assert!(wd.diagnostics.iter().all(|d| d.severity != DiagnosticSeverity::Error));
 
     // Nav grid baker splits disconnected room behind wall.

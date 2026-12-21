@@ -88,7 +88,12 @@ pub struct DeathmatchMode {
 
 impl DeathmatchMode {
     /// Creates an active Deathmatch instance.
-    pub fn new(score_cap: u32, last_active_tick: u64, tie_policy: TiePolicy, is_ffa: bool) -> Result<Self, ModeError> {
+    pub fn new(
+        score_cap: u32,
+        last_active_tick: u64,
+        tie_policy: TiePolicy,
+        is_ffa: bool,
+    ) -> Result<Self, ModeError> {
         if score_cap == 0 {
             return Err(ModeError::Invalid("score_cap must be > 0"));
         }
@@ -107,12 +112,18 @@ impl DeathmatchMode {
 
     /// Processes an entire tick's confirmed eliminations before checking victory or timeout (`16.3`).
     /// Reversing `events` produces the exact same totals and outcome!
-    pub fn process_phase5(&mut self, tick: u64, events: &[ModeEliminationEvent]) -> Option<MatchOutcome> {
+    pub fn process_phase5(
+        &mut self,
+        tick: u64,
+        events: &[ModeEliminationEvent],
+    ) -> Option<MatchOutcome> {
         if self.phase != MatchPhase::Active {
             return self.result.clone();
         }
         for ev in events {
-            if !self.seen_events.insert(ev.event_id)
+            if tick > self.last_active_tick
+                || ev.event_id.tick != tick
+                || !self.seen_events.insert(ev.event_id)
                 || ev.excluded
                 || (!self.is_ffa && ev.killer_team == ev.victim_team)
             {
@@ -124,11 +135,19 @@ impl DeathmatchMode {
 
         let (max_score, winners_count, winner_team, winner_seat) = if self.is_ffa {
             let max = self.seat_scores.values().copied().max().unwrap_or(0);
-            let ws: Vec<SeatId> = self.seat_scores.iter().filter_map(|(&s, &v)| (v == max && max > 0).then_some(s)).collect();
+            let ws: Vec<SeatId> = self
+                .seat_scores
+                .iter()
+                .filter_map(|(&s, &v)| (v == max && max > 0).then_some(s))
+                .collect();
             (max, ws.len(), None, ws.first().copied())
         } else {
             let max = self.team_scores.values().copied().max().unwrap_or(0);
-            let wt: Vec<TeamId> = self.team_scores.iter().filter_map(|(&t, &v)| (v == max && max > 0).then_some(t)).collect();
+            let wt: Vec<TeamId> = self
+                .team_scores
+                .iter()
+                .filter_map(|(&t, &v)| (v == max && max > 0).then_some(t))
+                .collect();
             (max, wt.len(), wt.first().copied(), None)
         };
 
@@ -151,10 +170,17 @@ impl DeathmatchMode {
                     self.result = Some(MatchOutcome::Draw);
                     return Some(MatchOutcome::Draw);
                 }
-                TiePolicy::SuddenDeath { duration_ticks } => {
+                TiePolicy::SuddenDeath { duration_ticks }
+                    if duration_ticks > 0 && tick <= self.last_active_tick =>
+                {
                     self.tie_policy = TiePolicy::Draw;
                     self.last_active_tick = tick.saturating_add(duration_ticks);
                     self.score_cap = max_score.saturating_add(1);
+                }
+                TiePolicy::SuddenDeath { .. } => {
+                    self.phase = MatchPhase::Resolution;
+                    self.result = Some(MatchOutcome::Draw);
+                    return self.result.clone();
                 }
             }
         }
@@ -213,13 +239,16 @@ impl RelayRackMode {
         let final_stage = self.stage_count - 1;
 
         for ev in events {
-            if !self.seen_events.insert(ev.event_id) || ev.excluded || ev.killer_team == ev.victim_team {
+            if !self.seen_events.insert(ev.event_id)
+                || ev.excluded
+                || ev.killer_team == ev.victim_team
+            {
                 continue;
             }
-            *self.seat_kills.entry(ev.killer_seat).or_insert(0) += 1;
             let Some(&cur_stage) = pre_stages.get(&ev.killer_seat) else {
                 continue;
             };
+            *self.seat_kills.entry(ev.killer_seat).or_insert(0) += 1;
             if ev.stage_at_attack != cur_stage {
                 continue; // Delayed hit from an earlier stage cannot advance new stage!
             }
@@ -237,8 +266,10 @@ impl RelayRackMode {
                 self.pending_replacements.push((ev.killer_seat, next_stage));
             }
         }
+        self.pending_replacements.sort_unstable();
 
         if !finishers.is_empty() {
+            self.pending_replacements.clear();
             let outcome = if finishers.len() == 1 {
                 MatchOutcome::SeatWin(*finishers.first().unwrap())
             } else {
@@ -259,9 +290,22 @@ mod tests {
     use glam::Vec3;
     use rg_core::SystemId;
 
-    fn elim(order: u32, killer: u16, kt: u16, vt: u16, action: u64, stage: u16, knife: bool) -> ModeEliminationEvent {
+    fn elim(
+        order: u32,
+        killer: u16,
+        kt: u16,
+        vt: u16,
+        action: u64,
+        stage: u16,
+        knife: bool,
+    ) -> ModeEliminationEvent {
         ModeEliminationEvent {
-            event_id: EventId { epoch: 1, tick: 10, system: SystemId::Effects, order },
+            event_id: EventId {
+                epoch: 1,
+                tick: 10,
+                system: SystemId::Effects,
+                order,
+            },
             killer_seat: SeatId(killer),
             killer_team: TeamId(kt),
             victim_team: TeamId(vt),
@@ -277,42 +321,70 @@ mod tests {
         let mut dm = DeathmatchMode::new(10, 100, TiePolicy::Draw, false).unwrap();
         dm.team_scores.insert(TeamId(1), 9);
         dm.team_scores.insert(TeamId(2), 9);
-        assert_eq!(dm.process_phase5(10, &[elim(1, 0, 1, 2, 1, 0, false), elim(2, 1, 2, 1, 2, 0, false)]), Some(MatchOutcome::Draw));
+        assert_eq!(
+            dm.process_phase5(
+                10,
+                &[elim(1, 0, 1, 2, 1, 0, false), elim(2, 1, 2, 1, 2, 0, false)]
+            ),
+            Some(MatchOutcome::Draw)
+        );
 
         let mut dm2 = DeathmatchMode::new(10, 100, TiePolicy::Draw, false).unwrap();
         dm2.team_scores.insert(TeamId(1), 9);
         dm2.team_scores.insert(TeamId(2), 9);
-        let events = [elim(1, 0, 1, 2, 1, 0, false), elim(2, 2, 1, 2, 2, 0, false), elim(3, 1, 2, 1, 3, 0, false)];
-        assert_eq!(dm2.process_phase5(10, &events), Some(MatchOutcome::TeamWin(TeamId(1))));
+        let events = [
+            elim(1, 0, 1, 2, 1, 0, false),
+            elim(2, 2, 1, 2, 2, 0, false),
+            elim(3, 1, 2, 1, 3, 0, false),
+        ];
+        assert_eq!(
+            dm2.process_phase5(10, &events),
+            Some(MatchOutcome::TeamWin(TeamId(1)))
+        );
 
         let mut dm2_rev = DeathmatchMode::new(10, 100, TiePolicy::Draw, false).unwrap();
         dm2_rev.team_scores.insert(TeamId(1), 9);
         dm2_rev.team_scores.insert(TeamId(2), 9);
         let mut reversed = events;
         reversed.reverse();
-        assert_eq!(dm2_rev.process_phase5(10, &reversed), Some(MatchOutcome::TeamWin(TeamId(1))));
+        assert_eq!(
+            dm2_rev.process_phase5(10, &reversed),
+            Some(MatchOutcome::TeamWin(TeamId(1)))
+        );
         assert_eq!(dm2.team_scores, dm2_rev.team_scores);
 
         let mut ffa = DeathmatchMode::new(1, 100, TiePolicy::Draw, true).unwrap();
-        assert_eq!(ffa.process_phase5(10, &[elim(1, 5, 0, 0, 1, 0, false)]), Some(MatchOutcome::SeatWin(SeatId(5))));
+        assert_eq!(
+            ffa.process_phase5(10, &[elim(1, 5, 0, 0, 1, 0, false)]),
+            Some(MatchOutcome::SeatWin(SeatId(5)))
+        );
     }
 
     #[test]
     fn relay_rack_shotgun_double_kill_advances_once_and_punch_at_knife_fails() {
         let mut rr = RelayRackMode::new(5, &[SeatId(1), SeatId(2)]).unwrap();
         rr.seat_stages.insert(SeatId(1), 3);
-        let double = [elim(1, 1, 1, 2, 99, 3, false), elim(2, 1, 1, 2, 99, 3, false)];
+        let double = [
+            elim(1, 1, 1, 2, 99, 3, false),
+            elim(2, 1, 1, 2, 99, 3, false),
+        ];
         assert!(rr.process_phase5(&double).is_none());
         assert_eq!(rr.seat_kills[&SeatId(1)], 2);
         assert_eq!(rr.seat_stages[&SeatId(1)], 4);
         assert_eq!(rr.pending_replacements, vec![(SeatId(1), 4)]);
 
         // Punch at knife stage gives 0 finish.
-        assert!(rr.process_phase5(&[elim(3, 1, 1, 2, 100, 4, false)]).is_none());
+        assert!(
+            rr.process_phase5(&[elim(3, 1, 1, 2, 100, 4, false)])
+                .is_none()
+        );
         // Simultaneous opposing knife finishes draw.
         rr.seat_stages.insert(SeatId(2), 4);
         assert_eq!(
-            rr.process_phase5(&[elim(4, 1, 1, 2, 101, 4, true), elim(5, 2, 2, 1, 102, 4, true)]),
+            rr.process_phase5(&[
+                elim(4, 1, 1, 2, 101, 4, true),
+                elim(5, 2, 2, 1, 102, 4, true)
+            ]),
             Some(MatchOutcome::Draw)
         );
     }
@@ -320,12 +392,38 @@ mod tests {
     #[test]
     fn simultaneous_spawns_reserve_distinct_points() {
         let mut pts = vec![
-            SpawnPoint { id: 1, team: Some(TeamId(1)), position: Vec3::ZERO, is_fallback: false, last_used_tick: 0, clear: true, enemy_sightline: false, enemy_safety: 1.0, teammate_proximity: 0.5, death_exposure: 0.0 },
-            SpawnPoint { id: 2, team: Some(TeamId(1)), position: Vec3::X, is_fallback: false, last_used_tick: 0, clear: true, enemy_sightline: false, enemy_safety: 0.9, teammate_proximity: 0.5, death_exposure: 0.0 },
+            SpawnPoint {
+                id: 1,
+                team: Some(TeamId(1)),
+                position: Vec3::ZERO,
+                is_fallback: false,
+                last_used_tick: 0,
+                clear: true,
+                enemy_sightline: false,
+                enemy_safety: 1.0,
+                teammate_proximity: 0.5,
+                death_exposure: 0.0,
+            },
+            SpawnPoint {
+                id: 2,
+                team: Some(TeamId(1)),
+                position: Vec3::X,
+                is_fallback: false,
+                last_used_tick: 0,
+                clear: true,
+                enemy_sightline: false,
+                enemy_safety: 0.9,
+                teammate_proximity: 0.5,
+                death_exposure: 0.0,
+            },
         ];
         let mut sel = SpawnSelector::default();
-        let s1 = sel.select(&mut pts, Some(TeamId(1)), false, 10, SeatId(0)).unwrap();
-        let s2 = sel.select(&mut pts, Some(TeamId(1)), false, 10, SeatId(1)).unwrap();
+        let s1 = sel
+            .select(&mut pts, Some(TeamId(1)), false, 10, SeatId(0))
+            .unwrap();
+        let s2 = sel
+            .select(&mut pts, Some(TeamId(1)), false, 10, SeatId(1))
+            .unwrap();
         assert_ne!(s1, s2);
     }
 }

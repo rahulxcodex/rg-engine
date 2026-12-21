@@ -139,38 +139,109 @@ impl EquipmentDef {
     /// Validates every invariant from `docs/logic/14.1` and `14.2`.
     pub fn validate(&self, max_events_per_tick: u32, tick_hz: u32) -> Result<(), EquipmentError> {
         if self.id.is_empty() || self.cost < 0 || self.fire_modes.is_empty() {
-            return Err(EquipmentError::Invalid(format!("{}: missing id/modes or negative cost", self.id)));
+            return Err(EquipmentError::Invalid(format!(
+                "{}: missing id/modes or negative cost",
+                self.id
+            )));
         }
         if !self.has_muzzle_socket {
-            return Err(EquipmentError::Incompatible(format!("{}: missing muzzle socket", self.id)));
+            return Err(EquipmentError::Incompatible(format!(
+                "{}: missing muzzle socket",
+                self.id
+            )));
         }
-        let max_rpm = max_events_per_tick.saturating_mul(tick_hz).saturating_mul(60);
+        let max_rpm = max_events_per_tick
+            .saturating_mul(tick_hz)
+            .saturating_mul(60);
         if self.rpm == 0 || self.rpm > max_rpm || self.pellets == 0 {
-            return Err(EquipmentError::Invalid(format!("{}: invalid rpm/pellets", self.id)));
+            return Err(EquipmentError::Invalid(format!(
+                "{}: invalid rpm/pellets",
+                self.id
+            )));
         }
         if self.zoom_steps.is_empty()
-            || self.zoom_steps.iter().any(|&z| !z.is_finite() || !(1.0..=128.0).contains(&z))
+            || self
+                .zoom_steps
+                .iter()
+                .any(|&z| !z.is_finite() || !(1.0..=128.0).contains(&z))
         {
-            return Err(EquipmentError::Invalid(format!("{}: invalid zoom steps", self.id)));
+            return Err(EquipmentError::Invalid(format!(
+                "{}: invalid zoom steps",
+                self.id
+            )));
         }
-        if self.heat_per_shot > 0.0
-            && (!self.heat_cool_per_tick.is_finite()
-                || self.heat_cool_per_tick <= 0.0
-                || !self.heat_unlock.is_finite()
-                || !self.heat_lock.is_finite()
-                || self.heat_unlock >= self.heat_lock)
+        if !self.heat_per_shot.is_finite()
+            || self.heat_per_shot < 0.0
+            || self.heat_per_shot > 0.0
+                && (!self.heat_cool_per_tick.is_finite()
+                    || self.heat_cool_per_tick <= 0.0
+                    || !self.heat_unlock.is_finite()
+                    || !self.heat_lock.is_finite()
+                    || self.heat_unlock <= 0.0
+                    || self.heat_unlock >= self.heat_lock)
         {
-            return Err(EquipmentError::Invalid(format!("{}: invalid heat hysteresis or cooling", self.id)));
+            return Err(EquipmentError::Invalid(format!(
+                "{}: invalid heat hysteresis or cooling",
+                self.id
+            )));
         }
-        for w in self.range_curve.windows(2) {
-            if w[1].distance_m <= w[0].distance_m {
-                return Err(EquipmentError::Invalid(format!("{}: range knots must strictly increase", self.id)));
+        if self.range_curve.iter().any(|knot| {
+            !knot.distance_m.is_finite()
+                || knot.distance_m < 0.0
+                || !knot.damage.is_finite()
+                || knot.damage < 0.0
+        }) || self
+            .range_curve
+            .windows(2)
+            .any(|w| w[1].distance_m <= w[0].distance_m)
+        {
+            return Err(EquipmentError::Invalid(format!(
+                "{}: invalid range curve",
+                self.id
+            )));
+        }
+        if [
+            self.hip_spread_tan,
+            self.aim_spread_tan,
+            self.hearing_range_m,
+        ]
+        .iter()
+        .any(|x| !x.is_finite() || *x < 0.0)
+            || self.fire_modes.iter().any(|mode| {
+                matches!(
+                    mode,
+                    FireMode::Burst { count: 0, .. }
+                        | FireMode::Charge { max_ticks: 0 }
+                        | FireMode::MeleeSwing {
+                            active_ticks: 0,
+                            ..
+                        }
+                        | FireMode::Throw { fuse_ticks: 0 }
+                )
+            })
+        {
+            return Err(EquipmentError::Invalid(format!(
+                "{}: invalid spread, hearing range, or fire mode",
+                self.id
+            )));
+        }
+        match self.reload {
+            ReloadMode::Magazine {
+                duration_ticks,
+                commit_tick,
+            } if duration_ticks == 0 || commit_tick > duration_ticks => {
+                return Err(EquipmentError::Invalid(format!(
+                    "{}: invalid magazine reload timing",
+                    self.id
+                )));
             }
-        }
-        if let ReloadMode::Magazine { duration_ticks, commit_tick } = self.reload
-            && commit_tick > duration_ticks
-        {
-            return Err(EquipmentError::Invalid(format!("{}: reload commit exceeds duration", self.id)));
+            ReloadMode::PerShell { ticks_per_shell: 0 } => {
+                return Err(EquipmentError::Invalid(format!(
+                    "{}: invalid shell reload timing",
+                    self.id
+                )));
+            }
+            _ => {}
         }
         Ok(())
     }
@@ -185,7 +256,8 @@ impl EquipmentDef {
         }
         for w in self.range_curve.windows(2) {
             if distance_m <= w[1].distance_m {
-                let t = (distance_m - w[0].distance_m) / (w[1].distance_m - w[0].distance_m).max(1e-6);
+                let t =
+                    (distance_m - w[0].distance_m) / (w[1].distance_m - w[0].distance_m).max(1e-6);
                 return (w[0].damage + (w[1].damage - w[0].damage) * t).max(0.0);
             }
         }
@@ -194,11 +266,18 @@ impl EquipmentDef {
 }
 
 /// Validates uniqueness across a full catalog with zero hard-coded ceiling (`14.5`).
-pub fn validate_catalog(defs: &[EquipmentDef], max_events_per_tick: u32, tick_hz: u32) -> Result<(), EquipmentError> {
+pub fn validate_catalog(
+    defs: &[EquipmentDef],
+    max_events_per_tick: u32,
+    tick_hz: u32,
+) -> Result<(), EquipmentError> {
     let mut seen = BTreeSet::new();
     for d in defs {
         if !seen.insert(d.id.as_str()) {
-            return Err(EquipmentError::Invalid(format!("duplicate equipment ID '{}'", d.id)));
+            return Err(EquipmentError::Invalid(format!(
+                "duplicate equipment ID '{}'",
+                d.id
+            )));
         }
         d.validate(max_events_per_tick, tick_hz)?;
     }

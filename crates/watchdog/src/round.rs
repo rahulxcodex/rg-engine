@@ -50,7 +50,12 @@ impl PrivateSocketVote {
 
     /// Evaluates strict majority early lock (`4` seats require `3`) or timeout tie-breaking via
     /// **private recorded server RNG** (`17.2` — differs from Story's leader tie rule!).
-    pub fn evaluate(&mut self, elapsed_setup_ticks: u64, run_seed: u64, team: TeamId) -> Result<Option<String>, WatchdogError> {
+    pub fn evaluate(
+        &mut self,
+        elapsed_setup_ticks: u64,
+        run_seed: u64,
+        team: TeamId,
+    ) -> Result<Option<String>, WatchdogError> {
         if let Some(done) = &self.locked_socket {
             return Ok(Some(done.clone()));
         }
@@ -113,12 +118,14 @@ pub fn evaluate_round_outcome(
         (true, true) => Some(WatchdogRoundOutcome::Draw),
         (false, true) => Some(WatchdogRoundOutcome::TeamAWins),
         (true, false) => Some(WatchdogRoundOutcome::TeamBWins),
-        (false, false) => (active_offset >= ACTIVE_DURATION_TICKS - 1).then_some(WatchdogRoundOutcome::Draw),
+        (false, false) => {
+            (active_offset >= ACTIVE_DURATION_TICKS - 1).then_some(WatchdogRoundOutcome::Draw)
+        }
     }
 }
 
 /// Paired secrecy check comparing two opposing observation snapshots taken before disclosure (`17.4`).
-pub fn assert_paired_secrecy<T: PartialEq + std::fmt::Debug>(
+pub fn assert_paired_secrecy<T: PartialEq + ?Sized>(
     run_with_socket_1: &T,
     run_with_socket_2: &T,
     context: &str,
@@ -149,12 +156,22 @@ mod tests {
         ] {
             let (ok_s, ok_r) = build_fixture(kind, false);
             let ok_rep = validate_watchdog_layout(&ok_s, &ok_r, "sa", "sb", 6, 4);
-            assert_eq!(ok_rep.rule_cases_checked, 8_100);
-            assert!(ok_rep.diagnostics.iter().all(|d| d.severity != DiagnosticSeverity::Error));
+            assert_eq!(ok_rep.candidate_rule_cases, 8_100);
+            assert!(
+                ok_rep
+                    .diagnostics
+                    .iter()
+                    .all(|d| d.severity != DiagnosticSeverity::Error)
+            );
 
             let (bad_s, bad_r) = build_fixture(kind, true);
             let bad_rep = validate_watchdog_layout(&bad_s, &bad_r, "sa", "sb", 6, 4);
-            assert!(bad_rep.diagnostics.iter().any(|d| d.rule_id == expected_rule));
+            assert!(
+                bad_rep
+                    .diagnostics
+                    .iter()
+                    .any(|d| d.rule_id == expected_rule)
+            );
         }
     }
 
@@ -164,48 +181,90 @@ mod tests {
         let enemy = SeatId(20);
         // Before sight: all 14 surfaces hidden.
         for surf in DisclosureSurface::ALL {
-            assert_eq!(kt.authorize(enemy, TeamId(2), surf), ObjectiveKnowledge::Hidden);
+            assert_eq!(
+                kt.authorize(enemy, TeamId(2), surf),
+                ObjectiveKnowledge::Hidden
+            );
         }
         // Offsets 10..=38 = 29 qualifying ticks -> no team marker yet, but direct shot IS allowed!
-        for _ in 10..=38 {
-            kt.record_sight_sample(enemy, true, 12.0);
+        for tick in 10..=38 {
+            kt.record_sight_tick(tick, &[(enemy, true, 12.0)]);
         }
         assert!(!kt.team_marked);
         assert!(kt.allows_direct_damage(enemy, TeamId(2), true));
         assert!(!kt.allows_direct_damage(enemy, TeamId(2), false)); // Wall blocks!
         // Leaving sight at 39 drops temporary grant and resets streak.
-        kt.record_sight_sample(enemy, false, 12.0);
+        kt.record_sight_tick(39, &[]);
         assert!(!kt.team_marked);
-        assert_eq!(kt.authorize(enemy, TeamId(2), DisclosureSurface::Transform), ObjectiveKnowledge::Hidden);
+        assert_eq!(
+            kt.authorize(enemy, TeamId(2), DisclosureSurface::Transform),
+            ObjectiveKnowledge::Hidden
+        );
 
         // 30 consecutive ticks earn persistent marker even after sight breaks.
-        for _ in 0..30 {
-            kt.record_sight_sample(enemy, true, 18.0);
+        for tick in 40..70 {
+            kt.record_sight_tick(tick, &[(enemy, true, 18.0)]);
         }
         assert!(kt.team_marked);
         kt.on_disconnect(enemy);
-        assert_eq!(kt.authorize(enemy, TeamId(2), DisclosureSurface::Minimap), ObjectiveKnowledge::Exact);
+        assert_eq!(
+            kt.authorize(enemy, TeamId(2), DisclosureSurface::Minimap),
+            ObjectiveKnowledge::Exact
+        );
 
         // Timed hints on fresh tracker: 4500 coarse zone, 7200 exact.
         let mut kt2 = ObjectiveKnowledgeTracker::new(TeamId(1), RegionId(3));
         kt2.update_timers(4499);
-        assert_eq!(kt2.authorize(enemy, TeamId(2), DisclosureSurface::Minimap), ObjectiveKnowledge::Hidden);
+        assert_eq!(
+            kt2.authorize(enemy, TeamId(2), DisclosureSurface::Minimap),
+            ObjectiveKnowledge::Hidden
+        );
         kt2.update_timers(4500);
-        assert_eq!(kt2.authorize(enemy, TeamId(2), DisclosureSurface::Minimap), ObjectiveKnowledge::CoarseZone(RegionId(3)));
+        assert_eq!(
+            kt2.authorize(enemy, TeamId(2), DisclosureSurface::Minimap),
+            ObjectiveKnowledge::CoarseZone(RegionId(3))
+        );
         assert!(!kt2.allows_direct_damage(enemy, TeamId(2), true)); // Coarse hint never authorizes direct hit!
         kt2.update_timers(7200);
-        assert_eq!(kt2.authorize(enemy, TeamId(2), DisclosureSurface::Minimap), ObjectiveKnowledge::Exact);
+        assert_eq!(
+            kt2.authorize(enemy, TeamId(2), DisclosureSurface::Minimap),
+            ObjectiveKnowledge::Exact
+        );
 
         // Simultaneous destruction at offset 8,999 draws regardless of processing order.
-        assert_eq!(evaluate_round_outcome(8_999, true, true), Some(WatchdogRoundOutcome::Draw));
+        assert_eq!(
+            evaluate_round_outcome(8_999, true, true),
+            Some(WatchdogRoundOutcome::Draw)
+        );
         assert_eq!(evaluate_round_outcome(8_998, false, false), None);
-        assert_eq!(evaluate_round_outcome(8_999, false, false), Some(WatchdogRoundOutcome::Draw));
+        assert_eq!(
+            evaluate_round_outcome(8_999, false, false),
+            Some(WatchdogRoundOutcome::Draw)
+        );
+    }
+
+    #[test]
+    fn repeated_and_missing_sight_ticks_cannot_accumulate_a_team_mark() {
+        let mut tracker = ObjectiveKnowledgeTracker::new(TeamId(1), RegionId(7));
+        let seat = SeatId(20);
+        for _ in 0..30 {
+            tracker.record_sight_tick(10, &[(seat, true, 12.0), (seat, true, 12.0)]);
+        }
+        assert!(!tracker.team_marked);
+        assert!(tracker.allows_direct_damage(seat, TeamId(2), true));
+        for tick in 12..41 {
+            tracker.record_sight_tick(tick, &[(seat, true, 12.0)]);
+        }
+        assert!(!tracker.team_marked);
+        tracker.record_sight_tick(41, &[]);
+        assert!(!tracker.allows_direct_damage(seat, TeamId(2), true));
     }
 
     #[test]
     fn private_vote_uses_majority_3_of_4_and_private_rng_on_tie() {
         let seats = BTreeSet::from([SeatId(1), SeatId(2), SeatId(3), SeatId(4)]);
-        let mut v = PrivateSocketVote::new(seats.clone(), vec!["s1".into(), "s2".into(), "s3".into()]);
+        let mut v =
+            PrivateSocketVote::new(seats.clone(), vec!["s1".into(), "s2".into(), "s3".into()]);
         v.vote(SeatId(1), "s1");
         v.vote(SeatId(2), "s1");
         assert_eq!(v.evaluate(500, 42, TeamId(1)).unwrap(), None);

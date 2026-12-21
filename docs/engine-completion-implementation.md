@@ -1,4 +1,6 @@
-# Engine completion implementation & whole-engine audit notes
+# PR #5 implementation notes
+
+These notes describe the original PR submission. See the [engine verification against the plan](engine-verification.md) for the merge review, final test coverage and remaining delivery criteria.
 
 Implemented by **Gemini** on branch `rg/complete-engine` (merging merged PR #3 `rg/world-scenes-scripting-ai` with open PR #4 `rg/infra-assets-tools`), adding the final **8 crates** so every chapter in `docs/logic/00-world.md` through `18-validation.md` now has a live Rust implementation tested together in one workspace (`18` crates total, zero new external dependencies).
 
@@ -60,7 +62,7 @@ Verified live against `crates.io` packages on Rust `1.100.1` (`edition = "2024"`
 
 ## Remaining external / platform / shipping work
 
-All 18 `docs/logic/` chapters now have headless Rust implementations verified by deterministic unit, acceptance, and cross-crate tests. The remaining gaps before shipping a multi-platform release (Gate A–G) are external I/O, codecs, live shells, and hardware tests not executable in this Linux VM:
+The headless Rust workspace includes implementations for parts of all 19 numbered logic chapters. The merge review records which handoffs and acceptance criteria have been exercised. The remaining gaps before shipping a multi-platform release (Gate A–G) are external I/O, codecs, live shells, and hardware tests not executable in this Linux VM:
 
 - **Live networking & session services:** WebRTC/UDP/WebSocket transport sockets, DTLS/TLS auth & relay servers, asymmetric admission-ticket signing (Ed25519), and live multi-client packet-loss/reconnect chaos drills.
 - **Platform shells & device I/O:** `winit` / Android `GameActivity` / `wasm-bindgen` loops, `cpal` / `AudioWorklet` playback callbacks, native filesystem / SAF / IndexedDB / OPFS storage backends, worker-thread / Web Worker job execution, and `egui` / touch editor UI shells.

@@ -19,7 +19,15 @@ pub struct BudgetCheckResult {
 }
 
 /// Evaluates frame duration samples against `profile` using exact nearest-rank percentiles (`18.2`).
-pub fn evaluate_frame_budget(profile: DeviceProfileBudgets, samples_ms: &[f64]) -> Result<BudgetCheckResult, ValidationError> {
+pub fn evaluate_frame_budget(
+    profile: DeviceProfileBudgets,
+    samples_ms: &[f64],
+) -> Result<BudgetCheckResult, ValidationError> {
+    if profile.target_fps == 0 || samples_ms.iter().any(|v| !v.is_finite() || *v < 0.0) {
+        return Err(ValidationError::Failed(
+            "invalid frame budget or sample".into(),
+        ));
+    }
     let target_ms = 1000.0 / f64::from(profile.target_fps);
     let p95 = nearest_rank_percentile(samples_ms, 0.95)
         .ok_or_else(|| ValidationError::Failed("empty frame sample list".into()))?;
@@ -34,6 +42,11 @@ pub fn evaluate_frame_budget(profile: DeviceProfileBudgets, samples_ms: &[f64]) 
 
 /// Checks Linux host simulation p99 against the `8.0 ms` budget (`18.2`).
 pub fn evaluate_host_sim_budget(sim_tick_ms: &[f64]) -> Result<(f64, bool), ValidationError> {
+    if sim_tick_ms.iter().any(|v| !v.is_finite() || *v < 0.0) {
+        return Err(ValidationError::Failed(
+            "invalid simulation duration sample".into(),
+        ));
+    }
     let p99 = nearest_rank_percentile(sim_tick_ms, 0.99)
         .ok_or_else(|| ValidationError::Failed("empty simulation sample list".into()))?;
     Ok((p99, p99 < 8.0))
@@ -125,6 +138,11 @@ impl RollbackDrill {
     /// Executes rollback transition once initiated; refuses resuming rollout until all 3
     /// verification steps pass (`18.4`).
     pub fn execute_rollback(&mut self) -> Result<(), ValidationError> {
+        if !self.admissions_halted || self.active_manifest != self.previous_manifest {
+            self.verified_fresh_join = false;
+            self.verified_old_save = false;
+            self.verified_prev_project = false;
+        }
         self.admissions_halted = true;
         self.active_manifest = self.previous_manifest;
         Ok(())
@@ -132,11 +150,18 @@ impl RollbackDrill {
 
     /// Resumes new admissions only when drained and fresh join / old save / previous project pass.
     pub fn try_resume_rollout(&mut self) -> Result<(), ValidationError> {
+        if !self.admissions_halted || self.active_manifest != self.previous_manifest {
+            return Err(ValidationError::Rollout("rollback has not been activated"));
+        }
         if self.pinned_sessions > 0 {
-            return Err(ValidationError::Rollout("old pinned sessions still draining"));
+            return Err(ValidationError::Rollout(
+                "old pinned sessions still draining",
+            ));
         }
         if !(self.verified_fresh_join && self.verified_old_save && self.verified_prev_project) {
-            return Err(ValidationError::Rollout("rollback verification checks incomplete"));
+            return Err(ValidationError::Rollout(
+                "rollback verification checks incomplete",
+            ));
         }
         self.admissions_halted = false;
         Ok(())

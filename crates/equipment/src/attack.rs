@@ -128,7 +128,15 @@ mod tests {
     #[test]
     fn catalog_has_24_firearms_plus_melee_throwables_and_scales_to_100() {
         let cat = reference_catalog();
-        let firearms = cat.iter().filter(|d| !matches!(d.family, crate::catalog::WeaponFamily::Melee | crate::catalog::WeaponFamily::Throwable)).count();
+        let firearms = cat
+            .iter()
+            .filter(|d| {
+                !matches!(
+                    d.family,
+                    crate::catalog::WeaponFamily::Melee | crate::catalog::WeaponFamily::Throwable
+                )
+            })
+            .count();
         assert_eq!(firearms, 24);
         validate_catalog(&cat, 4, 60).unwrap();
 
@@ -146,8 +154,13 @@ mod tests {
         let cat = reference_catalog();
         let a4 = cat.iter().find(|d| d.id == "A4").unwrap();
         let mut inst = EquippedInstance::new(a4, 1, 60);
-        let fired: Vec<u64> = (0..60).filter(|&t| inst.tick(a4, t, false, true, false).is_some()).collect();
-        assert_eq!(fired, vec![0, 5, 9, 14, 18, 23, 27, 32, 36, 41, 45, 50, 54, 59]);
+        let fired: Vec<u64> = (0..60)
+            .filter(|&t| inst.tick(a4, t, false, true, false).is_some())
+            .collect();
+        assert_eq!(
+            fired,
+            vec![0, 5, 9, 14, 18, 23, 27, 32, 36, 41, 45, 50, 54, 59]
+        );
         assert_eq!(inst.magazine, 16);
 
         // H1 per-shell: start 2 loaded, cap 5, reserve 2 -> full = 4/0; cancel after 1 shell = 3/1.
@@ -159,11 +172,17 @@ mod tests {
         sg.tick(h1, 24, false, false, false);
         assert_eq!((sg.magazine, sg.reserve), (3, 1));
         sg.cancel_reload();
-        assert_eq!((sg.magazine, sg.reserve, sg.stage), (3, 1, WeaponStage::Ready));
+        assert_eq!(
+            (sg.magazine, sg.reserve, sg.stage),
+            (3, 1, WeaponStage::Ready)
+        );
 
         sg.begin_reload(h1, 30);
         sg.tick(h1, 54, false, false, false);
-        assert_eq!((sg.magazine, sg.reserve, sg.stage), (4, 0, WeaponStage::Ready));
+        assert_eq!(
+            (sg.magazine, sg.reserve, sg.stage),
+            (4, 0, WeaponStage::Ready)
+        );
     }
 
     #[test]
@@ -193,7 +212,10 @@ mod tests {
 
     #[test]
     fn charge_mode_fires_on_release_and_never_on_cancel() {
-        let mut def = reference_catalog().into_iter().find(|d| d.id == "P1").unwrap();
+        let mut def = reference_catalog()
+            .into_iter()
+            .find(|d| d.id == "P1")
+            .unwrap();
         def.fire_modes = vec![crate::catalog::FireMode::Charge { max_ticks: 10 }];
         let mut inst = EquippedInstance::new(&def, 1, 60);
         assert_eq!(inst.tick(&def, 0, true, true, false), None);
@@ -205,5 +227,36 @@ mod tests {
         assert_eq!(inst.tick(&def, 10, true, true, false), None);
         assert_eq!(inst.tick(&def, 11, false, false, true), None);
         assert_eq!(inst.tick(&def, 12, false, false, false), None);
+        assert_eq!(inst.tick(&def, 20, true, true, false), None);
+        assert_eq!(inst.tick(&def, 49, false, false, false), Some(2));
+        assert_eq!(inst.last_shot_charge_ticks, 10);
+    }
+
+    #[test]
+    fn selecting_automatic_requires_a_new_edge_and_reload_transfers_once() {
+        let mut def = reference_catalog()
+            .into_iter()
+            .find(|d| d.id == "P1")
+            .unwrap();
+        def.fire_modes.push(crate::catalog::FireMode::Automatic);
+        def.reload = crate::catalog::ReloadMode::Magazine {
+            duration_ticks: 50,
+            commit_tick: 5,
+        };
+        let mut weapon = EquippedInstance::new(&def, 1, 60);
+        assert!(weapon.cycle_fire_mode(&def));
+        assert_eq!(weapon.tick(&def, 1, false, true, false), None);
+        assert_eq!(weapon.tick(&def, 3, true, true, false), Some(1));
+
+        weapon.begin_draw(&def, 5);
+        assert_eq!(weapon.tick(&def, 50, false, false, false), None);
+        weapon.reserve = 1;
+        weapon.magazine = def.mag_capacity - 2;
+        assert!(weapon.begin_reload(&def, 60));
+        weapon.tick(&def, 65, false, false, false);
+        assert_eq!(weapon.magazine, def.mag_capacity - 1);
+        weapon.reserve += 1;
+        weapon.tick(&def, 66, false, false, false);
+        assert_eq!((weapon.magazine, weapon.reserve), (def.mag_capacity - 1, 1));
     }
 }

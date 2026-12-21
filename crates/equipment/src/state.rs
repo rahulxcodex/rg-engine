@@ -59,6 +59,12 @@ pub struct EquippedInstance {
     pub zoom_idx: usize,
     /// Trigger hold requirement for semi-auto / burst / charge.
     trigger_latched: bool,
+    requires_fresh_press: bool,
+    charge_started_tick: Option<u64>,
+    reload_committed: bool,
+    reload_occurrence: u64,
+    /// Charge duration of the last accepted shot, capped at the authored maximum.
+    pub last_shot_charge_ticks: u16,
     /// Remaining burst shots scheduled.
     burst_remaining: u8,
     /// Inter-burst lockout tick.
@@ -79,11 +85,17 @@ impl EquippedInstance {
             reserve: def.max_reserve,
             mode_idx: 0,
             stage: WeaponStage::Ready,
-            cadence: RationalCadence::new(tick_hz, def.rpm).unwrap_or_else(|_| RationalCadence::new(60, 60).unwrap()),
+            cadence: RationalCadence::new(tick_hz, def.rpm)
+                .unwrap_or_else(|_| RationalCadence::new(60, 60).unwrap()),
             heat: 0.0,
             overheated: false,
             zoom_idx: 0,
             trigger_latched: false,
+            requires_fresh_press: false,
+            charge_started_tick: None,
+            reload_committed: false,
+            reload_occurrence: 0,
+            last_shot_charge_ticks: 0,
             burst_remaining: 0,
             burst_reset_tick: 0,
             last_cool_tick: 0,
@@ -94,7 +106,7 @@ impl EquippedInstance {
     /// Applies elapsed-tick heat cooling (works identically while active or stowed — `14.2`).
     pub fn cool_to_tick(&mut self, def: &EquipmentDef, tick: u64) {
         let elapsed = tick.saturating_sub(self.last_cool_tick);
-        self.last_cool_tick = tick;
+        self.last_cool_tick = self.last_cool_tick.max(tick);
         if def.heat_per_shot <= 0.0 || elapsed == 0 {
             return;
         }
@@ -116,6 +128,7 @@ impl EquippedInstance {
         };
         self.burst_remaining = 0;
         self.trigger_latched = false;
+        self.charge_started_tick = None;
     }
 
     /// Starts reloading iff reserve available and magazine below capacity (`14.1`, `14.2`).
@@ -123,29 +136,34 @@ impl EquippedInstance {
         if self.magazine >= def.mag_capacity || self.reserve == 0 {
             return false;
         }
-        if !matches!(self.stage, WeaponStage::Ready | WeaponStage::Cycling { .. }) {
+        if self.stage != WeaponStage::Ready {
             return false;
         }
-        match def.reload {
-            ReloadMode::Magazine { duration_ticks, commit_tick } => {
-                self.stage = WeaponStage::Reloading {
-                    next_milestone_tick: tick.saturating_add(u64::from(commit_tick)),
-                    end_tick: tick.saturating_add(u64::from(duration_ticks)),
-                    milestone_id: self.shot_occurrence.wrapping_add(1),
-                };
-                true
-            }
+        let milestone_id = self.reload_occurrence.saturating_add(1);
+        self.stage = match def.reload {
+            ReloadMode::Magazine {
+                duration_ticks,
+                commit_tick,
+            } => WeaponStage::Reloading {
+                next_milestone_tick: tick.saturating_add(u64::from(commit_tick)),
+                end_tick: tick.saturating_add(u64::from(duration_ticks)),
+                milestone_id,
+            },
             ReloadMode::PerShell { ticks_per_shell } => {
                 let first = tick.saturating_add(u64::from(ticks_per_shell));
-                self.stage = WeaponStage::Reloading {
+                WeaponStage::Reloading {
                     next_milestone_tick: first,
                     end_tick: first,
-                    milestone_id: 1,
-                };
-                true
+                    milestone_id,
+                }
             }
-            ReloadMode::None => false,
-        }
+            ReloadMode::None => return false,
+        };
+        self.reload_occurrence = milestone_id;
+        self.reload_committed = false;
+        self.charge_started_tick = None;
+        self.burst_remaining = 0;
+        true
     }
 
     /// Cancels a reload cleanly (uncommitted transfer stays unspent; committed shells stay spent — `14.2`).
@@ -157,11 +175,14 @@ impl EquippedInstance {
 
     /// Switches selectable fire mode only when ready (`14.2`, A5 rule).
     pub fn cycle_fire_mode(&mut self, def: &EquipmentDef) -> bool {
-        if def.fire_modes.len() <= 1 || self.stage != WeaponStage::Ready || self.burst_remaining > 0 {
+        if def.fire_modes.len() <= 1 || self.stage != WeaponStage::Ready || self.burst_remaining > 0
+        {
             return false;
         }
         self.mode_idx = (self.mode_idx + 1) % def.fire_modes.len();
-        self.trigger_latched = true; // Requires fresh press!
+        self.requires_fresh_press = true;
+        self.trigger_latched = false;
+        self.charge_started_tick = None;
         true
     }
 
@@ -181,7 +202,9 @@ impl EquippedInstance {
         if trigger_canceled {
             self.trigger_latched = false;
             self.burst_remaining = 0;
-            return None;
+            self.charge_started_tick = None;
+            self.requires_fresh_press = true;
+            self.cancel_reload();
         }
 
         // Advance stage milestones before accepting new requests.
@@ -197,25 +220,33 @@ impl EquippedInstance {
                 milestone_id,
             } => match def.reload {
                 ReloadMode::Magazine { .. } => {
-                    if tick >= next_milestone_tick && self.magazine < def.mag_capacity && self.reserve > 0 {
-                        let move_n = (def.mag_capacity - self.magazine).min(self.reserve);
+                    if !self.reload_committed && tick >= next_milestone_tick {
+                        let move_n = def
+                            .mag_capacity
+                            .saturating_sub(self.magazine)
+                            .min(self.reserve);
                         self.magazine += move_n;
                         self.reserve -= move_n;
+                        self.reload_committed = true;
                     }
                     if tick >= end_tick {
                         self.stage = WeaponStage::Ready;
                     }
                 }
                 ReloadMode::PerShell { ticks_per_shell } => {
-                    if tick >= next_milestone_tick && self.magazine < def.mag_capacity && self.reserve > 0 {
+                    if tick >= next_milestone_tick
+                        && self.magazine < def.mag_capacity
+                        && self.reserve > 0
+                    {
                         self.magazine += 1;
                         self.reserve -= 1;
                         if self.magazine < def.mag_capacity && self.reserve > 0 {
                             let next = tick.saturating_add(u64::from(ticks_per_shell));
+                            self.reload_occurrence = milestone_id.saturating_add(1);
                             self.stage = WeaponStage::Reloading {
                                 next_milestone_tick: next,
                                 end_tick: next,
-                                milestone_id: milestone_id + 1,
+                                milestone_id: self.reload_occurrence,
                             };
                         } else {
                             self.stage = WeaponStage::Ready;
@@ -229,27 +260,30 @@ impl EquippedInstance {
             WeaponStage::Ready | WeaponStage::Stowed | WeaponStage::Stowing => {}
         }
 
-        let mode = def.fire_modes[self.mode_idx];
-        let is_charge = matches!(mode, FireMode::Charge { .. });
-        if !trigger_held && !is_charge {
+        if !trigger_held {
             self.trigger_latched = false;
         }
-        if self.stage != WeaponStage::Ready || self.overheated {
-            if is_charge && !trigger_held {
-                self.trigger_latched = false;
-            }
+        if trigger_canceled || self.stage != WeaponStage::Ready || self.overheated {
+            self.charge_started_tick = None;
             return None;
         }
+        if self.requires_fresh_press && !trigger_pressed {
+            return None;
+        }
+        self.requires_fresh_press = false;
 
+        let mode = *def.fire_modes.get(self.mode_idx)?;
+        let mut charge_ticks = 0;
         let wants_shot = match mode {
             FireMode::SemiAuto | FireMode::MeleeSwing { .. } | FireMode::Throw { .. } => {
                 trigger_pressed && !self.trigger_latched
             }
-            FireMode::Automatic => trigger_held,
+            FireMode::Automatic => trigger_held || trigger_pressed,
             FireMode::Burst { count, .. } => {
                 if self.burst_remaining > 0 {
                     true
-                } else if trigger_pressed && !self.trigger_latched && tick >= self.burst_reset_tick {
+                } else if trigger_pressed && !self.trigger_latched && tick >= self.burst_reset_tick
+                {
                     self.burst_remaining = count;
                     self.trigger_latched = true;
                     true
@@ -257,22 +291,25 @@ impl EquippedInstance {
                     false
                 }
             }
-            FireMode::Charge { .. } => {
-                if !trigger_held && self.trigger_latched {
-                    self.trigger_latched = false;
-                    true
-                } else {
-                    false
+            FireMode::Charge { max_ticks } => {
+                if trigger_pressed && trigger_held {
+                    self.charge_started_tick.get_or_insert(tick);
                 }
+                if trigger_held {
+                    return None;
+                }
+                let started = self.charge_started_tick.take()?;
+                charge_ticks = tick.saturating_sub(started).min(u64::from(max_ticks)) as u16;
+                true
             }
         };
-        if is_charge && trigger_pressed && trigger_held {
-            self.trigger_latched = true;
-        }
         if !wants_shot {
             return None;
         }
-        if matches!(mode, FireMode::SemiAuto) {
+        if matches!(
+            mode,
+            FireMode::SemiAuto | FireMode::MeleeSwing { .. } | FireMode::Throw { .. }
+        ) {
             self.trigger_latched = true;
         }
         if def.mag_capacity > 0 && self.magazine == 0 {
@@ -287,6 +324,7 @@ impl EquippedInstance {
             self.magazine -= 1;
         }
         self.shot_occurrence = self.shot_occurrence.saturating_add(1);
+        self.last_shot_charge_ticks = charge_ticks;
         if def.heat_per_shot > 0.0 {
             self.heat += def.heat_per_shot;
             if self.heat >= def.heat_lock {
