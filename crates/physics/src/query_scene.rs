@@ -46,8 +46,7 @@ impl Layers {
     }
 }
 
-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
-pub struct SurfaceId(pub u16);
+pub use rg_core::SurfaceId;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mobility {

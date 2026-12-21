@@ -1,5 +1,7 @@
 //! Shared spatial conventions and fixed-step scheduling for RG Engine.
-use glam::{Quat, Vec3};
+#![forbid(unsafe_code)]
+
+use glam::{Quat, Vec2, Vec3};
 use std::time::Duration;
 
 pub const TICK_HZ: u32 = 60;
@@ -326,5 +328,1681 @@ mod tests {
             (transmission(&[a, b], -2.0 * Vec3::X, 2.0 * Vec3::X) - (-1.0f32).exp()).abs() < 1e-6
         );
         assert_eq!(transmission(&[a], Vec3::X, 2.0 * Vec3::X), 1.0);
+    }
+}
+
+/// Physical surface material identifier shared by physics queries, decals, and audio footsteps.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct SurfaceId(pub u16);
+
+/// Acoustic room identifier.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct RoomId(pub u32);
+
+/// Acoustic portal connecting two rooms (doorway, window, corridor opening).
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct PortalId(pub u32);
+
+/// Coarse spatial disclosure region identifier (used for nondirectional hints).
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct RegionId(pub u32);
+
+/// Sound bank asset identifier.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct SoundBankId(pub u32);
+
+/// Stable subtitle / caption key for localization lookup.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct SubtitleKey(pub u64);
+
+/// Team identifier for ownership and disclosure policy checks.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct TeamId(pub u16);
+
+/// Player seat identifier for command ownership and per-seat disclosure checks.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct SeatId(pub u16);
+
+/// Monotonic revision for secret disclosure grants and revocations.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct GrantRevision(pub u64);
+
+/// Monotonic generation bumped whenever a client connection resets or reconnects.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct ConnectionGen(pub u32);
+
+/// Owning subsystem identifier for committed events.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[repr(u8)]
+pub enum SystemId {
+    Input = 1,
+    Physics = 2,
+    Equipment = 3,
+    Effects = 4,
+    Modes = 5,
+    Story = 6,
+    Audio = 7,
+    Scripting = 8,
+    Ai = 9,
+    Navigation = 10,
+    Scenes = 11,
+    Network = 12,
+    Animation = 13,
+}
+
+impl SystemId {
+    /// Decodes a `SystemId` from its stable wire tag.
+    pub const fn from_wire(v: u8) -> Option<Self> {
+        Some(match v {
+            1 => Self::Input,
+            2 => Self::Physics,
+            3 => Self::Equipment,
+            4 => Self::Effects,
+            5 => Self::Modes,
+            6 => Self::Story,
+            7 => Self::Audio,
+            8 => Self::Scripting,
+            9 => Self::Ai,
+            10 => Self::Navigation,
+            11 => Self::Scenes,
+            12 => Self::Network,
+            13 => Self::Animation,
+            _ => return None,
+        })
+    }
+}
+
+/// Compact 16-byte ASCII BCP-47-style locale tag (lowercase normalized, no silent truncation).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct LocaleId {
+    bytes: [u8; 16],
+    len: u8,
+}
+
+impl Default for LocaleId {
+    fn default() -> Self {
+        Self::EN
+    }
+}
+
+impl LocaleId {
+    /// Default English locale tag (`"en"`).
+    pub const EN: Self = Self {
+        bytes: [b'e', b'n', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        len: 2,
+    };
+
+    /// Parses an ASCII BCP-47-style tag up to 16 bytes (alphanumeric subtags separated by single `-`).
+    /// Returns `None` for empty, oversized, non-ASCII, or malformed tags so UTF-8 is never split.
+    pub fn try_from_tag(tag: &str) -> Option<Self> {
+        let raw = tag.as_bytes();
+        if raw.is_empty() || raw.len() > 16 {
+            return None;
+        }
+        let mut bytes = [0u8; 16];
+        let mut prev_hyphen = true;
+        for (i, &b) in raw.iter().enumerate() {
+            if b == b'-' {
+                if prev_hyphen || i + 1 == raw.len() {
+                    return None;
+                }
+                bytes[i] = b'-';
+                prev_hyphen = true;
+            } else if b.is_ascii_alphanumeric() {
+                bytes[i] = b.to_ascii_lowercase();
+                prev_hyphen = false;
+            } else {
+                return None;
+            }
+        }
+        Some(Self {
+            bytes,
+            len: raw.len() as u8,
+        })
+    }
+
+    /// Returns the normalized lowercase ASCII tag.
+    pub fn as_str(&self) -> &str {
+        std::str::from_utf8(&self.bytes[..usize::from(self.len)]).unwrap_or("en")
+    }
+}
+
+impl std::fmt::Display for LocaleId {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+/// Discriminates player command-initiated actions from system-initiated actions.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum ActionOrigin {
+    Command { seat: SeatId, seq: u32 },
+    System { seq: u32 },
+}
+
+/// Actor-scoped action instance identity preventing cross-actor and command/system collisions.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct ActionInstanceId {
+    pub epoch: u64,
+    pub actor: EntityId,
+    pub actor_gen: u32,
+    pub origin: ActionOrigin,
+    pub ordinal: u32,
+}
+
+/// Committed event identity scoped to epoch, tick, producing subsystem, and deterministic order.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct EventId {
+    pub epoch: u64,
+    pub tick: u64,
+    pub system: SystemId,
+    pub order: u32,
+}
+
+/// Deduplication key shared by audio voices and caption cues across prediction and reconciliation.
+///
+/// When `event` is `Some`, the cue is keyed by that committed [`EventId`] and never collides with
+/// action-keyed cues (`event: None`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct CueKey {
+    pub action: ActionInstanceId,
+    pub event: Option<EventId>,
+    pub kind: u16,
+    pub stage: u16,
+    pub occurrence: u32,
+    pub layer: u16,
+    pub sub_index: u16,
+}
+
+impl CueKey {
+    /// Builds a cue key for a specific actor action stage, occurrence, layer, and sub-element.
+    pub const fn for_action(
+        action: ActionInstanceId,
+        kind: u16,
+        stage: u16,
+        occurrence: u32,
+        layer: u16,
+        sub_index: u16,
+    ) -> Self {
+        Self {
+            action,
+            event: None,
+            kind,
+            stage,
+            occurrence,
+            layer,
+            sub_index,
+        }
+    }
+
+    /// Builds a cue key anchored directly to a committed world event.
+    pub const fn for_event(event: EventId, kind: u16, layer: u16) -> Self {
+        Self {
+            action: ActionInstanceId {
+                epoch: event.epoch,
+                actor: EntityId::new(event.epoch, 0),
+                actor_gen: 0,
+                origin: ActionOrigin::System { seq: event.order },
+                ordinal: 0,
+            },
+            event: Some(event),
+            kind,
+            stage: 0,
+            occurrence: 0,
+            layer,
+            sub_index: 0,
+        }
+    }
+
+    /// Returns a copy with an updated `sub_index` (for multi-pellet or layered sub-cues).
+    pub const fn with_sub_index(mut self, sub_index: u16) -> Self {
+        self.sub_index = sub_index;
+        self
+    }
+}
+
+/// Deterministic little-endian FNV-1a 64-bit streaming digest for replay and command checkpoints.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct StateDigest {
+    state: u64,
+}
+
+impl Default for StateDigest {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl StateDigest {
+    const OFFSET_BASIS: u64 = 0xcbf2_9ce4_8422_2325;
+    const PRIME: u64 = 0x0100_0000_01b3;
+
+    pub const fn new() -> Self {
+        Self {
+            state: Self::OFFSET_BASIS,
+        }
+    }
+
+    pub fn write_u8(&mut self, v: u8) {
+        self.state ^= u64::from(v);
+        self.state = self.state.wrapping_mul(Self::PRIME);
+    }
+
+    pub fn write_bool(&mut self, v: bool) {
+        self.write_u8(u8::from(v));
+    }
+
+    pub fn write_u16(&mut self, v: u16) {
+        self.write_bytes(&v.to_le_bytes());
+    }
+
+    pub fn write_i16(&mut self, v: i16) {
+        self.write_bytes(&v.to_le_bytes());
+    }
+
+    pub fn write_u32(&mut self, v: u32) {
+        self.write_bytes(&v.to_le_bytes());
+    }
+
+    pub fn write_i32(&mut self, v: i32) {
+        self.write_bytes(&v.to_le_bytes());
+    }
+
+    pub fn write_u64(&mut self, v: u64) {
+        self.write_bytes(&v.to_le_bytes());
+    }
+
+    pub fn write_i64(&mut self, v: i64) {
+        self.write_bytes(&v.to_le_bytes());
+    }
+
+    pub fn write_u128(&mut self, v: u128) {
+        self.write_bytes(&v.to_le_bytes());
+    }
+
+    /// Mixes raw IEEE-754 bit representation (little-endian). Sign of zero and NaN payloads are preserved.
+    pub fn write_f32_bits(&mut self, v: f32) {
+        self.write_u32(v.to_bits());
+    }
+
+    pub fn write_bytes(&mut self, bytes: &[u8]) {
+        for &b in bytes {
+            self.write_u8(b);
+        }
+    }
+
+    /// Mixes a little-endian `u64` byte length prefix followed by `bytes` to prevent concatenation ambiguity.
+    pub fn write_bytes_len_prefixed(&mut self, bytes: &[u8]) {
+        self.write_u64(bytes.len() as u64);
+        self.write_bytes(bytes);
+    }
+
+    pub const fn finish(&self) -> u64 {
+        self.state
+    }
+}
+
+/// Permitted spatial precision when disclosing an event to a specific listener.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum DisclosureLevel {
+    Hidden,
+    CoarseRegion { region: RegionId },
+    Exact { position: Vec3 },
+    ListenerLocal,
+}
+
+/// Explicit audience restriction attached to an emitted event before oracle rules run.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum AudiencePolicy {
+    Public,
+    TeamOnly(TeamId),
+    OwnerOnly(SeatId),
+}
+
+/// Authorization result returned by a [`DisclosureOracle`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct DisclosureDecision {
+    pub level: DisclosureLevel,
+    pub grant_revision: GrantRevision,
+}
+
+/// Authoritative secrecy policy hook evaluated before audio or caption emission.
+pub trait DisclosureOracle {
+    #[allow(clippy::too_many_arguments)]
+    fn authorize(
+        &self,
+        source_team: Option<TeamId>,
+        source_owner: Option<SeatId>,
+        audience: AudiencePolicy,
+        world_pos: Vec3,
+        coarse_region: Option<RegionId>,
+        listener_seat: SeatId,
+        listener_team: Option<TeamId>,
+    ) -> DisclosureDecision;
+}
+
+/// Non-secret scene oracle that rejects non-finite positions and honors `AudiencePolicy`.
+#[derive(Debug, Default, Clone, Copy)]
+pub struct AllowAllDisclosure {
+    pub revision: GrantRevision,
+}
+
+impl DisclosureOracle for AllowAllDisclosure {
+    fn authorize(
+        &self,
+        _source_team: Option<TeamId>,
+        _source_owner: Option<SeatId>,
+        audience: AudiencePolicy,
+        world_pos: Vec3,
+        _coarse_region: Option<RegionId>,
+        listener_seat: SeatId,
+        listener_team: Option<TeamId>,
+    ) -> DisclosureDecision {
+        let allowed = world_pos.is_finite()
+            && match audience {
+                AudiencePolicy::Public => true,
+                AudiencePolicy::TeamOnly(team) => listener_team == Some(team),
+                AudiencePolicy::OwnerOnly(seat) => listener_seat == seat,
+            };
+        DisclosureDecision {
+            level: if allowed {
+                DisclosureLevel::Exact {
+                    position: world_pos,
+                }
+            } else {
+                DisclosureLevel::Hidden
+            },
+            grant_revision: self.revision,
+        }
+    }
+}
+
+/// Watchdog-style disclosure rule scoped exclusively to `owner_team`.
+///
+/// Strictly enforces `audience`, rejects non-finite positions, leaves events belonging to other
+/// teams or neutral world sources governed solely by `audience`, and never leaks caller-supplied
+/// `coarse_region` when `self.hint_region` is `None`.
+#[derive(Debug, Clone, Copy)]
+pub struct TeamDisclosureRule {
+    pub owner_team: TeamId,
+    pub exact_revealed_to_enemies: bool,
+    pub hint_region: Option<RegionId>,
+    pub revision: GrantRevision,
+}
+
+impl DisclosureOracle for TeamDisclosureRule {
+    fn authorize(
+        &self,
+        source_team: Option<TeamId>,
+        source_owner: Option<SeatId>,
+        audience: AudiencePolicy,
+        world_pos: Vec3,
+        _coarse_region: Option<RegionId>,
+        listener_seat: SeatId,
+        listener_team: Option<TeamId>,
+    ) -> DisclosureDecision {
+        if !world_pos.is_finite() {
+            return DisclosureDecision {
+                level: DisclosureLevel::Hidden,
+                grant_revision: self.revision,
+            };
+        }
+
+        let audience_allowed = match audience {
+            AudiencePolicy::Public => true,
+            AudiencePolicy::TeamOnly(team) => listener_team == Some(team),
+            AudiencePolicy::OwnerOnly(seat) => listener_seat == seat,
+        };
+        if !audience_allowed {
+            return DisclosureDecision {
+                level: DisclosureLevel::Hidden,
+                grant_revision: self.revision,
+            };
+        }
+
+        let is_owner_team_secret = source_team == Some(self.owner_team);
+        let level = if !is_owner_team_secret
+            || listener_team == Some(self.owner_team)
+            || source_owner == Some(listener_seat)
+            || matches!(audience, AudiencePolicy::OwnerOnly(_))
+            || self.exact_revealed_to_enemies
+        {
+            DisclosureLevel::Exact {
+                position: world_pos,
+            }
+        } else if let Some(region) = self.hint_region {
+            DisclosureLevel::CoarseRegion { region }
+        } else {
+            DisclosureLevel::Hidden
+        };
+
+        DisclosureDecision {
+            level,
+            grant_revision: self.revision,
+        }
+    }
+}
+
+/// Optional directional cue allowed on captions.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum CaptionDirection {
+    /// No direction permitted (dialogue, UI, listener-local, or hidden precision).
+    None,
+    /// Horizontal angle in radians relative to listener forward (`0.0` = ahead, `+PI/2` = right, `-PI/2` = left).
+    /// Opposite sign to right-handed `+Y` yaw where positive yaw turns left.
+    HorizontalAngleRad(f32),
+    /// Nondirectional coarse region label only.
+    RegionOnly(RegionId),
+}
+
+/// Caption category allowing players to toggle dialogue vs SFX independently.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum CaptionCategory {
+    Dialogue,
+    #[default]
+    Sfx,
+    Hazard,
+    Ui,
+}
+
+/// Authorized subtitle / caption cue emitted even when audio output is muted.
+///
+/// Active over the half-open tick interval `[start_tick, expires_at_tick)`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CaptionCue {
+    pub event_id: EventId,
+    pub cue_key: CueKey,
+    pub subtitle_key: SubtitleKey,
+    pub text: Option<String>,
+    pub speaker: Option<EntityId>,
+    pub category: CaptionCategory,
+    pub is_prediction: bool,
+    pub locale: LocaleId,
+    pub priority: u8,
+    pub direction: CaptionDirection,
+    /// Exclusive expiration tick (`active` iff `tick < expires_at_tick`).
+    pub expires_at_tick: u64,
+    pub source_gen: u32,
+    pub grant_revision: GrantRevision,
+}
+
+impl CaptionCue {
+    /// Redacts speaker identity and directional precision to match the authorized disclosure level.
+    /// Returns `None` when `level` is [`DisclosureLevel::Hidden`].
+    pub fn redacted_for(mut self, level: DisclosureLevel) -> Option<Self> {
+        match level {
+            DisclosureLevel::Hidden => None,
+            DisclosureLevel::CoarseRegion { region } => {
+                self.speaker = None;
+                self.direction = CaptionDirection::RegionOnly(region);
+                Some(self)
+            }
+            DisclosureLevel::ListenerLocal => {
+                self.direction = CaptionDirection::None;
+                Some(self)
+            }
+            DisclosureLevel::Exact { .. } => {
+                if let CaptionDirection::HorizontalAngleRad(angle) = self.direction
+                    && !angle.is_finite()
+                {
+                    self.direction = CaptionDirection::None;
+                }
+                Some(self)
+            }
+        }
+    }
+
+    /// Returns `true` while `tick` lies before the exclusive `expires_at_tick` boundary.
+    pub const fn is_active_at(&self, tick: u64) -> bool {
+        tick < self.expires_at_tick
+    }
+}
+
+/// Canonical logical actions shared across keyboard, mouse, controller, touch, and bots.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[repr(u16)]
+pub enum ActionId {
+    Move = 0,
+    Look = 1,
+    Jump = 2,
+    Crouch = 3,
+    Sprint = 4,
+    Fire = 5,
+    Aim = 6,
+    Reload = 7,
+    Interact = 8,
+    Melee = 9,
+    Throw = 10,
+    AbilityPrimary = 11,
+    AbilitySecondary = 12,
+    WeaponNext = 13,
+    WeaponPrev = 14,
+    FireModeToggle = 15,
+    /// Built-in weapon slots 1..=4 (additional slots map to `Custom`).
+    WeaponSlot1 = 16,
+    WeaponSlot2 = 17,
+    WeaponSlot3 = 18,
+    WeaponSlot4 = 19,
+    Scoreboard = 20,
+    Pause = 21,
+    MenuConfirm = 22,
+    MenuCancel = 23,
+    DialogueSelect = 24,
+    Ping = 25,
+    PushToTalk = 26,
+    MenuUp = 27,
+    MenuDown = 28,
+    MenuLeft = 29,
+    MenuRight = 30,
+    /// Project-defined digital action (`0..=32` fit in `held_mask: u64` and wire bytes `31..=63`).
+    Custom(u8),
+}
+
+impl ActionId {
+    /// Returns the bit index inside `held_mask: u64`, or `None` for continuous or `Custom(33..=255)`.
+    pub const fn bit_index(self) -> Option<u32> {
+        let raw = match self {
+            Self::Move | Self::Look => return None,
+            Self::Jump => 2,
+            Self::Crouch => 3,
+            Self::Sprint => 4,
+            Self::Fire => 5,
+            Self::Aim => 6,
+            Self::Reload => 7,
+            Self::Interact => 8,
+            Self::Melee => 9,
+            Self::Throw => 10,
+            Self::AbilityPrimary => 11,
+            Self::AbilitySecondary => 12,
+            Self::WeaponNext => 13,
+            Self::WeaponPrev => 14,
+            Self::FireModeToggle => 15,
+            Self::WeaponSlot1 => 16,
+            Self::WeaponSlot2 => 17,
+            Self::WeaponSlot3 => 18,
+            Self::WeaponSlot4 => 19,
+            Self::Scoreboard => 20,
+            Self::Pause => 21,
+            Self::MenuConfirm => 22,
+            Self::MenuCancel => 23,
+            Self::DialogueSelect => 24,
+            Self::Ping => 25,
+            Self::PushToTalk => 26,
+            Self::MenuUp => 27,
+            Self::MenuDown => 28,
+            Self::MenuLeft => 29,
+            Self::MenuRight => 30,
+            Self::Custom(idx) => {
+                if idx <= 32 {
+                    31 + idx as u32
+                } else {
+                    return None;
+                }
+            }
+        };
+        Some(raw)
+    }
+
+    /// Lossless compact wire encoding (`0..=63`). Returns `None` for unencodable `Custom(33..=255)`.
+    pub const fn try_to_wire(&self) -> Option<u8> {
+        Some(match *self {
+            Self::Move => 0,
+            Self::Look => 1,
+            Self::Jump => 2,
+            Self::Crouch => 3,
+            Self::Sprint => 4,
+            Self::Fire => 5,
+            Self::Aim => 6,
+            Self::Reload => 7,
+            Self::Interact => 8,
+            Self::Melee => 9,
+            Self::Throw => 10,
+            Self::AbilityPrimary => 11,
+            Self::AbilitySecondary => 12,
+            Self::WeaponNext => 13,
+            Self::WeaponPrev => 14,
+            Self::FireModeToggle => 15,
+            Self::WeaponSlot1 => 16,
+            Self::WeaponSlot2 => 17,
+            Self::WeaponSlot3 => 18,
+            Self::WeaponSlot4 => 19,
+            Self::Scoreboard => 20,
+            Self::Pause => 21,
+            Self::MenuConfirm => 22,
+            Self::MenuCancel => 23,
+            Self::DialogueSelect => 24,
+            Self::Ping => 25,
+            Self::PushToTalk => 26,
+            Self::MenuUp => 27,
+            Self::MenuDown => 28,
+            Self::MenuLeft => 29,
+            Self::MenuRight => 30,
+            Self::Custom(idx) if idx <= 32 => 31 + idx,
+            Self::Custom(_) => return None,
+        })
+    }
+
+    /// Decodes an `ActionId` from wire byte `0..=63`.
+    pub const fn from_wire(v: u8) -> Option<Self> {
+        Some(match v {
+            0 => Self::Move,
+            1 => Self::Look,
+            2 => Self::Jump,
+            3 => Self::Crouch,
+            4 => Self::Sprint,
+            5 => Self::Fire,
+            6 => Self::Aim,
+            7 => Self::Reload,
+            8 => Self::Interact,
+            9 => Self::Melee,
+            10 => Self::Throw,
+            11 => Self::AbilityPrimary,
+            12 => Self::AbilitySecondary,
+            13 => Self::WeaponNext,
+            14 => Self::WeaponPrev,
+            15 => Self::FireModeToggle,
+            16 => Self::WeaponSlot1,
+            17 => Self::WeaponSlot2,
+            18 => Self::WeaponSlot3,
+            19 => Self::WeaponSlot4,
+            20 => Self::Scoreboard,
+            21 => Self::Pause,
+            22 => Self::MenuConfirm,
+            23 => Self::MenuCancel,
+            24 => Self::DialogueSelect,
+            25 => Self::Ping,
+            26 => Self::PushToTalk,
+            27 => Self::MenuUp,
+            28 => Self::MenuDown,
+            29 => Self::MenuLeft,
+            30 => Self::MenuRight,
+            31..=63 => Self::Custom(v - 31),
+            _ => return None,
+        })
+    }
+}
+
+/// Recorded input device category for fairness and telemetry policies.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash)]
+#[repr(u8)]
+pub enum InputCategory {
+    #[default]
+    KeyboardMouse = 0,
+    Gamepad = 1,
+    Touch = 2,
+    TouchGyro = 3,
+    Bot = 4,
+    NeutralFallback = 5,
+}
+
+impl InputCategory {
+    pub const fn from_wire(v: u8) -> Option<Self> {
+        Some(match v {
+            0 => Self::KeyboardMouse,
+            1 => Self::Gamepad,
+            2 => Self::Touch,
+            3 => Self::TouchGyro,
+            4 => Self::Bot,
+            5 => Self::NeutralFallback,
+            _ => return None,
+        })
+    }
+}
+
+/// Discrete action edge kind distinguishing deliberate releases from synthetic cancellations.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[repr(u8)]
+pub enum ActionEdgeKind {
+    Pressed = 0,
+    Released = 1,
+    Canceled = 2,
+}
+
+impl ActionEdgeKind {
+    pub const fn from_wire(v: u8) -> Option<Self> {
+        Some(match v {
+            0 => Self::Pressed,
+            1 => Self::Released,
+            2 => Self::Canceled,
+            _ => return None,
+        })
+    }
+}
+
+/// Ordered edge event captured within one fixed-tick window.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct ActionEdge {
+    pub action: ActionId,
+    pub kind: ActionEdgeKind,
+    pub subtick_offset_ns: u32,
+    pub order: u16,
+}
+
+/// Bounded aim-assistance correction recorded inside a command under an explicit policy.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct AimAssistAdjustment {
+    pub yaw_q: i32,
+    pub pitch_q: i16,
+}
+
+/// Shared quantization constants for client prediction, replay, and server validation.
+pub mod quant {
+    pub const MOVE_SCALE: f64 = 32_767.0;
+    pub const MIN_MOVE_Q: i16 = -32_767;
+    pub const MAX_MOVE_Q: i16 = 32_767;
+    /// Look angles quantized at 10,000 steps per radian (~0.00573 deg/step).
+    pub const ANGLE_STEPS_PER_RAD: f64 = 10_000.0;
+    /// Maximum allowed look delta per tick (~31.4 rad = 1800 deg/tick sanity bound).
+    pub const MAX_LOOK_DELTA_Q: i32 = 314_159;
+    /// Wrapped yaw bounds in `[-pi, pi)` quantized steps.
+    pub const MIN_AIM_YAW_Q: i32 = -31_416;
+    pub const MAX_AIM_YAW_Q: i32 = 31_415;
+    /// Clamped pitch bounds in `[-pi/2, pi/2]` quantized steps.
+    pub const MIN_AIM_PITCH_Q: i16 = -15_708;
+    pub const MAX_AIM_PITCH_Q: i16 = 15_708;
+    /// Maximum recorded aim-assist delta per tick.
+    pub const MAX_AIM_ASSIST_YAW_Q: i32 = 5_000;
+    pub const MAX_AIM_ASSIST_PITCH_Q: i16 = 5_000;
+    pub const MAX_EDGES_PER_TICK: usize = 16;
+    /// Upper bound on subtick offset in nanoseconds for one `TICK_HZ` tick window (rounded up).
+    pub const MAX_SUBTICK_OFFSET_NS: u32 = 1_000_000_000u64.div_ceil(crate::TICK_HZ as u64) as u32;
+}
+
+/// Validation failure returned by [`TickCommand::validate`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CommandValidationError {
+    MoveOutOfRange,
+    LookDeltaOutOfRange,
+    AimAngleOutOfRange,
+    AimAssistOutOfRange,
+    TooManyEdges,
+    InvalidEdgeAction,
+    SubtickOutOfRange,
+}
+
+/// Deterministic fixed-tick player command shared across input, physics, replay, and networking.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TickCommand {
+    pub session_epoch: u64,
+    pub connection_gen: ConnectionGen,
+    pub focus_gen: u32,
+    pub seat: SeatId,
+    pub sequence: u32,
+    pub intended_tick: u64,
+    pub rendered_view_tick: Option<u64>,
+    pub category: InputCategory,
+    pub move_x_q: i16,
+    pub move_y_q: i16,
+    pub look_yaw_delta_q: i32,
+    pub look_pitch_delta_q: i32,
+    pub aim_yaw_q: i32,
+    pub aim_pitch_q: i16,
+    pub edges: Vec<ActionEdge>,
+    pub edges_truncated: bool,
+    pub held_mask: u64,
+    pub aim_assist: AimAssistAdjustment,
+    pub is_substituted: bool,
+}
+
+impl Default for TickCommand {
+    fn default() -> Self {
+        Self::neutral(0, ConnectionGen(0), 0, SeatId(0), 0, 0)
+    }
+}
+
+impl TickCommand {
+    /// Constructs a zeroed neutral command for the supplied session identity and tick.
+    pub fn neutral(
+        session_epoch: u64,
+        connection_gen: ConnectionGen,
+        focus_gen: u32,
+        seat: SeatId,
+        sequence: u32,
+        intended_tick: u64,
+    ) -> Self {
+        Self {
+            session_epoch,
+            connection_gen,
+            focus_gen,
+            seat,
+            sequence,
+            intended_tick,
+            rendered_view_tick: None,
+            category: InputCategory::NeutralFallback,
+            move_x_q: 0,
+            move_y_q: 0,
+            look_yaw_delta_q: 0,
+            look_pitch_delta_q: 0,
+            aim_yaw_q: 0,
+            aim_pitch_q: 0,
+            edges: Vec::new(),
+            edges_truncated: false,
+            held_mask: 0,
+            aim_assist: AimAssistAdjustment::default(),
+            is_substituted: false,
+        }
+    }
+
+    /// Validates all quantized ranges, edge count, wire encodability, and subtick offsets without `.abs()`.
+    pub fn validate(&self) -> Result<(), CommandValidationError> {
+        if !(quant::MIN_MOVE_Q..=quant::MAX_MOVE_Q).contains(&self.move_x_q)
+            || !(quant::MIN_MOVE_Q..=quant::MAX_MOVE_Q).contains(&self.move_y_q)
+        {
+            return Err(CommandValidationError::MoveOutOfRange);
+        }
+        if !(-quant::MAX_LOOK_DELTA_Q..=quant::MAX_LOOK_DELTA_Q).contains(&self.look_yaw_delta_q)
+            || !(-quant::MAX_LOOK_DELTA_Q..=quant::MAX_LOOK_DELTA_Q)
+                .contains(&self.look_pitch_delta_q)
+        {
+            return Err(CommandValidationError::LookDeltaOutOfRange);
+        }
+        if !(quant::MIN_AIM_YAW_Q..=quant::MAX_AIM_YAW_Q).contains(&self.aim_yaw_q)
+            || !(quant::MIN_AIM_PITCH_Q..=quant::MAX_AIM_PITCH_Q).contains(&self.aim_pitch_q)
+        {
+            return Err(CommandValidationError::AimAngleOutOfRange);
+        }
+        if !(-quant::MAX_AIM_ASSIST_YAW_Q..=quant::MAX_AIM_ASSIST_YAW_Q)
+            .contains(&self.aim_assist.yaw_q)
+            || !(-quant::MAX_AIM_ASSIST_PITCH_Q..=quant::MAX_AIM_ASSIST_PITCH_Q)
+                .contains(&self.aim_assist.pitch_q)
+        {
+            return Err(CommandValidationError::AimAssistOutOfRange);
+        }
+        if self.edges.len() > quant::MAX_EDGES_PER_TICK {
+            return Err(CommandValidationError::TooManyEdges);
+        }
+        for edge in &self.edges {
+            if edge.action.try_to_wire().is_none() {
+                return Err(CommandValidationError::InvalidEdgeAction);
+            }
+            if edge.subtick_offset_ns > quant::MAX_SUBTICK_OFFSET_NS {
+                return Err(CommandValidationError::SubtickOutOfRange);
+            }
+        }
+        Ok(())
+    }
+
+    /// Decodes movement into a unit-disk-clamped `Vec2` (`+X` right, `+Y` forward along `-Z`).
+    pub fn move_vec(&self) -> Vec2 {
+        let x = self.move_x_q.max(quant::MIN_MOVE_Q) as f32 / quant::MOVE_SCALE as f32;
+        let y = self.move_y_q.max(quant::MIN_MOVE_Q) as f32 / quant::MOVE_SCALE as f32;
+        let v = Vec2::new(x, y);
+        let len_sq = v.length_squared();
+        if len_sq > 1.0 {
+            v / len_sq.sqrt()
+        } else {
+            v
+        }
+    }
+
+    /// Decodes quantized look delta `(yaw_rad, pitch_rad)`.
+    pub fn look_delta_rad(&self) -> (f32, f32) {
+        (
+            (f64::from(self.look_yaw_delta_q) / quant::ANGLE_STEPS_PER_RAD) as f32,
+            (f64::from(self.look_pitch_delta_q) / quant::ANGLE_STEPS_PER_RAD) as f32,
+        )
+    }
+
+    /// Decodes quantized absolute aim angles `(yaw_rad, pitch_rad)`.
+    pub fn aim_angles_rad(&self) -> (f32, f32) {
+        (
+            (f64::from(self.aim_yaw_q) / quant::ANGLE_STEPS_PER_RAD) as f32,
+            (f64::from(self.aim_pitch_q) / quant::ANGLE_STEPS_PER_RAD) as f32,
+        )
+    }
+
+    pub const fn is_held(&self, action: ActionId) -> bool {
+        match action.bit_index() {
+            Some(bit) => (self.held_mask & (1u64 << bit)) != 0,
+            None => false,
+        }
+    }
+
+    pub fn press_count(&self, action: ActionId) -> usize {
+        self.edges
+            .iter()
+            .filter(|e| e.action == action && e.kind == ActionEdgeKind::Pressed)
+            .count()
+    }
+
+    pub fn was_pressed(&self, action: ActionId) -> bool {
+        self.press_count(action) > 0
+    }
+
+    pub fn was_released(&self, action: ActionId) -> bool {
+        self.edges
+            .iter()
+            .any(|e| e.action == action && e.kind == ActionEdgeKind::Released)
+    }
+
+    pub fn was_canceled(&self, action: ActionId) -> bool {
+        self.edges
+            .iter()
+            .any(|e| e.action == action && e.kind == ActionEdgeKind::Canceled)
+    }
+
+    /// Mixes all command fields losslessly into `d` without wire-aliasing or count truncation.
+    pub fn hash_into(&self, d: &mut StateDigest) {
+        d.write_u64(self.session_epoch);
+        d.write_u32(self.connection_gen.0);
+        d.write_u32(self.focus_gen);
+        d.write_u16(self.seat.0);
+        d.write_u32(self.sequence);
+        d.write_u64(self.intended_tick);
+        match self.rendered_view_tick {
+            Some(tick) => {
+                d.write_bool(true);
+                d.write_u64(tick);
+            }
+            None => d.write_bool(false),
+        }
+        d.write_u8(self.category as u8);
+        d.write_i16(self.move_x_q);
+        d.write_i16(self.move_y_q);
+        d.write_i32(self.look_yaw_delta_q);
+        d.write_i32(self.look_pitch_delta_q);
+        d.write_i32(self.aim_yaw_q);
+        d.write_i16(self.aim_pitch_q);
+        d.write_u64(self.held_mask);
+        d.write_i32(self.aim_assist.yaw_q);
+        d.write_i16(self.aim_assist.pitch_q);
+        d.write_bool(self.edges_truncated);
+        d.write_bool(self.is_substituted);
+        d.write_u64(self.edges.len() as u64);
+        for edge in &self.edges {
+            match edge.action.try_to_wire() {
+                Some(wire) => {
+                    d.write_u8(1);
+                    d.write_u8(wire);
+                }
+                None => {
+                    d.write_u8(0);
+                    let raw = match edge.action {
+                        ActionId::Custom(idx) => idx,
+                        _ => unreachable!("all non-custom ActionId variants have wire encodings"),
+                    };
+                    d.write_u8(raw);
+                }
+            }
+            d.write_u8(edge.kind as u8);
+            d.write_u32(edge.subtick_offset_ns);
+            d.write_u16(edge.order);
+        }
+    }
+}
+
+/// Touch widget kind shared between input hit-testing and HUD rendering.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum TouchControlKind {
+    VirtualStick,
+    LookDragRegion,
+    Button(ActionId),
+}
+
+/// Rectangle in logical safe-area units (top-left origin, `+X` right, `+Y` down).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct TouchControlRect {
+    pub x: f32,
+    pub y: f32,
+    pub width: f32,
+    pub height: f32,
+}
+
+impl TouchControlRect {
+    /// Overflow-safe half-open `[x, x + width) × [y, y + height)` containment test.
+    pub fn contains(&self, px: f32, py: f32) -> bool {
+        if !self.x.is_finite()
+            || !self.y.is_finite()
+            || !self.width.is_finite()
+            || !self.height.is_finite()
+            || self.width <= 0.0
+            || self.height <= 0.0
+            || !px.is_finite()
+            || !py.is_finite()
+        {
+            return false;
+        }
+        let dx = f64::from(px) - f64::from(self.x);
+        let dy = f64::from(py) - f64::from(self.y);
+        dx >= 0.0 && dy >= 0.0 && dx < f64::from(self.width) && dy < f64::from(self.height)
+    }
+
+    /// Center point in logical safe-area units (computed in `f64` to avoid `x + width` overflow).
+    pub fn center(&self) -> (f32, f32) {
+        (
+            (f64::from(self.x) + f64::from(self.width) * 0.5) as f32,
+            (f64::from(self.y) + f64::from(self.height) * 0.5) as f32,
+        )
+    }
+}
+
+/// Snapshot of one touch widget for HUD rendering.
+///
+/// `rect` is expressed in logical safe-area units (`+X` right, `+Y` down from safe-area top-left).
+/// `stick_offset` is normalized in `[-1.0, 1.0]` with `+X = right` and `+Y = up/forward`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct TouchControlLayoutSnapshot {
+    pub widget_id: u16,
+    pub kind: TouchControlKind,
+    pub rect: TouchControlRect,
+    pub is_active: bool,
+    pub stick_offset: (f32, f32),
+}
+
+/// Listener position, orientation, and current acoustic room shared between Camera and Audio.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct AudioListenerState {
+    pub position: Vec3,
+    pub rotation: Quat,
+    pub room: RoomId,
+}
+
+impl AudioListenerState {
+    /// Builds a listener state from a right-handed world [`Pose`] (`-Z` forward, `+Y` up, `+X` right).
+    pub fn from_pose(pose: Pose, room: RoomId) -> Self {
+        Self {
+            position: pose.position(),
+            rotation: pose.rotation(),
+            room,
+        }
+    }
+
+    /// Transforms a world-space offset `(source - listener)` into **audio listener space**:
+    /// `(+right, +up, +ahead)`. This intentionally negates the world/camera local `-Z` forward axis
+    /// so `z > 0` means in front of the listener; do not treat the returned vector as right-handed
+    /// world space.
+    pub fn world_to_listener_audio(&self, world_offset: Vec3) -> Vec3 {
+        let len_sq = self.rotation.length_squared();
+        let rot = if len_sq.is_finite() && len_sq >= 1e-12 {
+            self.rotation.normalize()
+        } else {
+            Quat::IDENTITY
+        };
+        let local = rot.conjugate() * world_offset;
+        Vec3::new(local.x, local.y, -local.z)
+    }
+}
+
+/// Live acoustic transmission state of a doorway or room opening.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PortalAcousticState {
+    pub portal: PortalId,
+    pub room_a: RoomId,
+    pub room_b: RoomId,
+    pub position: Vec3,
+    /// `0.0` = fully closed, `1.0` = fully open. Non-finite/NaN values fail-safe to `0.0` (closed).
+    pub open_fraction: f32,
+    /// Transmission loss in dB when fully closed (clamped `>= 0.0`; non-finite becomes `40.0` dB).
+    pub closed_loss_db: f32,
+    /// Transmission loss in dB when fully open (clamped `>= 0.0`; non-finite becomes `40.0` dB).
+    pub open_loss_db: f32,
+    pub portal_revision: u64,
+}
+
+impl PortalAcousticState {
+    /// Conservative blocked attenuation in dB used when portal loss inputs are non-finite.
+    pub const FALLBACK_BLOCKED_LOSS_DB: f32 = 40.0;
+
+    /// Computes nonnegative finite transmission loss in dB with fail-safe handling for NaN/Inf inputs.
+    pub fn current_loss_db(&self) -> f32 {
+        let f = if self.open_fraction.is_finite() {
+            self.open_fraction.clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+        let closed = if self.closed_loss_db.is_finite() {
+            self.closed_loss_db.max(0.0)
+        } else {
+            Self::FALLBACK_BLOCKED_LOSS_DB
+        };
+        let open = if self.open_loss_db.is_finite() {
+            self.open_loss_db.max(0.0)
+        } else {
+            Self::FALLBACK_BLOCKED_LOSS_DB
+        };
+        let loss = closed + (open - closed) * f;
+        if loss.is_finite() {
+            loss.max(0.0)
+        } else {
+            Self::FALLBACK_BLOCKED_LOSS_DB
+        }
+    }
+}
+
+/// Direct-path occlusion result returned by an [`AcousticOccluder`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct OcclusionResult {
+    pub loss_db: f32,
+    pub budget_exhausted: bool,
+}
+
+impl OcclusionResult {
+    pub const CLEAR: Self = Self {
+        loss_db: 0.0,
+        budget_exhausted: false,
+    };
+
+    pub const BUDGET_EXHAUSTED: Self = Self {
+        loss_db: PortalAcousticState::FALLBACK_BLOCKED_LOSS_DB,
+        budget_exhausted: true,
+    };
+}
+
+/// Bounded ray-query hook implemented by physics for direct-path acoustic occlusion.
+pub trait AcousticOccluder {
+    fn trace_occlusion_loss_db(&self, from: Vec3, to: Vec3) -> OcclusionResult;
+}
+
+/// Zero-occlusion stub for dry testing or portal-only propagation.
+#[derive(Debug, Default, Clone, Copy)]
+pub struct NoOcclusion;
+
+impl AcousticOccluder for NoOcclusion {
+    fn trace_occlusion_loss_db(&self, _from: Vec3, _to: Vec3) -> OcclusionResult {
+        OcclusionResult::CLEAR
+    }
+}
+
+/// Cross-platform audio telemetry snapshot (fixed-width `u64` byte counters for native/WASM parity).
+#[derive(Debug, Default, Clone, Copy, PartialEq)]
+pub struct AudioStatusSnapshot {
+    pub active_voices: u32,
+    pub virtualized_voices: u32,
+    pub dropped_voices: u64,
+    pub underruns: u64,
+    pub decoded_bank_bytes: u64,
+    pub stream_buffer_bytes: u64,
+    pub peak_linear: f32,
+    pub output_latency_ms: f32,
+    pub awaiting_user_gesture: bool,
+    pub sample_rate: u32,
+    pub playback_gen: u32,
+}
+
+/// Shared numeric tolerances across geometry, physics, rendering, and audio handoffs.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct NumericTolerances {
+    pub position_eps: f32,
+    pub unit_length_eps: f32,
+    pub contact_margin: f32,
+    pub tie_meters: f32,
+    pub angle_eps_rad: f32,
+}
+
+impl Default for NumericTolerances {
+    fn default() -> Self {
+        Self {
+            position_eps: 1e-5,
+            unit_length_eps: 1e-6,
+            contact_margin: 1e-3,
+            tie_meters: 1e-5,
+            angle_eps_rad: 1e-5,
+        }
+    }
+}
+
+/// Engine, project schema, and wire protocol version identifiers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct EngineVersions {
+    pub engine_major: u16,
+    pub engine_minor: u16,
+    pub engine_patch: u16,
+    pub project_schema: u32,
+    pub protocol: u32,
+}
+
+impl Default for EngineVersions {
+    fn default() -> Self {
+        Self {
+            engine_major: 0,
+            engine_minor: 1,
+            engine_patch: 0,
+            project_schema: 1,
+            protocol: 1,
+        }
+    }
+}
+
+/// Host lifecycle events routed to input, audio, and rendering recovery paths.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum PlatformLifecycleEvent {
+    Suspend,
+    Resume,
+    FocusLost,
+    FocusGained,
+    Resize { width: u32, height: u32 },
+    DeviceLost,
+    AudioOutputLost,
+    AudioOutputRestored,
+    UserGestureUnlocked,
+}
+
+#[cfg(test)]
+mod contract_tests {
+    use super::*;
+
+    #[test]
+    fn cue_keys_distinguish_actors_origins_and_events() {
+        let a1 = ActionInstanceId {
+            epoch: 1,
+            actor: EntityId::new(1, 10),
+            actor_gen: 1,
+            origin: ActionOrigin::System { seq: 0 },
+            ordinal: 1,
+        };
+        let a2 = ActionInstanceId {
+            actor: EntityId::new(1, 11),
+            ..a1
+        };
+        let a3 = ActionInstanceId {
+            origin: ActionOrigin::Command {
+                seat: SeatId(0),
+                seq: 0,
+            },
+            ..a1
+        };
+        let ev = EventId {
+            epoch: 1,
+            tick: 12,
+            system: SystemId::Physics,
+            order: 0,
+        };
+        let k1 = CueKey::for_action(a1, 1, 0, 0, 0, 0);
+        let k2 = CueKey::for_action(a2, 1, 0, 0, 0, 0);
+        let k3 = CueKey::for_action(a3, 1, 0, 0, 0, 0);
+        let ke = CueKey::for_event(ev, 1, 0);
+        assert_ne!(k1, k2);
+        assert_ne!(k1, k3);
+        assert_ne!(k1, ke);
+        assert_ne!(ke, ke.with_sub_index(1));
+        assert_eq!(SystemId::from_wire(13), Some(SystemId::Animation));
+        assert_eq!(SystemId::from_wire(0), None);
+    }
+
+    #[test]
+    fn locale_id_validates_without_truncating_or_splitting_utf8() {
+        let zh = LocaleId::try_from_tag("zh-Hant-TW").unwrap();
+        assert_eq!(zh.as_str(), "zh-hant-tw");
+        assert_eq!(zh.to_string(), "zh-hant-tw");
+        assert!(LocaleId::try_from_tag("1234567890123456").is_some());
+        assert!(LocaleId::try_from_tag("12345678901234567").is_none());
+        assert!(LocaleId::try_from_tag("日本語").is_none());
+        assert!(LocaleId::try_from_tag("").is_none());
+        assert!(LocaleId::try_from_tag("-en").is_none());
+        assert!(LocaleId::try_from_tag("en-").is_none());
+        assert!(LocaleId::try_from_tag("en--US").is_none());
+    }
+
+    #[test]
+    fn state_digest_matches_fnv1a_and_separates_prefixed_bytes() {
+        let mut empty = StateDigest::new();
+        assert_eq!(empty.finish(), 0xcbf2_9ce4_8422_2325);
+        empty.write_bytes(b"a");
+        assert_eq!(empty.finish(), 0xaf63_dc4c_8601_ec8c);
+
+        let mut d1 = StateDigest::new();
+        d1.write_bytes_len_prefixed(b"ab");
+        d1.write_bytes_len_prefixed(b"c");
+        let mut d2 = StateDigest::new();
+        d2.write_bytes_len_prefixed(b"a");
+        d2.write_bytes_len_prefixed(b"bc");
+        assert_ne!(d1.finish(), d2.finish());
+
+        let mut df = StateDigest::new();
+        df.write_f32_bits(0.0);
+        let mut df_neg = StateDigest::new();
+        df_neg.write_f32_bits(-0.0);
+        assert_ne!(df.finish(), df_neg.finish());
+    }
+
+    #[test]
+    fn team_disclosure_rule_enforces_audience_source_team_and_hint_timer() {
+        let owner_team = TeamId(1);
+        let enemy_team = TeamId(2);
+        let owner_seat = SeatId(10);
+        let teammate = SeatId(11);
+        let enemy = SeatId(20);
+        let pos = Vec3::new(1.0, 2.0, 3.0);
+
+        let hidden_rule = TeamDisclosureRule {
+            owner_team,
+            exact_revealed_to_enemies: false,
+            hint_region: None,
+            revision: GrantRevision(1),
+        };
+        let hint_rule = TeamDisclosureRule {
+            hint_region: Some(RegionId(7)),
+            revision: GrantRevision(2),
+            ..hidden_rule
+        };
+        let revealed_rule = TeamDisclosureRule {
+            exact_revealed_to_enemies: true,
+            revision: GrantRevision(3),
+            ..hidden_rule
+        };
+
+        // Never leak caller coarse_region before hint_region is set.
+        assert_eq!(
+            hidden_rule
+                .authorize(
+                    Some(owner_team),
+                    Some(owner_seat),
+                    AudiencePolicy::Public,
+                    pos,
+                    Some(RegionId(99)),
+                    enemy,
+                    Some(enemy_team),
+                )
+                .level,
+            DisclosureLevel::Hidden
+        );
+        // Hint timer uses rule.hint_region, never caller coarse_region.
+        assert_eq!(
+            hint_rule
+                .authorize(
+                    Some(owner_team),
+                    Some(owner_seat),
+                    AudiencePolicy::Public,
+                    pos,
+                    Some(RegionId(99)),
+                    enemy,
+                    Some(enemy_team),
+                )
+                .level,
+            DisclosureLevel::CoarseRegion {
+                region: RegionId(7)
+            }
+        );
+        // OwnerOnly never leaks to teammate or enemy even when revealed.
+        assert_eq!(
+            revealed_rule
+                .authorize(
+                    Some(owner_team),
+                    Some(owner_seat),
+                    AudiencePolicy::OwnerOnly(owner_seat),
+                    pos,
+                    Some(RegionId(99)),
+                    teammate,
+                    Some(owner_team),
+                )
+                .level,
+            DisclosureLevel::Hidden
+        );
+        assert_eq!(
+            revealed_rule
+                .authorize(
+                    Some(owner_team),
+                    Some(owner_seat),
+                    AudiencePolicy::OwnerOnly(owner_seat),
+                    pos,
+                    Some(RegionId(99)),
+                    enemy,
+                    Some(enemy_team),
+                )
+                .level,
+            DisclosureLevel::Hidden
+        );
+        // TeamOnly(enemy_team) never leaks to owner_team.
+        assert_eq!(
+            revealed_rule
+                .authorize(
+                    Some(enemy_team),
+                    Some(enemy),
+                    AudiencePolicy::TeamOnly(enemy_team),
+                    pos,
+                    Some(RegionId(99)),
+                    owner_seat,
+                    Some(owner_team),
+                )
+                .level,
+            DisclosureLevel::Hidden
+        );
+        // Ordinary public enemy event remains exact to everyone and is never overwritten by hint_region.
+        assert_eq!(
+            hint_rule
+                .authorize(
+                    Some(enemy_team),
+                    Some(enemy),
+                    AudiencePolicy::Public,
+                    pos,
+                    Some(RegionId(99)),
+                    owner_seat,
+                    Some(owner_team),
+                )
+                .level,
+            DisclosureLevel::Exact { position: pos }
+        );
+        // Source owner always sees own exact event on public channel.
+        assert_eq!(
+            hidden_rule
+                .authorize(
+                    Some(owner_team),
+                    Some(owner_seat),
+                    AudiencePolicy::Public,
+                    pos,
+                    Some(RegionId(99)),
+                    owner_seat,
+                    None,
+                )
+                .level,
+            DisclosureLevel::Exact { position: pos }
+        );
+        // Non-finite positions are always hidden.
+        let nan_pos = Vec3::new(f32::NAN, 0.0, 0.0);
+        assert_eq!(
+            AllowAllDisclosure::default()
+                .authorize(
+                    None,
+                    None,
+                    AudiencePolicy::Public,
+                    nan_pos,
+                    None,
+                    owner_seat,
+                    Some(owner_team),
+                )
+                .level,
+            DisclosureLevel::Hidden
+        );
+        assert_eq!(
+            revealed_rule
+                .authorize(
+                    Some(owner_team),
+                    Some(owner_seat),
+                    AudiencePolicy::Public,
+                    nan_pos,
+                    None,
+                    owner_seat,
+                    Some(owner_team),
+                )
+                .level,
+            DisclosureLevel::Hidden
+        );
+    }
+
+    #[test]
+    fn caption_redaction_strips_speaker_and_angle() {
+        let ev = EventId {
+            epoch: 1,
+            tick: 5,
+            system: SystemId::Audio,
+            order: 1,
+        };
+        let cue = CaptionCue {
+            event_id: ev,
+            cue_key: CueKey::for_event(ev, 2, 0),
+            subtitle_key: SubtitleKey(42),
+            text: Some("step".to_string()),
+            speaker: Some(EntityId::new(1, 9)),
+            category: CaptionCategory::Sfx,
+            is_prediction: false,
+            locale: LocaleId::EN,
+            priority: 3,
+            direction: CaptionDirection::HorizontalAngleRad(0.5),
+            expires_at_tick: 10,
+            source_gen: 1,
+            grant_revision: GrantRevision(2),
+        };
+        assert!(cue.is_active_at(9));
+        assert!(!cue.is_active_at(10));
+        assert!(cue.clone().redacted_for(DisclosureLevel::Hidden).is_none());
+        let coarse = cue
+            .clone()
+            .redacted_for(DisclosureLevel::CoarseRegion {
+                region: RegionId(4),
+            })
+            .unwrap();
+        assert_eq!(coarse.speaker, None);
+        assert_eq!(coarse.direction, CaptionDirection::RegionOnly(RegionId(4)));
+        let local = cue
+            .clone()
+            .redacted_for(DisclosureLevel::ListenerLocal)
+            .unwrap();
+        assert_eq!(local.direction, CaptionDirection::None);
+        let mut nan_dir = cue;
+        nan_dir.direction = CaptionDirection::HorizontalAngleRad(f32::NAN);
+        assert_eq!(
+            nan_dir
+                .redacted_for(DisclosureLevel::Exact {
+                    position: Vec3::ZERO
+                })
+                .unwrap()
+                .direction,
+            CaptionDirection::None
+        );
+    }
+
+    #[test]
+    fn action_id_wire_is_bijective_and_rejects_unencodable_custom() {
+        for v in 0..=63u8 {
+            let action = ActionId::from_wire(v).unwrap();
+            assert_eq!(action.try_to_wire(), Some(v));
+        }
+        assert_eq!(ActionId::from_wire(64), None);
+        assert_eq!(ActionId::Custom(32).try_to_wire(), Some(63));
+        assert_eq!(ActionId::Custom(32).bit_index(), Some(63));
+        assert_eq!(ActionId::Custom(33).try_to_wire(), None);
+        assert_eq!(ActionId::Custom(33).bit_index(), None);
+        assert_eq!(ActionId::Custom(255).try_to_wire(), None);
+    }
+
+    #[test]
+    fn tick_command_validate_handles_min_ints_and_hashes_all_fields() {
+        let mut cmd = TickCommand::neutral(1, ConnectionGen(2), 3, SeatId(4), 5, 6);
+        assert!(cmd.validate().is_ok());
+
+        cmd.move_x_q = i16::MIN;
+        assert_eq!(cmd.validate(), Err(CommandValidationError::MoveOutOfRange));
+        cmd.move_x_q = 0;
+
+        cmd.look_yaw_delta_q = i32::MIN;
+        assert_eq!(
+            cmd.validate(),
+            Err(CommandValidationError::LookDeltaOutOfRange)
+        );
+        cmd.look_yaw_delta_q = 0;
+
+        cmd.edges.push(ActionEdge {
+            action: ActionId::Custom(33),
+            kind: ActionEdgeKind::Pressed,
+            subtick_offset_ns: 0,
+            order: 0,
+        });
+        assert_eq!(
+            cmd.validate(),
+            Err(CommandValidationError::InvalidEdgeAction)
+        );
+
+        let mut d1 = StateDigest::new();
+        cmd.hash_into(&mut d1);
+        let mut cmd2 = cmd.clone();
+        cmd2.edges[0].action = ActionId::Custom(34);
+        let mut d2 = StateDigest::new();
+        cmd2.hash_into(&mut d2);
+        assert_ne!(d1.finish(), d2.finish());
+
+        cmd2.edges[0].action = ActionId::Fire;
+        cmd2.focus_gen = 99;
+        let mut d3 = StateDigest::new();
+        cmd2.hash_into(&mut d3);
+        cmd2.rendered_view_tick = Some(4);
+        let mut d4 = StateDigest::new();
+        cmd2.hash_into(&mut d4);
+        assert_ne!(d3.finish(), d4.finish());
+    }
+
+    #[test]
+    fn touch_rect_is_half_open_and_overflow_safe() {
+        let rect = TouchControlRect {
+            x: 10.0,
+            y: 20.0,
+            width: 30.0,
+            height: 40.0,
+        };
+        assert!(rect.contains(10.0, 20.0));
+        assert!(!rect.contains(40.0, 20.0));
+        assert!(!rect.contains(10.0, 60.0));
+        assert_eq!(rect.center(), (25.0, 40.0));
+
+        let extreme = TouchControlRect {
+            x: f32::MAX,
+            y: f32::MAX,
+            width: f32::MAX,
+            height: f32::MAX,
+        };
+        assert!(extreme.contains(f32::MAX, f32::MAX));
+        assert!(!extreme.contains(f32::NAN, f32::MAX));
+    }
+
+    #[test]
+    fn audio_listener_and_portal_loss_handle_axes_and_non_finite_values() {
+        let listener = AudioListenerState::from_pose(Pose::IDENTITY, RoomId(1));
+        assert_eq!(
+            listener.world_to_listener_audio(Vec3::new(2.0, 3.0, -5.0)),
+            Vec3::new(2.0, 3.0, 5.0)
+        );
+        let turned = AudioListenerState::from_pose(
+            Pose::new(Vec3::ZERO, Quat::from_rotation_y(std::f32::consts::FRAC_PI_2)).unwrap(),
+            RoomId(1),
+        );
+        let ahead = turned.world_to_listener_audio(Vec3::new(-5.0, 0.0, 0.0));
+        assert!((ahead - Vec3::new(0.0, 0.0, 5.0)).length() < 1e-5);
+
+        let nan_open_inf_closed = PortalAcousticState {
+            portal: PortalId(1),
+            room_a: RoomId(1),
+            room_b: RoomId(2),
+            position: Vec3::ZERO,
+            open_fraction: f32::NAN,
+            closed_loss_db: f32::INFINITY,
+            open_loss_db: 0.0,
+            portal_revision: 1,
+        };
+        assert_eq!(
+            nan_open_inf_closed.current_loss_db(),
+            PortalAcousticState::FALLBACK_BLOCKED_LOSS_DB
+        );
+
+        let nan_closed = PortalAcousticState {
+            open_fraction: 0.0,
+            closed_loss_db: f32::NAN,
+            ..nan_open_inf_closed
+        };
+        assert_eq!(
+            nan_closed.current_loss_db(),
+            PortalAcousticState::FALLBACK_BLOCKED_LOSS_DB
+        );
+
+        let neg_open = PortalAcousticState {
+            open_fraction: 0.5,
+            closed_loss_db: 20.0,
+            open_loss_db: -10.0,
+            ..nan_open_inf_closed
+        };
+        assert_eq!(neg_open.current_loss_db(), 10.0);
+
+        assert_eq!(
+            NoOcclusion.trace_occlusion_loss_db(Vec3::ZERO, Vec3::X),
+            OcclusionResult::CLEAR
+        );
     }
 }

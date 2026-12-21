@@ -18,9 +18,9 @@ The [rendering and physics implementation notes](docs/rendering-physics-implemen
 
 ## Implementation (Audio & Input — Gemini)
 
-- **[Integration guide for Rendering & Physics](docs/implementation/integration-guide.md)** defines the exact tick-loop wiring and trait contracts (`MotionStepReport`, `AcousticOccluder`, `DisclosureOracle`, `TickCommand`, `CaptionCue`, `TouchControlLayoutSnapshot`).
-- **[Audio & hearing engine (`crates/rg-audio`)](docs/implementation/audio-engine.md)** covers stride footsteps, portal Dijkstra propagation, disclosure-first AI hearing, lock-free SPSC rings, WAV/resampling/shuffle bags, spatial DSP, reverb, ducking, virtualization, and CPAL/`AudioWorklet` bridges.
-- **[Input & command engine (`crates/rg-input`)](docs/implementation/input-engine.md)** covers half-open tick windowing, subinterval rate integration, contact-locked multitouch, context stack, synthetic cancellations, 273-byte wire codec, authoritative `ServerCommandReceiver`, and replay verification.
+- **[Audio & input implementation notes](docs/audio-input-implementation.md)** cover crate consolidation on `crates/core`, swarm audit fixes, `rg-demo`/`rg-render`/`rg-physics` integration hooks, offline shim verification limits, and remaining platform/codec work.
+- **`crates/audio` (`rg-audio`)** provides stride footsteps, portal Dijkstra propagation, disclosure-first captions/AI hearing, lock-free SPSC rings, WAV decoding/resampling, spatial DSP, reverb, ducking, virtualization, and pull callback bridges (no `cpal`/`AudioWorklet`/compressed codecs yet).
+- **`crates/input` (`rg-input`)** provides half-open tick windowing, subinterval rate integration, contact-locked multitouch, context stack, synthetic cancellations, wire codec, authoritative `ServerCommandReceiver`, and replay verification (no `winit`/`GameActivity`/`wasm-bindgen` wiring yet).
 
 ## Start here
 

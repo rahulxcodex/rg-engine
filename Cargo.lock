@@ -1557,12 +1557,10 @@ checksum = "19b30a45b0cd0bcca8037f3d0dc3421eaf95327a17cad11964fb8179b4fc4832"
 name = "rg-audio"
 version = "0.1.0"
 dependencies = [
- "rg-contracts",
+ "glam",
+ "rg-core",
+ "thiserror 2.0.21",
 ]
-
-[[package]]
-name = "rg-contracts"
-version = "0.1.0"
 
 [[package]]
 name = "rg-core"
@@ -1591,7 +1589,9 @@ dependencies = [
 name = "rg-input"
 version = "0.1.0"
 dependencies = [
- "rg-contracts",
+ "glam",
+ "rg-core",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
