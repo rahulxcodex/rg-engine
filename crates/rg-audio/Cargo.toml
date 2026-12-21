@@ -1,0 +1,13 @@
+[package]
+name = "rg-audio"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Cross-platform real-time audio mixer, DSP, WAV/streaming bank, authoritative acoustic propagation, AI hearing, and recovery engine for RG Engine."
+
+[dependencies]
+rg-contracts = { path = "../rg-contracts" }
+
+[lints]
+workspace = true
