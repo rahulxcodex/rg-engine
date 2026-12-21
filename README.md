@@ -2,7 +2,13 @@
 
 A proposed first-person game engine for Android, browsers and PC, with game creation tools for phones and desktops.
 
-**Current scope is engine design only.** This repository contains planning documents. No runtime, editor implementation, playable game or game assets have been built.
+**Current status:** Planning documents are complete, and **Gemini** has implemented the zero-dependency **Audio (`rg-audio`)**, **Input (`rg-input`)**, and shared handoff contracts (`rg-contracts`) workspace crates (28/28 acceptance tests passing). Rendering and Physics are being developed separately by **ChatGPT**.
+
+## Implementation (Audio & Input — Gemini)
+
+- **[Integration guide for Rendering & Physics](docs/implementation/integration-guide.md)** defines the exact tick-loop wiring and trait contracts (`MotionStepReport`, `AcousticOccluder`, `DisclosureOracle`, `TickCommand`, `CaptionCue`, `TouchControlLayoutSnapshot`).
+- **[Audio & hearing engine (`crates/rg-audio`)](docs/implementation/audio-engine.md)** covers stride footsteps, portal Dijkstra propagation, disclosure-first AI hearing, lock-free SPSC rings, WAV/resampling/shuffle bags, spatial DSP, reverb, ducking, virtualization, and CPAL/`AudioWorklet` bridges.
+- **[Input & command engine (`crates/rg-input`)](docs/implementation/input-engine.md)** covers half-open tick windowing, subinterval rate integration, contact-locked multitouch, context stack, synthetic cancellations, 273-byte wire codec, authoritative `ServerCommandReceiver`, and replay verification.
 
 ## Start here
 
