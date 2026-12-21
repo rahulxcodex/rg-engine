@@ -1,0 +1,14 @@
+[package]
+name = "rg-audio"
+version.workspace = true
+edition = "2024"
+
+[dependencies]
+rg-core.workspace = true
+glam.workspace = true
+thiserror.workspace = true
+
+[lints.rust]
+missing_docs = "warn"
+unreachable_pub = "warn"
+unused_must_use = "deny"
