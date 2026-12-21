@@ -7,6 +7,9 @@ members = [
     "crates/input",
     "crates/audio",
     "crates/world",
+    "crates/infra",
+    "crates/assets",
+    "crates/tools",
 ]
 resolver = "2"
 
@@ -14,7 +17,7 @@ resolver = "2"
 edition = "2024"
 version = "0.1.0"
 license = "MIT OR Apache-2.0"
-authors = ["RG Engine Contributors", "Gemini (Audio & Input)"]
+authors = ["RG Engine Contributors", "Gemini (Audio, Input, Infrastructure, Assets & Tools)"]
 
 [workspace.dependencies]
 rg-core = { path = "crates/core" }
@@ -23,6 +26,9 @@ rg-render = { path = "crates/render" }
 rg-input = { path = "crates/input" }
 rg-audio = { path = "crates/audio" }
 rg-world = { path = "crates/world" }
+rg-infra = { path = "crates/infra" }
+rg-assets = { path = "crates/assets" }
+rg-tools = { path = "crates/tools" }
 glam = "0.30"
 thiserror = "2"
 parry3d = { version = "0.21.1", features = ["enhanced-determinism"] }
