@@ -22,6 +22,13 @@ The [rendering and physics implementation notes](docs/rendering-physics-implemen
 - **`crates/audio` (`rg-audio`)** provides stride footsteps, portal Dijkstra propagation, disclosure-first captions/AI hearing, lock-free SPSC rings, WAV decoding/resampling, spatial DSP, reverb, ducking, virtualization, and pull callback bridges (no `cpal`/`AudioWorklet`/compressed codecs yet).
 - **`crates/input` (`rg-input`)** provides half-open tick windowing, subinterval rate integration, contact-locked multitouch, context stack, synthetic cancellations, wire codec, authoritative `ServerCommandReceiver`, and replay verification (no `winit`/`GameActivity`/`wasm-bindgen` wiring yet).
 
+## Implementation (Infrastructure, Assets & Tools — Gemini)
+
+- **[Infrastructure, assets, and tools implementation notes](docs/infrastructure-assets-tools-implementation.md)** cover the three standalone crates built on `rg-core` (leaving existing crates untouched for conflict-free merging with concurrent scripting, AI, and voice-chain work), self-audit fixes, integration hooks, and live `cargo test` verification.
+- **`crates/infra` (`rg-infra`)** provides platform capability negotiation, launch-profile DFS closure, lifecycle controller, drift-free fixed clock, server deadlines, rational cadence, RTT sync, isolated RNG, memory budgets, fence-gated frame arenas, Kahn DAG job scheduler, mounts/atomic save store/write lease/outbox, scoped event bus, canonical reparenting/cell-offset/fixed-damage math, SHA-256/HMAC/CRC-32, redacted logger, and degradation controller.
+- **`crates/assets` (`rg-assets`)** provides stable `AssetId`/4-version compatibility, dependency graph & incremental cooker, GLB/KTX2/WAV/rig/font/WGSL/Watchdog importers & validators, deduplicated `RGPK` packs & manifests, runtime `AssetManager` (coalescing, overlap serialization, LRU, uniform Watchdog preloading), and staged rollback upgrades.
+- **`crates/tools` (`rg-tools`)** provides unified `RGPR` project documents, 3-way merge, viewport picking/gizmos, undo/redo & crash-safe `RGJN` autosave journal, multi-editor dispatch, 5-pass script (Tarjan SCC)/story/equipment/role/Watchdog (max-flow=2, 8,100 cases)/nav-grid validators, isolated preview, profiler, portable export, and build pipeline.
+
 ## Start here
 
 - **[Logic and algorithms for future implementation](docs/logic/README.md)** maps each system to numbered tasks, inputs, decision rules and expected results. Start with the [world tick and worked doorway example](docs/logic/00-world.md). The [optional FPS mechanics](docs/logic/14-equipment.md) cover the original test catalog.

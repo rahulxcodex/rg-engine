@@ -1554,6 +1554,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "19b30a45b0cd0bcca8037f3d0dc3421eaf95327a17cad11964fb8179b4fc4832"
 
 [[package]]
+name = "rg-assets"
+version = "0.1.0"
+dependencies = [
+ "glam",
+ "rg-core",
+ "rg-infra",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "rg-audio"
 version = "0.1.0"
 dependencies = [
@@ -1586,6 +1596,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "rg-infra"
+version = "0.1.0"
+dependencies = [
+ "glam",
+ "rg-core",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "rg-input"
 version = "0.1.0"
 dependencies = [
@@ -1615,6 +1634,17 @@ dependencies = [
  "rg-core",
  "thiserror 2.0.21",
  "wgpu",
+]
+
+[[package]]
+name = "rg-tools"
+version = "0.1.0"
+dependencies = [
+ "glam",
+ "rg-assets",
+ "rg-core",
+ "rg-infra",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
