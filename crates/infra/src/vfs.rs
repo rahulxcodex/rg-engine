@@ -1,0 +1,672 @@
+//! Virtual filesystem mounts, traversal rejection, archive safety bounds,
+//! quota-checked storage, co-op exclusive write leases, atomic generation-swap saves,
+//! and idempotent outbox/reward ledgers (`docs/logic/09.5`, `12.4`, `13.2`, `13.5`, `13.6`).
+
+use crate::InfraError;
+use crate::hash::{Sha256Digest, crc32, sha256};
+use std::collections::{BTreeMap, BTreeSet};
+
+/// Strictly separated logical mount domains (`docs/logic/12.4`, `13.5`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum MountKind {
+    /// Immutable verified content packs (read-only).
+    ReadOnlyPacks,
+    /// Editable creator project workspaces and autosave journals.
+    EditableProjects,
+    /// Durable campaign saves and terminal outboxes (never inside replaceable cache).
+    Saves,
+    /// Replaceable download/decode caches (safe to evict under pressure).
+    ReplaceableCache,
+    /// Consent-gated diagnostic reports and crash logs.
+    Diagnostics,
+    /// Local device/input/accessibility settings independent of campaign saves.
+    LocalSettings,
+}
+
+impl MountKind {
+    /// Returns `true` if writes are forbidden on this mount.
+    pub const fn is_read_only(self) -> bool {
+        matches!(self, Self::ReadOnlyPacks)
+    }
+
+    /// Human-readable mount label.
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::ReadOnlyPacks => "packs",
+            Self::EditableProjects => "projects",
+            Self::Saves => "saves",
+            Self::ReplaceableCache => "cache",
+            Self::Diagnostics => "diagnostics",
+            Self::LocalSettings => "settings",
+        }
+    }
+}
+
+/// Bounds enforced when reading archives or resolving paths (`docs/logic/10.3`, `12.4`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ArchiveBounds {
+    /// Maximum number of entries in an archive.
+    pub max_entries: usize,
+    /// Maximum path segment depth.
+    pub max_depth: usize,
+    /// Maximum decoded size of a single entry in bytes.
+    pub max_entry_bytes: u64,
+    /// Maximum total decoded bytes across an archive.
+    pub max_total_bytes: u64,
+    /// Maximum allowed decoded/compressed expansion ratio.
+    pub max_expansion_ratio: u32,
+}
+
+impl Default for ArchiveBounds {
+    fn default() -> Self {
+        Self {
+            max_entries: 16_384,
+            max_depth: 16,
+            max_entry_bytes: 64 * 1024 * 1024,
+            max_total_bytes: 512 * 1024 * 1024,
+            max_expansion_ratio: 16,
+        }
+    }
+}
+
+/// Canonical validated logical path strictly confined inside one [`MountKind`].
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct MountPath {
+    mount: MountKind,
+    relative: String,
+}
+
+impl MountPath {
+    /// Parses and validates `relative` inside `mount`, rejecting traversal (`..`, `.`),
+    /// absolute roots, backslashes, null bytes, empty segments, and excessive depth.
+    pub fn new(mount: MountKind, relative: &str, max_depth: usize) -> Result<Self, InfraError> {
+        if relative.is_empty()
+            || relative.starts_with('/')
+            || relative.ends_with('/')
+            || relative.contains('\\')
+            || relative.contains('\0')
+            || relative.contains(':')
+        {
+            return Err(InfraError::PathViolation(format!(
+                "invalid path '{relative}' in mount '{}'",
+                mount.label()
+            )));
+        }
+        let mut segments = Vec::new();
+        for seg in relative.split('/') {
+            if seg.is_empty() || seg == "." || seg == ".." || seg.contains('\r') || seg.contains('\n') {
+                return Err(InfraError::PathViolation(format!(
+                    "disallowed segment '{seg}' in '{relative}'"
+                )));
+            }
+            if !seg.is_ascii() {
+                // Allow valid UTF-8 without control chars.
+                if seg.chars().any(char::is_control) {
+                    return Err(InfraError::PathViolation(format!(
+                        "control character in '{relative}'"
+                    )));
+                }
+            }
+            segments.push(seg);
+        }
+        if segments.len() > max_depth {
+            return Err(InfraError::PathViolation(format!(
+                "path '{relative}' exceeds max depth {max_depth}"
+            )));
+        }
+        Ok(Self {
+            mount,
+            relative: segments.join("/"),
+        })
+    }
+
+    /// Returns the owning mount.
+    pub const fn mount(&self) -> MountKind {
+        self.mount
+    }
+
+    /// Returns the validated relative path.
+    pub fn relative(&self) -> &str {
+        &self.relative
+    }
+
+    /// Lowercase key for rejecting case-colliding ambiguous archive entries across OSes.
+    pub fn canonical_fold_key(&self) -> String {
+        format!("{}:{}", self.mount.label(), self.relative.to_lowercase())
+    }
+}
+
+/// Validates a set of archive paths for duplicates and cross-OS case collisions.
+pub fn validate_unique_paths(paths: &[MountPath], bounds: ArchiveBounds) -> Result<(), InfraError> {
+    if paths.len() > bounds.max_entries {
+        return Err(InfraError::PathViolation("archive exceeds max entry count".into()));
+    }
+    let mut seen = BTreeSet::new();
+    for p in paths {
+        if !seen.insert(p.canonical_fold_key()) {
+            return Err(InfraError::PathViolation(format!(
+                "ambiguous or duplicate archive entry '{}'",
+                p.relative()
+            )));
+        }
+    }
+    Ok(())
+}
+
+/// Storage backend abstraction supporting quota checks, read/write, and fault injection.
+pub trait StorageBackend {
+    /// Reads all bytes at `path`.
+    fn read(&self, path: &MountPath) -> Result<Vec<u8>, InfraError>;
+    /// Writes bytes at `path`, replacing any prior contents.
+    fn write(&mut self, path: &MountPath, bytes: &[u8]) -> Result<(), InfraError>;
+    /// Removes `path` if present, returning whether it existed.
+    fn remove(&mut self, path: &MountPath) -> Result<bool, InfraError>;
+    /// Returns `true` if `path` exists.
+    fn exists(&self, path: &MountPath) -> bool;
+    /// Lists all keys inside `mount` in deterministic order.
+    fn list(&self, mount: MountKind) -> Vec<MountPath>;
+    /// Returns remaining writable quota bytes for `mount`.
+    fn free_bytes(&self, mount: MountKind) -> u64;
+}
+
+/// In-memory storage backend with per-mount quotas and deterministic fault injection for tests.
+#[derive(Debug, Default, Clone)]
+pub struct MemoryStorageBackend {
+    files: BTreeMap<MountPath, Vec<u8>>,
+    quotas: BTreeMap<MountKind, u64>,
+    /// Optional truncated write limit for simulating torn/interrupted writes.
+    pub inject_torn_write_bytes: Option<usize>,
+    /// When `true`, writes fail with a simulated I/O error.
+    pub inject_write_failure: bool,
+}
+
+impl MemoryStorageBackend {
+    /// Creates an empty backend with generous default quotas per mount.
+    pub fn new(default_quota_bytes: u64) -> Self {
+        let mut quotas = BTreeMap::new();
+        for mount in [
+            MountKind::ReadOnlyPacks,
+            MountKind::EditableProjects,
+            MountKind::Saves,
+            MountKind::ReplaceableCache,
+            MountKind::Diagnostics,
+            MountKind::LocalSettings,
+        ] {
+            quotas.insert(mount, default_quota_bytes);
+        }
+        Self {
+            files: BTreeMap::new(),
+            quotas,
+            inject_torn_write_bytes: None,
+            inject_write_failure: false,
+        }
+    }
+
+    /// Sets the quota in bytes for one mount.
+    pub fn set_quota(&mut self, mount: MountKind, quota_bytes: u64) {
+        self.quotas.insert(mount, quota_bytes);
+    }
+
+    /// Seeds an immutable pack file (bypasses read-only check strictly for test/host mounting).
+    pub fn seed_readonly(&mut self, path: MountPath, bytes: Vec<u8>) {
+        self.files.insert(path, bytes);
+    }
+
+    /// Corrupts one byte at `offset` in `path` for failure-recovery tests.
+    pub fn corrupt_byte(&mut self, path: &MountPath, offset: usize) -> bool {
+        if let Some(buf) = self.files.get_mut(path)
+            && let Some(b) = buf.get_mut(offset)
+        {
+            *b ^= 0xff;
+            return true;
+        }
+        false
+    }
+
+    fn used_bytes(&self, mount: MountKind) -> u64 {
+        self.files
+            .iter()
+            .filter(|(p, _)| p.mount == mount)
+            .map(|(_, data)| data.len() as u64)
+            .sum()
+    }
+}
+
+impl StorageBackend for MemoryStorageBackend {
+    fn read(&self, path: &MountPath) -> Result<Vec<u8>, InfraError> {
+        self.files
+            .get(path)
+            .cloned()
+            .ok_or_else(|| InfraError::Missing(format!("{}:{}", path.mount.label(), path.relative)))
+    }
+
+    fn write(&mut self, path: &MountPath, bytes: &[u8]) -> Result<(), InfraError> {
+        if path.mount.is_read_only() {
+            return Err(InfraError::ReadOnlyMount(path.mount.label()));
+        }
+        if self.inject_write_failure {
+            return Err(InfraError::Storage("injected write failure".into()));
+        }
+        let existing_len = self.files.get(path).map_or(0u64, |b| b.len() as u64);
+        let used = self.used_bytes(path.mount).saturating_sub(existing_len);
+        let quota = self.quotas.get(&path.mount).copied().unwrap_or(0);
+        let new_len = bytes.len() as u64;
+        if used.saturating_add(new_len) > quota {
+            return Err(InfraError::BudgetExhausted {
+                pool: path.mount.label().into(),
+                requested: new_len,
+                available: quota.saturating_sub(used),
+            });
+        }
+        let payload = if let Some(limit) = self.inject_torn_write_bytes.take() {
+            bytes[..bytes.len().min(limit)].to_vec()
+        } else {
+            bytes.to_vec()
+        };
+        self.files.insert(path.clone(), payload);
+        Ok(())
+    }
+
+    fn remove(&mut self, path: &MountPath) -> Result<bool, InfraError> {
+        if path.mount.is_read_only() {
+            return Err(InfraError::ReadOnlyMount(path.mount.label()));
+        }
+        Ok(self.files.remove(path).is_some())
+    }
+
+    fn exists(&self, path: &MountPath) -> bool {
+        self.files.contains_key(path)
+    }
+
+    fn list(&self, mount: MountKind) -> Vec<MountPath> {
+        self.files
+            .keys()
+            .filter(|p| p.mount == mount)
+            .cloned()
+            .collect()
+    }
+
+    fn free_bytes(&self, mount: MountKind) -> u64 {
+        let quota = self.quotas.get(&mount).copied().unwrap_or(0);
+        quota.saturating_sub(self.used_bytes(mount))
+    }
+}
+
+/// Exclusive co-op write lease enforcing monotonically increasing ownership token and
+/// expected slot generation (`docs/logic/13.6`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct WriteLease {
+    /// Monotonic lease owner token.
+    pub owner_token: u64,
+    /// Expected slot generation before commit.
+    pub expected_generation: u64,
+}
+
+/// Verified header stored alongside each generation-swapped save slot (`docs/logic/13.5`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SlotCommitInfo {
+    /// Monotonic slot generation.
+    pub generation: u64,
+    /// Owner lease token that committed this generation.
+    pub owner_token: u64,
+    /// SHA-256 hash of the payload bytes.
+    pub sha256: Sha256Digest,
+    /// Payload length in bytes.
+    pub payload_len: u64,
+}
+
+const SLOT_MAGIC: &[u8; 4] = b"RGSG";
+
+fn encode_slot_blob(slot_gen: u64, owner_token: u64, payload: &[u8]) -> Vec<u8> {
+    let digest = sha256(payload);
+    let mut out = Vec::with_capacity(4 + 8 + 8 + 32 + 8 + 4 + payload.len());
+    out.extend_from_slice(SLOT_MAGIC);
+    out.extend_from_slice(&slot_gen.to_le_bytes());
+    out.extend_from_slice(&owner_token.to_le_bytes());
+    out.extend_from_slice(digest.as_bytes());
+    out.extend_from_slice(&(payload.len() as u64).to_le_bytes());
+    out.extend_from_slice(&crc32(payload).to_le_bytes());
+    out.extend_from_slice(payload);
+    out
+}
+
+fn decode_slot_blob(raw: &[u8]) -> Result<(SlotCommitInfo, Vec<u8>), InfraError> {
+    const HEADER: usize = 4 + 8 + 8 + 32 + 8 + 4;
+    if raw.len() < HEADER || &raw[..4] != SLOT_MAGIC {
+        return Err(InfraError::Integrity("invalid slot header or magic".into()));
+    }
+    let generation = u64::from_le_bytes(raw[4..12].try_into().unwrap());
+    let owner_token = u64::from_le_bytes(raw[12..20].try_into().unwrap());
+    let mut hash_bytes = [0u8; 32];
+    hash_bytes.copy_from_slice(&raw[20..52]);
+    let expected_hash = Sha256Digest(hash_bytes);
+    let payload_len = u64::from_le_bytes(raw[52..60].try_into().unwrap());
+    let expected_crc = u32::from_le_bytes(raw[60..64].try_into().unwrap());
+    let payload = &raw[HEADER..];
+    if payload.len() as u64 != payload_len {
+        return Err(InfraError::Integrity("truncated slot payload".into()));
+    }
+    if crc32(payload) != expected_crc || sha256(payload) != expected_hash {
+        return Err(InfraError::Integrity("slot checksum mismatch".into()));
+    }
+    Ok((
+        SlotCommitInfo {
+            generation,
+            owner_token,
+            sha256: expected_hash,
+            payload_len,
+        },
+        payload.to_vec(),
+    ))
+}
+
+/// Atomic generation-swap slot store: stage -> quota check -> write -> verify -> atomic pointer swap,
+/// preserving the previous known-good generation on any failure (`docs/logic/13.5`, `13.6`).
+#[derive(Debug, Clone)]
+pub struct AtomicSlotStore {
+    slot_name: String,
+    active_token: u64,
+    current_gen: u64,
+    previous_gen: Option<u64>,
+}
+
+impl AtomicSlotStore {
+    /// Creates state for a new slot under `MountKind::Saves`. Use [Self::open] for an existing slot.
+    pub fn new(slot_name: impl Into<String>) -> Result<Self, InfraError> {
+        let name = slot_name.into();
+        let _ = MountPath::new(MountKind::Saves, &format!("{name}/active.ptr"), 4)?;
+        Ok(Self {
+            slot_name: name,
+            active_token: 0,
+            current_gen: 0,
+            previous_gen: None,
+        })
+    }
+
+    /// Opens an existing slot at its last verified generation.
+    pub fn open<S: StorageBackend>(slot_name: impl Into<String>, storage: &S) -> Result<Self, InfraError> {
+        let mut store = Self::new(slot_name)?;
+        let (info, _, _) = store.load_verified(storage)?;
+        store.current_gen = info.generation;
+        store.active_token = info.owner_token;
+        store.previous_gen = store.disk_generations(storage).into_iter().find(|&generation| generation < info.generation);
+        Ok(store)
+    }
+
+    fn disk_generations<S: StorageBackend>(&self, storage: &S) -> Vec<u64> {
+        let prefix = format!("{}/gen_", self.slot_name);
+        let mut generations: Vec<u64> = storage
+            .list(MountKind::Saves)
+            .into_iter()
+            .filter_map(|path| {
+                let name = path.relative().strip_prefix(&prefix)?;
+                let generation = name.strip_suffix(".bin")?.parse().ok()?;
+                (self.gen_path(generation) == path).then_some(generation)
+            })
+            .collect();
+        generations.sort_unstable_by(|a, b| b.cmp(a));
+        generations
+    }
+
+    fn gen_path(&self, slot_gen: u64) -> MountPath {
+        MountPath::new(MountKind::Saves, &format!("{}/gen_{slot_gen}.bin", self.slot_name), 4).unwrap()
+    }
+
+    fn ptr_path(&self) -> MountPath {
+        MountPath::new(MountKind::Saves, &format!("{}/active.ptr", self.slot_name), 4).unwrap()
+    }
+
+    /// Acquires a strictly newer exclusive write lease (invalidating older writers).
+    pub fn acquire_lease(&mut self) -> WriteLease {
+        self.active_token = self.active_token.saturating_add(1);
+        WriteLease {
+            owner_token: self.active_token,
+            expected_generation: self.current_gen,
+        }
+    }
+
+    /// Commits `payload` atomically if `lease` matches `(active_token, current_gen)`.
+    /// Retains the previous good generation on corruption, quota exhaustion, or torn writes.
+    pub fn commit<S: StorageBackend>(
+        &mut self,
+        storage: &mut S,
+        lease: WriteLease,
+        payload: &[u8],
+    ) -> Result<SlotCommitInfo, InfraError> {
+        if lease.owner_token != self.active_token || lease.expected_generation != self.current_gen {
+            return Err(InfraError::LeaseConflict {
+                expected_token: self.active_token,
+                expected_gen: self.current_gen,
+                got_token: lease.owner_token,
+                got_gen: lease.expected_generation,
+            });
+        }
+        let generations = self.disk_generations(storage);
+        let pointer = self.ptr_path();
+        let previous_pointer = match storage.read(&pointer) {
+            Ok(bytes) => Some(bytes),
+            Err(InfraError::Missing(_)) => None,
+            Err(error) => return Err(error),
+        };
+        let disk_gen = if previous_pointer.is_some() || !generations.is_empty() {
+            self.load_verified(storage)?.0.generation
+        } else {
+            0
+        };
+        if disk_gen != self.current_gen {
+            return Err(InfraError::LeaseConflict {
+                expected_token: self.active_token,
+                expected_gen: disk_gen,
+                got_token: lease.owner_token,
+                got_gen: lease.expected_generation,
+            });
+        }
+        let next_gen = self.current_gen.max(generations.first().copied().unwrap_or_default())
+            .checked_add(1)
+            .ok_or(InfraError::Invalid("slot generation exhausted"))?;
+        let blob = encode_slot_blob(next_gen, lease.owner_token, payload);
+        let ptr_bytes = next_gen.to_le_bytes();
+        let needed = (blob.len() as u64).saturating_add(ptr_bytes.len() as u64);
+        let free = storage.free_bytes(MountKind::Saves);
+        if needed > free {
+            return Err(InfraError::BudgetExhausted {
+                pool: MountKind::Saves.label().into(),
+                requested: needed,
+                available: free,
+            });
+        }
+        let stage_path = self.gen_path(next_gen);
+        let stage = storage.write(&stage_path, &blob).and_then(|()| {
+            let read_back = storage.read(&stage_path)?;
+            if read_back != blob {
+                return Err(InfraError::Integrity("slot stage did not survive read-back".into()));
+            }
+            decode_slot_blob(&read_back).map(|(info, _)| info)
+        });
+        let info = match stage {
+            Ok(info) => info,
+            Err(error) => {
+                let _ = storage.remove(&stage_path);
+                return Err(error);
+            }
+        };
+        let published = storage.write(&pointer, &ptr_bytes).and_then(|()| {
+            if storage.read(&pointer)? != ptr_bytes {
+                return Err(InfraError::Integrity("slot pointer did not survive read-back".into()));
+            }
+            Ok(())
+        });
+        if let Err(error) = published {
+            let _ = storage.remove(&stage_path);
+            match previous_pointer {
+                Some(bytes) => { let _ = storage.write(&pointer, &bytes); }
+                None => { let _ = storage.remove(&pointer); }
+            }
+            return Err(error);
+        }
+        let obsolete = self.previous_gen.replace(self.current_gen);
+        self.current_gen = next_gen;
+        if let Some(old_gen) = obsolete
+            && old_gen > 0
+        {
+            let _ = storage.remove(&self.gen_path(old_gen));
+        }
+        Ok(info)
+    }
+
+    /// Loads the active verified generation, falling back to the previous good generation if corrupt.
+    pub fn load_verified<S: StorageBackend>(
+        &self,
+        storage: &S,
+    ) -> Result<(SlotCommitInfo, Vec<u8>, bool), InfraError> {
+        let mut try_gens = Vec::new();
+        if let Ok(ptr) = storage.read(&self.ptr_path())
+            && ptr.len() == 8
+        {
+            try_gens.push(u64::from_le_bytes(ptr.try_into().unwrap()));
+        }
+        if let Some(prev) = self.previous_gen
+            && prev > 0
+            && !try_gens.contains(&prev)
+        {
+            try_gens.push(prev);
+        }
+        // Also discover surviving generations on disk if reopening a fresh AtomicSlotStore after restart.
+        for g in self.disk_generations(storage) {
+            if !try_gens.contains(&g) {
+                try_gens.push(g);
+            }
+        }
+        for (idx, slot_gen) in try_gens.into_iter().enumerate() {
+            if let Ok(raw) = storage.read(&self.gen_path(slot_gen))
+                && let Ok((info, payload)) = decode_slot_blob(&raw)
+                && info.generation == slot_gen
+            {
+                return Ok((info, payload, idx > 0));
+            }
+        }
+        Err(InfraError::Integrity("no valid save generation found".into()))
+    }
+
+    /// Returns current committed generation number.
+    pub const fn current_generation(&self) -> u64 {
+        self.current_gen
+    }
+}
+
+/// Durable idempotency key for match terminal results (`docs/logic/09.5`).
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct MatchResultKey {
+    /// Unique match identifier.
+    pub match_id: String,
+    /// Outcome revision.
+    pub outcome_revision: u32,
+}
+
+/// Durable one-time reward grant key (`docs/logic/13.2`).
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct RewardGrantKey {
+    /// Durable campaign slot ID.
+    pub slot_id: String,
+    /// Mission ID.
+    pub mission_id: String,
+    /// Reward identifier.
+    pub reward_id: String,
+    /// Recipient player/profile ID.
+    pub beneficiary: String,
+    /// Mission iteration (`0` for non-repeatable one-time grants).
+    pub iteration: u32,
+}
+
+/// Idempotent outbox and reward grant ledger preventing duplicate result delivery or grants.
+#[derive(Debug, Default, Clone)]
+pub struct IdempotentOutbox {
+    results: BTreeMap<MatchResultKey, Sha256Digest>,
+    grants: BTreeSet<RewardGrantKey>,
+}
+
+impl IdempotentOutbox {
+    /// Records a terminal result if not already committed. Returns `true` if newly inserted.
+    pub fn record_match_result(&mut self, key: MatchResultKey, payload: &[u8]) -> Result<bool, InfraError> {
+        let digest = sha256(payload);
+        if let Some(existing) = self.results.get(&key) {
+            if *existing == digest {
+                return Ok(false);
+            }
+            return Err(InfraError::Integrity(
+                "conflicting payload for existing match result key".into(),
+            ));
+        }
+        self.results.insert(key, digest);
+        Ok(true)
+    }
+
+    /// Claims a reward grant once. Returns `true` on first grant, `false` on duplicate retry.
+    pub fn claim_reward(&mut self, key: RewardGrantKey) -> bool {
+        self.grants.insert(key)
+    }
+
+    /// Returns `true` if `key` has already been granted.
+    pub fn has_reward(&self, key: &RewardGrantKey) -> bool {
+        self.grants.contains(key)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn mount_path_rejects_traversal_and_case_collisions() {
+        assert!(MountPath::new(MountKind::EditableProjects, "../escape", 8).is_err());
+        assert!(MountPath::new(MountKind::EditableProjects, "/abs/path", 8).is_err());
+        assert!(MountPath::new(MountKind::EditableProjects, "a\\b", 8).is_err());
+        assert!(MountPath::new(MountKind::EditableProjects, "a/b/c", 2).is_err());
+        let p1 = MountPath::new(MountKind::EditableProjects, "Rooms/Door.bin", 8).unwrap();
+        let p2 = MountPath::new(MountKind::EditableProjects, "rooms/door.bin", 8).unwrap();
+        assert!(validate_unique_paths(&[p1, p2], ArchiveBounds::default()).is_err());
+    }
+
+    #[test]
+    fn atomic_slot_store_enforces_lease_and_recovers_on_corruption() {
+        let mut storage = MemoryStorageBackend::new(1024);
+        let mut store = AtomicSlotStore::new("campaign_1").unwrap();
+        let lease1 = store.acquire_lease();
+        let info1 = store.commit(&mut storage, lease1, b"save-v1").unwrap();
+        assert_eq!(info1.generation, 1);
+
+        // Torn write must fail and keep v1 intact.
+        storage.inject_torn_write_bytes = Some(10);
+        let lease2 = store.acquire_lease();
+        assert!(store.commit(&mut storage, lease2, b"save-v2").is_err());
+        assert_eq!(store.current_generation(), 1);
+        // Old lease1 is now invalid after lease2 acquisition.
+        assert!(matches!(
+            store.commit(&mut storage, lease1, b"stale"),
+            Err(InfraError::LeaseConflict { .. })
+        ));
+
+        // Succeed with lease2, then corrupt gen 2 and confirm fallback to gen 1.
+        let lease3 = store.acquire_lease();
+        let info2 = store.commit(&mut storage, lease3, b"save-v2-ok").unwrap();
+        assert_eq!(info2.generation, 2);
+        let p2 = MountPath::new(MountKind::Saves, "campaign_1/gen_2.bin", 4).unwrap();
+        assert!(storage.corrupt_byte(&p2, 66));
+        let (loaded, bytes, used_fallback) = store.load_verified(&storage).unwrap();
+        assert!(used_fallback);
+        assert_eq!(loaded.generation, 1);
+        assert_eq!(bytes, b"save-v1");
+    }
+
+    #[test]
+    fn outbox_deduplicates_results_and_rejects_conflicting_payload() {
+        let mut outbox = IdempotentOutbox::default();
+        let key = MatchResultKey {
+            match_id: "m-1".into(),
+            outcome_revision: 1,
+        };
+        assert!(outbox.record_match_result(key.clone(), b"winner=team1").unwrap());
+        assert!(!outbox.record_match_result(key.clone(), b"winner=team1").unwrap());
+        assert!(outbox.record_match_result(key, b"winner=team2").is_err());
+    }
+}
