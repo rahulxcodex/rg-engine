@@ -1,0 +1,13 @@
+[package]
+name = "rg-input"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Cross-platform input sampling, context routing, multitouch, quantization, wire codec, and server command receiver for RG Engine."
+
+[dependencies]
+rg-contracts = { path = "../rg-contracts" }
+
+[lints]
+workspace = true
