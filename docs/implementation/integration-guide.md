@@ -8,4 +8,4 @@ This note has been superseded by **[`docs/audio-input-implementation.md`](../aud
 - `crates/input/` — converts platform events to `rg_core::TickCommand`, computes read-only `preview_look_delta()`, and exposes `touch.snapshot()` / `snapshot_into()` for HUD layout matching.
 - `crates/audio/` — adapts `rg_physics::MotionReport` via `motion_step_from_ground_segments`, consumes `AudioListenerState::from_pose(camera.pose, room)`, and drives `cpal` (`render_interleaved_f32`) or Web Audio `AudioWorklet` (`render_planar_f32`) via `AudioEngine::new_realtime`.
 
-See [`docs/audio-input-implementation.md`](../audio-input-implementation.md) for exact adapter snippets and honest verification limits (offline shims only; `rg-physics`, `rg-render`, and `rg-demo` await an online `cargo test --locked --workspace --all-features` run).
+See [`docs/audio-input-implementation.md`](../audio-input-implementation.md) for adapter snippets and the real-dependency workspace test results for PR #2. The [world implementation notes](../world-implementation.md) trace the headless audio-to-bot handoff.
