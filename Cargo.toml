@@ -1,10 +1,12 @@
 [workspace]
-members = ["crates/core", "crates/physics", "crates/render", "crates/demo"]
+members = ["crates/core", "crates/physics", "crates/render", "crates/demo", "crates/rg-contracts", "crates/rg-input", "crates/rg-audio"]
 resolver = "2"
 
 [workspace.package]
-edition = "2024"
+edition = "2021"
 version = "0.1.0"
+license = "MIT OR Apache-2.0"
+authors = ["RG Engine Contributors", "Gemini (Audio & Input)"]
 
 [workspace.dependencies]
 rg-core = { path = "crates/core" }
@@ -16,3 +18,12 @@ parry3d = { version = "0.21.1", features = ["enhanced-determinism"] }
 rapier3d = { version = "0.26.1", features = ["enhanced-determinism"] }
 bytemuck = { version = "1", features = ["derive"] }
 wgpu = "29.0.3"
+
+[workspace.lints.rust]
+missing_docs = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+unreachable_pub = "warn"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+all = "warn"

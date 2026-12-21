@@ -1,2 +1,5 @@
 /target/
 /web/pkg/
+**/*.rs.bk
+*.swp
+.DS_Store

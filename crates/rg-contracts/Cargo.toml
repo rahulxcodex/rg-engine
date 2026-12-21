@@ -1,0 +1,10 @@
+[package]
+name = "rg-contracts"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Minimal zero-dependency shared types and subsystem handoff contracts for RG Engine (Audio & Input integration boundary)."
+
+[lints]
+workspace = true
