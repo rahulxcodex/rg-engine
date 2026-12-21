@@ -1,6 +1,6 @@
 # 01 · Rendering
 
-[Systems index](README.md) · [Animation](05-animation.md) · [Resources](10-assets.md)
+[Systems index](README.md) · [Animation](05-animation.md) · [Resources](10-assets.md) · [Algorithms and checks](../logic/01-rendering.md)
 
 The renderer turns an authorized scene view into a display frame. The world supplies transforms, bounds, cameras, lights, mesh references, visibility permissions and effects. The renderer owns GPU objects and frame history. Its decisions cannot change movement, hit detection or bot perception.
 

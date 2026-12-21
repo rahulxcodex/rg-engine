@@ -1,6 +1,6 @@
 # 13 · Story campaigns and cooperative play
 
-[Systems index](README.md) · [Gameplay scripting](07-scripting.md) · [Sessions](09-multiplayer.md) · [Scenes](06-scenes.md)
+[Systems index](README.md) · [Gameplay scripting](07-scripting.md) · [Sessions](09-multiplayer.md) · [Scenes](06-scenes.md) · [Algorithms and checks](../logic/13-story.md)
 
 A game can launch directly into a local story, offer a multiplayer lobby, or let players continue a story together. The campaign owns continuity across scenes. A scene supplies places and actors. A session describes who is playing now. Leaving a session must not erase campaign history.
 

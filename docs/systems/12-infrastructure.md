@@ -1,6 +1,6 @@
 # 12 · Platform services and core infrastructure
 
-[Systems index](README.md) · [Rendering](01-rendering.md) · [Multiplayer](09-multiplayer.md)
+[Systems index](README.md) · [Rendering](01-rendering.md) · [Multiplayer](09-multiplayer.md) · [Algorithms and checks](../logic/12-infrastructure.md)
 
 The same simulation must run in a desktop window, an Android activity, a browser tab and a display-free server. Platforms report available capabilities at startup. The project declares its minimum requirements. Unsupported optional features select a named fallback. Missing essential capabilities produce an explanation before loading the world.
 

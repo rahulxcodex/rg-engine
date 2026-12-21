@@ -1,10 +1,12 @@
 # RG Engine · Systems design
 
-[Architecture blueprint](../RG-Engine.md) · [Repository home](../../README.md)
+[Architecture blueprint](../RG-Engine.md) · [Logic and algorithms](../logic/README.md) · [Repository home](../../README.md)
 
 **Planning only.** These chapters specify decisions, examples and acceptance tests for a proposed first-person engine. The original blueprint sets the performance targets and project milestones. This supplement expands the design to cover offline story campaigns, competitive multiplayer and cooperative story sessions. All three use the same scene format, simulation and authoring tools.
 
 ## Find a system
+
+Each brief links to its matching [algorithm chapter](../logic/README.md). The numbering is shared for 01–13. Read [00](../logic/00-world.md) for the tick order and [18](../logic/18-validation.md) for integrated checks.
 
 | Chapter | Question it answers |
 |---|---|

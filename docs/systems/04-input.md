@@ -1,6 +1,6 @@
 # 04 · Input and control ownership
 
-[Systems index](README.md) · [Gameplay scripting](07-scripting.md) · [Multiplayer](09-multiplayer.md)
+[Systems index](README.md) · [Gameplay scripting](07-scripting.md) · [Multiplayer](09-multiplayer.md) · [Algorithms and checks](../logic/04-input.md)
 
 An action has a name, value type, activation rule and owner. Projects bind gameplay to actions. Each player profile binds physical controls to those actions. This lets a creator design one interaction and supply keyboard, controller and phone layouts.
 

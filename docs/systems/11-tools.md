@@ -1,6 +1,6 @@
 # 11 · Creator tools and build workflow
 
-[Systems index](README.md) · [Asset pipeline](10-assets.md) · [Platform services](12-infrastructure.md)
+[Systems index](README.md) · [Asset pipeline](10-assets.md) · [Platform services](12-infrastructure.md) · [Algorithms and checks](../logic/11-tools.md)
 
 Use one versioned project model for the phone editor, desktop editor, automated validation and final builds. A selection refers to a stable project ID. An edit records the before and after values, affected objects and derived assets that must be refreshed. Group a continuous drag into one undo operation.
 

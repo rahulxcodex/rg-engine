@@ -1,6 +1,6 @@
 # 03 · Audio and acoustic events
 
-[Systems index](README.md) · [Animation](05-animation.md) · [Perception](08-ai.md)
+[Systems index](README.md) · [Animation](05-animation.md) · [Perception](08-ai.md) · [Algorithms and checks](../logic/03-audio.md)
 
 A simulation sound event describes what happened. An audio voice is one playing instance of a recording. One footstep may produce a close footfall, a quiet equipment layer and a reverb tail. A server can model how far that step travels without opening an audio device.
 

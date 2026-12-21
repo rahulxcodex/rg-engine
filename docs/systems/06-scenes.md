@@ -1,6 +1,6 @@
 # 06 · Game objects, scenes and prefabs
 
-[Systems index](README.md) · [Resources](10-assets.md) · [Story saves](13-story.md)
+[Systems index](README.md) · [Resources](10-assets.md) · [Story saves](13-story.md) · [Algorithms and checks](../logic/06-scenes.md)
 
 A **game object** is what a creator selects in the editor. An **entity** is its live identity in a world. Components hold individual kinds of data. Systems find the entities with the components they need. A single authored prefab can create many entities, each with independent state.
 

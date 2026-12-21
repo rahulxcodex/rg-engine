@@ -2,7 +2,7 @@
 
 **Architecture proposal   /   01**
 
-[Expanded engine systems plan](systems/README.md) · [Original PDF edition](RG-Engine.pdf)
+[Expanded engine systems plan](systems/README.md) · [Logic and algorithms](logic/README.md) · [Original PDF edition](RG-Engine.pdf)
 
 **Scope update.** The engine must let developers build offline story projects, multiplayer projects and cooperative campaigns independently. The [story module](systems/13-story.md) and [networking module](systems/09-multiplayer.md) can be selected separately or together. The examples in sections 12–17 describe acceptance workloads. All game-specific content, tuning and rules remain project choices. The PDF preserves the original proposal.
 
@@ -37,6 +37,8 @@ The biggest risk is spending a year making a PC scene look good and discovering 
 | Grow over time | Independently versioned game packages | Add a map and a firearm without rebuilding the engine, then restore the prior release |
 
 ### Reading guide
+
+Use the [logic index](logic/README.md) for numbered implementation tasks. The [world contract](logic/00-world.md) expands section 05. [Equipment](logic/14-equipment.md), [effects and roles](logic/15-effects.md), [modes](logic/16-modes.md) and [hidden objectives](logic/17-watchdog.md) expand sections 12–17.
 
 See the [systems index](systems/README.md) for the detailed logic behind these sections, including the [movement flow](systems/movement.png), [entity lifecycle](systems/06-scenes.md), [gameplay scripting](systems/07-scripting.md), [bot decisions](systems/08-ai.md) and [creator tools](systems/11-tools.md).
 

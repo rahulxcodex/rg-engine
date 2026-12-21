@@ -1,6 +1,6 @@
 # 05 · Animation and pose evaluation
 
-[Systems index](README.md) · [Physics](02-physics.md) · [Rendering](01-rendering.md)
+[Systems index](README.md) · [Physics](02-physics.md) · [Rendering](01-rendering.md) · [Algorithms and checks](../logic/05-animation.md)
 
 The simulation supplies stance, velocity relative to support, grounded state, action start tick, equipment, look direction and permitted facial cues. The animation system produces a visible pose, socket transforms and cosmetic markers. A simplified gameplay pose exists independently on the authority for hit queries.
 

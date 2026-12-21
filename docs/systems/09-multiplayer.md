@@ -1,6 +1,6 @@
 # 09 · Networking and multiplayer sessions
 
-[Systems index](README.md) · [Input](04-input.md) · [Campaign ownership](13-story.md)
+[Systems index](README.md) · [Input](04-input.md) · [Campaign ownership](13-story.md) · [Algorithms and checks](../logic/09-multiplayer.md)
 
 The same world can run locally, on a private session server or on a dedicated competitive host. Offline play must start without accounts, matchmaking or network libraries. A shared game has one authority for movement, combat, bots, objectives, votes and results.
 

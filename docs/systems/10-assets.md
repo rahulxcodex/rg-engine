@@ -1,6 +1,6 @@
 # 10 · Resource and asset management
 
-[Systems index](README.md) · [Scenes](06-scenes.md) · [Build tools](11-tools.md)
+[Systems index](README.md) · [Scenes](06-scenes.md) · [Build tools](11-tools.md) · [Algorithms and checks](../logic/10-assets.md)
 
 An asset is a versioned piece of project content. A resource is a loaded representation such as a GPU texture or a decoded audio buffer. Several objects can share one resource. A renamed file keeps its asset identity. A new revision receives a new content hash.
 

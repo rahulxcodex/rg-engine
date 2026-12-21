@@ -1,6 +1,6 @@
 # 02 · Physics and collision
 
-[Systems index](README.md) · [Scenes](06-scenes.md) · [AI](08-ai.md)
+[Systems index](README.md) · [Scenes](06-scenes.md) · [AI](08-ai.md) · [Algorithms and checks](../logic/02-physics.md)
 
 Physics decides where an object can go and what it touches. Gameplay decides whether that contact should open a door, damage a target or advance a quest. Both an offline world and an online server use the same fixed step.
 

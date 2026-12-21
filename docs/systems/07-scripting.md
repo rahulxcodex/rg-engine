@@ -1,6 +1,6 @@
 # 07 · Gameplay scripting and rules
 
-[Systems index](README.md) · [AI](08-ai.md) · [Story and co-op](13-story.md)
+[Systems index](README.md) · [AI](08-ai.md) · [Story and co-op](13-story.md) · [Algorithms and checks](../logic/07-scripting.md)
 
 A creator should be able to make a locked door, an enemy response, a quest or a match rule without modifying platform or simulation code. The first scripting interface is a **typed visual graph**. Designers connect events, conditions and actions, inspect their values, and test the result on a phone or desktop. A text language can be evaluated later against the same capabilities.
 
