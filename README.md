@@ -33,6 +33,18 @@ The headless reference room runs both the original movement replay and a guard i
 - **`crates/assets` (`rg-assets`)** provides stable `AssetId`/4-version compatibility, dependency graph & incremental cooker, GLB/KTX2/WAV/rig/font/WGSL/Watchdog importers & validators, deduplicated `RGPK` packs & manifests, runtime `AssetManager` (coalescing, overlap serialization, LRU, uniform Watchdog preloading), and staged rollback upgrades.
 - **`crates/tools` (`rg-tools`)** provides unified `RGPR` project documents, 3-way merge, viewport picking/gizmos, undo/redo & crash-safe `RGJN` autosave journal, multi-editor dispatch, 5-pass script (Tarjan SCC)/story/equipment/role/Watchdog (max-flow=2, 8,100 cases)/nav-grid validators, isolated preview, profiler, portable export, and build pipeline.
 
+## Implementation (Engine Completion — Gemini)
+
+- **[Engine completion & whole-engine audit notes](docs/engine-completion-implementation.md)** cover the final 8 crates completing coverage of all 19 chapters (`docs/logic/00`–`18`), whole-engine audit fixes, exact 18-crate verification results (**143 passed, 0 failed**, `rg-headless` 30/60/120 fps identical), and remaining platform/device/codec gates.
+- **`crates/animation` (`rg-animation`)** (`05`): parent-first skeletons, inverse-bind validation, retargeting, grip reach, state hysteresis, clip sampling, 2D blend spaces, analytical 2-bone IK, morphs, loop-splitting markers, and root-motion extraction.
+- **`crates/net` (`rg-net`)** (`09`): intact-party matchmaking, admission tickets, chunked SHA-256 baselines, 30 s seat reservations, pre-filtered replication & tombstones, bandwidth budgets, missing-input substitution, prediction replay, and 150 ms / 9-tick rewind history.
+- **`crates/equipment` (`rg-equipment`)** (`14`): 24-firearm reference catalog + melee + throwables (no hard cap), rational cadence, magazine/per-shell cancelable reloads, charge release/cancel semantics, stowed heat cooling, uniform-disk spread RNG, and bouncing throwables.
+- **`crates/effects` (`rg-effects`)** (`15`): simultaneous Phase 4 effect batching, status stacking/expiry, 6 reference roles, shared `rg_core::transmission` obscuration, and atomic roster locking.
+- **`crates/modes` (`rg-modes`)** (`16`): spawn scoring/reservation/fallback, order-independent Deathmatch (team & FFA, sudden death), and Relay Rack (1 stage/action/tick, final knife).
+- **`crates/story` (`rg-story`)** (`13`): mission/objective joins, durable one-time grants, dialogue fallback, decision-stopping sequence skip, majority voting with leader tie-break, pause-independent control channel, copy-based migrations, and solo-to-shared conversion.
+- **`crates/watchdog` (`rg-watchdog`)** (`17`): Courtyard/Split-Level/Loop 6v6 valid & failing fixtures (8,100 matrix), 18 m / 30-tick streak & `4,500`/`7,200` reveals, 14-surface disclosure filter, non-union spectator view, private RNG vote, `8,999` simultaneous draw, and paired secrecy check.
+- **`crates/validation` (`rg-validation`)** (`18`): comparable-run owner-digest comparison with redaction, nearest-rank frame/sim budget checks, Gate A–G tracking, rollout/rollback drills, and 4 cross-crate end-to-end tests.
+
 ## Start here
 
 - **[Logic and algorithms for future implementation](docs/logic/README.md)** maps each system to numbered tasks, inputs, decision rules and expected results. Start with the [world tick and worked doorway example](docs/logic/00-world.md). The [optional FPS mechanics](docs/logic/14-equipment.md) cover the original test catalog.

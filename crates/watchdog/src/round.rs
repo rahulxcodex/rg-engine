@@ -1,0 +1,224 @@
+//! Watchdog 25 s private selection/vote (`1,500` ticks, private RNG tie-break), 150 s active
+//! round (`9,000` ticks, last offset `8,999`), simultaneous draw, and paired secrecy check (`17.2`, `17.4`).
+
+use crate::WatchdogError;
+use rg_core::{EntityId, SeatId, TeamId};
+use rg_infra::time::{DeterministicRng, RngStreamKind};
+use std::collections::{BTreeMap, BTreeSet};
+
+/// Private selection phase length (`25 s` at `60 Hz`).
+pub const SETUP_DURATION_TICKS: u64 = 1_500;
+/// Active search-and-defend length (`150 s` at `60 Hz`; last included offset is `8,999`).
+pub const ACTIVE_DURATION_TICKS: u64 = 9_000;
+/// Default Watchdog player respawn delay (`5 s` at `60 Hz`).
+pub const RESPAWN_DELAY_TICKS: u64 = 300;
+
+/// One team's private hiding-spot vote (`docs/logic/17.2`).
+#[derive(Debug, Clone)]
+pub struct PrivateSocketVote {
+    /// Frozen eligible seats on this team.
+    pub frozen_seats: BTreeSet<SeatId>,
+    /// Valid candidate socket IDs on this half.
+    pub valid_sockets: Vec<String>,
+    ballots: BTreeMap<SeatId, String>,
+    /// Locked private selection (never sent to opposing team before exact reveal!).
+    pub locked_socket: Option<String>,
+}
+
+impl PrivateSocketVote {
+    /// Opens a team-private selection vote.
+    pub fn new(frozen_seats: BTreeSet<SeatId>, valid_sockets: Vec<String>) -> Self {
+        Self {
+            frozen_seats,
+            valid_sockets,
+            ballots: BTreeMap::new(),
+            locked_socket: None,
+        }
+    }
+
+    /// Accepts one current valid ballot from a frozen teammate.
+    pub fn vote(&mut self, seat: SeatId, socket_id: &str) -> bool {
+        if self.locked_socket.is_some()
+            || !self.frozen_seats.contains(&seat)
+            || !self.valid_sockets.iter().any(|s| s == socket_id)
+        {
+            return false;
+        }
+        self.ballots.insert(seat, socket_id.to_string());
+        true
+    }
+
+    /// Evaluates strict majority early lock (`4` seats require `3`) or timeout tie-breaking via
+    /// **private recorded server RNG** (`17.2` — differs from Story's leader tie rule!).
+    pub fn evaluate(&mut self, elapsed_setup_ticks: u64, run_seed: u64, team: TeamId) -> Result<Option<String>, WatchdogError> {
+        if let Some(done) = &self.locked_socket {
+            return Ok(Some(done.clone()));
+        }
+        if self.valid_sockets.is_empty() {
+            return Err(WatchdogError::Invalid("no valid sockets remain for team"));
+        }
+        let mut counts: BTreeMap<&str, usize> = BTreeMap::new();
+        for s in self.ballots.values() {
+            *counts.entry(s.as_str()).or_insert(0) += 1;
+        }
+        let majority = self.frozen_seats.len() / 2 + 1;
+        if let Some((&sock, _)) = counts.iter().find(|&(_, &c)| c >= majority) {
+            self.locked_socket = Some(sock.to_string());
+            return Ok(Some(sock.to_string()));
+        }
+        if elapsed_setup_ticks >= SETUP_DURATION_TICKS {
+            let mut rng = DeterministicRng::derive(
+                run_seed,
+                RngStreamKind::PrivateServer,
+                EntityId::new(1, u64::from(team.0)),
+                elapsed_setup_ticks,
+            );
+            let chosen = if counts.is_empty() {
+                let idx = rng.next_range(self.valid_sockets.len() as u64) as usize;
+                self.valid_sockets[idx].clone()
+            } else {
+                let max_c = counts.values().copied().max().unwrap();
+                let tied: Vec<&str> = counts
+                    .iter()
+                    .filter_map(|(&s, &c)| (c == max_c).then_some(s))
+                    .collect();
+                let idx = rng.next_range(tied.len() as u64) as usize;
+                tied[idx].to_string()
+            };
+            self.locked_socket = Some(chosen.clone());
+            return Ok(Some(chosen));
+        }
+        Ok(None)
+    }
+}
+
+/// Result of one Watchdog round (`docs/logic/17.4` truth table).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WatchdogRoundOutcome {
+    /// Team A wins (Team B object destroyed while A intact).
+    TeamAWins,
+    /// Team B wins (Team A object destroyed while B intact).
+    TeamBWins,
+    /// Draw (both destroyed on same tick incl. offset `8,999`, or both intact at timeout).
+    Draw,
+}
+
+/// Evaluates the exact `17.4` Phase 5 truth table including last included active offset `8,999`.
+pub fn evaluate_round_outcome(
+    active_offset: u64,
+    team_a_destroyed: bool,
+    team_b_destroyed: bool,
+) -> Option<WatchdogRoundOutcome> {
+    match (team_a_destroyed, team_b_destroyed) {
+        (true, true) => Some(WatchdogRoundOutcome::Draw),
+        (false, true) => Some(WatchdogRoundOutcome::TeamAWins),
+        (true, false) => Some(WatchdogRoundOutcome::TeamBWins),
+        (false, false) => (active_offset >= ACTIVE_DURATION_TICKS - 1).then_some(WatchdogRoundOutcome::Draw),
+    }
+}
+
+/// Paired secrecy check comparing two opposing observation snapshots taken before disclosure (`17.4`).
+pub fn assert_paired_secrecy<T: PartialEq + std::fmt::Debug>(
+    run_with_socket_1: &T,
+    run_with_socket_2: &T,
+    context: &str,
+) -> Result<(), WatchdogError> {
+    if run_with_socket_1 != run_with_socket_2 {
+        return Err(WatchdogError::SecrecyViolation(format!(
+            "opposing view differed before authorized disclosure in {context}"
+        )));
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::fixtures::{WatchdogFixtureKind, build_fixture};
+    use crate::knowledge::{DisclosureSurface, ObjectiveKnowledge, ObjectiveKnowledgeTracker};
+    use rg_core::RegionId;
+    use rg_tools::editors::DiagnosticSeverity;
+    use rg_tools::validators::validate_watchdog_layout;
+
+    #[test]
+    fn all_three_layout_fixtures_pass_when_valid_and_fail_on_injected_defect() {
+        for (kind, expected_rule) in [
+            (WatchdogFixtureKind::Courtyard, "watchdog.spawn_sightline"),
+            (WatchdogFixtureKind::SplitLevel, "watchdog.single_choke"),
+            (WatchdogFixtureKind::Loop, "watchdog.asymmetry_review"),
+        ] {
+            let (ok_s, ok_r) = build_fixture(kind, false);
+            let ok_rep = validate_watchdog_layout(&ok_s, &ok_r, "sa", "sb", 6, 4);
+            assert_eq!(ok_rep.rule_cases_checked, 8_100);
+            assert!(ok_rep.diagnostics.iter().all(|d| d.severity != DiagnosticSeverity::Error));
+
+            let (bad_s, bad_r) = build_fixture(kind, true);
+            let bad_rep = validate_watchdog_layout(&bad_s, &bad_r, "sa", "sb", 6, 4);
+            assert!(bad_rep.diagnostics.iter().any(|d| d.rule_id == expected_rule));
+        }
+    }
+
+    #[test]
+    fn streak_10_to_38_vs_39_and_timed_reveals_and_simultaneous_8999_draw() {
+        let mut kt = ObjectiveKnowledgeTracker::new(TeamId(1), RegionId(7));
+        let enemy = SeatId(20);
+        // Before sight: all 14 surfaces hidden.
+        for surf in DisclosureSurface::ALL {
+            assert_eq!(kt.authorize(enemy, TeamId(2), surf), ObjectiveKnowledge::Hidden);
+        }
+        // Offsets 10..=38 = 29 qualifying ticks -> no team marker yet, but direct shot IS allowed!
+        for _ in 10..=38 {
+            kt.record_sight_sample(enemy, true, 12.0);
+        }
+        assert!(!kt.team_marked);
+        assert!(kt.allows_direct_damage(enemy, TeamId(2), true));
+        assert!(!kt.allows_direct_damage(enemy, TeamId(2), false)); // Wall blocks!
+        // Leaving sight at 39 drops temporary grant and resets streak.
+        kt.record_sight_sample(enemy, false, 12.0);
+        assert!(!kt.team_marked);
+        assert_eq!(kt.authorize(enemy, TeamId(2), DisclosureSurface::Transform), ObjectiveKnowledge::Hidden);
+
+        // 30 consecutive ticks earn persistent marker even after sight breaks.
+        for _ in 0..30 {
+            kt.record_sight_sample(enemy, true, 18.0);
+        }
+        assert!(kt.team_marked);
+        kt.on_disconnect(enemy);
+        assert_eq!(kt.authorize(enemy, TeamId(2), DisclosureSurface::Minimap), ObjectiveKnowledge::Exact);
+
+        // Timed hints on fresh tracker: 4500 coarse zone, 7200 exact.
+        let mut kt2 = ObjectiveKnowledgeTracker::new(TeamId(1), RegionId(3));
+        kt2.update_timers(4499);
+        assert_eq!(kt2.authorize(enemy, TeamId(2), DisclosureSurface::Minimap), ObjectiveKnowledge::Hidden);
+        kt2.update_timers(4500);
+        assert_eq!(kt2.authorize(enemy, TeamId(2), DisclosureSurface::Minimap), ObjectiveKnowledge::CoarseZone(RegionId(3)));
+        assert!(!kt2.allows_direct_damage(enemy, TeamId(2), true)); // Coarse hint never authorizes direct hit!
+        kt2.update_timers(7200);
+        assert_eq!(kt2.authorize(enemy, TeamId(2), DisclosureSurface::Minimap), ObjectiveKnowledge::Exact);
+
+        // Simultaneous destruction at offset 8,999 draws regardless of processing order.
+        assert_eq!(evaluate_round_outcome(8_999, true, true), Some(WatchdogRoundOutcome::Draw));
+        assert_eq!(evaluate_round_outcome(8_998, false, false), None);
+        assert_eq!(evaluate_round_outcome(8_999, false, false), Some(WatchdogRoundOutcome::Draw));
+    }
+
+    #[test]
+    fn private_vote_uses_majority_3_of_4_and_private_rng_on_tie() {
+        let seats = BTreeSet::from([SeatId(1), SeatId(2), SeatId(3), SeatId(4)]);
+        let mut v = PrivateSocketVote::new(seats.clone(), vec!["s1".into(), "s2".into(), "s3".into()]);
+        v.vote(SeatId(1), "s1");
+        v.vote(SeatId(2), "s1");
+        assert_eq!(v.evaluate(500, 42, TeamId(1)).unwrap(), None);
+        v.vote(SeatId(3), "s1");
+        assert_eq!(v.evaluate(501, 42, TeamId(1)).unwrap(), Some("s1".into()));
+
+        let mut tie = PrivateSocketVote::new(seats, vec!["a".into(), "b".into()]);
+        tie.vote(SeatId(1), "a");
+        tie.vote(SeatId(2), "b");
+        let picked = tie.evaluate(1_500, 999, TeamId(1)).unwrap().unwrap();
+        assert!(picked == "a" || picked == "b");
+
+        assert!(assert_paired_secrecy(&123u32, &123u32, "pre-reveal").is_ok());
+        assert!(assert_paired_secrecy(&1u32, &2u32, "pre-reveal").is_err());
+    }
+}

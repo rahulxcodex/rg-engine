@@ -10,6 +10,14 @@ members = [
     "crates/infra",
     "crates/assets",
     "crates/tools",
+    "crates/animation",
+    "crates/net",
+    "crates/equipment",
+    "crates/effects",
+    "crates/modes",
+    "crates/story",
+    "crates/watchdog",
+    "crates/validation",
 ]
 resolver = "2"
 
@@ -17,7 +25,7 @@ resolver = "2"
 edition = "2024"
 version = "0.1.0"
 license = "MIT OR Apache-2.0"
-authors = ["RG Engine Contributors", "Gemini (Audio, Input, Infrastructure, Assets & Tools)"]
+authors = ["RG Engine Contributors", "Gemini (Audio, Input, Infrastructure, Assets, Tools & Engine Completion)"]
 
 [workspace.dependencies]
 rg-core = { path = "crates/core" }
@@ -29,6 +37,13 @@ rg-world = { path = "crates/world" }
 rg-infra = { path = "crates/infra" }
 rg-assets = { path = "crates/assets" }
 rg-tools = { path = "crates/tools" }
+rg-animation = { path = "crates/animation" }
+rg-net = { path = "crates/net" }
+rg-equipment = { path = "crates/equipment" }
+rg-effects = { path = "crates/effects" }
+rg-modes = { path = "crates/modes" }
+rg-story = { path = "crates/story" }
+rg-watchdog = { path = "crates/watchdog" }
 glam = "0.30"
 thiserror = "2"
 parry3d = { version = "0.21.1", features = ["enhanced-determinism"] }
