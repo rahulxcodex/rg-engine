@@ -731,16 +731,13 @@ impl AudioEngine {
 
     /// Submits a simulation sound event to local presentation.
     ///
-    /// Order of checks:
-    /// 1. `disclosure.authorize(...)` first (`Hidden` returns `false` immediately).
-    /// 2. Revocation guard (`revoked_sources` rejects stale `(actor, actor_gen)` or `grant_revision`).
-    /// 3. Redacted caption emission (runs even when muted, awaiting gesture, or missing speech clip).
-    /// 4. Browser autoplay gate (discards one-shots and stale speech; records loops for unlock restart).
-    /// 5. Sound bank selection & portal reachability BEFORE `ledger.register_with_precision` (missing
-    ///    banks or sealed rooms never permanently poison deduplication, and `CoarseRegion -> Exact`
-    ///    upgrades are permitted).
-    /// 6. Exact attenuation sets **both** `direct_gain_mult = 10^(-total_loss_db / 20)` and LPF cutoff.
-    /// 7. Emits every declared layer in `event.layers` cleanly with exact tick scheduling.
+    /// Disclosure and revocation are checked before spatial reachability. Exact captions
+    /// require a reachable acoustic path within the authored range. Eligible captions
+    /// remain available while muted, awaiting a gesture, or missing a clip.
+    ///
+    /// Clip selection and the autoplay gate run before ledger registration so the
+    /// same cue can retry when an asset becomes available. Exact playback applies
+    /// the path's attenuation and low-pass cutoff to each scheduled layer.
     pub fn submit_event(
         &mut self,
         event: &WorldSoundEvent,
@@ -748,7 +745,7 @@ impl AudioEngine {
         disclosure: &dyn DisclosureOracle,
         occluder: &dyn AcousticOccluder,
     ) -> bool {
-        // 1. Disclosure FIRST.
+        // Resolve the listener's permitted precision.
         let decision = disclosure.authorize(
             event.source_team,
             event.source_owner_seat,
@@ -762,13 +759,61 @@ impl AudioEngine {
             return false;
         }
 
-        // 2. Reject revoked sources / stale grant revisions immediately.
+        // Reject revoked sources and stale grant revisions.
         if self.is_source_revoked(event.source_actor, event.source_gen, decision.grant_revision) {
             return false;
         }
 
-        // 3. Emit redacted caption even if muted, blocked, or missing optional speech audio.
-        if let Some(sub_key) = event.subtitle_key {
+        // Resolve spatial reachability before publishing any directional caption.
+        let (auth_pos, cutoff_hz, direct_gain_mult, is_exact, caption_in_range) = match decision.level {
+            DisclosureLevel::Exact { position } => {
+                if !position.is_finite() {
+                    return false;
+                }
+                let portal = self.propagation.portals.shortest_loss_path(
+                    event.room,
+                    position,
+                    self.listener_room,
+                    self.listener_transform.position,
+                );
+                if portal.unreachable {
+                    return false;
+                }
+                let direct_loss = trace_path_occlusion_db(
+                    occluder,
+                    event.room,
+                    position,
+                    self.listener_room,
+                    self.listener_transform.position,
+                    &portal,
+                );
+                let total_loss_db = (portal.portal_loss_db + direct_loss).max(0.0);
+                let gain_mult = 10.0_f32.powf(-total_loss_db / 20.0).clamp(0.0, 1.0);
+                let norm = (total_loss_db / 30.0).clamp(0.0, 1.0);
+                let cutoff = 18_000.0 * (650.0_f32 / 18_000.0).powf(norm);
+                let caption_in_range = event.max_range_m.is_finite()
+                    && portal.path_distance_m < event.max_range_m;
+                (
+                    AuthorizedPosition::Exact(position),
+                    cutoff,
+                    gain_mult,
+                    true,
+                    caption_in_range,
+                )
+            }
+            DisclosureLevel::CoarseRegion { region } => {
+                (AuthorizedPosition::CoarseRegion(region), 18_000.0, 1.0, false, true)
+            }
+            DisclosureLevel::ListenerLocal => {
+                (AuthorizedPosition::ListenerLocal, 18_000.0, 1.0, true, true)
+            }
+            DisclosureLevel::Hidden => return false,
+        };
+
+        // Device availability and missing clips do not affect authorized captions.
+        if caption_in_range
+            && let Some(sub_key) = event.subtitle_key
+        {
             let dir = match decision.level {
                 DisclosureLevel::Exact { position } => {
                     let local = self
@@ -806,7 +851,7 @@ impl AudioEngine {
             );
         }
 
-        // 4. Reject stale past events outside tolerance; compute exact timeline start sample.
+        // Reject past events outside tolerance and compute the timeline start sample.
         let sample_cursor = self.current_sample_cursor();
         let start_sample = if event.tick < self.clock.anchor_tick {
             if self.clock.anchor_tick - event.tick > MAX_LATE_EVENT_TICKS {
@@ -827,52 +872,14 @@ impl AudioEngine {
         );
         let is_speech = matches!(event.kind, SoundOccurrenceKind::Speech { .. });
 
-        // 5. Select clip BEFORE ledger registration so missing assets can retry later.
+        // Keep missing clips eligible for retry.
         let Some(primary_clip) = self.select_clip_for_event(event, &spec) else {
             return false;
         };
 
-        // 6. Compute authorized spatial position, gain attenuation, and LPF cutoff.
-        let (auth_pos, cutoff_hz, direct_gain_mult, is_exact) = match decision.level {
-            DisclosureLevel::Exact { position } => {
-                if !position.is_finite() {
-                    return false;
-                }
-                let portal = self.propagation.portals.shortest_loss_path(
-                    event.room,
-                    position,
-                    self.listener_room,
-                    self.listener_transform.position,
-                );
-                if portal.unreachable {
-                    return false;
-                }
-                let direct_loss = trace_path_occlusion_db(
-                    occluder,
-                    event.room,
-                    position,
-                    self.listener_room,
-                    self.listener_transform.position,
-                    &portal,
-                );
-                let total_loss_db = (portal.portal_loss_db + direct_loss).max(0.0);
-                let gain_mult = 10.0_f32.powf(-total_loss_db / 20.0).clamp(0.0, 1.0);
-                let norm = (total_loss_db / 30.0).clamp(0.0, 1.0);
-                let cutoff = 18_000.0 * (650.0_f32 / 18_000.0).powf(norm);
-                (AuthorizedPosition::Exact(position), cutoff, gain_mult, true)
-            }
-            DisclosureLevel::CoarseRegion { region } => {
-                (AuthorizedPosition::CoarseRegion(region), 18_000.0, 1.0, false)
-            }
-            DisclosureLevel::ListenerLocal => {
-                (AuthorizedPosition::ListenerLocal, 18_000.0, 1.0, true)
-            }
-            DisclosureLevel::Hidden => return false,
-        };
-
         let is_secret = spec.is_secret || !matches!(event.audience, AudiencePolicy::Public);
 
-        // 7. Browser autoplay gate: never queue stale speech or expired one-shots; remember loops.
+        // Preserve loops across the browser autoplay gate.
         if self.awaiting_user_gesture {
             if is_loop {
                 self.active_loops.insert(
@@ -912,7 +919,7 @@ impl AudioEngine {
             return false;
         }
 
-        // 8. Register in ledger ONLY after authorization, bank selection, reachability & autoplay checks!
+        // Register only after the cue has passed admission.
         if !self
             .ledger
             .register_with_precision(event.cue_key, event.is_predicted, is_exact)

@@ -2,7 +2,7 @@
 
 [Repository](../../README.md) · [Architecture blueprint](../RG-Engine.md) · [System briefs](../systems/README.md)
 
-**Design only.** These chapters describe how RG Engine should behave. The [blueprint](../RG-Engine.md) sets the targets and the [system briefs](../systems/README.md) define the responsibilities. This guide supplies algorithms, execution order, conflict rules and expected results for future implementation. No runtime or benchmark results exist yet.
+These design chapters describe how RG Engine should behave. The [blueprint](../RG-Engine.md) sets the targets and the [system briefs](../systems/README.md) define the responsibilities. The repository README links implementation notes and runtime evidence for the features that have landed.
 
 For a first task, read [the six tick phases](00-world.md#003-advance-one-60-hz-tick), then follow [one movement through an edited door](00-world.md#005-trace-one-edited-doorway). Pick the numbered block that owns the next decision. A task can be as small as **02.2**, moving a capsule. It need not include rendering, bots or game rules.
 

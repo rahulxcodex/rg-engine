@@ -1379,3 +1379,38 @@ fn audit_recheck_rereveal_causal_binaural_layers_mirror_and_underrun_edge() {
     st_eng.render_block(1, &mut starve);
     assert_eq!(st_eng.status().underruns, 1);
 }
+
+#[test]
+fn exact_captions_require_acoustic_reach_and_survive_muted_missing_audio() {
+    let mut engine = AudioEngine::new_offline(AudioEngineConfig::default());
+    engine.set_listener(ListenerTransform::default(), RoomId(1));
+    engine.set_muted(true);
+    let subtitle = SubtitleKey(1);
+    let mut event = test_event(
+        0,
+        1,
+        1,
+        Vec3::X * 4.0,
+        RoomId(2),
+        SoundOccurrenceKind::Speech {
+            bank: SoundBankId(2),
+            subtitle,
+        },
+    );
+    event.subtitle_key = Some(subtitle);
+    let disclosure = AllowAllDisclosure::default();
+    let spec = SoundPlaySpec::simple(SoundBankId(2), AudioBus::Speech, VoiceClass::Speech, 1.0, 0.0);
+
+    assert!(!engine.submit_event(&event, spec.clone(), &disclosure, &NoOcclusion));
+    assert!(engine.captions.active().is_empty());
+
+    event.room = RoomId(1);
+    event.max_range_m = 4.0;
+    assert!(!engine.submit_event(&event, spec.clone(), &disclosure, &NoOcclusion));
+    assert!(engine.captions.active().is_empty());
+
+    event.max_range_m = 5.0;
+    assert!(!engine.submit_event(&event, spec, &disclosure, &NoOcclusion));
+    assert_eq!(engine.captions.active().len(), 1);
+    assert_eq!(engine.captions.active()[0].subtitle_key, subtitle);
+}
