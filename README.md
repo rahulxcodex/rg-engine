@@ -16,6 +16,12 @@ The desktop room uses Vulkan on Linux and Direct3D 12 on Windows. Click to captu
 
 The [rendering and physics implementation notes](docs/rendering-physics-implementation.md) cover browser builds, offscreen captures, technical decisions and remaining delivery gates.
 
+## Implementation (Audio & Input — Gemini)
+
+- **[Audio & input implementation notes](docs/audio-input-implementation.md)** cover crate consolidation on `crates/core`, swarm audit fixes, `rg-demo`/`rg-render`/`rg-physics` integration hooks, offline shim verification limits, and remaining platform/codec work.
+- **`crates/audio` (`rg-audio`)** provides stride footsteps, portal Dijkstra propagation, disclosure-first captions/AI hearing, lock-free SPSC rings, WAV decoding/resampling, spatial DSP, reverb, ducking, virtualization, and pull callback bridges (no `cpal`/`AudioWorklet`/compressed codecs yet).
+- **`crates/input` (`rg-input`)** provides half-open tick windowing, subinterval rate integration, contact-locked multitouch, context stack, synthetic cancellations, wire codec, authoritative `ServerCommandReceiver`, and replay verification (no `winit`/`GameActivity`/`wasm-bindgen` wiring yet).
+
 ## Start here
 
 - **[Logic and algorithms for future implementation](docs/logic/README.md)** maps each system to numbered tasks, inputs, decision rules and expected results. Start with the [world tick and worked doorway example](docs/logic/00-world.md). The [optional FPS mechanics](docs/logic/14-equipment.md) cover the original test catalog.
