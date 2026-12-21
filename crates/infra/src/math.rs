@@ -310,7 +310,7 @@ pub fn apply_fixed_damage(pool: &mut DefensePool, amount: i64) -> DamageBreakdow
     let rem = dmg - shield_lost;
 
     let pct = pool.armor_absorption_pct.clamp(0, 100);
-    let desired_armor = rem.saturating_mul(pct) / 100; // floor for nonnegative rem
+    let desired_armor = (i128::from(rem) * i128::from(pct) / 100) as i64;
     let armor_lost = desired_armor.min(pool.armor.max(0));
     pool.armor = (pool.armor - armor_lost).max(0);
 

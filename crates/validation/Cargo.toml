@@ -1,0 +1,30 @@
+[package]
+name = "rg-validation"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rg-core.workspace = true
+rg-infra.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+glam.workspace = true
+rg-animation.workspace = true
+rg-assets.workspace = true
+rg-audio.workspace = true
+rg-effects.workspace = true
+rg-equipment.workspace = true
+rg-input.workspace = true
+rg-modes.workspace = true
+rg-net.workspace = true
+rg-physics.workspace = true
+rg-render.workspace = true
+rg-story.workspace = true
+rg-tools.workspace = true
+rg-watchdog.workspace = true
+rg-world.workspace = true
+
+[lints]
+workspace = true

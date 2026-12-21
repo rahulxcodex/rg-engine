@@ -1554,6 +1554,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "19b30a45b0cd0bcca8037f3d0dc3421eaf95327a17cad11964fb8179b4fc4832"
 
 [[package]]
+name = "rg-animation"
+version = "0.1.0"
+dependencies = [
+ "glam",
+ "rg-core",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "rg-assets"
 version = "0.1.0"
 dependencies = [
@@ -1599,6 +1608,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "rg-effects"
+version = "0.1.0"
+dependencies = [
+ "glam",
+ "rg-core",
+ "rg-infra",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "rg-equipment"
+version = "0.1.0"
+dependencies = [
+ "glam",
+ "rg-core",
+ "rg-infra",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "rg-infra"
 version = "0.1.0"
 dependencies = [
@@ -1613,6 +1642,25 @@ version = "0.1.0"
 dependencies = [
  "glam",
  "rg-core",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "rg-modes"
+version = "0.1.0"
+dependencies = [
+ "glam",
+ "rg-core",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "rg-net"
+version = "0.1.0"
+dependencies = [
+ "glam",
+ "rg-core",
+ "rg-infra",
  "thiserror 2.0.21",
 ]
 
@@ -1640,6 +1688,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "rg-story"
+version = "0.1.0"
+dependencies = [
+ "rg-core",
+ "rg-infra",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "rg-tools"
 version = "0.1.0"
 dependencies = [
@@ -1647,6 +1704,41 @@ dependencies = [
  "rg-assets",
  "rg-core",
  "rg-infra",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "rg-validation"
+version = "0.1.0"
+dependencies = [
+ "glam",
+ "rg-animation",
+ "rg-assets",
+ "rg-audio",
+ "rg-core",
+ "rg-effects",
+ "rg-equipment",
+ "rg-infra",
+ "rg-input",
+ "rg-modes",
+ "rg-net",
+ "rg-physics",
+ "rg-render",
+ "rg-story",
+ "rg-tools",
+ "rg-watchdog",
+ "rg-world",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "rg-watchdog"
+version = "0.1.0"
+dependencies = [
+ "glam",
+ "rg-core",
+ "rg-infra",
+ "rg-tools",
  "thiserror 2.0.21",
 ]
 

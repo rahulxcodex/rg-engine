@@ -182,6 +182,19 @@ impl Character {
         };
         state.feet = state.separate(scene, feet)?;
         state.probe_ground(scene, settings.ground_probe)?;
+        if state.support.is_none() {
+            // A perfectly tangent floor can be treated as initial overlap by a shape cast.
+            // Recheck from a free pose one contact margin above the authored spawn.
+            let start = state.feet;
+            let rise = Vec3::Y * CONTACT_MARGIN;
+            if scene.sweep_group(state.capsule(), state.at(start)?, rise, state.filter(), false)?.is_empty() {
+                state.feet += rise;
+                state.probe_ground(scene, 2.0 * CONTACT_MARGIN)?;
+                if state.support.is_none() {
+                    state.feet = start;
+                }
+            }
+        }
         Ok(state)
     }
 
@@ -460,7 +473,12 @@ impl Character {
             self.step_face = None;
         }
         if let Some(hit) = hit {
-            self.feet.y -= (hit.distance - CONTACT_MARGIN).max(0.0);
+            let adjustment = CONTACT_MARGIN - hit.distance;
+            if adjustment <= 0.0 || scene.sweep_group(
+                self.capsule(), self.at(self.feet)?, Vec3::Y * adjustment, self.filter(), false,
+            )?.is_empty() {
+                self.feet.y += adjustment;
+            }
             if let Some(collider) = scene.get(hit.collider) {
                 self.support = Some(Support {
                     collider: hit.collider,

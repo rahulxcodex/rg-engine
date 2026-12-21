@@ -28,10 +28,22 @@ The headless reference room runs both the original movement replay and a guard i
 
 ## Implementation (Infrastructure, Assets & Tools — Gemini)
 
-- **[Infrastructure, assets, and tools implementation notes](docs/infrastructure-assets-tools-implementation.md)** cover the three standalone crates built on `rg-core`, self-audit fixes, integration hooks, and live `cargo test` verification.
+- **[Infrastructure, assets, and tools implementation notes](docs/infrastructure-assets-tools-implementation.md)** cover the three standalone crates built on `rg-core` (leaving existing crates untouched for conflict-free merging with concurrent scripting, AI, and voice-chain work), self-audit fixes, integration hooks, and live `cargo test` verification.
 - **`crates/infra` (`rg-infra`)** provides platform capability negotiation, launch-profile DFS closure, lifecycle controller, drift-free fixed clock, server deadlines, rational cadence, RTT sync, isolated RNG, memory budgets, fence-gated frame arenas, Kahn DAG job scheduler, mounts/atomic save store/write lease/outbox, scoped event bus, canonical reparenting/cell-offset/fixed-damage math, SHA-256/HMAC/CRC-32, redacted logger, and degradation controller.
 - **`crates/assets` (`rg-assets`)** provides stable `AssetId`/4-version compatibility, dependency graph & incremental cooker, GLB/KTX2/WAV/rig/font/WGSL/Watchdog importers & validators, deduplicated `RGPK` packs & manifests, runtime `AssetManager` (coalescing, overlap serialization, LRU, uniform Watchdog preloading), and staged rollback upgrades.
 - **`crates/tools` (`rg-tools`)** provides unified `RGPR` project documents, 3-way merge, viewport picking/gizmos, undo/redo & crash-safe `RGJN` autosave journal, multi-editor dispatch, 5-pass script (Tarjan SCC)/story/equipment/role/Watchdog (max-flow=2, 8,100 cases)/nav-grid validators, isolated preview, profiler, portable export, and build pipeline.
+
+## Additional engine modules
+
+- **[Engine verification against the plan](docs/engine-verification.md)** records tested subsystem behavior, cross-crate handoffs, and the remaining delivery criteria. The [PR implementation notes](docs/engine-completion-implementation.md) describe the eight additional crates.
+- **`crates/animation` (`rg-animation`)** (`05`): parent-first skeletons, inverse-bind validation, retargeting, grip reach, state hysteresis, clip sampling, 2D blend spaces, analytical 2-bone IK, morphs, loop-splitting markers, and root-motion extraction.
+- **`crates/net` (`rg-net`)** (`09`): intact-party matchmaking, admission tickets, chunked SHA-256 baselines, 30 s seat reservations, pre-filtered replication & tombstones, bandwidth budgets, missing-input substitution, prediction replay, and 150 ms / 9-tick rewind history.
+- **`crates/equipment` (`rg-equipment`)** (`14`): 24-firearm reference catalog + melee + throwables (no hard cap), rational cadence, magazine/per-shell cancelable reloads, charge release/cancel semantics, stowed heat cooling, uniform-disk spread RNG, and bouncing throwables.
+- **`crates/effects` (`rg-effects`)** (`15`): simultaneous Phase 4 effect batching, status stacking/expiry, 6 reference roles, shared `rg_core::transmission` obscuration, and atomic roster locking.
+- **`crates/modes` (`rg-modes`)** (`16`): spawn scoring/reservation/fallback, order-independent Deathmatch (team & FFA, sudden death), and Relay Rack (1 stage/action/tick, final knife).
+- **`crates/story` (`rg-story`)** (`13`): mission/objective joins, durable one-time grants, dialogue fallback, decision-stopping sequence skip, majority voting with leader tie-break, pause-independent control channel, copy-based migrations, and solo-to-shared conversion.
+- **`crates/watchdog` (`rg-watchdog`)** (`17`): Courtyard/Split-Level/Loop six-socket-per-side reference layouts and static validation fixtures, 18 m / 30-tick streak & `4,500`/`7,200` reveals, 14-surface disclosure filter, non-union spectator view, private RNG vote, `8,999` simultaneous draw, and paired secrecy check.
+- **`crates/validation` (`rg-validation`)** (`18`): comparable-run owner-digest comparison with redaction, nearest-rank frame/sim budget checks, Gate A–G tracking, rollout/rollback drills, and 4 cross-crate end-to-end tests.
 
 ## Start here
 

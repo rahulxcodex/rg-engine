@@ -33,6 +33,24 @@ fn walk() -> MotionIntent {
 }
 
 #[test]
+fn spawn_at_floor_contact_has_support_before_first_move() {
+    for size in [10.0, 15.0] {
+        let scene = QueryScene::from_colliders([(
+            key(1, 0), solid(Vec3::new(0.0, -0.5, 0.0), Vec3::new(size, 0.5, size)),
+        )]).unwrap();
+        let mut player = actor(&scene, Vec3::ZERO);
+        assert!(player.support().is_some());
+        for _ in 0..60 {
+            assert!(player.tick(&scene, walk()).unwrap().walking_distance() > 0.0);
+        }
+        assert!(player.feet().z < -2.0);
+        let suspended = actor(&scene, Vec3::Y);
+        assert_eq!(suspended.feet(), Vec3::Y);
+        assert!(suspended.support().is_none());
+    }
+}
+
+#[test]
 fn doorway_clips_real_stride_and_holds_position() {
     let mut scene = base();
     let mut player = actor(&scene, Vec3::new(0.0, 0.005, 3.0));
