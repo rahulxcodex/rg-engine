@@ -537,9 +537,13 @@ impl InputMapper {
         device_id: DeviceId,
         event: RawInputEvent,
     ) -> bool {
-        let accepted = self
-            .queue
-            .push(monotonic_ns, self.config.seat, device_id, self.focus_gen, event);
+        let accepted = self.queue.push(
+            monotonic_ns,
+            self.config.seat,
+            device_id,
+            self.focus_gen,
+            event,
+        );
         if accepted {
             self.last_enqueued_ns = self.last_enqueued_ns.max(monotonic_ns);
         }
@@ -587,7 +591,9 @@ impl InputMapper {
         let mut oi = 0usize;
         while ei < events.len() || oi < ops.len() {
             let take_op = match (events.get(ei), ops.get(oi)) {
-                (Some(e), Some(o)) => (o.monotonic_ns, o.local_counter) < (e.monotonic_ns, e.local_counter),
+                (Some(e), Some(o)) => {
+                    (o.monotonic_ns, o.local_counter) < (e.monotonic_ns, e.local_counter)
+                }
                 (None, Some(_)) => true,
                 _ => false,
             };
@@ -724,7 +730,10 @@ impl InputMapper {
 
     /// Advances the fixed-tick half-open window `[t_start, t_end)` using exact remainder carry and
     /// emits the resulting quantized [`TickCommand`].
-    pub fn build_next_tick_command(&mut self, aim_assist_target: Option<AimAssistTarget>) -> TickCommand {
+    pub fn build_next_tick_command(
+        &mut self,
+        aim_assist_target: Option<AimAssistTarget>,
+    ) -> TickCommand {
         let tick_hz = self.config.tick_hz;
         let base_dt = 1_000_000_000u64 / tick_hz;
         self.tick_rem += 1_000_000_000u64 % tick_hz;
@@ -757,7 +766,8 @@ impl InputMapper {
             self.cancel_all_clear_suppress(0);
         }
 
-        self.queue.drain_before(tick_end_ns, &mut self.scratch_events);
+        self.queue
+            .drain_before(tick_end_ns, &mut self.scratch_events);
         self.drain_context_ops_before(tick_end_ns);
 
         // Interleave drained raw events and context transitions chronologically.
@@ -768,7 +778,9 @@ impl InputMapper {
 
         while ei < self.scratch_events.len() || oi < self.scratch_ops.len() {
             let take_op = match (self.scratch_events.get(ei), self.scratch_ops.get(oi)) {
-                (Some(e), Some(o)) => (o.monotonic_ns, o.local_counter) < (e.monotonic_ns, e.local_counter),
+                (Some(e), Some(o)) => {
+                    (o.monotonic_ns, o.local_counter) < (e.monotonic_ns, e.local_counter)
+                }
                 (None, Some(_)) => true,
                 _ => false,
             };
@@ -776,7 +788,9 @@ impl InputMapper {
             if take_op {
                 let op = self.scratch_ops[oi];
                 oi += 1;
-                let ev_ns = op.monotonic_ns.clamp(tick_start_ns, tick_end_ns.saturating_sub(1));
+                let ev_ns = op
+                    .monotonic_ns
+                    .clamp(tick_start_ns, tick_end_ns.saturating_sub(1));
                 self.integrate_right_stick(cursor_ns, ev_ns);
                 cursor_ns = ev_ns;
                 let subtick = ev_ns.saturating_sub(tick_start_ns).min(max_offset) as u32;
@@ -788,7 +802,9 @@ impl InputMapper {
 
             let ev = self.scratch_events[ei].clone();
             ei += 1;
-            let ev_ns = ev.monotonic_ns.clamp(tick_start_ns, tick_end_ns.saturating_sub(1));
+            let ev_ns = ev
+                .monotonic_ns
+                .clamp(tick_start_ns, tick_end_ns.saturating_sub(1));
             self.integrate_right_stick(cursor_ns, ev_ns);
             cursor_ns = ev_ns;
             let subtick = ev_ns.saturating_sub(tick_start_ns).min(max_offset) as u32;
@@ -806,7 +822,11 @@ impl InputMapper {
         self.advance_hold_timers(tick_start_ns, tick_end_ns, tick_dt_ns);
 
         // Compute movement vector gated on `owns_action(ActionId::Move)` (enables EditorCapture).
-        let active_ctx = self.context_stack.last().copied().unwrap_or(InputContext::Gameplay);
+        let active_ctx = self
+            .context_stack
+            .last()
+            .copied()
+            .unwrap_or(InputContext::Gameplay);
         let (move_x_q, move_y_q) = if self.focused && active_ctx.owns_action(ActionId::Move) {
             self.compute_move_quantized()
         } else {
@@ -826,9 +846,10 @@ impl InputMapper {
         let steps_per_rad = quant::ANGLE_STEPS_PER_RAD;
         let yaw_steps_f64 = total_raw_yaw * steps_per_rad + self.yaw_residual_steps;
         let unclamped_yaw_q = yaw_steps_f64.round_ties_even();
-        let raw_yaw_q = unclamped_yaw_q
-            .clamp(f64::from(-quant::MAX_LOOK_DELTA_Q), f64::from(quant::MAX_LOOK_DELTA_Q))
-            as i32;
+        let raw_yaw_q = unclamped_yaw_q.clamp(
+            f64::from(-quant::MAX_LOOK_DELTA_Q),
+            f64::from(quant::MAX_LOOK_DELTA_Q),
+        ) as i32;
         self.yaw_residual_steps = if f64::from(raw_yaw_q) == unclamped_yaw_q {
             yaw_steps_f64 - f64::from(raw_yaw_q)
         } else {
@@ -837,9 +858,10 @@ impl InputMapper {
 
         let pitch_steps_f64 = total_raw_pitch * steps_per_rad + self.pitch_residual_steps;
         let unclamped_pitch_q = pitch_steps_f64.round_ties_even();
-        let raw_pitch_q = unclamped_pitch_q
-            .clamp(f64::from(-quant::MAX_LOOK_DELTA_Q), f64::from(quant::MAX_LOOK_DELTA_Q))
-            as i32;
+        let raw_pitch_q = unclamped_pitch_q.clamp(
+            f64::from(-quant::MAX_LOOK_DELTA_Q),
+            f64::from(quant::MAX_LOOK_DELTA_Q),
+        ) as i32;
         let mut pitch_hit_clamp = f64::from(raw_pitch_q) != unclamped_pitch_q;
 
         // Apply sanitized playlist-gated aim assist and keep `aim_assist` consistent with clamps.
@@ -864,22 +886,20 @@ impl InputMapper {
         let desired_pitch_delta_q = raw_pitch_q
             .saturating_add(aa_pitch_q)
             .clamp(-quant::MAX_LOOK_DELTA_Q, quant::MAX_LOOK_DELTA_Q);
-        let min_pitch_q_limit = ((-max_pitch_rad * steps_per_rad).ceil() as i32)
-            .max(i32::from(quant::MIN_AIM_PITCH_Q));
-        let max_pitch_q_limit = ((max_pitch_rad * steps_per_rad).floor() as i32)
-            .min(i32::from(quant::MAX_AIM_PITCH_Q));
+        let min_pitch_q_limit =
+            ((-max_pitch_rad * steps_per_rad).ceil() as i32).max(i32::from(quant::MIN_AIM_PITCH_Q));
+        let max_pitch_q_limit =
+            ((max_pitch_rad * steps_per_rad).floor() as i32).min(i32::from(quant::MAX_AIM_PITCH_Q));
         let new_pitch_q = prev_pitch_q
             .saturating_add(desired_pitch_delta_q)
             .clamp(min_pitch_q_limit, max_pitch_q_limit);
-        let look_pitch_delta_q = (new_pitch_q - prev_pitch_q)
-            .clamp(-quant::MAX_LOOK_DELTA_Q, quant::MAX_LOOK_DELTA_Q);
+        let look_pitch_delta_q =
+            (new_pitch_q - prev_pitch_q).clamp(-quant::MAX_LOOK_DELTA_Q, quant::MAX_LOOK_DELTA_Q);
         if look_pitch_delta_q != desired_pitch_delta_q {
             pitch_hit_clamp = true;
             // Reduce aim-assist contribution first so player input takes priority at pitch stops.
-            let max_aa = look_pitch_delta_q - raw_pitch_q.clamp(
-                look_pitch_delta_q.min(0),
-                look_pitch_delta_q.max(0),
-            );
+            let max_aa = look_pitch_delta_q
+                - raw_pitch_q.clamp(look_pitch_delta_q.min(0), look_pitch_delta_q.max(0));
             aa_pitch_q = if aa_pitch_q >= 0 {
                 aa_pitch_q.min(max_aa.max(0))
             } else {
@@ -960,7 +980,11 @@ impl InputMapper {
         tick_start_ns: u64,
         subtick: u32,
     ) {
-        let ctx = self.context_stack.last().copied().unwrap_or(InputContext::Gameplay);
+        let ctx = self
+            .context_stack
+            .last()
+            .copied()
+            .unwrap_or(InputContext::Gameplay);
 
         match &ev.event {
             RawInputEvent::FocusChanged { focused } => {
@@ -1114,37 +1138,53 @@ impl InputMapper {
                 }
                 match axis {
                     GamepadAxis::LeftStickX => {
-                        let old = self.profile.apply_stick_deadzone(self.left_stick_raw.0, self.left_stick_raw.1);
+                        let old = self
+                            .profile
+                            .apply_stick_deadzone(self.left_stick_raw.0, self.left_stick_raw.1);
                         self.left_stick_raw.0 = value.clamp(-1.0, 1.0);
                         self.left_stick_device = Some(ev.device_id);
-                        let new = self.profile.apply_stick_deadzone(self.left_stick_raw.0, self.left_stick_raw.1);
+                        let new = self
+                            .profile
+                            .apply_stick_deadzone(self.left_stick_raw.0, self.left_stick_raw.1);
                         if new != old {
                             self.last_category = InputCategory::Gamepad;
                         }
                     }
                     GamepadAxis::LeftStickY => {
-                        let old = self.profile.apply_stick_deadzone(self.left_stick_raw.0, self.left_stick_raw.1);
+                        let old = self
+                            .profile
+                            .apply_stick_deadzone(self.left_stick_raw.0, self.left_stick_raw.1);
                         self.left_stick_raw.1 = value.clamp(-1.0, 1.0);
                         self.left_stick_device = Some(ev.device_id);
-                        let new = self.profile.apply_stick_deadzone(self.left_stick_raw.0, self.left_stick_raw.1);
+                        let new = self
+                            .profile
+                            .apply_stick_deadzone(self.left_stick_raw.0, self.left_stick_raw.1);
                         if new != old {
                             self.last_category = InputCategory::Gamepad;
                         }
                     }
                     GamepadAxis::RightStickX => {
-                        let old = self.profile.apply_stick_deadzone(self.right_stick_raw.0, self.right_stick_raw.1);
+                        let old = self
+                            .profile
+                            .apply_stick_deadzone(self.right_stick_raw.0, self.right_stick_raw.1);
                         self.right_stick_raw.0 = value.clamp(-1.0, 1.0);
                         self.right_stick_device = Some(ev.device_id);
-                        let new = self.profile.apply_stick_deadzone(self.right_stick_raw.0, self.right_stick_raw.1);
+                        let new = self
+                            .profile
+                            .apply_stick_deadzone(self.right_stick_raw.0, self.right_stick_raw.1);
                         if new != old {
                             self.last_category = InputCategory::Gamepad;
                         }
                     }
                     GamepadAxis::RightStickY => {
-                        let old = self.profile.apply_stick_deadzone(self.right_stick_raw.0, self.right_stick_raw.1);
+                        let old = self
+                            .profile
+                            .apply_stick_deadzone(self.right_stick_raw.0, self.right_stick_raw.1);
                         self.right_stick_raw.1 = value.clamp(-1.0, 1.0);
                         self.right_stick_device = Some(ev.device_id);
-                        let new = self.profile.apply_stick_deadzone(self.right_stick_raw.0, self.right_stick_raw.1);
+                        let new = self
+                            .profile
+                            .apply_stick_deadzone(self.right_stick_raw.0, self.right_stick_raw.1);
                         if new != old {
                             self.last_category = InputCategory::Gamepad;
                         }
@@ -1265,7 +1305,8 @@ impl InputMapper {
                 }
                 TouchOutput::LookDragged { dx, dy } => {
                     if ctx.owns_action(ActionId::Look) {
-                        let zoom = f64::from(self.profile.sensitivity_for_zoom(self.zoom_magnification));
+                        let zoom =
+                            f64::from(self.profile.sensitivity_for_zoom(self.zoom_magnification));
                         let scale = f64::from(self.profile.effective_touch_rad_per_px()) * zoom;
                         let inv_x = if self.profile.invert_x { -1.0 } else { 1.0 };
                         let inv_y = if self.profile.invert_y { -1.0 } else { 1.0 };
@@ -1560,7 +1601,11 @@ impl InputMapper {
         if end_ns <= start_ns || !self.focused || !self.policy.allow_gamepad {
             return;
         }
-        let ctx = self.context_stack.last().copied().unwrap_or(InputContext::Gameplay);
+        let ctx = self
+            .context_stack
+            .last()
+            .copied()
+            .unwrap_or(InputContext::Gameplay);
         if !ctx.owns_action(ActionId::Look) {
             return;
         }
@@ -1605,10 +1650,12 @@ impl InputMapper {
         combined = combined.clamp_length_max(1.0);
         let mx = (f64::from(combined.x) * quant::MOVE_SCALE)
             .round_ties_even()
-            .clamp(f64::from(quant::MIN_MOVE_Q), f64::from(quant::MAX_MOVE_Q)) as i16;
+            .clamp(f64::from(quant::MIN_MOVE_Q), f64::from(quant::MAX_MOVE_Q))
+            as i16;
         let my = (f64::from(combined.y) * quant::MOVE_SCALE)
             .round_ties_even()
-            .clamp(f64::from(quant::MIN_MOVE_Q), f64::from(quant::MAX_MOVE_Q)) as i16;
+            .clamp(f64::from(quant::MIN_MOVE_Q), f64::from(quant::MAX_MOVE_Q))
+            as i16;
         (mx, my)
     }
 
@@ -1637,18 +1684,14 @@ impl InputMapper {
         let max_p = f64::from(cfg.max_pitch_rad_per_tick.max(0.0));
         let dy = (f64::from(t.yaw_error_rad) * strength).clamp(-max_y, max_y);
         let dp = (f64::from(t.pitch_error_rad) * strength).clamp(-max_p, max_p);
-        let y_q = (dy * quant::ANGLE_STEPS_PER_RAD)
-            .round_ties_even()
-            .clamp(
-                f64::from(-quant::MAX_AIM_ASSIST_YAW_Q),
-                f64::from(quant::MAX_AIM_ASSIST_YAW_Q),
-            ) as i32;
-        let p_q = (dp * quant::ANGLE_STEPS_PER_RAD)
-            .round_ties_even()
-            .clamp(
-                f64::from(-quant::MAX_AIM_ASSIST_PITCH_Q),
-                f64::from(quant::MAX_AIM_ASSIST_PITCH_Q),
-            ) as i32;
+        let y_q = (dy * quant::ANGLE_STEPS_PER_RAD).round_ties_even().clamp(
+            f64::from(-quant::MAX_AIM_ASSIST_YAW_Q),
+            f64::from(quant::MAX_AIM_ASSIST_YAW_Q),
+        ) as i32;
+        let p_q = (dp * quant::ANGLE_STEPS_PER_RAD).round_ties_even().clamp(
+            f64::from(-quant::MAX_AIM_ASSIST_PITCH_Q),
+            f64::from(quant::MAX_AIM_ASSIST_PITCH_Q),
+        ) as i32;
         (y_q, p_q)
     }
 
@@ -1683,7 +1726,11 @@ impl InputMapper {
         }
         self.pressed_move_keys.clear();
         self.touch_stick = Vec2::ZERO;
-        let new_ctx = self.context_stack.last().copied().unwrap_or(InputContext::Gameplay);
+        let new_ctx = self
+            .context_stack
+            .last()
+            .copied()
+            .unwrap_or(InputContext::Gameplay);
         if !new_ctx.owns_action(ActionId::Look) {
             self.mouse_yaw_accum = 0.0;
             self.mouse_pitch_accum = 0.0;
@@ -1883,14 +1930,20 @@ impl InputMapper {
         }
         // Prioritize Canceled > Released > Pressed, and high-impact combat actions first.
         self.scratch_kept_edges.clear();
-        self.scratch_kept_edges.extend_from_slice(&self.scratch_edges);
+        self.scratch_kept_edges
+            .extend_from_slice(&self.scratch_edges);
         self.scratch_kept_edges.sort_by_key(|e| {
             let kind_rank = match e.kind {
                 ActionEdgeKind::Canceled => 0u8,
                 ActionEdgeKind::Released => 1u8,
                 ActionEdgeKind::Pressed => 2u8,
             };
-            (kind_rank, action_priority(e.action), e.subtick_offset_ns, e.order)
+            (
+                kind_rank,
+                action_priority(e.action),
+                e.subtick_offset_ns,
+                e.order,
+            )
         });
         self.scratch_kept_edges.truncate(quant::MAX_EDGES_PER_TICK);
         self.scratch_kept_edges

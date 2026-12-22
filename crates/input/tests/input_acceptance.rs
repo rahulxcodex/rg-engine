@@ -35,10 +35,7 @@ fn rects_overlap(a: TouchControlRect, b: TouchControlRect) -> bool {
     let ay2 = f64::from(a.y) + f64::from(a.height);
     let bx2 = f64::from(b.x) + f64::from(b.width);
     let by2 = f64::from(b.y) + f64::from(b.height);
-    f64::from(a.x) < bx2
-        && ax2 > f64::from(b.x)
-        && f64::from(a.y) < by2
-        && ay2 > f64::from(b.y)
+    f64::from(a.x) < bx2 && ax2 > f64::from(b.x) && f64::from(a.y) < by2 && ay2 > f64::from(b.y)
 }
 
 #[test]
@@ -57,10 +54,18 @@ fn gyro_all_four_rotations_bias_reset_outliers_and_resume_gaps() {
     assert_eq!(cal.bias, (0.0, 0.0, 0.0));
 
     let dt = 10_000_000u64; // 10 ms
-    let d0 = cal.integrate_sample(1.0, 2.0, 0.5, dt, DisplayRotation::Deg0, 1.0).unwrap();
-    let d90 = cal.integrate_sample(1.0, 2.0, 0.5, dt, DisplayRotation::Deg90, 1.0).unwrap();
-    let d180 = cal.integrate_sample(1.0, 2.0, 0.5, dt, DisplayRotation::Deg180, 1.0).unwrap();
-    let d270 = cal.integrate_sample(1.0, 2.0, 0.5, dt, DisplayRotation::Deg270, 1.0).unwrap();
+    let d0 = cal
+        .integrate_sample(1.0, 2.0, 0.5, dt, DisplayRotation::Deg0, 1.0)
+        .unwrap();
+    let d90 = cal
+        .integrate_sample(1.0, 2.0, 0.5, dt, DisplayRotation::Deg90, 1.0)
+        .unwrap();
+    let d180 = cal
+        .integrate_sample(1.0, 2.0, 0.5, dt, DisplayRotation::Deg180, 1.0)
+        .unwrap();
+    let d270 = cal
+        .integrate_sample(1.0, 2.0, 0.5, dt, DisplayRotation::Deg270, 1.0)
+        .unwrap();
 
     // Right-handed portrait Deg0: (+cy, +cx); Deg90 CCW: (+cx, -cy); Deg180: (-cy, -cx); Deg270: (-cx, +cy).
     assert!((d0.0 - 0.02).abs() < 1e-9 && (d0.1 - 0.01).abs() < 1e-9);
@@ -69,31 +74,88 @@ fn gyro_all_four_rotations_bias_reset_outliers_and_resume_gaps() {
     assert!((d270.0 + 0.01).abs() < 1e-9 && (d270.1 - 0.02).abs() < 1e-9);
 
     // Resume gap (> 50 ms) and fabricated sample_dt_ns vs elapsed rejected.
-    assert!(cal.integrate_sample(1.0, 0.0, 0.0, 60_000_000, DisplayRotation::Deg0, 1.0).is_none());
-    assert!(cal.integrate_sample_checked(1.0, 0.0, 0.0, 20_000_000, 12_000_000, Some(10_000_000), DisplayRotation::Deg0, 1.0).is_none());
-    assert!(cal.integrate_sample_checked(1.0, 0.0, 0.0, 2_000_000, 12_000_000, Some(10_000_000), DisplayRotation::Deg0, 1.0).is_some());
+    assert!(
+        cal.integrate_sample(1.0, 0.0, 0.0, 60_000_000, DisplayRotation::Deg0, 1.0)
+            .is_none()
+    );
+    assert!(
+        cal.integrate_sample_checked(
+            1.0,
+            0.0,
+            0.0,
+            20_000_000,
+            12_000_000,
+            Some(10_000_000),
+            DisplayRotation::Deg0,
+            1.0
+        )
+        .is_none()
+    );
+    assert!(
+        cal.integrate_sample_checked(
+            1.0,
+            0.0,
+            0.0,
+            2_000_000,
+            12_000_000,
+            Some(10_000_000),
+            DisplayRotation::Deg0,
+            1.0
+        )
+        .is_some()
+    );
 
     // End-to-end mapper gyro gating via GyroAvailabilityChanged + DisplayRotation::Deg90.
     let profile = InputProfile {
         gyro_enabled: true,
         ..Default::default()
     };
-    let mut mapper = InputMapper::new(InputMapperConfig::default(), profile, PlaylistInputPolicy::default());
+    let mut mapper = InputMapper::new(
+        InputMapperConfig::default(),
+        profile,
+        PlaylistInputPolicy::default(),
+    );
     let dev = DeviceId(5);
-    mapper.push_event(0, dev, RawInputEvent::ViewportChanged {
-        width_px: 1280.0,
-        height_px: 720.0,
-        scale_factor: 1.0,
-        safe_insets: SafeInsets::default(),
-        rotation: DisplayRotation::Deg90,
-    });
+    mapper.push_event(
+        0,
+        dev,
+        RawInputEvent::ViewportChanged {
+            width_px: 1280.0,
+            height_px: 720.0,
+            scale_factor: 1.0,
+            safe_insets: SafeInsets::default(),
+            rotation: DisplayRotation::Deg90,
+        },
+    );
     // Still unavailable: must ignore gyro sample.
-    mapper.push_event(2_000_000, dev, RawInputEvent::Gyroscope { wx: 1.0, wy: 2.0, wz: 0.0, sample_dt_ns: 10_000_000 });
+    mapper.push_event(
+        2_000_000,
+        dev,
+        RawInputEvent::Gyroscope {
+            wx: 1.0,
+            wy: 2.0,
+            wz: 0.0,
+            sample_dt_ns: 10_000_000,
+        },
+    );
     assert_eq!(mapper.build_next_tick_command(None).look_yaw_delta_q, 0);
 
     // Enable gyro: Deg90 maps (wx=1, wy=2) -> (yaw=+0.01, pitch=-0.02) rad.
-    mapper.push_event(17_000_000, dev, RawInputEvent::GyroAvailabilityChanged { available: true });
-    mapper.push_event(18_000_000, dev, RawInputEvent::Gyroscope { wx: 1.0, wy: 2.0, wz: 0.0, sample_dt_ns: 10_000_000 });
+    mapper.push_event(
+        17_000_000,
+        dev,
+        RawInputEvent::GyroAvailabilityChanged { available: true },
+    );
+    mapper.push_event(
+        18_000_000,
+        dev,
+        RawInputEvent::Gyroscope {
+            wx: 1.0,
+            wy: 2.0,
+            wz: 0.0,
+            sample_dt_ns: 10_000_000,
+        },
+    );
     let cmd = mapper.build_next_tick_command(None);
     assert_eq!(cmd.category, InputCategory::TouchGyro);
     assert_eq!(cmd.look_yaw_delta_q, 100);
@@ -110,7 +172,12 @@ fn wire_exact_sizes_mtu_limits_i32_min_trailing_bytes_and_wraparound() {
     assert_eq!(MAX_BUNDLE_BYTES, 1200);
 
     let base_cmd = make_cmd(42, 3, 2, 0, 10);
-    let b1 = InputBundle { session_epoch: 42, connection_gen: ConnectionGen(3), seat: SeatId(2), commands: vec![base_cmd.clone()] };
+    let b1 = InputBundle {
+        session_epoch: 42,
+        connection_gen: ConnectionGen(3),
+        seat: SeatId(2),
+        commands: vec![base_cmd.clone()],
+    };
     let e1 = encode_input_bundle(&b1).unwrap();
     assert_eq!(e1.len(), 16 + 45);
 
@@ -119,7 +186,9 @@ fn wire_exact_sizes_mtu_limits_i32_min_trailing_bytes_and_wraparound() {
         session_epoch: 42,
         connection_gen: ConnectionGen(3),
         seat: SeatId(2),
-        commands: (0..4).map(|i| make_cmd(42, 3, 2, i, 10 + u64::from(i))).collect(),
+        commands: (0..4)
+            .map(|i| make_cmd(42, 3, 2, i, 10 + u64::from(i)))
+            .collect(),
     };
     assert_eq!(encode_input_bundle(&four_zero).unwrap().len(), 196);
 
@@ -130,14 +199,32 @@ fn wire_exact_sizes_mtu_limits_i32_min_trailing_bytes_and_wraparound() {
         c.focus_gen = 9 + idx as u32;
         c.rendered_view_tick = Some(90 + idx as u64);
         c.edges_truncated = idx == 2;
-        c.aim_assist = AimAssistAdjustment { yaw_q: 15, pitch_q: -5 };
+        c.aim_assist = AimAssistAdjustment {
+            yaw_q: 15,
+            pitch_q: -5,
+        };
         c.edges = vec![
-            ActionEdge { action: ActionId::Fire, kind: ActionEdgeKind::Pressed, subtick_offset_ns: 100, order: 0 },
-            ActionEdge { action: ActionId::Custom(32), kind: ActionEdgeKind::Released, subtick_offset_ns: 200, order: 1 },
+            ActionEdge {
+                action: ActionId::Fire,
+                kind: ActionEdgeKind::Pressed,
+                subtick_offset_ns: 100,
+                order: 0,
+            },
+            ActionEdge {
+                action: ActionId::Custom(32),
+                kind: ActionEdgeKind::Released,
+                subtick_offset_ns: 200,
+                order: 1,
+            },
         ];
         wrap_cmds.push(c);
     }
-    let wrap_bundle = InputBundle { session_epoch: 42, connection_gen: ConnectionGen(3), seat: SeatId(2), commands: wrap_cmds };
+    let wrap_bundle = InputBundle {
+        session_epoch: 42,
+        connection_gen: ConnectionGen(3),
+        seat: SeatId(2),
+        commands: wrap_cmds,
+    };
     let wrap_bytes = encode_input_bundle(&wrap_bundle).unwrap();
     assert_eq!(wrap_bytes.len(), 16 + 4 * (45 + 8 + 6 + 16));
     let decoded = decode_input_bundle(&wrap_bytes).unwrap();
@@ -151,47 +238,85 @@ fn wire_exact_sizes_mtu_limits_i32_min_trailing_bytes_and_wraparound() {
     // Trailing byte rejected.
     let mut trailing = e1.clone();
     trailing.push(0xAA);
-    assert_eq!(decode_input_bundle(&trailing), Err(WireError::TrailingBytes(1)));
+    assert_eq!(
+        decode_input_bundle(&trailing),
+        Err(WireError::TrailingBytes(1))
+    );
 
     // Reserved flag bit rejected.
     let mut bad_flag = e1.clone();
     bad_flag[16 + 18] = 0x08;
-    assert_eq!(decode_input_bundle(&bad_flag), Err(WireError::InvalidFlags(0x08)));
+    assert_eq!(
+        decode_input_bundle(&bad_flag),
+        Err(WireError::InvalidFlags(0x08))
+    );
 
     // Non-canonical has_aa = 1 with (0, 0) rejected.
     let mut bad_aa = e1.clone();
     bad_aa[16 + 18] = 0x01;
     bad_aa.extend_from_slice(&[0u8; 6]);
-    assert_eq!(decode_input_bundle(&bad_aa), Err(WireError::NonCanonicalAimAssist));
+    assert_eq!(
+        decode_input_bundle(&bad_aa),
+        Err(WireError::NonCanonicalAimAssist)
+    );
 
     // i32::MIN on look_yaw_delta_q must never panic in debug nor bypass in release!
     let mut min_yaw = e1.clone();
     min_yaw[16 + 23..16 + 27].copy_from_slice(&i32::MIN.to_le_bytes());
-    assert!(matches!(decode_input_bundle(&min_yaw), Err(WireError::InvalidCommand(_))));
+    assert!(matches!(
+        decode_input_bundle(&min_yaw),
+        Err(WireError::InvalidCommand(_))
+    ));
 
     // i16::MIN on move_x_q rejected.
     let mut min_move = e1.clone();
     min_move[16 + 19..16 + 21].copy_from_slice(&i16::MIN.to_le_bytes());
-    assert!(matches!(decode_input_bundle(&min_move), Err(WireError::InvalidCommand(_))));
+    assert!(matches!(
+        decode_input_bundle(&min_move),
+        Err(WireError::InvalidCommand(_))
+    ));
 
     // (32767, 32767) impossible diagonal rejected; (23170, 23170) quantized unit diagonal accepted.
     let mut diag_bad = base_cmd.clone();
     diag_bad.move_x_q = 32767;
     diag_bad.move_y_q = 32767;
     assert_eq!(
-        encode_input_bundle(&InputBundle { session_epoch: 42, connection_gen: ConnectionGen(3), seat: SeatId(2), commands: vec![diag_bad] }),
+        encode_input_bundle(&InputBundle {
+            session_epoch: 42,
+            connection_gen: ConnectionGen(3),
+            seat: SeatId(2),
+            commands: vec![diag_bad]
+        }),
         Err(WireError::ValueOutOfRange)
     );
     let mut diag_ok = base_cmd.clone();
     diag_ok.move_x_q = 23170;
     diag_ok.move_y_q = 23170;
-    assert!(encode_input_bundle(&InputBundle { session_epoch: 42, connection_gen: ConnectionGen(3), seat: SeatId(2), commands: vec![diag_ok] }).is_ok());
+    assert!(
+        encode_input_bundle(&InputBundle {
+            session_epoch: 42,
+            connection_gen: ConnectionGen(3),
+            seat: SeatId(2),
+            commands: vec![diag_ok]
+        })
+        .is_ok()
+    );
 
     // ActionId::Custom(33) must NOT alias Custom(32).
     let mut custom33 = base_cmd.clone();
-    custom33.edges.push(ActionEdge { action: ActionId::Custom(33), kind: ActionEdgeKind::Pressed, subtick_offset_ns: 0, order: 0 });
+    custom33.edges.push(ActionEdge {
+        action: ActionId::Custom(33),
+        kind: ActionEdgeKind::Pressed,
+        subtick_offset_ns: 0,
+        order: 0,
+    });
     assert!(matches!(
-        encode_input_bundle(&InputBundle { session_epoch: 42, connection_gen: ConnectionGen(3), seat: SeatId(2), commands: vec![custom33] }),
+        encode_input_bundle(&InputBundle {
+            session_epoch: 42,
+            connection_gen: ConnectionGen(3),
+            seat: SeatId(2),
+            commands: vec![custom33]
+        }),
         Err(WireError::InvalidCommand(_))
     ));
 
@@ -199,7 +324,12 @@ fn wire_exact_sizes_mtu_limits_i32_min_trailing_bytes_and_wraparound() {
     let mut bad_mask = base_cmd.clone();
     bad_mask.held_mask = 1;
     assert_eq!(
-        encode_input_bundle(&InputBundle { session_epoch: 42, connection_gen: ConnectionGen(3), seat: SeatId(2), commands: vec![bad_mask] }),
+        encode_input_bundle(&InputBundle {
+            session_epoch: 42,
+            connection_gen: ConnectionGen(3),
+            seat: SeatId(2),
+            commands: vec![bad_mask]
+        }),
         Err(WireError::ValueOutOfRange)
     );
 
@@ -207,7 +337,12 @@ fn wire_exact_sizes_mtu_limits_i32_min_trailing_bytes_and_wraparound() {
     let mut sub = base_cmd.clone();
     sub.is_substituted = true;
     assert_eq!(
-        encode_input_bundle(&InputBundle { session_epoch: 42, connection_gen: ConnectionGen(3), seat: SeatId(2), commands: vec![sub] }),
+        encode_input_bundle(&InputBundle {
+            session_epoch: 42,
+            connection_gen: ConnectionGen(3),
+            seat: SeatId(2),
+            commands: vec![sub]
+        }),
         Err(WireError::CannotEncodeSubstituted)
     );
 
@@ -218,31 +353,51 @@ fn wire_exact_sizes_mtu_limits_i32_min_trailing_bytes_and_wraparound() {
         seat: SeatId(2),
         commands: vec![make_cmd(42, 3, 2, 1, 10), make_cmd(42, 3, 2, 2, 10)],
     };
-    assert_eq!(encode_input_bundle(&same_tick), Err(WireError::InvalidOrdering));
+    assert_eq!(
+        encode_input_bundle(&same_tick),
+        Err(WireError::InvalidOrdering)
+    );
 
     // MTU limit: 8x11 + AA + view_tick = 1192 B (ok); 8x12 + AA + view_tick = 1256 B (rejected).
     let build_mtu = |edge_count: usize| InputBundle {
         session_epoch: 42,
         connection_gen: ConnectionGen(3),
         seat: SeatId(2),
-        commands: (0..8u32).map(|i| {
-            let mut c = make_cmd(42, 3, 2, i, 10 + u64::from(i));
-            c.rendered_view_tick = Some(1 + u64::from(i));
-            c.aim_assist = AimAssistAdjustment { yaw_q: 1, pitch_q: 0 };
-            c.edges = (0..edge_count).map(|k| ActionEdge {
-                action: ActionId::Fire,
-                kind: if k % 2 == 0 { ActionEdgeKind::Pressed } else { ActionEdgeKind::Released },
-                subtick_offset_ns: k as u32,
-                order: k as u16,
-            }).collect();
-            c
-        }).collect(),
+        commands: (0..8u32)
+            .map(|i| {
+                let mut c = make_cmd(42, 3, 2, i, 10 + u64::from(i));
+                c.rendered_view_tick = Some(1 + u64::from(i));
+                c.aim_assist = AimAssistAdjustment {
+                    yaw_q: 1,
+                    pitch_q: 0,
+                };
+                c.edges = (0..edge_count)
+                    .map(|k| ActionEdge {
+                        action: ActionId::Fire,
+                        kind: if k % 2 == 0 {
+                            ActionEdgeKind::Pressed
+                        } else {
+                            ActionEdgeKind::Released
+                        },
+                        subtick_offset_ns: k as u32,
+                        order: k as u16,
+                    })
+                    .collect();
+                c
+            })
+            .collect(),
     };
     let ok_1192 = encode_input_bundle(&build_mtu(11)).unwrap();
     assert_eq!(ok_1192.len(), 1192);
     assert!(decode_input_bundle(&ok_1192).is_ok());
-    assert_eq!(encode_input_bundle(&build_mtu(12)), Err(WireError::BundleTooLarge(1256)));
-    assert_eq!(decode_input_bundle(&vec![0u8; 1201]), Err(WireError::BundleTooLarge(1201)));
+    assert_eq!(
+        encode_input_bundle(&build_mtu(12)),
+        Err(WireError::BundleTooLarge(1256))
+    );
+    assert_eq!(
+        decode_input_bundle(&vec![0u8; 1201]),
+        Err(WireError::BundleTooLarge(1201))
+    );
 }
 
 #[test]
@@ -270,12 +425,24 @@ fn server_receiver_wrap_dedup_rate_limit_policy_reconnect_and_priority_cancels()
     let seat = SeatId(3);
     assert!(rx.register_seat(seat, ConnectionGen(1)).is_ok());
     // Reconnect downgrade or replay rejected.
-    assert_eq!(rx.register_seat(seat, ConnectionGen(1)), Err(CommandRejectReason::ConnectionGenMismatch));
-    assert_eq!(rx.register_seat(seat, ConnectionGen(0)), Err(CommandRejectReason::ConnectionGenMismatch));
+    assert_eq!(
+        rx.register_seat(seat, ConnectionGen(1)),
+        Err(CommandRejectReason::ConnectionGenMismatch)
+    );
+    assert_eq!(
+        rx.register_seat(seat, ConnectionGen(0)),
+        Err(CommandRejectReason::ConnectionGenMismatch)
+    );
 
     // seq == 0 executes once and cannot be replayed on future ticks!
     let c0 = make_cmd(10, 1, 3, 0, 5);
-    let b0 = encode_input_bundle(&InputBundle { session_epoch: 10, connection_gen: ConnectionGen(1), seat, commands: vec![c0] }).unwrap();
+    let b0 = encode_input_bundle(&InputBundle {
+        session_epoch: 10,
+        connection_gen: ConnectionGen(1),
+        seat,
+        commands: vec![c0],
+    })
+    .unwrap();
     assert_eq!(rx.ingest_bundle(5, &b0), vec![Ok(5)]);
     let fin5 = rx.finalize_tick_for_seat(seat, 5).unwrap();
     assert_eq!(fin5.sequence, 0);
@@ -285,46 +452,97 @@ fn server_receiver_wrap_dedup_rate_limit_policy_reconnect_and_priority_cancels()
 
     // Replay seq == 0 on tick 6 must be rejected.
     let replay0 = make_cmd(10, 1, 3, 0, 6);
-    assert_eq!(rx.ingest_command(6, replay0), Err(CommandRejectReason::DuplicateSequence));
+    assert_eq!(
+        rx.ingest_command(6, replay0),
+        Err(CommandRejectReason::DuplicateSequence)
+    );
 
     // Past-tick flood rejected even when current_server_tick > last_finalized_tick.
     let stale = make_cmd(10, 1, 3, 1, 6);
-    assert_eq!(rx.ingest_command(8, stale), Err(CommandRejectReason::TickStale));
+    assert_eq!(
+        rx.ingest_command(8, stale),
+        Err(CommandRejectReason::TickStale)
+    );
 
     // Duplicate seq across ticks and out-of-order seq↔tick rejected.
     assert!(rx.ingest_command(8, make_cmd(10, 1, 3, 2, 10)).is_ok());
-    assert_eq!(rx.ingest_command(8, make_cmd(10, 1, 3, 2, 11)), Err(CommandRejectReason::DuplicateSequence));
-    assert_eq!(rx.ingest_command(8, make_cmd(10, 1, 3, 3, 9)), Err(CommandRejectReason::SequenceTickOrderViolation));
+    assert_eq!(
+        rx.ingest_command(8, make_cmd(10, 1, 3, 2, 11)),
+        Err(CommandRejectReason::DuplicateSequence)
+    );
+    assert_eq!(
+        rx.ingest_command(8, make_cmd(10, 1, 3, 3, 9)),
+        Err(CommandRejectReason::SequenceTickOrderViolation)
+    );
 
     // Policy tampering checks: disallowed category, spoofed Bot/NeutralFallback/is_substituted, excessive AA.
     let mut gp = make_cmd(10, 1, 3, 4, 11);
     gp.category = InputCategory::Gamepad;
-    assert_eq!(rx.ingest_command(8, gp), Err(CommandRejectReason::CategoryNotAllowed));
+    assert_eq!(
+        rx.ingest_command(8, gp),
+        Err(CommandRejectReason::CategoryNotAllowed)
+    );
 
     let mut bot = make_cmd(10, 1, 3, 4, 11);
     bot.category = InputCategory::Bot;
-    assert_eq!(rx.ingest_command(8, bot), Err(CommandRejectReason::SpoofedCommand));
+    assert_eq!(
+        rx.ingest_command(8, bot),
+        Err(CommandRejectReason::SpoofedCommand)
+    );
 
     let mut nf = make_cmd(10, 1, 3, 4, 11);
     nf.category = InputCategory::NeutralFallback;
-    assert_eq!(rx.ingest_command(8, nf), Err(CommandRejectReason::SpoofedCommand));
+    assert_eq!(
+        rx.ingest_command(8, nf),
+        Err(CommandRejectReason::SpoofedCommand)
+    );
 
     let mut spoof_sub = make_cmd(10, 1, 3, 4, 11);
     spoof_sub.is_substituted = true;
-    assert_eq!(rx.ingest_command(8, spoof_sub), Err(CommandRejectReason::SpoofedCommand));
+    assert_eq!(
+        rx.ingest_command(8, spoof_sub),
+        Err(CommandRejectReason::SpoofedCommand)
+    );
 
     let mut aa_big = make_cmd(10, 1, 3, 4, 11);
-    aa_big.aim_assist = AimAssistAdjustment { yaw_q: 250, pitch_q: 0 }; // > 0.01 rad (100 steps)
-    assert_eq!(rx.ingest_command(8, aa_big), Err(CommandRejectReason::ExcessiveAimAssist));
+    aa_big.aim_assist = AimAssistAdjustment {
+        yaw_q: 250,
+        pitch_q: 0,
+    }; // > 0.01 rad (100 steps)
+    assert_eq!(
+        rx.ingest_command(8, aa_big),
+        Err(CommandRejectReason::ExcessiveAimAssist)
+    );
 
     // Rate limiting: max_bundles_per_tick = 2 => bundle 1 & 2 pass, bundle 3 RateLimited!
     rx.reset_tick_rate_limits();
-    let r1 = encode_input_bundle(&InputBundle { session_epoch: 10, connection_gen: ConnectionGen(1), seat, commands: vec![make_cmd(10, 1, 3, 5, 11)] }).unwrap();
-    let r2 = encode_input_bundle(&InputBundle { session_epoch: 10, connection_gen: ConnectionGen(1), seat, commands: vec![make_cmd(10, 1, 3, 6, 12)] }).unwrap();
-    let r3 = encode_input_bundle(&InputBundle { session_epoch: 10, connection_gen: ConnectionGen(1), seat, commands: vec![make_cmd(10, 1, 3, 7, 13)] }).unwrap();
+    let r1 = encode_input_bundle(&InputBundle {
+        session_epoch: 10,
+        connection_gen: ConnectionGen(1),
+        seat,
+        commands: vec![make_cmd(10, 1, 3, 5, 11)],
+    })
+    .unwrap();
+    let r2 = encode_input_bundle(&InputBundle {
+        session_epoch: 10,
+        connection_gen: ConnectionGen(1),
+        seat,
+        commands: vec![make_cmd(10, 1, 3, 6, 12)],
+    })
+    .unwrap();
+    let r3 = encode_input_bundle(&InputBundle {
+        session_epoch: 10,
+        connection_gen: ConnectionGen(1),
+        seat,
+        commands: vec![make_cmd(10, 1, 3, 7, 13)],
+    })
+    .unwrap();
     assert_eq!(rx.ingest_bundle(8, &r1), vec![Ok(11)]);
     assert_eq!(rx.ingest_bundle(8, &r2), vec![Ok(12)]);
-    assert_eq!(rx.ingest_bundle(8, &r3), vec![Err(CommandRejectReason::RateLimited)]);
+    assert_eq!(
+        rx.ingest_bundle(8, &r3),
+        vec![Err(CommandRejectReason::RateLimited)]
+    );
 
     // Substitution with >16 held bits sets edges_truncated and prioritizes Fire/Throw/Ability* first.
     let mut many_held = make_cmd(10, 1, 3, 8, 13);
@@ -347,7 +565,10 @@ fn server_receiver_wrap_dedup_rate_limit_policy_reconnect_and_priority_cancels()
     // Jumping forward by ~2^32 from seq=8 to u32::MAX must be rejected by RFC-1982!
     let mut bad_jump = make_cmd(10, 1, 3, u32::MAX, 15);
     bad_jump.held_mask = 1u64 << ActionId::Fire.bit_index().unwrap();
-    assert_eq!(rx.ingest_command(15, bad_jump), Err(CommandRejectReason::DuplicateSequence));
+    assert_eq!(
+        rx.ingest_command(15, bad_jump),
+        Err(CommandRejectReason::DuplicateSequence)
+    );
 
     // Reconnect on a seat starting near u32::MAX preserves stats/tick/seq, cancels held bits, and wraps u32::MAX -> 0!
     let seat4 = SeatId(4);
@@ -373,27 +594,66 @@ fn dialogue_key_e_release_device_disconnect_and_same_tick_refocus() {
     let pad = DeviceId(2);
 
     // 1. Hold KeyE -> push Dialogue -> release KeyE -> pop Dialogue -> fresh KeyE MUST fire!
-    m.push_event(1_000_000, kbm, RawInputEvent::Key { key: KeyCode::KeyE, pressed: true });
+    m.push_event(
+        1_000_000,
+        kbm,
+        RawInputEvent::Key {
+            key: KeyCode::KeyE,
+            pressed: true,
+        },
+    );
     let t0 = m.build_next_tick_command(None);
     assert!(t0.was_pressed(ActionId::Interact));
     assert!(t0.is_held(ActionId::Interact));
 
     m.push_context(InputContext::Dialogue);
-    m.push_event(18_000_000, kbm, RawInputEvent::Key { key: KeyCode::KeyE, pressed: false });
+    m.push_event(
+        18_000_000,
+        kbm,
+        RawInputEvent::Key {
+            key: KeyCode::KeyE,
+            pressed: false,
+        },
+    );
     let t1 = m.build_next_tick_command(None);
     assert!(t1.was_canceled(ActionId::Interact));
     assert!(!t1.was_released(ActionId::DialogueSelect)); // No spurious release!
 
     m.pop_context(InputContext::Dialogue);
-    m.push_event(35_000_000, kbm, RawInputEvent::Key { key: KeyCode::KeyE, pressed: true });
+    m.push_event(
+        35_000_000,
+        kbm,
+        RawInputEvent::Key {
+            key: KeyCode::KeyE,
+            pressed: true,
+        },
+    );
     let t2 = m.build_next_tick_command(None);
     assert!(t2.was_pressed(ActionId::Interact));
     assert!(t2.is_held(ActionId::Interact));
 
     // 2. DeviceDisconnected clears ONLY disconnected device, preserving keyboard hold & mouse delta.
-    m.push_event(51_000_000, pad, RawInputEvent::GamepadButton { button: GamepadButton::South, pressed: true });
-    m.push_event(51_500_000, pad, RawInputEvent::GamepadAxis { axis: GamepadAxis::RightStickX, value: 1.0 });
-    m.push_event(52_000_000, kbm, RawInputEvent::MouseMotion { dx: 10.0, dy: 0.0 });
+    m.push_event(
+        51_000_000,
+        pad,
+        RawInputEvent::GamepadButton {
+            button: GamepadButton::South,
+            pressed: true,
+        },
+    );
+    m.push_event(
+        51_500_000,
+        pad,
+        RawInputEvent::GamepadAxis {
+            axis: GamepadAxis::RightStickX,
+            value: 1.0,
+        },
+    );
+    m.push_event(
+        52_000_000,
+        kbm,
+        RawInputEvent::MouseMotion { dx: 10.0, dy: 0.0 },
+    );
     m.push_event(55_000_000, pad, RawInputEvent::DeviceDisconnected);
     let t3 = m.build_next_tick_command(None);
     assert!(t3.was_canceled(ActionId::Jump));
@@ -402,15 +662,37 @@ fn dialogue_key_e_release_device_disconnect_and_same_tick_refocus() {
     assert_eq!(t3.look_yaw_delta_q, -175); // 10 * 0.1 deg = 1.0 deg = 0.017453 rad => -175 steps; stick yaw wiped!
 
     // Action Jump immediately usable by keyboard Space after gamepad unplug!
-    m.push_event(68_000_000, kbm, RawInputEvent::Key { key: KeyCode::Space, pressed: true });
+    m.push_event(
+        68_000_000,
+        kbm,
+        RawInputEvent::Key {
+            key: KeyCode::Space,
+            pressed: true,
+        },
+    );
     let t4 = m.build_next_tick_command(None);
     assert!(t4.was_pressed(ActionId::Jump));
     assert!(t4.is_held(ActionId::Jump));
 
     // 3. Same-tick [FocusChanged(false), FocusChanged(true), KeySpace] keeps valid post-refocus press!
-    m.push_event(85_000_000, kbm, RawInputEvent::FocusChanged { focused: false });
-    m.push_event(86_000_000, kbm, RawInputEvent::FocusChanged { focused: true });
-    m.push_event(87_000_000, kbm, RawInputEvent::Key { key: KeyCode::KeyR, pressed: true });
+    m.push_event(
+        85_000_000,
+        kbm,
+        RawInputEvent::FocusChanged { focused: false },
+    );
+    m.push_event(
+        86_000_000,
+        kbm,
+        RawInputEvent::FocusChanged { focused: true },
+    );
+    m.push_event(
+        87_000_000,
+        kbm,
+        RawInputEvent::Key {
+            key: KeyCode::KeyR,
+            pressed: true,
+        },
+    );
     let t5 = m.build_next_tick_command(None);
     assert!(t5.was_canceled(ActionId::Jump));
     assert!(t5.was_pressed(ActionId::Reload));
@@ -424,25 +706,63 @@ fn warp_discard_preview_zoom_and_context_switch_have_zero_drift() {
     let unit_rad = m.profile().effective_mouse_rad_per_unit();
 
     // [PointerLockChanged(true), warp(500), real(5)] same tick.
-    m.push_event(1_000_000, kbm, RawInputEvent::PointerLockChanged { locked: true });
-    m.push_event(2_000_000, kbm, RawInputEvent::MouseMotion { dx: 500.0, dy: 0.0 });
-    m.push_event(2_000_000, kbm, RawInputEvent::MouseMotion { dx: 5.0, dy: 0.0 }); // same ts must NOT coalesce with warp!
+    m.push_event(
+        1_000_000,
+        kbm,
+        RawInputEvent::PointerLockChanged { locked: true },
+    );
+    m.push_event(
+        2_000_000,
+        kbm,
+        RawInputEvent::MouseMotion { dx: 500.0, dy: 0.0 },
+    );
+    m.push_event(
+        2_000_000,
+        kbm,
+        RawInputEvent::MouseMotion { dx: 5.0, dy: 0.0 },
+    ); // same ts must NOT coalesce with warp!
     assert!((m.preview_yaw_delta() - (-5.0 * unit_rad)).abs() < 1e-6);
     let t0 = m.build_next_tick_command(None);
-    assert_eq!(t0.look_yaw_delta_q, (-5.0 * f64::from(unit_rad) * quant::ANGLE_STEPS_PER_RAD).round_ties_even() as i32);
+    assert_eq!(
+        t0.look_yaw_delta_q,
+        (-5.0 * f64::from(unit_rad) * quant::ANGLE_STEPS_PER_RAD).round_ties_even() as i32
+    );
     assert_eq!(m.preview_yaw_delta(), 0.0);
 
     // [PointerLockChanged(true), zero(0,0), warp(300), real(7)] -> zero ignored.
-    m.push_event(18_000_000, kbm, RawInputEvent::PointerLockChanged { locked: true });
-    m.push_event(19_000_000, kbm, RawInputEvent::MouseMotion { dx: 0.0, dy: 0.0 });
-    m.push_event(20_000_000, kbm, RawInputEvent::MouseMotion { dx: 300.0, dy: 0.0 });
-    m.push_event(21_000_000, kbm, RawInputEvent::MouseMotion { dx: 7.0, dy: 0.0 });
+    m.push_event(
+        18_000_000,
+        kbm,
+        RawInputEvent::PointerLockChanged { locked: true },
+    );
+    m.push_event(
+        19_000_000,
+        kbm,
+        RawInputEvent::MouseMotion { dx: 0.0, dy: 0.0 },
+    );
+    m.push_event(
+        20_000_000,
+        kbm,
+        RawInputEvent::MouseMotion { dx: 300.0, dy: 0.0 },
+    );
+    m.push_event(
+        21_000_000,
+        kbm,
+        RawInputEvent::MouseMotion { dx: 7.0, dy: 0.0 },
+    );
     assert!((m.preview_yaw_delta() - (-7.0 * unit_rad)).abs() < 1e-6);
     let t1 = m.build_next_tick_command(None);
-    assert_eq!(t1.look_yaw_delta_q, (-7.0 * f64::from(unit_rad) * quant::ANGLE_STEPS_PER_RAD).round_ties_even() as i32);
+    assert_eq!(
+        t1.look_yaw_delta_q,
+        (-7.0 * f64::from(unit_rad) * quant::ANGLE_STEPS_PER_RAD).round_ties_even() as i32
+    );
 
     // Mid-tick zoom change (1x -> 4x) causes ZERO preview leak!
-    m.push_event(35_000_000, kbm, RawInputEvent::MouseMotion { dx: 40.0, dy: 0.0 });
+    m.push_event(
+        35_000_000,
+        kbm,
+        RawInputEvent::MouseMotion { dx: 40.0, dy: 0.0 },
+    );
     let p_1x = m.preview_yaw_delta();
     m.set_zoom_magnification(4.0);
     let p_4x = m.preview_yaw_delta();
@@ -452,18 +772,38 @@ fn warp_discard_preview_zoom_and_context_switch_have_zero_drift() {
 
     // [real(10), PointerLockChanged(true)] then cross-tick [warp(400), real(8)].
     m.set_zoom_magnification(1.0);
-    m.push_event(51_000_000, kbm, RawInputEvent::MouseMotion { dx: 10.0, dy: 0.0 });
-    m.push_event(52_000_000, kbm, RawInputEvent::PointerLockChanged { locked: true });
+    m.push_event(
+        51_000_000,
+        kbm,
+        RawInputEvent::MouseMotion { dx: 10.0, dy: 0.0 },
+    );
+    m.push_event(
+        52_000_000,
+        kbm,
+        RawInputEvent::PointerLockChanged { locked: true },
+    );
     assert!((m.preview_yaw_delta() - (-10.0 * unit_rad)).abs() < 1e-6);
     let _ = m.build_next_tick_command(None);
-    m.push_event(68_000_000, kbm, RawInputEvent::MouseMotion { dx: 400.0, dy: 0.0 });
-    m.push_event(69_000_000, kbm, RawInputEvent::MouseMotion { dx: 8.0, dy: 0.0 });
+    m.push_event(
+        68_000_000,
+        kbm,
+        RawInputEvent::MouseMotion { dx: 400.0, dy: 0.0 },
+    );
+    m.push_event(
+        69_000_000,
+        kbm,
+        RawInputEvent::MouseMotion { dx: 8.0, dy: 0.0 },
+    );
     assert!((m.preview_yaw_delta() - (-8.0 * unit_rad)).abs() < 1e-6);
     let _ = m.build_next_tick_command(None);
 
     // Motion queued after ModalMenu push yields 0 preview and 0 tick delta.
     m.push_context(InputContext::ModalMenu);
-    m.push_event(85_000_000, kbm, RawInputEvent::MouseMotion { dx: 100.0, dy: 0.0 });
+    m.push_event(
+        85_000_000,
+        kbm,
+        RawInputEvent::MouseMotion { dx: 100.0, dy: 0.0 },
+    );
     assert_eq!(m.preview_yaw_delta(), 0.0);
     assert_eq!(m.build_next_tick_command(None).look_yaw_delta_q, 0);
 }
@@ -510,35 +850,116 @@ fn activation_modes_mixed_sources_move_keys_and_editor_capture() {
     });
     profile.aim_toggle = true;
 
-    let mut m = InputMapper::new(InputMapperConfig::default(), profile, PlaylistInputPolicy::default());
+    let mut m = InputMapper::new(
+        InputMapperConfig::default(),
+        profile,
+        PlaylistInputPolicy::default(),
+    );
     let kbm = DeviceId(1);
 
     // Mixed Press + Toggle: press primary, toggle secondary ON, release primary -> still held!
-    m.push_event(1_000_000, kbm, RawInputEvent::MouseButton { button: MouseButton::Left, pressed: true });
-    m.push_event(2_000_000, kbm, RawInputEvent::Key { key: KeyCode::KeyV, pressed: true });
-    m.push_event(3_000_000, kbm, RawInputEvent::Key { key: KeyCode::KeyV, pressed: false });
-    m.push_event(4_000_000, kbm, RawInputEvent::MouseButton { button: MouseButton::Left, pressed: false });
+    m.push_event(
+        1_000_000,
+        kbm,
+        RawInputEvent::MouseButton {
+            button: MouseButton::Left,
+            pressed: true,
+        },
+    );
+    m.push_event(
+        2_000_000,
+        kbm,
+        RawInputEvent::Key {
+            key: KeyCode::KeyV,
+            pressed: true,
+        },
+    );
+    m.push_event(
+        3_000_000,
+        kbm,
+        RawInputEvent::Key {
+            key: KeyCode::KeyV,
+            pressed: false,
+        },
+    );
+    m.push_event(
+        4_000_000,
+        kbm,
+        RawInputEvent::MouseButton {
+            button: MouseButton::Left,
+            pressed: false,
+        },
+    );
     let t0 = m.build_next_tick_command(None);
     assert!(t0.is_held(ActionId::Fire));
     // Toggle secondary OFF -> releases cleanly (never sticks!).
-    m.push_event(18_000_000, kbm, RawInputEvent::Key { key: KeyCode::KeyV, pressed: true });
+    m.push_event(
+        18_000_000,
+        kbm,
+        RawInputEvent::Key {
+            key: KeyCode::KeyV,
+            pressed: true,
+        },
+    );
     let t1 = m.build_next_tick_command(None);
     assert!(t1.was_released(ActionId::Fire));
     assert!(!t1.is_held(ActionId::Fire));
 
     // Hold(0) & TapOrHold(0) fire immediately without double-tapping on release.
-    m.push_event(34_000_000, kbm, RawInputEvent::Key { key: KeyCode::KeyQ, pressed: true });
-    m.push_event(34_500_000, kbm, RawInputEvent::Key { key: KeyCode::KeyF, pressed: true });
-    m.push_event(35_000_000, kbm, RawInputEvent::Key { key: KeyCode::KeyF, pressed: false });
+    m.push_event(
+        34_000_000,
+        kbm,
+        RawInputEvent::Key {
+            key: KeyCode::KeyQ,
+            pressed: true,
+        },
+    );
+    m.push_event(
+        34_500_000,
+        kbm,
+        RawInputEvent::Key {
+            key: KeyCode::KeyF,
+            pressed: true,
+        },
+    );
+    m.push_event(
+        35_000_000,
+        kbm,
+        RawInputEvent::Key {
+            key: KeyCode::KeyF,
+            pressed: false,
+        },
+    );
     let t2 = m.build_next_tick_command(None);
     assert!(t2.was_pressed(ActionId::AbilityPrimary));
     assert_eq!(t2.press_count(ActionId::Melee), 1);
     assert!(t2.was_released(ActionId::Melee));
 
     // TapOrHold(3) short tap emits Pressed + Released on up; Hold(2) fires after 2 ticks!
-    m.push_event(51_000_000, kbm, RawInputEvent::Key { key: KeyCode::KeyG, pressed: true });
-    m.push_event(55_000_000, kbm, RawInputEvent::Key { key: KeyCode::KeyG, pressed: false });
-    m.push_event(52_000_000, kbm, RawInputEvent::Key { key: KeyCode::KeyB, pressed: true });
+    m.push_event(
+        51_000_000,
+        kbm,
+        RawInputEvent::Key {
+            key: KeyCode::KeyG,
+            pressed: true,
+        },
+    );
+    m.push_event(
+        55_000_000,
+        kbm,
+        RawInputEvent::Key {
+            key: KeyCode::KeyG,
+            pressed: false,
+        },
+    );
+    m.push_event(
+        52_000_000,
+        kbm,
+        RawInputEvent::Key {
+            key: KeyCode::KeyB,
+            pressed: true,
+        },
+    );
     let t3 = m.build_next_tick_command(None);
     assert!(t3.was_pressed(ActionId::Throw) && t3.was_released(ActionId::Throw));
     assert!(!t3.was_pressed(ActionId::Custom(0)));
@@ -547,15 +968,43 @@ fn activation_modes_mixed_sources_move_keys_and_editor_capture() {
     assert!(t5.was_pressed(ActionId::Custom(0)));
 
     // W + ArrowUp individual tracking: releasing ArrowUp keeps moving forward!
-    m.push_event(101_000_000, kbm, RawInputEvent::Key { key: KeyCode::KeyW, pressed: true });
-    m.push_event(102_000_000, kbm, RawInputEvent::Key { key: KeyCode::ArrowUp, pressed: true });
-    m.push_event(103_000_000, kbm, RawInputEvent::Key { key: KeyCode::ArrowUp, pressed: false });
+    m.push_event(
+        101_000_000,
+        kbm,
+        RawInputEvent::Key {
+            key: KeyCode::KeyW,
+            pressed: true,
+        },
+    );
+    m.push_event(
+        102_000_000,
+        kbm,
+        RawInputEvent::Key {
+            key: KeyCode::ArrowUp,
+            pressed: true,
+        },
+    );
+    m.push_event(
+        103_000_000,
+        kbm,
+        RawInputEvent::Key {
+            key: KeyCode::ArrowUp,
+            pressed: false,
+        },
+    );
     let t6 = m.build_next_tick_command(None);
     assert!(t6.move_vec().y > 0.99);
 
     // EditorCapture supports WASD movement!
     m.push_context(InputContext::EditorCapture);
-    m.push_event(118_000_000, kbm, RawInputEvent::Key { key: KeyCode::KeyD, pressed: true });
+    m.push_event(
+        118_000_000,
+        kbm,
+        RawInputEvent::Key {
+            key: KeyCode::KeyD,
+            pressed: true,
+        },
+    );
     let t7 = m.build_next_tick_command(None);
     assert!(t7.move_vec().x > 0.99);
 
@@ -568,10 +1017,34 @@ fn activation_modes_mixed_sources_move_keys_and_editor_capture() {
         },
         PlaylistInputPolicy::default(),
     );
-    let aim_rect = tm.touch_controller().snapshot().into_iter().find(|s| s.kind == TouchControlKind::Button(ActionId::Aim)).unwrap().rect;
+    let aim_rect = tm
+        .touch_controller()
+        .snapshot()
+        .into_iter()
+        .find(|s| s.kind == TouchControlKind::Button(ActionId::Aim))
+        .unwrap()
+        .rect;
     let (ax, ay) = aim_rect.center();
-    tm.push_event(1_000_000, DeviceId(9), RawInputEvent::Touch { contact_id: 1, phase: TouchPhase::Started, x_px: ax, y_px: ay });
-    tm.push_event(2_000_000, DeviceId(9), RawInputEvent::Touch { contact_id: 1, phase: TouchPhase::Ended, x_px: ax, y_px: ay });
+    tm.push_event(
+        1_000_000,
+        DeviceId(9),
+        RawInputEvent::Touch {
+            contact_id: 1,
+            phase: TouchPhase::Started,
+            x_px: ax,
+            y_px: ay,
+        },
+    );
+    tm.push_event(
+        2_000_000,
+        DeviceId(9),
+        RawInputEvent::Touch {
+            contact_id: 1,
+            phase: TouchPhase::Ended,
+            x_px: ax,
+            y_px: ay,
+        },
+    );
     let tc0 = tm.build_next_tick_command(None);
     assert!(tc0.is_held(ActionId::Aim));
 }
@@ -579,38 +1052,112 @@ fn activation_modes_mixed_sources_move_keys_and_editor_capture() {
 #[test]
 fn touch_multifinger_duplicate_contact_profile_cancel_insets_and_zero_overlap_matrix() {
     let mut ctrl = TouchController::default_fps_layout();
-    ctrl.set_viewport(960.0, 540.0, 1.0, SafeInsets::default(), DisplayRotation::Deg0);
-    let fire = ctrl.snapshot().into_iter().find(|s| s.kind == TouchControlKind::Button(ActionId::Fire)).unwrap().rect;
-    let aim = ctrl.snapshot().into_iter().find(|s| s.kind == TouchControlKind::Button(ActionId::Aim)).unwrap().rect;
+    ctrl.set_viewport(
+        960.0,
+        540.0,
+        1.0,
+        SafeInsets::default(),
+        DisplayRotation::Deg0,
+    );
+    let fire = ctrl
+        .snapshot()
+        .into_iter()
+        .find(|s| s.kind == TouchControlKind::Button(ActionId::Fire))
+        .unwrap()
+        .rect;
+    let aim = ctrl
+        .snapshot()
+        .into_iter()
+        .find(|s| s.kind == TouchControlKind::Button(ActionId::Aim))
+        .unwrap()
+        .rect;
     let (fx, fy) = fire.center();
     let (ax, ay) = aim.center();
 
     // Two fingers on Fire: lifting finger 1 keeps Fire held, lifting finger 2 releases!
-    assert_eq!(ctrl.handle_touch(1, TouchPhase::Started, fx, fy), TouchOutput::ButtonPressed { action: ActionId::Fire, widget_id: 3 });
-    assert_eq!(ctrl.handle_touch(2, TouchPhase::Started, fx, fy), TouchOutput::None);
-    assert_eq!(ctrl.handle_touch(1, TouchPhase::Ended, fx, fy), TouchOutput::None);
-    assert_eq!(ctrl.handle_touch(2, TouchPhase::Ended, fx, fy), TouchOutput::ButtonReleased { action: ActionId::Fire, widget_id: 3 });
+    assert_eq!(
+        ctrl.handle_touch(1, TouchPhase::Started, fx, fy),
+        TouchOutput::ButtonPressed {
+            action: ActionId::Fire,
+            widget_id: 3
+        }
+    );
+    assert_eq!(
+        ctrl.handle_touch(2, TouchPhase::Started, fx, fy),
+        TouchOutput::None
+    );
+    assert_eq!(
+        ctrl.handle_touch(1, TouchPhase::Ended, fx, fy),
+        TouchOutput::None
+    );
+    assert_eq!(
+        ctrl.handle_touch(2, TouchPhase::Ended, fx, fy),
+        TouchOutput::ButtonReleased {
+            action: ActionId::Fire,
+            widget_id: 3
+        }
+    );
 
     // Duplicate Started with same contact_id cancels Fire before pressing Aim!
-    assert_eq!(ctrl.handle_touch(7, TouchPhase::Started, fx, fy), TouchOutput::ButtonPressed { action: ActionId::Fire, widget_id: 3 });
+    assert_eq!(
+        ctrl.handle_touch(7, TouchPhase::Started, fx, fy),
+        TouchOutput::ButtonPressed {
+            action: ActionId::Fire,
+            widget_id: 3
+        }
+    );
     let mut multi = Vec::new();
     ctrl.handle_touch_into(7, TouchPhase::Started, ax, ay, &mut multi);
-    assert_eq!(multi, vec![
-        TouchOutput::ButtonCanceled { action: ActionId::Fire, widget_id: 3 },
-        TouchOutput::ButtonPressed { action: ActionId::Aim, widget_id: 4 },
-    ]);
+    assert_eq!(
+        multi,
+        vec![
+            TouchOutput::ButtonCanceled {
+                action: ActionId::Fire,
+                widget_id: 3
+            },
+            TouchOutput::ButtonPressed {
+                action: ActionId::Aim,
+                widget_id: 4
+            },
+        ]
+    );
 
     // apply_profile cancels held contacts before flipping left_handed / scale.
     let canceled = ctrl.apply_profile(true, 1.25);
-    assert_eq!(canceled, vec![TouchOutput::ButtonCanceled { action: ActionId::Aim, widget_id: 4 }]);
+    assert_eq!(
+        canceled,
+        vec![TouchOutput::ButtonCanceled {
+            action: ActionId::Aim,
+            widget_id: 4
+        }]
+    );
 
     // NaN / negative safe insets sanitized cleanly.
-    ctrl.set_viewport(960.0, 540.0, f32::NAN, SafeInsets { left_px: f32::NAN, right_px: -20.0, top_px: f32::INFINITY, bottom_px: -1.0 }, DisplayRotation::Deg0);
+    ctrl.set_viewport(
+        960.0,
+        540.0,
+        f32::NAN,
+        SafeInsets {
+            left_px: f32::NAN,
+            right_px: -20.0,
+            top_px: f32::INFINITY,
+            bottom_px: -1.0,
+        },
+        DisplayRotation::Deg0,
+    );
     let snap = ctrl.snapshot();
-    assert!(snap.iter().all(|w| w.rect.x.is_finite() && w.rect.y.is_finite() && w.rect.width > 0.0 && w.rect.height > 0.0));
+    assert!(snap.iter().all(|w| w.rect.x.is_finite()
+        && w.rect.y.is_finite()
+        && w.rect.width > 0.0
+        && w.rect.height > 0.0));
 
     // Zero overlaps across landscape & portrait viewports up to 1.5x scale (right- & left-handed).
-    for (w, h) in [(1920.0, 1080.0), (960.0, 540.0), (640.0, 360.0), (360.0, 640.0)] {
+    for (w, h) in [
+        (1920.0, 1080.0),
+        (960.0, 540.0),
+        (640.0, 360.0),
+        (360.0, 640.0),
+    ] {
         for scale in [0.75_f32, 1.0, 1.5] {
             for left_handed in [false, true] {
                 let mut tc = TouchController::default_fps_layout();
@@ -626,7 +1173,8 @@ fn touch_multifinger_duplicate_contact_profile_cancel_insets_and_zero_overlap_ma
                         assert!(
                             !rects_overlap(widgets[i].rect, widgets[j].rect),
                             "overlap at {w}x{h} scale={scale} left={left_handed}: {:?} vs {:?}",
-                            widgets[i], widgets[j]
+                            widgets[i],
+                            widgets[j]
                         );
                     }
                 }
@@ -642,30 +1190,74 @@ fn bindings_conflicts_escape_dpad_triggers_and_nan_sanitization() {
     // Zero intra-context collisions in default bindings.
     for entry in map.entries() {
         let conflicts = map.detect_all_conflicts(entry.context, entry.action, entry.control);
-        assert!(conflicts.is_empty(), "default conflict: {:?} vs {:?}", entry, conflicts);
-        assert!(entry.context.owns_action(entry.action), "unowned default: {:?}", entry);
+        assert!(
+            conflicts.is_empty(),
+            "default conflict: {:?} vs {:?}",
+            entry,
+            conflicts
+        );
+        assert!(
+            entry.context.owns_action(entry.action),
+            "unowned default: {:?}",
+            entry
+        );
     }
 
     // Escape in modal/dialogue/editor maps ONLY to MenuCancel (never Pause).
-    for ctx in [InputContext::Dialogue, InputContext::EditorCapture, InputContext::ModalMenu, InputContext::SystemPrompt] {
-        let esc_actions: Vec<_> = map.entries_for_control(ctx, PhysicalControl::Key(KeyCode::Escape)).map(|e| e.action).collect();
+    for ctx in [
+        InputContext::Dialogue,
+        InputContext::EditorCapture,
+        InputContext::ModalMenu,
+        InputContext::SystemPrompt,
+    ] {
+        let esc_actions: Vec<_> = map
+            .entries_for_control(ctx, PhysicalControl::Key(KeyCode::Escape))
+            .map(|e| e.action)
+            .collect();
         assert_eq!(esc_actions, vec![ActionId::MenuCancel]);
     }
 
     // D-Pad nav present in ModalMenu.
-    assert!(map.entries_for_control(InputContext::ModalMenu, PhysicalControl::GamepadButton(GamepadButton::DPadUp)).any(|e| e.action == ActionId::MenuUp));
+    assert!(
+        map.entries_for_control(
+            InputContext::ModalMenu,
+            PhysicalControl::GamepadButton(GamepadButton::DPadUp)
+        )
+        .any(|e| e.action == ActionId::MenuUp)
+    );
 
     // MenuCancel self-duplicate rejected.
     assert_eq!(
-        map.remap(InputContext::ModalMenu, ActionId::MenuCancel, false, PhysicalControl::Key(KeyCode::Escape), RemapConflictResolution::Reject),
+        map.remap(
+            InputContext::ModalMenu,
+            ActionId::MenuCancel,
+            false,
+            PhysicalControl::Key(KeyCode::Escape),
+            RemapConflictResolution::Reject
+        ),
         Err(RemapError::DuplicateBindingForAction)
     );
 
     // Swap with prev_control == None (Pause has no secondary binding in ModalMenu) allows removing
     // one MenuCancel when another binding remains, and rejects removing the last MenuCancel!
-    assert!(map.remap(InputContext::ModalMenu, ActionId::Pause, false, PhysicalControl::Key(KeyCode::Escape), RemapConflictResolution::Swap).is_ok());
+    assert!(
+        map.remap(
+            InputContext::ModalMenu,
+            ActionId::Pause,
+            false,
+            PhysicalControl::Key(KeyCode::Escape),
+            RemapConflictResolution::Swap
+        )
+        .is_ok()
+    );
     assert_eq!(
-        map.remap(InputContext::ModalMenu, ActionId::MenuDown, false, PhysicalControl::GamepadButton(GamepadButton::East), RemapConflictResolution::UnbindExisting),
+        map.remap(
+            InputContext::ModalMenu,
+            ActionId::MenuDown,
+            false,
+            PhysicalControl::GamepadButton(GamepadButton::East),
+            RemapConflictResolution::UnbindExisting
+        ),
         Err(RemapError::CancelMustRemainBound)
     );
     let mut minimal = BindingMap::empty();
@@ -677,7 +1269,13 @@ fn bindings_conflicts_escape_dpad_triggers_and_nan_sanitization() {
         is_primary: true,
     });
     assert_eq!(
-        minimal.remap(InputContext::ModalMenu, ActionId::Pause, true, PhysicalControl::Key(KeyCode::Escape), RemapConflictResolution::Swap),
+        minimal.remap(
+            InputContext::ModalMenu,
+            ActionId::Pause,
+            true,
+            PhysicalControl::Key(KeyCode::Escape),
+            RemapConflictResolution::Swap
+        ),
         Err(RemapError::CancelMustRemainBound)
     );
     // Multi-action collision detection and AmbiguousSwap rejection.
@@ -695,15 +1293,33 @@ fn bindings_conflicts_escape_dpad_triggers_and_nan_sanitization() {
         mode: ActivationMode::Press,
         is_primary: true,
     });
-    assert_eq!(minimal.detect_all_conflicts(InputContext::ModalMenu, ActionId::MenuConfirm, PhysicalControl::Key(KeyCode::KeyQ)).len(), 2);
     assert_eq!(
-        minimal.remap(InputContext::ModalMenu, ActionId::MenuConfirm, true, PhysicalControl::Key(KeyCode::KeyQ), RemapConflictResolution::Swap),
+        minimal
+            .detect_all_conflicts(
+                InputContext::ModalMenu,
+                ActionId::MenuConfirm,
+                PhysicalControl::Key(KeyCode::KeyQ)
+            )
+            .len(),
+        2
+    );
+    assert_eq!(
+        minimal.remap(
+            InputContext::ModalMenu,
+            ActionId::MenuConfirm,
+            true,
+            PhysicalControl::Key(KeyCode::KeyQ),
+            RemapConflictResolution::Swap
+        ),
         Err(RemapError::AmbiguousSwap)
     );
 
     // Profile validation & NaN sanitization.
     let mut p = InputProfile::default();
-    assert_eq!(p.set_trigger_thresholds(0.3, 0.5), Err(ProfileError::InvalidTriggerThresholds));
+    assert_eq!(
+        p.set_trigger_thresholds(0.3, 0.5),
+        Err(ProfileError::InvalidTriggerThresholds)
+    );
     p.stick_deadzone = f32::NAN;
     p.stick_curve = ResponseCurve::Power(f32::NAN);
     p.mouse_rad_per_unit = f32::INFINITY;
@@ -735,10 +1351,23 @@ fn web_gamepad_differ_android_negative_id_bot_intent_queue_overflow_and_replay_b
     assert!(cmd.edges.is_empty());
 
     // 2. Android negative pointer_id rejected cleanly.
-    let bad_android = AndroidMotionEvent { pointer_id: -1, action: AndroidMotionAction::Down, x_px: 10.0, y_px: 10.0 };
+    let bad_android = AndroidMotionEvent {
+        pointer_id: -1,
+        action: AndroidMotionAction::Down,
+        x_px: 10.0,
+        y_px: 10.0,
+    };
     assert!(bad_android.try_into_raw().is_none());
-    let ok_android = AndroidMotionEvent { pointer_id: 2, action: AndroidMotionAction::Down, x_px: 10.0, y_px: 20.0 };
-    assert!(matches!(ok_android.try_into_raw(), Some(RawInputEvent::Touch { contact_id: 2, .. })));
+    let ok_android = AndroidMotionEvent {
+        pointer_id: 2,
+        action: AndroidMotionAction::Down,
+        x_px: 10.0,
+        y_px: 20.0,
+    };
+    assert!(matches!(
+        ok_android.try_into_raw(),
+        Some(RawInputEvent::Touch { contact_id: 2, .. })
+    ));
 
     // 3. BotIntentInput wraps yaw into [-31415, 31415], clamps pitch, supports Released & Canceled.
     let bot = BotIntentInput {
@@ -766,23 +1395,66 @@ fn web_gamepad_differ_android_negative_id_bot_intent_queue_overflow_and_replay_b
     // 4. InputEventQueue evicts oldest replaceable sample before dropping edges!
     let mut q = InputEventQueue::new(16);
     for i in 0..16u64 {
-        assert!(q.push(i, SeatId(0), DeviceId(1), 1, RawInputEvent::MouseMotion { dx: 1.0, dy: 0.0 }));
+        assert!(q.push(
+            i,
+            SeatId(0),
+            DeviceId(1),
+            1,
+            RawInputEvent::MouseMotion { dx: 1.0, dy: 0.0 }
+        ));
     }
-    assert!(q.push(100, SeatId(0), DeviceId(1), 1, RawInputEvent::Key { key: KeyCode::Space, pressed: true }));
+    assert!(q.push(
+        100,
+        SeatId(0),
+        DeviceId(1),
+        1,
+        RawInputEvent::Key {
+            key: KeyCode::Space,
+            pressed: true
+        }
+    ));
     assert_eq!(q.overflow_dropped, 1);
     assert!(!q.take_overflow_cancel()); // Edge survived via motion eviction!
 
     // Fill with non-replaceable edges -> incoming drops and sets overflow_cancel_pending.
     q.clear();
     for i in 0..16u64 {
-        assert!(q.push(i, SeatId(0), DeviceId(1), 1, RawInputEvent::Key { key: KeyCode::Space, pressed: i % 2 == 0 }));
+        assert!(q.push(
+            i,
+            SeatId(0),
+            DeviceId(1),
+            1,
+            RawInputEvent::Key {
+                key: KeyCode::Space,
+                pressed: i % 2 == 0
+            }
+        ));
     }
-    assert!(!q.push(99, SeatId(0), DeviceId(1), 1, RawInputEvent::Key { key: KeyCode::KeyE, pressed: true }));
+    assert!(!q.push(
+        99,
+        SeatId(0),
+        DeviceId(1),
+        1,
+        RawInputEvent::Key {
+            key: KeyCode::KeyE,
+            pressed: true
+        }
+    ));
     assert!(q.take_overflow_cancel());
 
     // 5. ReplayHeader digest separation + player equality + 30 Hz InputBuffer wrap-safe packing.
-    let mut r1 = InputReplayRecorder::new(ReplayHeader { version: 1, tick_hz: 60, manifest_hash: 111, seed: 222 });
-    let mut r2 = InputReplayRecorder::new(ReplayHeader { version: 1, tick_hz: 60, manifest_hash: 111, seed: 333 });
+    let mut r1 = InputReplayRecorder::new(ReplayHeader {
+        version: 1,
+        tick_hz: 60,
+        manifest_hash: 111,
+        seed: 222,
+    });
+    let mut r2 = InputReplayRecorder::new(ReplayHeader {
+        version: 1,
+        tick_hz: 60,
+        manifest_hash: 111,
+        seed: 333,
+    });
     let c_wrap_a = make_cmd(1, 1, 0, u32::MAX, 1);
     let c_wrap_b = make_cmd(1, 1, 0, 0, 2);
     let c_wrap_c = make_cmd(1, 1, 0, 1, 3);
@@ -815,11 +1487,22 @@ fn aim_yaw_wrap_pitch_clamp_residual_zero_and_remainder_carry() {
         mouse_rad_per_unit: 0.05,
         ..Default::default()
     };
-    let mut m = InputMapper::new(InputMapperConfig::default(), profile, PlaylistInputPolicy::default());
+    let mut m = InputMapper::new(
+        InputMapperConfig::default(),
+        profile,
+        PlaylistInputPolicy::default(),
+    );
     let kbm = DeviceId(1);
 
     // Tick 0: [0, 16_666_666), Tick 1: [16_666_666, 33_333_333). Boundary event lands on tick 1!
-    m.push_event(16_666_666, kbm, RawInputEvent::Key { key: KeyCode::Space, pressed: true });
+    m.push_event(
+        16_666_666,
+        kbm,
+        RawInputEvent::Key {
+            key: KeyCode::Space,
+            pressed: true,
+        },
+    );
     let t0 = m.build_next_tick_command(None);
     assert!(!t0.was_pressed(ActionId::Jump));
     let t1 = m.build_next_tick_command(None);
@@ -827,7 +1510,14 @@ fn aim_yaw_wrap_pitch_clamp_residual_zero_and_remainder_carry() {
     assert_eq!(t1.edges[0].subtick_offset_ns, 0);
 
     // Huge pitch upward clamps at +89° and look_pitch_delta_q matches actual quantized change!
-    m.push_event(34_000_000, kbm, RawInputEvent::MouseMotion { dx: 0.0, dy: -200.0 });
+    m.push_event(
+        34_000_000,
+        kbm,
+        RawInputEvent::MouseMotion {
+            dx: 0.0,
+            dy: -200.0,
+        },
+    );
     let t2 = m.build_next_tick_command(None);
     assert!(t2.aim_pitch_q <= 15_534); // <= 89°
     assert_eq!(t2.look_pitch_delta_q, i32::from(t2.aim_pitch_q));
@@ -838,7 +1528,11 @@ fn aim_yaw_wrap_pitch_clamp_residual_zero_and_remainder_carry() {
 
     // Spin past ±pi wraps strictly inside [-31_415, 31_415].
     for k in 0..10u64 {
-        m.push_event(68_000_000 + k * 16_666_667, kbm, RawInputEvent::MouseMotion { dx: 30.0, dy: 0.0 });
+        m.push_event(
+            68_000_000 + k * 16_666_667,
+            kbm,
+            RawInputEvent::MouseMotion { dx: 30.0, dy: 0.0 },
+        );
         let tc = m.build_next_tick_command(None);
         assert!((-31_415..=31_415).contains(&tc.aim_yaw_q));
     }
@@ -855,8 +1549,22 @@ fn extra_edge_cases_disconnect_overlap_context_priority_touch_preview_aa_and_tru
     let mut m = default_mapper();
     let kbm = DeviceId(1);
     let pad = DeviceId(2);
-    m.push_event(1_000_000, kbm, RawInputEvent::Key { key: KeyCode::Space, pressed: true });
-    m.push_event(2_000_000, pad, RawInputEvent::GamepadButton { button: GamepadButton::South, pressed: true });
+    m.push_event(
+        1_000_000,
+        kbm,
+        RawInputEvent::Key {
+            key: KeyCode::Space,
+            pressed: true,
+        },
+    );
+    m.push_event(
+        2_000_000,
+        pad,
+        RawInputEvent::GamepadButton {
+            button: GamepadButton::South,
+            pressed: true,
+        },
+    );
     m.push_event(3_000_000, pad, RawInputEvent::DeviceDisconnected);
     let t0 = m.build_next_tick_command(None);
     assert!(t0.was_pressed(ActionId::Jump));
@@ -866,7 +1574,14 @@ fn extra_edge_cases_disconnect_overlap_context_priority_touch_preview_aa_and_tru
     // 2. Pushing a lower-priority context (Dialogue) while ModalMenu is active does NOT cancel holds.
     m.push_context(InputContext::ModalMenu);
     let _t1 = m.build_next_tick_command(None);
-    m.push_event(34_000_000, kbm, RawInputEvent::Key { key: KeyCode::Enter, pressed: true });
+    m.push_event(
+        34_000_000,
+        kbm,
+        RawInputEvent::Key {
+            key: KeyCode::Enter,
+            pressed: true,
+        },
+    );
     let t2 = m.build_next_tick_command(None);
     assert!(t2.is_held(ActionId::MenuConfirm));
     m.push_context(InputContext::Dialogue); // lower priority than ModalMenu!
@@ -880,10 +1595,25 @@ fn extra_edge_cases_disconnect_overlap_context_priority_touch_preview_aa_and_tru
     let _t4 = m.build_next_tick_command(None);
 
     // 3. Unfocused right-stick interval is NOT integrated even if FocusChanged(true) arrives later in same tick.
-    m.push_event(84_000_000, pad, RawInputEvent::GamepadAxis { axis: GamepadAxis::RightStickX, value: 1.0 });
-    m.push_event(85_000_000, kbm, RawInputEvent::FocusChanged { focused: false });
+    m.push_event(
+        84_000_000,
+        pad,
+        RawInputEvent::GamepadAxis {
+            axis: GamepadAxis::RightStickX,
+            value: 1.0,
+        },
+    );
+    m.push_event(
+        85_000_000,
+        kbm,
+        RawInputEvent::FocusChanged { focused: false },
+    );
     let _t5 = m.build_next_tick_command(None);
-    m.push_event(105_000_000, kbm, RawInputEvent::FocusChanged { focused: true });
+    m.push_event(
+        105_000_000,
+        kbm,
+        RawInputEvent::FocusChanged { focused: true },
+    );
     let t6 = m.build_next_tick_command(None);
     assert_eq!(t6.look_yaw_delta_q, 0);
 
@@ -896,8 +1626,26 @@ fn extra_edge_cases_disconnect_overlap_context_priority_touch_preview_aa_and_tru
         .unwrap()
         .rect;
     let (lx, ly) = look_rect.center();
-    m.push_event(118_000_000, DeviceId(3), RawInputEvent::Touch { contact_id: 1, phase: TouchPhase::Started, x_px: lx, y_px: ly });
-    m.push_event(119_000_000, DeviceId(3), RawInputEvent::Touch { contact_id: 1, phase: TouchPhase::Moved, x_px: lx + 20.0, y_px: ly - 10.0 });
+    m.push_event(
+        118_000_000,
+        DeviceId(3),
+        RawInputEvent::Touch {
+            contact_id: 1,
+            phase: TouchPhase::Started,
+            x_px: lx,
+            y_px: ly,
+        },
+    );
+    m.push_event(
+        119_000_000,
+        DeviceId(3),
+        RawInputEvent::Touch {
+            contact_id: 1,
+            phase: TouchPhase::Moved,
+            x_px: lx + 20.0,
+            y_px: ly - 10.0,
+        },
+    );
     let (pyaw, ppitch) = m.preview_look_delta();
     let t7 = m.build_next_tick_command(None);
     assert!((pyaw - t7.look_delta_rad().0).abs() < 1e-3);
@@ -930,16 +1678,40 @@ fn extra_edge_cases_disconnect_overlap_context_priority_touch_preview_aa_and_tru
 
     // 6. Queue overflow cancels holds and zeros preview!
     let mut om = InputMapper::new(
-        InputMapperConfig { queue_capacity: 16, ..InputMapperConfig::default() },
+        InputMapperConfig {
+            queue_capacity: 16,
+            ..InputMapperConfig::default()
+        },
         InputProfile::default(),
         PlaylistInputPolicy::default(),
     );
-    om.push_event(1_000_000, kbm, RawInputEvent::Key { key: KeyCode::KeyE, pressed: true });
+    om.push_event(
+        1_000_000,
+        kbm,
+        RawInputEvent::Key {
+            key: KeyCode::KeyE,
+            pressed: true,
+        },
+    );
     let _ot0 = om.build_next_tick_command(None);
     for i in 0..16u64 {
-        assert!(om.push_event(17_000_000 + i * 100_000, kbm, RawInputEvent::Key { key: KeyCode::KeyR, pressed: i % 2 == 0 }));
+        assert!(om.push_event(
+            17_000_000 + i * 100_000,
+            kbm,
+            RawInputEvent::Key {
+                key: KeyCode::KeyR,
+                pressed: i % 2 == 0
+            }
+        ));
     }
-    assert!(!om.push_event(20_000_000, kbm, RawInputEvent::Key { key: KeyCode::Space, pressed: true }));
+    assert!(!om.push_event(
+        20_000_000,
+        kbm,
+        RawInputEvent::Key {
+            key: KeyCode::Space,
+            pressed: true
+        }
+    ));
     let ot1 = om.build_next_tick_command(None);
     assert!(ot1.was_canceled(ActionId::Interact));
 
@@ -952,13 +1724,31 @@ fn extra_edge_cases_disconnect_overlap_context_priority_touch_preview_aa_and_tru
         mode: ActivationMode::TapOrHold { hold_ticks: 3 },
         is_primary: true,
     });
-    let mut tm = InputMapper::new(InputMapperConfig::default(), profile, PlaylistInputPolicy::default());
-    tm.push_event(1_000_000, kbm, RawInputEvent::Key { key: KeyCode::KeyG, pressed: true });
+    let mut tm = InputMapper::new(
+        InputMapperConfig::default(),
+        profile,
+        PlaylistInputPolicy::default(),
+    );
+    tm.push_event(
+        1_000_000,
+        kbm,
+        RawInputEvent::Key {
+            key: KeyCode::KeyG,
+            pressed: true,
+        },
+    );
     let mut pressed_count = 0usize;
     let mut released_count = 0usize;
     for tick in 0..4u64 {
         if tick == 3 {
-            tm.push_event(55_000_000, kbm, RawInputEvent::Key { key: KeyCode::KeyG, pressed: false });
+            tm.push_event(
+                55_000_000,
+                kbm,
+                RawInputEvent::Key {
+                    key: KeyCode::KeyG,
+                    pressed: false,
+                },
+            );
         }
         let tc = tm.build_next_tick_command(None);
         pressed_count += tc.press_count(ActionId::Custom(1));
@@ -971,19 +1761,55 @@ fn extra_edge_cases_disconnect_overlap_context_priority_touch_preview_aa_and_tru
 
     // 8. >16 edges in one tick sets edges_truncated and preserves Released/Canceled edges over Pressed.
     let mut em = default_mapper();
-    em.push_event(1_000_000, kbm, RawInputEvent::MouseButton { button: MouseButton::Left, pressed: true });
+    em.push_event(
+        1_000_000,
+        kbm,
+        RawInputEvent::MouseButton {
+            button: MouseButton::Left,
+            pressed: true,
+        },
+    );
     let _ = em.build_next_tick_command(None);
     // Queue 10 press+release pairs (20 edges) across distinct keys + release Fire.
     let keys = [
-        KeyCode::KeyR, KeyCode::KeyF, KeyCode::KeyG, KeyCode::KeyQ, KeyCode::KeyV,
-        KeyCode::KeyX, KeyCode::KeyZ, KeyCode::KeyB, KeyCode::Digit1, KeyCode::Digit2,
+        KeyCode::KeyR,
+        KeyCode::KeyF,
+        KeyCode::KeyG,
+        KeyCode::KeyQ,
+        KeyCode::KeyV,
+        KeyCode::KeyX,
+        KeyCode::KeyZ,
+        KeyCode::KeyB,
+        KeyCode::Digit1,
+        KeyCode::Digit2,
     ];
     for (i, &k) in keys.iter().enumerate() {
         let ts = 17_000_000 + i as u64 * 100_000;
-        em.push_event(ts, kbm, RawInputEvent::Key { key: k, pressed: true });
-        em.push_event(ts + 50_000, kbm, RawInputEvent::Key { key: k, pressed: false });
+        em.push_event(
+            ts,
+            kbm,
+            RawInputEvent::Key {
+                key: k,
+                pressed: true,
+            },
+        );
+        em.push_event(
+            ts + 50_000,
+            kbm,
+            RawInputEvent::Key {
+                key: k,
+                pressed: false,
+            },
+        );
     }
-    em.push_event(19_000_000, kbm, RawInputEvent::MouseButton { button: MouseButton::Left, pressed: false });
+    em.push_event(
+        19_000_000,
+        kbm,
+        RawInputEvent::MouseButton {
+            button: MouseButton::Left,
+            pressed: false,
+        },
+    );
     let et = em.build_next_tick_command(None);
     assert!(et.edges_truncated);
     assert_eq!(et.edges.len(), quant::MAX_EDGES_PER_TICK);
@@ -995,19 +1821,40 @@ fn audit_recheck_regressions_trigger_unsuppress_last_aim_touch_disconnect_and_wi
     // 1. Trigger pulled in Gameplay -> push Dialogue -> release trigger -> pop Dialogue -> next pull MUST fire!
     let mut m = default_mapper();
     let pad = DeviceId(11);
-    m.push_event(1_000_000, pad, RawInputEvent::GamepadAxis { axis: GamepadAxis::RightTrigger, value: 0.9 });
+    m.push_event(
+        1_000_000,
+        pad,
+        RawInputEvent::GamepadAxis {
+            axis: GamepadAxis::RightTrigger,
+            value: 0.9,
+        },
+    );
     let t0 = m.build_next_tick_command(None);
     assert!(t0.was_pressed(ActionId::Fire));
     assert!(t0.is_held(ActionId::Fire));
 
     m.push_context(InputContext::Dialogue);
-    m.push_event(18_000_000, pad, RawInputEvent::GamepadAxis { axis: GamepadAxis::RightTrigger, value: 0.0 });
+    m.push_event(
+        18_000_000,
+        pad,
+        RawInputEvent::GamepadAxis {
+            axis: GamepadAxis::RightTrigger,
+            value: 0.0,
+        },
+    );
     let t1 = m.build_next_tick_command(None);
     assert!(t1.was_canceled(ActionId::Fire));
     assert!(!t1.was_released(ActionId::Fire));
 
     m.pop_context(InputContext::Dialogue);
-    m.push_event(35_000_000, pad, RawInputEvent::GamepadAxis { axis: GamepadAxis::RightTrigger, value: 0.95 });
+    m.push_event(
+        35_000_000,
+        pad,
+        RawInputEvent::GamepadAxis {
+            axis: GamepadAxis::RightTrigger,
+            value: 0.95,
+        },
+    );
     let t2 = m.build_next_tick_command(None);
     assert!(t2.was_pressed(ActionId::Fire));
     assert!(t2.is_held(ActionId::Fire));
@@ -1023,8 +1870,26 @@ fn audit_recheck_regressions_trigger_unsuppress_last_aim_touch_disconnect_and_wi
         .unwrap()
         .rect;
     let (sx, sy) = stick_rect.center();
-    tm.push_event(1_000_000, touch_dev, RawInputEvent::Touch { contact_id: 1, phase: TouchPhase::Started, x_px: sx, y_px: sy });
-    tm.push_event(2_000_000, touch_dev, RawInputEvent::Touch { contact_id: 1, phase: TouchPhase::Moved, x_px: sx, y_px: sy - 40.0 });
+    tm.push_event(
+        1_000_000,
+        touch_dev,
+        RawInputEvent::Touch {
+            contact_id: 1,
+            phase: TouchPhase::Started,
+            x_px: sx,
+            y_px: sy,
+        },
+    );
+    tm.push_event(
+        2_000_000,
+        touch_dev,
+        RawInputEvent::Touch {
+            contact_id: 1,
+            phase: TouchPhase::Moved,
+            x_px: sx,
+            y_px: sy - 40.0,
+        },
+    );
     tm.push_event(3_000_000, touch_dev, RawInputEvent::DeviceDisconnected);
     let td0 = tm.build_next_tick_command(None);
     assert_eq!(td0.move_y_q, 0);
@@ -1057,22 +1922,58 @@ fn audit_recheck_regressions_trigger_unsuppress_last_aim_touch_disconnect_and_wi
     .unwrap();
     bad_pkt.push(0xFF); // Trailing byte triggers WireError::TrailingBytes.
     let before = rx.seat_stats(seat).unwrap().rejected;
-    assert!(matches!(rx.ingest_bundle(12, &bad_pkt)[0], Err(CommandRejectReason::Wire(WireError::TrailingBytes(1)))));
+    assert!(matches!(
+        rx.ingest_bundle(12, &bad_pkt)[0],
+        Err(CommandRejectReason::Wire(WireError::TrailingBytes(1)))
+    ));
     assert_eq!(rx.seat_stats(seat).unwrap().rejected, before + 1);
     // Mismatched epoch must NOT grief seat 7's rejection counter.
     let mut wrong_epoch = bad_pkt;
     wrong_epoch[2..10].copy_from_slice(&999u64.to_le_bytes());
-    assert!(matches!(rx.ingest_bundle(12, &wrong_epoch)[0], Err(CommandRejectReason::Wire(_))));
+    assert!(matches!(
+        rx.ingest_bundle(12, &wrong_epoch)[0],
+        Err(CommandRejectReason::Wire(_))
+    ));
     assert_eq!(rx.seat_stats(seat).unwrap().rejected, before + 1);
 
     // 5. Evicting a no_coalesce warp sample preserves warp_barrier for the evicted event's owner!
     let mut q = InputEventQueue::new(16);
-    q.push(1, SeatId(1), DeviceId(1), 1, RawInputEvent::PointerLockChanged { locked: true });
-    q.push(2, SeatId(1), DeviceId(1), 1, RawInputEvent::MouseMotion { dx: 500.0, dy: 0.0 }); // no_coalesce = true
+    q.push(
+        1,
+        SeatId(1),
+        DeviceId(1),
+        1,
+        RawInputEvent::PointerLockChanged { locked: true },
+    );
+    q.push(
+        2,
+        SeatId(1),
+        DeviceId(1),
+        1,
+        RawInputEvent::MouseMotion { dx: 500.0, dy: 0.0 },
+    ); // no_coalesce = true
     for i in 0..14u64 {
-        q.push(3 + i, SeatId(2), DeviceId(2), 1, RawInputEvent::Key { key: KeyCode::KeyE, pressed: i % 2 == 0 });
+        q.push(
+            3 + i,
+            SeatId(2),
+            DeviceId(2),
+            1,
+            RawInputEvent::Key {
+                key: KeyCode::KeyE,
+                pressed: i % 2 == 0,
+            },
+        );
     }
     // Queue full (16); pushing from SeatId(9) evicts the replaceable warp sample owned by SeatId(1)/DeviceId(1).
-    assert!(q.push(20, SeatId(9), DeviceId(9), 1, RawInputEvent::Key { key: KeyCode::Space, pressed: true }));
+    assert!(q.push(
+        20,
+        SeatId(9),
+        DeviceId(9),
+        1,
+        RawInputEvent::Key {
+            key: KeyCode::Space,
+            pressed: true
+        }
+    ));
     assert_eq!(q.overflow_dropped, 1);
 }

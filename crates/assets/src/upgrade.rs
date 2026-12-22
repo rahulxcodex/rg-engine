@@ -73,7 +73,9 @@ impl UpgradeManager {
 
     /// Active manifest version, if any.
     pub fn active_version(&self) -> Option<u64> {
-        self.active.as_ref().map(|m| m.versions.content_manifest_version)
+        self.active
+            .as_ref()
+            .map(|m| m.versions.content_manifest_version)
     }
 
     /// Previous known-good rollback manifest version, if any.
@@ -109,7 +111,9 @@ impl UpgradeManager {
         let digest = candidate.canonical_digest();
         if !verifier.verify(&digest, &candidate.signature) {
             self.state = UpgradeStageState::Aborted;
-            return Err(AssetError::Verification("manifest signature verification failed".into()));
+            return Err(AssetError::Verification(
+                "manifest signature verification failed".into(),
+            ));
         }
         let needed: u64 = candidate
             .packs
@@ -183,9 +187,12 @@ impl UpgradeManager {
         required_assets: &[AssetId],
         locally_available: &BTreeSet<AssetId>,
     ) -> bool {
-        let ready = required_assets.iter().all(|id| locally_available.contains(id));
+        let ready = required_assets
+            .iter()
+            .all(|id| locally_available.contains(id));
         if ready {
-            self.installed_offline_chapters.insert(chapter_id.to_string());
+            self.installed_offline_chapters
+                .insert(chapter_id.to_string());
         } else {
             self.installed_offline_chapters.remove(chapter_id);
         }
@@ -200,7 +207,10 @@ impl UpgradeManager {
     /// Verifies saves live strictly outside `MountKind::ReplaceableCache` (`10.4`).
     pub fn assert_saves_isolated<S: StorageBackend>(storage: &S) -> Result<(), AssetError> {
         let cache_paths: Vec<MountPath> = storage.list(MountKind::ReplaceableCache);
-        if cache_paths.iter().any(|p| p.relative().starts_with("saves/")) {
+        if cache_paths
+            .iter()
+            .any(|p| p.relative().starts_with("saves/"))
+        {
             return Err(AssetError::Verification(
                 "save data found inside replaceable cache mount".into(),
             ));

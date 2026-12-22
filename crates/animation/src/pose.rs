@@ -257,7 +257,11 @@ impl Inertializer {
         blend_time_sec: f32,
     ) {
         self.offset_pos = prev_pose.translation - new_pose.translation;
-        self.vel_pos = if prev_vel_pos.is_finite() { prev_vel_pos } else { glam::Vec3::ZERO };
+        self.vel_pos = if prev_vel_pos.is_finite() {
+            prev_vel_pos
+        } else {
+            glam::Vec3::ZERO
+        };
         let mut diff = prev_pose.rotation.normalize() * new_pose.rotation.normalize().conjugate();
         if diff.w < 0.0 {
             diff = -diff;
@@ -332,7 +336,12 @@ impl MotionDatabase {
     }
 
     /// Finds the nearest matching `(clip_id, time_sec, cost)` to `query`.
-    pub fn find_best(&self, query: &MotionFeature, trajectory_weight: f32, foot_weight: f32) -> Option<(u32, f32, f32)> {
+    pub fn find_best(
+        &self,
+        query: &MotionFeature,
+        trajectory_weight: f32,
+        foot_weight: f32,
+    ) -> Option<(u32, f32, f32)> {
         let mut best: Option<(u32, f32, f32)> = None;
         for e in &self.entries {
             let mut t_err = 0.0_f32;
@@ -356,7 +365,8 @@ impl MotionDatabase {
             let better = match best {
                 None => true,
                 Some((bc, bt, bcost)) => {
-                    cost < bcost || (cost == bcost && (e.clip_id, e.time_sec.to_bits()) < (bc, bt.to_bits()))
+                    cost < bcost
+                        || (cost == bcost && (e.clip_id, e.time_sec.to_bits()) < (bc, bt.to_bits()))
                 }
             };
             if better {

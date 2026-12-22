@@ -213,7 +213,8 @@ impl CosmeticCloth {
 
         for (index, position) in next.iter_mut().enumerate() {
             if !self.pin_mask[index] {
-                let vel = (*position - self.previous[index]).clamp_length_max(self.max_step_distance);
+                let vel =
+                    (*position - self.previous[index]).clamp_length_max(self.max_step_distance);
                 *position += vel * self.settings.damping + accel * dt_sq;
             }
         }
@@ -288,7 +289,11 @@ mod tests {
     #[test]
     fn xpbd_cloth_obeys_capsule_and_wind_without_pin_drift() {
         let pos = vec![Vec3::new(0.0, 2.0, 0.0), Vec3::new(0.0, 1.5, 0.0)];
-        let links = vec![ClothLink { a: 0, b: 1, length: 0.5 }];
+        let links = vec![ClothLink {
+            a: 0,
+            b: 1,
+            length: 0.5,
+        }];
         let mut cloth = CosmeticCloth::new(
             pos,
             vec![0],
@@ -311,7 +316,12 @@ mod tests {
         };
         for _ in 0..20 {
             cloth
-                .tick_with_capsules(&[Vec3::new(0.0, 2.0, 0.0)], &scene, QueryFilter::new(Layers::ALL), &[cap])
+                .tick_with_capsules(
+                    &[Vec3::new(0.0, 2.0, 0.0)],
+                    &scene,
+                    QueryFilter::new(Layers::ALL),
+                    &[cap],
+                )
                 .unwrap();
         }
         assert_eq!(cloth.locations()[0], Vec3::new(0.0, 2.0, 0.0));

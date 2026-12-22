@@ -137,8 +137,16 @@ pub fn extract_root_motion_delta(
 ) -> (Vec3, f32, LocalJointPose) {
     let dx = cur_root.translation.x - prev_root.translation.x;
     let dz = cur_root.translation.z - prev_root.translation.z;
-    let prev_yaw = prev_root.rotation.normalize().to_euler(glam::EulerRot::YXZ).0;
-    let cur_yaw = cur_root.rotation.normalize().to_euler(glam::EulerRot::YXZ).0;
+    let prev_yaw = prev_root
+        .rotation
+        .normalize()
+        .to_euler(glam::EulerRot::YXZ)
+        .0;
+    let cur_yaw = cur_root
+        .rotation
+        .normalize()
+        .to_euler(glam::EulerRot::YXZ)
+        .0;
     let mut dyaw = cur_yaw - prev_yaw;
     while dyaw > std::f32::consts::PI {
         dyaw -= std::f32::consts::TAU;

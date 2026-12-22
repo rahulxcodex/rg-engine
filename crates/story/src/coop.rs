@@ -211,7 +211,8 @@ impl PauseControlChannel {
         if !self.shared_paused {
             return true;
         }
-        self.resume_votes.retain(|s| active_participants.contains(s));
+        self.resume_votes
+            .retain(|s| active_participants.contains(s));
         if !active_participants.is_empty()
             && active_participants
                 .iter()

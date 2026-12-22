@@ -9,7 +9,9 @@ use rg_infra::jobs::{
     validate_job_result,
 };
 use rg_infra::logging::{DegradationController, DegradationLevel, LogSeverity, StructuredLogger};
-use rg_infra::math::{CanonicalTransform, DefensePool, QuantizedCellPos, apply_fixed_damage, reparent_keep_world};
+use rg_infra::math::{
+    CanonicalTransform, DefensePool, QuantizedCellPos, apply_fixed_damage, reparent_keep_world,
+};
 use rg_infra::memory::{DeviceProfileBudgets, MemoryBudget, MemoryPoolKind};
 use rg_infra::platform::{
     HostLifecycleController, LaunchModule, PermissionKind, PermissionState, PlatformCapabilities,
@@ -65,8 +67,12 @@ fn logic_12_5_resize_cancel_deny_permission_and_resume_after_one_hour() {
     assert_eq!(sched.start_next(&mut budget), Some(JobId(1)));
     assert_eq!(budget.outstanding_handles(), 1);
 
-    let mut lifecycle = HostLifecycleController::new(false, WindowSurfaceState::new(1280, 720, 1.0, 0), true);
-    lifecycle.handle_event(PlatformLifecycleEvent::Resize { width: 0, height: 720 });
+    let mut lifecycle =
+        HostLifecycleController::new(false, WindowSurfaceState::new(1280, 720, 1.0, 0), true);
+    lifecycle.handle_event(PlatformLifecycleEvent::Resize {
+        width: 0,
+        height: 720,
+    });
     assert!(lifecycle.surface.suspended);
     assert!(lifecycle.take_cancel_inputs_flag());
 
@@ -233,14 +239,26 @@ fn deadlines_cadence_rng_events_math_storage_and_logging_cooperate() {
     assert_eq!(bus.drain_for(sub), vec![99]);
 
     // Transform, quantization, fixed damage.
-    let p = CanonicalTransform::new(Vec3::new(10.0, 0.0, 0.0), Quat::IDENTITY, Vec3::splat(2.0)).unwrap();
+    let p = CanonicalTransform::new(Vec3::new(10.0, 0.0, 0.0), Quat::IDENTITY, Vec3::splat(2.0))
+        .unwrap();
     let c = Mat4::from_translation(Vec3::new(14.0, 0.0, 0.0));
-    let local = reparent_keep_world(c, Mat4::from_translation(Vec3::new(5.0, 0.0, 0.0)), 1e-4, 1e-4).unwrap();
+    let local = reparent_keep_world(
+        c,
+        Mat4::from_translation(Vec3::new(5.0, 0.0, 0.0)),
+        1e-4,
+        1e-4,
+    )
+    .unwrap();
     assert!((local.translation.x - 9.0).abs() < 1e-4);
     assert!(p.normal_matrix().is_ok());
     let qp = QuantizedCellPos::from_meters(Vec3::new(15.999, 0.0, 0.0), 16_000).unwrap();
     assert_eq!(qp.apply_delta_mm([1, 0, 0]).unwrap().cell[0], 1);
-    let mut hp = DefensePool { shield: 10, armor: 8, health: 20, armor_absorption_pct: 50 };
+    let mut hp = DefensePool {
+        shield: 10,
+        armor: 8,
+        health: 20,
+        armor_absorption_pct: 50,
+    };
     apply_fixed_damage(&mut hp, 18);
     assert_eq!((hp.shield, hp.armor, hp.health), (0, 4, 16));
 
@@ -252,7 +270,17 @@ fn deadlines_cadence_rng_events_math_storage_and_logging_cooperate() {
     let lease = slot.acquire_lease();
     slot.commit(&mut storage, lease, b"state-1").unwrap();
     let mut outbox = IdempotentOutbox::default();
-    assert!(outbox.record_match_result(MatchResultKey { match_id: "m".into(), outcome_revision: 1 }, b"ok").unwrap());
+    assert!(
+        outbox
+            .record_match_result(
+                MatchResultKey {
+                    match_id: "m".into(),
+                    outcome_revision: 1
+                },
+                b"ok"
+            )
+            .unwrap()
+    );
     assert!(outbox.claim_reward(RewardGrantKey {
         slot_id: "solo_0".into(),
         mission_id: "m1".into(),
@@ -270,10 +298,24 @@ fn deadlines_cadence_rng_events_math_storage_and_logging_cooperate() {
 
     // Logger & degradation controller.
     let mut log = StructuredLogger::new("v0.1", 8, 60, 2);
-    assert!(log.log(LogSeverity::Info, SystemId::Scenes, 1, 1, 1, None, None, 0, "ok", "secret=xyz"));
+    assert!(log.log(
+        LogSeverity::Info,
+        SystemId::Scenes,
+        1,
+        1,
+        1,
+        None,
+        None,
+        0,
+        "ok",
+        "secret=xyz"
+    ));
     assert!(log.records()[0].message.contains("[REDACTED]"));
     let mut deg = DegradationController::new(16.67, 1, 1);
-    assert_eq!(deg.update(&[25.0; 10]), DegradationLevel::ReduceOptionalEffects);
+    assert_eq!(
+        deg.update(&[25.0; 10]),
+        DegradationLevel::ReduceOptionalEffects
+    );
 }
 
 #[test]

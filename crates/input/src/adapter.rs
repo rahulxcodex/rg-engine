@@ -117,12 +117,30 @@ impl WebGamepadSnapshot {
     /// idle `Released` edges and unnecessary queue churn.
     pub fn diff_raw_events(&self, prev: Option<&Self>, out: &mut Vec<RawInputEvent>) {
         let axes_cur = [
-            (GamepadAxis::LeftStickX, Self::sanitized_axis(self.axes[0], false)),
-            (GamepadAxis::LeftStickY, Self::sanitized_axis(self.axes[1], true)),
-            (GamepadAxis::RightStickX, Self::sanitized_axis(self.axes[2], false)),
-            (GamepadAxis::RightStickY, Self::sanitized_axis(self.axes[3], true)),
-            (GamepadAxis::LeftTrigger, self.effective_trigger(self.left_trigger, 6)),
-            (GamepadAxis::RightTrigger, self.effective_trigger(self.right_trigger, 7)),
+            (
+                GamepadAxis::LeftStickX,
+                Self::sanitized_axis(self.axes[0], false),
+            ),
+            (
+                GamepadAxis::LeftStickY,
+                Self::sanitized_axis(self.axes[1], true),
+            ),
+            (
+                GamepadAxis::RightStickX,
+                Self::sanitized_axis(self.axes[2], false),
+            ),
+            (
+                GamepadAxis::RightStickY,
+                Self::sanitized_axis(self.axes[3], true),
+            ),
+            (
+                GamepadAxis::LeftTrigger,
+                self.effective_trigger(self.left_trigger, 6),
+            ),
+            (
+                GamepadAxis::RightTrigger,
+                self.effective_trigger(self.right_trigger, 7),
+            ),
         ];
 
         match prev {
@@ -298,13 +316,7 @@ pub struct BotIntentInput {
 
 impl BotIntentInput {
     /// Converts bot intent into a validated, quantized [`TickCommand`].
-    pub fn into_tick_command(
-        &self,
-        epoch: u64,
-        seat: SeatId,
-        seq: u32,
-        tick: u64,
-    ) -> TickCommand {
+    pub fn into_tick_command(&self, epoch: u64, seat: SeatId, seq: u32, tick: u64) -> TickCommand {
         let m = if self.desired_move.is_finite() {
             self.desired_move.clamp_length_max(1.0)
         } else {

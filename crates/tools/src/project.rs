@@ -166,7 +166,9 @@ impl FieldValue {
         };
         Ok(match tag {
             1 => Self::Bool(read_bytes(cursor, 1)?[0] != 0),
-            2 => Self::Int(i64::from_le_bytes(read_bytes(cursor, 8)?.try_into().unwrap())),
+            2 => Self::Int(i64::from_le_bytes(
+                read_bytes(cursor, 8)?.try_into().unwrap(),
+            )),
             3 => Self::Float(f64::from_bits(u64::from_le_bytes(
                 read_bytes(cursor, 8)?.try_into().unwrap(),
             ))),
@@ -267,7 +269,10 @@ impl ProjectObject {
         if self.prefab_template.is_some() {
             self.prefab_overrides.insert((kind, key_s.clone()));
         }
-        self.components.entry(kind).or_default().insert(key_s, value);
+        self.components
+            .entry(kind)
+            .or_default()
+            .insert(key_s, value);
     }
 
     /// Returns conservative world-space AABB approximation centered at `local_transform.translation`
@@ -303,7 +308,11 @@ pub struct ProjectDocument {
 
 impl ProjectDocument {
     /// Creates a new project at revision `0`.
-    pub fn new(name: impl Into<String>, entry_scene: impl Into<String>, min_target: TargetPlatform) -> Self {
+    pub fn new(
+        name: impl Into<String>,
+        entry_scene: impl Into<String>,
+        min_target: TargetPlatform,
+    ) -> Self {
         Self {
             name: name.into(),
             revision: 0,
@@ -323,7 +332,9 @@ impl ProjectDocument {
         let mut cur = Some(id);
         while let Some(cid) = cur {
             if !visited.insert(cid) {
-                return Err(ToolError::Invalid("parent cycle detected in scene hierarchy".into()));
+                return Err(ToolError::Invalid(
+                    "parent cycle detected in scene hierarchy".into(),
+                ));
             }
             let obj = self
                 .objects
@@ -371,7 +382,9 @@ impl ProjectDocument {
                 return Err(ToolError::Missing(format!("parent {}", pid.0)));
             }
             if self.is_self_or_descendant(child, pid) {
-                return Err(ToolError::Invalid("cannot reparent object under itself or descendant".into()));
+                return Err(ToolError::Invalid(
+                    "cannot reparent object under itself or descendant".into(),
+                ));
             }
         }
         let new_local = if keep_world {
@@ -536,7 +549,9 @@ impl ProjectDocument {
         let mut c = 4usize;
         let ver = read_u16(body, &mut c)?;
         if ver != 1 {
-            return Err(ToolError::Invalid(format!("unsupported RGPR version {ver}")));
+            return Err(ToolError::Invalid(format!(
+                "unsupported RGPR version {ver}"
+            )));
         }
         let revision = read_u64(body, &mut c)?;
         let schema = read_u32(body, &mut c)?;
@@ -578,14 +593,22 @@ impl ProjectDocument {
             } else {
                 None
             };
-            let t = Vec3::new(read_f32(body, &mut c)?, read_f32(body, &mut c)?, read_f32(body, &mut c)?);
+            let t = Vec3::new(
+                read_f32(body, &mut c)?,
+                read_f32(body, &mut c)?,
+                read_f32(body, &mut c)?,
+            );
             let r = Quat::from_xyzw(
                 read_f32(body, &mut c)?,
                 read_f32(body, &mut c)?,
                 read_f32(body, &mut c)?,
                 read_f32(body, &mut c)?,
             );
-            let s = Vec3::new(read_f32(body, &mut c)?, read_f32(body, &mut c)?, read_f32(body, &mut c)?);
+            let s = Vec3::new(
+                read_f32(body, &mut c)?,
+                read_f32(body, &mut c)?,
+                read_f32(body, &mut c)?,
+            );
             let local_transform = CanonicalTransform::new(t, r, s)?;
             let local_enabled = read_u8(body, &mut c)? != 0;
             let prefab_template = if read_u8(body, &mut c)? != 0 {
@@ -630,7 +653,9 @@ impl ProjectDocument {
             );
         }
         if c != body.len() {
-            return Err(ToolError::Invalid("trailing bytes in RGPR project document".into()));
+            return Err(ToolError::Invalid(
+                "trailing bytes in RGPR project document".into(),
+            ));
         }
         let mut versions = CompatibilityVersions::initial();
         versions.engine.project_schema = schema;
@@ -653,22 +678,30 @@ fn write_str(out: &mut Vec<u8>, s: &str) {
     out.extend_from_slice(s.as_bytes());
 }
 fn read_u8(buf: &[u8], c: &mut usize) -> Result<u8, ToolError> {
-    let v = *buf.get(*c).ok_or_else(|| ToolError::Invalid("truncated u8".into()))?;
+    let v = *buf
+        .get(*c)
+        .ok_or_else(|| ToolError::Invalid("truncated u8".into()))?;
     *c += 1;
     Ok(v)
 }
 fn read_u16(buf: &[u8], c: &mut usize) -> Result<u16, ToolError> {
-    let s = buf.get(*c..*c + 2).ok_or_else(|| ToolError::Invalid("truncated u16".into()))?;
+    let s = buf
+        .get(*c..*c + 2)
+        .ok_or_else(|| ToolError::Invalid("truncated u16".into()))?;
     *c += 2;
     Ok(u16::from_le_bytes(s.try_into().unwrap()))
 }
 fn read_u32(buf: &[u8], c: &mut usize) -> Result<u32, ToolError> {
-    let s = buf.get(*c..*c + 4).ok_or_else(|| ToolError::Invalid("truncated u32".into()))?;
+    let s = buf
+        .get(*c..*c + 4)
+        .ok_or_else(|| ToolError::Invalid("truncated u32".into()))?;
     *c += 4;
     Ok(u32::from_le_bytes(s.try_into().unwrap()))
 }
 fn read_u64(buf: &[u8], c: &mut usize) -> Result<u64, ToolError> {
-    let s = buf.get(*c..*c + 8).ok_or_else(|| ToolError::Invalid("truncated u64".into()))?;
+    let s = buf
+        .get(*c..*c + 8)
+        .ok_or_else(|| ToolError::Invalid("truncated u64".into()))?;
     *c += 8;
     Ok(u64::from_le_bytes(s.try_into().unwrap()))
 }
@@ -677,8 +710,12 @@ fn read_f32(buf: &[u8], c: &mut usize) -> Result<f32, ToolError> {
 }
 fn read_str(buf: &[u8], c: &mut usize) -> Result<String, ToolError> {
     let len = read_u32(buf, c)? as usize;
-    let end = c.checked_add(len).ok_or_else(|| ToolError::Invalid("string overflow".into()))?;
-    let s = buf.get(*c..end).ok_or_else(|| ToolError::Invalid("truncated string".into()))?;
+    let end = c
+        .checked_add(len)
+        .ok_or_else(|| ToolError::Invalid("string overflow".into()))?;
+    let s = buf
+        .get(*c..end)
+        .ok_or_else(|| ToolError::Invalid("truncated string".into()))?;
     *c = end;
     std::str::from_utf8(s)
         .map(str::to_string)
@@ -776,7 +813,11 @@ pub fn merge_three_way(
         .copied()
         .collect();
     for id in obj_ids {
-        match (base.objects.get(&id), local.objects.get(&id), incoming.objects.get(&id)) {
+        match (
+            base.objects.get(&id),
+            local.objects.get(&id),
+            incoming.objects.get(&id),
+        ) {
             (None, None, Some(inc)) => {
                 merged.objects.insert(id, inc.clone());
             }
@@ -802,16 +843,23 @@ pub fn merge_three_way(
                     if inc.parent != b.parent && loc.parent == b.parent {
                         target.parent = inc.parent;
                     }
-                    if inc.local_transform != b.local_transform && loc.local_transform == b.local_transform {
+                    if inc.local_transform != b.local_transform
+                        && loc.local_transform == b.local_transform
+                    {
                         target.local_transform = inc.local_transform;
                     }
-                    if inc.local_enabled != b.local_enabled && loc.local_enabled == b.local_enabled {
+                    if inc.local_enabled != b.local_enabled && loc.local_enabled == b.local_enabled
+                    {
                         target.local_enabled = inc.local_enabled;
                     }
-                    if inc.prefab_template != b.prefab_template && loc.prefab_template == b.prefab_template {
+                    if inc.prefab_template != b.prefab_template
+                        && loc.prefab_template == b.prefab_template
+                    {
                         target.prefab_template = inc.prefab_template;
                     }
-                    if inc.prefab_overrides != b.prefab_overrides && loc.prefab_overrides == b.prefab_overrides {
+                    if inc.prefab_overrides != b.prefab_overrides
+                        && loc.prefab_overrides == b.prefab_overrides
+                    {
                         target.prefab_overrides = inc.prefab_overrides.clone();
                     }
                 }
@@ -839,7 +887,11 @@ pub fn merge_three_way(
                             let target = merged.objects.get_mut(&id).unwrap();
                             match iv {
                                 Some(v) => {
-                                    target.components.entry(comp).or_default().insert(fk.clone(), v.clone());
+                                    target
+                                        .components
+                                        .entry(comp)
+                                        .or_default()
+                                        .insert(fk.clone(), v.clone());
                                 }
                                 None => {
                                     if let Some(m) = target.components.get_mut(&comp) {
@@ -847,7 +899,10 @@ pub fn merge_three_way(
                                     }
                                 }
                             }
-                        } else if !opt_field_eq(lv, bv) && !opt_field_eq(iv, bv) && !opt_field_eq(lv, iv) {
+                        } else if !opt_field_eq(lv, bv)
+                            && !opt_field_eq(iv, bv)
+                            && !opt_field_eq(lv, iv)
+                        {
                             conflicts.push(MergeConflict::FieldConflict {
                                 object_id: id,
                                 component: comp,
@@ -910,11 +965,19 @@ pub fn upgrade_prefab_instance(
                 if let Some(cur) = instance.components.get(&key.0).and_then(|m| m.get(&key.1))
                     && cur.type_tag() != nv.type_tag()
                 {
-                    warnings.push((key.0, key.1, "override type incompatible with updated template".into()));
+                    warnings.push((
+                        key.0,
+                        key.1,
+                        "override type incompatible with updated template".into(),
+                    ));
                 }
             }
             (true, None) => {
-                warnings.push((key.0, key.1, "overridden field removed in updated template".into()));
+                warnings.push((
+                    key.0,
+                    key.1,
+                    "overridden field removed in updated template".into(),
+                ));
             }
         }
     }
@@ -932,16 +995,25 @@ mod tests {
         wall.set_field(ComponentKind::Door, "speed", FieldValue::Float(1.0));
         wall.set_field(ComponentKind::Door, "key_id", FieldValue::Int(1));
         base.objects.insert(ObjectId(1), wall);
-        base.settings.insert("score_limit".into(), FieldValue::Int(10));
+        base.settings
+            .insert("score_limit".into(), FieldValue::Int(10));
 
         let encoded = base.encode();
         let decoded = ProjectDocument::decode(&encoded).unwrap();
         assert_eq!(decoded.gameplay_hash(), base.gameplay_hash());
 
         let mut local = base.clone();
-        local.objects.get_mut(&ObjectId(1)).unwrap().set_field(ComponentKind::Door, "speed", FieldValue::Float(2.0));
+        local.objects.get_mut(&ObjectId(1)).unwrap().set_field(
+            ComponentKind::Door,
+            "speed",
+            FieldValue::Float(2.0),
+        );
         let mut incoming = base.clone();
-        incoming.objects.get_mut(&ObjectId(1)).unwrap().set_field(ComponentKind::Door, "key_id", FieldValue::Int(9));
+        incoming.objects.get_mut(&ObjectId(1)).unwrap().set_field(
+            ComponentKind::Door,
+            "key_id",
+            FieldValue::Int(9),
+        );
         let ok_merge = merge_three_way(&base, &local, &incoming);
         assert!(ok_merge.conflicts.is_empty());
         assert_eq!(
@@ -953,7 +1025,11 @@ mod tests {
             Some(&FieldValue::Int(9))
         );
 
-        incoming.objects.get_mut(&ObjectId(1)).unwrap().set_field(ComponentKind::Door, "speed", FieldValue::Float(3.0));
+        incoming.objects.get_mut(&ObjectId(1)).unwrap().set_field(
+            ComponentKind::Door,
+            "speed",
+            FieldValue::Float(3.0),
+        );
         let bad_merge = merge_three_way(&base, &local, &incoming);
         assert_eq!(bad_merge.conflicts.len(), 1);
     }

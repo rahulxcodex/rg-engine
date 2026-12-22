@@ -14,9 +14,16 @@ use std::collections::BTreeMap;
 /// Rejects common credential/secret key patterns before exporting portable archives (`11.4`).
 fn contains_credential_leak(key: &str, value: &FieldValue) -> bool {
     let lower = key.to_lowercase();
-    let suspicious_key = ["api_key", "secret", "password", "private_key", "signing_key", "token"]
-        .iter()
-        .any(|needle| lower.contains(needle));
+    let suspicious_key = [
+        "api_key",
+        "secret",
+        "password",
+        "private_key",
+        "signing_key",
+        "token",
+    ]
+    .iter()
+    .any(|needle| lower.contains(needle));
     if suspicious_key {
         return match value {
             FieldValue::Text(s) => !s.is_empty(),
@@ -139,7 +146,10 @@ pub fn run_build_pipeline(
     graph: &AssetGraph,
     roots: &[AssetId],
     targets: &[TargetPlatform],
-    mut cook_asset: impl FnMut(&rg_assets::id::AssetMeta, &CookSettings) -> Result<Vec<u8>, rg_assets::AssetError>,
+    mut cook_asset: impl FnMut(
+        &rg_assets::id::AssetMeta,
+        &CookSettings,
+    ) -> Result<Vec<u8>, rg_assets::AssetError>,
 ) -> Result<BuildReport, ToolError> {
     let diagnostics = validate_project_editors(doc);
     let error_count = diagnostics
@@ -158,7 +168,9 @@ pub fn run_build_pipeline(
         let (variant, server_strip) = match target {
             TargetPlatform::AndroidArm64 => (PlatformVariantTag::MobileAstc, false),
             TargetPlatform::BrowserWasm => (PlatformVariantTag::WebBasis, false),
-            TargetPlatform::WindowsDx12 | TargetPlatform::LinuxVulkan => (PlatformVariantTag::DesktopBc, false),
+            TargetPlatform::WindowsDx12 | TargetPlatform::LinuxVulkan => {
+                (PlatformVariantTag::DesktopBc, false)
+            }
             TargetPlatform::HeadlessLinux => (PlatformVariantTag::ServerHeadless, true),
         };
         let settings = CookSettings {
@@ -185,8 +197,12 @@ pub fn run_build_pipeline(
         let (_packs, manifest) = pack_project(
             &items,
             |m| match m.kind {
-                AssetKind::Texture | AssetKind::Shader | AssetKind::Material => PackPartition::Quality(0),
-                AssetKind::AudioSfx | AssetKind::AudioStream | AssetKind::VoiceLine => PackPartition::Audio,
+                AssetKind::Texture | AssetKind::Shader | AssetKind::Material => {
+                    PackPartition::Quality(0)
+                }
+                AssetKind::AudioSfx | AssetKind::AudioStream | AssetKind::VoiceLine => {
+                    PackPartition::Audio
+                }
                 _ => {
                     if server_strip {
                         PackPartition::ServerMetadata

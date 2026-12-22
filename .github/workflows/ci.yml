@@ -10,13 +10,37 @@ permissions:
 
 jobs:
   workspace:
-    name: Rust workspace
+    name: Format, clippy, tests, and reference images
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Install pinned Rust toolchain
         run: rustup show
-      - name: Test the locked workspace with all features
+      - name: Install software Vulkan driver (llvmpipe)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers libvulkan1
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Check clippy lints
+        run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+      - name: Test the locked workspace with all features (includes offscreen reference-image tests)
         run: cargo test --locked --workspace --all-features
       - name: Run headless reference replays
         run: cargo run --locked -p rg-demo --bin rg-headless
+
+  cross-targets:
+    name: Cross-target compile checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Install pinned Rust toolchain and cross targets
+        run: |
+          rustup show
+          rustup target add wasm32-unknown-unknown aarch64-linux-android x86_64-pc-windows-gnu
+      - name: Check wasm32-unknown-unknown
+        run: cargo check --locked -p rg-demo --features graphics --target wasm32-unknown-unknown
+      - name: Check aarch64-linux-android
+        run: cargo check --locked --workspace --lib --target aarch64-linux-android
+      - name: Check x86_64-pc-windows-gnu
+        run: cargo check --locked --workspace --all-features --target x86_64-pc-windows-gnu

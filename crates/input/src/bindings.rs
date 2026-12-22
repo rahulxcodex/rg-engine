@@ -243,80 +243,470 @@ impl BindingMap {
         // Gameplay (KBM + Gamepad).
         let g = InputContext::Gameplay;
         let press = ActivationMode::Press;
-        push(g, ActionId::Jump, PhysicalControl::Key(KeyCode::Space), press, true);
-        push(g, ActionId::Jump, PhysicalControl::GamepadButton(GamepadButton::South), press, false);
-        push(g, ActionId::Crouch, PhysicalControl::Key(KeyCode::ControlLeft), press, true);
-        push(g, ActionId::Crouch, PhysicalControl::Key(KeyCode::KeyC), press, false);
-        push(g, ActionId::Crouch, PhysicalControl::GamepadButton(GamepadButton::East), press, false);
-        push(g, ActionId::Sprint, PhysicalControl::Key(KeyCode::ShiftLeft), press, true);
-        push(g, ActionId::Sprint, PhysicalControl::GamepadButton(GamepadButton::LeftThumb), press, false);
-        push(g, ActionId::Fire, PhysicalControl::Mouse(MouseButton::Left), press, true);
-        push(g, ActionId::Fire, PhysicalControl::GamepadTrigger(GamepadAxis::RightTrigger), press, false);
-        push(g, ActionId::Aim, PhysicalControl::Mouse(MouseButton::Right), press, true);
-        push(g, ActionId::Aim, PhysicalControl::GamepadTrigger(GamepadAxis::LeftTrigger), press, false);
-        push(g, ActionId::Reload, PhysicalControl::Key(KeyCode::KeyR), press, true);
-        push(g, ActionId::Reload, PhysicalControl::GamepadButton(GamepadButton::West), press, false);
-        push(g, ActionId::Interact, PhysicalControl::Key(KeyCode::KeyE), press, true);
-        push(g, ActionId::Melee, PhysicalControl::Key(KeyCode::KeyF), press, true);
-        push(g, ActionId::Melee, PhysicalControl::GamepadButton(GamepadButton::RightThumb), press, false);
-        push(g, ActionId::Throw, PhysicalControl::Key(KeyCode::KeyG), press, true);
-        push(g, ActionId::Throw, PhysicalControl::GamepadButton(GamepadButton::RightBumper), press, false);
-        push(g, ActionId::AbilityPrimary, PhysicalControl::Key(KeyCode::KeyQ), press, true);
-        push(g, ActionId::AbilityPrimary, PhysicalControl::GamepadButton(GamepadButton::LeftBumper), press, false);
-        push(g, ActionId::AbilitySecondary, PhysicalControl::Key(KeyCode::KeyV), press, true);
-        push(g, ActionId::WeaponNext, PhysicalControl::Key(KeyCode::KeyX), press, true);
-        push(g, ActionId::WeaponNext, PhysicalControl::GamepadButton(GamepadButton::North), press, false);
-        push(g, ActionId::WeaponPrev, PhysicalControl::Key(KeyCode::KeyZ), press, true);
-        push(g, ActionId::FireModeToggle, PhysicalControl::Key(KeyCode::KeyB), press, true);
-        push(g, ActionId::FireModeToggle, PhysicalControl::GamepadButton(GamepadButton::DPadUp), press, false);
-        push(g, ActionId::WeaponSlot1, PhysicalControl::Key(KeyCode::Digit1), press, true);
-        push(g, ActionId::WeaponSlot2, PhysicalControl::Key(KeyCode::Digit2), press, true);
-        push(g, ActionId::WeaponSlot3, PhysicalControl::Key(KeyCode::Digit3), press, true);
-        push(g, ActionId::WeaponSlot4, PhysicalControl::Key(KeyCode::Digit4), press, true);
-        push(g, ActionId::Scoreboard, PhysicalControl::Key(KeyCode::Tab), press, true);
-        push(g, ActionId::Scoreboard, PhysicalControl::GamepadButton(GamepadButton::Select), press, false);
-        push(g, ActionId::Pause, PhysicalControl::Key(KeyCode::Escape), press, true);
-        push(g, ActionId::Pause, PhysicalControl::GamepadButton(GamepadButton::Start), press, false);
-        push(g, ActionId::Ping, PhysicalControl::Mouse(MouseButton::Middle), press, true);
-        push(g, ActionId::Ping, PhysicalControl::GamepadButton(GamepadButton::DPadDown), press, false);
-        push(g, ActionId::PushToTalk, PhysicalControl::Key(KeyCode::AltLeft), press, true);
+        push(
+            g,
+            ActionId::Jump,
+            PhysicalControl::Key(KeyCode::Space),
+            press,
+            true,
+        );
+        push(
+            g,
+            ActionId::Jump,
+            PhysicalControl::GamepadButton(GamepadButton::South),
+            press,
+            false,
+        );
+        push(
+            g,
+            ActionId::Crouch,
+            PhysicalControl::Key(KeyCode::ControlLeft),
+            press,
+            true,
+        );
+        push(
+            g,
+            ActionId::Crouch,
+            PhysicalControl::Key(KeyCode::KeyC),
+            press,
+            false,
+        );
+        push(
+            g,
+            ActionId::Crouch,
+            PhysicalControl::GamepadButton(GamepadButton::East),
+            press,
+            false,
+        );
+        push(
+            g,
+            ActionId::Sprint,
+            PhysicalControl::Key(KeyCode::ShiftLeft),
+            press,
+            true,
+        );
+        push(
+            g,
+            ActionId::Sprint,
+            PhysicalControl::GamepadButton(GamepadButton::LeftThumb),
+            press,
+            false,
+        );
+        push(
+            g,
+            ActionId::Fire,
+            PhysicalControl::Mouse(MouseButton::Left),
+            press,
+            true,
+        );
+        push(
+            g,
+            ActionId::Fire,
+            PhysicalControl::GamepadTrigger(GamepadAxis::RightTrigger),
+            press,
+            false,
+        );
+        push(
+            g,
+            ActionId::Aim,
+            PhysicalControl::Mouse(MouseButton::Right),
+            press,
+            true,
+        );
+        push(
+            g,
+            ActionId::Aim,
+            PhysicalControl::GamepadTrigger(GamepadAxis::LeftTrigger),
+            press,
+            false,
+        );
+        push(
+            g,
+            ActionId::Reload,
+            PhysicalControl::Key(KeyCode::KeyR),
+            press,
+            true,
+        );
+        push(
+            g,
+            ActionId::Reload,
+            PhysicalControl::GamepadButton(GamepadButton::West),
+            press,
+            false,
+        );
+        push(
+            g,
+            ActionId::Interact,
+            PhysicalControl::Key(KeyCode::KeyE),
+            press,
+            true,
+        );
+        push(
+            g,
+            ActionId::Melee,
+            PhysicalControl::Key(KeyCode::KeyF),
+            press,
+            true,
+        );
+        push(
+            g,
+            ActionId::Melee,
+            PhysicalControl::GamepadButton(GamepadButton::RightThumb),
+            press,
+            false,
+        );
+        push(
+            g,
+            ActionId::Throw,
+            PhysicalControl::Key(KeyCode::KeyG),
+            press,
+            true,
+        );
+        push(
+            g,
+            ActionId::Throw,
+            PhysicalControl::GamepadButton(GamepadButton::RightBumper),
+            press,
+            false,
+        );
+        push(
+            g,
+            ActionId::AbilityPrimary,
+            PhysicalControl::Key(KeyCode::KeyQ),
+            press,
+            true,
+        );
+        push(
+            g,
+            ActionId::AbilityPrimary,
+            PhysicalControl::GamepadButton(GamepadButton::LeftBumper),
+            press,
+            false,
+        );
+        push(
+            g,
+            ActionId::AbilitySecondary,
+            PhysicalControl::Key(KeyCode::KeyV),
+            press,
+            true,
+        );
+        push(
+            g,
+            ActionId::WeaponNext,
+            PhysicalControl::Key(KeyCode::KeyX),
+            press,
+            true,
+        );
+        push(
+            g,
+            ActionId::WeaponNext,
+            PhysicalControl::GamepadButton(GamepadButton::North),
+            press,
+            false,
+        );
+        push(
+            g,
+            ActionId::WeaponPrev,
+            PhysicalControl::Key(KeyCode::KeyZ),
+            press,
+            true,
+        );
+        push(
+            g,
+            ActionId::FireModeToggle,
+            PhysicalControl::Key(KeyCode::KeyB),
+            press,
+            true,
+        );
+        push(
+            g,
+            ActionId::FireModeToggle,
+            PhysicalControl::GamepadButton(GamepadButton::DPadUp),
+            press,
+            false,
+        );
+        push(
+            g,
+            ActionId::WeaponSlot1,
+            PhysicalControl::Key(KeyCode::Digit1),
+            press,
+            true,
+        );
+        push(
+            g,
+            ActionId::WeaponSlot2,
+            PhysicalControl::Key(KeyCode::Digit2),
+            press,
+            true,
+        );
+        push(
+            g,
+            ActionId::WeaponSlot3,
+            PhysicalControl::Key(KeyCode::Digit3),
+            press,
+            true,
+        );
+        push(
+            g,
+            ActionId::WeaponSlot4,
+            PhysicalControl::Key(KeyCode::Digit4),
+            press,
+            true,
+        );
+        push(
+            g,
+            ActionId::Scoreboard,
+            PhysicalControl::Key(KeyCode::Tab),
+            press,
+            true,
+        );
+        push(
+            g,
+            ActionId::Scoreboard,
+            PhysicalControl::GamepadButton(GamepadButton::Select),
+            press,
+            false,
+        );
+        push(
+            g,
+            ActionId::Pause,
+            PhysicalControl::Key(KeyCode::Escape),
+            press,
+            true,
+        );
+        push(
+            g,
+            ActionId::Pause,
+            PhysicalControl::GamepadButton(GamepadButton::Start),
+            press,
+            false,
+        );
+        push(
+            g,
+            ActionId::Ping,
+            PhysicalControl::Mouse(MouseButton::Middle),
+            press,
+            true,
+        );
+        push(
+            g,
+            ActionId::Ping,
+            PhysicalControl::GamepadButton(GamepadButton::DPadDown),
+            press,
+            false,
+        );
+        push(
+            g,
+            ActionId::PushToTalk,
+            PhysicalControl::Key(KeyCode::AltLeft),
+            press,
+            true,
+        );
 
         // Dialogue (`Escape` maps solely to `MenuCancel`; `Start` handles `Pause`).
         let d = InputContext::Dialogue;
-        push(d, ActionId::DialogueSelect, PhysicalControl::Key(KeyCode::KeyE), press, true);
-        push(d, ActionId::MenuConfirm, PhysicalControl::Key(KeyCode::Enter), press, true);
-        push(d, ActionId::MenuConfirm, PhysicalControl::GamepadButton(GamepadButton::South), press, false);
-        push(d, ActionId::MenuCancel, PhysicalControl::Key(KeyCode::Escape), press, true);
-        push(d, ActionId::MenuCancel, PhysicalControl::GamepadButton(GamepadButton::East), press, false);
-        push(d, ActionId::Pause, PhysicalControl::GamepadButton(GamepadButton::Start), press, true);
-        push(d, ActionId::MenuUp, PhysicalControl::Key(KeyCode::ArrowUp), press, true);
-        push(d, ActionId::MenuUp, PhysicalControl::GamepadButton(GamepadButton::DPadUp), press, false);
-        push(d, ActionId::MenuDown, PhysicalControl::Key(KeyCode::ArrowDown), press, true);
-        push(d, ActionId::MenuDown, PhysicalControl::GamepadButton(GamepadButton::DPadDown), press, false);
+        push(
+            d,
+            ActionId::DialogueSelect,
+            PhysicalControl::Key(KeyCode::KeyE),
+            press,
+            true,
+        );
+        push(
+            d,
+            ActionId::MenuConfirm,
+            PhysicalControl::Key(KeyCode::Enter),
+            press,
+            true,
+        );
+        push(
+            d,
+            ActionId::MenuConfirm,
+            PhysicalControl::GamepadButton(GamepadButton::South),
+            press,
+            false,
+        );
+        push(
+            d,
+            ActionId::MenuCancel,
+            PhysicalControl::Key(KeyCode::Escape),
+            press,
+            true,
+        );
+        push(
+            d,
+            ActionId::MenuCancel,
+            PhysicalControl::GamepadButton(GamepadButton::East),
+            press,
+            false,
+        );
+        push(
+            d,
+            ActionId::Pause,
+            PhysicalControl::GamepadButton(GamepadButton::Start),
+            press,
+            true,
+        );
+        push(
+            d,
+            ActionId::MenuUp,
+            PhysicalControl::Key(KeyCode::ArrowUp),
+            press,
+            true,
+        );
+        push(
+            d,
+            ActionId::MenuUp,
+            PhysicalControl::GamepadButton(GamepadButton::DPadUp),
+            press,
+            false,
+        );
+        push(
+            d,
+            ActionId::MenuDown,
+            PhysicalControl::Key(KeyCode::ArrowDown),
+            press,
+            true,
+        );
+        push(
+            d,
+            ActionId::MenuDown,
+            PhysicalControl::GamepadButton(GamepadButton::DPadDown),
+            press,
+            false,
+        );
 
         // EditorCapture (WASD/Arrows drive `Move` directly in the mapper; no unowned Menu* entries).
         let e = InputContext::EditorCapture;
-        push(e, ActionId::MenuConfirm, PhysicalControl::Key(KeyCode::Enter), press, true);
-        push(e, ActionId::MenuConfirm, PhysicalControl::GamepadButton(GamepadButton::South), press, false);
-        push(e, ActionId::MenuCancel, PhysicalControl::Key(KeyCode::Escape), press, true);
-        push(e, ActionId::MenuCancel, PhysicalControl::GamepadButton(GamepadButton::East), press, false);
-        push(e, ActionId::Pause, PhysicalControl::GamepadButton(GamepadButton::Start), press, true);
+        push(
+            e,
+            ActionId::MenuConfirm,
+            PhysicalControl::Key(KeyCode::Enter),
+            press,
+            true,
+        );
+        push(
+            e,
+            ActionId::MenuConfirm,
+            PhysicalControl::GamepadButton(GamepadButton::South),
+            press,
+            false,
+        );
+        push(
+            e,
+            ActionId::MenuCancel,
+            PhysicalControl::Key(KeyCode::Escape),
+            press,
+            true,
+        );
+        push(
+            e,
+            ActionId::MenuCancel,
+            PhysicalControl::GamepadButton(GamepadButton::East),
+            press,
+            false,
+        );
+        push(
+            e,
+            ActionId::Pause,
+            PhysicalControl::GamepadButton(GamepadButton::Start),
+            press,
+            true,
+        );
 
         // ModalMenu & SystemPrompt (`Escape` maps solely to `MenuCancel`; full D-Pad navigation).
         for m in [InputContext::ModalMenu, InputContext::SystemPrompt] {
-            push(m, ActionId::MenuConfirm, PhysicalControl::Key(KeyCode::Enter), press, true);
-            push(m, ActionId::MenuConfirm, PhysicalControl::GamepadButton(GamepadButton::South), press, false);
-            push(m, ActionId::MenuCancel, PhysicalControl::Key(KeyCode::Escape), press, true);
-            push(m, ActionId::MenuCancel, PhysicalControl::GamepadButton(GamepadButton::East), press, false);
-            push(m, ActionId::Pause, PhysicalControl::GamepadButton(GamepadButton::Start), press, true);
-            push(m, ActionId::MenuUp, PhysicalControl::Key(KeyCode::ArrowUp), press, true);
-            push(m, ActionId::MenuUp, PhysicalControl::GamepadButton(GamepadButton::DPadUp), press, false);
-            push(m, ActionId::MenuDown, PhysicalControl::Key(KeyCode::ArrowDown), press, true);
-            push(m, ActionId::MenuDown, PhysicalControl::GamepadButton(GamepadButton::DPadDown), press, false);
-            push(m, ActionId::MenuLeft, PhysicalControl::Key(KeyCode::ArrowLeft), press, true);
-            push(m, ActionId::MenuLeft, PhysicalControl::GamepadButton(GamepadButton::DPadLeft), press, false);
-            push(m, ActionId::MenuRight, PhysicalControl::Key(KeyCode::ArrowRight), press, true);
-            push(m, ActionId::MenuRight, PhysicalControl::GamepadButton(GamepadButton::DPadRight), press, false);
+            push(
+                m,
+                ActionId::MenuConfirm,
+                PhysicalControl::Key(KeyCode::Enter),
+                press,
+                true,
+            );
+            push(
+                m,
+                ActionId::MenuConfirm,
+                PhysicalControl::GamepadButton(GamepadButton::South),
+                press,
+                false,
+            );
+            push(
+                m,
+                ActionId::MenuCancel,
+                PhysicalControl::Key(KeyCode::Escape),
+                press,
+                true,
+            );
+            push(
+                m,
+                ActionId::MenuCancel,
+                PhysicalControl::GamepadButton(GamepadButton::East),
+                press,
+                false,
+            );
+            push(
+                m,
+                ActionId::Pause,
+                PhysicalControl::GamepadButton(GamepadButton::Start),
+                press,
+                true,
+            );
+            push(
+                m,
+                ActionId::MenuUp,
+                PhysicalControl::Key(KeyCode::ArrowUp),
+                press,
+                true,
+            );
+            push(
+                m,
+                ActionId::MenuUp,
+                PhysicalControl::GamepadButton(GamepadButton::DPadUp),
+                press,
+                false,
+            );
+            push(
+                m,
+                ActionId::MenuDown,
+                PhysicalControl::Key(KeyCode::ArrowDown),
+                press,
+                true,
+            );
+            push(
+                m,
+                ActionId::MenuDown,
+                PhysicalControl::GamepadButton(GamepadButton::DPadDown),
+                press,
+                false,
+            );
+            push(
+                m,
+                ActionId::MenuLeft,
+                PhysicalControl::Key(KeyCode::ArrowLeft),
+                press,
+                true,
+            );
+            push(
+                m,
+                ActionId::MenuLeft,
+                PhysicalControl::GamepadButton(GamepadButton::DPadLeft),
+                press,
+                false,
+            );
+            push(
+                m,
+                ActionId::MenuRight,
+                PhysicalControl::Key(KeyCode::ArrowRight),
+                press,
+                true,
+            );
+            push(
+                m,
+                ActionId::MenuRight,
+                PhysicalControl::GamepadButton(GamepadButton::DPadRight),
+                press,
+                false,
+            );
         }
 
         Self { entries }
@@ -476,7 +866,9 @@ impl BindingMap {
                             && self
                                 .entries
                                 .iter()
-                                .filter(|e| e.context == context && e.action == ActionId::MenuCancel)
+                                .filter(|e| {
+                                    e.context == context && e.action == ActionId::MenuCancel
+                                })
                                 .count()
                                 == 0
                         {
@@ -687,8 +1079,7 @@ impl InputProfile {
 
     /// Returns finite positive stick turn speed in rad/s.
     pub fn effective_stick_turn_speed(&self) -> f32 {
-        if self.stick_turn_speed_rad_per_sec.is_finite()
-            && self.stick_turn_speed_rad_per_sec > 0.0
+        if self.stick_turn_speed_rad_per_sec.is_finite() && self.stick_turn_speed_rad_per_sec > 0.0
         {
             self.stick_turn_speed_rad_per_sec
         } else {
@@ -823,8 +1214,18 @@ impl StickConfig {
             return (0.0, 0.0);
         }
         let ax = self.axial_deadzone.clamp(0.0, 0.5);
-        let x = if raw_x.abs() <= ax { 0.0 } else { (raw_x.abs() - ax) / (1.0 - ax) }.copysign(raw_x);
-        let y = if raw_y.abs() <= ax { 0.0 } else { (raw_y.abs() - ax) / (1.0 - ax) }.copysign(raw_y);
+        let x = if raw_x.abs() <= ax {
+            0.0
+        } else {
+            (raw_x.abs() - ax) / (1.0 - ax)
+        }
+        .copysign(raw_x);
+        let y = if raw_y.abs() <= ax {
+            0.0
+        } else {
+            (raw_y.abs() - ax) / (1.0 - ax)
+        }
+        .copysign(raw_y);
         let r = (x * x + y * y).sqrt();
         let inner = self.inner_deadzone.clamp(0.0, 0.9);
         let outer = self.outer_deadzone.clamp(inner + 0.05, 1.0);

@@ -5,8 +5,8 @@ use std::collections::VecDeque;
 use rg_core::{ConnectionGen, SeatId, StateDigest, TICK_HZ, TickCommand};
 
 use crate::wire::{
-    InputBundle, MAX_COMMANDS_PER_BUNDLE, WireError, encode_input_bundle, encoded_bundle_len,
-    MAX_BUNDLE_BYTES, seq_gt, seq_le,
+    InputBundle, MAX_BUNDLE_BYTES, MAX_COMMANDS_PER_BUNDLE, WireError, encode_input_bundle,
+    encoded_bundle_len, seq_gt, seq_le,
 };
 
 /// Metadata header anchored to every recorded input replay.
@@ -269,11 +269,7 @@ impl InputBuffer {
     /// Packs up to `max_new` unsent commands (typically `2` at 30 Hz for 60 Hz sim) preceded by up
     /// to `redundant_tail` previously sent unacked commands, trimming older tail entries if needed
     /// to stay within [`MAX_COMMANDS_PER_BUNDLE`] and [`MAX_BUNDLE_BYTES`].
-    pub fn pack_bundle(
-        &mut self,
-        max_new: usize,
-        redundant_tail: usize,
-    ) -> Option<InputBundle> {
+    pub fn pack_bundle(&mut self, max_new: usize, redundant_tail: usize) -> Option<InputBundle> {
         if self.commands.is_empty() || max_new == 0 {
             return None;
         }

@@ -2,7 +2,9 @@
 
 use glam::{Mat4, Vec2, Vec3};
 use rg_assets::graph::{AssetGraph, CookSettings, DependencyKind, IncrementalCooker};
-use rg_assets::id::{AssetId, AssetKind, AssetMeta, CompatibilityVersions, PlatformVariantTag, RevisionClass};
+use rg_assets::id::{
+    AssetId, AssetKind, AssetMeta, CompatibilityVersions, PlatformVariantTag, RevisionClass,
+};
 use rg_assets::importers::{
     AudioDeliveryKind, KTX2_MAGIC, RigBone, ShaderTargetLimits, ShaderVariantSpec, TextureSemantic,
     analyze_font_text, decoded_mip_chain_bytes, generate_lod_mesh, generate_mip_chain,
@@ -10,10 +12,10 @@ use rg_assets::importers::{
     resolve_locale_fallback, select_texture_variant, validate_rig, validate_shader_variant,
     validate_watchdog_candidate_catalog,
 };
-use rg_assets::loader::{AssetManager, LoadPriority, LoadStagePlan, ResourceFootprint, ResourceKey};
-use rg_assets::pack::{
-    ContentPack, HmacStagingVerifier, PackPartition, pack_project,
+use rg_assets::loader::{
+    AssetManager, LoadPriority, LoadStagePlan, ResourceFootprint, ResourceKey,
 };
+use rg_assets::pack::{ContentPack, HmacStagingVerifier, PackPartition, pack_project};
 use rg_assets::upgrade::UpgradeManager;
 use rg_core::{EngineVersions, LocaleId};
 use rg_infra::hash::sha256;
@@ -89,7 +91,17 @@ fn end_to_end_import_cook_pack_verify_upgrade_and_lru() {
     ];
     let norm = vec![Vec3::Z; 4];
     let uv = vec![Vec2::ZERO, Vec2::X, Vec2::ONE, Vec2::Y];
-    let mesh = prepare_mesh(pos, norm, uv, vec![0, 1, 2, 0, 2, 3], Mat4::IDENTITY, BTreeMap::new(), &[], true).unwrap();
+    let mesh = prepare_mesh(
+        pos,
+        norm,
+        uv,
+        vec![0, 1, 2, 0, 2, 3],
+        Mat4::IDENTITY,
+        BTreeMap::new(),
+        &[],
+        true,
+    )
+    .unwrap();
     let _lod = generate_lod_mesh(&mesh, 0.5, 1.0).unwrap();
 
     // KTX2 header + ORM + mips
@@ -99,9 +111,18 @@ fn end_to_end_import_cook_pack_verify_upgrade_and_lru() {
     ktx[24..28].copy_from_slice(&64u32.to_le_bytes());
     ktx[40..44].copy_from_slice(&7u32.to_le_bytes());
     let hdr = parse_ktx2_header(&ktx).unwrap();
-    assert_eq!((hdr.pixel_width, hdr.pixel_height, hdr.level_count), (64, 64, 7));
-    assert_eq!(select_texture_variant(true, false, false, false), PlatformVariantTag::DesktopBc);
-    assert_eq!(select_texture_variant(true, true, false, true), PlatformVariantTag::WebBasis);
+    assert_eq!(
+        (hdr.pixel_width, hdr.pixel_height, hdr.level_count),
+        (64, 64, 7)
+    );
+    assert_eq!(
+        select_texture_variant(true, false, false, false),
+        PlatformVariantTag::DesktopBc
+    );
+    assert_eq!(
+        select_texture_variant(true, true, false, true),
+        PlatformVariantTag::WebBasis
+    );
     let orm = pack_orm_mask(&[255; 16], &[128; 16], &[0; 16]).unwrap();
     let mips = generate_mip_chain(4, 4, &orm, TextureSemantic::OrmLinear, 128).unwrap();
     assert_eq!(mips.len(), 3);
@@ -113,13 +134,25 @@ fn end_to_end_import_cook_pack_verify_upgrade_and_lru() {
     assert_eq!(info.delivery, AudioDeliveryKind::ShortEffect);
     assert!((info.peak_linear - 0.5).abs() < 0.01);
     let wav_long = minimal_wav_pcm16(48_000, 48_000 * 3);
-    assert_eq!(inspect_wav_asset(&wav_long, 2.0, None).unwrap().delivery, AudioDeliveryKind::SeekableStream);
+    assert_eq!(
+        inspect_wav_asset(&wav_long, 2.0, None).unwrap().delivery,
+        AudioDeliveryKind::SeekableStream
+    );
     let voices = BTreeMap::new();
-    let (v, _, keep_sub) = resolve_locale_fallback(LocaleId::try_from_tag("ja").unwrap(), &[LocaleId::EN], &voices, "line_1");
+    let (v, _, keep_sub) = resolve_locale_fallback(
+        LocaleId::try_from_tag("ja").unwrap(),
+        &[LocaleId::EN],
+        &voices,
+        "line_1",
+    );
     assert!(v.is_none() && keep_sub);
 
     // Rig, font, shader, Watchdog catalog
-    let rig = vec![RigBone { name: "root".into(), parent: None, inverse_bind: Mat4::IDENTITY }];
+    let rig = vec![RigBone {
+        name: "root".into(),
+        parent: None,
+        inverse_bind: Mat4::IDENTITY,
+    }];
     let mut sockets = BTreeSet::new();
     sockets.insert("grip_r".into());
     validate_rig(&rig, &sockets, &["grip_r"], &[[1.0, 0.0, 0.0, 0.0]], 4).unwrap();
@@ -139,26 +172,58 @@ fn end_to_end_import_cook_pack_verify_upgrade_and_lru() {
         ShaderTargetLimits::default(),
     )
     .unwrap();
-    let zones = BTreeMap::from([("workshop".into(), 2usize), ("arcade".into(), 2), ("garden".into(), 2)]);
+    let zones = BTreeMap::from([
+        ("workshop".into(), 2usize),
+        ("arcade".into(), 2),
+        ("garden".into(), 2),
+    ]);
     assert!(validate_watchdog_candidate_catalog(&zones, &zones, false).is_ok());
     assert!(validate_watchdog_candidate_catalog(&zones, &zones, true).is_err());
 
     // Graph -> Cook -> Pack (forcing Watchdog candidate into SharedGameplay)
     let mut g = AssetGraph::default();
-    let mut wd_meta = make_meta(3, "wd/socket_a", AssetKind::WatchdogSocketCatalog, RevisionClass::Gameplay, b"wd");
+    let mut wd_meta = make_meta(
+        3,
+        "wd/socket_a",
+        AssetKind::WatchdogSocketCatalog,
+        RevisionClass::Gameplay,
+        b"wd",
+    );
     wd_meta.is_watchdog_candidate = true;
-    g.upsert_asset(make_meta(1, "scenes/main", AssetKind::Scene, RevisionClass::Gameplay, b"scn"));
-    g.upsert_asset(make_meta(2, "tex/a", AssetKind::Texture, RevisionClass::Cosmetic, b"tex"));
+    g.upsert_asset(make_meta(
+        1,
+        "scenes/main",
+        AssetKind::Scene,
+        RevisionClass::Gameplay,
+        b"scn",
+    ));
+    g.upsert_asset(make_meta(
+        2,
+        "tex/a",
+        AssetKind::Texture,
+        RevisionClass::Cosmetic,
+        b"tex",
+    ));
     g.upsert_asset(wd_meta);
-    g.add_dependency(AssetId(1), AssetId(2), DependencyKind::HardRequired, None).unwrap();
-    g.add_dependency(AssetId(1), AssetId(3), DependencyKind::HardRequired, None).unwrap();
+    g.add_dependency(AssetId(1), AssetId(2), DependencyKind::HardRequired, None)
+        .unwrap();
+    g.add_dependency(AssetId(1), AssetId(3), DependencyKind::HardRequired, None)
+        .unwrap();
 
     let mut cooker = IncrementalCooker::default();
-    let settings = CookSettings { variant: PlatformVariantTag::DesktopBc, params: BTreeMap::new() };
+    let settings = CookSettings {
+        variant: PlatformVariantTag::DesktopBc,
+        params: BTreeMap::new(),
+    };
     let (outputs, report) = cooker
-        .cook_reachable(&g, &[AssetId(1)], &settings, false, |m, _| Ok(m.source_hash.0.to_vec()))
+        .cook_reachable(&g, &[AssetId(1)], &settings, false, |m, _| {
+            Ok(m.source_hash.0.to_vec())
+        })
         .unwrap();
-    let items: Vec<_> = outputs.into_iter().map(|o| (g.get(o.id).unwrap().clone(), o)).collect();
+    let items: Vec<_> = outputs
+        .into_iter()
+        .map(|o| (g.get(o.id).unwrap().clone(), o))
+        .collect();
     let (packs, mut manifest) = pack_project(
         &items,
         |m| match m.kind {
@@ -170,23 +235,45 @@ fn end_to_end_import_cook_pack_verify_upgrade_and_lru() {
         report.cosmetic_hash,
     )
     .unwrap();
-    let shared_pack = packs.iter().find(|p| p.partition == PackPartition::SharedGameplay).unwrap();
+    let shared_pack = packs
+        .iter()
+        .find(|p| p.partition == PackPartition::SharedGameplay)
+        .unwrap();
     assert!(shared_pack.entries.iter().any(|e| e.asset_id == AssetId(3)));
     let encoded = shared_pack.encode();
-    let _ = ContentPack::decode(PackPartition::SharedGameplay, &encoded, ArchiveBounds::default()).unwrap();
+    let _ = ContentPack::decode(
+        PackPartition::SharedGameplay,
+        &encoded,
+        ArchiveBounds::default(),
+    )
+    .unwrap();
 
     // Sign, stage, verify offline chapter, verify save isolation
     let verifier = HmacStagingVerifier::new(b"ci-key");
     verifier.sign(&mut manifest);
     let mut upg = UpgradeManager::new(EngineVersions::default(), 0, None);
-    upg.stage_manifest(manifest, &verifier, 1024 * 1024).unwrap();
+    upg.stage_manifest(manifest, &verifier, 1024 * 1024)
+        .unwrap();
     assert_eq!(upg.activate_between_sessions().unwrap(), 1);
-    assert!(upg.verify_offline_chapter("ch1", &[AssetId(1), AssetId(3)], &BTreeSet::from([AssetId(1), AssetId(3)])));
-    assert!(!upg.verify_offline_chapter("ch2", &[AssetId(1), AssetId(99)], &BTreeSet::from([AssetId(1)])));
+    assert!(upg.verify_offline_chapter(
+        "ch1",
+        &[AssetId(1), AssetId(3)],
+        &BTreeSet::from([AssetId(1), AssetId(3)])
+    ));
+    assert!(!upg.verify_offline_chapter(
+        "ch2",
+        &[AssetId(1), AssetId(99)],
+        &BTreeSet::from([AssetId(1)])
+    ));
     let storage = MemoryStorageBackend::new(4096);
     UpgradeManager::assert_saves_isolated(&storage).unwrap();
     let mut bad_storage = storage;
-    bad_storage.write(&MountPath::new(MountKind::ReplaceableCache, "saves/s1.bin", 4).unwrap(), b"oops").unwrap();
+    bad_storage
+        .write(
+            &MountPath::new(MountKind::ReplaceableCache, "saves/s1.bin", 4).unwrap(),
+            b"oops",
+        )
+        .unwrap();
     assert!(UpgradeManager::assert_saves_isolated(&bad_storage).is_err());
 
     // Runtime AssetManager: corrupt cache retry + never evict required match asset for optional detail
@@ -219,7 +306,12 @@ fn end_to_end_import_cook_pack_verify_upgrade_and_lru() {
         1,
         expected,
         b"good".to_vec(),
-        ResourceFootprint { compressed_bytes: 10, decoded_bytes: 10, staging_bytes: 10, resident_bytes: 40 },
+        ResourceFootprint {
+            compressed_bytes: 10,
+            decoded_bytes: 10,
+            staging_bytes: 10,
+            resident_bytes: 40,
+        },
         LoadPriority::RequiredGameplay,
         false,
         &mut budget,
@@ -230,7 +322,12 @@ fn end_to_end_import_cook_pack_verify_upgrade_and_lru() {
     // Optional detail cannot evict RequiredGameplay!
     let plan = mgr.plan_load_stages(
         20,
-        ResourceFootprint { compressed_bytes: 20, decoded_bytes: 20, staging_bytes: 20, resident_bytes: 20 },
+        ResourceFootprint {
+            compressed_bytes: 20,
+            decoded_bytes: 20,
+            staging_bytes: 20,
+            resident_bytes: 20,
+        },
         LoadPriority::OptionalDetail,
     );
     assert!(matches!(plan, LoadStagePlan::SerializeStages));
@@ -248,8 +345,21 @@ fn cutout_alpha_coverage_and_unsorted_rgpk_guards() {
             rgba.extend_from_slice(&[200, 200, 200, a]);
         }
     }
-    let mips = generate_mip_chain(4, 4, &rgba, TextureSemantic::CutoutAlpha { cutoff: 128 }, 64).unwrap();
-    let pass_mip1 = mips[1].rgba8.as_chunks::<4>().0.iter().filter(|p| p[3] >= 128).count();
+    let mips = generate_mip_chain(
+        4,
+        4,
+        &rgba,
+        TextureSemantic::CutoutAlpha { cutoff: 128 },
+        64,
+    )
+    .unwrap();
+    let pass_mip1 = mips[1]
+        .rgba8
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .filter(|p| p[3] >= 128)
+        .count();
     assert!(pass_mip1 >= 2); // Coverage preserved across mip 1!
 
     // Unsorted / zero-stored-nonzero-decoded RGPK rejected.
@@ -267,5 +377,12 @@ fn cutout_alpha_coverage_and_unsorted_rgpk_guards() {
     raw.extend_from_slice(&[0u8, 1u8, 0u8, 0u8]); // none, gameplay, not wd, reserved=0
     let crc = rg_infra::hash::crc32(&raw);
     raw.extend_from_slice(&crc.to_le_bytes());
-    assert!(ContentPack::decode(PackPartition::SharedGameplay, &raw, ArchiveBounds::default()).is_err());
+    assert!(
+        ContentPack::decode(
+            PackPartition::SharedGameplay,
+            &raw,
+            ArchiveBounds::default()
+        )
+        .is_err()
+    );
 }

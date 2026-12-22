@@ -970,13 +970,19 @@ fn exercise_04_phone_authoring_packages_budgets_and_rollback_drill() {
     let mut r3 = r2.clone();
     r3.ticks[0].owner_digests.insert(SystemId::Physics, 999);
     assert_eq!(
-        compare_runs(&r1, &r3, 1e-4).unwrap().unwrap().mismatched_owners,
+        compare_runs(&r1, &r3, 1e-4)
+            .unwrap()
+            .unwrap()
+            .mismatched_owners,
         vec![SystemId::Physics]
     );
     let mut r4 = r2;
     r4.ticks[0].owner_digests.insert(SystemId::Audio, 777);
     assert_eq!(
-        compare_runs(&r1, &r4, 1e-4).unwrap().unwrap().mismatched_owners,
+        compare_runs(&r1, &r4, 1e-4)
+            .unwrap()
+            .unwrap()
+            .mismatched_owners,
         vec![SystemId::Audio]
     );
 

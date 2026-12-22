@@ -44,7 +44,9 @@ impl PreviewSession {
     /// Pauses only a local preview; forbidden on public live sessions (`11.3`).
     pub fn set_paused(&mut self, paused: bool) -> Result<(), ToolError> {
         if self.is_public_live_session {
-            return Err(ToolError::Invalid("cannot pause a public live session".into()));
+            return Err(ToolError::Invalid(
+                "cannot pause a public live session".into(),
+            ));
         }
         self.paused = paused;
         Ok(())
@@ -53,10 +55,14 @@ impl PreviewSession {
     /// Steps exactly one simulation tick while paused in a local preview.
     pub fn step_one_tick(&mut self) -> Result<u64, ToolError> {
         if self.is_public_live_session {
-            return Err(ToolError::Invalid("cannot step a public live session".into()));
+            return Err(ToolError::Invalid(
+                "cannot step a public live session".into(),
+            ));
         }
         if !self.paused {
-            return Err(ToolError::Invalid("pause local preview before single-stepping".into()));
+            return Err(ToolError::Invalid(
+                "pause local preview before single-stepping".into(),
+            ));
         }
         self.tick = self.tick.saturating_add(1);
         Ok(self.tick)
@@ -216,7 +222,9 @@ pub fn run_headless_scenario(
         match initial.settings.get(k) {
             Some(actual) if actual.same_bits(expected) => {}
             other => {
-                mismatch = Some(format!("setting '{k}': expected {expected:?}, got {other:?}"));
+                mismatch = Some(format!(
+                    "setting '{k}': expected {expected:?}, got {other:?}"
+                ));
                 break;
             }
         }
@@ -246,10 +254,23 @@ mod tests {
         let mut stack = TransactionStack::default();
 
         let mut preview = PreviewSession::launch(&authored, 99);
-        preview.working_doc.objects.get_mut(&ObjectId(1)).unwrap().set_field(ComponentKind::Door, "speed", FieldValue::Float(2.5));
-        preview.working_doc.objects.get_mut(&ObjectId(1)).unwrap().set_field(ComponentKind::Door, "story_progress", FieldValue::Int(42));
+        preview
+            .working_doc
+            .objects
+            .get_mut(&ObjectId(1))
+            .unwrap()
+            .set_field(ComponentKind::Door, "speed", FieldValue::Float(2.5));
+        preview
+            .working_doc
+            .objects
+            .get_mut(&ObjectId(1))
+            .unwrap()
+            .set_field(ComponentKind::Door, "story_progress", FieldValue::Int(42));
         // Authored unchanged before explicit apply.
-        assert_eq!(authored.objects[&ObjectId(1)].field(ComponentKind::Door, "speed"), Some(&FieldValue::Float(1.0)));
+        assert_eq!(
+            authored.objects[&ObjectId(1)].field(ComponentKind::Door, "speed"),
+            Some(&FieldValue::Float(1.0))
+        );
 
         preview.set_paused(true).unwrap();
         assert_eq!(preview.step_one_tick().unwrap(), 1);
@@ -263,10 +284,19 @@ mod tests {
                 ],
             )
             .unwrap();
-        assert_eq!(authored.objects[&ObjectId(1)].field(ComponentKind::Door, "speed"), Some(&FieldValue::Float(2.5)));
-        assert_eq!(authored.objects[&ObjectId(1)].field(ComponentKind::Door, "story_progress"), None);
+        assert_eq!(
+            authored.objects[&ObjectId(1)].field(ComponentKind::Door, "speed"),
+            Some(&FieldValue::Float(2.5))
+        );
+        assert_eq!(
+            authored.objects[&ObjectId(1)].field(ComponentKind::Door, "story_progress"),
+            None
+        );
         stack.undo(&mut authored).unwrap();
-        assert_eq!(authored.objects[&ObjectId(1)].field(ComponentKind::Door, "speed"), Some(&FieldValue::Float(1.0)));
+        assert_eq!(
+            authored.objects[&ObjectId(1)].field(ComponentKind::Door, "speed"),
+            Some(&FieldValue::Float(1.0))
+        );
     }
 
     #[test]

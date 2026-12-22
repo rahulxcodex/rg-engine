@@ -10,7 +10,9 @@ use rg_infra::vfs::{MemoryStorageBackend, MountKind, MountPath, StorageBackend};
 use rg_tools::editors::{DiagnosticSeverity, compute_dirty_level_tiles, validate_project_editors};
 use rg_tools::export::{PortableProjectArchive, ReleaseSigningStatus, run_build_pipeline};
 use rg_tools::gesture::{GestureCapture, GestureMode};
-use rg_tools::preview::{PreviewSession, ProfilerFrameSample, compare_profiler_samples, run_headless_scenario};
+use rg_tools::preview::{
+    PreviewSession, ProfilerFrameSample, compare_profiler_samples, run_headless_scenario,
+};
 use rg_tools::project::{ComponentKind, FieldValue, ObjectId, ProjectDocument, ProjectObject};
 use rg_tools::transaction::{AutosaveJournal, EditOp, TransactionStack};
 use rg_tools::validators::{
@@ -34,14 +36,22 @@ fn logic_11_4_phone_offline_round_trip_recovery_and_checkpoint_error() {
 
     // Build two rooms + wall + weapon + bot + score limit.
     let mut wall = ProjectObject::new(ObjectId(10), "wall_a", Vec3::new(0.0, 1.0, 0.0));
-    wall.set_field(ComponentKind::Collider, "half_extents", FieldValue::Vec3([0.5, 1.0, 2.0]));
+    wall.set_field(
+        ComponentKind::Collider,
+        "half_extents",
+        FieldValue::Vec3([0.5, 1.0, 2.0]),
+    );
     wall.set_field(ComponentKind::Collider, "solid", FieldValue::Bool(true));
     let mut cp = ProjectObject::new(ObjectId(11), "cp_1", Vec3::new(4.0, 1.0, 0.0));
     cp.set_field(ComponentKind::Checkpoint, "index", FieldValue::Int(1));
     let mut weapon = ProjectObject::new(ObjectId(12), "rifle", Vec3::ZERO);
     weapon.set_field(ComponentKind::WeaponDef, "rpm", FieldValue::Int(650));
     let mut bot = ProjectObject::new(ObjectId(13), "bot_1", Vec3::new(-4.0, 0.0, 0.0));
-    bot.set_field(ComponentKind::BotSpawner, "profile", FieldValue::Text("patrol".into()));
+    bot.set_field(
+        ComponentKind::BotSpawner,
+        "profile",
+        FieldValue::Text("patrol".into()),
+    );
 
     let tx_build = stack
         .apply(
@@ -49,11 +59,26 @@ fn logic_11_4_phone_offline_round_trip_recovery_and_checkpoint_error() {
             0,
             "build rooms",
             vec![
-                EditOp::UpsertObject { id: ObjectId(10), object: wall },
-                EditOp::UpsertObject { id: ObjectId(11), object: cp },
-                EditOp::UpsertObject { id: ObjectId(12), object: weapon },
-                EditOp::UpsertObject { id: ObjectId(13), object: bot },
-                EditOp::SetSetting { key: "score_limit".into(), value: FieldValue::Int(10) },
+                EditOp::UpsertObject {
+                    id: ObjectId(10),
+                    object: wall,
+                },
+                EditOp::UpsertObject {
+                    id: ObjectId(11),
+                    object: cp,
+                },
+                EditOp::UpsertObject {
+                    id: ObjectId(12),
+                    object: weapon,
+                },
+                EditOp::UpsertObject {
+                    id: ObjectId(13),
+                    object: bot,
+                },
+                EditOp::SetSetting {
+                    key: "score_limit".into(),
+                    value: FieldValue::Int(10),
+                },
             ],
         )
         .unwrap();
@@ -61,13 +86,26 @@ fn logic_11_4_phone_offline_round_trip_recovery_and_checkpoint_error() {
 
     // Two-finger orbit cannot place objects.
     let mut capture = GestureCapture::default();
-    assert_eq!(capture.begin_pointer(false, false, 2), GestureMode::OrbitNavigation);
+    assert_eq!(
+        capture.begin_pointer(false, false, 2),
+        GestureMode::OrbitNavigation
+    );
     assert!(!capture.allow_scene_placement());
 
     // Drag wall, undo, adjust weapon, play preview & stop.
     let mut moved_wall = doc.objects[&ObjectId(10)].clone();
     moved_wall.local_transform.translation = Vec3::new(2.0, 1.0, 0.0);
-    let _tx_drag = stack.apply(&mut doc, 1, "drag wall", vec![EditOp::UpsertObject { id: ObjectId(10), object: moved_wall }]).unwrap();
+    let _tx_drag = stack
+        .apply(
+            &mut doc,
+            1,
+            "drag wall",
+            vec![EditOp::UpsertObject {
+                id: ObjectId(10),
+                object: moved_wall,
+            }],
+        )
+        .unwrap();
     let _ = stack.undo(&mut doc).unwrap();
     let tx_wpn = stack
         .apply(
@@ -104,15 +142,34 @@ fn logic_11_4_phone_offline_round_trip_recovery_and_checkpoint_error() {
     // Export portable archive & open on desktop comparing wall, IDs, bot, score limit, and hash.
     let archive = PortableProjectArchive::export(&recovered, vec!["Original".into()]).unwrap();
     let desktop_doc = archive.import_verified().unwrap();
-    assert_eq!(desktop_doc.objects[&ObjectId(10)].local_transform.translation, Vec3::new(0.0, 1.0, 0.0));
-    assert_eq!(desktop_doc.objects[&ObjectId(12)].field(ComponentKind::WeaponDef, "rpm"), Some(&FieldValue::Int(720)));
-    assert_eq!(desktop_doc.objects[&ObjectId(13)].field(ComponentKind::BotSpawner, "profile"), Some(&FieldValue::Text("patrol".into())));
-    assert_eq!(desktop_doc.settings.get("score_limit"), Some(&FieldValue::Int(10)));
+    assert_eq!(
+        desktop_doc.objects[&ObjectId(10)]
+            .local_transform
+            .translation,
+        Vec3::new(0.0, 1.0, 0.0)
+    );
+    assert_eq!(
+        desktop_doc.objects[&ObjectId(12)].field(ComponentKind::WeaponDef, "rpm"),
+        Some(&FieldValue::Int(720))
+    );
+    assert_eq!(
+        desktop_doc.objects[&ObjectId(13)].field(ComponentKind::BotSpawner, "profile"),
+        Some(&FieldValue::Text("patrol".into()))
+    );
+    assert_eq!(
+        desktop_doc.settings.get("score_limit"),
+        Some(&FieldValue::Int(10))
+    );
     assert_eq!(desktop_doc.gameplay_hash(), recovered.gameplay_hash());
 
     // Moving wall over checkpoint creates a selectable diagnostic; correcting clears it.
     let mut bad_doc = desktop_doc.clone();
-    bad_doc.objects.get_mut(&ObjectId(10)).unwrap().local_transform.translation = Vec3::new(4.0, 1.0, 0.0);
+    bad_doc
+        .objects
+        .get_mut(&ObjectId(10))
+        .unwrap()
+        .local_transform
+        .translation = Vec3::new(4.0, 1.0, 0.0);
     let dirty = compute_dirty_level_tiles(
         Aabb::new(Vec3::new(-0.5, 0.0, -2.0), Vec3::new(0.5, 2.0, 2.0)).unwrap(),
         Aabb::new(Vec3::new(3.5, 0.0, -2.0), Vec3::new(4.5, 2.0, 2.0)).unwrap(),
@@ -122,13 +179,25 @@ fn logic_11_4_phone_offline_round_trip_recovery_and_checkpoint_error() {
     );
     assert!(dirty.dirty_portals && dirty.dirty_probes && !dirty.dirty_tiles.is_empty());
     let diags = validate_project_editors(&bad_doc);
-    assert!(diags.iter().any(|d| d.rule_id == "level.checkpoint_overlap" && d.object_id == Some(ObjectId(11))));
-    bad_doc.objects.get_mut(&ObjectId(10)).unwrap().local_transform.translation = Vec3::new(0.0, 1.0, 0.0);
+    assert!(
+        diags
+            .iter()
+            .any(|d| d.rule_id == "level.checkpoint_overlap" && d.object_id == Some(ObjectId(11)))
+    );
+    bad_doc
+        .objects
+        .get_mut(&ObjectId(10))
+        .unwrap()
+        .local_transform
+        .translation = Vec3::new(0.0, 1.0, 0.0);
     assert!(validate_project_editors(&bad_doc).is_empty());
 
     // Credential leak rejected on export.
     let mut leaky = desktop_doc.clone();
-    leaky.settings.insert("signing_api_key".into(), FieldValue::Text("super-secret".into()));
+    leaky.settings.insert(
+        "signing_api_key".into(),
+        FieldValue::Text("super-secret".into()),
+    );
     assert!(PortableProjectArchive::export(&leaky, vec![]).is_err());
 
     // Build pipeline cooks across Android, Web, Windows, and Headless Linux with matching gameplay hash.
@@ -159,7 +228,9 @@ fn logic_11_4_phone_offline_round_trip_recovery_and_checkpoint_error() {
         is_mandatory_cover: false,
         is_watchdog_candidate: false,
     });
-    graph.add_dependency(AssetId(1), AssetId(2), DependencyKind::HardRequired, None).unwrap();
+    graph
+        .add_dependency(AssetId(1), AssetId(2), DependencyKind::HardRequired, None)
+        .unwrap();
 
     let report = run_build_pipeline(
         &desktop_doc,
@@ -174,7 +245,10 @@ fn logic_11_4_phone_offline_round_trip_recovery_and_checkpoint_error() {
         |m, _| Ok(m.source_hash.0.to_vec()),
     )
     .unwrap();
-    assert_eq!(report.signing, ReleaseSigningStatus::UnsignedPendingReleaseEnv);
+    assert_eq!(
+        report.signing,
+        ReleaseSigningStatus::UnsignedPendingReleaseEnv
+    );
     assert_eq!(report.targets.len(), 4);
     let h0 = report.targets[0].gameplay_hash;
     assert!(report.targets.iter().all(|t| t.gameplay_hash == h0));
@@ -187,8 +261,22 @@ fn logic_11_4_phone_offline_round_trip_recovery_and_checkpoint_error() {
         360,
     );
     assert!(scen.passed);
-    let base_s = ProfilerFrameSample { tick: 1, frame_id: 1, cpu_job_ms: 2.0, gpu_pass_ms: 6.0, drawn_instances: 20, overdraw_factor: 1.5, resident_bytes: 1000, audio_underruns: 0, net_correction_m: 0.0 };
-    let edit_s = ProfilerFrameSample { cpu_job_ms: 3.0, drawn_instances: 25, ..base_s };
+    let base_s = ProfilerFrameSample {
+        tick: 1,
+        frame_id: 1,
+        cpu_job_ms: 2.0,
+        gpu_pass_ms: 6.0,
+        drawn_instances: 20,
+        overdraw_factor: 1.5,
+        resident_bytes: 1000,
+        audio_underruns: 0,
+        net_correction_m: 0.0,
+    };
+    let edit_s = ProfilerFrameSample {
+        cpu_job_ms: 3.0,
+        drawn_instances: 25,
+        ..base_s
+    };
     let delta = compare_profiler_samples(base_s, edit_s);
     assert!((delta.cpu_job_ms_delta - 1.0).abs() < 1e-5 && delta.instance_delta == 5);
 }
@@ -197,10 +285,24 @@ fn logic_11_4_phone_offline_round_trip_recovery_and_checkpoint_error() {
 fn story_roles_nav_and_full_8100_watchdog_matrix() {
     // Story validator catches dead end.
     let story = vec![
-        StoryNodeSpec { id: "start".into(), is_start: true, is_ending: false, edges: vec![("dead".into(), None, None)] },
-        StoryNodeSpec { id: "dead".into(), is_start: false, is_ending: false, edges: vec![] },
+        StoryNodeSpec {
+            id: "start".into(),
+            is_start: true,
+            is_ending: false,
+            edges: vec![("dead".into(), None, None)],
+        },
+        StoryNodeSpec {
+            id: "dead".into(),
+            is_start: false,
+            is_ending: false,
+            edges: vec![],
+        },
     ];
-    assert!(validate_story_graph(&story, 64).iter().any(|d| d.rule_id == "story.dead_end"));
+    assert!(
+        validate_story_graph(&story, 64)
+            .iter()
+            .any(|d| d.rule_id == "story.dead_end")
+    );
 
     // 225 opposing role lineups checked.
     let (pairs, role_diags) = validate_all_role_lineup_pairs(6, 4, |_, _| true);
@@ -226,20 +328,56 @@ fn story_roles_nav_and_full_8100_watchdog_matrix() {
         }
     }
     let routes = vec![
-        RouteEdge { from: "sb".into(), to: "l0".into(), choke_group: None },
-        RouteEdge { from: "l0".into(), to: "f1_0".into(), choke_group: None },
-        RouteEdge { from: "sb".into(), to: "r0".into(), choke_group: None },
-        RouteEdge { from: "r0".into(), to: "f2_0".into(), choke_group: None },
-        RouteEdge { from: "sa".into(), to: "l1".into(), choke_group: None },
-        RouteEdge { from: "l1".into(), to: "f1_1".into(), choke_group: None },
-        RouteEdge { from: "sa".into(), to: "r1".into(), choke_group: None },
-        RouteEdge { from: "r1".into(), to: "f2_1".into(), choke_group: None },
+        RouteEdge {
+            from: "sb".into(),
+            to: "l0".into(),
+            choke_group: None,
+        },
+        RouteEdge {
+            from: "l0".into(),
+            to: "f1_0".into(),
+            choke_group: None,
+        },
+        RouteEdge {
+            from: "sb".into(),
+            to: "r0".into(),
+            choke_group: None,
+        },
+        RouteEdge {
+            from: "r0".into(),
+            to: "f2_0".into(),
+            choke_group: None,
+        },
+        RouteEdge {
+            from: "sa".into(),
+            to: "l1".into(),
+            choke_group: None,
+        },
+        RouteEdge {
+            from: "l1".into(),
+            to: "f1_1".into(),
+            choke_group: None,
+        },
+        RouteEdge {
+            from: "sa".into(),
+            to: "r1".into(),
+            choke_group: None,
+        },
+        RouteEdge {
+            from: "r1".into(),
+            to: "f2_1".into(),
+            choke_group: None,
+        },
     ];
     let wd = validate_watchdog_layout(&sockets, &routes, "sa", "sb", 6, 4);
     assert_eq!(wd.candidate_rule_cases, 8_100);
     assert_eq!(wd.rule_cases_checked, 0);
     assert!(!wd.leave_one_out_ok);
-    assert!(wd.diagnostics.iter().all(|d| d.severity != DiagnosticSeverity::Error));
+    assert!(
+        wd.diagnostics
+            .iter()
+            .all(|d| d.severity != DiagnosticSeverity::Error)
+    );
 
     // Nav grid baker splits disconnected room behind wall.
     let wall = Aabb::new(Vec3::new(2.0, 0.0, 0.0), Vec3::new(3.0, 2.0, 10.0)).unwrap();

@@ -125,7 +125,10 @@ impl PlatformCapabilities {
 
     /// Queries a permission state (defaults to `Prompt` if unrecorded).
     pub fn permission(&self, kind: PermissionKind) -> PermissionState {
-        self.permissions.get(&kind).copied().unwrap_or(PermissionState::Prompt)
+        self.permissions
+            .get(&kind)
+            .copied()
+            .unwrap_or(PermissionState::Prompt)
     }
 }
 
@@ -169,7 +172,11 @@ impl ProfileRequirements {
     }
 
     /// Interactive client requirements.
-    pub const fn client(min_texture_dim: u32, min_memory_bytes: u64, min_storage_bytes: u64) -> Self {
+    pub const fn client(
+        min_texture_dim: u32,
+        min_memory_bytes: u64,
+        min_storage_bytes: u64,
+    ) -> Self {
         Self {
             require_gpu: true,
             require_window: true,
@@ -238,7 +245,10 @@ pub fn negotiate_capabilities(
             remedy: "enable an audio backend or disable mandatory audio output".into(),
         });
     }
-    if req.require_secure_origin && caps.target == TargetPlatform::BrowserWasm && !caps.is_secure_origin {
+    if req.require_secure_origin
+        && caps.target == TargetPlatform::BrowserWasm
+        && !caps.is_secure_origin
+    {
         return Err(InfraError::MissingCapability {
             capability: "secure_origin".into(),
             target,
@@ -740,7 +750,10 @@ mod tests {
             },
         ];
         let err = resolve_launch_profile(&["entry"], &mods).unwrap_err();
-        assert!(matches!(err, InfraError::Cycle(ref s) if s == "a -> b -> a"), "{err:?}");
+        assert!(
+            matches!(err, InfraError::Cycle(ref s) if s == "a -> b -> a"),
+            "{err:?}"
+        );
 
         let mut fixed = mods;
         fixed[2].required_deps.clear();
@@ -756,11 +769,17 @@ mod tests {
     #[test]
     fn lifecycle_and_capabilities_handle_fallbacks_and_shared_world_pause() {
         let mut caps = PlatformCapabilities::headless_linux(512 * 1024 * 1024, 1024 * 1024 * 1024);
-        caps.permissions.insert(PermissionKind::Gyroscope, PermissionState::Denied);
+        caps.permissions
+            .insert(PermissionKind::Gyroscope, PermissionState::Denied);
         let req = ProfileRequirements::headless(256 * 1024 * 1024, 64 * 1024 * 1024);
         let report = negotiate_capabilities(&caps, &req).unwrap();
         assert!(!report.use_gyro);
-        assert!(report.fallbacks.iter().any(|f| f.fallback == "silent_captions_and_headless_hearing"));
+        assert!(
+            report
+                .fallbacks
+                .iter()
+                .any(|f| f.fallback == "silent_captions_and_headless_hearing")
+        );
 
         let client_req = ProfileRequirements::client(1024, 128, 128);
         assert!(matches!(
@@ -768,13 +787,17 @@ mod tests {
             Err(InfraError::MissingCapability { capability, .. }) if capability == "gpu"
         ));
 
-        let mut shared = HostLifecycleController::new(true, WindowSurfaceState::new(1280, 720, 1.0, 0), true);
+        let mut shared =
+            HostLifecycleController::new(true, WindowSurfaceState::new(1280, 720, 1.0, 0), true);
         shared.handle_event(PlatformLifecycleEvent::Suspend);
         assert!(!shared.should_pause_simulation());
         assert!(shared.take_cancel_inputs_flag());
         assert_eq!(shared.capture_gen, 2);
 
-        shared.handle_event(PlatformLifecycleEvent::Resize { width: 0, height: 720 });
+        shared.handle_event(PlatformLifecycleEvent::Resize {
+            width: 0,
+            height: 720,
+        });
         assert!(shared.surface.suspended);
         shared.handle_event(PlatformLifecycleEvent::DeviceLost);
         assert!(shared.needs_gpu_rebuild);

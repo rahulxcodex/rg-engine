@@ -215,7 +215,9 @@ impl ServerCommandReceiver {
     /// Disconnects the current connection and neutralizes the seat at the next finalization.
     /// A delayed disconnect for an earlier connection leaves the replacement intact.
     pub fn disconnect_seat(&mut self, seat: SeatId, connection_gen: ConnectionGen) -> bool {
-        let Some(queue) = self.seats.get_mut(&seat) else { return false; };
+        let Some(queue) = self.seats.get_mut(&seat) else {
+            return false;
+        };
         if queue.connection_gen != connection_gen || !queue.connected {
             return false;
         }
@@ -571,7 +573,10 @@ impl ServerCommandReceiver {
     }
 }
 
-fn validate_policy(policy: &PlaylistInputPolicy, cmd: &TickCommand) -> Result<(), CommandRejectReason> {
+fn validate_policy(
+    policy: &PlaylistInputPolicy,
+    cmd: &TickCommand,
+) -> Result<(), CommandRejectReason> {
     if cmd.is_substituted {
         return Err(CommandRejectReason::SpoofedCommand);
     }

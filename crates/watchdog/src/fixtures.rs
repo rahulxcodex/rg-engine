@@ -15,7 +15,10 @@ pub enum WatchdogFixtureKind {
 }
 
 /// Builds a 6v6 layout fixture (set `inject_failure = true` to verify the validator rejects it!).
-pub fn build_fixture(kind: WatchdogFixtureKind, inject_failure: bool) -> (Vec<WatchdogSocketSpec>, Vec<RouteEdge>) {
+pub fn build_fixture(
+    kind: WatchdogFixtureKind,
+    inject_failure: bool,
+) -> (Vec<WatchdogSocketSpec>, Vec<RouteEdge>) {
     let zones: [&str; 3] = match kind {
         WatchdogFixtureKind::Courtyard => ["workshop", "arcade", "garden"],
         WatchdogFixtureKind::SplitLevel => ["concourse", "mezzanine", "gallery"],
@@ -32,28 +35,66 @@ pub fn build_fixture(kind: WatchdogFixtureKind, inject_failure: bool) -> (Vec<Wa
                     zone: (*zone).into(),
                     firing_nodes: vec![format!("f1_{team}"), format!("f2_{team}")],
                     mirrored_arrival_sec_a: 20.0,
-                    mirrored_arrival_sec_b: if inject_failure && kind == WatchdogFixtureKind::Loop && is_target {
+                    mirrored_arrival_sec_b: if inject_failure
+                        && kind == WatchdogFixtureKind::Loop
+                        && is_target
+                    {
                         23.0 // 15% asymmetry!
                     } else {
                         21.0 // 5% passes!
                     },
-                    visible_from_enemy_spawn: inject_failure && kind == WatchdogFixtureKind::Courtyard && is_target,
+                    visible_from_enemy_spawn: inject_failure
+                        && kind == WatchdogFixtureKind::Courtyard
+                        && is_target,
                     on_moving_prop: false,
                 });
             }
         }
     }
 
-    let choke = (inject_failure && kind == WatchdogFixtureKind::SplitLevel).then(|| "shared_door".to_string());
+    let choke = (inject_failure && kind == WatchdogFixtureKind::SplitLevel)
+        .then(|| "shared_door".to_string());
     let routes = vec![
-        RouteEdge { from: "sb".into(), to: "l0".into(), choke_group: choke.clone() },
-        RouteEdge { from: "l0".into(), to: "f1_0".into(), choke_group: None },
-        RouteEdge { from: "sb".into(), to: "r0".into(), choke_group: choke },
-        RouteEdge { from: "r0".into(), to: "f2_0".into(), choke_group: None },
-        RouteEdge { from: "sa".into(), to: "l1".into(), choke_group: None },
-        RouteEdge { from: "l1".into(), to: "f1_1".into(), choke_group: None },
-        RouteEdge { from: "sa".into(), to: "r1".into(), choke_group: None },
-        RouteEdge { from: "r1".into(), to: "f2_1".into(), choke_group: None },
+        RouteEdge {
+            from: "sb".into(),
+            to: "l0".into(),
+            choke_group: choke.clone(),
+        },
+        RouteEdge {
+            from: "l0".into(),
+            to: "f1_0".into(),
+            choke_group: None,
+        },
+        RouteEdge {
+            from: "sb".into(),
+            to: "r0".into(),
+            choke_group: choke,
+        },
+        RouteEdge {
+            from: "r0".into(),
+            to: "f2_0".into(),
+            choke_group: None,
+        },
+        RouteEdge {
+            from: "sa".into(),
+            to: "l1".into(),
+            choke_group: None,
+        },
+        RouteEdge {
+            from: "l1".into(),
+            to: "f1_1".into(),
+            choke_group: None,
+        },
+        RouteEdge {
+            from: "sa".into(),
+            to: "r1".into(),
+            choke_group: None,
+        },
+        RouteEdge {
+            from: "r1".into(),
+            to: "f2_1".into(),
+            choke_group: None,
+        },
     ];
     (sockets, routes)
 }
@@ -99,14 +140,20 @@ pub fn run_watchdog_matrix_24300() -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::knowledge::{ObjectiveKnowledgeTracker, WatchdogDisclosureOracle, verify_all_14_surfaces_consistent};
+    use crate::knowledge::{
+        ObjectiveKnowledgeTracker, WatchdogDisclosureOracle, verify_all_14_surfaces_consistent,
+    };
     use rg_core::{AudiencePolicy, DisclosureLevel, DisclosureOracle, RegionId, SeatId, TeamId};
 
     #[test]
     fn watchdog_matrix_24300_and_oracle_adapter() {
         assert_eq!(run_watchdog_matrix_24300(), 24_300);
         let tracker = ObjectiveKnowledgeTracker::new(TeamId(0), RegionId(7));
-        assert!(verify_all_14_surfaces_consistent(&tracker, SeatId(1), TeamId(1)));
+        assert!(verify_all_14_surfaces_consistent(
+            &tracker,
+            SeatId(1),
+            TeamId(1)
+        ));
         let oracle = WatchdogDisclosureOracle { tracker: &tracker };
         let pos = glam::Vec3::new(1.0, 2.0, 3.0);
         assert_eq!(

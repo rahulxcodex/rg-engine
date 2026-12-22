@@ -116,7 +116,9 @@ pub fn compare_runs(
     continuous_tol: f32,
 ) -> Result<Option<RunDivergence>, ValidationError> {
     if !metadata_compatible(&reference.meta, &candidate.meta) {
-        return Err(ValidationError::Failed("incompatible replay metadata".into()));
+        return Err(ValidationError::Failed(
+            "incompatible replay metadata".into(),
+        ));
     }
     Ok(compare_runs_detailed(reference, candidate, continuous_tol).map(|d| d.base))
 }
@@ -244,12 +246,48 @@ pub struct NetworkImpairmentProfile {
 /// Returns the standard 6-point clean/impaired RTT matrix from `docs/logic/18.1`.
 pub fn standard_impairment_matrix() -> [NetworkImpairmentProfile; 6] {
     [
-        NetworkImpairmentProfile { rtt_ms: 20, loss_rate: 0.0, jitter_ms: 0, reorder: false, duplicate: false },
-        NetworkImpairmentProfile { rtt_ms: 20, loss_rate: 0.02, jitter_ms: 20, reorder: true, duplicate: true },
-        NetworkImpairmentProfile { rtt_ms: 80, loss_rate: 0.0, jitter_ms: 0, reorder: false, duplicate: false },
-        NetworkImpairmentProfile { rtt_ms: 80, loss_rate: 0.02, jitter_ms: 20, reorder: true, duplicate: true },
-        NetworkImpairmentProfile { rtt_ms: 150, loss_rate: 0.0, jitter_ms: 0, reorder: false, duplicate: false },
-        NetworkImpairmentProfile { rtt_ms: 150, loss_rate: 0.02, jitter_ms: 20, reorder: true, duplicate: true },
+        NetworkImpairmentProfile {
+            rtt_ms: 20,
+            loss_rate: 0.0,
+            jitter_ms: 0,
+            reorder: false,
+            duplicate: false,
+        },
+        NetworkImpairmentProfile {
+            rtt_ms: 20,
+            loss_rate: 0.02,
+            jitter_ms: 20,
+            reorder: true,
+            duplicate: true,
+        },
+        NetworkImpairmentProfile {
+            rtt_ms: 80,
+            loss_rate: 0.0,
+            jitter_ms: 0,
+            reorder: false,
+            duplicate: false,
+        },
+        NetworkImpairmentProfile {
+            rtt_ms: 80,
+            loss_rate: 0.02,
+            jitter_ms: 20,
+            reorder: true,
+            duplicate: true,
+        },
+        NetworkImpairmentProfile {
+            rtt_ms: 150,
+            loss_rate: 0.0,
+            jitter_ms: 0,
+            reorder: false,
+            duplicate: false,
+        },
+        NetworkImpairmentProfile {
+            rtt_ms: 150,
+            loss_rate: 0.02,
+            jitter_ms: 20,
+            reorder: true,
+            duplicate: true,
+        },
     ]
 }
 
@@ -284,7 +322,11 @@ mod tests {
         };
         let mut r2 = r1.clone();
         r2.meta.seed = 99;
-        assert!(compare_runs_detailed(&r1, &r2, 0.01).unwrap().metadata_mismatch);
+        assert!(
+            compare_runs_detailed(&r1, &r2, 0.01)
+                .unwrap()
+                .metadata_mismatch
+        );
 
         r2.meta.seed = 42;
         assert!(compare_runs(&r1, &r2, f32::NAN).unwrap().is_some());

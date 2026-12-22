@@ -130,10 +130,8 @@ pub fn motion_step_from_ground_segments(
             counts_toward_stride: true,
         })
         .collect();
-    let touchdown_point = landing_speed
-        .and_then(|_| segments.first().map(|s| s.start));
-    let landing_surface = landing_speed
-        .and_then(|_| segments.first().map(|s| s.surface));
+    let touchdown_point = landing_speed.and_then(|_| segments.first().map(|s| s.start));
+    let landing_surface = landing_speed.and_then(|_| segments.first().map(|s| s.surface));
     MotionStepReport {
         tick,
         actor,
@@ -395,7 +393,8 @@ impl StepAccumulator {
 
     /// Resets stride state for an actor (teleport or respawn).
     pub fn reset_actor(&mut self, actor: EntityId, new_actor_gen: u32) {
-        self.actors.insert(actor, ActorStrideState::new(new_actor_gen));
+        self.actors
+            .insert(actor, ActorStrideState::new(new_actor_gen));
     }
 
     /// Returns stride length in meters for `(gait, stance)`.

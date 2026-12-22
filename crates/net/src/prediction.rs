@@ -388,7 +388,12 @@ pub struct RemoteSample {
 
 /// Evaluates a remote actor's interpolated pose using cubic Hermite splines between
 /// bracketing samples, or clamps linear extrapolation to `max_extrapolate_sec`.
-pub fn interpolate_remote(a: RemoteSample, b: RemoteSample, render_time_sec: f64, max_extrapolate_sec: f64) -> glam::Vec3 {
+pub fn interpolate_remote(
+    a: RemoteSample,
+    b: RemoteSample,
+    render_time_sec: f64,
+    max_extrapolate_sec: f64,
+) -> glam::Vec3 {
     if a.spawn_gen != b.spawn_gen || b.time_sec <= a.time_sec {
         return b.pos;
     }

@@ -114,7 +114,10 @@ impl SampleRingProducer {
             .0
             .load(Ordering::Relaxed)
             .wrapping_add(1);
-        self.inner.flush_epoch.0.store(next_epoch, Ordering::Release);
+        self.inner
+            .flush_epoch
+            .0
+            .store(next_epoch, Ordering::Release);
     }
 
     /// Free sample slots available.
@@ -256,7 +259,9 @@ pub struct CommandConsumer<T> {
 /// Returns `None` if `min_capacity` overflows `usize` on power-of-two rounding or exceeds
 /// [`MAX_COMMAND_RING_CAPACITY`].
 #[allow(unsafe_code)]
-pub fn command_ring<T: Send>(min_capacity: usize) -> Option<(CommandProducer<T>, CommandConsumer<T>)> {
+pub fn command_ring<T: Send>(
+    min_capacity: usize,
+) -> Option<(CommandProducer<T>, CommandConsumer<T>)> {
     let capacity = checked_ring_capacity(min_capacity, MAX_COMMAND_RING_CAPACITY)?;
     let mut slots = Vec::with_capacity(capacity);
     for _ in 0..capacity {

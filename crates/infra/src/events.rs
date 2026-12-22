@@ -77,7 +77,8 @@ impl<E: Clone> EventBus<E> {
         let id = SubscriptionId(self.next_sub_id);
         self.next_sub_id = self.next_sub_id.wrapping_add(1).max(1);
         if self.dispatching {
-            self.pending_ops.push(PendingSubOp::Add { id, class, scope });
+            self.pending_ops
+                .push(PendingSubOp::Add { id, class, scope });
         } else {
             self.apply_add(id, class, scope);
         }
@@ -262,7 +263,9 @@ impl<T> CriticalQueue<T> {
     /// Commits an item into a previously reserved slot.
     pub fn commit(&mut self, mut reservation: QueueReservation, item: T) -> Result<(), InfraError> {
         if !Arc::ptr_eq(&self.reserved, &reservation.reserved) {
-            return Err(InfraError::Invalid("reservation belongs to a different queue"));
+            return Err(InfraError::Invalid(
+                "reservation belongs to a different queue",
+            ));
         }
         if reservation.active {
             reservation.active = false;

@@ -168,7 +168,9 @@ impl MountPath {
 /// Validates a set of archive paths for duplicates and cross-OS case collisions.
 pub fn validate_unique_paths(paths: &[MountPath], bounds: ArchiveBounds) -> Result<(), InfraError> {
     if paths.len() > bounds.max_entries {
-        return Err(InfraError::PathViolation("archive exceeds max entry count".into()));
+        return Err(InfraError::PathViolation(
+            "archive exceeds max entry count".into(),
+        ));
     }
     let mut seen = BTreeSet::new();
     for p in paths {
@@ -368,12 +370,16 @@ pub struct FsStorageBackend {
 #[cfg(not(target_arch = "wasm32"))]
 impl FsStorageBackend {
     /// Creates a confined filesystem backend rooted at `root` (created if missing).
-    pub fn new(root: impl Into<std::path::PathBuf>, default_quota_bytes: u64) -> Result<Self, InfraError> {
+    pub fn new(
+        root: impl Into<std::path::PathBuf>,
+        default_quota_bytes: u64,
+    ) -> Result<Self, InfraError> {
         let root_raw = root.into();
         std::fs::create_dir_all(&root_raw)
             .map_err(|e| InfraError::Storage(format!("failed to create storage root: {e}")))?;
-        let canonical = std::fs::canonicalize(&root_raw)
-            .map_err(|e| InfraError::Storage(format!("failed to canonicalize storage root: {e}")))?;
+        let canonical = std::fs::canonicalize(&root_raw).map_err(|e| {
+            InfraError::Storage(format!("failed to canonicalize storage root: {e}"))
+        })?;
         let mut quotas = BTreeMap::new();
         for mount in [
             MountKind::ReadOnlyPacks,
@@ -405,7 +411,11 @@ impl FsStorageBackend {
         &self.root
     }
 
-    fn ensure_confined_parent(&self, mount: MountKind, target: &std::path::Path) -> Result<std::path::PathBuf, InfraError> {
+    fn ensure_confined_parent(
+        &self,
+        mount: MountKind,
+        target: &std::path::Path,
+    ) -> Result<std::path::PathBuf, InfraError> {
         let parent = target
             .parent()
             .ok_or_else(|| InfraError::PathViolation("target has no parent directory".into()))?;
@@ -414,7 +424,9 @@ impl FsStorageBackend {
         let canon_parent = std::fs::canonicalize(parent)
             .map_err(|e| InfraError::Storage(format!("failed to canonicalize parent: {e}")))?;
         if !canon_parent.starts_with(self.root.join(mount.label())) {
-            return Err(InfraError::PathViolation("parent escaped mount directory".into()));
+            return Err(InfraError::PathViolation(
+                "parent escaped mount directory".into(),
+            ));
         }
         Ok(canon_parent)
     }
@@ -428,7 +440,11 @@ impl FsStorageBackend {
     }
 
     /// Validates `path` against traversal and symlink escapes strictly inside `self.root`.
-    fn resolve_confined(&self, path: &MountPath, expect_file: bool) -> Result<std::path::PathBuf, InfraError> {
+    fn resolve_confined(
+        &self,
+        path: &MountPath,
+        expect_file: bool,
+    ) -> Result<std::path::PathBuf, InfraError> {
         let validated = MountPath::new(path.mount(), path.relative(), self.max_depth)?;
         let mount_dir = self.root.join(validated.mount().label());
         if let Ok(meta) = std::fs::symlink_metadata(&mount_dir) {
@@ -444,10 +460,13 @@ impl FsStorageBackend {
                     validated.mount().label()
                 )));
             }
-            let canon_mount = std::fs::canonicalize(&mount_dir)
-                .map_err(|e| InfraError::Storage(format!("failed to canonicalize mount root: {e}")))?;
+            let canon_mount = std::fs::canonicalize(&mount_dir).map_err(|e| {
+                InfraError::Storage(format!("failed to canonicalize mount root: {e}"))
+            })?;
             if !canon_mount.starts_with(&self.root) {
-                return Err(InfraError::PathViolation("mount root escaped confinement".into()));
+                return Err(InfraError::PathViolation(
+                    "mount root escaped confinement".into(),
+                ));
             }
         }
 
@@ -513,7 +532,10 @@ impl FsStorageBackend {
                     break;
                 }
                 Err(e) => {
-                    return Err(InfraError::Storage(format!("metadata error for '{}': {e}", validated.relative())));
+                    return Err(InfraError::Storage(format!(
+                        "metadata error for '{}': {e}",
+                        validated.relative()
+                    )));
                 }
             }
         }
@@ -545,7 +567,10 @@ impl FsStorageBackend {
                 if meta.is_dir() {
                     stack.push(path);
                 } else if meta.is_file() {
-                    let name = path.file_name().and_then(|n| n.to_str()).unwrap_or_default();
+                    let name = path
+                        .file_name()
+                        .and_then(|n| n.to_str())
+                        .unwrap_or_default();
                     if name.starts_with(".rg_tmp_") {
                         continue;
                     }
@@ -613,14 +638,14 @@ impl StorageBackend for FsStorageBackend {
                 Ok(file) => break (candidate, file),
                 Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
                 Err(e) => {
-                    return Err(InfraError::Storage(format!("failed to create temp file: {e}")));
+                    return Err(InfraError::Storage(format!(
+                        "failed to create temp file: {e}"
+                    )));
                 }
             }
         };
 
-        let write_res = tmp_file
-            .write_all(bytes)
-            .and_then(|()| tmp_file.sync_all());
+        let write_res = tmp_file.write_all(bytes).and_then(|()| tmp_file.sync_all());
         drop(tmp_file);
         if let Err(e) = write_res {
             let _ = std::fs::remove_file(&tmp_path);
@@ -683,7 +708,10 @@ impl StorageBackend for FsStorageBackend {
                 match std::fs::File::open(&path) {
                     Ok(f) => {
                         f.sync_all().map_err(|e| {
-                            InfraError::Storage(format!("file sync failed for '{}': {e}", path.display()))
+                            InfraError::Storage(format!(
+                                "file sync failed for '{}': {e}",
+                                path.display()
+                            ))
                         })?;
                         files.remove(&path);
                     }
@@ -886,12 +914,18 @@ impl AtomicSlotStore {
     }
 
     /// Opens an existing slot at its last verified generation.
-    pub fn open<S: StorageBackend>(slot_name: impl Into<String>, storage: &S) -> Result<Self, InfraError> {
+    pub fn open<S: StorageBackend>(
+        slot_name: impl Into<String>,
+        storage: &S,
+    ) -> Result<Self, InfraError> {
         let mut store = Self::new(slot_name)?;
         let (info, _, _) = store.load_verified(storage)?;
         store.current_gen = info.generation;
         store.active_token = info.owner_token;
-        store.previous_gen = store.disk_generations(storage).into_iter().find(|&generation| generation < info.generation);
+        store.previous_gen = store
+            .disk_generations(storage)
+            .into_iter()
+            .find(|&generation| generation < info.generation);
         Ok(store)
     }
 
@@ -911,11 +945,21 @@ impl AtomicSlotStore {
     }
 
     fn gen_path(&self, slot_gen: u64) -> MountPath {
-        MountPath::new(MountKind::Saves, &format!("{}/gen_{slot_gen}.bin", self.slot_name), 4).unwrap()
+        MountPath::new(
+            MountKind::Saves,
+            &format!("{}/gen_{slot_gen}.bin", self.slot_name),
+            4,
+        )
+        .unwrap()
     }
 
     fn ptr_path(&self) -> MountPath {
-        MountPath::new(MountKind::Saves, &format!("{}/active.ptr", self.slot_name), 4).unwrap()
+        MountPath::new(
+            MountKind::Saves,
+            &format!("{}/active.ptr", self.slot_name),
+            4,
+        )
+        .unwrap()
     }
 
     /// Acquires a strictly newer exclusive write lease (invalidating older writers).
@@ -963,7 +1007,9 @@ impl AtomicSlotStore {
                 got_gen: lease.expected_generation,
             });
         }
-        let next_gen = self.current_gen.max(generations.first().copied().unwrap_or_default())
+        let next_gen = self
+            .current_gen
+            .max(generations.first().copied().unwrap_or_default())
             .checked_add(1)
             .ok_or(InfraError::Invalid("slot generation exhausted"))?;
         let blob = encode_slot_blob(next_gen, lease.owner_token, payload);
@@ -981,7 +1027,9 @@ impl AtomicSlotStore {
         let stage = storage.write(&stage_path, &blob).and_then(|()| {
             let read_back = storage.read(&stage_path)?;
             if read_back != blob {
-                return Err(InfraError::Integrity("slot stage did not survive read-back".into()));
+                return Err(InfraError::Integrity(
+                    "slot stage did not survive read-back".into(),
+                ));
             }
             decode_slot_blob(&read_back).map(|(info, _)| info)
         });
@@ -994,15 +1042,21 @@ impl AtomicSlotStore {
         };
         let published = storage.write(&pointer, &ptr_bytes).and_then(|()| {
             if storage.read(&pointer)? != ptr_bytes {
-                return Err(InfraError::Integrity("slot pointer did not survive read-back".into()));
+                return Err(InfraError::Integrity(
+                    "slot pointer did not survive read-back".into(),
+                ));
             }
             Ok(())
         });
         if let Err(error) = published {
             let _ = storage.remove(&stage_path);
             match previous_pointer {
-                Some(bytes) => { let _ = storage.write(&pointer, &bytes); }
-                None => { let _ = storage.remove(&pointer); }
+                Some(bytes) => {
+                    let _ = storage.write(&pointer, &bytes);
+                }
+                None => {
+                    let _ = storage.remove(&pointer);
+                }
             }
             return Err(error);
         }
@@ -1047,7 +1101,9 @@ impl AtomicSlotStore {
                 return Ok((info, payload, idx > 0));
             }
         }
-        Err(InfraError::Integrity("no valid save generation found".into()))
+        Err(InfraError::Integrity(
+            "no valid save generation found".into(),
+        ))
     }
 
     /// Returns current committed generation number.
@@ -1089,7 +1145,11 @@ pub struct IdempotentOutbox {
 
 impl IdempotentOutbox {
     /// Records a terminal result if not already committed. Returns `true` if newly inserted.
-    pub fn record_match_result(&mut self, key: MatchResultKey, payload: &[u8]) -> Result<bool, InfraError> {
+    pub fn record_match_result(
+        &mut self,
+        key: MatchResultKey,
+        payload: &[u8],
+    ) -> Result<bool, InfraError> {
         let digest = sha256(payload);
         if let Some(existing) = self.results.get(&key) {
             if *existing == digest {
@@ -1167,8 +1227,16 @@ mod tests {
             match_id: "m-1".into(),
             outcome_revision: 1,
         };
-        assert!(outbox.record_match_result(key.clone(), b"winner=team1").unwrap());
-        assert!(!outbox.record_match_result(key.clone(), b"winner=team1").unwrap());
+        assert!(
+            outbox
+                .record_match_result(key.clone(), b"winner=team1")
+                .unwrap()
+        );
+        assert!(
+            !outbox
+                .record_match_result(key.clone(), b"winner=team1")
+                .unwrap()
+        );
         assert!(outbox.record_match_result(key, b"winner=team2").is_err());
     }
 

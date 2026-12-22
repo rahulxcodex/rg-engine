@@ -50,7 +50,9 @@ pub fn parse_glb(raw: &[u8]) -> Result<GlbContainer, AssetError> {
         }
         let chunk_len = u32::from_le_bytes(raw[cursor..cursor + 4].try_into().unwrap()) as usize;
         if !chunk_len.is_multiple_of(4) {
-            return Err(AssetError::Invalid("GLB chunk length is not 4-byte aligned".into()));
+            return Err(AssetError::Invalid(
+                "GLB chunk length is not 4-byte aligned".into(),
+            ));
         }
         let chunk_type = u32::from_le_bytes(raw[cursor + 4..cursor + 8].try_into().unwrap());
         if chunk_index == 0 && chunk_type != 0x4E4F_534A {
@@ -71,7 +73,9 @@ pub fn parse_glb(raw: &[u8]) -> Result<GlbContainer, AssetError> {
                 }
                 let slice = &raw[cursor..end];
                 if std::str::from_utf8(slice).is_err() {
-                    return Err(AssetError::Invalid("GLB JSON chunk is not valid UTF-8".into()));
+                    return Err(AssetError::Invalid(
+                        "GLB JSON chunk is not valid UTF-8".into(),
+                    ));
                 }
                 json_chunk = Some(slice.to_vec());
             }
@@ -89,7 +93,8 @@ pub fn parse_glb(raw: &[u8]) -> Result<GlbContainer, AssetError> {
     }
     Ok(GlbContainer {
         version,
-        json_chunk: json_chunk.ok_or_else(|| AssetError::Invalid("GLB missing JSON chunk".into()))?,
+        json_chunk: json_chunk
+            .ok_or_else(|| AssetError::Invalid("GLB missing JSON chunk".into()))?,
         bin_chunk,
     })
 }
@@ -154,10 +159,14 @@ pub fn prepare_mesh(
         || !indices.len().is_multiple_of(3)
         || indices.iter().any(|&i| i as usize >= positions.len())
     {
-        return Err(AssetError::Invalid("invalid mesh buffers or indices".into()));
+        return Err(AssetError::Invalid(
+            "invalid mesh buffers or indices".into(),
+        ));
     }
     if !axis_unit_transform.is_finite() {
-        return Err(AssetError::Invalid("non-finite mesh import transform".into()));
+        return Err(AssetError::Invalid(
+            "non-finite mesh import transform".into(),
+        ));
     }
     for &req in required_sockets {
         if !sockets.contains_key(req) {
@@ -231,7 +240,11 @@ pub fn prepare_mesh(
             let fallback = if n.x.abs() < 0.9 { Vec3::X } else { Vec3::Z };
             (fallback - n * n.dot(fallback)).normalize()
         });
-        let handedness = if n.cross(t).dot(tan2[i]) < 0.0 { -1.0 } else { 1.0 };
+        let handedness = if n.cross(t).dot(tan2[i]) < 0.0 {
+            -1.0
+        } else {
+            1.0
+        };
         vertices.push(ImportedVertex {
             position: positions[i],
             normal: n,
@@ -240,7 +253,8 @@ pub fn prepare_mesh(
         });
     }
 
-    let bounds = Aabb::new(min, max).ok_or_else(|| AssetError::Invalid("invalid mesh AABB".into()))?;
+    let bounds =
+        Aabb::new(min, max).ok_or_else(|| AssetError::Invalid("invalid mesh AABB".into()))?;
     let transformed_sockets: BTreeMap<String, Vec3> = sockets
         .into_iter()
         .map(|(k, v)| (k, axis_unit_transform.transform_point3(v)))
@@ -267,7 +281,9 @@ pub fn generate_lod_mesh(
     max_silhouette_shrink_m: f32,
 ) -> Result<PreparedMesh, AssetError> {
     if !cell_size_m.is_finite() || cell_size_m <= 0.0 {
-        return Err(AssetError::Invalid("LOD cell_size_m must be positive".into()));
+        return Err(AssetError::Invalid(
+            "LOD cell_size_m must be positive".into(),
+        ));
     }
     let mut clusters: BTreeMap<[i32; 3], (Vec3, Vec3, Vec2, u32)> = BTreeMap::new();
     let mut remap: BTreeMap<[i32; 3], u32> = BTreeMap::new();
@@ -313,7 +329,9 @@ pub fn generate_lod_mesh(
         }
     }
     if new_indices.is_empty() {
-        return Err(AssetError::Invalid("LOD collapse removed all triangles".into()));
+        return Err(AssetError::Invalid(
+            "LOD collapse removed all triangles".into(),
+        ));
     }
     let lod = prepare_mesh(
         positions,
@@ -343,7 +361,9 @@ pub fn generate_lod_mesh(
 // ============================================================================
 
 /// KTX2 container magic identifier (12 bytes).
-pub const KTX2_MAGIC: [u8; 12] = [0xAB, 0x4B, 0x54, 0x58, 0x20, 0x32, 0x30, 0xBB, 0x0D, 0x0A, 0x1A, 0x0A];
+pub const KTX2_MAGIC: [u8; 12] = [
+    0xAB, 0x4B, 0x54, 0x58, 0x20, 0x32, 0x30, 0xBB, 0x0D, 0x0A, 0x1A, 0x0A,
+];
 
 /// Validated KTX2 header summary (`docs/logic/10.2`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -363,7 +383,9 @@ pub struct Ktx2Header {
 /// Parses and validates the 80-byte KTX2 header.
 pub fn parse_ktx2_header(raw: &[u8]) -> Result<Ktx2Header, AssetError> {
     if raw.len() < 80 || raw[0..12] != KTX2_MAGIC {
-        return Err(AssetError::Invalid("invalid KTX2 magic or truncated header".into()));
+        return Err(AssetError::Invalid(
+            "invalid KTX2 magic or truncated header".into(),
+        ));
     }
     let vk_format = u32::from_le_bytes(raw[12..16].try_into().unwrap());
     let pixel_width = u32::from_le_bytes(raw[20..24].try_into().unwrap());
@@ -411,12 +433,20 @@ pub struct MipLevel {
 
 fn srgb_to_linear(v: u8) -> f32 {
     let s = f32::from(v) / 255.0;
-    if s <= 0.04045 { s / 12.92 } else { ((s + 0.055) / 1.055).powf(2.4) }
+    if s <= 0.04045 {
+        s / 12.92
+    } else {
+        ((s + 0.055) / 1.055).powf(2.4)
+    }
 }
 
 fn linear_to_srgb(l: f32) -> u8 {
     let c = l.clamp(0.0, 1.0);
-    let s = if c <= 0.003_130_8 { c * 12.92 } else { 1.055 * c.powf(1.0 / 2.4) - 0.055 };
+    let s = if c <= 0.003_130_8 {
+        c * 12.92
+    } else {
+        1.055 * c.powf(1.0 / 2.4) - 0.055
+    };
     (s * 255.0).round().clamp(0.0, 255.0) as u8
 }
 
@@ -434,7 +464,9 @@ pub fn generate_mip_chain(
         .and_then(|a| a.checked_mul(4))
         .ok_or_else(|| AssetError::Invalid("texture dimension overflow".into()))?;
     if width == 0 || height == 0 || expected != rgba8.len() as u64 {
-        return Err(AssetError::Invalid("texture dimensions do not match RGBA8 length".into()));
+        return Err(AssetError::Invalid(
+            "texture dimensions do not match RGBA8 length".into(),
+        ));
     }
     if width > max_dim || height > max_dim {
         return Err(AssetError::Budget(format!(
@@ -443,7 +475,12 @@ pub fn generate_mip_chain(
     }
 
     let base_coverage = if let TextureSemantic::CutoutAlpha { cutoff } = semantic {
-        let pass = rgba8.as_chunks::<4>().0.iter().filter(|p| p[3] >= cutoff).count();
+        let pass = rgba8
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .filter(|p| p[3] >= cutoff)
+            .count();
         Some(pass as f32 / (u64::from(width) * u64::from(height)) as f32)
     } else {
         None
@@ -504,13 +541,16 @@ pub fn generate_mip_chain(
                     TextureSemantic::NormalLinear => {
                         let unit = n_acc.try_normalize().unwrap_or(Vec3::Z);
                         next[oi] = ((unit.x * 0.5 + 0.5) * 255.0).round().clamp(0.0, 255.0) as u8;
-                        next[oi + 1] = ((unit.y * 0.5 + 0.5) * 255.0).round().clamp(0.0, 255.0) as u8;
-                        next[oi + 2] = ((unit.z * 0.5 + 0.5) * 255.0).round().clamp(0.0, 255.0) as u8;
+                        next[oi + 1] =
+                            ((unit.y * 0.5 + 0.5) * 255.0).round().clamp(0.0, 255.0) as u8;
+                        next[oi + 2] =
+                            ((unit.z * 0.5 + 0.5) * 255.0).round().clamp(0.0, 255.0) as u8;
                         next[oi + 3] = ((acc[3] / count) * 255.0).round().clamp(0.0, 255.0) as u8;
                     }
                     TextureSemantic::CutoutAlpha { .. } | TextureSemantic::OrmLinear => {
                         for c in 0..4 {
-                            next[oi + c] = ((acc[c] / count) * 255.0).round().clamp(0.0, 255.0) as u8;
+                            next[oi + c] =
+                                ((acc[c] / count) * 255.0).round().clamp(0.0, 255.0) as u8;
                         }
                     }
                 }
@@ -518,7 +558,8 @@ pub fn generate_mip_chain(
         }
 
         // Preserve cutout coverage by scaling mip alpha so pass ratio matches level 0.
-        if let (TextureSemantic::CutoutAlpha { cutoff }, Some(target_cov)) = (semantic, base_coverage)
+        if let (TextureSemantic::CutoutAlpha { cutoff }, Some(target_cov)) =
+            (semantic, base_coverage)
             && target_cov > 0.0
         {
             let mut alphas: Vec<u8> = next.as_chunks::<4>().0.iter().map(|p| p[3]).collect();
@@ -647,10 +688,14 @@ pub fn inspect_wav_asset(
             let sr = u32::from_le_bytes(raw[cursor + 4..cursor + 8].try_into().unwrap());
             let bits = u16::from_le_bytes(raw[cursor + 14..cursor + 16].try_into().unwrap());
             if tag != 1 && tag != 3 {
-                return Err(AssetError::Invalid(format!("unsupported WAV format tag {tag}")));
+                return Err(AssetError::Invalid(format!(
+                    "unsupported WAV format tag {tag}"
+                )));
             }
             if ch == 0 || ch > 2 || sr == 0 {
-                return Err(AssetError::Invalid("invalid WAV channel count or sample rate".into()));
+                return Err(AssetError::Invalid(
+                    "invalid WAV channel count or sample rate".into(),
+                ));
             }
             fmt = Some((tag, ch, sr, bits));
         } else if id == b"data" {
@@ -783,10 +828,14 @@ pub fn validate_rig(
     for weights in vertex_weights {
         let active = weights.iter().filter(|&&w| w > 0.0).count();
         if active > max_influences_per_vertex {
-            return Err(AssetError::Budget("vertex exceeds max skin weight influences".into()));
+            return Err(AssetError::Budget(
+                "vertex exceeds max skin weight influences".into(),
+            ));
         }
         if weights.iter().any(|w| !w.is_finite() || *w < 0.0) {
-            return Err(AssetError::Invalid("invalid negative or non-finite skin weight".into()));
+            return Err(AssetError::Invalid(
+                "invalid negative or non-finite skin weight".into(),
+            ));
         }
         let sum: f32 = weights.iter().sum();
         if (sum - 1.0).abs() > 0.01 {
@@ -817,19 +866,28 @@ pub fn reduce_clip_keys(
     angle_tol_rad: f32,
 ) -> Result<Vec<AnimKeyframe>, AssetError> {
     if keys.is_empty() {
-        return Err(AssetError::Invalid("animation clip has zero keyframes".into()));
+        return Err(AssetError::Invalid(
+            "animation clip has zero keyframes".into(),
+        ));
     }
     for k in keys {
         if !k.position.is_finite()
             || !k.rotation.is_finite()
             || k.rotation.length_squared() <= 1e-12
         {
-            return Err(AssetError::Invalid("animation keyframe contains non-finite or zero rotation".into()));
+            return Err(AssetError::Invalid(
+                "animation keyframe contains non-finite or zero rotation".into(),
+            ));
         }
     }
     for w in keys.windows(2) {
-        if !w[0].time_sec.is_finite() || !w[1].time_sec.is_finite() || w[1].time_sec <= w[0].time_sec {
-            return Err(AssetError::Invalid("animation keyframe times must strictly increase".into()));
+        if !w[0].time_sec.is_finite()
+            || !w[1].time_sec.is_finite()
+            || w[1].time_sec <= w[0].time_sec
+        {
+            return Err(AssetError::Invalid(
+                "animation keyframe times must strictly increase".into(),
+            ));
         }
     }
     if keys.len() <= 2 {
@@ -854,9 +912,18 @@ pub fn reduce_clip_keys(
             let interp_p = prev.position.lerp(next.position, t);
             let interp_r = prev.rotation.slerp(next.rotation, t).normalize();
             let p_err = (sample.position - interp_p).length();
-            let dot = sample.rotation.normalize().dot(interp_r).abs().clamp(0.0, 1.0);
+            let dot = sample
+                .rotation
+                .normalize()
+                .dot(interp_r)
+                .abs()
+                .clamp(0.0, 1.0);
             let a_err = 2.0 * dot.acos();
-            if !p_err.is_finite() || !a_err.is_finite() || p_err > pos_tol_m || a_err > angle_tol_rad {
+            if !p_err.is_finite()
+                || !a_err.is_finite()
+                || p_err > pos_tol_m
+                || a_err > angle_tol_rad
+            {
                 exceeds = true;
                 break;
             }
@@ -897,7 +964,9 @@ pub fn analyze_font_text(
     license_present: bool,
 ) -> Result<(Vec<String>, Vec<char>, bool), AssetError> {
     if !license_present {
-        return Err(AssetError::Invalid("font missing required license notice".into()));
+        return Err(AssetError::Invalid(
+            "font missing required license notice".into(),
+        ));
     }
     let mut clusters: Vec<String> = Vec::new();
     let mut missing = Vec::new();
@@ -972,7 +1041,10 @@ pub fn validate_shader_variant(
     limits: ShaderTargetLimits,
 ) -> Result<(), AssetError> {
     if spec.wgsl_source.trim().is_empty() {
-        return Err(AssetError::Invalid(format!("shader '{}' has empty WGSL", spec.name)));
+        return Err(AssetError::Invalid(format!(
+            "shader '{}' has empty WGSL",
+            spec.name
+        )));
     }
     let mut depth = 0i32;
     for ch in spec.wgsl_source.chars() {
@@ -1052,9 +1124,31 @@ mod tests {
         let mut sockets = BTreeMap::new();
         sockets.insert("muzzle".into(), Vec3::new(0.5, 0.5, 0.0));
         let reflect = Mat4::from_scale(Vec3::new(-1.0, 1.0, 1.0));
-        let mesh = prepare_mesh(pos.clone(), norm.clone(), uv.clone(), idx.clone(), reflect, sockets, &["muzzle"], true).unwrap();
+        let mesh = prepare_mesh(
+            pos.clone(),
+            norm.clone(),
+            uv.clone(),
+            idx.clone(),
+            reflect,
+            sockets,
+            &["muzzle"],
+            true,
+        )
+        .unwrap();
         assert_eq!(mesh.indices, vec![0, 2, 1]);
-        assert!(prepare_mesh(pos, norm, uv, idx, Mat4::IDENTITY, BTreeMap::new(), &["muzzle"], false).is_err());
+        assert!(
+            prepare_mesh(
+                pos,
+                norm,
+                uv,
+                idx,
+                Mat4::IDENTITY,
+                BTreeMap::new(),
+                &["muzzle"],
+                false
+            )
+            .is_err()
+        );
     }
 
     #[test]

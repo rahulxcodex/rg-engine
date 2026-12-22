@@ -3,8 +3,8 @@
 
 use crate::ToolError;
 use crate::project::{ComponentKind, FieldValue, ObjectId, ProjectDocument, ProjectObject};
-use rg_infra::hash::crc32;
 use rg_infra::InfraError;
+use rg_infra::hash::crc32;
 use rg_infra::vfs::{MountKind, MountPath, StorageBackend};
 use std::collections::BTreeSet;
 
@@ -57,7 +57,12 @@ impl EditOp {
             Self::DeleteObject { id } => {
                 doc.objects.remove(id);
             }
-            Self::SetField { id, component, field, value } => {
+            Self::SetField {
+                id,
+                component,
+                field,
+                value,
+            } => {
                 let obj = doc
                     .objects
                     .get_mut(id)
@@ -79,7 +84,8 @@ impl EditOp {
             Self::UpsertObject { id, object } => {
                 out.push(1);
                 out.extend_from_slice(&id.0.to_le_bytes());
-                let mut tmp = ProjectDocument::new("", "", rg_infra::platform::TargetPlatform::HeadlessLinux);
+                let mut tmp =
+                    ProjectDocument::new("", "", rg_infra::platform::TargetPlatform::HeadlessLinux);
                 tmp.objects.insert(*id, object.clone());
                 let bytes = tmp.encode();
                 out.extend_from_slice(&(bytes.len() as u32).to_le_bytes());
@@ -89,7 +95,12 @@ impl EditOp {
                 out.push(2);
                 out.extend_from_slice(&id.0.to_le_bytes());
             }
-            Self::SetField { id, component, field, value } => {
+            Self::SetField {
+                id,
+                component,
+                field,
+                value,
+            } => {
                 out.push(3);
                 out.extend_from_slice(&id.0.to_le_bytes());
                 out.push(*component as u8);
@@ -112,76 +123,128 @@ impl EditOp {
     }
 
     fn decode(raw: &[u8], c: &mut usize) -> Result<Self, ToolError> {
-        let tag = *raw.get(*c).ok_or_else(|| ToolError::Invalid("truncated edit op".into()))?;
+        let tag = *raw
+            .get(*c)
+            .ok_or_else(|| ToolError::Invalid("truncated edit op".into()))?;
         *c += 1;
         match tag {
             1 => {
                 let id = ObjectId(u64::from_le_bytes(
-                    raw.get(*c..*c + 8).ok_or_else(|| ToolError::Invalid("trunc id".into()))?.try_into().unwrap(),
+                    raw.get(*c..*c + 8)
+                        .ok_or_else(|| ToolError::Invalid("trunc id".into()))?
+                        .try_into()
+                        .unwrap(),
                 ));
                 *c += 8;
                 let len = u32::from_le_bytes(
-                    raw.get(*c..*c + 4).ok_or_else(|| ToolError::Invalid("trunc len".into()))?.try_into().unwrap(),
+                    raw.get(*c..*c + 4)
+                        .ok_or_else(|| ToolError::Invalid("trunc len".into()))?
+                        .try_into()
+                        .unwrap(),
                 ) as usize;
                 *c += 4;
-                let end = c.checked_add(len).ok_or_else(|| ToolError::Invalid("len overflow".into()))?;
-                let bytes = raw.get(*c..end).ok_or_else(|| ToolError::Invalid("trunc obj".into()))?;
+                let end = c
+                    .checked_add(len)
+                    .ok_or_else(|| ToolError::Invalid("len overflow".into()))?;
+                let bytes = raw
+                    .get(*c..end)
+                    .ok_or_else(|| ToolError::Invalid("trunc obj".into()))?;
                 *c = end;
                 let tmp = ProjectDocument::decode(bytes)?;
-                let object = tmp.objects.get(&id).cloned().ok_or_else(|| ToolError::Invalid("missing upsert obj".into()))?;
+                let object = tmp
+                    .objects
+                    .get(&id)
+                    .cloned()
+                    .ok_or_else(|| ToolError::Invalid("missing upsert obj".into()))?;
                 Ok(Self::UpsertObject { id, object })
             }
             2 => {
                 let id = ObjectId(u64::from_le_bytes(
-                    raw.get(*c..*c + 8).ok_or_else(|| ToolError::Invalid("trunc id".into()))?.try_into().unwrap(),
+                    raw.get(*c..*c + 8)
+                        .ok_or_else(|| ToolError::Invalid("trunc id".into()))?
+                        .try_into()
+                        .unwrap(),
                 ));
                 *c += 8;
                 Ok(Self::DeleteObject { id })
             }
             3 => {
                 let id = ObjectId(u64::from_le_bytes(
-                    raw.get(*c..*c + 8).ok_or_else(|| ToolError::Invalid("trunc id".into()))?.try_into().unwrap(),
+                    raw.get(*c..*c + 8)
+                        .ok_or_else(|| ToolError::Invalid("trunc id".into()))?
+                        .try_into()
+                        .unwrap(),
                 ));
                 *c += 8;
                 let comp = ComponentKind::from_u8(
-                    *raw.get(*c).ok_or_else(|| ToolError::Invalid("trunc comp".into()))?,
+                    *raw.get(*c)
+                        .ok_or_else(|| ToolError::Invalid("trunc comp".into()))?,
                 )
                 .ok_or_else(|| ToolError::Invalid("bad comp".into()))?;
                 *c += 1;
                 let flen = u32::from_le_bytes(
-                    raw.get(*c..*c + 4).ok_or_else(|| ToolError::Invalid("trunc flen".into()))?.try_into().unwrap(),
+                    raw.get(*c..*c + 4)
+                        .ok_or_else(|| ToolError::Invalid("trunc flen".into()))?
+                        .try_into()
+                        .unwrap(),
                 ) as usize;
                 *c += 4;
-                let fend = c.checked_add(flen).ok_or_else(|| ToolError::Invalid("flen ovf".into()))?;
-                let field = std::str::from_utf8(raw.get(*c..fend).ok_or_else(|| ToolError::Invalid("trunc f".into()))?)
-                    .map_err(|_| ToolError::Invalid("bad utf8".into()))?
-                    .to_string();
+                let fend = c
+                    .checked_add(flen)
+                    .ok_or_else(|| ToolError::Invalid("flen ovf".into()))?;
+                let field = std::str::from_utf8(
+                    raw.get(*c..fend)
+                        .ok_or_else(|| ToolError::Invalid("trunc f".into()))?,
+                )
+                .map_err(|_| ToolError::Invalid("bad utf8".into()))?
+                .to_string();
                 *c = fend;
                 let value = FieldValue::decode(raw, c)?;
-                Ok(Self::SetField { id, component: comp, field, value })
+                Ok(Self::SetField {
+                    id,
+                    component: comp,
+                    field,
+                    value,
+                })
             }
             4 => {
                 let klen = u32::from_le_bytes(
-                    raw.get(*c..*c + 4).ok_or_else(|| ToolError::Invalid("trunc klen".into()))?.try_into().unwrap(),
+                    raw.get(*c..*c + 4)
+                        .ok_or_else(|| ToolError::Invalid("trunc klen".into()))?
+                        .try_into()
+                        .unwrap(),
                 ) as usize;
                 *c += 4;
-                let kend = c.checked_add(klen).ok_or_else(|| ToolError::Invalid("klen ovf".into()))?;
-                let key = std::str::from_utf8(raw.get(*c..kend).ok_or_else(|| ToolError::Invalid("trunc k".into()))?)
-                    .map_err(|_| ToolError::Invalid("bad utf8".into()))?
-                    .to_string();
+                let kend = c
+                    .checked_add(klen)
+                    .ok_or_else(|| ToolError::Invalid("klen ovf".into()))?;
+                let key = std::str::from_utf8(
+                    raw.get(*c..kend)
+                        .ok_or_else(|| ToolError::Invalid("trunc k".into()))?,
+                )
+                .map_err(|_| ToolError::Invalid("bad utf8".into()))?
+                .to_string();
                 *c = kend;
                 let value = FieldValue::decode(raw, c)?;
                 Ok(Self::SetSetting { key, value })
             }
             5 => {
                 let klen = u32::from_le_bytes(
-                    raw.get(*c..*c + 4).ok_or_else(|| ToolError::Invalid("trunc klen".into()))?.try_into().unwrap(),
+                    raw.get(*c..*c + 4)
+                        .ok_or_else(|| ToolError::Invalid("trunc klen".into()))?
+                        .try_into()
+                        .unwrap(),
                 ) as usize;
                 *c += 4;
-                let kend = c.checked_add(klen).ok_or_else(|| ToolError::Invalid("klen ovf".into()))?;
-                let key = std::str::from_utf8(raw.get(*c..kend).ok_or_else(|| ToolError::Invalid("trunc k".into()))?)
-                    .map_err(|_| ToolError::Invalid("bad utf8".into()))?
-                    .to_string();
+                let kend = c
+                    .checked_add(klen)
+                    .ok_or_else(|| ToolError::Invalid("klen ovf".into()))?;
+                let key = std::str::from_utf8(
+                    raw.get(*c..kend)
+                        .ok_or_else(|| ToolError::Invalid("trunc k".into()))?,
+                )
+                .map_err(|_| ToolError::Invalid("bad utf8".into()))?
+                .to_string();
                 *c = kend;
                 Ok(Self::RemoveSetting { key })
             }
@@ -242,7 +305,10 @@ impl TransactionStack {
                 EditOp::UpsertObject { id, .. } => {
                     affected_ids.insert(*id);
                     if let Some(prev) = temp.objects.get(id) {
-                        inverse_ops.push(EditOp::UpsertObject { id: *id, object: prev.clone() });
+                        inverse_ops.push(EditOp::UpsertObject {
+                            id: *id,
+                            object: prev.clone(),
+                        });
                     } else {
                         inverse_ops.push(EditOp::DeleteObject { id: *id });
                     }
@@ -250,10 +316,18 @@ impl TransactionStack {
                 EditOp::DeleteObject { id } => {
                     affected_ids.insert(*id);
                     if let Some(prev) = temp.objects.get(id) {
-                        inverse_ops.push(EditOp::UpsertObject { id: *id, object: prev.clone() });
+                        inverse_ops.push(EditOp::UpsertObject {
+                            id: *id,
+                            object: prev.clone(),
+                        });
                     }
                 }
-                EditOp::SetField { id, component, field, .. } => {
+                EditOp::SetField {
+                    id,
+                    component,
+                    field,
+                    ..
+                } => {
                     affected_ids.insert(*id);
                     if let Some(obj) = temp.objects.get(id) {
                         if let Some(prev_val) = obj.field(*component, field) {
@@ -264,20 +338,29 @@ impl TransactionStack {
                                 value: prev_val.clone(),
                             });
                         } else {
-                            inverse_ops.push(EditOp::UpsertObject { id: *id, object: obj.clone() });
+                            inverse_ops.push(EditOp::UpsertObject {
+                                id: *id,
+                                object: obj.clone(),
+                            });
                         }
                     }
                 }
                 EditOp::SetSetting { key, .. } => {
                     if let Some(prev) = temp.settings.get(key) {
-                        inverse_ops.push(EditOp::SetSetting { key: key.clone(), value: prev.clone() });
+                        inverse_ops.push(EditOp::SetSetting {
+                            key: key.clone(),
+                            value: prev.clone(),
+                        });
                     } else {
                         inverse_ops.push(EditOp::RemoveSetting { key: key.clone() });
                     }
                 }
                 EditOp::RemoveSetting { key } => {
                     if let Some(prev) = temp.settings.get(key) {
-                        inverse_ops.push(EditOp::SetSetting { key: key.clone(), value: prev.clone() });
+                        inverse_ops.push(EditOp::SetSetting {
+                            key: key.clone(),
+                            value: prev.clone(),
+                        });
                     }
                 }
             }
@@ -375,7 +458,11 @@ impl AutosaveJournal {
     /// Creates an autosave journal under `MountKind::EditableProjects`.
     pub fn new(project_key: impl Into<String>, compact_every: usize) -> Result<Self, ToolError> {
         let key = project_key.into();
-        let _ = MountPath::new(MountKind::EditableProjects, &format!("{key}/snapshot.rgpr"), 4)?;
+        let _ = MountPath::new(
+            MountKind::EditableProjects,
+            &format!("{key}/snapshot.rgpr"),
+            4,
+        )?;
         Ok(Self {
             project_key: key,
             journal_buf: Vec::new(),
@@ -387,15 +474,30 @@ impl AutosaveJournal {
     }
 
     fn snapshot_path(&self) -> MountPath {
-        MountPath::new(MountKind::EditableProjects, &format!("{}/snapshot.rgpr", self.project_key), 4).unwrap()
+        MountPath::new(
+            MountKind::EditableProjects,
+            &format!("{}/snapshot.rgpr", self.project_key),
+            4,
+        )
+        .unwrap()
     }
 
     fn snapshot_backup_path(&self) -> MountPath {
-        MountPath::new(MountKind::EditableProjects, &format!("{}/snapshot.backup.rgpr", self.project_key), 4).unwrap()
+        MountPath::new(
+            MountKind::EditableProjects,
+            &format!("{}/snapshot.backup.rgpr", self.project_key),
+            4,
+        )
+        .unwrap()
     }
 
     fn journal_path(&self) -> MountPath {
-        MountPath::new(MountKind::EditableProjects, &format!("{}/journal.rgjn", self.project_key), 4).unwrap()
+        MountPath::new(
+            MountKind::EditableProjects,
+            &format!("{}/journal.rgjn", self.project_key),
+            4,
+        )
+        .unwrap()
     }
 
     /// Persists a verified snapshot, retaining the previous snapshot during compaction.
@@ -425,10 +527,16 @@ impl AutosaveJournal {
         Ok(())
     }
 
-    fn write_verified<S: StorageBackend>(storage: &mut S, path: &MountPath, bytes: &[u8]) -> Result<(), ToolError> {
+    fn write_verified<S: StorageBackend>(
+        storage: &mut S,
+        path: &MountPath,
+        bytes: &[u8],
+    ) -> Result<(), ToolError> {
         storage.write(path, bytes)?;
         if storage.read(path)? != bytes {
-            return Err(InfraError::Integrity("autosave write did not survive read-back".into()).into());
+            return Err(
+                InfraError::Integrity("autosave write did not survive read-back".into()).into(),
+            );
         }
         Ok(())
     }
@@ -485,8 +593,9 @@ impl AutosaveJournal {
         let read_snapshot = |path: MountPath| -> Result<ProjectDocument, ToolError> {
             ProjectDocument::decode(&storage.read(&path)?)
         };
-        let mut doc = read_snapshot(self.snapshot_path())
-            .or_else(|primary_error| read_snapshot(self.snapshot_backup_path()).map_err(|_| primary_error))?;
+        let mut doc = read_snapshot(self.snapshot_path()).or_else(|primary_error| {
+            read_snapshot(self.snapshot_backup_path()).map_err(|_| primary_error)
+        })?;
         let journal = storage.read(&self.journal_path()).unwrap_or_default();
 
         let mut cursor = 0usize;
@@ -498,8 +607,10 @@ impl AutosaveJournal {
                 had_torn_tail = true;
                 break;
             }
-            let len = u32::from_le_bytes(journal[cursor + 4..cursor + 8].try_into().unwrap()) as usize;
-            let expected_crc = u32::from_le_bytes(journal[cursor + 8..cursor + 12].try_into().unwrap());
+            let len =
+                u32::from_le_bytes(journal[cursor + 4..cursor + 8].try_into().unwrap()) as usize;
+            let expected_crc =
+                u32::from_le_bytes(journal[cursor + 8..cursor + 12].try_into().unwrap());
             let Some(end) = cursor.checked_add(12).and_then(|s| s.checked_add(len)) else {
                 had_torn_tail = true;
                 break;
@@ -619,7 +730,17 @@ mod tests {
         // Undo -> Redo -> Divergent edit clears redo.
         stack.undo(&mut doc).unwrap();
         assert_eq!(stack.redo_len(), 1);
-        stack.apply(&mut doc, 1, "diverge", vec![EditOp::SetSetting { key: "k".into(), value: FieldValue::Bool(true) }]).unwrap();
+        stack
+            .apply(
+                &mut doc,
+                1,
+                "diverge",
+                vec![EditOp::SetSetting {
+                    key: "k".into(),
+                    value: FieldValue::Bool(true),
+                }],
+            )
+            .unwrap();
         assert_eq!(stack.redo_len(), 0);
     }
 }

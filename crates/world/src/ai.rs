@@ -311,9 +311,7 @@ impl PerceptionMemory {
     pub fn upsert(&mut self, entry: MemoryEntry) {
         let keep = match self.entries.get(&entry.id) {
             None => true,
-            Some(old) => {
-                (entry.source, entry.observed_tick) >= (old.source, old.observed_tick)
-            }
+            Some(old) => (entry.source, entry.observed_tick) >= (old.source, old.observed_tick),
         };
         if keep {
             self.entries.insert(entry.id, entry);
@@ -451,7 +449,11 @@ impl NavMesh {
 
         let mut open = BinaryHeap::new();
         let h0 = h(start_poly);
-        open.push(HeapItem { f: h0, h_val: h0, poly: start_poly });
+        open.push(HeapItem {
+            f: h0,
+            h_val: h0,
+            poly: start_poly,
+        });
         let mut g_score = vec![f32::INFINITY; self.polys.len()];
         let mut came_from = vec![None; self.polys.len()];
         g_score[start_poly] = 0.0;
@@ -477,9 +479,11 @@ impl NavMesh {
                 if !portal.penalty.is_finite() || portal.neighbor >= self.polys.len() {
                     continue;
                 }
-                let step_cost =
-                    self.polys[cur.poly].center.distance(self.polys[portal.neighbor].center) / speed
-                        + portal.penalty.max(0.0);
+                let step_cost = self.polys[cur.poly]
+                    .center
+                    .distance(self.polys[portal.neighbor].center)
+                    / speed
+                    + portal.penalty.max(0.0);
                 let tent_g = base_g + step_cost;
                 if tent_g < g_score[portal.neighbor] {
                     g_score[portal.neighbor] = tent_g;
@@ -757,7 +761,11 @@ pub fn solve_orca_velocity(
 ///
 /// After two half-lives, a confidence of `1.0` decays to `0.25`.
 pub fn decay_confidence(initial: f32, elapsed_ticks: u64, half_life_ticks: f32) -> f32 {
-    if !initial.is_finite() || initial <= 0.0 || !half_life_ticks.is_finite() || half_life_ticks <= 0.0 {
+    if !initial.is_finite()
+        || initial <= 0.0
+        || !half_life_ticks.is_finite()
+        || half_life_ticks <= 0.0
+    {
         return 0.0;
     }
     initial * 0.5f32.powf(elapsed_ticks as f32 / half_life_ticks)

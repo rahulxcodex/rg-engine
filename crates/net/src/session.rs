@@ -121,9 +121,9 @@ pub fn matchmake_intact_parties(
         if rem_needed == 0 {
             if let Ok(gap) = u32::try_from(sk_a.abs_diff(sk_b))
                 && gap <= max_skill_gap
-                && best
-                    .as_ref()
-                    .is_none_or(|b| gap < b.skill_gap || (gap == b.skill_gap && wait_sum > *best_wait))
+                && best.as_ref().is_none_or(|b| {
+                    gap < b.skill_gap || (gap == b.skill_gap && wait_sum > *best_wait)
+                })
             {
                 *best_wait = wait_sum;
                 *best = Some(MatchAssignment {

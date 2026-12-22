@@ -66,7 +66,8 @@ fn rle_encode(input: &[u8]) -> Vec<u8> {
     while i < input.len() {
         let val = input[i];
         let mut run = 1u8;
-        while i + usize::from(run) < input.len() && input[i + usize::from(run)] == val && run < 255 {
+        while i + usize::from(run) < input.len() && input[i + usize::from(run)] == val && run < 255
+        {
             run += 1;
         }
         out.push(run);
@@ -76,12 +77,20 @@ fn rle_encode(input: &[u8]) -> Vec<u8> {
     out
 }
 
-fn rle_decode_bounded(input: &[u8], expected_len: u64, max_bytes: u64) -> Result<Vec<u8>, AssetError> {
+fn rle_decode_bounded(
+    input: &[u8],
+    expected_len: u64,
+    max_bytes: u64,
+) -> Result<Vec<u8>, AssetError> {
     if expected_len > max_bytes {
-        return Err(AssetError::Budget("decoded pack entry exceeds max_entry_bytes".into()));
+        return Err(AssetError::Budget(
+            "decoded pack entry exceeds max_entry_bytes".into(),
+        ));
     }
     if !input.len().is_multiple_of(2) {
-        return Err(AssetError::Verification("malformed RLE stream length".into()));
+        return Err(AssetError::Verification(
+            "malformed RLE stream length".into(),
+        ));
     }
     let mut out = Vec::with_capacity(expected_len.min(1024 * 1024) as usize);
     let mut i = 0;
@@ -92,13 +101,17 @@ fn rle_decode_bounded(input: &[u8], expected_len: u64, max_bytes: u64) -> Result
             return Err(AssetError::Verification("zero-length RLE run".into()));
         }
         if (out.len() as u64).saturating_add(count as u64) > expected_len {
-            return Err(AssetError::Verification("RLE decode exceeds declared length".into()));
+            return Err(AssetError::Verification(
+                "RLE decode exceeds declared length".into(),
+            ));
         }
         out.resize(out.len() + count, val);
         i += 2;
     }
     if out.len() as u64 != expected_len {
-        return Err(AssetError::Verification("RLE decoded length mismatch".into()));
+        return Err(AssetError::Verification(
+            "RLE decoded length mismatch".into(),
+        ));
     }
     Ok(out)
 }
@@ -151,7 +164,9 @@ impl ContentPack {
         let mut sorted: Vec<&(AssetMeta, CookedOutput)> = items.iter().collect();
         sorted.sort_by_key(|(m, _)| m.id);
         if sorted.windows(2).any(|w| w[0].0.id == w[1].0.id) {
-            return Err(AssetError::Invalid("duplicate AssetId in ContentPack::build".into()));
+            return Err(AssetError::Invalid(
+                "duplicate AssetId in ContentPack::build".into(),
+            ));
         }
         let mut dedup: BTreeMap<Sha256Digest, (u64, u64, u64, PackCompression)> = BTreeMap::new();
         let mut blob_data = Vec::new();
@@ -226,20 +241,30 @@ impl ContentPack {
     }
 
     /// Decodes and validates a pack against CRC-32 and [`ArchiveBounds`].
-    pub fn decode(partition: PackPartition, raw: &[u8], bounds: ArchiveBounds) -> Result<Self, AssetError> {
+    pub fn decode(
+        partition: PackPartition,
+        raw: &[u8],
+        bounds: ArchiveBounds,
+    ) -> Result<Self, AssetError> {
         const HEADER: usize = 4 + 2 + 4 + 8 + 8;
         const ENTRY: usize = 16 + 32 + 8 + 8 + 8 + 4;
         if raw.len() < HEADER + 4 || &raw[..4] != RGPK_MAGIC {
-            return Err(AssetError::Verification("invalid RGPK magic or truncated header".into()));
+            return Err(AssetError::Verification(
+                "invalid RGPK magic or truncated header".into(),
+            ));
         }
         let body = &raw[..raw.len() - 4];
         let expected_crc = u32::from_le_bytes(raw[raw.len() - 4..].try_into().unwrap());
         if crc32(body) != expected_crc {
-            return Err(AssetError::Verification("RGPK CRC-32 checksum mismatch".into()));
+            return Err(AssetError::Verification(
+                "RGPK CRC-32 checksum mismatch".into(),
+            ));
         }
         let version = u16::from_le_bytes(body[4..6].try_into().unwrap());
         if version != RGPK_VERSION {
-            return Err(AssetError::IncompatibleVersion(format!("unsupported RGPK version {version}")));
+            return Err(AssetError::IncompatibleVersion(format!(
+                "unsupported RGPK version {version}"
+            )));
         }
         let entry_count = u32::from_le_bytes(body[6..10].try_into().unwrap()) as usize;
         if entry_count > bounds.max_entries {
@@ -248,10 +273,16 @@ impl ContentPack {
         let unique_decoded_bytes = u64::from_le_bytes(body[10..18].try_into().unwrap());
         let blob_len = u64::from_le_bytes(body[18..26].try_into().unwrap());
         if unique_decoded_bytes > bounds.max_total_bytes {
-            return Err(AssetError::Budget("RGPK exceeds max_total_bytes bound".into()));
+            return Err(AssetError::Budget(
+                "RGPK exceeds max_total_bytes bound".into(),
+            ));
         }
         let table_end = HEADER
-            .checked_add(entry_count.checked_mul(ENTRY).ok_or_else(|| AssetError::Verification("entry table overflow".into()))?)
+            .checked_add(
+                entry_count
+                    .checked_mul(ENTRY)
+                    .ok_or_else(|| AssetError::Verification("entry table overflow".into()))?,
+            )
             .ok_or_else(|| AssetError::Verification("table offset overflow".into()))?;
         if body.len() < table_end || (body.len() - table_end) as u64 != blob_len {
             return Err(AssetError::Verification("RGPK blob length mismatch".into()));
@@ -260,12 +291,16 @@ impl ContentPack {
         let mut entries = Vec::with_capacity(entry_count);
         let mut cursor = HEADER;
         for _ in 0..entry_count {
-            let asset_id = AssetId(u128::from_le_bytes(body[cursor..cursor + 16].try_into().unwrap()));
+            let asset_id = AssetId(u128::from_le_bytes(
+                body[cursor..cursor + 16].try_into().unwrap(),
+            ));
             let mut h = [0u8; 32];
             h.copy_from_slice(&body[cursor + 16..cursor + 48]);
-            let blob_offset = u64::from_le_bytes(body[cursor + 48..cursor + 56].try_into().unwrap());
+            let blob_offset =
+                u64::from_le_bytes(body[cursor + 48..cursor + 56].try_into().unwrap());
             let stored_len = u64::from_le_bytes(body[cursor + 56..cursor + 64].try_into().unwrap());
-            let decoded_len = u64::from_le_bytes(body[cursor + 64..cursor + 72].try_into().unwrap());
+            let decoded_len =
+                u64::from_le_bytes(body[cursor + 64..cursor + 72].try_into().unwrap());
             let comp = PackCompression::from_u8(body[cursor + 72])
                 .ok_or_else(|| AssetError::Verification("invalid compression tag".into()))?;
             let rev = RevisionClass::from_u8(body[cursor + 73])
@@ -276,19 +311,31 @@ impl ContentPack {
                 _ => return Err(AssetError::Verification("invalid watchdog flag".into())),
             };
             if body[cursor + 75] != 0 {
-                return Err(AssetError::Verification("nonzero reserved byte in RGPK entry".into()));
+                return Err(AssetError::Verification(
+                    "nonzero reserved byte in RGPK entry".into(),
+                ));
             }
-            if blob_offset.checked_add(stored_len).is_none_or(|end| end > blob_len) {
-                return Err(AssetError::Verification("RGPK blob slice out of range".into()));
+            if blob_offset
+                .checked_add(stored_len)
+                .is_none_or(|end| end > blob_len)
+            {
+                return Err(AssetError::Verification(
+                    "RGPK blob slice out of range".into(),
+                ));
             }
             if decoded_len > bounds.max_entry_bytes {
-                return Err(AssetError::Budget("RGPK entry exceeds max_entry_bytes".into()));
+                return Err(AssetError::Budget(
+                    "RGPK entry exceeds max_entry_bytes".into(),
+                ));
             }
             if (stored_len == 0 && decoded_len > 0)
                 || (stored_len > 0
-                    && decoded_len > stored_len.saturating_mul(u64::from(bounds.max_expansion_ratio)))
+                    && decoded_len
+                        > stored_len.saturating_mul(u64::from(bounds.max_expansion_ratio)))
             {
-                return Err(AssetError::Budget("RGPK entry exceeds max expansion ratio".into()));
+                return Err(AssetError::Budget(
+                    "RGPK entry exceeds max expansion ratio".into(),
+                ));
             }
             entries.push(PackEntry {
                 asset_id,
@@ -308,7 +355,8 @@ impl ContentPack {
             ));
         }
         // Verify deduplicated blob aliases agree on metadata and match header unique_decoded_bytes.
-        let mut seen_blobs: BTreeMap<u64, (Sha256Digest, u64, u64, PackCompression)> = BTreeMap::new();
+        let mut seen_blobs: BTreeMap<u64, (Sha256Digest, u64, u64, PackCompression)> =
+            BTreeMap::new();
         let mut computed_unique_decoded = 0u64;
         for e in &entries {
             if let Some(prev) = seen_blobs.get(&e.blob_offset) {
@@ -361,8 +409,12 @@ impl ContentPack {
             .ok_or_else(|| AssetError::Verification("truncated blob slice".into()))?;
         let decoded = match entry.compression {
             PackCompression::None => {
-                if slice.len() as u64 != entry.decoded_len || entry.decoded_len > bounds.max_entry_bytes {
-                    return Err(AssetError::Verification("uncompressed length mismatch".into()));
+                if slice.len() as u64 != entry.decoded_len
+                    || entry.decoded_len > bounds.max_entry_bytes
+                {
+                    return Err(AssetError::Verification(
+                        "uncompressed length mismatch".into(),
+                    ));
                 }
                 slice.to_vec()
             }
@@ -565,7 +617,11 @@ mod tests {
             is_mandatory_cover: true,
             is_watchdog_candidate: false,
         };
-        let m2 = AssetMeta { id: AssetId(2), logical_path: "b".into(), ..m1.clone() };
+        let m2 = AssetMeta {
+            id: AssetId(2),
+            logical_path: "b".into(),
+            ..m1.clone()
+        };
         let o1 = CookedOutput {
             id: AssetId(1),
             build_key: BuildKey(hash),
@@ -573,19 +629,33 @@ mod tests {
             revision_class: RevisionClass::Gameplay,
             bytes: shared.clone(),
         };
-        let o2 = CookedOutput { id: AssetId(2), ..o1.clone() };
+        let o2 = CookedOutput {
+            id: AssetId(2),
+            ..o1.clone()
+        };
 
-        let pack = ContentPack::build(PackPartition::SharedGameplay, &[(m1, o1), (m2, o2)]).unwrap();
+        let pack =
+            ContentPack::build(PackPartition::SharedGameplay, &[(m1, o1), (m2, o2)]).unwrap();
         // Deduplicated + RLE compressed dramatically smaller than 8192 bytes!
         assert!(pack.stored_bytes < 100);
         let encoded = pack.encode();
-        let bounds = ArchiveBounds { max_expansion_ratio: 200, ..ArchiveBounds::default() };
+        let bounds = ArchiveBounds {
+            max_expansion_ratio: 200,
+            ..ArchiveBounds::default()
+        };
         let decoded = ContentPack::decode(PackPartition::SharedGameplay, &encoded, bounds).unwrap();
         assert_eq!(decoded.read_asset(AssetId(1), bounds).unwrap(), shared);
         assert_eq!(decoded.read_asset(AssetId(2), bounds).unwrap(), shared);
 
         // Expansion ratio bomb guard rejects tiny RLE expanding 200x under default limit 16.
-        assert!(ContentPack::decode(PackPartition::SharedGameplay, &encoded, ArchiveBounds::default()).is_err());
+        assert!(
+            ContentPack::decode(
+                PackPartition::SharedGameplay,
+                &encoded,
+                ArchiveBounds::default()
+            )
+            .is_err()
+        );
 
         // Single-bit flip detected by CRC-32.
         let mut corrupt = encoded;

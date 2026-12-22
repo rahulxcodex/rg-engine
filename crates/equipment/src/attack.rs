@@ -193,7 +193,8 @@ impl ActiveProjectile {
         }
         if self.remaining_penetration >= material_resistance && material_resistance >= 0.0 {
             self.remaining_penetration -= material_resistance;
-            let atten = (1.0 - (material_resistance / profile.penetration_power.max(1e-3))).clamp(0.2, 1.0);
+            let atten =
+                (1.0 - (material_resistance / profile.penetration_power.max(1e-3))).clamp(0.2, 1.0);
             self.velocity *= atten;
             return "penetrate";
         }

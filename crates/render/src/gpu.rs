@@ -610,7 +610,8 @@ impl Renderer {
             wgpu::BufferUsages::VERTEX,
             &instance_data,
         );
-        let active_cascades = (self.settings.shadow_cascades as usize).min(self.shadow.layers.len());
+        let active_cascades =
+            (self.settings.shadow_cascades as usize).min(self.shadow.layers.len());
         for (index, layer) in self.shadow.layers.iter().take(active_cascades).enumerate() {
             frame.shadow_params[3] = index as f32;
             let uniform = buffer(

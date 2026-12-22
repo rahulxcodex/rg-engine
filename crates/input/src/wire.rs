@@ -805,7 +805,8 @@ pub fn decode_input_bundle_v2(bytes: &[u8]) -> Result<InputBundle, WireError> {
             let dyaw = unzigzag_i64(read_varint_u64(&mut r)?);
             let dpitch = unzigzag_i64(read_varint_u64(&mut r)?);
             (
-                i32::try_from(i64::from(prev_yaw) + dyaw).map_err(|_| WireError::ValueOutOfRange)?,
+                i32::try_from(i64::from(prev_yaw) + dyaw)
+                    .map_err(|_| WireError::ValueOutOfRange)?,
                 i16::try_from(i64::from(prev_pitch) + dpitch)
                     .map_err(|_| WireError::ValueOutOfRange)?,
             )
@@ -942,7 +943,10 @@ mod tests {
                 edges_truncated: false,
                 held_mask: 1u64 << ActionId::Sprint.bit_index().unwrap(),
                 aim_assist: if i == 2 {
-                    AimAssistAdjustment { yaw_q: 12, pitch_q: -3 }
+                    AimAssistAdjustment {
+                        yaw_q: 12,
+                        pitch_q: -3,
+                    }
                 } else {
                     AimAssistAdjustment::default()
                 },
@@ -957,9 +961,17 @@ mod tests {
         };
         let v1 = encode_input_bundle(&bundle).unwrap();
         let mut v2 = encode_input_bundle_v2(&bundle).unwrap();
-        assert!(v2.len() < v1.len(), "v2={} should be smaller than v1={}", v2.len(), v1.len());
+        assert!(
+            v2.len() < v1.len(),
+            "v2={} should be smaller than v1={}",
+            v2.len(),
+            v1.len()
+        );
         assert_eq!(decode_input_bundle_v2(&v2).unwrap(), bundle);
         v2[4] ^= 0x01;
-        assert_eq!(decode_input_bundle_v2(&v2), Err(WireError::ChecksumMismatch));
+        assert_eq!(
+            decode_input_bundle_v2(&v2),
+            Err(WireError::ChecksumMismatch)
+        );
     }
 }

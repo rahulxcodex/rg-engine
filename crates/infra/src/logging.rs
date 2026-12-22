@@ -81,7 +81,12 @@ pub struct StructuredLogger {
 
 impl StructuredLogger {
     /// Creates a logger keeping at most `max_records` in its ring buffer.
-    pub fn new(build_id: impl Into<String>, max_records: usize, window_ticks: u64, max_per_window: u32) -> Self {
+    pub fn new(
+        build_id: impl Into<String>,
+        max_records: usize,
+        window_ticks: u64,
+        max_per_window: u32,
+    ) -> Self {
         Self {
             build_id: build_id.into(),
             max_records: max_records.max(1),
@@ -159,8 +164,9 @@ impl StructuredLogger {
             if let Some(evicted) = self.rate.remove(&oldest_key) {
                 self.rate_evictions = self.rate_evictions.saturating_add(1);
                 self.pending_overflow_evictions = self.pending_overflow_evictions.saturating_add(1);
-                self.pending_overflow_suppressed =
-                    self.pending_overflow_suppressed.saturating_add(evicted.suppressed);
+                self.pending_overflow_suppressed = self
+                    .pending_overflow_suppressed
+                    .saturating_add(evicted.suppressed);
             }
         }
     }
@@ -230,8 +236,9 @@ impl StructuredLogger {
                     self.rate_evictions = self.rate_evictions.saturating_add(1);
                     self.pending_overflow_evictions =
                         self.pending_overflow_evictions.saturating_add(1);
-                    self.pending_overflow_suppressed =
-                        self.pending_overflow_suppressed.saturating_add(evicted.suppressed);
+                    self.pending_overflow_suppressed = self
+                        .pending_overflow_suppressed
+                        .saturating_add(evicted.suppressed);
                 }
             }
             self.rate.insert(
@@ -316,8 +323,7 @@ fn redact_authorization_headers(input: &str) -> String {
             && bytes[i..i + NEEDLE.len()].eq_ignore_ascii_case(NEEDLE)
         {
             let mut val_start = i + NEEDLE.len();
-            while val_start < bytes.len()
-                && (bytes[val_start] == b' ' || bytes[val_start] == b'\t')
+            while val_start < bytes.len() && (bytes[val_start] == b' ' || bytes[val_start] == b'\t')
             {
                 val_start += 1;
             }
@@ -370,9 +376,7 @@ fn redact_authorization_headers(input: &str) -> String {
                             | "oauth"
                     );
                     let tok2_is_kv = tok2.trim_end_matches('=').contains('=');
-                    if !tok2.is_empty()
-                        && (known_scheme || (!tok1.contains('=') && !tok2_is_kv))
-                    {
+                    if !tok2.is_empty() && (known_scheme || (!tok1.contains('=') && !tok2_is_kv)) {
                         val_end = tok2_end;
                     }
                 }
@@ -421,9 +425,7 @@ fn redact_kv_prefixes(input: &str, needles: &[&str]) -> String {
                 rebuilt.push_str(&out[cursor..key_end]);
                 rebuilt.push_str("[REDACTED]");
                 let mut val_end = key_end;
-                if needle.eq_ignore_ascii_case("private_pos=")
-                    && out[key_end..].starts_with('(')
-                {
+                if needle.eq_ignore_ascii_case("private_pos=") && out[key_end..].starts_with('(') {
                     let mut depth = 0i32;
                     for ch in out[key_end..].chars() {
                         val_end += ch.len_utf8();
@@ -721,7 +723,8 @@ impl DegradationController {
         };
         let p99 = nearest_rank_percentile(frame_ms_samples, 0.99).unwrap_or(p95);
         let over = p95 > self.target_frame_ms || p99 > self.target_frame_ms * 1.5;
-        let comfortably_under = p95 <= self.target_frame_ms * 0.80 && p99 <= self.target_frame_ms * 1.20;
+        let comfortably_under =
+            p95 <= self.target_frame_ms * 0.80 && p99 <= self.target_frame_ms * 1.20;
 
         if over {
             self.over_budget_streak += 1;
@@ -732,7 +735,8 @@ impl DegradationController {
                     DegradationLevel::Full => DegradationLevel::ReduceOptionalEffects,
                     DegradationLevel::ReduceOptionalEffects => DegradationLevel::ReduceShadowRange,
                     DegradationLevel::ReduceShadowRange => DegradationLevel::ReduceRenderScale,
-                    DegradationLevel::ReduceRenderScale | DegradationLevel::ReduceOptionalTextures => {
+                    DegradationLevel::ReduceRenderScale
+                    | DegradationLevel::ReduceOptionalTextures => {
                         DegradationLevel::ReduceOptionalTextures
                     }
                 };
@@ -746,7 +750,9 @@ impl DegradationController {
                     DegradationLevel::ReduceOptionalTextures => DegradationLevel::ReduceRenderScale,
                     DegradationLevel::ReduceRenderScale => DegradationLevel::ReduceShadowRange,
                     DegradationLevel::ReduceShadowRange => DegradationLevel::ReduceOptionalEffects,
-                    DegradationLevel::ReduceOptionalEffects | DegradationLevel::Full => DegradationLevel::Full,
+                    DegradationLevel::ReduceOptionalEffects | DegradationLevel::Full => {
+                        DegradationLevel::Full
+                    }
                 };
             }
         } else {
@@ -806,7 +812,11 @@ mod tests {
             "later",
         ));
         assert!(logger.records()[0].message.contains("token=[REDACTED]"));
-        assert!(logger.records()[0].message.contains("private_pos=[REDACTED]"));
+        assert!(
+            logger.records()[0]
+                .message
+                .contains("private_pos=[REDACTED]")
+        );
         assert_eq!(logger.records()[1].suppressed_repeats, 1);
         assert!(logger.export_consented().is_none());
         logger.diagnostics_consent = true;
@@ -820,23 +830,27 @@ mod tests {
         assert_eq!(nearest_rank_percentile(&vals, 0.99), Some(20.0));
 
         let mut ctl = DegradationController::new(16.67, 1, 2);
-        assert_eq!(ctl.update(&[20.0; 20]), DegradationLevel::ReduceOptionalEffects);
+        assert_eq!(
+            ctl.update(&[20.0; 20]),
+            DegradationLevel::ReduceOptionalEffects
+        );
         assert_eq!(ctl.update(&[20.0; 20]), DegradationLevel::ReduceShadowRange);
         assert_eq!(ctl.update(&[10.0; 20]), DegradationLevel::ReduceShadowRange);
-        assert_eq!(ctl.update(&[10.0; 20]), DegradationLevel::ReduceOptionalEffects);
+        assert_eq!(
+            ctl.update(&[10.0; 20]),
+            DegradationLevel::ReduceOptionalEffects
+        );
     }
 
     #[test]
     fn redact_authorization_and_coordinates() {
-        let out = StructuredLogger::redact_sensitive(
-            "Authorization: Bearer live-secret-token user=ok",
-        );
+        let out =
+            StructuredLogger::redact_sensitive("Authorization: Bearer live-secret-token user=ok");
         assert_eq!(out, "Authorization: [REDACTED] user=ok");
         assert!(!out.contains("live-secret-token"));
 
-        let basic = StructuredLogger::redact_sensitive(
-            "Authorization: Basic dXNlcjpwYXNz==, status=401",
-        );
+        let basic =
+            StructuredLogger::redact_sensitive("Authorization: Basic dXNlcjpwYXNz==, status=401");
         assert_eq!(basic, "Authorization: [REDACTED], status=401");
 
         let digest = StructuredLogger::redact_sensitive(

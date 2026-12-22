@@ -123,7 +123,9 @@ impl EquippedInstance {
             WeaponStage::Cycling { ready_at_tick } => ready_at_tick,
             _ => tick,
         };
-        let draw_ready = tick.saturating_add(u64::from(def.draw_ticks)).max(cycle_floor);
+        let draw_ready = tick
+            .saturating_add(u64::from(def.draw_ticks))
+            .max(cycle_floor);
         self.stage = if draw_ready <= tick {
             WeaponStage::Ready
         } else {

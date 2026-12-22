@@ -152,7 +152,10 @@ impl JobScheduler {
             indegree.insert(s.id, deps.len());
             for d in deps {
                 if !present.contains(&d) {
-                    return Err(InfraError::Missing(format!("job {:?} depends on missing {:?}", s.id, d)));
+                    return Err(InfraError::Missing(format!(
+                        "job {:?} depends on missing {:?}",
+                        s.id, d
+                    )));
                 }
                 adj.entry(d).or_default().push(s.id);
             }
@@ -224,7 +227,10 @@ impl JobScheduler {
                         }
                     }
                 } else {
-                    return Err(InfraError::Missing(format!("job {:?} missing dependency {:?}", s.id, d)));
+                    return Err(InfraError::Missing(format!(
+                        "job {:?} missing dependency {:?}",
+                        s.id, d
+                    )));
                 }
             }
             indegree.insert(s.id, rem);
@@ -251,13 +257,19 @@ impl JobScheduler {
             }
         }
         if visited != specs.len() {
-            return Err(InfraError::Cycle("submitted job batch contains a cycle".into()));
+            return Err(InfraError::Cycle(
+                "submitted job batch contains a cycle".into(),
+            ));
         }
 
         for (mut spec, deps) in specs.into_iter().zip(normalized_deps) {
             let rem = *indegree.get(&spec.id).unwrap();
             for d in deps {
-                if self.jobs.get(&d).is_none_or(|e| e.state != JobState::Completed) {
+                if self
+                    .jobs
+                    .get(&d)
+                    .is_none_or(|e| e.state != JobState::Completed)
+                {
                     self.dependents.entry(d).or_default().push(spec.id);
                 }
             }
@@ -302,7 +314,11 @@ impl JobScheduler {
 
         for (_, _, id) in candidates {
             let entry = self.jobs.get_mut(&id).unwrap();
-            match budget.reserve(entry.spec.memory_pool, entry.spec.memory_bytes, entry.spec.world_gen) {
+            match budget.reserve(
+                entry.spec.memory_pool,
+                entry.spec.memory_bytes,
+                entry.spec.world_gen,
+            ) {
                 Ok(res) => {
                     entry.reservation = Some(res);
                     entry.state = JobState::Running { slices_done: 0 };
@@ -321,7 +337,9 @@ impl JobScheduler {
             return false;
         };
         if let JobState::Running { slices_done } = &mut entry.state {
-            *slices_done = slices_done.saturating_add(max_slices.max(1)).min(entry.spec.total_slices);
+            *slices_done = slices_done
+                .saturating_add(max_slices.max(1))
+                .min(entry.spec.total_slices);
             return *slices_done >= entry.spec.total_slices;
         }
         false
@@ -473,37 +491,39 @@ impl<T: Send + 'static> ThreadJobExecutor<T> {
         for _ in 0..count {
             let shared_w = Arc::clone(&shared);
             let tx = result_tx.clone();
-            workers.push(std::thread::spawn(move || loop {
-                let task = {
-                    let (lock, cv) = &*shared_w;
-                    let mut guard = match lock.lock() {
-                        Ok(g) => g,
-                        Err(e) => e.into_inner(),
-                    };
-                    while guard.tasks.is_empty() && !guard.stop {
-                        guard = match cv.wait(guard) {
+            workers.push(std::thread::spawn(move || {
+                loop {
+                    let task = {
+                        let (lock, cv) = &*shared_w;
+                        let mut guard = match lock.lock() {
                             Ok(g) => g,
                             Err(e) => e.into_inner(),
                         };
-                    }
-                    if let Some(t) = guard.tasks.pop_front() {
-                        t
-                    } else if guard.stop {
-                        break;
-                    } else {
-                        continue;
-                    }
-                };
-                let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(task.work))
-                    .ok()
-                    .map(|payload| JobResult {
-                        job_id: task.job_id,
-                        owner: task.owner,
-                        world_gen: task.world_gen,
-                        input_revision: task.input_revision,
-                        payload,
-                    });
-                let _ = tx.send(result);
+                        while guard.tasks.is_empty() && !guard.stop {
+                            guard = match cv.wait(guard) {
+                                Ok(g) => g,
+                                Err(e) => e.into_inner(),
+                            };
+                        }
+                        if let Some(t) = guard.tasks.pop_front() {
+                            t
+                        } else if guard.stop {
+                            break;
+                        } else {
+                            continue;
+                        }
+                    };
+                    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(task.work))
+                        .ok()
+                        .map(|payload| JobResult {
+                            job_id: task.job_id,
+                            owner: task.owner,
+                            world_gen: task.world_gen,
+                            input_revision: task.input_revision,
+                            payload,
+                        });
+                    let _ = tx.send(result);
+                }
             }));
         }
         Self {
@@ -564,7 +584,10 @@ impl<T: Send + 'static> ThreadJobExecutor<T> {
 
     /// Waits for the next job. Returns `None` if it panicked or the result channel closed.
     pub fn recv_result(&self) -> Option<JobResult<T>> {
-        self.result_rx.recv().ok().and_then(|result| self.collect(result))
+        self.result_rx
+            .recv()
+            .ok()
+            .and_then(|result| self.collect(result))
     }
 }
 
@@ -734,47 +757,49 @@ impl ThreadPoolExecutor {
         let mut workers = Vec::with_capacity(count);
         for worker_id in 0..count {
             let shared_clone = std::sync::Arc::clone(&shared);
-            workers.push(std::thread::spawn(move || loop {
-                // 1. Try local queue first (LIFO for cache warmth).
-                let local = shared_clone.queues[worker_id]
-                    .lock()
-                    .ok()
-                    .and_then(|mut q| q.pop_back());
-                if let Some(task) = local {
-                    task();
-                    continue;
-                }
-                // 2. Steal oldest task (FIFO) from another worker queue.
-                let mut stolen = None;
-                for offset in 1..shared_clone.queues.len() {
-                    let victim = (worker_id + offset) % shared_clone.queues.len();
-                    if let Ok(mut q) = shared_clone.queues[victim].lock()
-                        && let Some(task) = q.pop_front()
-                    {
-                        stolen = Some(task);
-                        break;
+            workers.push(std::thread::spawn(move || {
+                loop {
+                    // 1. Try local queue first (LIFO for cache warmth).
+                    let local = shared_clone.queues[worker_id]
+                        .lock()
+                        .ok()
+                        .and_then(|mut q| q.pop_back());
+                    if let Some(task) = local {
+                        task();
+                        continue;
                     }
-                }
-                if let Some(task) = stolen {
-                    task();
-                    continue;
-                }
-                // 3. Park until new work arrives or shutdown is requested.
-                if shared_clone
-                    .shutdown
-                    .load(std::sync::atomic::Ordering::Acquire)
-                {
-                    break;
-                }
-                if let Ok(guard) = shared_clone.queues[worker_id].lock()
-                    && guard.is_empty()
-                    && !shared_clone
+                    // 2. Steal oldest task (FIFO) from another worker queue.
+                    let mut stolen = None;
+                    for offset in 1..shared_clone.queues.len() {
+                        let victim = (worker_id + offset) % shared_clone.queues.len();
+                        if let Ok(mut q) = shared_clone.queues[victim].lock()
+                            && let Some(task) = q.pop_front()
+                        {
+                            stolen = Some(task);
+                            break;
+                        }
+                    }
+                    if let Some(task) = stolen {
+                        task();
+                        continue;
+                    }
+                    // 3. Park until new work arrives or shutdown is requested.
+                    if shared_clone
                         .shutdown
                         .load(std::sync::atomic::Ordering::Acquire)
-                {
-                    let _ = shared_clone
-                        .notify
-                        .wait_timeout(guard, std::time::Duration::from_millis(2));
+                    {
+                        break;
+                    }
+                    if let Ok(guard) = shared_clone.queues[worker_id].lock()
+                        && guard.is_empty()
+                        && !shared_clone
+                            .shutdown
+                            .load(std::sync::atomic::Ordering::Acquire)
+                    {
+                        let _ = shared_clone
+                            .notify
+                            .wait_timeout(guard, std::time::Duration::from_millis(2));
+                    }
                 }
             }));
         }
@@ -833,8 +858,14 @@ mod tests {
 
     #[test]
     fn kahn_rejects_cycles_and_scheduler_respects_memory_and_cancel() {
-        let cyclic = vec![spec(1, JobPriority::Normal, 10, vec![2], 10), spec(2, JobPriority::Normal, 10, vec![1], 10)];
-        assert!(matches!(JobScheduler::validate_dag_kahn(&cyclic), Err(InfraError::Cycle(_))));
+        let cyclic = vec![
+            spec(1, JobPriority::Normal, 10, vec![2], 10),
+            spec(2, JobPriority::Normal, 10, vec![1], 10),
+        ];
+        assert!(matches!(
+            JobScheduler::validate_dag_kahn(&cyclic),
+            Err(InfraError::Cycle(_))
+        ));
 
         let mut budget = MemoryBudget::new(100, 0);
         let mut sched = JobScheduler::new(1);

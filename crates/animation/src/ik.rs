@@ -44,9 +44,7 @@ pub fn solve_two_bone_ik(
     let max_d = (upper_len + lower_len - margin).max(min_d);
     let to_target = target - root;
     let raw_dist = to_target.length();
-    let dir = to_target
-        .try_normalize()
-        .unwrap_or(Vec3::NEG_Y);
+    let dir = to_target.try_normalize().unwrap_or(Vec3::NEG_Y);
     let clamped = raw_dist < min_d || raw_dist > max_d;
     let dist = raw_dist.clamp(min_d, max_d);
     let end = root + dir * dist;
@@ -70,7 +68,10 @@ pub fn solve_two_bone_ik(
             (ortho - dir * dir.dot(ortho)).normalize()
         })
     });
-    let bend_normal = dir.cross(bend_dir).try_normalize().unwrap_or(safe_last_normal);
+    let bend_normal = dir
+        .cross(bend_dir)
+        .try_normalize()
+        .unwrap_or(safe_last_normal);
     let mid = root + dir * (upper_len * cos_a) + bend_dir * (upper_len * sin_a);
     Ok(TwoBoneIkResult {
         root,
@@ -116,13 +117,17 @@ pub fn solve_fabrik(
         // Backward pass (end effector -> root).
         points[last] = target;
         for i in (0..last).rev() {
-            let dir = (points[i] - points[i + 1]).try_normalize().unwrap_or(Vec3::Y);
+            let dir = (points[i] - points[i + 1])
+                .try_normalize()
+                .unwrap_or(Vec3::Y);
             points[i] = points[i + 1] + dir * lengths[i];
         }
         // Forward pass (root -> end effector).
         points[0] = root;
         for i in 0..last {
-            let dir = (points[i + 1] - points[i]).try_normalize().unwrap_or(Vec3::Y);
+            let dir = (points[i + 1] - points[i])
+                .try_normalize()
+                .unwrap_or(Vec3::Y);
             points[i + 1] = points[i] + dir * lengths[i];
         }
     }
@@ -209,9 +214,18 @@ pub struct SpringDamperVec3 {
 impl SpringDamperVec3 {
     /// Steps each axis independently toward `target` using the exact critically damped solution.
     pub fn step(&mut self, target: Vec3, omega: f32, dt_sec: f32) -> Vec3 {
-        let mut sx = SpringDamper { value: self.value.x, velocity: self.velocity.x };
-        let mut sy = SpringDamper { value: self.value.y, velocity: self.velocity.y };
-        let mut sz = SpringDamper { value: self.value.z, velocity: self.velocity.z };
+        let mut sx = SpringDamper {
+            value: self.value.x,
+            velocity: self.velocity.x,
+        };
+        let mut sy = SpringDamper {
+            value: self.value.y,
+            velocity: self.velocity.y,
+        };
+        let mut sz = SpringDamper {
+            value: self.value.z,
+            velocity: self.velocity.z,
+        };
         self.value = Vec3::new(
             sx.step(target.x, omega, dt_sec),
             sy.step(target.y, omega, dt_sec),
@@ -229,7 +243,9 @@ pub fn apply_masked_layer(
     mask_weights: &[f32],
 ) -> Result<Vec<LocalJointPose>, AnimationError> {
     if base.len() != overlay.len() || base.len() != mask_weights.len() {
-        return Err(AnimationError::Invalid("layer pose or mask length mismatch"));
+        return Err(AnimationError::Invalid(
+            "layer pose or mask length mismatch",
+        ));
     }
     Ok(base
         .iter()
@@ -240,8 +256,17 @@ pub fn apply_masked_layer(
 }
 
 /// Applies bounded additive aim/breathing/recoil rotation relative to a reference pose (`05.3`).
-pub fn apply_additive_rotation(base: LocalJointPose, reference: Quat, sample: Quat, weight: f32) -> LocalJointPose {
-    let w = if weight.is_finite() { weight.clamp(0.0, 1.0) } else { 0.0 };
+pub fn apply_additive_rotation(
+    base: LocalJointPose,
+    reference: Quat,
+    sample: Quat,
+    weight: f32,
+) -> LocalJointPose {
+    let w = if weight.is_finite() {
+        weight.clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
     let delta = sample.normalize() * reference.normalize().conjugate();
     let scaled = Quat::IDENTITY.slerp(delta, w).normalize();
     LocalJointPose {
@@ -257,19 +282,30 @@ pub fn clamp_pelvis_drop(left_foot_delta_y: f32, right_foot_delta_y: f32, max_dr
 }
 
 /// Applies bounded facial/speech morph weights in mesh space before skinning (`05.3`).
-pub fn apply_morph_weights(base_positions: &[Vec3], deltas: &[(&[Vec3], f32)]) -> Result<Vec<Vec3>, AnimationError> {
+pub fn apply_morph_weights(
+    base_positions: &[Vec3],
+    deltas: &[(&[Vec3], f32)],
+) -> Result<Vec<Vec3>, AnimationError> {
     if base_positions.iter().any(|p| !p.is_finite()) {
-        return Err(AnimationError::Invalid("non-finite base position in morph target"));
+        return Err(AnimationError::Invalid(
+            "non-finite base position in morph target",
+        ));
     }
     let mut out = base_positions.to_vec();
     for &(shape, raw_w) in deltas {
         if shape.len() != out.len() {
-            return Err(AnimationError::Invalid("morph target vertex count mismatch"));
+            return Err(AnimationError::Invalid(
+                "morph target vertex count mismatch",
+            ));
         }
         if shape.iter().any(|d| !d.is_finite()) {
             return Err(AnimationError::Invalid("non-finite delta in morph target"));
         }
-        let w = if raw_w.is_finite() { raw_w.clamp(0.0, 1.0) } else { 0.0 };
+        let w = if raw_w.is_finite() {
+            raw_w.clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
         if w > 0.0 {
             for (p, &d) in out.iter_mut().zip(shape.iter()) {
                 *p += d * w;
@@ -298,7 +334,12 @@ impl FootLockState {
         world_probe_pos: Vec3,
         teleported: bool,
     ) {
-        if teleported || !support_interval_active || support_entity.is_none() || !world_probe_pos.is_finite() || !support_world_pos.is_finite() {
+        if teleported
+            || !support_interval_active
+            || support_entity.is_none()
+            || !world_probe_pos.is_finite()
+            || !support_world_pos.is_finite()
+        {
             self.release();
             return;
         }
@@ -312,7 +353,8 @@ impl FootLockState {
 
     /// Current world-space locked target given the support's current world position.
     pub fn world_target(&self, support_world_pos: Vec3) -> Option<Vec3> {
-        self.planted.then_some(support_world_pos + self.local_target)
+        self.planted
+            .then_some(support_world_pos + self.local_target)
     }
 
     /// Releases any planted foot target immediately (on lift-off, teleport, or restore).

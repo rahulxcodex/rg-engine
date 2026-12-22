@@ -56,19 +56,29 @@ fn duplicate_hud_id_rejected_and_marker_revocation_clears_immediately() {
         id,
         layer: 0,
         sibling: 0,
-        rect: Viewport { x: 0, y: 0, width: 10, height: 10 },
+        rect: Viewport {
+            x: 0,
+            y: 0,
+            width: 10,
+            height: 10,
+        },
         clip: None,
         color: glam::Vec4::ONE,
     };
-    let id = FrameIdentity { epoch: 1, tick: 1, audience: 0, disclosure_revision: 0 };
+    let id = FrameIdentity {
+        epoch: 1,
+        tick: 1,
+        audience: 0,
+        disclosure_revision: 0,
+    };
     assert!(AuthorizedView::publish(id, empty_view(1, vec![quad(7), quad(7)], vec![])).is_err());
 
     let mut separated = quad(7);
     separated.layer = 1;
-    assert!(AuthorizedView::publish(
-        id,
-        empty_view(1, vec![quad(7), quad(8), separated], vec![]),
-    ).is_err());
+    assert!(
+        AuthorizedView::publish(id, empty_view(1, vec![quad(7), quad(8), separated], vec![]),)
+            .is_err()
+    );
 
     let mut markers = vec![HudMarker {
         id: 1,
@@ -86,13 +96,21 @@ fn duplicate_hud_id_rejected_and_marker_revocation_clears_immediately() {
 
     assert_eq!(clamp_resource_bar(150.0, 100.0), Some(1.0));
     assert_eq!(clamp_resource_bar(50.0, 0.0), None);
-    let acc = AccessibilityOptions { reduced_motion: true, high_contrast: true };
+    let acc = AccessibilityOptions {
+        reduced_motion: true,
+        high_contrast: true,
+    };
     assert_eq!(acc.camera_decoration_scale(), 0.0);
 }
 
 #[test]
 fn orthographic_safe_viewport_and_hud_anchor_nested_clip() {
-    let safe = Viewport { x: 40, y: 20, width: 800, height: 400 };
+    let safe = Viewport {
+        x: 40,
+        y: 20,
+        width: 800,
+        height: 400,
+    };
     let mat = Camera::orthographic_safe_viewport(safe, 1280.0, 720.0, 0.0, 10.0).unwrap();
     assert!(mat.is_finite());
 
@@ -102,9 +120,22 @@ fn orthographic_safe_viewport_and_hud_anchor_nested_clip() {
         offset_min: Vec2::ZERO,
         offset_max: Vec2::ZERO,
     };
-    let clip = Viewport { x: 0, y: 0, width: 600, height: 100 };
+    let clip = Viewport {
+        x: 0,
+        y: 0,
+        width: 600,
+        height: 100,
+    };
     let resolved = anchor.resolve(safe, clip).unwrap();
-    assert_eq!(resolved, Viewport { x: 440, y: 20, width: 160, height: 80 });
+    assert_eq!(
+        resolved,
+        Viewport {
+            x: 440,
+            y: 20,
+            width: 160,
+            height: 80
+        }
+    );
 }
 
 #[test]
@@ -158,32 +189,90 @@ fn select_lights_retains_distant_light_when_under_cap() {
 
 #[test]
 fn frame_graph_transient_lifetimes_allow_non_overlapping_aliasing() {
-    let depth = Resource { key: "depth", format: Format::Depth };
-    let hdr_a = Resource { key: "hdr_a", format: Format::LinearHdr };
-    let hdr_b = Resource { key: "hdr_b", format: Format::LinearHdr };
-    let out = Resource { key: "out", format: Format::Output };
-    let history = Resource { key: "history", format: Format::LinearHdr };
+    let depth = Resource {
+        key: "depth",
+        format: Format::Depth,
+    };
+    let hdr_a = Resource {
+        key: "hdr_a",
+        format: Format::LinearHdr,
+    };
+    let hdr_b = Resource {
+        key: "hdr_b",
+        format: Format::LinearHdr,
+    };
+    let out = Resource {
+        key: "out",
+        format: Format::Output,
+    };
+    let history = Resource {
+        key: "history",
+        format: Format::LinearHdr,
+    };
 
-    static DEPTH_W: [Resource; 1] = [Resource { key: "depth", format: Format::Depth }];
-    static HDR_A_W: [Resource; 1] = [Resource { key: "hdr_a", format: Format::LinearHdr }];
-    static HDR_A_R: [Resource; 1] = [Resource { key: "hdr_a", format: Format::LinearHdr }];
-    static HDR_B_W: [Resource; 1] = [Resource { key: "hdr_b", format: Format::LinearHdr }];
+    static DEPTH_W: [Resource; 1] = [Resource {
+        key: "depth",
+        format: Format::Depth,
+    }];
+    static HDR_A_W: [Resource; 1] = [Resource {
+        key: "hdr_a",
+        format: Format::LinearHdr,
+    }];
+    static HDR_A_R: [Resource; 1] = [Resource {
+        key: "hdr_a",
+        format: Format::LinearHdr,
+    }];
+    static HDR_B_W: [Resource; 1] = [Resource {
+        key: "hdr_b",
+        format: Format::LinearHdr,
+    }];
     static HIST_R: [Resource; 2] = [
-        Resource { key: "hdr_b", format: Format::LinearHdr },
-        Resource { key: "history", format: Format::LinearHdr },
+        Resource {
+            key: "hdr_b",
+            format: Format::LinearHdr,
+        },
+        Resource {
+            key: "history",
+            format: Format::LinearHdr,
+        },
     ];
-    static OUT_W: [Resource; 1] = [Resource { key: "out", format: Format::Output }];
+    static OUT_W: [Resource; 1] = [Resource {
+        key: "out",
+        format: Format::Output,
+    }];
     let _ = (depth, hdr_a, hdr_b, out);
 
     let passes = [
-        Pass { key: "0_zpre", reads: &[], writes: &DEPTH_W },
-        Pass { key: "1_opaque", reads: &DEPTH_W, writes: &HDR_A_W },
-        Pass { key: "2_temp", reads: &HDR_A_R, writes: &HDR_B_W },
-        Pass { key: "3_post", reads: &HIST_R, writes: &OUT_W },
+        Pass {
+            key: "0_zpre",
+            reads: &[],
+            writes: &DEPTH_W,
+        },
+        Pass {
+            key: "1_opaque",
+            reads: &DEPTH_W,
+            writes: &HDR_A_W,
+        },
+        Pass {
+            key: "2_temp",
+            reads: &HDR_A_R,
+            writes: &HDR_B_W,
+        },
+        Pass {
+            key: "3_post",
+            reads: &HIST_R,
+            writes: &OUT_W,
+        },
     ];
     let lts = compute_transient_lifetimes(&[history], &passes).unwrap();
     assert!(!lts.iter().any(|l| l.key == "history"));
-    let _ = (Mesh::unit_cube(), Material::default(), RenderAssets::default(), MeshId(0), MaterialId(0));
+    let _ = (
+        Mesh::unit_cube(),
+        Material::default(),
+        RenderAssets::default(),
+        MeshId(0),
+        MaterialId(0),
+    );
     let lt_a = lts.iter().find(|l| l.key == "hdr_a").unwrap();
     let lt_b = lts.iter().find(|l| l.key == "hdr_b").unwrap();
     // hdr_a ends at pass 2 and hdr_b starts at pass 2, so they overlap on pass 2.

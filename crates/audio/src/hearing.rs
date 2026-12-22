@@ -155,7 +155,10 @@ impl PortalGraph {
         if !state.position.is_finite() {
             return;
         }
-        let changed = self.portals.get(&state.portal).is_none_or(|old| old != &state);
+        let changed = self
+            .portals
+            .get(&state.portal)
+            .is_none_or(|old| old != &state);
         if !changed {
             return;
         }
@@ -213,10 +216,15 @@ impl PortalGraph {
         }
     }
 
-    fn finalize_result(cached: CachedPortalPath, from_pos: Vec3, to_pos: Vec3) -> PropagationResult {
+    fn finalize_result(
+        cached: CachedPortalPath,
+        from_pos: Vec3,
+        to_pos: Vec3,
+    ) -> PropagationResult {
         let path_distance_m = if cached.unreachable || cached.budget_exhausted {
             from_pos.distance(to_pos)
-        } else if let (Some(entry), Some(exit)) = (cached.entry_portal_pos, cached.exit_portal_pos) {
+        } else if let (Some(entry), Some(exit)) = (cached.entry_portal_pos, cached.exit_portal_pos)
+        {
             from_pos.distance(entry) + cached.intermediate_dist_m + exit.distance(to_pos)
         } else {
             from_pos.distance(to_pos)
@@ -658,10 +666,9 @@ impl PortalGeometry {
         let t_open = 10.0_f32.powf(-self.open_loss_db.max(0.0) / 10.0);
         let t_eff = ((1.0 - f) * t_closed + f * t_open).max(1e-6);
         let trans_db = -10.0 * t_eff.log10();
-        let diff_db = if let (Some(n), Some(d)) = (
-            self.normal.try_normalize(),
-            dir_to_listener.try_normalize(),
-        ) {
+        let diff_db = if let (Some(n), Some(d)) =
+            (self.normal.try_normalize(), dir_to_listener.try_normalize())
+        {
             (1.0 - n.dot(d).abs()).clamp(0.0, 1.0) * 4.5 * (1.0 - 0.5 * f)
         } else {
             0.0

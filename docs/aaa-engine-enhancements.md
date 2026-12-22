@@ -1,10 +1,10 @@
-# AAA-Class Engine Quality Enhancements
+# Engine Quality Enhancements
 
 Authored by **Antigravity** on branch `rg/engine-quality-enhancements`.
 
 ## Goal & Constraints
 
-This pass elevates `rg-engine` closer to production AAA engine standards (drawing proven designs from **Unreal Engine 5 / Chaos / Iris / GAS**, **Rockstar RAGE**, **Source 2**, **id Tech**, **Frostbite**, **Wwise**, and **GGPO / Valorant / Overwatch** networking) while strictly preserving:
+This pass records algorithmic upgrades and bug fixes across the 18 workspace crates (referencing designs from Unreal Engine, RAGE, Source 2, id Tech, Frostbite, Wwise, and GGPO networking; not yet benchmarked or verified on physical target hardware as a full playable game) while strictly preserving:
 
 - Every mechanic, invariant, wire format, and acceptance contract in `docs/logic/00-world.md` through `18-validation.md`.
 - Zero new external dependencies (`Cargo.toml` and `Cargo.lock` remain untouched; `--locked` builds stay clean).
@@ -16,7 +16,7 @@ This pass elevates `rg-engine` closer to production AAA engine standards (drawin
 
 ## Research & Architecture Mapping
 
-| Subsystem | Reference AAA Practices Adopted | Primary Target Crates |
+| Subsystem | Reference Practices Adopted | Primary Target Crates |
 |---|---|---|
 | Spatial & Core Math | Flat linear SAH-binned BVH (12 bins, leaf capacity 4, iterative traversal, front-to-back slab raycast, bottom-up refit); `f64` fail-closed obscuration; SplitMix64 chunked digest | `rg-core` |
 | Infrastructure | Slicing-by-8 CRC-32; zeroized HMAC key pads; single-pass UTF-8 log redaction; Quickselect percentile stats; O(1) server deadline math; aligned frame arena; transitive DAG cancel + work-stealing `ThreadPoolExecutor` + Chrome Trace profiler; native `FsStorageBackend` (temp + fsync + atomic rename); scoped event drop accounting & queue-bound reservations | `rg-infra` |

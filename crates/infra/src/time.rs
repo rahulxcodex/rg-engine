@@ -160,7 +160,9 @@ impl SimulationClock {
     /// Creates a clock configured for `tick_hz` (defaults to `60 Hz`, catch-up cap `4`, stall `500 ms`).
     pub fn new(tick_hz: u32, max_catchup_ticks: u32, online: bool) -> Result<Self, InfraError> {
         if tick_hz == 0 || max_catchup_ticks == 0 {
-            return Err(InfraError::Invalid("tick_hz and max_catchup_ticks must be > 0"));
+            return Err(InfraError::Invalid(
+                "tick_hz and max_catchup_ticks must be > 0",
+            ));
         }
         Ok(Self {
             tick_hz,
@@ -312,9 +314,15 @@ pub struct ServerTickDecision {
 
 impl ServerDeadlineScheduler {
     /// Initializes deadlines anchored at `epoch_start_ns`.
-    pub fn new(epoch_start_ns: u64, tick_hz: u32, interrupt_threshold: u32) -> Result<Self, InfraError> {
+    pub fn new(
+        epoch_start_ns: u64,
+        tick_hz: u32,
+        interrupt_threshold: u32,
+    ) -> Result<Self, InfraError> {
         if tick_hz == 0 || interrupt_threshold == 0 {
-            return Err(InfraError::Invalid("tick_hz and interrupt_threshold must be > 0"));
+            return Err(InfraError::Invalid(
+                "tick_hz and interrupt_threshold must be > 0",
+            ));
         }
         Ok(Self {
             epoch_start_ns,
@@ -330,7 +338,8 @@ impl ServerDeadlineScheduler {
     /// Returns the absolute monotonic deadline in nanoseconds for `tick`.
     pub fn deadline_ns(&self, tick: u64) -> u64 {
         let offset = (u128::from(tick) * NANOS_PER_SEC) / u128::from(self.tick_hz);
-        self.epoch_start_ns.saturating_add(u64::try_from(offset).unwrap_or(u64::MAX))
+        self.epoch_start_ns
+            .saturating_add(u64::try_from(offset).unwrap_or(u64::MAX))
     }
 
     /// Polls at `now_ns` with an explicit upper bound on returned ticks per call.
@@ -541,7 +550,8 @@ impl ClockSyncEstimator {
             self.current_offset_ns = target;
             self.initialized = true;
         } else {
-            let delta = (target - self.current_offset_ns).clamp(-self.max_slew_ns, self.max_slew_ns);
+            let delta =
+                (target - self.current_offset_ns).clamp(-self.max_slew_ns, self.max_slew_ns);
             self.current_offset_ns += delta;
         }
         Some(self.current_offset_ns)
