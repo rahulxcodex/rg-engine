@@ -147,6 +147,9 @@ impl RosterSelector {
 
     /// Auto-fills empty seats deterministically at timeout and locks roster (`15.5`).
     pub fn lock_with_autofill(&mut self, seats: &[(TeamId, SeatId)]) -> Result<(), EffectsError> {
+        if self.locked {
+            return Err(EffectsError::RoleRejected("roster is already locked"));
+        }
         let mut sorted = seats.to_vec();
         sorted.sort();
         for (team, seat) in sorted {

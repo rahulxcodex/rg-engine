@@ -99,6 +99,37 @@ impl Camera {
     pub fn center_ray(self) -> (Vec3, Vec3) {
         (self.pose.position(), self.pose.rotation() * Vec3::NEG_Z)
     }
+
+    /// Builds an orthographic mapping from a safe screen viewport into logical UI units `(0..w, 0..h)`
+    /// (`logic/01.1`).
+    pub fn orthographic_safe_viewport(
+        safe: Viewport,
+        logical_width: f32,
+        logical_height: f32,
+        near: f32,
+        far: f32,
+    ) -> Result<Mat4, RenderError> {
+        if safe.width == 0
+            || safe.height == 0
+            || !logical_width.is_finite()
+            || !logical_height.is_finite()
+            || logical_width <= 0.0
+            || logical_height <= 0.0
+            || !near.is_finite()
+            || !far.is_finite()
+            || far <= near
+        {
+            return Err(RenderError::Invalid("orthographic safe viewport"));
+        }
+        Ok(Mat4::orthographic_rh(
+            0.0,
+            logical_width,
+            logical_height,
+            0.0,
+            near,
+            far,
+        ))
+    }
 }
 
 #[derive(Debug, Clone, Copy)]

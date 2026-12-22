@@ -193,8 +193,17 @@ pub fn validate_project_editors(doc: &ProjectDocument) -> Vec<Diagnostic> {
             }
         }
         let half = obj.local_half_extents();
-        let center = obj.local_transform.translation;
-        if let Some(aabb) = Aabb::new(center - half, center + half) {
+        let aabb = if let Ok(mat) = doc.world_matrix(id) {
+            let center_w = mat.transform_point3(glam::Vec3::ZERO);
+            let ex = mat.x_axis.truncate().abs() * half.x
+                + mat.y_axis.truncate().abs() * half.y
+                + mat.z_axis.truncate().abs() * half.z;
+            Aabb::new(center_w - ex, center_w + ex)
+        } else {
+            let center = obj.local_transform.translation;
+            Aabb::new(center - half, center + half)
+        };
+        if let Some(aabb) = aabb {
             if obj.components.contains_key(&ComponentKind::Collider) {
                 let is_solid = match obj.field(ComponentKind::Collider, "solid") {
                     Some(FieldValue::Bool(b)) => *b,

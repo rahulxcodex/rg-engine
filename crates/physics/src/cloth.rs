@@ -86,8 +86,32 @@ impl CosmeticCloth {
         scene: &QueryScene,
         filter: QueryFilter,
     ) -> Result<(), PhysicsError> {
+        self.tick_with_pressure_fallback(anchors, scene, filter, false)
+    }
+
+    /// Advances cloth simulation, or snaps to a skinned rest/anchor fallback when `skinned_fallback`
+    /// is enabled under device pressure (`docs/logic/02.3`).
+    pub fn tick_with_pressure_fallback(
+        &mut self,
+        anchors: &[Vec3],
+        scene: &QueryScene,
+        filter: QueryFilter,
+        skinned_fallback: bool,
+    ) -> Result<(), PhysicsError> {
         if anchors.len() != self.pins.len() || anchors.iter().any(|point| !point.is_finite()) {
             return Err(PhysicsError::InvalidInput);
+        }
+        if skinned_fallback {
+            for (&pin, &target) in self.pins.iter().zip(anchors) {
+                self.locations[pin] = target;
+                self.previous[pin] = target;
+            }
+            for index in 0..self.locations.len() {
+                if self.pins.binary_search(&index).is_err() {
+                    self.previous[index] = self.locations[index];
+                }
+            }
+            return Ok(());
         }
         let is_pin = |index| self.pins.binary_search(&index).is_ok();
         let mut next = self.locations.clone();
@@ -113,24 +137,24 @@ impl CosmeticCloth {
                 next[a] += correction * wa;
                 next[b] -= correction * wb;
             }
-            for (index, position) in next.iter_mut().enumerate() {
-                if is_pin(index) {
-                    continue;
-                }
-                let from = self.locations[index];
-                let delta = *position - from;
-                let start = Pose::at(from).ok_or(PhysicsError::InvalidInput)?;
-                if let Some(hit) = scene
-                    .sweep_group(&self.point, start, delta, filter, false)?
-                    .first()
-                {
-                    *position =
-                        from + delta.normalize_or_zero() * (hit.distance - CONTACT_MARGIN).max(0.0);
-                }
-                let at = Pose::at(*position).ok_or(PhysicsError::InvalidInput)?;
-                if let Some(hit) = scene.penetrations(&self.point, at, filter)?.first() {
-                    *position += hit.normal * (hit.depth + CONTACT_MARGIN);
-                }
+        }
+        for (index, position) in next.iter_mut().enumerate() {
+            if is_pin(index) {
+                continue;
+            }
+            let from = self.locations[index];
+            let delta = *position - from;
+            let start = Pose::at(from).ok_or(PhysicsError::InvalidInput)?;
+            if let Some(hit) = scene
+                .sweep_group(&self.point, start, delta, filter, false)?
+                .first()
+            {
+                *position =
+                    from + delta.normalize_or_zero() * (hit.distance - CONTACT_MARGIN).max(0.0);
+            }
+            let at = Pose::at(*position).ok_or(PhysicsError::InvalidInput)?;
+            if let Some(hit) = scene.penetrations(&self.point, at, filter)?.first() {
+                *position += hit.normal * (hit.depth + CONTACT_MARGIN);
             }
         }
         self.previous.copy_from_slice(&self.locations);

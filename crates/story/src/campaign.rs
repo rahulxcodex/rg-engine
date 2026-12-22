@@ -146,15 +146,22 @@ impl CampaignState {
     /// at most once per activation; rewards use durable slot/mission/reward/beneficiary keys!).
     pub fn advance_phase5(&mut self, facts: &[(EventId, u16)], beneficiary: &str) -> Vec<String> {
         let mut newly_completed = Vec::new();
-        let mut cancel_list = Vec::new();
+        let mut cancel_set = std::collections::BTreeSet::new();
         let ids: Vec<String> = self.missions.keys().cloned().collect();
 
         for id in ids {
+            if cancel_set.contains(&id) {
+                continue;
+            }
             let m = self.missions.get_mut(&id).unwrap();
             let MissionState::Active { iteration } = m.state else {
                 continue;
             };
             for &(event_id, fact_class) in facts {
+                let matches_any = m.objectives.iter().any(|o| o.fact_class == fact_class);
+                if !matches_any {
+                    continue;
+                }
                 if !self
                     .consumed_facts
                     .insert((id.clone(), iteration, event_id))
@@ -171,7 +178,7 @@ impl CampaignState {
             let met = match m.join {
                 ObjectiveJoin::All => done_count == m.objectives.len(),
                 ObjectiveJoin::Any => done_count > 0,
-                ObjectiveJoin::Threshold(n) => done_count >= n,
+                ObjectiveJoin::Threshold(n) => n > 0 && done_count >= n,
             };
             if met {
                 m.state = MissionState::Terminal {
@@ -180,7 +187,7 @@ impl CampaignState {
                 };
                 self.completed.insert(id.clone());
                 newly_completed.push(id.clone());
-                cancel_list.extend(m.cancel_branches_on_complete.iter().cloned());
+                cancel_set.extend(m.cancel_branches_on_complete.iter().cloned());
                 if let Some(reward) = &m.reward_id {
                     let grant_iter = if m.reward_repeatable { iteration } else { 0 };
                     let _ = self.reward_ledger.claim_reward(RewardGrantKey {
@@ -193,7 +200,7 @@ impl CampaignState {
                 }
             }
         }
-        for bid in cancel_list {
+        for bid in cancel_set {
             if let Some(b) = self.missions.get_mut(&bid)
                 && let MissionState::Active { iteration } = b.state
             {

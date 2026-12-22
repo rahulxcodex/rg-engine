@@ -60,9 +60,13 @@ impl LocomotionStateSelector {
             return (AnimState::ExclusiveOrDown, false);
         }
         if !grounded {
+            self.moving = false;
+            self.below_stop_ticks = 0;
             return (AnimState::Airborne, false);
         }
         if just_landed || in_landing_window {
+            self.moving = false;
+            self.below_stop_ticks = 0;
             return (AnimState::Landing, false);
         }
         let spd = if support_rel_speed_mps.is_finite() {

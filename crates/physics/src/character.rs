@@ -779,6 +779,22 @@ impl StrideTracker {
         self.remainder
     }
 
+    /// Current stride progress as a fraction in `[0, 1)` so gait changes preserve phase (`logic/03.1`).
+    pub fn phase_fraction(&self) -> f32 {
+        (self.remainder / self.spacing).clamp(0.0, 1.0)
+    }
+
+    /// Resets stride spacing while preserving the current fractional phase.
+    pub fn set_spacing_preserving_phase(&mut self, spacing: f32) -> Result<(), PhysicsError> {
+        if !spacing.is_finite() || spacing <= CONTACT_MARGIN {
+            return Err(PhysicsError::InvalidInput);
+        }
+        let phase = self.phase_fraction();
+        self.spacing = spacing;
+        self.remainder = phase * spacing;
+        Ok(())
+    }
+
     pub fn reset(&mut self) {
         self.remainder = 0.0;
     }
@@ -805,5 +821,75 @@ impl StrideTracker {
             self.remainder = 0.0;
         }
         crossings
+    }
+}
+
+/// Request to advance one kinematic fixture (door/lift/platform) inside [`SimultaneousFixtureArbiter`].
+#[derive(Debug, Clone)]
+pub struct FixtureMoveRequest {
+    pub key: ColliderKey,
+    pub target: Pose,
+    pub policy: BlockPolicy,
+}
+
+/// Resolves simultaneous kinematic fixture moves in deterministic `ColliderKey` order
+/// against already accepted poses (`logic/02.2`).
+#[derive(Debug, Default)]
+pub struct SimultaneousFixtureArbiter;
+
+impl SimultaneousFixtureArbiter {
+    pub fn resolve(
+        scene: &mut QueryScene,
+        mut requests: Vec<FixtureMoveRequest>,
+        riders: &[&Character],
+    ) -> Result<Vec<(ColliderKey, KinematicMove)>, PhysicsError> {
+        requests.sort_unstable_by_key(|r| r.key);
+        let mut results = Vec::with_capacity(requests.len());
+        for req in requests {
+            let outcome = scene.move_fixture(req.key, req.target, riders, req.policy)?;
+            results.push((req.key, outcome));
+        }
+        Ok(results)
+    }
+}
+
+/// Contact-keyed bounded impulse queue allowing characters to push dynamic crates
+/// on the next rigid-body step (`logic/02.3`).
+#[derive(Debug, Default)]
+pub struct BodyImpulseQueue {
+    queued: std::collections::BTreeMap<(rg_core::EntityId, ColliderKey), Vec3>,
+    max_magnitude: f32,
+}
+
+impl BodyImpulseQueue {
+    pub fn new(max_magnitude: f32) -> Result<Self, PhysicsError> {
+        if !max_magnitude.is_finite() || max_magnitude <= 0.0 {
+            return Err(PhysicsError::InvalidInput);
+        }
+        Ok(Self {
+            queued: std::collections::BTreeMap::new(),
+            max_magnitude,
+        })
+    }
+
+    /// Queues a bounded impulse keyed by `(actor, target_collider)` so duplicate contacts merge deterministically.
+    pub fn enqueue(&mut self, actor: rg_core::EntityId, target: ColliderKey, impulse: Vec3) -> Result<(), PhysicsError> {
+        if !impulse.is_finite() {
+            return Err(PhysicsError::InvalidInput);
+        }
+        let mag = impulse.length();
+        let clamped = if mag > self.max_magnitude {
+            impulse * (self.max_magnitude / mag)
+        } else {
+            impulse
+        };
+        let entry = self.queued.entry((actor, target)).or_insert(Vec3::ZERO);
+        *entry = clamped;
+        Ok(())
+    }
+
+    /// Drains all queued impulses sorted by `(actor, target)`.
+    pub fn drain(&mut self) -> Vec<((rg_core::EntityId, ColliderKey), Vec3)> {
+        std::mem::take(&mut self.queued).into_iter().collect()
     }
 }

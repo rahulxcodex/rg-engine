@@ -71,6 +71,14 @@ pub struct RunDivergence {
     pub continuous_error: f32,
 }
 
+/// Checks whether two runs share identical deterministic simulation inputs (`seed`, `scenario`,
+/// `manifest_version`) before tick-by-tick comparison (`docs/logic/18.1`).
+pub fn metadata_compatible(a: &RunMetadata, b: &RunMetadata) -> bool {
+    a.seed == b.seed
+        && a.scenario == b.scenario
+        && a.manifest_version == b.manifest_version
+}
+
 /// Compares two runs (e.g. headless vs 30/60/120 fps), reporting discrete owner mismatches
 /// first and checking continuous error against `continuous_tol` (`docs/logic/18.1`).
 pub fn compare_runs(

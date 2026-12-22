@@ -167,3 +167,65 @@ impl RollbackDrill {
         Ok(())
     }
 }
+
+/// Honest evidence record for one delivery gate criterion (`docs/logic/18.3`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GateCheck {
+    /// Owning delivery gate (A–G).
+    pub gate: DeliveryGate,
+    /// Short identifier for the check.
+    pub id: String,
+    /// Measured execution status (`Passed`, `Failed`, or `Unrun`).
+    pub status: CheckStatus,
+    /// Human-readable evidence summary or blocker reason.
+    pub evidence: String,
+}
+
+/// Tracks delivery gates A–G, distinguishing `Passed`, `Failed`, and `Unrun` checks (`logic/18.3`).
+#[derive(Debug, Default, Clone)]
+pub struct GateRegistry {
+    checks: Vec<GateCheck>,
+}
+
+impl GateRegistry {
+    /// Records a gate check result.
+    pub fn record(&mut self, gate: DeliveryGate, id: impl Into<String>, status: CheckStatus, evidence: impl Into<String>) {
+        self.checks.push(GateCheck {
+            gate,
+            id: id.into(),
+            status,
+            evidence: evidence.into(),
+        });
+    }
+
+    /// Computes the overall gate status: `Failed` if any check failed, `Unrun` if none recorded or
+    /// any remain unrun, and `Passed` only when all recorded checks passed.
+    pub fn gate_status(&self, gate: DeliveryGate) -> CheckStatus {
+        let relevant: Vec<_> = self.checks.iter().filter(|c| c.gate == gate).collect();
+        if relevant.is_empty() {
+            return CheckStatus::Unrun;
+        }
+        if relevant.iter().any(|c| c.status == CheckStatus::Failed) {
+            return CheckStatus::Failed;
+        }
+        if relevant.iter().any(|c| c.status == CheckStatus::Unrun) {
+            return CheckStatus::Unrun;
+        }
+        CheckStatus::Passed
+    }
+
+    /// Returns all recorded checks.
+    pub fn checks(&self) -> &[GateCheck] {
+        &self.checks
+    }
+}
+
+/// Estimates server payload egress in bytes per match-hour (`docs/logic/18.4`).
+///
+/// Eight clients at `25 KiB/s` down each produce `8 * 25 * 1024 * 3600 = 737_280_000` bytes
+/// (~703.125 MiB) per match-hour before transport overhead.
+pub const fn estimate_match_hour_egress_bytes(clients: u64, bytes_per_sec_per_client: u64) -> u64 {
+    clients
+        .saturating_mul(bytes_per_sec_per_client)
+        .saturating_mul(3600)
+}

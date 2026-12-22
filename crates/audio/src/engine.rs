@@ -1315,6 +1315,16 @@ impl AudioEngine {
         }
     }
 
+    /// Advances the audio engine's sample-clock anchor forward to `tick` so late-event expiry
+    /// (`MAX_LATE_EVENT_TICKS`) tracks normal simulation progression (`logic/03.3`).
+    pub fn advance_tick(&mut self, tick: u64) {
+        if tick > self.clock.anchor_tick {
+            let delta = tick - self.clock.anchor_tick;
+            self.clock.advance_ticks(delta);
+        }
+        self.captions.expire(tick);
+    }
+
     /// Helper returning the default grant revision.
     pub const fn default_revision() -> GrantRevision {
         GrantRevision(0)

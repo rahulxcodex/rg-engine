@@ -120,14 +120,17 @@ function moveStick(event) {
 }
 stick.addEventListener("pointerdown", event => { stick.setPointerCapture(event.pointerId); moveStick(event); });
 stick.addEventListener("pointermove", event => { if (stick.hasPointerCapture(event.pointerId)) moveStick(event); });
+stick.addEventListener("pointercancel", () => { movement = [0, 0]; stick.firstElementChild.style.transform = ""; });
 stick.addEventListener("lostpointercapture", () => { movement = [0, 0]; stick.firstElementChild.style.transform = ""; });
 for (const button of document.querySelectorAll("[data-hold]")) {
     const name = button.dataset.hold;
     button.addEventListener("pointerdown", event => {
+        if (!playing) return;
         button.setPointerCapture(event.pointerId);
         if (name === "jump") queueEdge(name);
         else touches |= bit[name];
     });
+    button.addEventListener("pointercancel", () => { touches &= ~bit[name]; });
     button.addEventListener("lostpointercapture", () => { touches &= ~bit[name]; });
 }
 async function frame(time) {
@@ -136,8 +139,8 @@ async function frame(time) {
     const scale = readback ? Math.min(1, 1024 / Math.max(1, canvas.clientWidth)) : Math.min(devicePixelRatio, 1.75);
     const width = Math.round(canvas.clientWidth * scale);
     const height = Math.round(canvas.clientHeight * scale);
-    pulse = pendingPulses & ~sentPulses;
-    pendingPulses &= ~pulse;
+    pulse = pendingPulses;
+    pendingPulses = 0;
     sentPulses = pulse;
     const mask = toggles | zoomMouse | touches | pulse | (keys.has("KeyC") ? bit.crouch : 0)
         | (keys.has("ShiftLeft") || keys.has("ShiftRight") ? bit.sprint : 0);

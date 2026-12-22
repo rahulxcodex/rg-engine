@@ -51,6 +51,13 @@ impl SensorTracker {
         *self = Self::default();
     }
 
+    /// Removes all tracked state belonging to `owner` so unloading never leaks into a reused slot.
+    pub fn unload_entity(&mut self, owner: EntityId) {
+        self.pairs.retain(|p| p.sensor != owner && p.other != owner);
+        self.continuous.retain(|k| k.owner != owner);
+        self.previous.retain(|k, _| k.owner != owner);
+    }
+
     /// Compare committed poses after motion. Pass only live, same-epoch collider identities.
     pub fn update(&mut self, scene: &QueryScene) -> Result<Vec<OverlapEvent>, PhysicsError> {
         let mut present = BTreeSet::new();
@@ -85,8 +92,7 @@ impl SensorTracker {
                 continue;
             };
             for (&other_key, other) in &relevant {
-                if other.sensor
-                    || other_key.owner == key.owner
+                if other_key.owner == key.owner
                     || !other.layers.intersects(sensor.mask)
                     || !sensor.layers.intersects(other.mask)
                     || !other.shape.convex
@@ -108,8 +114,10 @@ impl SensorTracker {
                     continue;
                 }
                 if let Some(entry) = crossing(old_sensor, sensor, old_other, other)? {
-                    let exit = 1.0 - crossing(sensor, old_sensor, other, old_other)?.unwrap_or(0.0);
-                    let span = crossings.entry(pair).or_insert((entry, exit.max(entry)));
+                    let exit = crossing(sensor, old_sensor, other, old_other)?
+                        .map(|rev| (1.0 - rev).max(entry))
+                        .unwrap_or(entry);
+                    let span = crossings.entry(pair).or_insert((entry, exit));
                     span.0 = span.0.min(entry);
                     span.1 = span.1.max(exit);
                 }

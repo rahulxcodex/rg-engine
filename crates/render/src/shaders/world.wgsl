@@ -142,7 +142,10 @@ fn world_fragment(input: Varying) -> @location(0) vec4f {
     let map_normal = textureSample(normal_map, material_sampler, input.uv).xyz * 2.0 - 1.0;
     if base.a < material.surface.z { discard; }
     let n = normalize(input.normal);
-    let t = normalize(input.tangent.xyz - n * dot(n, input.tangent.xyz));
+    let raw_t = input.tangent.xyz - n * dot(n, input.tangent.xyz);
+    let raw_t_len = length(raw_t);
+    let fallback_t = select(normalize(cross(n, vec3f(0.0, 1.0, 0.0))), normalize(cross(n, vec3f(1.0, 0.0, 0.0))), abs(n.y) > 0.99);
+    let t = select(fallback_t, raw_t / raw_t_len, raw_t_len > 1e-5);
     let b = cross(n, t) * input.tangent.w;
     let normal = normalize(mix(n, mat3x3f(t, b, n) * map_normal, material.surface.w));
     let v = normalize(frame.eye.xyz - input.world);

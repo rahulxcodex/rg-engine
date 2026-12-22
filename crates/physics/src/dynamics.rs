@@ -96,6 +96,9 @@ impl Dynamics {
         if !material.valid() {
             return Err(PhysicsError::InvalidInput);
         }
+        if !self.dynamic.contains_key(&key) && !self.fixtures.contains_key(&key) {
+            return Err(PhysicsError::MissingCollider(key));
+        }
         self.materials.insert(key, material);
         Ok(())
     }
@@ -274,6 +277,18 @@ impl Dynamics {
         Ok(())
     }
 
+    /// Returns sorted, unique owner-level contact pairs for the last dynamics step (`logic/02.3`).
+    pub fn owner_contact_pairs(&self) -> Vec<(rg_core::EntityId, rg_core::EntityId)> {
+        self.contacts
+            .iter()
+            .filter_map(|ContactPair(a, b)| {
+                (a.owner != b.owner).then_some((a.owner.min(b.owner), a.owner.max(b.owner)))
+            })
+            .collect::<BTreeSet<_>>()
+            .into_iter()
+            .collect()
+    }
+
     fn body_mut(&mut self, key: ColliderKey) -> Result<&mut rp::RigidBody, PhysicsError> {
         self.dynamic
             .get(&key)
@@ -315,16 +330,19 @@ impl Dynamics {
                     }
                 }
                 *previous = collider.pose;
-                let part = &mut self.colliders[body.colliders()[0]];
-                if !std::sync::Arc::ptr_eq(&part.shared_shape().0, &collider.shape.shape.0) {
-                    part.set_shape(collider.shape.shape.clone());
-                }
+                let parts: Vec<_> = body.colliders().to_vec();
                 let groups = groups(collider);
-                if part.collision_groups() != groups {
-                    part.set_collision_groups(groups);
+                for part_handle in parts {
+                    let part = &mut self.colliders[part_handle];
+                    if !std::sync::Arc::ptr_eq(&part.shared_shape().0, &collider.shape.shape.0) {
+                        part.set_shape(collider.shape.shape.clone());
+                    }
+                    if part.collision_groups() != groups {
+                        part.set_collision_groups(groups);
+                    }
+                    part.set_friction(material.friction);
+                    part.set_restitution(material.restitution);
                 }
-                part.set_friction(material.friction);
-                part.set_restitution(material.restitution);
             } else {
                 let body = match collider.mobility {
                     Mobility::Static => rp::RigidBodyBuilder::fixed(),

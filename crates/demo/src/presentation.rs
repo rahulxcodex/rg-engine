@@ -143,7 +143,7 @@ pub fn room_view(
         .immediate_look
         .unwrap_or(Vec2::new(frame.yaw, frame.pitch));
     let camera = Camera {
-        id: EntityId::new(1, 1),
+        id: EntityId::new(1, 900),
         revision: 0,
         pose: Pose::new(frame.eye, look(angles.x, angles.y)).unwrap(),
         near: 0.045,

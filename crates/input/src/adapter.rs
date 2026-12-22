@@ -104,6 +104,15 @@ impl WebGamepadSnapshot {
         v.clamp(0.0, 1.0)
     }
 
+    fn effective_trigger(&self, analog: f32, button_idx: usize) -> f32 {
+        let a = Self::sanitized_trigger(analog);
+        if a == 0.0 && self.buttons_pressed[button_idx] {
+            1.0
+        } else {
+            a
+        }
+    }
+
     /// Emits only changed axis and button transitions relative to `prev`, preventing spurious
     /// idle `Released` edges and unnecessary queue churn.
     pub fn diff_raw_events(&self, prev: Option<&Self>, out: &mut Vec<RawInputEvent>) {
@@ -112,8 +121,8 @@ impl WebGamepadSnapshot {
             (GamepadAxis::LeftStickY, Self::sanitized_axis(self.axes[1], true)),
             (GamepadAxis::RightStickX, Self::sanitized_axis(self.axes[2], false)),
             (GamepadAxis::RightStickY, Self::sanitized_axis(self.axes[3], true)),
-            (GamepadAxis::LeftTrigger, Self::sanitized_trigger(self.left_trigger)),
-            (GamepadAxis::RightTrigger, Self::sanitized_trigger(self.right_trigger)),
+            (GamepadAxis::LeftTrigger, self.effective_trigger(self.left_trigger, 6)),
+            (GamepadAxis::RightTrigger, self.effective_trigger(self.right_trigger, 7)),
         ];
 
         match prev {
@@ -138,8 +147,8 @@ impl WebGamepadSnapshot {
                     Self::sanitized_axis(old.axes[1], true),
                     Self::sanitized_axis(old.axes[2], false),
                     Self::sanitized_axis(old.axes[3], true),
-                    Self::sanitized_trigger(old.left_trigger),
-                    Self::sanitized_trigger(old.right_trigger),
+                    old.effective_trigger(old.left_trigger, 6),
+                    old.effective_trigger(old.right_trigger, 7),
                 ];
                 for ((axis, cur), prev_val) in axes_cur.into_iter().zip(axes_old) {
                     if cur != prev_val {
@@ -247,6 +256,7 @@ impl BotIntentInput {
         let mut order = 0u16;
         let mut push_edge = |action: ActionId, kind: ActionEdgeKind| {
             if action.try_to_wire().is_none() {
+                truncated = true;
                 return;
             }
             if edges.len() >= quant::MAX_EDGES_PER_TICK {

@@ -45,6 +45,37 @@ impl MonotonicClock for ManualClock {
     }
 }
 
+/// OS monotonic clock backed by [`std::time::Instant`].
+#[cfg(not(target_arch = "wasm32"))]
+#[derive(Debug, Clone)]
+pub struct StdMonotonicClock {
+    origin: std::time::Instant,
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl Default for StdMonotonicClock {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl StdMonotonicClock {
+    /// Captures the current instant as monotonic origin (`0 ns`).
+    pub fn new() -> Self {
+        Self {
+            origin: std::time::Instant::now(),
+        }
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl MonotonicClock for StdMonotonicClock {
+    fn now_ns(&self) -> u64 {
+        u64::try_from(self.origin.elapsed().as_nanos()).unwrap_or(u64::MAX)
+    }
+}
+
 /// Six canonical ordered phases within one authoritative 60 Hz tick (`docs/logic/00.3`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[repr(u8)]
@@ -300,20 +331,25 @@ impl ServerDeadlineScheduler {
         self.epoch_start_ns.saturating_add(u64::try_from(offset).unwrap_or(u64::MAX))
     }
 
-    /// Polls at `now_ns` to determine due ticks and overload state.
-    pub fn poll(&mut self, now_ns: u64) -> ServerTickDecision {
-        let mut due = 0u32;
-        while now_ns >= self.deadline_ns(self.next_tick.saturating_add(u64::from(due))) {
-            due = due.saturating_add(1);
-            if due == u32::MAX {
-                break;
-            }
-        }
-        if due > 1 {
-            let late = u64::from(due - 1);
+    /// Polls at `now_ns` with an explicit upper bound on returned ticks per call.
+    pub fn poll_bounded(&mut self, now_ns: u64, max_steps: u32) -> ServerTickDecision {
+        let cap = max_steps.max(1);
+        let due_total: u64 = if now_ns < self.deadline_ns(self.next_tick) {
+            0
+        } else {
+            let elapsed_ns = u128::from(now_ns.saturating_sub(self.epoch_start_ns));
+            let target_tick = (elapsed_ns * u128::from(self.tick_hz)) / NANOS_PER_SEC;
+            let inclusive_target = u64::try_from(target_tick.saturating_add(1)).unwrap_or(u64::MAX);
+            inclusive_target.saturating_sub(self.next_tick)
+        };
+        let due = u32::try_from(due_total.min(u64::from(cap))).unwrap_or(cap);
+        if due_total > 1 {
+            let late = due_total - 1;
             self.missed_deadlines = self.missed_deadlines.saturating_add(late);
-            self.consecutive_misses = self.consecutive_misses.saturating_add(due - 1);
-        } else if due == 1 {
+            self.consecutive_misses = self
+                .consecutive_misses
+                .saturating_add(u32::try_from(late).unwrap_or(u32::MAX));
+        } else if due_total == 1 {
             self.consecutive_misses = 0;
         }
         let next_tick = self.next_tick;
@@ -324,6 +360,11 @@ impl ServerDeadlineScheduler {
             invoke_interruption_policy: self.consecutive_misses >= self.interrupt_threshold,
             next_tick,
         }
+    }
+
+    /// Polls at `now_ns` to determine due ticks and overload state (bounded to 64 ticks per call).
+    pub fn poll(&mut self, now_ns: u64) -> ServerTickDecision {
+        self.poll_bounded(now_ns, 64)
     }
 }
 

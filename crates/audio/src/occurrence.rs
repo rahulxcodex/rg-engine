@@ -622,7 +622,7 @@ impl StepAccumulator {
 
             let has_arriving_seg = report.segments[idx + 1..]
                 .iter()
-                .next()
+                .find(|next| next.is_teleport || next.counts_toward_stride)
                 .is_some_and(|next| !next.is_teleport && next.counts_toward_stride);
 
             // Handle deferred exact-boundary attribution arriving at this segment (including length == 0).
