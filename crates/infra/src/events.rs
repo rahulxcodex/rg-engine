@@ -51,6 +51,8 @@ pub struct EventBus<E> {
     inbox: BTreeMap<SubscriptionId, VecDeque<E>>,
     dispatching: bool,
     max_per_sub: usize,
+    /// Total events dropped because a subscriber inbox was already at `max_per_sub`.
+    pub dropped_count: u64,
 }
 
 impl<E: Clone> EventBus<E> {
@@ -64,6 +66,7 @@ impl<E: Clone> EventBus<E> {
             inbox: BTreeMap::new(),
             dispatching: false,
             max_per_sub: max_per_sub.max(1),
+            dropped_count: 0,
         }
     }
 
@@ -108,11 +111,13 @@ impl<E: Clone> EventBus<E> {
             .unwrap_or_default();
         let mut delivered = 0usize;
         for id in snapshot {
-            if let Some(q) = self.inbox.get_mut(&id)
-                && q.len() < self.max_per_sub
-            {
-                q.push_back(event.clone());
-                delivered += 1;
+            if let Some(q) = self.inbox.get_mut(&id) {
+                if q.len() < self.max_per_sub {
+                    q.push_back(event.clone());
+                    delivered += 1;
+                } else {
+                    self.dropped_count = self.dropped_count.saturating_add(1);
+                }
             }
         }
         self.dispatching = false;
@@ -199,21 +204,28 @@ impl<K: Ord, V> CoalescingQueue<K, V> {
 /// Never discards critical items silently.
 #[derive(Debug)]
 pub struct CriticalQueue<T> {
+    queue_id: u64,
     items: VecDeque<T>,
     capacity: usize,
     reserved: usize,
 }
 
 /// Slot reservation token returned by [`CriticalQueue::reserve`].
+#[must_use = "commit or release QueueReservation so capacity is not leaked"]
 #[derive(Debug)]
 pub struct QueueReservation {
-    _sealed: (),
+    queue_id: u64,
 }
+
+static NEXT_CRITICAL_QUEUE_ID: std::sync::atomic::AtomicU64 =
+    std::sync::atomic::AtomicU64::new(1);
 
 impl<T> CriticalQueue<T> {
     /// Creates a critical queue holding up to `capacity` entries (including reserved slots).
     pub fn new(capacity: usize) -> Self {
+        let queue_id = NEXT_CRITICAL_QUEUE_ID.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         Self {
+            queue_id,
             items: VecDeque::new(),
             capacity: capacity.max(1),
             reserved: 0,
@@ -226,21 +238,28 @@ impl<T> CriticalQueue<T> {
             return Err(InfraError::QueueFull);
         }
         self.reserved += 1;
-        Ok(QueueReservation { _sealed: () })
+        Ok(QueueReservation {
+            queue_id: self.queue_id,
+        })
     }
 
-    /// Commits an item into a previously reserved slot.
+    /// Commits an item into a previously reserved slot belonging to this queue.
     pub fn commit(&mut self, reservation: QueueReservation, item: T) -> Result<(), InfraError> {
-        let _ = reservation;
+        if reservation.queue_id != self.queue_id {
+            return Err(InfraError::Invalid(
+                "QueueReservation belongs to a different CriticalQueue",
+            ));
+        }
         self.reserved = self.reserved.saturating_sub(1);
         self.items.push_back(item);
         Ok(())
     }
 
-    /// Cancels an unused reservation, returning the slot to capacity.
+    /// Cancels an unused reservation belonging to this queue, returning the slot to capacity.
     pub fn release(&mut self, reservation: QueueReservation) {
-        let _ = reservation;
-        self.reserved = self.reserved.saturating_sub(1);
+        if reservation.queue_id == self.queue_id {
+            self.reserved = self.reserved.saturating_sub(1);
+        }
     }
 
     /// Pops the oldest critical item in FIFO order.

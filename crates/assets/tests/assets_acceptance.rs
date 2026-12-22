@@ -38,7 +38,10 @@ fn make_meta(id: u128, path: &str, kind: AssetKind, rev: RevisionClass, data: &[
 }
 
 fn minimal_glb() -> Vec<u8> {
-    let json = br#"{"asset":{"version":"2.0"}}"#;
+    let mut json = br#"{"asset":{"version":"2.0"}}"#.to_vec();
+    while !json.len().is_multiple_of(4) {
+        json.push(b' ');
+    }
     let total = 12 + 8 + json.len();
     let mut out = Vec::with_capacity(total);
     out.extend_from_slice(b"glTF");
@@ -46,7 +49,7 @@ fn minimal_glb() -> Vec<u8> {
     out.extend_from_slice(&(total as u32).to_le_bytes());
     out.extend_from_slice(&(json.len() as u32).to_le_bytes());
     out.extend_from_slice(&0x4E4F_534Au32.to_le_bytes());
-    out.extend_from_slice(json);
+    out.extend_from_slice(&json);
     out
 }
 

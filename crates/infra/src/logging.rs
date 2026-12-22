@@ -82,52 +82,131 @@ impl StructuredLogger {
         }
     }
 
-    /// Redacts credentials, tokens, emails, and marked private coordinates from a string (UTF-8 safe).
+    /// Redacts credentials, tokens, API/private keys, authorization headers, emails,
+    /// and marked private coordinates from a string in a single UTF-8-safe pass.
     pub fn redact_sensitive(input: &str) -> String {
-        let mut out = input.to_string();
-        for needle in ["token=", "secret=", "password=", "bearer ", "private_pos="] {
-            let nbytes = needle.as_bytes();
-            let obytes = out.as_bytes();
-            let mut search_from = 0usize;
-            let mut rebuilt = String::new();
-            let mut changed = false;
-            while search_from + nbytes.len() <= obytes.len() {
-                if obytes[search_from..search_from + nbytes.len()].eq_ignore_ascii_case(nbytes) {
-                    changed = true;
-                    break;
-                }
-                search_from += 1;
-            }
-            if !changed {
+        const KV_NEEDLES: &[&str] = &[
+            "token=",
+            "secret=",
+            "password=",
+            "api_key=",
+            "private_key=",
+            "signing_key=",
+            "bearer ",
+            "authorization:",
+            "private_pos=",
+            "\"token\":",
+            "\"secret\":",
+            "\"password\":",
+            "\"api_key\":",
+        ];
+        let bytes = input.as_bytes();
+        let mut out = String::with_capacity(input.len());
+        let mut i = 0usize;
+        let mut copied = 0usize;
+
+        while i < bytes.len() {
+            if !input.is_char_boundary(i) {
+                i += 1;
                 continue;
             }
-            let mut cursor = 0usize;
-            let mut scan = 0usize;
-            rebuilt.clear();
-            while scan + nbytes.len() <= obytes.len() {
-                if obytes[scan..scan + nbytes.len()].eq_ignore_ascii_case(nbytes)
-                    && out.is_char_boundary(scan)
-                    && out.is_char_boundary(scan + nbytes.len())
+            let mut matched_len = None;
+            let mut is_json = false;
+            let mut is_coord = false;
+            for &needle in KV_NEEDLES {
+                let nb = needle.as_bytes();
+                if i + nb.len() <= bytes.len() && bytes[i..i + nb.len()].eq_ignore_ascii_case(nb) {
+                    matched_len = Some(nb.len());
+                    is_json = needle.starts_with('"');
+                    is_coord = needle.eq_ignore_ascii_case("private_pos=");
+                    break;
+                }
+            }
+            if let Some(nlen) = matched_len {
+                let mut val_start = i + nlen;
+                while val_start < bytes.len()
+                    && (bytes[val_start] == b' ' || bytes[val_start] == b'\t')
                 {
-                    let key_end = scan + nbytes.len();
-                    rebuilt.push_str(&out[cursor..key_end]);
-                    rebuilt.push_str("[REDACTED]");
-                    let mut val_end = key_end;
-                    for ch in out[key_end..].chars() {
+                    val_start += 1;
+                }
+                let mut val_end = val_start;
+                if is_json && val_start < bytes.len() && bytes[val_start] == b'"' {
+                    val_start += 1;
+                    val_end = val_start;
+                    while val_end < bytes.len() {
+                        if bytes[val_end] == b'\\' && val_end + 1 < bytes.len() {
+                            val_end += 2;
+                            continue;
+                        }
+                        if bytes[val_end] == b'"' {
+                            break;
+                        }
+                        val_end += 1;
+                    }
+                } else if is_coord && val_start < bytes.len() && bytes[val_start] == b'(' {
+                    let mut depth = 0i32;
+                    for ch in input[val_start..].chars() {
+                        val_end += ch.len_utf8();
+                        if ch == '(' {
+                            depth += 1;
+                        } else if ch == ')' {
+                            depth -= 1;
+                            if depth <= 0 {
+                                break;
+                            }
+                        }
+                    }
+                } else {
+                    for ch in input[val_start..].chars() {
                         if ch.is_whitespace() || ch == ',' || ch == ';' || ch == ')' || ch == '&' {
                             break;
                         }
                         val_end += ch.len_utf8();
                     }
-                    cursor = val_end;
-                    scan = val_end;
-                } else {
-                    scan += 1;
+                }
+                out.push_str(&input[copied..val_start]);
+                out.push_str("[REDACTED]");
+                copied = val_end;
+                i = val_end.max(i + 1);
+                continue;
+            }
+            // Detect email-like tokens (`local@domain.tld`).
+            if bytes[i] == b'@' {
+                let mut local_start = i;
+                while local_start > copied {
+                    let prev = bytes[local_start - 1];
+                    if prev.is_ascii_alphanumeric() || matches!(prev, b'.' | b'_' | b'%' | b'+' | b'-') {
+                        local_start -= 1;
+                    } else {
+                        break;
+                    }
+                }
+                let mut dom_end = i + 1;
+                let mut has_dot = false;
+                while dom_end < bytes.len() {
+                    let b = bytes[dom_end];
+                    if b.is_ascii_alphanumeric() || b == b'-' || b == b'.' {
+                        if b == b'.' && dom_end > i + 1 {
+                            has_dot = true;
+                        }
+                        dom_end += 1;
+                    } else {
+                        break;
+                    }
+                }
+                let dom_trim = input[i + 1..dom_end].trim_end_matches('.');
+                if local_start < i && has_dot && !dom_trim.is_empty() && dom_trim.contains('.') {
+                    let email_end = i + 1 + dom_trim.len();
+                    out.push_str(&input[copied..local_start]);
+                    out.push_str("[REDACTED]");
+                    copied = email_end;
+                    i = email_end;
+                    continue;
                 }
             }
-            rebuilt.push_str(&out[cursor..]);
-            out = rebuilt;
+            i += 1;
         }
+        out.push_str(&input[copied..]);
         out
     }
 
@@ -148,6 +227,15 @@ impl StructuredLogger {
         message: &str,
     ) -> bool {
         let key = format!("{}:{cause}", owner as u8);
+        const MAX_RATE_KEYS: usize = 512;
+        if self.rate.len() >= MAX_RATE_KEYS && !self.rate.contains_key(&key) {
+            self.rate.retain(|_, v| tick.saturating_sub(v.window_start_tick) < self.window_ticks);
+            if self.rate.len() >= MAX_RATE_KEYS
+                && let Some(oldest) = self.rate.keys().next().cloned()
+            {
+                self.rate.remove(&oldest);
+            }
+        }
         let entry = self.rate.entry(key).or_insert(RateEntry {
             window_start_tick: tick,
             emitted_in_window: 0,
@@ -174,10 +262,10 @@ impl StructuredLogger {
             scene_gen,
             tick,
             frame,
-            action_id,
-            participant_alias,
+            action_id: action_id.map(|s| Self::redact_sensitive(&s)),
+            participant_alias: participant_alias.map(|s| Self::redact_sensitive(&s)),
             resource_total_bytes,
-            cause: cause.to_string(),
+            cause: Self::redact_sensitive(cause),
             message: Self::redact_sensitive(message),
             suppressed_repeats,
         });
@@ -202,17 +290,55 @@ pub fn nearest_rank_percentile(samples: &[f64], fraction: f64) -> Option<f64> {
     if samples.is_empty() || !fraction.is_finite() || !(0.0..=1.0).contains(&fraction) {
         return None;
     }
-    let mut sorted: Vec<f64> = samples.iter().copied().filter(|v| v.is_finite()).collect();
-    if sorted.is_empty() {
+    let mut vals: Vec<f64> = samples.iter().copied().filter(|v| v.is_finite()).collect();
+    if vals.is_empty() {
         return None;
     }
-    sorted.sort_by(f64::total_cmp);
-    if fraction == 0.0 {
-        return Some(sorted[0]);
+    let idx = if fraction == 0.0 {
+        0
+    } else {
+        (((vals.len() as f64) * fraction).ceil() as usize).clamp(1, vals.len()) - 1
+    };
+    let (_, nth, _) = vals.select_nth_unstable_by(idx, f64::total_cmp);
+    Some(*nth)
+}
+
+/// Computes multiple exact nearest-rank percentiles in a single pass with one buffer copy.
+pub fn nearest_rank_percentiles(samples: &[f64], fractions: &[f64]) -> Option<Vec<f64>> {
+    if samples.is_empty()
+        || fractions.is_empty()
+        || fractions
+            .iter()
+            .any(|f| !f.is_finite() || !(0.0..=1.0).contains(f))
+    {
+        return None;
     }
-    let rank = ((sorted.len() as f64) * fraction).ceil() as usize;
-    let idx = rank.clamp(1, sorted.len()) - 1;
-    Some(sorted[idx])
+    let mut vals: Vec<f64> = samples.iter().copied().filter(|v| v.is_finite()).collect();
+    if vals.is_empty() {
+        return None;
+    }
+    let mut order: Vec<(usize, usize)> = fractions
+        .iter()
+        .enumerate()
+        .map(|(i, &f)| {
+            let idx = if f == 0.0 {
+                0
+            } else {
+                (((vals.len() as f64) * f).ceil() as usize).clamp(1, vals.len()) - 1
+            };
+            (idx, i)
+        })
+        .collect();
+    order.sort_unstable_by_key(|&(idx, _)| idx);
+    let mut out = vec![0.0; fractions.len()];
+    let mut start = 0usize;
+    for (idx, orig_i) in order {
+        let local = idx - start;
+        let (_, nth, _) = vals[start..].select_nth_unstable_by(local, f64::total_cmp);
+        out[orig_i] = *nth;
+        start = idx;
+    }
+    Some(out)
 }
 
 /// Ordered presentation degradation knobs (`docs/logic/18.2`).

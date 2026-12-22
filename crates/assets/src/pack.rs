@@ -304,6 +304,33 @@ impl ContentPack {
                 "RGPK entries must be strictly sorted with unique AssetIds".into(),
             ));
         }
+        // Verify deduplicated blob aliases agree on metadata and match header unique_decoded_bytes.
+        let mut seen_blobs: BTreeMap<u64, (Sha256Digest, u64, u64, PackCompression)> = BTreeMap::new();
+        let mut computed_unique_decoded = 0u64;
+        for e in &entries {
+            if let Some(prev) = seen_blobs.get(&e.blob_offset) {
+                if *prev != (e.content_hash, e.stored_len, e.decoded_len, e.compression) {
+                    return Err(AssetError::Verification(
+                        "RGPK aliased blob offset has mismatched metadata".into(),
+                    ));
+                }
+            } else {
+                seen_blobs.insert(
+                    e.blob_offset,
+                    (e.content_hash, e.stored_len, e.decoded_len, e.compression),
+                );
+                computed_unique_decoded = computed_unique_decoded
+                    .checked_add(e.decoded_len)
+                    .ok_or_else(|| AssetError::Budget("RGPK decoded size overflow".into()))?;
+            }
+        }
+        if computed_unique_decoded != unique_decoded_bytes
+            || computed_unique_decoded > bounds.max_total_bytes
+        {
+            return Err(AssetError::Budget(
+                "RGPK header unique_decoded_bytes mismatch or exceeds max_total_bytes".into(),
+            ));
+        }
         Ok(Self {
             partition,
             entries,
@@ -406,9 +433,16 @@ impl ReleaseManifest {
             h.update(p.pack_sha256.as_bytes());
             h.update(&p.stored_bytes.to_le_bytes());
             h.update(&p.decoded_bytes.to_le_bytes());
+            h.update(&(p.asset_ids.len() as u64).to_le_bytes());
             for id in p.asset_ids {
                 h.update(&id.0.to_le_bytes());
             }
+        }
+        let mut sorted_notices = self.notices.clone();
+        sorted_notices.sort();
+        h.update(&(sorted_notices.len() as u64).to_le_bytes());
+        for notice in sorted_notices {
+            h.update_len_prefixed(notice.as_bytes());
         }
         h.finish()
     }

@@ -18,11 +18,53 @@ pub struct ClothSettings {
     pub solver_iterations: u8,
 }
 
+/// Analytic capsule collider for fast cloth-vs-character/limb collision without full BVH sweeps.
+#[derive(Debug, Clone, Copy)]
+pub struct ClothCapsule {
+    /// Start endpoint in world space.
+    pub a: Vec3,
+    /// End endpoint in world space.
+    pub b: Vec3,
+    /// Capsule radius in meters.
+    pub radius: f32,
+}
+
+impl ClothCapsule {
+    /// Pushes a particle outside the capsule along the shortest separating axis.
+    pub fn resolve(&self, position: &mut Vec3, point_radius: f32) {
+        let ab = self.b - self.a;
+        let len_sq = ab.length_squared();
+        let t = if len_sq <= 1e-10 {
+            0.0
+        } else {
+            ((*position - self.a).dot(ab) / len_sq).clamp(0.0, 1.0)
+        };
+        let closest = self.a + ab * t;
+        let diff = *position - closest;
+        let dist_sq = diff.length_squared();
+        let min_dist = self.radius + point_radius;
+        if dist_sq < min_dist * min_dist {
+            let dir = if dist_sq > 1e-10 {
+                diff / dist_sq.sqrt()
+            } else {
+                Vec3::Y
+            };
+            *position = closest + dir * (min_dist + CONTACT_MARGIN);
+        }
+    }
+}
+
 pub struct CosmeticCloth {
     locations: Vec<Vec3>,
     previous: Vec<Vec3>,
     pins: Vec<usize>,
+    pin_mask: Vec<bool>,
+    inv_mass: Vec<f32>,
     links: Vec<ClothLink>,
+    lambdas: Vec<f32>,
+    compliance: f32,
+    wind: Vec3,
+    max_step_distance: f32,
     point: ColliderShape,
     settings: ClothSettings,
 }
@@ -54,14 +96,41 @@ impl CosmeticCloth {
         if pins.windows(2).any(|pair| pair[0] == pair[1]) {
             return Err(PhysicsError::InvalidInput);
         }
+        let mut pin_mask = vec![false; positions.len()];
+        let mut inv_mass = vec![1.0_f32; positions.len()];
+        for &p in &pins {
+            pin_mask[p] = true;
+            inv_mass[p] = 0.0;
+        }
+        let lambdas = vec![0.0_f32; links.len()];
         Ok(Self {
             previous: positions.clone(),
             locations: positions,
             pins,
+            pin_mask,
+            inv_mass,
             links,
+            lambdas,
+            compliance: 0.0,
+            wind: Vec3::ZERO,
+            max_step_distance: 2.0,
             settings,
             point: ColliderShape::ball(settings.point_radius)?,
         })
+    }
+
+    /// Configures XPBD distance compliance (`0.0` = inextensible, higher = softer stretch).
+    pub fn set_compliance(&mut self, compliance: f32) {
+        if compliance.is_finite() && compliance >= 0.0 {
+            self.compliance = compliance;
+        }
+    }
+
+    /// Sets uniform wind acceleration in m/s².
+    pub fn set_wind(&mut self, wind: Vec3) {
+        if wind.is_finite() {
+            self.wind = wind;
+        }
     }
 
     pub fn locations(&self) -> &[Vec3] {
@@ -76,6 +145,7 @@ impl CosmeticCloth {
         }
         self.locations.copy_from_slice(positions);
         self.previous.copy_from_slice(positions);
+        self.lambdas.fill(0.0);
         Ok(())
     }
 
@@ -86,55 +156,129 @@ impl CosmeticCloth {
         scene: &QueryScene,
         filter: QueryFilter,
     ) -> Result<(), PhysicsError> {
+        self.tick_with_capsules(anchors, scene, filter, &[])
+    }
+
+    /// XPBD tick accepting optional analytic body capsules alongside world scene collision.
+    pub fn tick_with_capsules(
+        &mut self,
+        anchors: &[Vec3],
+        scene: &QueryScene,
+        filter: QueryFilter,
+        capsules: &[ClothCapsule],
+    ) -> Result<(), PhysicsError> {
         if anchors.len() != self.pins.len() || anchors.iter().any(|point| !point.is_finite()) {
             return Err(PhysicsError::InvalidInput);
         }
-        let is_pin = |index| self.pins.binary_search(&index).is_ok();
+        let dt_sq = TICK_SECONDS * TICK_SECONDS;
+        let alpha_tilde = self.compliance / dt_sq;
         let mut next = self.locations.clone();
+        let accel = self.settings.gravity + self.wind;
+
         for (index, position) in next.iter_mut().enumerate() {
-            if !is_pin(index) {
-                *position += (*position - self.previous[index]) * self.settings.damping
-                    + self.settings.gravity * (TICK_SECONDS * TICK_SECONDS);
+            if !self.pin_mask[index] {
+                let vel = (*position - self.previous[index]).clamp_length_max(self.max_step_distance);
+                *position += vel * self.settings.damping + accel * dt_sq;
             }
         }
         for (&pin, &target) in self.pins.iter().zip(anchors) {
             next[pin] = target;
         }
+        self.lambdas.fill(0.0);
+
         for _ in 0..self.settings.solver_iterations {
-            for &ClothLink { a, b, length } in &self.links {
-                let wa = f32::from(!is_pin(a));
-                let wb = f32::from(!is_pin(b));
+            for (link_idx, &ClothLink { a, b, length }) in self.links.iter().enumerate() {
+                let wa = self.inv_mass[a];
+                let wb = self.inv_mass[b];
+                let w_sum = wa + wb;
+                if w_sum == 0.0 {
+                    continue;
+                }
                 let delta = next[b] - next[a];
                 let distance = delta.length();
-                if wa + wb == 0.0 || distance <= f32::EPSILON {
+                if distance <= f32::EPSILON {
                     continue;
                 }
-                let correction = delta * ((distance - length) / (distance * (wa + wb)));
-                next[a] += correction * wa;
-                next[b] -= correction * wb;
+                let c = distance - length;
+                let d_lambda = -(c + alpha_tilde * self.lambdas[link_idx]) / (w_sum + alpha_tilde);
+                self.lambdas[link_idx] += d_lambda;
+                let grad = delta / distance;
+                next[a] -= grad * (wa * d_lambda);
+                next[b] += grad * (wb * d_lambda);
             }
             for (index, position) in next.iter_mut().enumerate() {
-                if is_pin(index) {
+                if self.pin_mask[index] {
                     continue;
                 }
-                let from = self.locations[index];
-                let delta = *position - from;
-                let start = Pose::at(from).ok_or(PhysicsError::InvalidInput)?;
-                if let Some(hit) = scene
-                    .sweep_group(&self.point, start, delta, filter, false)?
-                    .first()
-                {
-                    *position =
-                        from + delta.normalize_or_zero() * (hit.distance - CONTACT_MARGIN).max(0.0);
-                }
-                let at = Pose::at(*position).ok_or(PhysicsError::InvalidInput)?;
-                if let Some(hit) = scene.penetrations(&self.point, at, filter)?.first() {
-                    *position += hit.normal * (hit.depth + CONTACT_MARGIN);
+                for cap in capsules {
+                    cap.resolve(position, self.settings.point_radius);
                 }
             }
         }
+
+        // Single swept world-scene collision resolve after XPBD iterations (avoids O(iter * N) sweeps),
+        // followed by one projection pass to keep pinned edges taut.
+        for (index, position) in next.iter_mut().enumerate() {
+            if self.pin_mask[index] {
+                continue;
+            }
+            let from = self.locations[index];
+            let delta = *position - from;
+            let start = Pose::at(from).ok_or(PhysicsError::InvalidInput)?;
+            if let Some(hit) = scene
+                .sweep_group(&self.point, start, delta, filter, false)?
+                .first()
+            {
+                *position =
+                    from + delta.normalize_or_zero() * (hit.distance - CONTACT_MARGIN).max(0.0);
+            }
+            let at = Pose::at(*position).ok_or(PhysicsError::InvalidInput)?;
+            if let Some(hit) = scene.penetrations(&self.point, at, filter)?.first() {
+                *position += hit.normal * (hit.depth + CONTACT_MARGIN);
+            }
+        }
+
         self.previous.copy_from_slice(&self.locations);
         self.locations = next;
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::Layers;
+
+    #[test]
+    fn xpbd_cloth_obeys_capsule_and_wind_without_pin_drift() {
+        let pos = vec![Vec3::new(0.0, 2.0, 0.0), Vec3::new(0.0, 1.5, 0.0)];
+        let links = vec![ClothLink { a: 0, b: 1, length: 0.5 }];
+        let mut cloth = CosmeticCloth::new(
+            pos,
+            vec![0],
+            links,
+            ClothSettings {
+                gravity: Vec3::new(0.0, -9.81, 0.0),
+                damping: 0.98,
+                point_radius: 0.05,
+                solver_iterations: 4,
+            },
+        )
+        .unwrap();
+        cloth.set_wind(Vec3::new(4.0, 0.0, 0.0));
+        cloth.set_compliance(0.001);
+        let scene = QueryScene::default();
+        let cap = ClothCapsule {
+            a: Vec3::new(0.0, 1.4, -0.5),
+            b: Vec3::new(0.0, 1.4, 0.5),
+            radius: 0.15,
+        };
+        for _ in 0..20 {
+            cloth
+                .tick_with_capsules(&[Vec3::new(0.0, 2.0, 0.0)], &scene, QueryFilter::new(Layers::ALL), &[cap])
+                .unwrap();
+        }
+        assert_eq!(cloth.locations()[0], Vec3::new(0.0, 2.0, 0.0));
+        assert!(cloth.locations()[1].x > 0.0);
     }
 }

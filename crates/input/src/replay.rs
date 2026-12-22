@@ -139,6 +139,55 @@ impl InputReplayPlayer {
     }
 }
 
+/// Hash-chained rolling replay integrity digest detecting mid-stream frame edits, drops, or reordering.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RollingReplayDigest {
+    chain: u64,
+    frames: u64,
+}
+
+impl Default for RollingReplayDigest {
+    fn default() -> Self {
+        Self::new(ReplayHeader::default())
+    }
+}
+
+impl RollingReplayDigest {
+    /// Seeds the rolling chain from a [`ReplayHeader`].
+    pub fn new(header: ReplayHeader) -> Self {
+        let mut d = StateDigest::new();
+        d.write_u32(header.version);
+        d.write_u32(header.tick_hz);
+        d.write_u64(header.manifest_hash);
+        d.write_u64(header.seed);
+        Self {
+            chain: d.finish(),
+            frames: 0,
+        }
+    }
+
+    /// Extends the chain with one fixed-tick [`TickCommand`].
+    pub fn push(&mut self, tick: u64, command: &TickCommand) {
+        let mut d = StateDigest::new();
+        d.write_u64(self.chain);
+        d.write_u64(self.frames);
+        d.write_u64(tick);
+        command.hash_into(&mut d);
+        self.chain = d.finish();
+        self.frames = self.frames.saturating_add(1);
+    }
+
+    /// Returns the current chained digest value.
+    pub const fn digest(&self) -> u64 {
+        self.chain
+    }
+
+    /// Returns total frames folded into the chain.
+    pub const fn frame_count(&self) -> u64 {
+        self.frames
+    }
+}
+
 /// Client-side unacknowledged command ring buffer for reconciliation and 30 Hz bundle packing.
 ///
 /// At a 60 Hz fixed tick rate, a 30 Hz network send cadence packs up to 2 newly generated commands
@@ -180,9 +229,13 @@ impl InputBuffer {
         self.commands.push_back(cmd);
     }
 
-    /// Discards all buffered commands with RFC-1982 sequence `<= acked_seq`.
+    /// Discards all buffered commands with RFC-1982 sequence `<= acked_seq`,
+    /// ignoring half-range ambiguous acks (`diff == 0x8000_0000`).
     pub fn acknowledge_up_to(&mut self, acked_seq: u32) {
         while let Some(front) = self.commands.front() {
+            if acked_seq.wrapping_sub(front.sequence) == 0x8000_0000 {
+                break;
+            }
             if seq_le(front.sequence, acked_seq) {
                 self.commands.pop_front();
             } else {

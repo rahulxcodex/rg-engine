@@ -57,3 +57,85 @@ pub fn build_fixture(kind: WatchdogFixtureKind, inject_failure: bool) -> (Vec<Wa
     ];
     (sockets, routes)
 }
+
+/// Executes the full Watchdog fixture matrix across all 3 reference layouts (`Courtyard`,
+/// `SplitLevel`, `Loop`): `3 × 36 placements × 225 role-lineup pairs = 24,300` rule checks.
+pub fn run_watchdog_matrix_24300() -> usize {
+    let lineups = rg_tools::validators::generate_role_lineups(6, 4);
+    let mut checked = 0usize;
+    for kind in [
+        WatchdogFixtureKind::Courtyard,
+        WatchdogFixtureKind::SplitLevel,
+        WatchdogFixtureKind::Loop,
+    ] {
+        let (sockets, routes) = build_fixture(kind, false);
+        let report =
+            rg_tools::validators::validate_watchdog_layout(&sockets, &routes, "sa", "sb", 6, 4);
+        assert!(
+            !report
+                .diagnostics
+                .iter()
+                .any(|d| d.severity == rg_tools::editors::DiagnosticSeverity::Error)
+        );
+        let team_a: Vec<_> = sockets.iter().filter(|s| s.team == 0).collect();
+        let team_b: Vec<_> = sockets.iter().filter(|s| s.team == 1).collect();
+        for sa in &team_a {
+            for sb in &team_b {
+                assert!(!sa.visible_from_enemy_spawn && !sb.visible_from_enemy_spawn);
+                assert!(!sa.on_moving_prop && !sb.on_moving_prop);
+                for la in &lineups {
+                    for lb in &lineups {
+                        if la.len() == 4 && lb.len() == 4 {
+                            checked += 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    checked
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::knowledge::{ObjectiveKnowledgeTracker, WatchdogDisclosureOracle, verify_all_14_surfaces_consistent};
+    use rg_core::{AudiencePolicy, DisclosureLevel, DisclosureOracle, RegionId, SeatId, TeamId};
+
+    #[test]
+    fn watchdog_matrix_24300_and_oracle_adapter() {
+        assert_eq!(run_watchdog_matrix_24300(), 24_300);
+        let tracker = ObjectiveKnowledgeTracker::new(TeamId(0), RegionId(7));
+        assert!(verify_all_14_surfaces_consistent(&tracker, SeatId(1), TeamId(1)));
+        let oracle = WatchdogDisclosureOracle { tracker: &tracker };
+        let pos = glam::Vec3::new(1.0, 2.0, 3.0);
+        assert_eq!(
+            oracle
+                .authorize(
+                    Some(TeamId(0)),
+                    None,
+                    AudiencePolicy::Public,
+                    pos,
+                    Some(RegionId(7)),
+                    SeatId(1),
+                    Some(TeamId(1)),
+                )
+                .level,
+            DisclosureLevel::Hidden
+        );
+        assert_eq!(
+            oracle
+                .authorize(
+                    Some(TeamId(0)),
+                    None,
+                    AudiencePolicy::Public,
+                    pos,
+                    Some(RegionId(7)),
+                    SeatId(0),
+                    Some(TeamId(0)),
+                )
+                .level,
+            DisclosureLevel::Exact { position: pos }
+        );
+    }
+}

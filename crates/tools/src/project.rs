@@ -777,6 +777,28 @@ pub fn merge_three_way(
                 }
             }
             (Some(b), Some(loc), Some(inc)) => {
+                // Merge object-level metadata fields (name, parent, transform, enabled, prefab).
+                {
+                    let target = merged.objects.get_mut(&id).unwrap();
+                    if inc.name != b.name && loc.name == b.name {
+                        target.name = inc.name.clone();
+                    }
+                    if inc.parent != b.parent && loc.parent == b.parent {
+                        target.parent = inc.parent;
+                    }
+                    if inc.local_transform != b.local_transform && loc.local_transform == b.local_transform {
+                        target.local_transform = inc.local_transform;
+                    }
+                    if inc.local_enabled != b.local_enabled && loc.local_enabled == b.local_enabled {
+                        target.local_enabled = inc.local_enabled;
+                    }
+                    if inc.prefab_template != b.prefab_template && loc.prefab_template == b.prefab_template {
+                        target.prefab_template = inc.prefab_template;
+                    }
+                    if inc.prefab_overrides != b.prefab_overrides && loc.prefab_overrides == b.prefab_overrides {
+                        target.prefab_overrides = inc.prefab_overrides.clone();
+                    }
+                }
                 let comps: BTreeSet<ComponentKind> = b
                     .components
                     .keys()
@@ -820,6 +842,9 @@ pub fn merge_three_way(
                         }
                     }
                 }
+            }
+            (None, Some(loc), Some(inc)) if loc != inc => {
+                conflicts.push(MergeConflict::EditVsDelete { object_id: id });
             }
             _ => {}
         }

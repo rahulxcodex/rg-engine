@@ -636,7 +636,9 @@ impl HostLifecycleController {
             }
             PlatformLifecycleEvent::Resume => {
                 self.suspended = false;
-                self.surface.suspended = self.surface.width_px == 0 || self.surface.height_px == 0;
+                self.surface.suspended = self.needs_gpu_rebuild
+                    || self.surface.width_px == 0
+                    || self.surface.height_px == 0;
                 self.capture_gen = self.capture_gen.wrapping_add(1);
             }
             PlatformLifecycleEvent::FocusLost => {
@@ -650,6 +652,9 @@ impl HostLifecycleController {
             }
             PlatformLifecycleEvent::Resize { width, height } => {
                 self.surface.queue_resize(width, height);
+                if self.needs_gpu_rebuild {
+                    self.surface.suspended = true;
+                }
                 if width == 0 || height == 0 {
                     self.pointer_lock_allowed = false;
                     self.cancel_pending_inputs = true;
@@ -659,6 +664,8 @@ impl HostLifecycleController {
                 self.needs_gpu_rebuild = true;
                 self.surface.suspended = true;
                 self.pointer_lock_allowed = false;
+                self.cancel_pending_inputs = true;
+                self.capture_gen = self.capture_gen.wrapping_add(1);
             }
             PlatformLifecycleEvent::AudioOutputLost => {
                 self.needs_audio_rebuild = true;

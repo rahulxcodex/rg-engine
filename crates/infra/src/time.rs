@@ -185,8 +185,8 @@ impl SimulationClock {
             };
         };
         if now_ns < prev {
+            // Preserve `last_raw_ns` so returning to the monotonic clock does not emit a fake spike.
             self.discontinuity_count = self.discontinuity_count.saturating_add(1);
-            self.last_raw_ns = Some(now_ns);
             return ClockStep {
                 ticks: 0,
                 alpha: (self.debt as f64 / NANOS_PER_SEC as f64).min(1.0) as f32,
@@ -300,15 +300,22 @@ impl ServerDeadlineScheduler {
         self.epoch_start_ns.saturating_add(u64::try_from(offset).unwrap_or(u64::MAX))
     }
 
-    /// Polls at `now_ns` to determine due ticks and overload state.
+    /// Polls at `now_ns` in O(1) time to determine due ticks and overload state.
     pub fn poll(&mut self, now_ns: u64) -> ServerTickDecision {
-        let mut due = 0u32;
-        while now_ns >= self.deadline_ns(self.next_tick.saturating_add(u64::from(due))) {
-            due = due.saturating_add(1);
-            if due == u32::MAX {
-                break;
-            }
-        }
+        let due = if now_ns < self.deadline_ns(self.next_tick) {
+            0u32
+        } else {
+            let elapsed_ns = u128::from(now_ns.saturating_sub(self.epoch_start_ns));
+            let hz = u128::from(self.tick_hz);
+            // Largest tick `t` with floor(t * 1e9 / hz) <= elapsed_ns:
+            // t <= ((elapsed_ns + 1) * hz - 1) / 1e9.
+            let max_tick = (elapsed_ns.saturating_add(1)).saturating_mul(hz).saturating_sub(1)
+                / NANOS_PER_SEC;
+            let raw_due = max_tick
+                .saturating_sub(u128::from(self.next_tick))
+                .saturating_add(1);
+            u32::try_from(raw_due).unwrap_or(u32::MAX)
+        };
         if due > 1 {
             let late = u64::from(due - 1);
             self.missed_deadlines = self.missed_deadlines.saturating_add(late);

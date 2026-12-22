@@ -161,6 +161,15 @@ impl SharedDecisionVote {
         }
         winner
     }
+
+    /// Reassigns the session leader when a `Majority` or `DesignatedDecider` leader disconnects.
+    pub fn set_leader(&mut self, new_leader: SeatId) {
+        match &mut self.policy {
+            SharedVotePolicy::DesignatedDecider { leader }
+            | SharedVotePolicy::Majority { leader } => *leader = new_leader,
+            SharedVotePolicy::Consensus => {}
+        }
+    }
 }
 
 /// Control channel operating independently of paused simulation (`docs/logic/13.6`).
@@ -194,5 +203,29 @@ impl PauseControlChannel {
             return true;
         }
         false
+    }
+
+    /// Recomputes whether remaining active participants unanimously agree to resume after a disconnect.
+    pub fn recompute_resume(&mut self, active_participants: &BTreeSet<SeatId>) -> bool {
+        if !self.shared_paused {
+            return true;
+        }
+        self.resume_votes.retain(|s| active_participants.contains(s));
+        if !active_participants.is_empty()
+            && active_participants
+                .iter()
+                .all(|s| self.resume_votes.contains(s))
+        {
+            self.shared_paused = false;
+            self.resume_votes.clear();
+            return true;
+        }
+        false
+    }
+
+    /// Clears all resume votes and forces the pause channel open again after a critical state change.
+    pub fn invalidate_and_reopen(&mut self) {
+        self.shared_paused = true;
+        self.resume_votes.clear();
     }
 }

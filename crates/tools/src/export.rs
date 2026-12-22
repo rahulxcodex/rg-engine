@@ -17,13 +17,21 @@ fn contains_credential_leak(key: &str, value: &FieldValue) -> bool {
     let suspicious_key = ["api_key", "secret", "password", "private_key", "signing_key", "token"]
         .iter()
         .any(|needle| lower.contains(needle));
-    if !suspicious_key {
-        return false;
+    if suspicious_key {
+        return match value {
+            FieldValue::Text(s) => !s.is_empty(),
+            _ => true,
+        };
     }
-    match value {
-        FieldValue::Text(s) => !s.is_empty(),
-        _ => true,
+    if let FieldValue::Text(s) = value {
+        let lower_val = s.to_lowercase();
+        return s.contains("AKIA")
+            || s.contains("ghp_")
+            || s.contains("-----BEGIN ")
+            || lower_val.contains("password=")
+            || lower_val.contains("bearer ");
     }
+    false
 }
 
 /// Portable project archive suitable for Android document-picker export and desktop import (`11.4`).

@@ -84,6 +84,7 @@ impl SensorTracker {
             else {
                 continue;
             };
+            let sensor_moved = old_sensor.pose != sensor.pose;
             for (&other_key, other) in &relevant {
                 if other.sensor
                     || other_key.owner == key.owner
@@ -96,6 +97,9 @@ impl SensorTracker {
                 let Some(old_other) = self.previous.get(&other_key) else {
                     continue;
                 };
+                if !sensor_moved && old_other.pose == other.pose {
+                    continue;
+                }
                 let pair = SensorPair {
                     sensor: key.owner,
                     other: other_key.owner,
@@ -108,8 +112,9 @@ impl SensorTracker {
                     continue;
                 }
                 if let Some(entry) = crossing(old_sensor, sensor, old_other, other)? {
-                    let exit = 1.0 - crossing(sensor, old_sensor, other, old_other)?.unwrap_or(0.0);
-                    let span = crossings.entry(pair).or_insert((entry, exit.max(entry)));
+                    let exit = crossing(sensor, old_sensor, other, old_other)?
+                        .map_or(entry, |rev| (1.0 - rev).max(entry));
+                    let span = crossings.entry(pair).or_insert((entry, exit));
                     span.0 = span.0.min(entry);
                     span.1 = span.1.max(exit);
                 }

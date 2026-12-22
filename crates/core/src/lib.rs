@@ -61,6 +61,24 @@ impl Pose {
         self.rotation.conjugate() * (world - self.position)
     }
 
+    /// Returns the inverse rigid transform so `pose.mul(pose.inverse())` equals `Pose::IDENTITY`.
+    pub fn inverse(self) -> Self {
+        let inv_rot = self.rotation.conjugate().normalize();
+        Self {
+            position: inv_rot * (-self.position),
+            rotation: inv_rot,
+        }
+    }
+
+    /// Composes `self` followed by `child` in `self`'s local frame (`self * child`).
+    #[allow(clippy::should_implement_trait)]
+    pub fn mul(self, child: Self) -> Self {
+        Self {
+            position: self.position + self.rotation * child.position,
+            rotation: (self.rotation * child.rotation).normalize(),
+        }
+    }
+
     pub fn interpolate(self, next: Self, fraction: f32) -> Self {
         let t = if fraction.is_finite() {
             fraction.clamp(0.0, 1.0)
@@ -72,6 +90,21 @@ impl Pose {
             rotation: self.rotation.slerp(next.rotation, t).normalize(),
         }
     }
+}
+
+/// Canonical deterministic ordering key for simultaneous world work (`docs/logic/00-world.md` §00.2).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct WorldOrderKey {
+    /// Declared priority (lower values execute earlier).
+    pub priority: i32,
+    /// Stable actor/owner entity ID.
+    pub actor_id: EntityId,
+    /// Per-command or per-owner action ordinal.
+    pub action_ordinal: u32,
+    /// Optional target entity ID (zeroed when untargeted).
+    pub target_id: EntityId,
+    /// Sub-index within an action (e.g. burst shot or pellet index).
+    pub sub_index: u32,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -97,6 +130,11 @@ impl Aabb {
     pub fn half_extents(self) -> Vec3 {
         self.max * 0.5 - self.min * 0.5
     }
+    /// Returns the total surface area of the box (used by SAH BVH construction).
+    pub fn surface_area(self) -> f32 {
+        let ext = (self.max - self.min).max(Vec3::ZERO);
+        2.0 * (ext.x * ext.y + ext.y * ext.z + ext.z * ext.x)
+    }
     pub fn union(self, other: Self) -> Self {
         Self {
             min: self.min.min(other.min),
@@ -108,6 +146,40 @@ impl Aabb {
         self.min.cmple(other.max).all() && other.min.cmple(self.max).all()
     }
 
+    /// Intersects a ray (`origin + dir * t`, `t in [0, max_t]`) using the slab method.
+    /// Returns the entry distance `t` if hit, or `None` on miss or non-finite input.
+    pub fn ray_intersect_t(self, origin: Vec3, dir: Vec3, max_t: f32) -> Option<f32> {
+        if !origin.is_finite() || !dir.is_finite() || !max_t.is_finite() || max_t < 0.0 {
+            return None;
+        }
+        let mut tmin = 0.0_f32;
+        let mut tmax = max_t;
+        for axis in 0..3 {
+            let o = origin[axis];
+            let d = dir[axis];
+            let bmin = self.min[axis];
+            let bmax = self.max[axis];
+            if d.abs() <= 1e-12 {
+                if o < bmin || o > bmax {
+                    return None;
+                }
+            } else {
+                let inv = 1.0 / d;
+                let mut t1 = (bmin - o) * inv;
+                let mut t2 = (bmax - o) * inv;
+                if t1 > t2 {
+                    std::mem::swap(&mut t1, &mut t2);
+                }
+                tmin = tmin.max(t1);
+                tmax = tmax.min(t2);
+                if tmin > tmax {
+                    return None;
+                }
+            }
+        }
+        Some(tmin)
+    }
+
     pub fn translated(self, delta: Vec3) -> Option<Self> {
         Self::new(self.min + delta, self.max + delta)
     }
@@ -117,92 +189,390 @@ impl Aabb {
     }
 }
 
-#[derive(Debug, Clone)]
-enum Node<K> {
-    Leaf(K, Aabb),
-    Branch(Aabb, Box<Node<K>>, Box<Node<K>>),
+const BVH_LEAF_CAPACITY: usize = 4;
+const BVH_SAH_BINS: usize = 12;
+
+#[derive(Debug, Clone, Copy)]
+struct BvhNode {
+    bounds: Aabb,
+    /// For leaves: starting index in `leaves`. For branches: left child index (`right = left + 1`).
+    left_or_first: u32,
+    /// Non-zero for leaves (count of entries in `leaves`); zero for internal branches.
+    leaf_count: u32,
 }
 
-impl<K: Copy + Ord> Node<K> {
-    fn build(entries: &mut [(K, Aabb)]) -> Self {
-        if let [(id, bounds)] = entries {
-            return Self::Leaf(*id, *bounds);
-        }
-        let bounds = entries
-            .iter()
-            .map(|entry| entry.1)
-            .reduce(Aabb::union)
-            .unwrap();
-        let size = bounds.half_extents();
-        let axis = if size.x >= size.y && size.x >= size.z {
-            0
-        } else if size.y >= size.z {
-            1
-        } else {
-            2
-        };
-        entries.sort_unstable_by(|(a, ab), (b, bb)| {
-            ab.center()[axis]
-                .total_cmp(&bb.center()[axis])
-                .then(a.cmp(b))
+#[derive(Debug, Clone, Copy)]
+struct SahBin {
+    bounds: Option<Aabb>,
+    count: usize,
+}
+
+impl SahBin {
+    const EMPTY: Self = Self {
+        bounds: None,
+        count: 0,
+    };
+
+    fn include(&mut self, b: Aabb) {
+        self.bounds = Some(match self.bounds {
+            Some(existing) => existing.union(b),
+            None => b,
         });
-        let (left, right) = entries.split_at_mut(entries.len() / 2);
-        Self::Branch(
-            bounds,
-            Box::new(Self::build(left)),
-            Box::new(Self::build(right)),
-        )
+        self.count += 1;
     }
 
-    fn visit(&self, filter: &impl Fn(Aabb) -> bool, leaf: &mut impl FnMut(K)) {
-        match self {
-            Self::Leaf(id, bounds) if filter(*bounds) => leaf(*id),
-            Self::Branch(bounds, left, right) if filter(*bounds) => {
-                left.visit(filter, leaf);
-                right.visit(filter, leaf);
-            }
-            _ => {}
-        }
-    }
-
-    fn refit(&mut self, bounds_of: &impl Fn(K) -> Aabb) -> Aabb {
-        match self {
-            Self::Leaf(id, bounds) => {
-                *bounds = bounds_of(*id);
-                *bounds
-            }
-            Self::Branch(bounds, left, right) => {
-                *bounds = left.refit(bounds_of).union(right.refit(bounds_of));
-                *bounds
-            }
+    fn merge(self, other: Self) -> Self {
+        match (self.bounds, other.bounds) {
+            (Some(a), Some(b)) => Self {
+                bounds: Some(a.union(b)),
+                count: self.count + other.count,
+            },
+            (Some(_), None) => self,
+            (None, Some(_)) => other,
+            (None, None) => Self::EMPTY,
         }
     }
 }
 
-/// A deterministic median-split BVH. Refit changes bounds while preserving leaf membership.
+/// A deterministic flat linear BVH built with a 12-bin Surface Area Heuristic (SAH)
+/// and bucketed leaves. Refit updates bounds bottom-up while preserving leaf membership.
 #[derive(Debug, Clone)]
-pub struct Bvh<K>(Option<Node<K>>);
+pub struct Bvh<K> {
+    nodes: Vec<BvhNode>,
+    leaves: Vec<(K, Aabb)>,
+}
 
 impl<K: Copy + Ord> Default for Bvh<K> {
     fn default() -> Self {
-        Self(None)
+        Self {
+            nodes: Vec::new(),
+            leaves: Vec::new(),
+        }
     }
 }
 
 impl<K: Copy + Ord> Bvh<K> {
+    /// Builds a flat SAH-optimized BVH from `(key, bounds)` pairs.
     pub fn build(mut entries: Vec<(K, Aabb)>) -> Self {
-        Self((!entries.is_empty()).then(|| Node::build(&mut entries)))
-    }
-
-    pub fn visit(&self, filter: impl Fn(Aabb) -> bool, mut leaf: impl FnMut(K)) {
-        if let Some(node) = &self.0 {
-            node.visit(&filter, &mut leaf);
+        if entries.is_empty() {
+            return Self::default();
+        }
+        // Canonical initial order guarantees deterministic SAH ties across callers.
+        entries.sort_unstable_by_key(|a| a.0);
+        let mut nodes = Vec::with_capacity(entries.len().max(1) * 2);
+        nodes.push(BvhNode {
+            bounds: entries[0].1,
+            left_or_first: 0,
+            leaf_count: 0,
+        });
+        let len = entries.len();
+        Self::build_range(&mut nodes, &mut entries, 0, 0, len);
+        Self {
+            nodes,
+            leaves: entries,
         }
     }
 
+    fn build_range(
+        nodes: &mut Vec<BvhNode>,
+        entries: &mut [(K, Aabb)],
+        node_idx: usize,
+        start: usize,
+        count: usize,
+    ) {
+        let slice = &mut entries[start..start + count];
+        let bounds = slice
+            .iter()
+            .map(|e| e.1)
+            .reduce(Aabb::union)
+            .expect("non-empty BVH node");
+        nodes[node_idx].bounds = bounds;
+
+        if count <= BVH_LEAF_CAPACITY {
+            nodes[node_idx].left_or_first = start as u32;
+            nodes[node_idx].leaf_count = count as u32;
+            return;
+        }
+
+        let mut centroid_min = slice[0].1.center();
+        let mut centroid_max = centroid_min;
+        for &(_, b) in &slice[1..] {
+            let c = b.center();
+            centroid_min = centroid_min.min(c);
+            centroid_max = centroid_max.max(c);
+        }
+        let parent_area = bounds.surface_area().max(1e-12);
+        let mut best_cost = f32::INFINITY;
+        let mut best_axis = 0usize;
+        let mut best_split_pos = 0.0_f32;
+        let mut found_split = false;
+
+        for axis in 0..3 {
+            let extent = centroid_max[axis] - centroid_min[axis];
+            if !extent.is_finite() || extent <= 1e-9 {
+                continue;
+            }
+            let mut bins = [SahBin::EMPTY; BVH_SAH_BINS];
+            let scale = BVH_SAH_BINS as f32 / extent;
+            for &(_, b) in slice.iter() {
+                let idx = (((b.center()[axis] - centroid_min[axis]) * scale) as isize)
+                    .clamp(0, (BVH_SAH_BINS - 1) as isize) as usize;
+                bins[idx].include(b);
+            }
+            let mut left_prefix = [SahBin::EMPTY; BVH_SAH_BINS - 1];
+            let mut acc = SahBin::EMPTY;
+            for i in 0..(BVH_SAH_BINS - 1) {
+                acc = acc.merge(bins[i]);
+                left_prefix[i] = acc;
+            }
+            let mut right_acc = SahBin::EMPTY;
+            for i in (1..BVH_SAH_BINS).rev() {
+                right_acc = right_acc.merge(bins[i]);
+                let left = left_prefix[i - 1];
+                if left.count == 0 || right_acc.count == 0 {
+                    continue;
+                }
+                let la = left.bounds.map_or(0.0, Aabb::surface_area);
+                let ra = right_acc.bounds.map_or(0.0, Aabb::surface_area);
+                let cost = 1.0 + (la * left.count as f32 + ra * right_acc.count as f32) / parent_area;
+                if cost < best_cost {
+                    best_cost = cost;
+                    best_axis = axis;
+                    best_split_pos = centroid_min[axis] + (i as f32 / BVH_SAH_BINS as f32) * extent;
+                    found_split = true;
+                }
+            }
+        }
+
+        let mid = if found_split {
+            let mut i = 0usize;
+            let mut j = slice.len();
+            while i < j {
+                if slice[i].1.center()[best_axis] < best_split_pos {
+                    i += 1;
+                } else {
+                    j -= 1;
+                    slice.swap(i, j);
+                }
+            }
+            if i == 0 || i == slice.len() {
+                Self::median_partition(slice, best_axis)
+            } else {
+                // Keep each partition canonically ordered for deterministic leaf visitation.
+                slice[..i].sort_unstable_by_key(|a| a.0);
+                slice[i..].sort_unstable_by_key(|a| a.0);
+                i
+            }
+        } else {
+            let ext = bounds.half_extents();
+            let axis = if ext.x >= ext.y && ext.x >= ext.z {
+                0
+            } else if ext.y >= ext.z {
+                1
+            } else {
+                2
+            };
+            Self::median_partition(slice, axis)
+        };
+
+        let left_idx = nodes.len();
+        nodes.push(BvhNode {
+            bounds,
+            left_or_first: 0,
+            leaf_count: 0,
+        });
+        nodes.push(BvhNode {
+            bounds,
+            left_or_first: 0,
+            leaf_count: 0,
+        });
+        nodes[node_idx].left_or_first = left_idx as u32;
+        nodes[node_idx].leaf_count = 0;
+
+        Self::build_range(nodes, entries, left_idx, start, mid);
+        Self::build_range(nodes, entries, left_idx + 1, start + mid, count - mid);
+    }
+
+    fn median_partition(slice: &mut [(K, Aabb)], axis: usize) -> usize {
+        slice.sort_unstable_by(|(a, ab), (b, bb)| {
+            ab.center()[axis]
+                .total_cmp(&bb.center()[axis])
+                .then(a.cmp(b))
+        });
+        slice.len() / 2
+    }
+
+    /// Returns the number of entries stored in the BVH.
+    pub fn len(&self) -> usize {
+        self.leaves.len()
+    }
+
+    /// Returns `true` if the BVH contains no entries.
+    pub fn is_empty(&self) -> bool {
+        self.leaves.is_empty()
+    }
+
+    /// Returns the root bounding box enclosing all entries, or `None` when empty.
+    pub fn bounds(&self) -> Option<Aabb> {
+        self.nodes.first().map(|n| n.bounds)
+    }
+
+    /// Visits every leaf whose node bounds and leaf bounds satisfy `filter`.
+    pub fn visit(&self, filter: impl Fn(Aabb) -> bool, mut leaf: impl FnMut(K)) {
+        self.visit_with_bounds(filter, |key, _| leaf(key));
+    }
+
+    /// Visits every matching leaf along with its stored `Aabb`, avoiding duplicate bounds lookups.
+    pub fn visit_with_bounds(&self, filter: impl Fn(Aabb) -> bool, mut leaf: impl FnMut(K, Aabb)) {
+        if self.nodes.is_empty() {
+            return;
+        }
+        let mut stack = [0u32; 64];
+        let mut overflow = Vec::new();
+        let mut sp = 1usize;
+        stack[0] = 0;
+        while sp > 0 || !overflow.is_empty() {
+            let idx = if let Some(v) = overflow.pop() {
+                v as usize
+            } else {
+                sp -= 1;
+                stack[sp] as usize
+            };
+            let node = self.nodes[idx];
+            if !filter(node.bounds) {
+                continue;
+            }
+            if node.leaf_count > 0 {
+                let first = node.left_or_first as usize;
+                let end = first + node.leaf_count as usize;
+                for &(key, bounds) in &self.leaves[first..end] {
+                    if filter(bounds) {
+                        leaf(key, bounds);
+                    }
+                }
+            } else {
+                let left = node.left_or_first;
+                let right = left + 1;
+                if sp + 2 <= stack.len() {
+                    stack[sp] = right;
+                    stack[sp + 1] = left;
+                    sp += 2;
+                } else {
+                    overflow.push(right);
+                    overflow.push(left);
+                }
+            }
+        }
+    }
+
+    /// Visits every leaf intersecting a set of inward-facing frustum planes (`normal.dot(p) + d >= 0`).
+    pub fn frustum_query(&self, planes: &[glam::Vec4], leaf: impl FnMut(K, Aabb)) {
+        self.visit_with_bounds(
+            |b| {
+                planes.iter().all(|p| {
+                    let n = p.truncate();
+                    n.dot(b.positive_vertex(n)) + p.w >= 0.0
+                })
+            },
+            leaf,
+        );
+    }
+
+    /// Front-to-back slab raycast returning the nearest leaf hit `(key, t)` confirmed by `hit_leaf`.
+    /// Breaks exact distance ties deterministically by `K`.
+    pub fn raycast_nearest(
+        &self,
+        origin: Vec3,
+        dir: Vec3,
+        max_t: f32,
+        mut hit_leaf: impl FnMut(K, Aabb, f32) -> Option<f32>,
+    ) -> Option<(K, f32)> {
+        if self.nodes.is_empty() || !origin.is_finite() || !dir.is_finite() || !max_t.is_finite() {
+            return None;
+        }
+        let mut best: Option<(K, f32)> = None;
+        let mut best_t = max_t;
+        let mut stack: Vec<(u32, f32)> = Vec::with_capacity(32);
+        if let Some(root_t) = self.nodes[0].bounds.ray_intersect_t(origin, dir, best_t) {
+            stack.push((0, root_t));
+        }
+        while let Some((idx, node_t)) = stack.pop() {
+            if node_t > best_t {
+                continue;
+            }
+            let node = self.nodes[idx as usize];
+            if node.leaf_count > 0 {
+                let first = node.left_or_first as usize;
+                let end = first + node.leaf_count as usize;
+                for &(key, bounds) in &self.leaves[first..end] {
+                    if bounds.ray_intersect_t(origin, dir, best_t).is_some()
+                        && let Some(t) = hit_leaf(key, bounds, best_t)
+                        && t.is_finite()
+                        && t >= 0.0
+                        && t <= best_t
+                    {
+                        let better = match best {
+                            None => true,
+                            Some((bk, bt)) => t < bt || (t == bt && key < bk),
+                        };
+                        if better {
+                            best = Some((key, t));
+                            best_t = t;
+                        }
+                    }
+                }
+            } else {
+                let left = node.left_or_first;
+                let right = left + 1;
+                let tl = self.nodes[left as usize]
+                    .bounds
+                    .ray_intersect_t(origin, dir, best_t);
+                let tr = self.nodes[right as usize]
+                    .bounds
+                    .ray_intersect_t(origin, dir, best_t);
+                match (tl, tr) {
+                    (Some(a), Some(b)) if a <= b => {
+                        stack.push((right, b));
+                        stack.push((left, a));
+                    }
+                    (Some(a), Some(b)) => {
+                        stack.push((left, a));
+                        stack.push((right, b));
+                    }
+                    (Some(a), None) => stack.push((left, a)),
+                    (None, Some(b)) => stack.push((right, b)),
+                    (None, None) => {}
+                }
+            }
+        }
+        best
+    }
+
+    /// Recomputes leaf and branch bounds bottom-up without changing leaf membership.
     pub fn refit(&mut self, bounds_of: impl Fn(K) -> Aabb) {
-        if let Some(node) = &mut self.0 {
-            node.refit(&bounds_of);
+        if self.nodes.is_empty() {
+            return;
+        }
+        // Children are always allocated strictly after their parent in `build_range`,
+        // so reverse linear order is a valid bottom-up post-order pass.
+        for idx in (0..self.nodes.len()).rev() {
+            let node = self.nodes[idx];
+            if node.leaf_count > 0 {
+                let first = node.left_or_first as usize;
+                let end = first + node.leaf_count as usize;
+                let mut acc = bounds_of(self.leaves[first].0);
+                self.leaves[first].1 = acc;
+                for leaf in &mut self.leaves[first + 1..end] {
+                    let b = bounds_of(leaf.0);
+                    leaf.1 = b;
+                    acc = acc.union(b);
+                }
+                self.nodes[idx].bounds = acc;
+            } else {
+                let left = self.nodes[node.left_or_first as usize].bounds;
+                let right = self.nodes[(node.left_or_first + 1) as usize].bounds;
+                self.nodes[idx].bounds = left.union(right);
+            }
         }
     }
 }
@@ -272,25 +642,54 @@ impl Obscurant {
         self.density
     }
 
+    /// Computes optical depth through this sphere using `f64` chord geometry for
+    /// stability at large world coordinates. Non-finite endpoints fail closed (`f32::INFINITY`).
     pub fn optical_depth(self, from: Vec3, to: Vec3) -> f32 {
-        let segment = to - from;
-        let length = segment.length();
-        if length <= f32::EPSILON || !length.is_finite() {
-            return 0.0;
+        self.optical_depth_checked(from, to)
+            .unwrap_or(f32::INFINITY)
+    }
+
+    /// Checked variant returning `None` when either endpoint is non-finite.
+    pub fn optical_depth_checked(self, from: Vec3, to: Vec3) -> Option<f32> {
+        if !from.is_finite() || !to.is_finite() {
+            return None;
         }
-        let direction = segment / length;
-        let delta = self.center - from;
-        let axis = delta.dot(direction);
-        let discriminant = self.radius * self.radius - (delta - direction * axis).length_squared();
+        let fx = f64::from(from.x);
+        let fy = f64::from(from.y);
+        let fz = f64::from(from.z);
+        let sx = f64::from(to.x) - fx;
+        let sy = f64::from(to.y) - fy;
+        let sz = f64::from(to.z) - fz;
+        let len_sq = sx * sx + sy * sy + sz * sz;
+        if len_sq <= 1e-18 {
+            return Some(0.0);
+        }
+        let length = len_sq.sqrt();
+        let dx = sx / length;
+        let dy = sy / length;
+        let dz = sz / length;
+        let px = f64::from(self.center.x) - fx;
+        let py = f64::from(self.center.y) - fy;
+        let pz = f64::from(self.center.z) - fz;
+        let axis = px * dx + py * dy + pz * dz;
+        let rx = px - dx * axis;
+        let ry = py - dy * axis;
+        let rz = pz - dz * axis;
+        let r = f64::from(self.radius);
+        let discriminant = r * r - (rx * rx + ry * ry + rz * rz);
         if discriminant <= 0.0 {
-            return 0.0;
+            return Some(0.0);
         }
         let half = discriminant.sqrt();
-        ((axis + half).min(length) - (axis - half).max(0.0)).max(0.0) * self.density
+        let chord = ((axis + half).min(length) - (axis - half).max(0.0)).max(0.0);
+        Some((chord * f64::from(self.density)) as f32)
     }
 }
 
 pub fn transmission(volumes: &[Obscurant], from: Vec3, to: Vec3) -> f32 {
+    if !from.is_finite() || !to.is_finite() {
+        return 0.0;
+    }
     (-volumes
         .iter()
         .map(|v| v.optical_depth(from, to))
@@ -639,6 +1038,108 @@ impl StateDigest {
 
     pub const fn finish(&self) -> u64 {
         self.state
+    }
+}
+
+/// Fast deterministic 64-bit word-mixing digest with strong avalanche (SplitMix64/wy-style)
+/// for large checkpoints and high-throughput owner digests.
+/// Existing replay vectors use [`StateDigest`] (FNV-1a) unchanged.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ChunkedDigest64 {
+    state: u64,
+    bytes: u64,
+}
+
+impl Default for ChunkedDigest64 {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl ChunkedDigest64 {
+    const SEED: u64 = 0x243f_6a88_85a3_08d3;
+
+    /// Creates a new digest seeded deterministically.
+    pub const fn new() -> Self {
+        Self {
+            state: Self::SEED,
+            bytes: 0,
+        }
+    }
+
+    /// Mixes a single 64-bit word with SplitMix64 finalization avalanche.
+    #[inline]
+    fn mix_u64(&mut self, word: u64, byte_len: u64) {
+        let mut z = self.state ^ word.wrapping_add(0x9e37_79b9_7f4a_7c15);
+        z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+        self.state = z ^ (z >> 31);
+        self.bytes = self.bytes.wrapping_add(byte_len);
+    }
+
+    /// Writes a byte slice in 8-byte little-endian chunks with length finalization.
+    pub fn write_bytes(&mut self, bytes: &[u8]) {
+        let (chunks, rem) = bytes.as_chunks::<8>();
+        for chunk in chunks {
+            let word = u64::from_le_bytes(*chunk);
+            self.mix_u64(word, 8);
+        }
+        if !rem.is_empty() {
+            let mut tail = [0u8; 8];
+            tail[..rem.len()].copy_from_slice(rem);
+            self.mix_u64(u64::from_le_bytes(tail), rem.len() as u64);
+        }
+    }
+
+    /// Writes a `u64` in little-endian order.
+    pub fn write_u64(&mut self, v: u64) {
+        self.mix_u64(v, 8);
+    }
+
+    /// Writes an IEEE-754 `f64` bit pattern.
+    pub fn write_f64_bits(&mut self, v: f64) {
+        self.mix_u64(v.to_bits(), 8);
+    }
+
+    /// Writes an IEEE-754 `f32` bit pattern.
+    pub fn write_f32_bits(&mut self, v: f32) {
+        self.mix_u64(u64::from(v.to_bits()), 4);
+    }
+
+    /// Writes an [`EntityId`].
+    pub fn write_entity_id(&mut self, id: EntityId) {
+        self.mix_u64(id.epoch, 8);
+        self.mix_u64(id.serial, 8);
+    }
+
+    /// Writes a [`Pose`] in canonical field order.
+    pub fn write_pose(&mut self, pose: Pose) {
+        let p = pose.position();
+        let r = pose.rotation();
+        self.write_f32_bits(p.x);
+        self.write_f32_bits(p.y);
+        self.write_f32_bits(p.z);
+        self.write_f32_bits(r.x);
+        self.write_f32_bits(r.y);
+        self.write_f32_bits(r.z);
+        self.write_f32_bits(r.w);
+    }
+
+    /// Writes an [`Aabb`] in canonical min/max order.
+    pub fn write_aabb(&mut self, aabb: Aabb) {
+        let min = aabb.min();
+        let max = aabb.max();
+        for c in [min.x, min.y, min.z, max.x, max.y, max.z] {
+            self.write_f32_bits(c);
+        }
+    }
+
+    /// Finalizes the digest including total byte count.
+    pub const fn finish(&self) -> u64 {
+        let mut z = self.state ^ self.bytes;
+        z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+        z ^ (z >> 31)
     }
 }
 
@@ -2004,5 +2505,82 @@ mod contract_tests {
             NoOcclusion.trace_occlusion_loss_db(Vec3::ZERO, Vec3::X),
             OcclusionResult::CLEAR
         );
+    }
+
+    #[test]
+    fn sah_bvh_raycast_frustum_visit_with_bounds_and_refit() {
+        let mut entries = Vec::new();
+        for i in 0..32u32 {
+            let x = (i % 8) as f32 * 3.0;
+            let z = (i / 8) as f32 * 3.0;
+            let b = Aabb::new(Vec3::new(x, 0.0, z), Vec3::new(x + 1.0, 2.0, z + 1.0)).unwrap();
+            entries.push((i, b));
+        }
+        let mut bvh = Bvh::build(entries.clone());
+        assert_eq!(bvh.len(), 32);
+        assert!(!bvh.is_empty());
+        assert!(bvh.bounds().is_some());
+
+        // Ray along +X at y=1, z=0.5 should hit id=0 first at t=0.
+        let hit = bvh.raycast_nearest(
+            Vec3::new(-2.0, 1.0, 0.5),
+            Vec3::X,
+            100.0,
+            |_k, b, max_t| b.ray_intersect_t(Vec3::new(-2.0, 1.0, 0.5), Vec3::X, max_t),
+        );
+        assert_eq!(hit, Some((0, 2.0)));
+
+        // Visit with bounds returns exact AABBs.
+        let mut count = 0usize;
+        bvh.visit_with_bounds(
+            |b| b.intersects(Aabb::new(Vec3::ZERO, Vec3::splat(4.0)).unwrap()),
+            |k, b| {
+                assert_eq!(b, entries[k as usize].1);
+                count += 1;
+            },
+        );
+        assert!(count >= 4);
+
+        // Frustum with single plane x >= 10 keeps only items with max.x >= 10.
+        let mut visible = Vec::new();
+        bvh.frustum_query(&[glam::Vec4::new(1.0, 0.0, 0.0, -10.0)], |k, _| {
+            visible.push(k);
+        });
+        assert!(visible.iter().all(|&k| entries[k as usize].1.max().x >= 10.0));
+        assert!(!visible.is_empty());
+
+        // Refit moves all boxes by +100 X.
+        bvh.refit(|k| entries[k as usize].1.translated(Vec3::new(100.0, 0.0, 0.0)).unwrap());
+        assert!(bvh.bounds().unwrap().min().x >= 100.0);
+    }
+
+    #[test]
+    fn pose_inverse_mul_and_obscurant_fail_closed_f64() {
+        let p = Pose::new(
+            Vec3::new(3.0, -2.0, 7.5),
+            Quat::from_rotation_y(0.7) * Quat::from_rotation_x(-0.2),
+        )
+        .unwrap();
+        let inv = p.inverse();
+        let round = p.mul(inv);
+        assert!(round.position().length() < 1e-4);
+        assert!(round.rotation().dot(Quat::IDENTITY).abs() > 0.9999);
+
+        let smoke = Obscurant::sphere(Vec3::new(10_000.0, 0.0, 0.0), 1.0, 0.5).unwrap();
+        assert_eq!(smoke.optical_depth_checked(Vec3::new(f32::NAN, 0.0, 0.0), Vec3::ZERO), None);
+        assert_eq!(smoke.optical_depth(Vec3::new(f32::NAN, 0.0, 0.0), Vec3::ZERO), f32::INFINITY);
+        assert_eq!(transmission(&[smoke], Vec3::new(f32::INFINITY, 0.0, 0.0), Vec3::ZERO), 0.0);
+        let od = smoke.optical_depth(Vec3::new(9_995.0, 0.0, 0.0), Vec3::new(10_005.0, 0.0, 0.0));
+        assert!((od - 1.0).abs() < 1e-4);
+
+        let mut d1 = ChunkedDigest64::new();
+        d1.write_pose(p);
+        d1.write_entity_id(EntityId::new(1, 42));
+        d1.write_f64_bits(1.5);
+        let mut d2 = ChunkedDigest64::new();
+        d2.write_pose(p);
+        d2.write_entity_id(EntityId::new(1, 43));
+        d2.write_f64_bits(1.5);
+        assert_ne!(d1.finish(), d2.finish());
     }
 }

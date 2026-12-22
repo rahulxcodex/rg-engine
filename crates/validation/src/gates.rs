@@ -2,8 +2,9 @@
 //! rollout / rollback drill controller (`18.4`).
 
 use crate::ValidationError;
-use rg_infra::logging::nearest_rank_percentile;
+use rg_infra::logging::{nearest_rank_percentile, nearest_rank_percentiles};
 use rg_infra::memory::DeviceProfileBudgets;
+use std::collections::BTreeMap;
 
 /// Result of checking frame-duration and host simulation budgets (`docs/logic/18.2`).
 #[derive(Debug, Clone, PartialEq)]
@@ -18,7 +19,7 @@ pub struct BudgetCheckResult {
     pub passed: bool,
 }
 
-/// Evaluates frame duration samples against `profile` using exact nearest-rank percentiles (`18.2`).
+/// Evaluates frame duration samples against `profile` using exact single-pass nearest-rank percentiles (`18.2`).
 pub fn evaluate_frame_budget(
     profile: DeviceProfileBudgets,
     samples_ms: &[f64],
@@ -29,15 +30,77 @@ pub fn evaluate_frame_budget(
         ));
     }
     let target_ms = 1000.0 / f64::from(profile.target_fps);
-    let p95 = nearest_rank_percentile(samples_ms, 0.95)
+    let pcts = nearest_rank_percentiles(samples_ms, &[0.95, 0.99])
         .ok_or_else(|| ValidationError::Failed("empty frame sample list".into()))?;
-    let p99 = nearest_rank_percentile(samples_ms, 0.99).unwrap_or(p95);
+    let p95 = pcts[0];
+    let p99 = pcts[1];
     Ok(BudgetCheckResult {
         profile: profile.name,
         p95_ms: p95,
         p99_ms: p99,
         passed: p95 <= target_ms && p99 <= target_ms * 1.5,
     })
+}
+
+/// Comprehensive hardware profile budget measurement (`docs/logic/18.2`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct ProfileBudgetSample {
+    /// Active frame duration samples (ms).
+    pub frame_ms: Vec<f64>,
+    /// Overlapping CPU frame time p95 (ms; target `<= 6.0` at 60 fps).
+    pub cpu_p95_ms: f64,
+    /// Overlapping GPU frame time p95 (ms; target `<= 13.0` at 60 fps).
+    pub gpu_p95_ms: f64,
+    /// Peak tracked engine working set (bytes).
+    pub working_set_bytes: u64,
+    /// Peak resident GPU texture pool (bytes).
+    pub texture_pool_bytes: u64,
+    /// Audio buffer underrun count observed during capture.
+    pub audio_underruns: u64,
+    /// Optional compressed web entry bundle size (bytes; target `<= 8 MiB`).
+    pub web_entry_bytes: Option<u64>,
+    /// Optional total first playable room size (bytes; target `<= 25 MiB`).
+    pub first_room_bytes: Option<u64>,
+}
+
+/// Evaluates all `18.2` memory, overlap, bundle, and frame-time budgets together.
+pub fn evaluate_profile_budget(
+    profile: DeviceProfileBudgets,
+    sample: &ProfileBudgetSample,
+) -> Result<(BudgetCheckResult, Vec<&'static str>), ValidationError> {
+    let frame = evaluate_frame_budget(profile, &sample.frame_ms)?;
+    let mut failures = Vec::new();
+    if !frame.passed {
+        failures.push("frame_time_percentiles");
+    }
+    if sample.working_set_bytes > profile.working_set_bytes {
+        failures.push("working_set_bytes");
+    }
+    if sample.texture_pool_bytes > profile.texture_pool_bytes {
+        failures.push("texture_pool_bytes");
+    }
+    if profile.target_fps >= 60 {
+        if sample.cpu_p95_ms > 6.0 {
+            failures.push("cpu_overlap_budget");
+        }
+        if sample.gpu_p95_ms > 13.0 {
+            failures.push("gpu_overlap_budget");
+        }
+    }
+    if sample.audio_underruns > 0 {
+        failures.push("audio_underruns");
+    }
+    if let Some(entry) = sample.web_entry_bytes
+        && entry > 8 * 1024 * 1024
+    {
+        failures.push("web_entry_size");
+    }
+    if let Some(room) = sample.first_room_bytes
+        && room > 25 * 1024 * 1024
+    {
+        failures.push("first_room_size");
+    }
+    Ok((frame, failures))
 }
 
 /// Checks Linux host simulation p99 against the `8.0 ms` budget (`18.2`).
@@ -82,6 +145,43 @@ pub enum DeliveryGate {
     GPilot,
 }
 
+/// Tracks archived verification evidence per gate (`docs/logic/18.3`), distinguishing
+/// `Passed`, `Failed`, and `Unrun` checks.
+#[derive(Debug, Default, Clone)]
+pub struct GateEvidenceMatrix {
+    entries: BTreeMap<(DeliveryGate, String), CheckStatus>,
+}
+
+impl GateEvidenceMatrix {
+    /// Records the status of one named check under `gate`.
+    pub fn record(&mut self, gate: DeliveryGate, check: impl Into<String>, status: CheckStatus) {
+        self.entries.insert((gate, check.into()), status);
+    }
+
+    /// Summarizes `(passed, failed, unrun)` counts for `gate`.
+    pub fn gate_summary(&self, gate: DeliveryGate) -> (usize, usize, usize) {
+        let mut passed = 0usize;
+        let mut failed = 0usize;
+        let mut unrun = 0usize;
+        for (&(g, _), &st) in &self.entries {
+            if g == gate {
+                match st {
+                    CheckStatus::Passed => passed += 1,
+                    CheckStatus::Failed => failed += 1,
+                    CheckStatus::Unrun => unrun += 1,
+                }
+            }
+        }
+        (passed, failed, unrun)
+    }
+
+    /// Returns `true` only when `gate` has at least one recorded check and every check passed.
+    pub fn gate_cleared(&self, gate: DeliveryGate) -> bool {
+        let (p, f, u) = self.gate_summary(gate);
+        p > 0 && f == 0 && u == 0
+    }
+}
+
 /// Canary rollout telemetry snapshot (`docs/logic/18.4`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CanaryMetrics {
@@ -113,6 +213,73 @@ pub const fn decide_rollout(m: CanaryMetrics) -> RolloutDecision {
     } else {
         RolloutDecision::Expand
     }
+}
+
+/// Statistical two-proportion z-test evaluator for canary failure-rate regression (`18.4`).
+pub fn evaluate_canary_stats(
+    base_failures: u64,
+    base_total: u64,
+    canary_failures: u64,
+    canary_total: u64,
+    min_samples_per_cohort: u64,
+    secrecy_or_integrity_defect: bool,
+    z_threshold: f64,
+) -> RolloutDecision {
+    if secrecy_or_integrity_defect {
+        return RolloutDecision::StopAndRollback;
+    }
+    if base_total < min_samples_per_cohort || canary_total < min_samples_per_cohort {
+        return RolloutDecision::PauseInconclusive;
+    }
+    if base_failures > base_total || canary_failures > canary_total {
+        return RolloutDecision::StopAndRollback;
+    }
+    let p1 = base_failures as f64 / base_total as f64;
+    let p2 = canary_failures as f64 / canary_total as f64;
+    let pooled = (base_failures + canary_failures) as f64 / (base_total + canary_total) as f64;
+    let se = (pooled * (1.0 - pooled) * (1.0 / base_total as f64 + 1.0 / canary_total as f64)).sqrt();
+    let regression = if se <= 1e-12 {
+        p2 > p1
+    } else {
+        (p2 - p1) / se > z_threshold
+    };
+    decide_rollout(CanaryMetrics {
+        secrecy_or_integrity_defect,
+        sufficient_sample_size: true,
+        regression_detected: regression,
+    })
+}
+
+/// Regional capacity and payload egress estimator (`docs/logic/18.4`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CapacityPlan {
+    /// Required live match hosts including spare headroom.
+    pub total_hosts: u64,
+    /// Estimated server downstream payload egress per hour (bytes).
+    pub payload_bytes_per_hour: u64,
+}
+
+/// Computes host count (`ceil(matches / per_host) + spare`) and downstream payload egress
+/// (`8 seats × 25 KiB/s ≈ 703 MiB/match-hour` baseline in `docs/logic/18.4`).
+pub fn plan_regional_capacity(
+    occupied_sessions: u64,
+    seats_per_match: u64,
+    matches_per_host: u64,
+    spare_hosts: u64,
+    down_bytes_per_sec_per_seat: u64,
+) -> Option<CapacityPlan> {
+    if seats_per_match == 0 || matches_per_host == 0 {
+        return None;
+    }
+    let active_matches = occupied_sessions.div_ceil(seats_per_match);
+    let required_hosts = active_matches.div_ceil(matches_per_host);
+    let payload_bytes_per_hour = occupied_sessions
+        .checked_mul(down_bytes_per_sec_per_seat)?
+        .checked_mul(3_600)?;
+    Some(CapacityPlan {
+        total_hosts: required_hosts.checked_add(spare_hosts)?,
+        payload_bytes_per_hour,
+    })
 }
 
 /// Rollback drill state machine enforcing `18.4` sequence.
@@ -165,5 +332,39 @@ impl RollbackDrill {
         }
         self.admissions_halted = false;
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn statistical_canary_capacity_and_evidence_matrix() {
+        assert_eq!(
+            evaluate_canary_stats(5, 1000, 5, 1000, 500, false, 1.96),
+            RolloutDecision::Expand
+        );
+        assert_eq!(
+            evaluate_canary_stats(5, 1000, 40, 1000, 500, false, 1.96),
+            RolloutDecision::StopAndRollback
+        );
+        assert_eq!(
+            evaluate_canary_stats(0, 100, 0, 100, 500, false, 1.96),
+            RolloutDecision::PauseInconclusive
+        );
+        assert_eq!(
+            evaluate_canary_stats(0, 1000, 0, 1000, 500, true, 1.96),
+            RolloutDecision::StopAndRollback
+        );
+        let plan = plan_regional_capacity(8, 8, 4, 2, 25 * 1024).unwrap();
+        assert_eq!(plan.total_hosts, 3);
+        assert_eq!(plan.payload_bytes_per_hour, 8 * 25 * 1024 * 3600);
+
+        let mut matrix = GateEvidenceMatrix::default();
+        matrix.record(DeliveryGate::BFoundation, "door_replay", CheckStatus::Passed);
+        assert!(matrix.gate_cleared(DeliveryGate::BFoundation));
+        matrix.record(DeliveryGate::EQuality, "phone_thermal", CheckStatus::Unrun);
+        assert!(!matrix.gate_cleared(DeliveryGate::EQuality));
     }
 }

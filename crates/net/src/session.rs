@@ -91,6 +91,10 @@ pub fn matchmake_intact_parties(
         return None;
     }
 
+    const MAX_SEARCH_NODES: usize = 50_000;
+    let mut nodes_visited = 0usize;
+    let mut best_wait: u64 = 0;
+
     #[allow(clippy::too_many_arguments)]
     fn backtrack(
         idx: usize,
@@ -102,16 +106,26 @@ pub fn matchmake_intact_parties(
         sb: usize,
         sk_a: i128,
         sk_b: i128,
+        wait_sum: u64,
         ta: &mut Vec<u64>,
         tb: &mut Vec<u64>,
         best: &mut Option<MatchAssignment>,
+        best_wait: &mut u64,
+        nodes_visited: &mut usize,
     ) {
+        if *nodes_visited >= MAX_SEARCH_NODES {
+            return;
+        }
+        *nodes_visited += 1;
         let rem_needed = (team_size - sa).saturating_add(team_size - sb);
         if rem_needed == 0 {
             if let Ok(gap) = u32::try_from(sk_a.abs_diff(sk_b))
                 && gap <= max_skill_gap
-                && best.as_ref().is_none_or(|b| gap < b.skill_gap)
+                && best
+                    .as_ref()
+                    .is_none_or(|b| gap < b.skill_gap || (gap == b.skill_gap && wait_sum > *best_wait))
             {
+                *best_wait = wait_sum;
                 *best = Some(MatchAssignment {
                     team_a: ta.clone(),
                     team_b: tb.clone(),
@@ -125,6 +139,7 @@ pub fn matchmake_intact_parties(
         }
         let p = compat[idx];
         let n = p.members.len();
+        let next_wait = wait_sum.saturating_add(u64::from(p.wait_sec));
         if n <= team_size - sa {
             ta.push(p.id);
             backtrack(
@@ -137,9 +152,12 @@ pub fn matchmake_intact_parties(
                 sb,
                 sk_a + i128::from(p.skill) * n as i128,
                 sk_b,
+                next_wait,
                 ta,
                 tb,
                 best,
+                best_wait,
+                nodes_visited,
             );
             ta.pop();
         }
@@ -155,9 +173,12 @@ pub fn matchmake_intact_parties(
                 sb + n,
                 sk_a,
                 sk_b + i128::from(p.skill) * n as i128,
+                next_wait,
                 ta,
                 tb,
                 best,
+                best_wait,
+                nodes_visited,
             );
             tb.pop();
         }
@@ -172,15 +193,19 @@ pub fn matchmake_intact_parties(
             sb,
             sk_a,
             sk_b,
+            wait_sum,
             ta,
             tb,
             best,
+            best_wait,
+            nodes_visited,
         );
     }
 
     let mut best = None;
     let sa = first.members.len();
     let sk_a = i128::from(first.skill) * sa as i128;
+    let base_wait = u64::from(first.wait_sec);
     for region in &anchor.regions {
         let regional: Vec<_> = compat
             .iter()
@@ -201,9 +226,12 @@ pub fn matchmake_intact_parties(
             0,
             sk_a,
             0,
+            base_wait,
             &mut vec![first.id],
             &mut Vec::new(),
             &mut best,
+            &mut best_wait,
+            &mut nodes_visited,
         );
         if best.as_ref().is_some_and(|result| result.skill_gap == 0) {
             break;
@@ -264,6 +292,43 @@ pub fn validate_admission_ticket(
     Ok(())
 }
 
+/// Validates an [`AdmissionTicket`] together with a constant-time HMAC-SHA256 signature tag (`09.2`).
+#[allow(clippy::too_many_arguments)]
+pub fn verify_admission_ticket_hmac(
+    ticket: &AdmissionTicket,
+    signature: &[u8],
+    secret: &[u8],
+    server_id: &str,
+    now_sec: u64,
+    versions: &EngineVersions,
+    gameplay_hash: Sha256Digest,
+    manifest_version: u64,
+) -> Result<(), NetError> {
+    let mut payload = Vec::with_capacity(64 + ticket.server_id.len());
+    payload.extend_from_slice(&(ticket.server_id.len() as u32).to_le_bytes());
+    payload.extend_from_slice(ticket.server_id.as_bytes());
+    payload.extend_from_slice(&ticket.seat.0.to_le_bytes());
+    payload.extend_from_slice(&ticket.expires_at_sec.to_le_bytes());
+    payload.extend_from_slice(&ticket.protocol.to_le_bytes());
+    payload.extend_from_slice(ticket.gameplay_hash.as_bytes());
+    payload.extend_from_slice(&ticket.manifest_version.to_le_bytes());
+    payload.extend_from_slice(&ticket.connection_gen.0.to_le_bytes());
+    let expected = rg_infra::hash::hmac_sha256(secret, &payload);
+    if !rg_infra::hash::constant_time_eq(expected.as_bytes(), signature) {
+        return Err(NetError::AdmissionRejected(
+            "invalid admission ticket signature".into(),
+        ));
+    }
+    validate_admission_ticket(
+        ticket,
+        server_id,
+        now_sec,
+        versions,
+        gameplay_hash,
+        manifest_version,
+    )
+}
+
 /// Reliable chunk of a filtered initial baseline (`09.2`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BaselineChunk {
@@ -318,6 +383,11 @@ pub fn split_baseline(
         .collect())
 }
 
+/// Default per-chunk ceiling for untrusted baseline assembly (64 KiB).
+pub const DEFAULT_MAX_BASELINE_CHUNK_BYTES: usize = 64 * 1024;
+/// Default total reassembled baseline ceiling (16 MiB).
+pub const DEFAULT_MAX_BASELINE_TOTAL_BYTES: usize = 16 * 1024 * 1024;
+
 /// Side-buffer assembler that installs a baseline atomically only when complete and verified (`09.2`).
 #[derive(Debug, Default)]
 pub struct BaselineAssembler {
@@ -328,14 +398,32 @@ pub struct BaselineAssembler {
     complete: bool,
     full_sha256: Sha256Digest,
     chunks: BTreeMap<u16, Vec<u8>>,
+    buffered_bytes: usize,
 }
 
 impl BaselineAssembler {
     /// Accepts one chunk; discards incomplete previous baselines on supersession.
     /// Returns `Some(verified_bytes)` once all chunks arrive and match SHA-256.
     pub fn push(&mut self, chunk: BaselineChunk) -> Result<Option<Vec<u8>>, NetError> {
+        self.push_bounded(
+            chunk,
+            DEFAULT_MAX_BASELINE_CHUNK_BYTES,
+            DEFAULT_MAX_BASELINE_TOTAL_BYTES,
+        )
+    }
+
+    /// Accepts one chunk enforcing explicit `max_chunk_bytes` and `max_total_bytes` ceilings.
+    pub fn push_bounded(
+        &mut self,
+        chunk: BaselineChunk,
+        max_chunk_bytes: usize,
+        max_total_bytes: usize,
+    ) -> Result<Option<Vec<u8>>, NetError> {
         if chunk.index >= chunk.total {
             return Err(NetError::Invalid("baseline chunk index out of bounds"));
+        }
+        if chunk.bytes.len() > max_chunk_bytes {
+            return Err(NetError::Invalid("baseline chunk exceeds max_chunk_bytes"));
         }
         if self.active_id.is_some_and(|cur| chunk.baseline_id < cur) {
             return Err(NetError::Stale("superseded baseline chunk"));
@@ -348,6 +436,7 @@ impl BaselineAssembler {
             self.complete = false;
             self.full_sha256 = chunk.full_sha256;
             self.chunks.clear();
+            self.buffered_bytes = 0;
         } else if chunk.epoch != self.epoch
             || chunk.tick != self.tick
             || chunk.total != self.total
@@ -360,6 +449,16 @@ impl BaselineAssembler {
         }
         match self.chunks.entry(chunk.index) {
             std::collections::btree_map::Entry::Vacant(slot) => {
+                let next_total = self
+                    .buffered_bytes
+                    .checked_add(chunk.bytes.len())
+                    .ok_or(NetError::Invalid("baseline size overflow"))?;
+                if next_total > max_total_bytes {
+                    self.chunks.clear();
+                    self.buffered_bytes = 0;
+                    return Err(NetError::Invalid("baseline exceeds max_total_bytes"));
+                }
+                self.buffered_bytes = next_total;
                 slot.insert(chunk.bytes);
             }
             std::collections::btree_map::Entry::Occupied(slot) if slot.get() != &chunk.bytes => {
@@ -368,12 +467,13 @@ impl BaselineAssembler {
             std::collections::btree_map::Entry::Occupied(_) => return Ok(None),
         }
         if self.chunks.len() == usize::from(self.total) {
-            let mut full = Vec::new();
+            let mut full = Vec::with_capacity(self.buffered_bytes);
             for i in 0..self.total {
                 full.extend_from_slice(&self.chunks[&i]);
             }
             let got_hash = sha256(&full);
             self.chunks.clear();
+            self.buffered_bytes = 0;
             if got_hash != self.full_sha256 {
                 return Err(NetError::AdmissionRejected(
                     "baseline SHA-256 mismatch".into(),
@@ -421,6 +521,20 @@ impl SeatReservationTable {
             self.disconnected_deadline
                 .insert(seat, now_tick.saturating_add(self.reserve_window_ticks));
         }
+    }
+
+    /// Sweeps all expired disconnected seat reservations at `now_tick` and returns evicted seats.
+    pub fn expire_at(&mut self, now_tick: u64) -> Vec<SeatId> {
+        let expired: Vec<SeatId> = self
+            .disconnected_deadline
+            .iter()
+            .filter_map(|(&seat, &deadline)| (now_tick >= deadline).then_some(seat))
+            .collect();
+        for seat in &expired {
+            self.disconnected_deadline.remove(seat);
+            self.active_gen.remove(seat);
+        }
+        expired
     }
 
     /// Reauthenticates a disconnected seat iff still within the reservation window,

@@ -41,6 +41,7 @@ pub fn parse_glb(raw: &[u8]) -> Result<GlbContainer, AssetError> {
         return Err(AssetError::Invalid("GLB length header mismatch".into()));
     }
     let mut cursor = 12usize;
+    let mut chunk_index = 0usize;
     let mut json_chunk = None;
     let mut bin_chunk = None;
     while cursor < raw.len() {
@@ -48,7 +49,13 @@ pub fn parse_glb(raw: &[u8]) -> Result<GlbContainer, AssetError> {
             return Err(AssetError::Invalid("truncated GLB chunk header".into()));
         }
         let chunk_len = u32::from_le_bytes(raw[cursor..cursor + 4].try_into().unwrap()) as usize;
+        if !chunk_len.is_multiple_of(4) {
+            return Err(AssetError::Invalid("GLB chunk length is not 4-byte aligned".into()));
+        }
         let chunk_type = u32::from_le_bytes(raw[cursor + 4..cursor + 8].try_into().unwrap());
+        if chunk_index == 0 && chunk_type != 0x4E4F_534A {
+            return Err(AssetError::Invalid("GLB first chunk must be JSON".into()));
+        }
         cursor += 8;
         let end = cursor
             .checked_add(chunk_len)
@@ -59,6 +66,9 @@ pub fn parse_glb(raw: &[u8]) -> Result<GlbContainer, AssetError> {
         match chunk_type {
             0x4E4F_534A => {
                 // "JSON"
+                if json_chunk.is_some() {
+                    return Err(AssetError::Invalid("duplicate GLB JSON chunk".into()));
+                }
                 let slice = &raw[cursor..end];
                 if std::str::from_utf8(slice).is_err() {
                     return Err(AssetError::Invalid("GLB JSON chunk is not valid UTF-8".into()));
@@ -67,11 +77,15 @@ pub fn parse_glb(raw: &[u8]) -> Result<GlbContainer, AssetError> {
             }
             0x004E_4942 => {
                 // "BIN\0"
+                if bin_chunk.is_some() {
+                    return Err(AssetError::Invalid("duplicate GLB BIN chunk".into()));
+                }
                 bin_chunk = Some(raw[cursor..end].to_vec());
             }
             _ => {}
         }
         cursor = end;
+        chunk_index += 1;
     }
     Ok(GlbContainer {
         version,
@@ -805,6 +819,14 @@ pub fn reduce_clip_keys(
     if keys.is_empty() {
         return Err(AssetError::Invalid("animation clip has zero keyframes".into()));
     }
+    for k in keys {
+        if !k.position.is_finite()
+            || !k.rotation.is_finite()
+            || k.rotation.length_squared() <= 1e-12
+        {
+            return Err(AssetError::Invalid("animation keyframe contains non-finite or zero rotation".into()));
+        }
+    }
     for w in keys.windows(2) {
         if !w[0].time_sec.is_finite() || !w[1].time_sec.is_finite() || w[1].time_sec <= w[0].time_sec {
             return Err(AssetError::Invalid("animation keyframe times must strictly increase".into()));
@@ -814,23 +836,34 @@ pub fn reduce_clip_keys(
         return Ok(keys.to_vec());
     }
     let mut kept = vec![keys[0]];
+    let mut last_kept_idx = 0usize;
     for i in 1..keys.len() - 1 {
-        let prev = *kept.last().unwrap();
         let cur = keys[i];
-        let next = keys[i + 1];
         if cur.marker_id.is_some() {
             kept.push(cur);
+            last_kept_idx = i;
             continue;
         }
+        // Check EVERY interior sample in (last_kept_idx, i] against the proposed chord [last_kept, i + 1].
+        let prev = keys[last_kept_idx];
+        let next = keys[i + 1];
         let span = next.time_sec - prev.time_sec;
-        let t = ((cur.time_sec - prev.time_sec) / span).clamp(0.0, 1.0);
-        let interp_p = prev.position.lerp(next.position, t);
-        let interp_r = prev.rotation.slerp(next.rotation, t).normalize();
-        let p_err = (cur.position - interp_p).length();
-        let dot = cur.rotation.normalize().dot(interp_r).abs().clamp(0.0, 1.0);
-        let a_err = 2.0 * dot.acos();
-        if p_err > pos_tol_m || a_err > angle_tol_rad {
+        let mut exceeds = false;
+        for sample in &keys[last_kept_idx + 1..=i] {
+            let t = ((sample.time_sec - prev.time_sec) / span).clamp(0.0, 1.0);
+            let interp_p = prev.position.lerp(next.position, t);
+            let interp_r = prev.rotation.slerp(next.rotation, t).normalize();
+            let p_err = (sample.position - interp_p).length();
+            let dot = sample.rotation.normalize().dot(interp_r).abs().clamp(0.0, 1.0);
+            let a_err = 2.0 * dot.acos();
+            if !p_err.is_finite() || !a_err.is_finite() || p_err > pos_tol_m || a_err > angle_tol_rad {
+                exceeds = true;
+                break;
+            }
+        }
+        if exceeds {
             kept.push(cur);
+            last_kept_idx = i;
         }
     }
     kept.push(*keys.last().unwrap());

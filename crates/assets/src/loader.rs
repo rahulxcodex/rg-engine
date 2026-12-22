@@ -110,6 +110,7 @@ pub struct AssetManager {
     use_seq: u64,
     completed_fence: u64,
     entries: BTreeMap<ResourceKey, ResidentEntry>,
+    lru_order: BTreeSet<(u64, AssetId, ResourceKey)>,
     in_flight: BTreeMap<ResourceKey, BTreeSet<ClaimId>>,
     claim_to_key: BTreeMap<ClaimId, (ResourceKey, u64)>, // (key, claimant_gen)
     /// Number of cache hits observed.
@@ -132,6 +133,7 @@ impl AssetManager {
             use_seq: 0,
             completed_fence: 0,
             entries: BTreeMap::new(),
+            lru_order: BTreeSet::new(),
             in_flight: BTreeMap::new(),
             claim_to_key: BTreeMap::new(),
             cache_hits: 0,
@@ -145,7 +147,9 @@ impl AssetManager {
     pub fn set_manifest_version(&mut self, manifest_version: u64) {
         if self.active_manifest_version != manifest_version {
             self.active_manifest_version = manifest_version;
-            for claim in std::mem::take(&mut self.in_flight).into_values().flatten() {
+            let canceled = std::mem::take(&mut self.in_flight);
+            self.canceled_loads = self.canceled_loads.saturating_add(canceled.len() as u64);
+            for claim in canceled.into_values().flatten() {
                 self.claim_to_key.remove(&claim);
             }
         }
@@ -157,12 +161,14 @@ impl AssetManager {
         let stale: Vec<ResourceKey> = self.entries.keys().cloned().collect();
         for key in stale {
             if let Some(entry) = self.entries.remove(&key) {
+                self.lru_order.remove(&(entry.last_used_seq, key.asset_id, key));
                 for r in entry.reservations {
                     budget.release(r);
                 }
             }
         }
-        self.in_flight.clear();
+        let canceled = std::mem::take(&mut self.in_flight);
+        self.canceled_loads = self.canceled_loads.saturating_add(canceled.len() as u64);
         self.claim_to_key.clear();
     }
 
@@ -187,26 +193,23 @@ impl AssetManager {
         if overlap <= available_bytes {
             return LoadStagePlan::Overlapped;
         }
-        let mut evictable: Vec<(u64, AssetId, &ResourceKey, u64)> = self
-            .entries
-            .iter()
-            .filter(|(_, e)| {
-                e.claims.is_empty()
-                    && !e.pinned_match
-                    && e.pending_fence.is_none()
-                    // Never evict required match assets to admit optional detail/higher mip!
-                    && !(priority >= LoadPriority::OptionalDetail
-                        && e.priority <= LoadPriority::MinVisual)
-            })
-            .map(|(k, e)| (e.last_used_seq, k.asset_id, k, e.footprint.resident_bytes))
-            .collect();
-        evictable.sort_by_key(|&(seq, id, _, _)| (seq, id));
-
         let mut reclaimed = 0u64;
         let mut to_evict = Vec::new();
-        for (_, _, k, bytes) in evictable {
+        for (_, _, k) in &self.lru_order {
+            let Some(e) = self.entries.get(k) else {
+                continue;
+            };
+            if !e.claims.is_empty()
+                || e.pinned_match
+                || e.pending_fence.is_some()
+                // Never evict required match assets to admit optional detail/higher mip!
+                || (priority >= LoadPriority::OptionalDetail
+                    && e.priority <= LoadPriority::MinVisual)
+            {
+                continue;
+            }
             to_evict.push(k.clone());
-            reclaimed = reclaimed.saturating_add(bytes);
+            reclaimed = reclaimed.saturating_add(e.footprint.resident_bytes);
             if available_bytes.saturating_add(reclaimed) >= overlap {
                 return LoadStagePlan::EvictThenLoad(to_evict);
             }
@@ -231,8 +234,12 @@ impl AssetManager {
         self.claim_to_key.insert(claim, (key.clone(), claimant_gen));
 
         if let Some(entry) = self.entries.get_mut(&key) {
+            self.lru_order
+                .remove(&(entry.last_used_seq, key.asset_id, key.clone()));
             entry.claims.insert(claim);
             entry.last_used_seq = self.use_seq;
+            self.lru_order
+                .insert((entry.last_used_seq, key.asset_id, key));
             self.cache_hits = self.cache_hits.saturating_add(1);
             return (claim, true, false);
         }
@@ -272,6 +279,12 @@ impl AssetManager {
         let res = budget.reserve(MemoryPoolKind::GpuResidency, footprint.resident_bytes, key.device_gen)?;
         let claims = self.in_flight.remove(&key).expect("waiters checked before reserving memory");
         self.use_seq = self.use_seq.saturating_add(1);
+        if let Some(prev) = self.entries.get(&key) {
+            self.lru_order
+                .remove(&(prev.last_used_seq, key.asset_id, key.clone()));
+        }
+        self.lru_order
+            .insert((self.use_seq, key.asset_id, key.clone()));
         self.entries.insert(
             key,
             ResidentEntry {
@@ -289,7 +302,7 @@ impl AssetManager {
     }
 
     /// Drops one caller's claim. Cancels an in-flight load only when the LAST claimant leaves.
-    /// Attaches `fence` when the last claim leaves a resident resource.
+    /// Attaches `fence` when the last claim leaves a resident resource and the fence is still pending.
     pub fn release_claim(&mut self, claim: ClaimId, fence: Option<u64>) -> bool {
         let Some((key, _)) = self.claim_to_key.remove(&claim) else {
             return false;
@@ -306,7 +319,7 @@ impl AssetManager {
         if let Some(entry) = self.entries.get_mut(&key) {
             entry.claims.remove(&claim);
             if entry.claims.is_empty() {
-                entry.pending_fence = fence;
+                entry.pending_fence = fence.filter(|&f| f > self.completed_fence);
             }
             return true;
         }

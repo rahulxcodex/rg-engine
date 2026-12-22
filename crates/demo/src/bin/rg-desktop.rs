@@ -150,7 +150,24 @@ mod desktop {
                 step.alpha,
             ) {
                 Ok(_) => {}
-                Err(RenderError::DeviceLost) => pollster::block_on(surface.recover())?,
+                Err(RenderError::DeviceLost) => {
+                    let mut recovered = false;
+                    let mut last_err = None;
+                    for _ in 0..3 {
+                        match pollster::block_on(surface.recover()) {
+                            Ok(()) => {
+                                recovered = true;
+                                break;
+                            }
+                            Err(err) => last_err = Some(err),
+                        }
+                    }
+                    if !recovered {
+                        return Err(last_err
+                            .unwrap_or(RenderError::DeviceLost)
+                            .into());
+                    }
+                }
                 Err(error) => return Err(error.into()),
             }
             Ok(())

@@ -174,13 +174,14 @@ impl AnimClipTrack {
     }
 }
 
-/// Blends multiple `(pose, weight)` samples aligning quaternion signs to the strongest sample (`05.2`).
+/// Blends multiple `(pose, weight)` samples aligning quaternion signs to the strongest valid sample (`05.2`).
 pub fn blend_weighted_poses(samples: &[(LocalJointPose, f32)]) -> LocalJointPose {
     if samples.is_empty() {
         return LocalJointPose::IDENTITY;
     }
     let strongest_q = samples
         .iter()
+        .filter(|(_, w)| w.is_finite() && *w > 0.0)
         .max_by(|a, b| a.1.total_cmp(&b.1))
         .map(|s| s.0.rotation.normalize())
         .unwrap_or(Quat::IDENTITY);
@@ -214,6 +215,151 @@ pub fn blend_weighted_poses(samples: &[(LocalJointPose, f32)]) -> LocalJointPose
             strongest_q
         },
         scale: s_acc / sum_w,
+    }
+}
+
+/// Critically-damped / quintic inertialization offset state for seamless single-pose
+/// interrupted animation transitions (UE5 / Gears-style).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Inertializer {
+    offset_pos: glam::Vec3,
+    vel_pos: glam::Vec3,
+    offset_rot_vec: glam::Vec3,
+    vel_rot_vec: glam::Vec3,
+    elapsed: f32,
+    duration: f32,
+}
+
+impl Default for Inertializer {
+    fn default() -> Self {
+        Self {
+            offset_pos: glam::Vec3::ZERO,
+            vel_pos: glam::Vec3::ZERO,
+            offset_rot_vec: glam::Vec3::ZERO,
+            vel_rot_vec: glam::Vec3::ZERO,
+            elapsed: 0.0,
+            duration: 0.0,
+        }
+    }
+}
+
+impl Inertializer {
+    /// Captures the discontinuity offset between the currently displayed pose and a new target pose.
+    pub fn trigger(
+        &mut self,
+        prev_pose: LocalJointPose,
+        prev_vel_pos: glam::Vec3,
+        new_pose: LocalJointPose,
+        blend_time_sec: f32,
+    ) {
+        self.offset_pos = prev_pose.translation - new_pose.translation;
+        self.vel_pos = if prev_vel_pos.is_finite() { prev_vel_pos } else { glam::Vec3::ZERO };
+        let mut diff = prev_pose.rotation.normalize() * new_pose.rotation.normalize().conjugate();
+        if diff.w < 0.0 {
+            diff = -diff;
+        }
+        let (axis, angle) = diff.to_axis_angle();
+        self.offset_rot_vec = axis * angle;
+        self.vel_rot_vec = glam::Vec3::ZERO;
+        self.elapsed = 0.0;
+        self.duration = if blend_time_sec.is_finite() && blend_time_sec > 1e-4 {
+            blend_time_sec
+        } else {
+            0.0
+        };
+    }
+
+    /// Evaluates the inertialized pose after advancing by `dt_sec`, decaying offsets via C² quintic Hermite.
+    pub fn evaluate(&mut self, target: LocalJointPose, dt_sec: f32) -> LocalJointPose {
+        if self.duration <= 0.0 {
+            return target;
+        }
+        if dt_sec.is_finite() && dt_sec > 0.0 {
+            self.elapsed = (self.elapsed + dt_sec).min(self.duration);
+        }
+        if self.elapsed >= self.duration {
+            self.duration = 0.0;
+            return target;
+        }
+        let u = (self.elapsed / self.duration).clamp(0.0, 1.0);
+        // Quintic decay factor s(u) = 1 - (10u^3 - 15u^4 + 6u^5) guarantees C² zero endpoints.
+        let s = 1.0 - (10.0 * u * u * u - 15.0 * u * u * u * u + 6.0 * u * u * u * u * u);
+        let pos_off = self.offset_pos * s + self.vel_pos * (self.elapsed * s);
+        let rot_off_vec = self.offset_rot_vec * s + self.vel_rot_vec * (self.elapsed * s);
+        let angle = rot_off_vec.length();
+        let rot_off = if angle > 1e-6 {
+            Quat::from_axis_angle(rot_off_vec / angle, angle)
+        } else {
+            Quat::IDENTITY
+        };
+        LocalJointPose {
+            translation: target.translation + pos_off,
+            rotation: (rot_off * target.rotation.normalize()).normalize(),
+            scale: target.scale,
+        }
+    }
+}
+
+/// Compact motion-matching feature descriptor (trajectory + foot kinematics).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct MotionFeature {
+    /// Source clip index.
+    pub clip_id: u32,
+    /// Sample time inside the clip (seconds).
+    pub time_sec: f32,
+    /// Future trajectory offsets `(dx, dz)` at 0.2s, 0.4s, 0.6s in actor-local space.
+    pub trajectory_xz: [[f32; 2]; 3],
+    /// Left and right foot positions in actor-local space.
+    pub feet_pos: [[f32; 3]; 2],
+    /// Left and right foot velocities in actor-local space.
+    pub feet_vel: [[f32; 3]; 2],
+}
+
+/// Lightweight deterministic pose-matching database returning the lowest-cost clip frame.
+#[derive(Debug, Default, Clone)]
+pub struct MotionDatabase {
+    entries: Vec<MotionFeature>,
+}
+
+impl MotionDatabase {
+    /// Registers one pose feature sample.
+    pub fn push(&mut self, feature: MotionFeature) {
+        self.entries.push(feature);
+    }
+
+    /// Finds the nearest matching `(clip_id, time_sec, cost)` to `query`.
+    pub fn find_best(&self, query: &MotionFeature, trajectory_weight: f32, foot_weight: f32) -> Option<(u32, f32, f32)> {
+        let mut best: Option<(u32, f32, f32)> = None;
+        for e in &self.entries {
+            let mut t_err = 0.0_f32;
+            for i in 0..3 {
+                let dx = e.trajectory_xz[i][0] - query.trajectory_xz[i][0];
+                let dz = e.trajectory_xz[i][1] - query.trajectory_xz[i][1];
+                t_err += dx * dx + dz * dz;
+            }
+            let mut f_err = 0.0_f32;
+            for f in 0..2 {
+                for a in 0..3 {
+                    let dp = e.feet_pos[f][a] - query.feet_pos[f][a];
+                    let dv = e.feet_vel[f][a] - query.feet_vel[f][a];
+                    f_err += dp * dp + 0.25 * dv * dv;
+                }
+            }
+            let cost = t_err * trajectory_weight + f_err * foot_weight;
+            if !cost.is_finite() {
+                continue;
+            }
+            let better = match best {
+                None => true,
+                Some((bc, bt, bcost)) => {
+                    cost < bcost || (cost == bcost && (e.clip_id, e.time_sec.to_bits()) < (bc, bt.to_bits()))
+                }
+            };
+            if better {
+                best = Some((e.clip_id, e.time_sec, cost));
+            }
+        }
+        best
     }
 }
 

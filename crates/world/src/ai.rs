@@ -150,7 +150,7 @@ impl Navigation {
                 if !link.open {
                     continue;
                 }
-                let next = cost + u64::from(link.cost.get());
+                let next = cost.saturating_add(u64::from(link.cost.get()));
                 if costs.get(&link.to).is_none_or(|&old| next < old) {
                     costs.insert(link.to, next);
                     previous.insert(link.to, at);
@@ -221,9 +221,10 @@ impl Guard {
 
     /// Select one objective and expire old memory at its exclusive deadline.
     pub fn goal(&mut self, tick: u64) -> Goal {
-        if let Some((heard, target)) = self.hearing
-            && let Some(age) = tick.checked_sub(heard)
-        {
+        if let Some((heard, target)) = self.hearing {
+            let Some(age) = tick.checked_sub(heard) else {
+                return Goal::Patrol(self.patrol);
+            };
             if age < u64::from(self.memory_ticks.get()) {
                 return Goal::Investigate(target);
             }
@@ -236,4 +237,518 @@ impl Guard {
     pub fn clear_hearing(&mut self) {
         self.hearing = None;
     }
+}
+
+/// Modality of a fused AI perception evidence entry (`docs/logic/08.1`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum PerceptionSource {
+    /// Authorized hearing stimulus (region-only if hidden).
+    Hearing,
+    /// Team ping or mission marker.
+    TeamMarker,
+    /// Confirmed incoming damage direction.
+    Damage,
+    /// Direct sight cone + line-of-sight observation.
+    Sight,
+}
+
+/// One memory entry with exponential half-life confidence decay and expanding search radius (`08.1`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct MemoryEntry {
+    /// Stable identifier for revocation or refresh.
+    pub id: u64,
+    /// Evidence modality.
+    pub source: PerceptionSource,
+    /// Tick when this evidence was last legally observed (never refreshed from hidden transforms).
+    pub observed_tick: u64,
+    /// Initial confidence in `[0.0, 1.0]`.
+    pub base_confidence: f32,
+    /// Last authorized position (or coarse region centroid).
+    pub position: Vec3,
+    /// Estimated target speed used to expand search uncertainty over time (m/s).
+    pub max_speed_mps: f32,
+}
+
+impl MemoryEntry {
+    /// Computes exponentially decayed confidence (`base * 0.5^(age / half_life_ticks)`).
+    pub fn confidence_at(&self, now_tick: u64, half_life_ticks: f32) -> f32 {
+        let Some(age) = now_tick.checked_sub(self.observed_tick) else {
+            return 0.0;
+        };
+        if !half_life_ticks.is_finite() || half_life_ticks <= 0.0 {
+            return 0.0;
+        }
+        (self.base_confidence.clamp(0.0, 1.0) * 0.5_f32.powf(age as f32 / half_life_ticks))
+            .clamp(0.0, 1.0)
+    }
+
+    /// Computes expanded search radius in meters after `age` ticks at `60 Hz`.
+    pub fn search_radius_at(&self, now_tick: u64, max_radius_m: f32) -> f32 {
+        let age_sec = now_tick.saturating_sub(self.observed_tick) as f32 / 60.0;
+        (age_sec * self.max_speed_mps.max(0.0)).min(max_radius_m.max(0.0))
+    }
+}
+
+/// Bounded multi-evidence perception store fusing sight, hearing, damage, and team markers.
+#[derive(Debug, Clone)]
+pub struct PerceptionMemory {
+    entries: BTreeMap<u64, MemoryEntry>,
+    half_life_ticks: f32,
+    drop_threshold: f32,
+}
+
+impl PerceptionMemory {
+    /// Creates memory with exponential half-life and minimum confidence cutoff.
+    pub fn new(half_life_ticks: f32, drop_threshold: f32) -> Self {
+        Self {
+            entries: BTreeMap::new(),
+            half_life_ticks: half_life_ticks.max(1.0),
+            drop_threshold: drop_threshold.clamp(0.0, 1.0),
+        }
+    }
+
+    /// Inserts or refreshes an entry only when higher priority or newer at equal/higher priority.
+    pub fn upsert(&mut self, entry: MemoryEntry) {
+        let keep = match self.entries.get(&entry.id) {
+            None => true,
+            Some(old) => {
+                (entry.source, entry.observed_tick) >= (old.source, old.observed_tick)
+            }
+        };
+        if keep {
+            self.entries.insert(entry.id, entry);
+        }
+    }
+
+    /// Removes evidence immediately upon revocation.
+    pub fn revoke(&mut self, id: u64) {
+        self.entries.remove(&id);
+    }
+
+    /// Drops expired entries and returns the strongest remaining entry `(entry, confidence)`.
+    pub fn strongest(&mut self, now_tick: u64) -> Option<(MemoryEntry, f32)> {
+        let hl = self.half_life_ticks;
+        let thresh = self.drop_threshold;
+        self.entries
+            .retain(|_, e| e.confidence_at(now_tick, hl) >= thresh);
+        self.entries
+            .values()
+            .map(|&e| (e, e.confidence_at(now_tick, hl)))
+            .max_by(|a, b| {
+                a.1.total_cmp(&b.1)
+                    .then(a.0.source.cmp(&b.0.source))
+                    .then(b.0.id.cmp(&a.0.id))
+            })
+    }
+}
+
+/// Portal edge between two adjacent convex navigation polygons (`docs/logic/08.3`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct NavPortal {
+    /// Target polygon index.
+    pub neighbor: usize,
+    /// Left endpoint of shared portal edge in XZ plane.
+    pub left: [f32; 2],
+    /// Right endpoint of shared portal edge in XZ plane.
+    pub right: [f32; 2],
+    /// Extra nonnegative hazard/wait penalty cost.
+    pub penalty: f32,
+}
+
+/// Convex polygon node in a navigation mesh with revision tracking for suffix invalidation.
+#[derive(Debug, Clone)]
+pub struct NavPoly {
+    /// Polygon center in world coordinates.
+    pub center: Vec3,
+    /// Oriented portals leading to adjacent polygons.
+    pub portals: Vec<NavPortal>,
+    /// Revision bumped on dynamic obstacle carving or door state changes.
+    pub revision: u64,
+}
+
+/// Result of an A* navigation mesh query.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NavMeshPath {
+    /// Polygon corridor from start to goal (or nearest reached polygon if partial).
+    pub corridor: Vec<usize>,
+    /// String-pulled waypoints produced by the funnel algorithm.
+    pub waypoints: Vec<Vec3>,
+    /// Whether the requested goal polygon was reached.
+    pub complete: bool,
+    /// Revision sum/stamp at solve time for invalidation checks.
+    pub revision: u64,
+}
+
+/// Convex-polygon navigation mesh supporting deterministic A* and funnel string-pulling (`08.3`).
+#[derive(Debug, Default, Clone)]
+pub struct NavMesh {
+    /// Polygons indexed by stable `usize`.
+    pub polys: Vec<NavPoly>,
+    /// Global revision bumped whenever any portal/cost changes.
+    pub revision: u64,
+}
+
+impl NavMesh {
+    /// Bumps revision on dynamic obstacle or door changes.
+    pub fn set_portal_penalty(&mut self, poly: usize, neighbor: usize, penalty: f32) {
+        if let Some(p) = self.polys.get_mut(poly)
+            && let Some(port) = p.portals.iter_mut().find(|pt| pt.neighbor == neighbor)
+        {
+            port.penalty = penalty.max(0.0);
+            p.revision = p.revision.saturating_add(1);
+            self.revision = self.revision.saturating_add(1);
+        }
+    }
+
+    /// Runs deterministic A* using Euclidean lower bound `dist / max_speed_mps`,
+    /// returning nearest reachable partial path if disconnected or budget exhausted.
+    pub fn find_path(
+        &self,
+        start_pos: Vec3,
+        goal_pos: Vec3,
+        start_poly: usize,
+        goal_poly: usize,
+        max_speed_mps: f32,
+        max_expansions: usize,
+    ) -> Option<NavMeshPath> {
+        if start_poly >= self.polys.len() || goal_poly >= self.polys.len() {
+            return None;
+        }
+        let speed = if max_speed_mps.is_finite() && max_speed_mps > 1e-4 {
+            max_speed_mps
+        } else {
+            1.0
+        };
+        let goal_c = self.polys[goal_poly].center;
+        let h = |p: usize| self.polys[p].center.distance(goal_c) / speed;
+
+        #[derive(Clone, Copy)]
+        struct HeapItem {
+            f: f32,
+            h_val: f32,
+            poly: usize,
+        }
+        impl PartialEq for HeapItem {
+            fn eq(&self, other: &Self) -> bool {
+                self.poly == other.poly && self.f.to_bits() == other.f.to_bits()
+            }
+        }
+        impl Eq for HeapItem {}
+        impl Ord for HeapItem {
+            fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+                other
+                    .f
+                    .total_cmp(&self.f)
+                    .then_with(|| other.h_val.total_cmp(&self.h_val))
+                    .then_with(|| other.poly.cmp(&self.poly))
+            }
+        }
+        impl PartialOrd for HeapItem {
+            fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+                Some(self.cmp(other))
+            }
+        }
+
+        let mut open = BinaryHeap::new();
+        let h0 = h(start_poly);
+        open.push(HeapItem { f: h0, h_val: h0, poly: start_poly });
+        let mut g_score = vec![f32::INFINITY; self.polys.len()];
+        let mut came_from = vec![None; self.polys.len()];
+        g_score[start_poly] = 0.0;
+        let mut best_partial = (start_poly, h0);
+        let mut remaining = max_expansions.max(1);
+        let mut complete = false;
+
+        while let Some(cur) = open.pop() {
+            if cur.poly == goal_poly {
+                best_partial = (goal_poly, 0.0);
+                complete = true;
+                break;
+            }
+            if cur.h_val < best_partial.1 {
+                best_partial = (cur.poly, cur.h_val);
+            }
+            if remaining == 0 {
+                break;
+            }
+            remaining -= 1;
+            let base_g = g_score[cur.poly];
+            for portal in &self.polys[cur.poly].portals {
+                if !portal.penalty.is_finite() || portal.neighbor >= self.polys.len() {
+                    continue;
+                }
+                let step_cost =
+                    self.polys[cur.poly].center.distance(self.polys[portal.neighbor].center) / speed
+                        + portal.penalty.max(0.0);
+                let tent_g = base_g + step_cost;
+                if tent_g < g_score[portal.neighbor] {
+                    g_score[portal.neighbor] = tent_g;
+                    came_from[portal.neighbor] = Some(cur.poly);
+                    let hv = h(portal.neighbor);
+                    open.push(HeapItem {
+                        f: tent_g + hv,
+                        h_val: hv,
+                        poly: portal.neighbor,
+                    });
+                }
+            }
+        }
+
+        let mut corridor = vec![best_partial.0];
+        while let Some(prev) = came_from[*corridor.last().unwrap()] {
+            corridor.push(prev);
+        }
+        corridor.reverse();
+
+        let mut portals = Vec::new();
+        for w in corridor.windows(2) {
+            if let Some(p) = self.polys[w[0]].portals.iter().find(|p| p.neighbor == w[1]) {
+                portals.push((p.left, p.right));
+            }
+        }
+        let end_pt = if complete {
+            goal_pos
+        } else {
+            self.polys[best_partial.0].center
+        };
+        let waypoints = funnel_pull(start_pos, end_pt, &portals);
+        Some(NavMeshPath {
+            corridor,
+            waypoints,
+            complete,
+            revision: self.revision,
+        })
+    }
+}
+
+fn tri_area2(a: [f32; 2], b: [f32; 2], c: [f32; 2]) -> f32 {
+    (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+}
+
+/// Simple Stupid Funnel algorithm tightening a polygon portal corridor into minimal corner waypoints (`08.3`).
+pub fn funnel_pull(start: Vec3, goal: Vec3, portals: &[([f32; 2], [f32; 2])]) -> Vec<Vec3> {
+    let mut path = vec![start];
+    if portals.is_empty() {
+        path.push(goal);
+        return path;
+    }
+    let y = start.y;
+    let s = [start.x, start.z];
+    let g = [goal.x, goal.z];
+    let mut all_portals = Vec::with_capacity(portals.len() + 2);
+    all_portals.push((s, s));
+    all_portals.extend_from_slice(portals);
+    all_portals.push((g, g));
+
+    let mut apex = all_portals[0].0;
+    let mut left = all_portals[0].0;
+    let mut right = all_portals[0].1;
+    let mut apex_i;
+    let mut left_i = 0usize;
+    let mut right_i = 0usize;
+
+    let mut i = 1usize;
+    while i < all_portals.len() {
+        let (p_left, p_right) = all_portals[i];
+        if tri_area2(apex, right, p_right) <= 0.0 {
+            if apex == right || tri_area2(apex, left, p_right) > 0.0 {
+                right = p_right;
+                right_i = i;
+            } else {
+                path.push(Vec3::new(left[0], y, left[1]));
+                apex = left;
+                apex_i = left_i;
+                left = apex;
+                right = apex;
+                left_i = apex_i;
+                right_i = apex_i;
+                i = apex_i + 1;
+                continue;
+            }
+        }
+        if tri_area2(apex, left, p_left) >= 0.0 {
+            if apex == left || tri_area2(apex, right, p_left) < 0.0 {
+                left = p_left;
+                left_i = i;
+            } else {
+                path.push(Vec3::new(right[0], y, right[1]));
+                apex = right;
+                apex_i = right_i;
+                left = apex;
+                right = apex;
+                left_i = apex_i;
+                right_i = apex_i;
+                i = apex_i + 1;
+                continue;
+            }
+        }
+        i += 1;
+    }
+    if path.last().is_none_or(|p| p.distance_squared(goal) > 1e-6) {
+        path.push(goal);
+    }
+    path
+}
+
+/// Candidate goal scored by [`UtilityScorer::select`] (`docs/logic/08.2`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct UtilityCandidate {
+    /// Stable goal identifier.
+    pub goal_id: u32,
+    /// Stable target identifier for deterministic tie-breaking.
+    pub target_id: u64,
+    /// Normalized benefit minus cost score (higher is better).
+    pub score: f32,
+    /// True when immediate danger overrides hysteresis retention.
+    pub urgent_override: bool,
+}
+
+/// Utility AI selector keeping the current goal unless a challenger beats it by `switch_margin`.
+#[derive(Debug, Clone, Copy)]
+pub struct UtilityScorer {
+    /// Hysteresis margin preventing oscillation (e.g. `0.05` keeps `0.65` over `0.68`).
+    pub switch_margin: f32,
+}
+
+impl UtilityScorer {
+    /// Selects the winning `(goal_id, target_id)` deterministically.
+    pub fn select(
+        &self,
+        current: Option<(u32, u64)>,
+        candidates: &[UtilityCandidate],
+    ) -> Option<(u32, u64)> {
+        let best = candidates
+            .iter()
+            .filter(|c| c.score.is_finite())
+            .max_by(|a, b| {
+                a.score
+                    .total_cmp(&b.score)
+                    .then_with(|| b.goal_id.cmp(&a.goal_id))
+                    .then_with(|| b.target_id.cmp(&a.target_id))
+            })?;
+        if best.urgent_override {
+            return Some((best.goal_id, best.target_id));
+        }
+        if let Some((cg, ct)) = current
+            && let Some(cur) = candidates
+                .iter()
+                .find(|c| c.goal_id == cg && c.target_id == ct && c.score.is_finite())
+            && best.score <= cur.score + self.switch_margin.max(0.0)
+        {
+            return Some((cg, ct));
+        }
+        Some((best.goal_id, best.target_id))
+    }
+}
+
+/// Behavior tree execution status (`docs/logic/08.2`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BtStatus {
+    /// Completed successfully.
+    Success,
+    /// Failed and may trigger selector fallback.
+    Failure,
+    /// Still executing; resume next tick.
+    Running,
+}
+
+/// Lightweight deterministic Behavior Tree AST with bounded node visits.
+#[derive(Debug, Clone)]
+pub enum BtNode {
+    /// Runs children in order until one returns `Failure` or `Running`.
+    Sequence(Vec<BtNode>),
+    /// Tries children in order until one returns `Success` or `Running`.
+    Selector(Vec<BtNode>),
+    /// Leaf task identified by stable ID.
+    Leaf(u32),
+}
+
+impl BtNode {
+    /// Evaluates the tree within `budget` node visits.
+    pub fn tick(
+        &self,
+        budget: &mut usize,
+        eval_leaf: &mut impl FnMut(u32) -> BtStatus,
+    ) -> BtStatus {
+        if *budget == 0 {
+            return BtStatus::Failure;
+        }
+        *budget -= 1;
+        match self {
+            Self::Leaf(id) => eval_leaf(*id),
+            Self::Sequence(children) => {
+                for child in children {
+                    match child.tick(budget, eval_leaf) {
+                        BtStatus::Success => continue,
+                        other => return other,
+                    }
+                }
+                BtStatus::Success
+            }
+            Self::Selector(children) => {
+                for child in children {
+                    match child.tick(budget, eval_leaf) {
+                        BtStatus::Failure => continue,
+                        other => return other,
+                    }
+                }
+                BtStatus::Failure
+            }
+        }
+    }
+}
+
+/// Neighbor snapshot for 2D reciprocal velocity obstacle (ORCA/RVO) crowd steering (`08.4`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct OrcaAgent {
+    /// Agent XZ position.
+    pub pos: [f32; 2],
+    /// Agent current XZ velocity.
+    pub vel: [f32; 2],
+    /// Agent collision radius.
+    pub radius: f32,
+}
+
+/// Projects `preferred_vel` against simplified reciprocal velocity obstacle half-planes
+/// for nearby cooperative agents, clamped to `max_speed`.
+pub fn solve_orca_velocity(
+    agent: OrcaAgent,
+    preferred_vel: [f32; 2],
+    neighbors: &[OrcaAgent],
+    time_horizon_sec: f32,
+    max_speed: f32,
+) -> [f32; 2] {
+    let tau = time_horizon_sec.max(0.1);
+    let mut vx = preferred_vel[0];
+    let mut vz = preferred_vel[1];
+    // Iterative half-plane projection (2 passes converge cleanly for local crowd clusters).
+    for _ in 0..2 {
+        for other in neighbors {
+            let rx = other.pos[0] - agent.pos[0];
+            let rz = other.pos[1] - agent.pos[1];
+            let dist_sq = rx * rx + rz * rz;
+            let combined_r = agent.radius + other.radius;
+            let dvx = vx - other.vel[0];
+            let dvz = vz - other.vel[1];
+            let w_x = dvx - rx / tau;
+            let w_z = dvz - rz / tau;
+            let w_len = (w_x * w_x + w_z * w_z).sqrt();
+            let threshold = combined_r / tau;
+            if dist_sq > 1e-6 && w_len < threshold && w_len > 1e-6 {
+                let nx = w_x / w_len;
+                let nz = w_z / w_len;
+                let push = (threshold - w_len) * 0.5;
+                vx += nx * push;
+                vz += nz * push;
+            }
+        }
+        let speed_sq = vx * vx + vz * vz;
+        let max_sq = max_speed.max(0.0) * max_speed.max(0.0);
+        if speed_sq > max_sq && speed_sq > 1e-8 {
+            let s = max_speed / speed_sq.sqrt();
+            vx *= s;
+            vz *= s;
+        }
+    }
+    [vx, vz]
 }

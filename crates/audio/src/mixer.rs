@@ -586,6 +586,7 @@ impl RevokedEntry {
 struct ReverbContributor {
     actor: EntityId,
     actor_gen: u32,
+    grant_revision: GrantRevision,
     is_secret: bool,
     expire_sample: u64,
 }
@@ -1319,6 +1320,7 @@ impl AudioMixer {
         self.reverb_contributors[idx] = Some(ReverbContributor {
             actor,
             actor_gen,
+            grant_revision: meta.grant_revision,
             is_secret: meta.is_secret,
             expire_sample,
         });
@@ -1693,8 +1695,7 @@ impl AudioMixer {
 
         for entry in &mut self.reverb_contributors {
             if let Some(c) = *entry
-                && c.actor == actor
-                && c.actor_gen <= actor_gen
+                && rule.matches(c.actor, c.actor_gen, c.grant_revision)
                 && self.sample_cursor < c.expire_sample
             {
                 if c.is_secret {

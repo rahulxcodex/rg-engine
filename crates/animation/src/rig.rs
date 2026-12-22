@@ -274,6 +274,15 @@ impl Skeleton {
             .collect())
     }
 
+    /// Forms dual-quaternion skinning palette entries avoiding candy-wrapper twist collapse.
+    pub fn dual_quat_skin_palette(
+        &self,
+        model_poses: &[Mat4],
+    ) -> Result<Vec<DualQuat>, AnimationError> {
+        let mats = self.skin_palette(model_poses)?;
+        mats.into_iter().map(DualQuat::from_rigid_mat4).collect()
+    }
+
     /// Evaluates a named socket transform in model space.
     pub fn socket_matrix(
         &self,
@@ -291,8 +300,74 @@ impl Skeleton {
     }
 }
 
-/// Truncates skin weights to at most `max_influences`, rejects invalid entries,
-/// and normalizes remaining nonzero weights to sum to `1.0` (`docs/logic/05.1`).
+/// Unit dual quaternion (`real + eps * dual`) for volume-preserving skinning.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct DualQuat {
+    /// Real rotation quaternion (unit length).
+    pub real: Quat,
+    /// Dual translation quaternion (`0.5 * Quat(t, 0) * real`).
+    pub dual: Quat,
+}
+
+impl DualQuat {
+    /// Converts a rigid `Mat4` (rotation + translation) into a unit dual quaternion.
+    pub fn from_rigid_mat4(m: Mat4) -> Result<Self, AnimationError> {
+        if !m.is_finite() {
+            return Err(AnimationError::Invalid("non-finite skinning matrix"));
+        }
+        let (_, rot, trans) = m.to_scale_rotation_translation();
+        if !rot.is_finite() || rot.length_squared() <= 1e-12 || !trans.is_finite() {
+            return Err(AnimationError::Invalid("degenerate rigid skinning matrix"));
+        }
+        let r = rot.normalize();
+        let d = Quat::from_xyzw(trans.x, trans.y, trans.z, 0.0) * r * 0.5;
+        Ok(Self { real: r, dual: d })
+    }
+
+    /// Blends weighted dual quaternions with antipodal sign alignment and renormalizes.
+    pub fn blend(samples: &[(DualQuat, f32)]) -> Self {
+        let Some(ref_r) = samples
+            .iter()
+            .filter(|(_, w)| w.is_finite() && *w > 0.0)
+            .max_by(|a, b| a.1.total_cmp(&b.1))
+            .map(|(dq, _)| dq.real)
+        else {
+            return Self {
+                real: Quat::IDENTITY,
+                dual: Quat::from_xyzw(0.0, 0.0, 0.0, 0.0),
+            };
+        };
+        let mut r_acc = glam::Vec4::ZERO;
+        let mut d_acc = glam::Vec4::ZERO;
+        for &(dq, w) in samples {
+            if !w.is_finite() || w <= 0.0 {
+                continue;
+            }
+            let sign = if dq.real.dot(ref_r) < 0.0 { -w } else { w };
+            r_acc += glam::Vec4::from_array(dq.real.to_array()) * sign;
+            d_acc += glam::Vec4::from_array(dq.dual.to_array()) * sign;
+        }
+        let len = r_acc.length();
+        if len <= 1e-8 {
+            return Self {
+                real: ref_r,
+                dual: Quat::from_xyzw(0.0, 0.0, 0.0, 0.0),
+            };
+        }
+        let real = Quat::from_vec4(r_acc / len);
+        let dual = Quat::from_vec4(d_acc / len);
+        Self { real, dual }
+    }
+
+    /// Extracts the reconstructed translation vector from the dual quaternion.
+    pub fn translation(self) -> Vec3 {
+        let t = self.dual * self.real.conjugate() * 2.0;
+        Vec3::new(t.x, t.y, t.z)
+    }
+}
+
+/// Merges duplicate joint indices, truncates skin weights to at most `max_influences`,
+/// rejects invalid entries, and normalizes remaining nonzero weights to sum to `1.0` (`docs/logic/05.1`).
 pub fn truncate_and_normalize_weights(
     weights: &[(u16, f32)],
     max_influences: usize,
@@ -300,7 +375,7 @@ pub fn truncate_and_normalize_weights(
     if max_influences == 0 {
         return Err(AnimationError::Invalid("max_influences must be > 0"));
     }
-    let mut filtered: Vec<(u16, f32)> = Vec::new();
+    let mut merged: BTreeMap<u16, f32> = BTreeMap::new();
     for &(joint, w) in weights {
         if !w.is_finite() || w < 0.0 {
             return Err(AnimationError::Invalid(
@@ -308,9 +383,10 @@ pub fn truncate_and_normalize_weights(
             ));
         }
         if w > 0.0 {
-            filtered.push((joint, w));
+            *merged.entry(joint).or_insert(0.0) += w;
         }
     }
+    let mut filtered: Vec<(u16, f32)> = merged.into_iter().collect();
     filtered.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(&b.0)));
     filtered.truncate(max_influences);
     let sum: f32 = filtered.iter().map(|(_, w)| *w).sum();
@@ -331,14 +407,20 @@ pub fn retarget_joint_pose(
     dst_rest: LocalJointPose,
     limb_ratio: f32,
 ) -> Result<LocalJointPose, AnimationError> {
-    if !limb_ratio.is_finite() || limb_ratio <= 0.0 {
+    if !limb_ratio.is_finite()
+        || limb_ratio <= 0.0
+        || !src_rest.is_valid()
+        || !src_sample.is_valid()
+        || !dst_rest.is_valid()
+    {
         return Err(AnimationError::Invalid(
-            "limb_ratio must be finite and positive",
+            "invalid retargeting pose or limb_ratio",
         ));
     }
     let delta_rot = src_sample.rotation.normalize() * src_rest.rotation.normalize().conjugate();
     let dst_rot = (delta_rot * dst_rest.rotation.normalize()).normalize();
-    let delta_pos = (src_sample.translation - src_rest.translation) * limb_ratio;
+    let basis_rot = dst_rest.rotation.normalize() * src_rest.rotation.normalize().conjugate();
+    let delta_pos = basis_rot * ((src_sample.translation - src_rest.translation) * limb_ratio);
     Ok(LocalJointPose {
         translation: dst_rest.translation + delta_pos,
         rotation: dst_rot,

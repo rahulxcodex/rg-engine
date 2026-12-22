@@ -116,14 +116,19 @@ impl EquippedInstance {
         }
     }
 
-    /// Starts drawing this weapon.
+    /// Starts drawing this weapon while preserving any longer cycle cooldown (`14.1`).
     pub fn begin_draw(&mut self, def: &EquipmentDef, tick: u64) {
         self.cool_to_tick(def, tick);
-        self.stage = if def.draw_ticks == 0 {
+        let cycle_floor = match self.stage {
+            WeaponStage::Cycling { ready_at_tick } => ready_at_tick,
+            _ => tick,
+        };
+        let draw_ready = tick.saturating_add(u64::from(def.draw_ticks)).max(cycle_floor);
+        self.stage = if draw_ready <= tick {
             WeaponStage::Ready
         } else {
             WeaponStage::Drawing {
-                ready_at_tick: tick.saturating_add(u64::from(def.draw_ticks)),
+                ready_at_tick: draw_ready,
             }
         };
         self.burst_remaining = 0;
@@ -329,6 +334,10 @@ impl EquippedInstance {
             self.heat += def.heat_per_shot;
             if self.heat >= def.heat_lock {
                 self.overheated = true;
+                self.burst_remaining = 0;
+                if let FireMode::Burst { reset_ticks, .. } = mode {
+                    self.burst_reset_tick = tick.saturating_add(u64::from(reset_ticks));
+                }
             }
         }
         if let FireMode::Burst { reset_ticks, .. } = mode {

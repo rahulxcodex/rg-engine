@@ -231,20 +231,97 @@ pub fn hmac_sha256(key: &[u8], message: &[u8]) -> Sha256Digest {
     let mut outer = Sha256::new();
     outer.update(&opad);
     outer.update(&inner_digest.0);
-    outer.finish()
+    let mac = outer.finish();
+    // Clear key material and pads from stack memory after computing the MAC.
+    key_block.fill(0);
+    ipad.fill(0);
+    opad.fill(0);
+    mac
 }
 
-/// Computes IEEE 802.3 CRC-32 checksum (reversed polynomial `0xEDB88320`).
-pub fn crc32(data: &[u8]) -> u32 {
-    let mut crc = 0xffff_ffffu32;
-    for &byte in data {
-        crc ^= u32::from(byte);
-        for _ in 0..8 {
-            let mask = (crc & 1).wrapping_neg();
-            crc = (crc >> 1) ^ (0xedb8_8320 & mask);
+const fn build_crc32_tables() -> [[u32; 256]; 8] {
+    let mut tables = [[0u32; 256]; 8];
+    let mut i = 0usize;
+    while i < 256 {
+        let mut c = i as u32;
+        let mut bit = 0;
+        while bit < 8 {
+            if c & 1 != 0 {
+                c = (c >> 1) ^ 0xedb8_8320;
+            } else {
+                c >>= 1;
+            }
+            bit += 1;
         }
+        tables[0][i] = c;
+        i += 1;
     }
-    !crc
+    let mut t = 1usize;
+    while t < 8 {
+        let mut j = 0usize;
+        while j < 256 {
+            let prev = tables[t - 1][j];
+            tables[t][j] = (prev >> 8) ^ tables[0][(prev & 0xff) as usize];
+            j += 1;
+        }
+        t += 1;
+    }
+    tables
+}
+
+const CRC32_TABLES: [[u32; 256]; 8] = build_crc32_tables();
+
+/// Streaming IEEE 802.3 CRC-32 hasher using slicing-by-8 lookup tables.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Crc32 {
+    state: u32,
+}
+
+impl Default for Crc32 {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Crc32 {
+    /// Creates a new CRC-32 hasher initialized to `0xFFFF_FFFF`.
+    pub const fn new() -> Self {
+        Self { state: 0xffff_ffff }
+    }
+
+    /// Feeds `data` into the running CRC-32 state using slicing-by-8.
+    pub fn update(&mut self, data: &[u8]) {
+        let mut crc = self.state;
+        let (chunks, rem) = data.as_chunks::<8>();
+        for chunk in chunks {
+            let lo = u32::from_le_bytes([chunk[0], chunk[1], chunk[2], chunk[3]]) ^ crc;
+            let hi = u32::from_le_bytes([chunk[4], chunk[5], chunk[6], chunk[7]]);
+            crc = CRC32_TABLES[7][(lo & 0xff) as usize]
+                ^ CRC32_TABLES[6][((lo >> 8) & 0xff) as usize]
+                ^ CRC32_TABLES[5][((lo >> 16) & 0xff) as usize]
+                ^ CRC32_TABLES[4][(lo >> 24) as usize]
+                ^ CRC32_TABLES[3][(hi & 0xff) as usize]
+                ^ CRC32_TABLES[2][((hi >> 8) & 0xff) as usize]
+                ^ CRC32_TABLES[1][((hi >> 16) & 0xff) as usize]
+                ^ CRC32_TABLES[0][(hi >> 24) as usize];
+        }
+        for &byte in rem {
+            crc = (crc >> 8) ^ CRC32_TABLES[0][((crc ^ u32::from(byte)) & 0xff) as usize];
+        }
+        self.state = crc;
+    }
+
+    /// Finalizes the IEEE 802.3 CRC-32 checksum.
+    pub const fn finish(self) -> u32 {
+        !self.state
+    }
+}
+
+/// Computes IEEE 802.3 CRC-32 checksum (reversed polynomial `0xEDB88320`) using slicing-by-8.
+pub fn crc32(data: &[u8]) -> u32 {
+    let mut h = Crc32::new();
+    h.update(data);
+    h.finish()
 }
 
 /// Constant-time byte slice equality check for MAC/digest verification.
@@ -274,6 +351,21 @@ mod tests {
             "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
         );
         assert_eq!(crc32(b"123456789"), 0xcbf4_3926);
+        let mut s = Crc32::new();
+        s.update(b"1234");
+        s.update(b"56789");
+        assert_eq!(s.finish(), 0xcbf4_3926);
+        // Verify slicing-by-8 matches bitwise reference across varied lengths.
+        let sample: Vec<u8> = (0u8..=200).collect();
+        let mut bit = 0xffff_ffffu32;
+        for &b in &sample {
+            bit ^= u32::from(b);
+            for _ in 0..8 {
+                let mask = (bit & 1).wrapping_neg();
+                bit = (bit >> 1) ^ (0xedb8_8320 & mask);
+            }
+        }
+        assert_eq!(crc32(&sample), !bit);
         let d = sha256(b"rg-engine");
         assert_eq!(Sha256Digest::from_hex(&d.to_hex()), Some(d));
         assert!(constant_time_eq(d.as_bytes(), d.as_bytes()));

@@ -16,6 +16,10 @@ The desktop room uses Vulkan on Linux and Direct3D 12 on Windows. Click to captu
 
 The [rendering and physics implementation notes](docs/rendering-physics-implementation.md) cover browser builds, offscreen captures, technical decisions and remaining delivery gates.
 
+## Engine quality enhancements (Antigravity)
+
+- **[AAA-class engine quality enhancements](docs/aaa-engine-enhancements.md)** documents the research, bug fixes, algorithmic upgrades, and verification across all 18 crates (SAH BVH, slicing-by-8 CRC-32, GGX/ACES/Vogel-disk PCF shaders, XPBD cloth, inertialization/FABRIK/dual-quat skinning, FDN reverb, delta-compressed `WIRE_VERSION_V2`, NavMesh A*/funnel/ORCA, iterative Tarjan/sparse Dinic, Iris-style replication scheduling, ballistics, Watchdog oracle & 24,300-case matrix, and statistical validation gates) while keeping zero new external dependencies.
+
 ## Implementation (Audio & Input — Gemini)
 
 - **[Audio & input implementation notes](docs/audio-input-implementation.md)** cover crate consolidation on `crates/core`, swarm audit fixes, `rg-demo`/`rg-render`/`rg-physics` integration hooks, real-dependency verification, and remaining platform and codec work.

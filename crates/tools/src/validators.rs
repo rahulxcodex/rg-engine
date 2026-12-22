@@ -198,27 +198,30 @@ pub fn validate_script_graph(
     }
     if !has_immediate_cycle {
         let mut memo: BTreeMap<&str, u64> = BTreeMap::new();
-        fn longest_cost<'a>(
-            id: &'a str,
-            map: &BTreeMap<&'a str, &'a ScriptNodeSpec>,
-            adj: &BTreeMap<&'a str, Vec<&'a str>>,
-            memo: &mut BTreeMap<&'a str, u64>,
-        ) -> u64 {
-            if let Some(&v) = memo.get(id) {
-                return v;
+        for &e in &entries {
+            let mut stack: Vec<(&str, bool)> = vec![(e, false)];
+            while let Some((id, post)) = stack.pop() {
+                if memo.contains_key(id) {
+                    continue;
+                }
+                if post {
+                    let self_cost = u64::from(map[id].cost);
+                    let child_max = adj[id]
+                        .iter()
+                        .filter_map(|&n| memo.get(n).copied())
+                        .max()
+                        .unwrap_or(0);
+                    memo.insert(id, self_cost.saturating_add(child_max));
+                } else {
+                    stack.push((id, true));
+                    for &next in &adj[id] {
+                        if !memo.contains_key(next) {
+                            stack.push((next, false));
+                        }
+                    }
+                }
             }
-            let self_cost = u64::from(map[id].cost);
-            let child_max = adj[id]
-                .iter()
-                .map(|&n| longest_cost(n, map, adj, memo))
-                .max()
-                .unwrap_or(0);
-            let total = self_cost.saturating_add(child_max);
-            memo.insert(id, total);
-            total
-        }
-        for e in &entries {
-            let cost = longest_cost(e, &map, &adj, &mut memo);
+            let cost = memo.get(e).copied().unwrap_or(0);
             if cost > u64::from(max_immediate_cost) {
                 diags.push(Diagnostic {
                     severity: DiagnosticSeverity::Error,
@@ -251,67 +254,67 @@ pub fn validate_script_graph(
     diags
 }
 
-/// Standard iterative-safe Tarjan strongly connected components algorithm.
+/// Iterative Tarjan strongly connected components algorithm (no recursion limit on deep graphs).
 fn tarjan_scc<'a>(adj: &BTreeMap<&'a str, Vec<&'a str>>) -> Vec<Vec<&'a str>> {
-    struct State<'a> {
-        index: usize,
-        indices: BTreeMap<&'a str, usize>,
-        lowlink: BTreeMap<&'a str, usize>,
-        stack: Vec<&'a str>,
-        on_stack: BTreeSet<&'a str>,
-        sccs: Vec<Vec<&'a str>>,
-    }
+    let mut index = 0usize;
+    let mut indices: BTreeMap<&'a str, usize> = BTreeMap::new();
+    let mut lowlink: BTreeMap<&'a str, usize> = BTreeMap::new();
+    let mut tarjan_stack: Vec<&'a str> = Vec::new();
+    let mut on_stack: BTreeSet<&'a str> = BTreeSet::new();
+    let mut sccs: Vec<Vec<&'a str>> = Vec::new();
+    // Explicit DFS call frames: (node, next_neighbor_index).
+    let mut call_stack: Vec<(&'a str, usize)> = Vec::new();
 
-    fn strong<'a>(v: &'a str, adj: &BTreeMap<&'a str, Vec<&'a str>>, st: &mut State<'a>) {
-        st.indices.insert(v, st.index);
-        st.lowlink.insert(v, st.index);
-        st.index += 1;
-        st.stack.push(v);
-        st.on_stack.insert(v);
+    for &root in adj.keys() {
+        if indices.contains_key(root) {
+            continue;
+        }
+        indices.insert(root, index);
+        lowlink.insert(root, index);
+        index += 1;
+        tarjan_stack.push(root);
+        on_stack.insert(root);
+        call_stack.push((root, 0));
 
-        if let Some(neighbors) = adj.get(v) {
-            for &w in neighbors {
-                if !st.indices.contains_key(w) {
-                    strong(w, adj, st);
-                    let lw = st.lowlink[w];
-                    let lv = st.lowlink.get_mut(v).unwrap();
-                    *lv = (*lv).min(lw);
-                } else if st.on_stack.contains(w) {
-                    let iw = st.indices[w];
-                    let lv = st.lowlink.get_mut(v).unwrap();
+        while let Some((v, ni)) = call_stack.pop() {
+            let neighbors = adj.get(v).map(Vec::as_slice).unwrap_or(&[]);
+            if ni < neighbors.len() {
+                call_stack.push((v, ni + 1));
+                let w = neighbors[ni];
+                if !indices.contains_key(w) {
+                    indices.insert(w, index);
+                    lowlink.insert(w, index);
+                    index += 1;
+                    tarjan_stack.push(w);
+                    on_stack.insert(w);
+                    call_stack.push((w, 0));
+                } else if on_stack.contains(w) {
+                    let iw = indices[w];
+                    let lv = lowlink.get_mut(v).unwrap();
                     *lv = (*lv).min(iw);
                 }
-            }
-        }
-
-        if st.lowlink[v] == st.indices[v] {
-            let mut comp = Vec::new();
-            while let Some(w) = st.stack.pop() {
-                st.on_stack.remove(w);
-                comp.push(w);
-                if w == v {
-                    break;
+            } else {
+                if let Some(&(parent, _)) = call_stack.last() {
+                    let lv = lowlink[v];
+                    let lp = lowlink.get_mut(parent).unwrap();
+                    *lp = (*lp).min(lv);
+                }
+                if lowlink[v] == indices[v] {
+                    let mut comp = Vec::new();
+                    while let Some(w) = tarjan_stack.pop() {
+                        on_stack.remove(w);
+                        comp.push(w);
+                        if w == v {
+                            break;
+                        }
+                    }
+                    comp.sort_unstable();
+                    sccs.push(comp);
                 }
             }
-            comp.sort_unstable();
-            st.sccs.push(comp);
         }
     }
-
-    let mut st = State {
-        index: 0,
-        indices: BTreeMap::new(),
-        lowlink: BTreeMap::new(),
-        stack: Vec::new(),
-        on_stack: BTreeSet::new(),
-        sccs: Vec::new(),
-    };
-    for &node in adj.keys() {
-        if !st.indices.contains_key(node) {
-            strong(node, adj, &mut st);
-        }
-    }
-    st.sccs
+    sccs
 }
 
 // ============================================================================
@@ -700,44 +703,82 @@ pub fn choke_disjoint_max_flow(
         let _ = intern(v.clone());
     }
     let n = node_ids.len();
-    let mut cap = vec![vec![0i32; n]; n];
+    #[derive(Clone, Copy)]
+    struct FlowEdge {
+        to: usize,
+        rev: usize,
+        cap: i32,
+    }
+    let mut adj: Vec<Vec<FlowEdge>> = vec![Vec::new(); n];
+    let mut add_edge = |u: usize, v: usize, c: i32| {
+        let rev_u = adj[v].len();
+        let rev_v = adj[u].len();
+        adj[u].push(FlowEdge { to: v, rev: rev_u, cap: c });
+        adj[v].push(FlowEdge { to: u, rev: rev_v, cap: 0 });
+    };
+    let mut seen_dir: BTreeSet<(usize, usize)> = BTreeSet::new();
     for (u, v, c) in cap_edges {
         let ui = node_ids[&u];
         let vi = node_ids[&v];
-        cap[ui][vi] = cap[ui][vi].max(c as i32);
+        if seen_dir.insert((ui, vi)) {
+            add_edge(ui, vi, c as i32);
+        }
     }
 
-    // Edmonds-Karp BFS.
+    // Sparse Dinic BFS level graph + DFS blocking flow capped at 2.
+    fn dfs_push(
+        u: usize,
+        sink: usize,
+        pushed: i32,
+        adj: &mut [Vec<FlowEdge>],
+        level: &[i32],
+        ptr: &mut [usize],
+    ) -> i32 {
+        if u == sink || pushed == 0 {
+            return pushed;
+        }
+        while ptr[u] < adj[u].len() {
+            let i = ptr[u];
+            let edge = adj[u][i];
+            if edge.cap > 0 && level[edge.to] == level[u] + 1 {
+                let tr = dfs_push(edge.to, sink, pushed.min(edge.cap), adj, level, ptr);
+                if tr > 0 {
+                    adj[u][i].cap -= tr;
+                    adj[edge.to][edge.rev].cap += tr;
+                    return tr;
+                }
+            }
+            ptr[u] += 1;
+        }
+        0
+    }
+
     let mut flow = 0u32;
-    loop {
-        let mut parent = vec![None; n];
-        parent[s_out] = Some(s_out);
-        let mut q = VecDeque::new();
+    let mut level = vec![-1i32; n];
+    let mut q = VecDeque::new();
+    while flow < 2 {
+        level.fill(-1);
+        level[s_out] = 0;
+        q.clear();
         q.push_back(s_out);
         while let Some(u) = q.pop_front() {
-            if u == sink {
-                break;
-            }
-            for v in 0..n {
-                if parent[v].is_none() && cap[u][v] > 0 {
-                    parent[v] = Some(u);
-                    q.push_back(v);
+            for e in &adj[u] {
+                if e.cap > 0 && level[e.to] < 0 {
+                    level[e.to] = level[u] + 1;
+                    q.push_back(e.to);
                 }
             }
         }
-        if parent[sink].is_none() {
+        if level[sink] < 0 {
             break;
         }
-        let mut v = sink;
-        while v != s_out {
-            let u = parent[v].unwrap();
-            cap[u][v] -= 1;
-            cap[v][u] += 1;
-            v = u;
-        }
-        flow += 1;
-        if flow >= 2 {
-            break;
+        let mut ptr = vec![0usize; n];
+        while flow < 2 {
+            let pushed = dfs_push(s_out, sink, 2 - flow as i32, &mut adj, &level, &mut ptr);
+            if pushed == 0 {
+                break;
+            }
+            flow += pushed as u32;
         }
     }
     flow
@@ -883,6 +924,36 @@ pub fn validate_watchdog_layout(
     }
 }
 
+/// Runs a genuine leave-one-out structural check by removing each socket in turn and verifying
+/// that every remaining half keeps `>= 6` sockets and `>= 2` sockets per hint zone (`17.1`).
+pub fn validate_watchdog_layout_leave_one_out(
+    sockets: &[WatchdogSocketSpec],
+    routes: &[RouteEdge],
+    staging_a: &str,
+    staging_b: &str,
+    role_count: usize,
+    team_size: usize,
+) -> (bool, Vec<String>) {
+    let mut failures = Vec::new();
+    for skip_idx in 0..sockets.len() {
+        let reduced: Vec<WatchdogSocketSpec> = sockets
+            .iter()
+            .enumerate()
+            .filter_map(|(i, s)| (i != skip_idx).then_some(s.clone()))
+            .collect();
+        let report =
+            validate_watchdog_layout(&reduced, routes, staging_a, staging_b, role_count, team_size);
+        if report
+            .diagnostics
+            .iter()
+            .any(|d| d.severity == DiagnosticSeverity::Error)
+        {
+            failures.push(sockets[skip_idx].id.clone());
+        }
+    }
+    (failures.is_empty(), failures)
+}
+
 // ============================================================================
 // 6. Height-Span NavGrid Baker & Speed-Bound Heuristic Check (08.3, 11.2)
 // ============================================================================
@@ -908,17 +979,24 @@ impl BakedNavGrid {
     /// Returns whether Euclidean straight-line A* heuristic (`dist / max_speed`) is admissible
     /// for all traversal links (`docs/logic/08.3`); otherwise Dijkstra (`0.0`) must be used!
     pub fn astar_heuristic(&self, from: [f32; 2], to: [f32; 2], all_links_respect_speed: bool) -> f32 {
-        if !all_links_respect_speed || self.max_link_speed_mps <= 0.0 {
+        if !all_links_respect_speed
+            || !self.max_link_speed_mps.is_finite()
+            || self.max_link_speed_mps <= 0.0
+        {
             return 0.0; // Safe Dijkstra fallback.
         }
         let dx = to[0] - from[0];
         let dz = to[1] - from[1];
-        (dx * dx + dz * dz).sqrt() / self.max_link_speed_mps
+        let dist = (dx * dx + dz * dz).sqrt();
+        if !dist.is_finite() {
+            return 0.0;
+        }
+        dist / self.max_link_speed_mps
     }
 }
 
-/// Bakes a deterministic navigation grid: rasterizes obstacle AABBs, erodes by agent radius,
-/// and flood-fills connected regions (`docs/logic/08.3`, `11.2`).
+/// Bakes a deterministic navigation grid: rasterizes obstacle AABBs via clamped cell spans,
+/// erodes by agent radius, and flood-fills connected regions (`docs/logic/08.3`, `11.2`).
 pub fn bake_nav_grid(
     width: usize,
     depth: usize,
@@ -929,23 +1007,40 @@ pub fn bake_nav_grid(
 ) -> BakedNavGrid {
     let w = width.max(1);
     let d = depth.max(1);
-    let cs = cell_size_m.max(0.1);
+    let cs = if cell_size_m.is_finite() {
+        cell_size_m.max(0.1)
+    } else {
+        0.1
+    };
     let mut blocked = vec![false; w * d];
-    let pad = agent_radius_m.max(0.0);
+    let pad = if agent_radius_m.is_finite() {
+        agent_radius_m.max(0.0)
+    } else {
+        0.0
+    };
 
-    for cz in 0..d {
-        for cx in 0..w {
-            let x = (cx as f32 + 0.5) * cs;
-            let z = (cz as f32 + 0.5) * cs;
-            for obs in obstacles {
-                if x >= obs.min().x - pad
-                    && x <= obs.max().x + pad
-                    && z >= obs.min().z - pad
-                    && z <= obs.max().z + pad
-                {
-                    blocked[cz * w + cx] = true;
-                    break;
-                }
+    for obs in obstacles {
+        let min_x = obs.min().x - pad;
+        let max_x = obs.max().x + pad;
+        let min_z = obs.min().z - pad;
+        let max_z = obs.max().z + pad;
+        if !min_x.is_finite() || !max_x.is_finite() || !min_z.is_finite() || !max_z.is_finite() {
+            continue;
+        }
+        // Cell center `(cx + 0.5) * cs` lies in `[min, max]` iff `min/cs - 0.5 <= cx <= max/cs - 0.5`.
+        let cx0 = (min_x / cs - 0.5).ceil().max(0.0) as usize;
+        let cx1 = (max_x / cs - 0.5).floor();
+        let cz0 = (min_z / cs - 0.5).ceil().max(0.0) as usize;
+        let cz1 = (max_z / cs - 0.5).floor();
+        if cx1 < 0.0 || cz1 < 0.0 {
+            continue;
+        }
+        let cx1 = (cx1 as usize).min(w - 1);
+        let cz1 = (cz1 as usize).min(d - 1);
+        for cz in cz0..=cz1 {
+            let row = cz * w;
+            for cx in cx0..=cx1 {
+                blocked[row + cx] = true;
             }
         }
     }
@@ -1082,5 +1177,62 @@ mod tests {
             })
             .collect();
         assert!(validate_equipment_catalog(&items, 4, 60).is_empty());
+    }
+
+    #[test]
+    fn nav_bake_leave_one_out_and_deep_iterative_script() {
+        let obs = Aabb::new(glam::Vec3::new(1.0, 0.0, 1.0), glam::Vec3::new(2.0, 2.0, 2.0)).unwrap();
+        let grid = bake_nav_grid(6, 6, 1.0, &[obs], 0.2, f32::NAN);
+        assert!(!grid.walkable[7]);
+        assert!(grid.walkable[0]);
+        assert_eq!(grid.astar_heuristic([0.0, 0.0], [3.0, 4.0], true), 0.0);
+
+        let chain: Vec<ScriptNodeSpec> = (0..1200)
+            .map(|i| ScriptNodeSpec {
+                id: format!("n{i}"),
+                is_entry: i == 0,
+                output_unit: "ok".into(),
+                required_permission: None,
+                grants_state: false,
+                client_scope: false,
+                reads_secret_writes_public: false,
+                cost: 1,
+                is_positive_wait_or_yield: false,
+                outgoing: if i < 1199 {
+                    vec![(format!("n{}", i + 1), "ok".into(), false)]
+                } else {
+                    Vec::new()
+                },
+                can_fail: false,
+            })
+            .collect();
+        let diags = validate_script_graph(&chain, &BTreeSet::new(), 5000, 2);
+        assert!(diags.is_empty(), "unexpected diags: {diags:?}");
+
+        let sockets: Vec<WatchdogSocketSpec> = (0..2)
+            .flat_map(|team| {
+                (0..2).flat_map(move |z| {
+                    (0..3).map(move |k| WatchdogSocketSpec {
+                        id: format!("t{team}_z{z}_{k}"),
+                        team,
+                        zone: format!("z{z}"),
+                        firing_nodes: vec!["f1".into(), "f2".into()],
+                        mirrored_arrival_sec_a: 20.0,
+                        mirrored_arrival_sec_b: 20.5,
+                        visible_from_enemy_spawn: false,
+                        on_moving_prop: false,
+                    })
+                })
+            })
+            .collect();
+        let routes = vec![
+            RouteEdge { from: "sa".into(), to: "f1".into(), choke_group: None },
+            RouteEdge { from: "sa".into(), to: "f2".into(), choke_group: None },
+            RouteEdge { from: "sb".into(), to: "f1".into(), choke_group: None },
+            RouteEdge { from: "sb".into(), to: "f2".into(), choke_group: None },
+        ];
+        let (ok, failures) = validate_watchdog_layout_leave_one_out(&sockets, &routes, "sa", "sb", 6, 4);
+        assert!(!ok, "6 sockets/half should fail leave-one-out");
+        assert!(!failures.is_empty());
     }
 }

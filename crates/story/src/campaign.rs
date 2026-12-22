@@ -143,14 +143,17 @@ impl CampaignState {
     }
 
     /// Processes Phase 5 confirmed facts across active missions (each fact updates an objective
-    /// at most once per activation; rewards use durable slot/mission/reward/beneficiary keys!).
+    /// at most once per activation; rewards use durable slot/mission/reward/beneficiary keys).
+    /// Resolves exclusive sibling cancellations before committing later completions on the same tick.
     pub fn advance_phase5(&mut self, facts: &[(EventId, u16)], beneficiary: &str) -> Vec<String> {
         let mut newly_completed = Vec::new();
-        let mut cancel_list = Vec::new();
+        let mut canceled_this_tick: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
         let ids: Vec<String> = self.missions.keys().cloned().collect();
 
-        for id in ids {
-            let m = self.missions.get_mut(&id).unwrap();
+        // Phase A: apply facts to all active missions.
+        let mut met_ids = Vec::new();
+        for id in &ids {
+            let m = self.missions.get_mut(id).unwrap();
             let MissionState::Active { iteration } = m.state else {
                 continue;
             };
@@ -167,33 +170,61 @@ impl CampaignState {
                     }
                 }
             }
+            if m.objectives.is_empty() {
+                continue;
+            }
             let done_count = m.objectives.iter().filter(|o| o.is_complete()).count();
             let met = match m.join {
                 ObjectiveJoin::All => done_count == m.objectives.len(),
                 ObjectiveJoin::Any => done_count > 0,
-                ObjectiveJoin::Threshold(n) => done_count >= n,
+                ObjectiveJoin::Threshold(n) => n > 0 && done_count >= n,
             };
             if met {
+                met_ids.push(id.clone());
+            }
+        }
+
+        // Phase B: commit completions in canonical ID order, canceling mutually-exclusive siblings
+        // immediately so no two exclusive branches can both complete & claim rewards in one tick.
+        for id in met_ids {
+            if canceled_this_tick.contains(&id) {
+                continue;
+            }
+            let (iteration, reward_opt, reward_repeatable, cancels) = {
+                let m = self.missions.get_mut(&id).unwrap();
+                let MissionState::Active { iteration } = m.state else {
+                    continue;
+                };
                 m.state = MissionState::Terminal {
                     iteration,
                     succeeded: true,
                 };
-                self.completed.insert(id.clone());
-                newly_completed.push(id.clone());
-                cancel_list.extend(m.cancel_branches_on_complete.iter().cloned());
-                if let Some(reward) = &m.reward_id {
-                    let grant_iter = if m.reward_repeatable { iteration } else { 0 };
-                    let _ = self.reward_ledger.claim_reward(RewardGrantKey {
-                        slot_id: self.slot_id.clone(),
-                        mission_id: id.clone(),
-                        reward_id: reward.clone(),
-                        beneficiary: beneficiary.to_string(),
-                        iteration: grant_iter,
-                    });
-                }
+                (
+                    iteration,
+                    m.reward_id.clone(),
+                    m.reward_repeatable,
+                    m.cancel_branches_on_complete.clone(),
+                )
+            };
+            self.completed.insert(id.clone());
+            self.consumed_facts.retain(|(mid, _, _)| mid != &id);
+            newly_completed.push(id.clone());
+            for bid in cancels {
+                canceled_this_tick.insert(bid);
+            }
+            if let Some(reward) = reward_opt {
+                let grant_iter = if reward_repeatable { iteration } else { 0 };
+                let _ = self.reward_ledger.claim_reward(RewardGrantKey {
+                    slot_id: self.slot_id.clone(),
+                    mission_id: id,
+                    reward_id: reward,
+                    beneficiary: beneficiary.to_string(),
+                    iteration: grant_iter,
+                });
             }
         }
-        for bid in cancel_list {
+
+        for bid in canceled_this_tick {
             if let Some(b) = self.missions.get_mut(&bid)
                 && let MissionState::Active { iteration } = b.state
             {
@@ -201,6 +232,7 @@ impl CampaignState {
                     iteration,
                     succeeded: false,
                 };
+                self.consumed_facts.retain(|(mid, _, _)| mid != &bid);
             }
         }
         self.refresh_availability();

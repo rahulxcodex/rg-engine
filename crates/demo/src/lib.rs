@@ -95,7 +95,9 @@ fn room_blocks() -> Vec<Block> {
         block(27, [0.0, 3.24, -1.76], [2.7, 0.19, 0.09], 2, 4, false),
         block(28, [0.0, 3.23, -1.70], [1.0, 0.064, 0.02], 2, 7, false),
     ];
-    blocks[14].rotation = Quat::from_rotation_x(25_f32.to_radians());
+    if let Some(ramp) = blocks.iter_mut().find(|b| b.serial == 24) {
+        ramp.rotation = Quat::from_rotation_x(25_f32.to_radians());
+    }
     for i in 0..10 {
         let x = -4.5 + i as f32;
         for z in [1.4, -5.3] {
@@ -443,10 +445,10 @@ fn publish_actor(scene: &mut QueryScene, actor: &Character) -> Result<(), Physic
     let prism = actor.capsule_pose();
     if let Some(current) = scene.get(ACTOR) {
         let resize = (current.shape.bounds_height(current.pose)? - actor.height()).abs() > 1e-4;
-        if !resize {
-            return scene.set_pose(ACTOR, prism);
+        if resize {
+            scene.update_shape(ACTOR, actor.capsule().clone())?;
         }
-        scene.remove(ACTOR);
+        return scene.set_pose(ACTOR, prism);
     }
     scene.insert(
         ACTOR,

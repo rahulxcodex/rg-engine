@@ -604,11 +604,13 @@ impl Character {
             }
             let remainder = result.residual * (1.0 - fraction);
             let count = result.planes.len();
+            let mut hit_steep = false;
             for hit in hits {
                 let mut normal = hit.normal;
                 if normal.y < self.settings.max_slope.cos() && normal.y > EPSILON {
                     result.wall = true;
-                    // A steep wall cannot turn a level input into ascending motion.
+                    hit_steep = true;
+                    // A steep wall cannot turn level or ramp-assisted input into ascending motion.
                     if remainder.y >= -EPSILON {
                         normal = Vec3::new(normal.x, 0.0, normal.z).normalize_or_zero();
                     }
@@ -620,6 +622,12 @@ impl Character {
                 }
             }
             result.residual = clip(remainder, &result.planes);
+            if hit_steep {
+                let max_y = remainder.y.max(0.0);
+                if result.residual.y > max_y {
+                    result.residual.y = max_y;
+                }
+            }
             if fraction <= EPSILON && count == result.planes.len() {
                 break;
             }
