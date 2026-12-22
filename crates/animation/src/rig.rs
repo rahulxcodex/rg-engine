@@ -336,8 +336,8 @@ pub fn retarget_joint_pose(
             "limb_ratio must be finite and positive",
         ));
     }
-    let delta_rot = src_sample.rotation.normalize() * src_rest.rotation.normalize().conjugate();
-    let dst_rot = (delta_rot * dst_rest.rotation.normalize()).normalize();
+    let rel_rot = src_rest.rotation.normalize().conjugate() * src_sample.rotation.normalize();
+    let dst_rot = (dst_rest.rotation.normalize() * rel_rot).normalize();
     let delta_pos = (src_sample.translation - src_rest.translation) * limb_ratio;
     Ok(LocalJointPose {
         translation: dst_rest.translation + delta_pos,

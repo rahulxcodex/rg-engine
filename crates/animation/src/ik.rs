@@ -112,10 +112,16 @@ pub fn clamp_pelvis_drop(left_foot_delta_y: f32, right_foot_delta_y: f32, max_dr
 
 /// Applies bounded facial/speech morph weights in mesh space before skinning (`05.3`).
 pub fn apply_morph_weights(base_positions: &[Vec3], deltas: &[(&[Vec3], f32)]) -> Result<Vec<Vec3>, AnimationError> {
+    if base_positions.iter().any(|p| !p.is_finite()) {
+        return Err(AnimationError::Invalid("non-finite base position in morph target"));
+    }
     let mut out = base_positions.to_vec();
     for &(shape, raw_w) in deltas {
         if shape.len() != out.len() {
             return Err(AnimationError::Invalid("morph target vertex count mismatch"));
+        }
+        if shape.iter().any(|d| !d.is_finite()) {
+            return Err(AnimationError::Invalid("non-finite delta in morph target"));
         }
         let w = if raw_w.is_finite() { raw_w.clamp(0.0, 1.0) } else { 0.0 };
         if w > 0.0 {
@@ -125,4 +131,74 @@ pub fn apply_morph_weights(base_positions: &[Vec3], deltas: &[(&[Vec3], f32)]) -
         }
     }
     Ok(out)
+}
+
+/// Support-relative planted foot lock that releases cleanly on lift-off, missing support,
+/// teleport, or checkpoint restore (`logic/05.3`, `05.4`).
+#[derive(Debug, Default, Clone, Copy, PartialEq)]
+pub struct FootLockState {
+    support_entity: Option<rg_core::EntityId>,
+    local_target: Vec3,
+    planted: bool,
+}
+
+impl FootLockState {
+    /// Updates the foot lock from a support-relative ground probe.
+    pub fn update(
+        &mut self,
+        support_interval_active: bool,
+        support_entity: Option<rg_core::EntityId>,
+        support_world_pos: Vec3,
+        world_probe_pos: Vec3,
+        teleported: bool,
+    ) {
+        if teleported || !support_interval_active || support_entity.is_none() || !world_probe_pos.is_finite() || !support_world_pos.is_finite() {
+            self.release();
+            return;
+        }
+        let same_support = self.planted && self.support_entity == support_entity;
+        if !same_support {
+            self.support_entity = support_entity;
+            self.local_target = world_probe_pos - support_world_pos;
+            self.planted = true;
+        }
+    }
+
+    /// Current world-space locked target given the support's current world position.
+    pub fn world_target(&self, support_world_pos: Vec3) -> Option<Vec3> {
+        self.planted.then_some(support_world_pos + self.local_target)
+    }
+
+    /// Releases any planted foot target immediately (on lift-off, teleport, or restore).
+    pub fn release(&mut self) {
+        self.support_entity = None;
+        self.local_target = Vec3::ZERO;
+        self.planted = false;
+    }
+
+    /// Returns whether a foot lock is currently active.
+    pub fn is_planted(&self) -> bool {
+        self.planted
+    }
+}
+
+/// Synchronized first-person arms & body action clock (`logic/05.3`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SharedActionClock {
+    /// Action occurrence identifier shared between first-person arms and third-person body.
+    pub action_id: u64,
+    /// Authoritative simulation start tick.
+    pub start_tick: u64,
+    /// Action duration in simulation ticks.
+    pub duration_ticks: u32,
+}
+
+impl SharedActionClock {
+    /// Normalized progress in `[0, 1]` at `current_tick`.
+    pub fn fraction_at(&self, current_tick: u64) -> f32 {
+        if self.duration_ticks == 0 || current_tick <= self.start_tick {
+            return 0.0;
+        }
+        ((current_tick - self.start_tick) as f32 / self.duration_ticks as f32).clamp(0.0, 1.0)
+    }
 }

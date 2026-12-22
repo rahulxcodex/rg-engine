@@ -150,11 +150,11 @@ pub fn resolve_effect_batch(
     for p in accepted {
         let target = states.get_mut(&p.target).unwrap();
         let bd = apply_fixed_damage(&mut target.pool, p.amount);
-        if bd.shield_lost > 0 || bd.armor_lost > 0 || bd.health_lost > 0 {
+        if !target.is_objective && (bd.shield_lost > 0 || bd.armor_lost > 0 || bd.health_lost > 0) {
             interrupted_casters.insert(target.id);
         }
         let health_damage = i128::from(p.amount - bd.shield_lost - bd.armor_lost);
-        if health_damage > 0 {
+        if health_damage > 0 && p.source != p.target {
             let order_key = (p.action_order, p.contact_index, p.contact_id);
             let entry = contribs
                 .entry(p.target)

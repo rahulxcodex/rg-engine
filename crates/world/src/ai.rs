@@ -237,3 +237,59 @@ impl Guard {
         self.hearing = None;
     }
 }
+
+/// Decays observation confidence exponentially by elapsed ticks and `half_life_ticks` (`logic/08.1`).
+///
+/// After two half-lives, a confidence of `1.0` decays to `0.25`.
+pub fn decay_confidence(initial: f32, elapsed_ticks: u64, half_life_ticks: f32) -> f32 {
+    if !initial.is_finite() || initial <= 0.0 || !half_life_ticks.is_finite() || half_life_ticks <= 0.0 {
+        return 0.0;
+    }
+    initial * 0.5f32.powf(elapsed_ticks as f32 / half_life_ticks)
+}
+
+/// Utility candidate scored in `[0, 1]` before switch-margin hysteresis (`logic/08.2`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct UtilityCandidate {
+    /// Stable goal identifier used for tie-breaking.
+    pub goal_id: u64,
+    /// Stable target identifier used for tie-breaking.
+    pub target_id: u64,
+    /// Computed net utility score.
+    pub score: f32,
+    /// Immediate danger overrides the current goal's switch margin.
+    pub immediate_danger: bool,
+}
+
+/// Selects a goal using switch-margin hysteresis (`logic/08.2`).
+///
+/// Keeps `current_goal` if it remains present and no non-danger challenger exceeds it by `switch_margin`.
+pub fn select_utility_goal(
+    candidates: &[UtilityCandidate],
+    current_goal: Option<(u64, u64)>,
+    switch_margin: f32,
+) -> Option<(u64, u64)> {
+    let valid: Vec<UtilityCandidate> = candidates
+        .iter()
+        .copied()
+        .filter(|c| c.score.is_finite())
+        .collect();
+    let best = valid.iter().copied().min_by(|a, b| {
+        b.score
+            .total_cmp(&a.score)
+            .then(a.goal_id.cmp(&b.goal_id))
+            .then(a.target_id.cmp(&b.target_id))
+    })?;
+    if best.immediate_danger {
+        return Some((best.goal_id, best.target_id));
+    }
+    if let Some((cur_g, cur_t)) = current_goal
+        && let Some(cur) = valid
+            .iter()
+            .find(|c| c.goal_id == cur_g && c.target_id == cur_t)
+        && best.score <= cur.score + switch_margin.max(0.0)
+    {
+        return Some((cur.goal_id, cur.target_id));
+    }
+    Some((best.goal_id, best.target_id))
+}

@@ -66,8 +66,9 @@ impl SpawnSelector {
                 })
                 .max_by(|(_, a), (_, b)| {
                     let score = |p: &SpawnPoint| {
-                        let tm = if is_ffa { 0.0 } else { p.teammate_proximity };
-                        2.0 * p.enemy_safety + tm - 2.0 * p.death_exposure
+                        let norm = |v: f32| if v.is_finite() { v.clamp(0.0, 1.0) } else { 0.0 };
+                        let tm = if is_ffa { 0.0 } else { norm(p.teammate_proximity) };
+                        2.0 * norm(p.enemy_safety) + tm - 2.0 * norm(p.death_exposure)
                     };
                     score(a)
                         .total_cmp(&score(b))

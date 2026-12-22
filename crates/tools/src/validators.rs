@@ -251,67 +251,66 @@ pub fn validate_script_graph(
     diags
 }
 
-/// Standard iterative-safe Tarjan strongly connected components algorithm.
+/// Truly iterative Tarjan strongly connected components algorithm (no recursion).
 fn tarjan_scc<'a>(adj: &BTreeMap<&'a str, Vec<&'a str>>) -> Vec<Vec<&'a str>> {
-    struct State<'a> {
-        index: usize,
-        indices: BTreeMap<&'a str, usize>,
-        lowlink: BTreeMap<&'a str, usize>,
-        stack: Vec<&'a str>,
-        on_stack: BTreeSet<&'a str>,
-        sccs: Vec<Vec<&'a str>>,
-    }
+    let mut index: usize = 0;
+    let mut indices: BTreeMap<&'a str, usize> = BTreeMap::new();
+    let mut lowlink: BTreeMap<&'a str, usize> = BTreeMap::new();
+    let mut tarjan_stack: Vec<&'a str> = Vec::new();
+    let mut on_stack: BTreeSet<&'a str> = BTreeSet::new();
+    let mut sccs: Vec<Vec<&'a str>> = Vec::new();
+    let mut call_stack: Vec<(&'a str, usize)> = Vec::new();
 
-    fn strong<'a>(v: &'a str, adj: &BTreeMap<&'a str, Vec<&'a str>>, st: &mut State<'a>) {
-        st.indices.insert(v, st.index);
-        st.lowlink.insert(v, st.index);
-        st.index += 1;
-        st.stack.push(v);
-        st.on_stack.insert(v);
+    for &root in adj.keys() {
+        if indices.contains_key(root) {
+            continue;
+        }
+        indices.insert(root, index);
+        lowlink.insert(root, index);
+        index += 1;
+        tarjan_stack.push(root);
+        on_stack.insert(root);
+        call_stack.push((root, 0));
 
-        if let Some(neighbors) = adj.get(v) {
-            for &w in neighbors {
-                if !st.indices.contains_key(w) {
-                    strong(w, adj, st);
-                    let lw = st.lowlink[w];
-                    let lv = st.lowlink.get_mut(v).unwrap();
-                    *lv = (*lv).min(lw);
-                } else if st.on_stack.contains(w) {
-                    let iw = st.indices[w];
-                    let lv = st.lowlink.get_mut(v).unwrap();
+        while let Some((v, next_idx)) = call_stack.pop() {
+            let neighbors = adj.get(v).map(Vec::as_slice).unwrap_or(&[]);
+            if next_idx < neighbors.len() {
+                call_stack.push((v, next_idx + 1));
+                let w = neighbors[next_idx];
+                if !indices.contains_key(w) {
+                    indices.insert(w, index);
+                    lowlink.insert(w, index);
+                    index += 1;
+                    tarjan_stack.push(w);
+                    on_stack.insert(w);
+                    call_stack.push((w, 0));
+                } else if on_stack.contains(w) {
+                    let iw = indices[w];
+                    let lv = lowlink.get_mut(v).unwrap();
                     *lv = (*lv).min(iw);
                 }
-            }
-        }
-
-        if st.lowlink[v] == st.indices[v] {
-            let mut comp = Vec::new();
-            while let Some(w) = st.stack.pop() {
-                st.on_stack.remove(w);
-                comp.push(w);
-                if w == v {
-                    break;
+            } else {
+                let lv = lowlink[v];
+                if let Some(&(parent, _)) = call_stack.last() {
+                    let lp = lowlink.get_mut(parent).unwrap();
+                    *lp = (*lp).min(lv);
+                }
+                if lv == indices[v] {
+                    let mut comp = Vec::new();
+                    while let Some(w) = tarjan_stack.pop() {
+                        on_stack.remove(w);
+                        comp.push(w);
+                        if w == v {
+                            break;
+                        }
+                    }
+                    comp.sort_unstable();
+                    sccs.push(comp);
                 }
             }
-            comp.sort_unstable();
-            st.sccs.push(comp);
         }
     }
-
-    let mut st = State {
-        index: 0,
-        indices: BTreeMap::new(),
-        lowlink: BTreeMap::new(),
-        stack: Vec::new(),
-        on_stack: BTreeSet::new(),
-        sccs: Vec::new(),
-    };
-    for &node in adj.keys() {
-        if !st.indices.contains_key(node) {
-            strong(node, adj, &mut st);
-        }
-    }
-    st.sccs
+    sccs
 }
 
 // ============================================================================
@@ -863,16 +862,35 @@ pub fn validate_watchdog_layout(
         }
     }
 
-    let lineups = generate_role_lineups(role_count, team_size).len();
-    let candidate_rule_cases = team_a.len().saturating_mul(team_b.len())
-        .saturating_mul(lineups).saturating_mul(lineups);
+    let lineups_count = generate_role_lineups(role_count, team_size).len();
+    let candidate_rule_cases = team_a
+        .len()
+        .saturating_mul(team_b.len())
+        .saturating_mul(lineups_count)
+        .saturating_mul(lineups_count);
+
+    // True iterative leave-one-out: removing any single socket from either half must still leave
+    // >= 6 approved sockets and >= 2 per hint zone with max_flow >= 2.
     let leave_one_out_ok = !diagnostics.iter().any(|d| d.severity == DiagnosticSeverity::Error)
         && [&team_a, &team_b].into_iter().all(|half| {
-            let mut zones = BTreeMap::new();
-            for socket in half {
-                *zones.entry(&socket.zone).or_insert(0) += 1;
+            if half.is_empty() {
+                return false;
             }
-            half.len() >= 7 && zones.values().all(|&count| count >= 3)
+            (0..half.len()).all(|skip_idx| {
+                let remaining: Vec<_> = half
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(i, s)| (i != skip_idx).then_some(*s))
+                    .collect();
+                if remaining.len() < 6 {
+                    return false;
+                }
+                let mut zones = BTreeMap::new();
+                for s in &remaining {
+                    *zones.entry(&s.zone).or_insert(0usize) += 1;
+                }
+                zones.values().all(|&count| count >= 2)
+            })
         });
 
     WatchdogValidationReport {

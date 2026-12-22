@@ -48,11 +48,15 @@ pub struct LogRecord {
     pub suppressed_repeats: u64,
 }
 
+/// Default cap on distinct `(owner, cause)` rate-limit entries retained by [`StructuredLogger`].
+pub const DEFAULT_MAX_RATE_ENTRIES: usize = 256;
+
 #[derive(Debug, Default)]
 struct RateEntry {
     window_start_tick: u64,
     emitted_in_window: u32,
     suppressed: u64,
+    last_used_seq: u64,
 }
 
 /// Bounded structured logger with repeat rate-limiting, redaction, and consent gate (`12.4`).
@@ -62,8 +66,15 @@ pub struct StructuredLogger {
     max_records: usize,
     window_ticks: u64,
     max_per_window: u32,
+    max_rate_entries: usize,
     records: VecDeque<LogRecord>,
     rate: BTreeMap<String, RateEntry>,
+    lru_index: BTreeMap<u64, String>,
+    seq: u64,
+    rate_evictions: u64,
+    pending_overflow_evictions: u64,
+    pending_overflow_suppressed: u64,
+    last_overflow_summary_tick: u64,
     /// User consent flag required before exporting diagnostics externally.
     pub diagnostics_consent: bool,
 }
@@ -76,59 +87,104 @@ impl StructuredLogger {
             max_records: max_records.max(1),
             window_ticks: window_ticks.max(1),
             max_per_window: max_per_window.max(1),
+            max_rate_entries: DEFAULT_MAX_RATE_ENTRIES,
             records: VecDeque::new(),
             rate: BTreeMap::new(),
+            lru_index: BTreeMap::new(),
+            seq: 0,
+            rate_evictions: 0,
+            pending_overflow_evictions: 0,
+            pending_overflow_suppressed: 0,
+            last_overflow_summary_tick: 0,
             diagnostics_consent: false,
         }
     }
 
-    /// Redacts credentials, tokens, emails, and marked private coordinates from a string (UTF-8 safe).
+    /// Sets the maximum number of distinct `(owner, cause)` entries tracked by the rate limiter.
+    pub fn with_max_rate_entries(mut self, max_entries: usize) -> Self {
+        self.max_rate_entries = max_entries.max(1);
+        self.evict_excess_rate_entries();
+        self
+    }
+
+    /// Returns the number of currently tracked `(owner, cause)` rate-limit entries.
+    pub fn rate_entry_count(&self) -> usize {
+        self.rate.len()
+    }
+
+    /// Returns the total number of rate-limit entries evicted due to capacity bounds.
+    pub const fn rate_evictions(&self) -> u64 {
+        self.rate_evictions
+    }
+
+    /// Redacts credentials, tokens, API keys, JSON secrets, emails, and marked private coordinates (UTF-8 safe).
     pub fn redact_sensitive(input: &str) -> String {
-        let mut out = input.to_string();
-        for needle in ["token=", "secret=", "password=", "bearer ", "private_pos="] {
-            let nbytes = needle.as_bytes();
-            let obytes = out.as_bytes();
-            let mut search_from = 0usize;
-            let mut rebuilt = String::new();
-            let mut changed = false;
-            while search_from + nbytes.len() <= obytes.len() {
-                if obytes[search_from..search_from + nbytes.len()].eq_ignore_ascii_case(nbytes) {
-                    changed = true;
-                    break;
-                }
-                search_from += 1;
+        let step1 = redact_json_secret_fields(
+            input,
+            &["token", "secret", "password", "api_key", "api-key"],
+        );
+        let step2 = redact_kv_prefixes(
+            &step1,
+            &[
+                "token=",
+                "secret=",
+                "password=",
+                "api_key=",
+                "api-key=",
+                "bearer ",
+                "private_pos=",
+            ],
+        );
+        redact_emails(&step2)
+    }
+
+    fn evict_excess_rate_entries(&mut self) {
+        while self.rate.len() > self.max_rate_entries {
+            let Some((_, oldest_key)) = self.lru_index.pop_first() else {
+                break;
+            };
+            if let Some(evicted) = self.rate.remove(&oldest_key) {
+                self.rate_evictions = self.rate_evictions.saturating_add(1);
+                self.pending_overflow_evictions = self.pending_overflow_evictions.saturating_add(1);
+                self.pending_overflow_suppressed =
+                    self.pending_overflow_suppressed.saturating_add(evicted.suppressed);
             }
-            if !changed {
-                continue;
-            }
-            let mut cursor = 0usize;
-            let mut scan = 0usize;
-            rebuilt.clear();
-            while scan + nbytes.len() <= obytes.len() {
-                if obytes[scan..scan + nbytes.len()].eq_ignore_ascii_case(nbytes)
-                    && out.is_char_boundary(scan)
-                    && out.is_char_boundary(scan + nbytes.len())
-                {
-                    let key_end = scan + nbytes.len();
-                    rebuilt.push_str(&out[cursor..key_end]);
-                    rebuilt.push_str("[REDACTED]");
-                    let mut val_end = key_end;
-                    for ch in out[key_end..].chars() {
-                        if ch.is_whitespace() || ch == ',' || ch == ';' || ch == ')' || ch == '&' {
-                            break;
-                        }
-                        val_end += ch.len_utf8();
-                    }
-                    cursor = val_end;
-                    scan = val_end;
-                } else {
-                    scan += 1;
-                }
-            }
-            rebuilt.push_str(&out[cursor..]);
-            out = rebuilt;
         }
-        out
+    }
+
+    fn push_record(&mut self, record: LogRecord) {
+        if self.records.len() == self.max_records {
+            self.records.pop_front();
+        }
+        self.records.push_back(record);
+    }
+
+    /// Emits a summary record for any rate-limit map evictions accumulated since the last summary.
+    pub fn flush_overflow_summary(&mut self, owner: SystemId, tick: u64) -> Option<LogRecord> {
+        if self.pending_overflow_evictions == 0 {
+            return None;
+        }
+        let evicted = std::mem::take(&mut self.pending_overflow_evictions);
+        let suppressed = std::mem::take(&mut self.pending_overflow_suppressed);
+        self.last_overflow_summary_tick = tick;
+        let rec = LogRecord {
+            severity: LogSeverity::Warn,
+            owner,
+            build_id: self.build_id.clone(),
+            scene_gen: 0,
+            tick,
+            frame: 0,
+            action_id: None,
+            participant_alias: None,
+            resource_total_bytes: 0,
+            cause: "rate_limit_overflow".to_string(),
+            message: format!(
+                "rate-limit map evicted {evicted} entries ({suppressed} suppressed repeats)"
+            ),
+            suppressed_repeats: suppressed,
+        };
+        self.push_record(rec.clone());
+        Some(rec)
     }
 
     /// Logs a record if within the per-cause rate limit; otherwise increments its suppressed count.
@@ -148,11 +204,47 @@ impl StructuredLogger {
         message: &str,
     ) -> bool {
         let key = format!("{}:{cause}", owner as u8);
-        let entry = self.rate.entry(key).or_insert(RateEntry {
-            window_start_tick: tick,
-            emitted_in_window: 0,
-            suppressed: 0,
-        });
+        let next_seq = self.seq.wrapping_add(1);
+        self.seq = next_seq;
+
+        let is_new = !self.rate.contains_key(&key);
+        if is_new {
+            while self.rate.len() >= self.max_rate_entries {
+                let Some((_, oldest_key)) = self.lru_index.pop_first() else {
+                    break;
+                };
+                if let Some(evicted) = self.rate.remove(&oldest_key) {
+                    self.rate_evictions = self.rate_evictions.saturating_add(1);
+                    self.pending_overflow_evictions =
+                        self.pending_overflow_evictions.saturating_add(1);
+                    self.pending_overflow_suppressed =
+                        self.pending_overflow_suppressed.saturating_add(evicted.suppressed);
+                }
+            }
+            self.rate.insert(
+                key.clone(),
+                RateEntry {
+                    window_start_tick: tick,
+                    emitted_in_window: 0,
+                    suppressed: 0,
+                    last_used_seq: next_seq,
+                },
+            );
+            self.lru_index.insert(next_seq, key.clone());
+        } else if let Some(entry) = self.rate.get_mut(&key) {
+            self.lru_index.remove(&entry.last_used_seq);
+            entry.last_used_seq = next_seq;
+            self.lru_index.insert(next_seq, key.clone());
+        }
+
+        if self.pending_overflow_evictions > 0
+            && (self.pending_overflow_evictions >= self.max_rate_entries as u64
+                || tick.saturating_sub(self.last_overflow_summary_tick) >= self.window_ticks)
+        {
+            let _ = self.flush_overflow_summary(owner, tick);
+        }
+
+        let entry = self.rate.get_mut(&key).unwrap();
         if tick.saturating_sub(entry.window_start_tick) >= self.window_ticks {
             entry.window_start_tick = tick;
             entry.emitted_in_window = 0;
@@ -164,10 +256,7 @@ impl StructuredLogger {
         let suppressed_repeats = std::mem::take(&mut entry.suppressed);
         entry.emitted_in_window += 1;
 
-        if self.records.len() == self.max_records {
-            self.records.pop_front();
-        }
-        self.records.push_back(LogRecord {
+        self.push_record(LogRecord {
             severity,
             owner,
             build_id: self.build_id.clone(),
@@ -193,6 +282,203 @@ impl StructuredLogger {
     pub fn export_consented(&self) -> Option<Vec<LogRecord>> {
         self.diagnostics_consent
             .then(|| self.records.iter().cloned().collect())
+    }
+}
+
+fn redact_kv_prefixes(input: &str, needles: &[&str]) -> String {
+    let mut out = input.to_string();
+    for needle in needles {
+        let nbytes = needle.as_bytes();
+        let obytes = out.as_bytes();
+        let mut cursor = 0usize;
+        let mut scan = 0usize;
+        let mut changed = false;
+        let mut rebuilt = String::new();
+        while scan + nbytes.len() <= obytes.len() {
+            if obytes[scan..scan + nbytes.len()].eq_ignore_ascii_case(nbytes)
+                && out.is_char_boundary(scan)
+                && out.is_char_boundary(scan + nbytes.len())
+            {
+                if !changed {
+                    changed = true;
+                    rebuilt.reserve(out.len());
+                }
+                let key_end = scan + nbytes.len();
+                rebuilt.push_str(&out[cursor..key_end]);
+                rebuilt.push_str("[REDACTED]");
+                let mut val_end = key_end;
+                for ch in out[key_end..].chars() {
+                    if ch.is_whitespace()
+                        || matches!(ch, ',' | ';' | ')' | '&' | '"' | '\'' | '}')
+                    {
+                        break;
+                    }
+                    val_end += ch.len_utf8();
+                }
+                cursor = val_end;
+                scan = val_end;
+            } else {
+                // Advance strictly by whole UTF-8 character.
+                let ch_len = out[scan..].chars().next().map_or(1, char::len_utf8);
+                scan += ch_len;
+            }
+        }
+        if changed {
+            rebuilt.push_str(&out[cursor..]);
+            out = rebuilt;
+        }
+    }
+    out
+}
+
+fn redact_json_secret_fields(input: &str, keys: &[&str]) -> String {
+    let bytes = input.as_bytes();
+    let mut out = String::new();
+    let mut changed = false;
+    let mut cursor = 0usize;
+    let mut i = 0usize;
+
+    while i < bytes.len() {
+        if bytes[i] == b'"' {
+            let mut matched_val_start = None;
+            for key in keys {
+                let kbytes = key.as_bytes();
+                let key_start = i + 1;
+                let key_end = key_start + kbytes.len();
+                if key_end < bytes.len()
+                    && bytes[key_start..key_end].eq_ignore_ascii_case(kbytes)
+                    && bytes[key_end] == b'"'
+                {
+                    let mut p = key_end + 1;
+                    while p < bytes.len() && bytes[p].is_ascii_whitespace() {
+                        p += 1;
+                    }
+                    if p < bytes.len() && bytes[p] == b':' {
+                        p += 1;
+                        while p < bytes.len() && bytes[p].is_ascii_whitespace() {
+                            p += 1;
+                        }
+                        if p < bytes.len() && bytes[p] == b'"' {
+                            matched_val_start = Some(p + 1);
+                            break;
+                        }
+                    }
+                }
+            }
+            if let Some(val_start) = matched_val_start {
+                if !changed {
+                    changed = true;
+                    out.reserve(input.len());
+                }
+                out.push_str(&input[cursor..val_start]);
+                out.push_str("[REDACTED]");
+                let mut val_end = val_start;
+                let mut escaped = false;
+                while val_end < bytes.len() {
+                    let b = bytes[val_end];
+                    if escaped {
+                        escaped = false;
+                        let ch_len = input[val_end..].chars().next().map_or(1, char::len_utf8);
+                        val_end += ch_len;
+                        continue;
+                    }
+                    if b == b'\\' {
+                        escaped = true;
+                        val_end += 1;
+                    } else if b == b'"' {
+                        break;
+                    } else {
+                        let ch_len = input[val_end..].chars().next().map_or(1, char::len_utf8);
+                        val_end += ch_len;
+                    }
+                }
+                cursor = val_end;
+                i = val_end;
+                if i < bytes.len() && bytes[i] == b'"' {
+                    i += 1;
+                }
+                continue;
+            }
+        }
+        let ch_len = input[i..].chars().next().map_or(1, char::len_utf8);
+        i += ch_len;
+    }
+
+    if changed {
+        out.push_str(&input[cursor..]);
+        out
+    } else {
+        input.to_string()
+    }
+}
+
+fn is_email_local_byte(b: u8) -> bool {
+    b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'%' | b'+' | b'-')
+}
+
+fn is_email_domain_byte(b: u8) -> bool {
+    b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-')
+}
+
+fn redact_emails(input: &str) -> String {
+    let bytes = input.as_bytes();
+    let mut out = String::new();
+    let mut changed = false;
+    let mut cursor = 0usize;
+    let mut i = 0usize;
+
+    while i < bytes.len() {
+        if bytes[i] == b'@' {
+            let mut local_start = i;
+            while local_start > cursor && is_email_local_byte(bytes[local_start - 1]) {
+                local_start -= 1;
+            }
+            while local_start < i && bytes[local_start] == b'.' {
+                local_start += 1;
+            }
+            let local_valid = local_start < i && bytes[i - 1] != b'.';
+
+            let mut domain_end = i + 1;
+            while domain_end < bytes.len() && is_email_domain_byte(bytes[domain_end]) {
+                domain_end += 1;
+            }
+            while domain_end > i + 1 && bytes[domain_end - 1] == b'.' {
+                domain_end -= 1;
+            }
+            let domain = &bytes[i + 1..domain_end];
+            let domain_valid = if let Some(last_dot) = domain.iter().rposition(|&b| b == b'.') {
+                let before_dot = &domain[..last_dot];
+                let tld = &domain[last_dot + 1..];
+                !before_dot.is_empty()
+                    && before_dot[0] != b'.'
+                    && before_dot[0] != b'-'
+                    && tld.len() >= 2
+                    && tld.iter().all(|b| b.is_ascii_alphabetic())
+            } else {
+                false
+            };
+
+            if local_valid && domain_valid {
+                if !changed {
+                    changed = true;
+                    out.reserve(input.len());
+                }
+                out.push_str(&input[cursor..local_start]);
+                out.push_str("[REDACTED]");
+                cursor = domain_end;
+                i = domain_end;
+                continue;
+            }
+        }
+        let ch_len = input[i..].chars().next().map_or(1, char::len_utf8);
+        i += ch_len;
+    }
+
+    if changed {
+        out.push_str(&input[cursor..]);
+        out
+    } else {
+        input.to_string()
     }
 }
 

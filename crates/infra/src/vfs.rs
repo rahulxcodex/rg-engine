@@ -292,6 +292,308 @@ impl StorageBackend for MemoryStorageBackend {
     }
 }
 
+/// Filesystem-backed storage confined strictly inside a root directory (`docs/logic/12.4`).
+///
+/// Rejects path traversal, absolute escapes, symlink components, and writes to read-only mounts;
+/// enforces per-mount quota accounting; and commits writes via temp file + `sync_all()` + atomic rename.
+#[cfg(not(target_arch = "wasm32"))]
+#[derive(Debug)]
+pub struct FsStorageBackend {
+    root: std::path::PathBuf,
+    quotas: BTreeMap<MountKind, u64>,
+    max_depth: usize,
+    temp_counter: u64,
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl FsStorageBackend {
+    /// Creates a confined filesystem backend rooted at `root` (created if missing).
+    pub fn new(root: impl Into<std::path::PathBuf>, default_quota_bytes: u64) -> Result<Self, InfraError> {
+        let root_raw = root.into();
+        std::fs::create_dir_all(&root_raw)
+            .map_err(|e| InfraError::Storage(format!("failed to create storage root: {e}")))?;
+        let canonical = std::fs::canonicalize(&root_raw)
+            .map_err(|e| InfraError::Storage(format!("failed to canonicalize storage root: {e}")))?;
+        let mut quotas = BTreeMap::new();
+        for mount in [
+            MountKind::ReadOnlyPacks,
+            MountKind::EditableProjects,
+            MountKind::Saves,
+            MountKind::ReplaceableCache,
+            MountKind::Diagnostics,
+            MountKind::LocalSettings,
+        ] {
+            quotas.insert(mount, default_quota_bytes);
+        }
+        Ok(Self {
+            root: canonical,
+            quotas,
+            max_depth: ArchiveBounds::default().max_depth,
+            temp_counter: 0,
+        })
+    }
+
+    /// Sets the quota in bytes for one mount.
+    pub fn set_quota(&mut self, mount: MountKind, quota_bytes: u64) {
+        self.quotas.insert(mount, quota_bytes);
+    }
+
+    /// Returns the canonicalized root directory of this backend.
+    pub fn root(&self) -> &std::path::Path {
+        &self.root
+    }
+
+    /// Validates `path` against traversal and symlink escapes strictly inside `self.root`.
+    fn resolve_confined(&self, path: &MountPath, expect_file: bool) -> Result<std::path::PathBuf, InfraError> {
+        let validated = MountPath::new(path.mount(), path.relative(), self.max_depth)?;
+        let mount_dir = self.root.join(validated.mount().label());
+        if let Ok(meta) = std::fs::symlink_metadata(&mount_dir) {
+            if meta.file_type().is_symlink() {
+                return Err(InfraError::PathViolation(format!(
+                    "symlink disallowed in mount root '{}'",
+                    validated.mount().label()
+                )));
+            }
+            if !meta.is_dir() {
+                return Err(InfraError::PathViolation(format!(
+                    "mount root '{}' is not a directory",
+                    validated.mount().label()
+                )));
+            }
+            let canon_mount = std::fs::canonicalize(&mount_dir)
+                .map_err(|e| InfraError::Storage(format!("failed to canonicalize mount root: {e}")))?;
+            if !canon_mount.starts_with(&self.root) {
+                return Err(InfraError::PathViolation("mount root escaped confinement".into()));
+            }
+        }
+
+        let segments: Vec<&str> = validated.relative().split('/').collect();
+        let mut current = mount_dir;
+        for (idx, seg) in segments.iter().enumerate() {
+            let is_leaf = idx + 1 == segments.len();
+            current.push(seg);
+            match std::fs::symlink_metadata(&current) {
+                Ok(meta) => {
+                    if meta.file_type().is_symlink() {
+                        return Err(InfraError::PathViolation(format!(
+                            "symlink escape rejected for '{}'",
+                            validated.relative()
+                        )));
+                    }
+                    if is_leaf {
+                        if meta.is_dir() {
+                            return Err(InfraError::PathViolation(format!(
+                                "target '{}' is a directory",
+                                validated.relative()
+                            )));
+                        }
+                        let canon = std::fs::canonicalize(&current).map_err(|e| {
+                            InfraError::Storage(format!("failed to canonicalize target: {e}"))
+                        })?;
+                        if !canon.starts_with(&self.root) {
+                            return Err(InfraError::PathViolation(format!(
+                                "path '{}' escaped storage root",
+                                validated.relative()
+                            )));
+                        }
+                    } else {
+                        if !meta.is_dir() {
+                            return Err(InfraError::PathViolation(format!(
+                                "non-directory intermediate in '{}'",
+                                validated.relative()
+                            )));
+                        }
+                        let canon = std::fs::canonicalize(&current).map_err(|e| {
+                            InfraError::Storage(format!("failed to canonicalize directory: {e}"))
+                        })?;
+                        if !canon.starts_with(&self.root) {
+                            return Err(InfraError::PathViolation(format!(
+                                "directory '{}' escaped storage root",
+                                validated.relative()
+                            )));
+                        }
+                    }
+                }
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                    if expect_file {
+                        return Err(InfraError::Missing(format!(
+                            "{}:{}",
+                            validated.mount().label(),
+                            validated.relative()
+                        )));
+                    }
+                    // Append remaining validated segments without touching disk.
+                    for rest in &segments[idx + 1..] {
+                        current.push(rest);
+                    }
+                    break;
+                }
+                Err(e) => {
+                    return Err(InfraError::Storage(format!("metadata error for '{}': {e}", validated.relative())));
+                }
+            }
+        }
+        Ok(current)
+    }
+
+    fn walk_regular_files(&self, mount: MountKind) -> Vec<(MountPath, u64)> {
+        let mount_dir = self.root.join(mount.label());
+        let Ok(root_meta) = std::fs::symlink_metadata(&mount_dir) else {
+            return Vec::new();
+        };
+        if root_meta.file_type().is_symlink() || !root_meta.is_dir() {
+            return Vec::new();
+        }
+        let mut out = Vec::new();
+        let mut stack = vec![mount_dir.clone()];
+        while let Some(dir) = stack.pop() {
+            let Ok(entries) = std::fs::read_dir(&dir) else {
+                continue;
+            };
+            for entry in entries.flatten() {
+                let path = entry.path();
+                let Ok(meta) = std::fs::symlink_metadata(&path) else {
+                    continue;
+                };
+                if meta.file_type().is_symlink() {
+                    continue;
+                }
+                if meta.is_dir() {
+                    stack.push(path);
+                } else if meta.is_file() {
+                    let name = path.file_name().and_then(|n| n.to_str()).unwrap_or_default();
+                    if name.starts_with(".rg_tmp_") {
+                        continue;
+                    }
+                    if let Ok(rel) = path.strip_prefix(&mount_dir) {
+                        let rel_str = rel
+                            .components()
+                            .filter_map(|c| c.as_os_str().to_str())
+                            .collect::<Vec<_>>()
+                            .join("/");
+                        if let Ok(mp) = MountPath::new(mount, &rel_str, self.max_depth) {
+                            out.push((mp, meta.len()));
+                        }
+                    }
+                }
+            }
+        }
+        out.sort_by(|a, b| a.0.cmp(&b.0));
+        out
+    }
+
+    fn used_bytes(&self, mount: MountKind) -> u64 {
+        self.walk_regular_files(mount)
+            .into_iter()
+            .map(|(_, len)| len)
+            .sum()
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl StorageBackend for FsStorageBackend {
+    fn read(&self, path: &MountPath) -> Result<Vec<u8>, InfraError> {
+        let target = self.resolve_confined(path, true)?;
+        std::fs::read(&target).map_err(|e| InfraError::Storage(format!("read failed: {e}")))
+    }
+
+    fn write(&mut self, path: &MountPath, bytes: &[u8]) -> Result<(), InfraError> {
+        use std::io::Write;
+
+        if path.mount.is_read_only() {
+            return Err(InfraError::ReadOnlyMount(path.mount.label()));
+        }
+        let target = self.resolve_confined(path, false)?;
+        let existing_len = std::fs::symlink_metadata(&target).map_or(0u64, |m| m.len());
+        let used = self.used_bytes(path.mount).saturating_sub(existing_len);
+        let quota = self.quotas.get(&path.mount).copied().unwrap_or(0);
+        let new_len = bytes.len() as u64;
+        if used.saturating_add(new_len) > quota {
+            return Err(InfraError::BudgetExhausted {
+                pool: path.mount.label().into(),
+                requested: new_len,
+                available: quota.saturating_sub(used),
+            });
+        }
+        let parent = target
+            .parent()
+            .ok_or_else(|| InfraError::PathViolation("target has no parent directory".into()))?;
+        std::fs::create_dir_all(parent)
+            .map_err(|e| InfraError::Storage(format!("failed to create parent directory: {e}")))?;
+        let canon_parent = std::fs::canonicalize(parent)
+            .map_err(|e| InfraError::Storage(format!("failed to canonicalize parent: {e}")))?;
+        if !canon_parent.starts_with(self.root.join(path.mount.label())) {
+            return Err(InfraError::PathViolation("parent escaped mount directory".into()));
+        }
+
+        let pid = std::process::id();
+        let (tmp_path, mut tmp_file) = loop {
+            self.temp_counter = self.temp_counter.wrapping_add(1);
+            let candidate = parent.join(format!(".rg_tmp_{pid}_{}", self.temp_counter));
+            match std::fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(&candidate)
+            {
+                Ok(file) => break (candidate, file),
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                Err(e) => {
+                    return Err(InfraError::Storage(format!("failed to create temp file: {e}")));
+                }
+            }
+        };
+
+        let write_res = tmp_file
+            .write_all(bytes)
+            .and_then(|()| tmp_file.sync_all());
+        drop(tmp_file);
+        if let Err(e) = write_res {
+            let _ = std::fs::remove_file(&tmp_path);
+            return Err(InfraError::Storage(format!("temp write/sync failed: {e}")));
+        }
+        if let Err(e) = std::fs::rename(&tmp_path, &target) {
+            let _ = std::fs::remove_file(&tmp_path);
+            return Err(InfraError::Storage(format!("atomic rename failed: {e}")));
+        }
+        if let Ok(dir) = std::fs::File::open(parent) {
+            let _ = dir.sync_all();
+        }
+        Ok(())
+    }
+
+    fn remove(&mut self, path: &MountPath) -> Result<bool, InfraError> {
+        if path.mount.is_read_only() {
+            return Err(InfraError::ReadOnlyMount(path.mount.label()));
+        }
+        match self.resolve_confined(path, true) {
+            Ok(target) => {
+                std::fs::remove_file(&target)
+                    .map_err(|e| InfraError::Storage(format!("remove failed: {e}")))?;
+                Ok(true)
+            }
+            Err(InfraError::Missing(_)) => Ok(false),
+            Err(e) => Err(e),
+        }
+    }
+
+    fn exists(&self, path: &MountPath) -> bool {
+        self.resolve_confined(path, true)
+            .is_ok_and(|p| std::fs::symlink_metadata(&p).is_ok_and(|m| m.is_file()))
+    }
+
+    fn list(&self, mount: MountKind) -> Vec<MountPath> {
+        self.walk_regular_files(mount)
+            .into_iter()
+            .map(|(mp, _)| mp)
+            .collect()
+    }
+
+    fn free_bytes(&self, mount: MountKind) -> u64 {
+        let quota = self.quotas.get(&mount).copied().unwrap_or(0);
+        quota.saturating_sub(self.used_bytes(mount))
+    }
+}
+
 /// Exclusive co-op write lease enforcing monotonically increasing ownership token and
 /// expected slot generation (`docs/logic/13.6`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

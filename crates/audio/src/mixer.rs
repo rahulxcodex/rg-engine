@@ -586,6 +586,7 @@ impl RevokedEntry {
 struct ReverbContributor {
     actor: EntityId,
     actor_gen: u32,
+    grant_revision: GrantRevision,
     is_secret: bool,
     expire_sample: u64,
 }
@@ -1319,6 +1320,7 @@ impl AudioMixer {
         self.reverb_contributors[idx] = Some(ReverbContributor {
             actor,
             actor_gen,
+            grant_revision: meta.grant_revision,
             is_secret: meta.is_secret,
             expire_sample,
         });
@@ -1390,19 +1392,23 @@ impl AudioMixer {
                     1.0
                 };
                 for slot in &mut self.voice_pool {
-                    if slot.meta.as_ref().is_some_and(|m| m.cue_key == cue_key) {
+                    if slot
+                        .meta
+                        .as_ref()
+                        .is_some_and(|m| same_cue_group(m.cue_key, cue_key))
+                    {
                         slot.cutoff_smoother.set_target(fc);
                         slot.direct_gain_mult.set_target(gm);
                     }
                 }
                 for vl in self.virtual_pool.iter_mut().flatten() {
-                    if vl.meta.cue_key == cue_key {
+                    if same_cue_group(vl.meta.cue_key, cue_key) {
                         vl.cutoff_hz = fc;
                         vl.direct_gain_mult = gm;
                     }
                 }
                 for sv in self.scheduled_queue.iter_mut().flatten() {
-                    if sv.meta.cue_key == cue_key {
+                    if same_cue_group(sv.meta.cue_key, cue_key) {
                         sv.cutoff_hz = fc;
                         sv.direct_gain_mult = gm;
                     }
@@ -1694,8 +1700,11 @@ impl AudioMixer {
         for entry in &mut self.reverb_contributors {
             if let Some(c) = *entry
                 && c.actor == actor
-                && c.actor_gen <= actor_gen
                 && self.sample_cursor < c.expire_sample
+                && (c.actor_gen < actor_gen
+                    || (c.actor_gen == actor_gen
+                        && (min_allowed_revision == GrantRevision(0)
+                            || c.grant_revision < min_allowed_revision)))
             {
                 if c.is_secret {
                     flush_secret = true;
@@ -2262,15 +2271,28 @@ impl AudioMixer {
 
         if slot.buf_frames > 0 {
             let idx = (slot.buf_pos_frame.floor() as usize).min(slot.buf_frames - 1);
+            let next_idx = (idx + 1).min(slot.buf_frames - 1);
+            let frac = (slot.buf_pos_frame - slot.buf_pos_frame.floor()).clamp(0.0, 1.0) as f32;
             let base = idx * ch;
-            let l = sanitize_sample(slot.buf[base]);
-            let r = if ch >= 2 {
+            let next_base = next_idx * ch;
+            let l0 = sanitize_sample(slot.buf[base]);
+            let l1 = sanitize_sample(slot.buf[next_base]);
+            let r0 = if ch >= 2 {
                 sanitize_sample(slot.buf[base + 1])
             } else {
-                l
+                l0
             };
+            let r1 = if ch >= 2 {
+                sanitize_sample(slot.buf[next_base + 1])
+            } else {
+                l1
+            };
+            let l = l0 + (l1 - l0) * frac;
+            let r = r0 + (r1 - r0) * frac;
             for c in 0..ch.min(8) {
-                slot.last_frame[c] = sanitize_sample(slot.buf[base + c]);
+                let s0 = sanitize_sample(slot.buf[base + c]);
+                let s1 = sanitize_sample(slot.buf[next_base + c]);
+                slot.last_frame[c] = s0 + (s1 - s0) * frac;
             }
             slot.has_last_frame = true;
             s_l = l;

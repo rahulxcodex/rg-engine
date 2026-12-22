@@ -145,8 +145,13 @@ impl AssetManager {
     pub fn set_manifest_version(&mut self, manifest_version: u64) {
         if self.active_manifest_version != manifest_version {
             self.active_manifest_version = manifest_version;
-            for claim in std::mem::take(&mut self.in_flight).into_values().flatten() {
-                self.claim_to_key.remove(&claim);
+            for waiters in std::mem::take(&mut self.in_flight).into_values() {
+                if !waiters.is_empty() {
+                    self.canceled_loads = self.canceled_loads.saturating_add(1);
+                }
+                for claim in waiters {
+                    self.claim_to_key.remove(&claim);
+                }
             }
         }
     }
@@ -306,7 +311,7 @@ impl AssetManager {
         if let Some(entry) = self.entries.get_mut(&key) {
             entry.claims.remove(&claim);
             if entry.claims.is_empty() {
-                entry.pending_fence = fence;
+                entry.pending_fence = fence.filter(|&f| f > self.completed_fence);
             }
             return true;
         }
