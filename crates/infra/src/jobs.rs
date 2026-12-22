@@ -6,6 +6,10 @@ use crate::InfraError;
 use crate::memory::{BudgetReservation, MemoryBudget, MemoryPoolKind};
 use rg_core::EntityId;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
+#[cfg(not(target_arch = "wasm32"))]
+use std::sync::{Arc, Condvar, Mutex, mpsc};
+#[cfg(not(target_arch = "wasm32"))]
+use std::thread::JoinHandle;
 
 /// Stable job identifier.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -84,11 +88,19 @@ pub fn validate_job_result<T>(
     Ok(())
 }
 
+/// Lifecycle state of a scheduled job.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum JobState {
+pub enum JobState {
+    /// Waiting on dependencies, memory reservation, or scheduling turn.
     Pending,
-    Running { slices_done: u32 },
+    /// Executing on a worker or bounded single-thread slice runner.
+    Running {
+        /// Completed slice count out of `total_slices`.
+        slices_done: u32,
+    },
+    /// Completed and released all reservations.
     Completed,
+    /// Canceled directly or transitively due to dependency cancellation.
     Canceled,
 }
 
@@ -343,35 +355,34 @@ impl JobScheduler {
         true
     }
 
-    /// Cancels `id`, frees any held memory reservation immediately, and transitively cancels
-    /// pending/running downstream dependents so none can deadlock.
+    /// Cancels `id` and transitively cancels its downstream dependents so none deadlock with
+    /// unsatisfied dependencies, freeing all held memory reservations immediately.
     pub fn cancel(&mut self, id: JobId, budget: &mut MemoryBudget) -> bool {
-        let Some(entry) = self.jobs.get(&id) else {
+        let Some(root_state) = self.jobs.get(&id).map(|e| e.state) else {
             return false;
         };
-        if entry.state == JobState::Completed || entry.state == JobState::Canceled {
+        if matches!(root_state, JobState::Completed | JobState::Canceled) {
             return false;
         }
-        let mut queue = VecDeque::new();
-        queue.push_back(id);
-        let mut canceled_any = false;
+        let mut queue = VecDeque::from([id]);
         while let Some(cur) = queue.pop_front() {
-            if let Some(entry) = self.jobs.get_mut(&cur)
-                && !matches!(entry.state, JobState::Completed | JobState::Canceled)
-            {
-                if let Some(res) = entry.reservation.take() {
-                    budget.release(res);
-                }
-                entry.state = JobState::Canceled;
-                canceled_any = true;
-                if let Some(children) = self.dependents.remove(&cur) {
-                    for child in children {
-                        queue.push_back(child);
-                    }
+            let Some(entry) = self.jobs.get_mut(&cur) else {
+                continue;
+            };
+            if matches!(entry.state, JobState::Completed | JobState::Canceled) {
+                continue;
+            }
+            if let Some(res) = entry.reservation.take() {
+                budget.release(res);
+            }
+            entry.state = JobState::Canceled;
+            if let Some(children) = self.dependents.remove(&cur) {
+                for child in children {
+                    queue.push_back(child);
                 }
             }
         }
-        canceled_any
+        true
     }
 
     /// Removes finished (`Completed` or `Canceled`) jobs with no live dependents to bound memory.
@@ -391,6 +402,11 @@ impl JobScheduler {
         finished.len()
     }
 
+    /// Returns the current lifecycle state of `id`, if known.
+    pub fn state(&self, id: JobId) -> Option<JobState> {
+        self.jobs.get(&id).map(|e| e.state)
+    }
+
     /// Cancels all non-completed jobs belonging to `world_gen`, releasing all their reservations.
     pub fn cancel_generation(&mut self, world_gen: u64, budget: &mut MemoryBudget) -> usize {
         let ids: Vec<JobId> = self
@@ -406,6 +422,167 @@ impl JobScheduler {
             self.cancel(id, budget);
         }
         ids.len()
+    }
+}
+
+/// Bounded worker-thread executor running captured closures and returning tagged immutable results.
+#[cfg(not(target_arch = "wasm32"))]
+pub struct ThreadJobExecutor<T: Send + 'static> {
+    shared: Arc<(Mutex<WorkerQueue<T>>, Condvar)>,
+    result_rx: mpsc::Receiver<Option<JobResult<T>>>,
+    capacity: usize,
+    workers: Vec<JoinHandle<()>>,
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+struct WorkerQueue<T> {
+    tasks: VecDeque<WorkerTask<T>>,
+    outstanding: usize,
+    stop: bool,
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+struct WorkerTask<T> {
+    job_id: JobId,
+    owner: EntityId,
+    world_gen: u64,
+    input_revision: u64,
+    work: Box<dyn FnOnce() -> T + Send + 'static>,
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl<T: Send + 'static> ThreadJobExecutor<T> {
+    /// Spawns at least one worker with room for eight outstanding jobs per worker.
+    pub fn new(worker_count: usize) -> Self {
+        Self::with_capacity(worker_count, worker_count.max(1).saturating_mul(8))
+    }
+
+    /// Bounds queued, executing, and completed jobs together until results are collected.
+    pub fn with_capacity(worker_count: usize, capacity: usize) -> Self {
+        let count = worker_count.max(1);
+        let shared = Arc::new((
+            Mutex::new(WorkerQueue {
+                tasks: VecDeque::new(),
+                outstanding: 0,
+                stop: false,
+            }),
+            Condvar::new(),
+        ));
+        let (result_tx, result_rx) = mpsc::channel();
+        let mut workers = Vec::with_capacity(count);
+        for _ in 0..count {
+            let shared_w = Arc::clone(&shared);
+            let tx = result_tx.clone();
+            workers.push(std::thread::spawn(move || loop {
+                let task = {
+                    let (lock, cv) = &*shared_w;
+                    let mut guard = match lock.lock() {
+                        Ok(g) => g,
+                        Err(e) => e.into_inner(),
+                    };
+                    while guard.tasks.is_empty() && !guard.stop {
+                        guard = match cv.wait(guard) {
+                            Ok(g) => g,
+                            Err(e) => e.into_inner(),
+                        };
+                    }
+                    if let Some(t) = guard.tasks.pop_front() {
+                        t
+                    } else if guard.stop {
+                        break;
+                    } else {
+                        continue;
+                    }
+                };
+                let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(task.work))
+                    .ok()
+                    .map(|payload| JobResult {
+                        job_id: task.job_id,
+                        owner: task.owner,
+                        world_gen: task.world_gen,
+                        input_revision: task.input_revision,
+                        payload,
+                    });
+                let _ = tx.send(result);
+            }));
+        }
+        Self {
+            shared,
+            result_rx,
+            capacity: capacity.max(1),
+            workers,
+        }
+    }
+
+    /// Enqueues a tagged closure, or returns [`InfraError::QueueFull`] when at capacity.
+    pub fn submit<F>(
+        &self,
+        job_id: JobId,
+        owner: EntityId,
+        world_gen: u64,
+        input_revision: u64,
+        work: F,
+    ) -> Result<(), InfraError>
+    where
+        F: FnOnce() -> T + Send + 'static,
+    {
+        let (lock, cv) = &*self.shared;
+        let mut guard = match lock.lock() {
+            Ok(g) => g,
+            Err(e) => e.into_inner(),
+        };
+        if guard.outstanding >= self.capacity {
+            return Err(InfraError::QueueFull);
+        }
+        guard.outstanding += 1;
+        guard.tasks.push_back(WorkerTask {
+            job_id,
+            owner,
+            world_gen,
+            input_revision,
+            work: Box::new(work),
+        });
+        cv.notify_one();
+        Ok(())
+    }
+
+    fn collect(&self, result: Option<JobResult<T>>) -> Option<JobResult<T>> {
+        let (lock, _) = &*self.shared;
+        let mut guard = lock.lock().unwrap_or_else(|err| err.into_inner());
+        guard.outstanding -= 1;
+        result
+    }
+
+    /// Drains all currently completed results without blocking.
+    pub fn poll_results(&self) -> Vec<JobResult<T>> {
+        let mut out = Vec::new();
+        while let Ok(item) = self.result_rx.try_recv() {
+            out.extend(self.collect(item));
+        }
+        out
+    }
+
+    /// Waits for the next job. Returns `None` if it panicked or the result channel closed.
+    pub fn recv_result(&self) -> Option<JobResult<T>> {
+        self.result_rx.recv().ok().and_then(|result| self.collect(result))
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl<T: Send + 'static> Drop for ThreadJobExecutor<T> {
+    fn drop(&mut self) {
+        let (lock, cv) = &*self.shared;
+        {
+            let mut guard = match lock.lock() {
+                Ok(g) => g,
+                Err(e) => e.into_inner(),
+            };
+            guard.stop = true;
+            cv.notify_all();
+        }
+        for handle in self.workers.drain(..) {
+            let _ = handle.join();
+        }
     }
 }
 

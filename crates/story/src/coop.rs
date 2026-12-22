@@ -114,7 +114,8 @@ impl SharedDecisionVote {
             }
             SharedVotePolicy::Consensus => {
                 let counts = valid_counts();
-                if self.ballots.len() == n && counts.len() == 1 {
+                let valid_total: usize = counts.values().sum();
+                if valid_total == n && counts.len() == 1 {
                     Some(counts.into_keys().next().unwrap().to_string())
                 } else if at_timeout {
                     Some(self.safe_default.clone())

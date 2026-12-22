@@ -1,9 +1,10 @@
 //! Comparable-run recorder, owner-digest comparison, first-diverged-tick finder,
 //! and client-report privacy scrubber (`docs/logic/18.1`).
 
+use crate::ValidationError;
 use rg_core::{EngineVersions, SystemId};
 use rg_infra::logging::StructuredLogger;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Frozen metadata header capturing everything required to reproduce a run (`18.1`).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -95,15 +96,29 @@ pub struct DetailedDivergence {
     pub owner_diffs: Vec<OwnerDigestDiff>,
 }
 
+/// Checks whether two runs share identical deterministic simulation inputs (`seed`, `scenario`,
+/// manifest, engine versions and enabled modules) before tick-by-tick comparison (`docs/logic/18.1`).
+pub fn metadata_compatible(a: &RunMetadata, b: &RunMetadata) -> bool {
+    a.seed == b.seed
+        && a.scenario == b.scenario
+        && a.manifest_version == b.manifest_version
+        && a.versions == b.versions
+        && a.modules.iter().collect::<BTreeSet<_>>() == b.modules.iter().collect()
+}
+
 /// Compares two runs (e.g. headless vs 30/60/120 fps), reporting discrete owner mismatches
 /// first and checking continuous error against `continuous_tol` (`docs/logic/18.1`).
+/// Returns an error when the recorded simulation inputs are incompatible.
 /// Rejects `NaN` or negative `continuous_tol` as an immediate divergence.
 pub fn compare_runs(
     reference: &ComparableRun,
     candidate: &ComparableRun,
     continuous_tol: f32,
-) -> Option<RunDivergence> {
-    compare_runs_detailed(reference, candidate, continuous_tol).map(|d| d.base)
+) -> Result<Option<RunDivergence>, ValidationError> {
+    if !metadata_compatible(&reference.meta, &candidate.meta) {
+        return Err(ValidationError::Failed("incompatible replay metadata".into()));
+    }
+    Ok(compare_runs_detailed(reference, candidate, continuous_tol).map(|d| d.base))
 }
 
 /// Detailed comparable-run check validating metadata compatibility (`seed`, `manifest_version`,
@@ -113,12 +128,7 @@ pub fn compare_runs_detailed(
     candidate: &ComparableRun,
     continuous_tol: f32,
 ) -> Option<DetailedDivergence> {
-    let meta_ok = reference.meta.seed == candidate.meta.seed
-        && reference.meta.manifest_version == candidate.meta.manifest_version
-        && reference.meta.scenario == candidate.meta.scenario
-        && reference.meta.versions == candidate.meta.versions
-        && reference.meta.modules == candidate.meta.modules;
-    if !meta_ok {
+    if !metadata_compatible(&reference.meta, &candidate.meta) {
         return Some(DetailedDivergence {
             base: RunDivergence {
                 tick: 0,
@@ -277,8 +287,8 @@ mod tests {
         assert!(compare_runs_detailed(&r1, &r2, 0.01).unwrap().metadata_mismatch);
 
         r2.meta.seed = 42;
-        assert!(compare_runs(&r1, &r2, f32::NAN).is_some());
-        assert!(compare_runs(&r1, &r2, -1.0).is_some());
+        assert!(compare_runs(&r1, &r2, f32::NAN).unwrap().is_some());
+        assert!(compare_runs(&r1, &r2, -1.0).unwrap().is_some());
 
         r2.ticks[0].owner_digests.insert(SystemId::Physics, 999);
         r2.ticks[0].owner_digests.insert(SystemId::Input, 7);

@@ -248,7 +248,7 @@ impl EquipmentDef {
 
     /// Evaluates piecewise-linear range curve clamped at endpoints (`docs/logic/14.3`).
     pub fn damage_at_distance(&self, distance_m: f32) -> f32 {
-        if self.range_curve.is_empty() {
+        if self.range_curve.is_empty() || !distance_m.is_finite() {
             return 0.0;
         }
         if distance_m <= self.range_curve[0].distance_m {

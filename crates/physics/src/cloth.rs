@@ -156,7 +156,7 @@ impl CosmeticCloth {
         scene: &QueryScene,
         filter: QueryFilter,
     ) -> Result<(), PhysicsError> {
-        self.tick_with_capsules(anchors, scene, filter, &[])
+        self.tick_with_capsules_and_fallback(anchors, scene, filter, &[], false)
     }
 
     /// XPBD tick accepting optional analytic body capsules alongside world scene collision.
@@ -167,8 +167,44 @@ impl CosmeticCloth {
         filter: QueryFilter,
         capsules: &[ClothCapsule],
     ) -> Result<(), PhysicsError> {
+        self.tick_with_capsules_and_fallback(anchors, scene, filter, capsules, false)
+    }
+
+    /// Advances cloth simulation, or snaps to a skinned rest/anchor fallback when `skinned_fallback`
+    /// is enabled under device pressure (`docs/logic/02.3`).
+    pub fn tick_with_pressure_fallback(
+        &mut self,
+        anchors: &[Vec3],
+        scene: &QueryScene,
+        filter: QueryFilter,
+        skinned_fallback: bool,
+    ) -> Result<(), PhysicsError> {
+        self.tick_with_capsules_and_fallback(anchors, scene, filter, &[], skinned_fallback)
+    }
+
+    /// Advances XPBD cloth with optional analytic body capsules and device-pressure skinned fallback.
+    pub fn tick_with_capsules_and_fallback(
+        &mut self,
+        anchors: &[Vec3],
+        scene: &QueryScene,
+        filter: QueryFilter,
+        capsules: &[ClothCapsule],
+        skinned_fallback: bool,
+    ) -> Result<(), PhysicsError> {
         if anchors.len() != self.pins.len() || anchors.iter().any(|point| !point.is_finite()) {
             return Err(PhysicsError::InvalidInput);
+        }
+        if skinned_fallback {
+            for (&pin, &target) in self.pins.iter().zip(anchors) {
+                self.locations[pin] = target;
+                self.previous[pin] = target;
+            }
+            for index in 0..self.locations.len() {
+                if !self.pin_mask[index] {
+                    self.previous[index] = self.locations[index];
+                }
+            }
+            return Ok(());
         }
         let dt_sq = TICK_SECONDS * TICK_SECONDS;
         let alpha_tilde = self.compliance / dt_sq;

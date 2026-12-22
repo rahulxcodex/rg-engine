@@ -193,25 +193,17 @@ pub fn validate_project_editors(doc: &ProjectDocument) -> Vec<Diagnostic> {
             }
         }
         let half = obj.local_half_extents();
-        let world_aabb = if let Ok(mat) = doc.world_matrix(id) {
-            let mut min = glam::Vec3::splat(f32::INFINITY);
-            let mut max = glam::Vec3::splat(f32::NEG_INFINITY);
-            for sx in [-1.0f32, 1.0] {
-                for sy in [-1.0f32, 1.0] {
-                    for sz in [-1.0f32, 1.0] {
-                        let corner = glam::Vec3::new(half.x * sx, half.y * sy, half.z * sz);
-                        let p = mat.transform_point3(corner);
-                        min = min.min(p);
-                        max = max.max(p);
-                    }
-                }
-            }
-            Aabb::new(min, max)
+        let aabb = if let Ok(mat) = doc.world_matrix(id) {
+            let center_w = mat.transform_point3(glam::Vec3::ZERO);
+            let ex = mat.x_axis.truncate().abs() * half.x
+                + mat.y_axis.truncate().abs() * half.y
+                + mat.z_axis.truncate().abs() * half.z;
+            Aabb::new(center_w - ex, center_w + ex)
         } else {
             let center = obj.local_transform.translation;
             Aabb::new(center - half, center + half)
         };
-        if let Some(aabb) = world_aabb {
+        if let Some(aabb) = aabb {
             if obj.components.contains_key(&ComponentKind::Collider) {
                 let is_solid = match obj.field(ComponentKind::Collider, "solid") {
                     Some(FieldValue::Bool(b)) => *b,

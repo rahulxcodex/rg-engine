@@ -5,7 +5,7 @@ use parry3d::{
     query::{self, Ray, ShapeCastOptions},
     shape::{SharedShape, TriMeshFlags},
 };
-use rg_core::{Aabb, Bvh, EntityId, Pose};
+use rg_core::{Aabb, AcousticOccluder, Bvh, EntityId, OcclusionResult, PortalAcousticState, Pose};
 use std::collections::{BTreeMap, VecDeque};
 
 pub const CONTACT_MARGIN: f32 = 0.001;
@@ -779,4 +779,110 @@ impl QueryHistory {
     pub fn clear(&mut self) {
         self.frames.clear();
     }
+}
+
+/// [`AcousticOccluder`] backed by a [`QueryScene`] with per-surface transmission loss in dB (`logic/02.1`, `03.2`).
+#[derive(Debug)]
+pub struct QuerySceneAcousticOccluder<'a> {
+    scene: &'a QueryScene,
+    filter: QueryFilter,
+    default_loss_db: f32,
+    surface_losses: BTreeMap<SurfaceId, f32>,
+}
+
+impl<'a> QuerySceneAcousticOccluder<'a> {
+    /// Creates an occluder tracing rays with `filter` and falling back to `default_loss_db`.
+    pub fn new(scene: &'a QueryScene, filter: QueryFilter, default_loss_db: f32) -> Self {
+        Self {
+            scene,
+            filter,
+            default_loss_db: if default_loss_db.is_finite() {
+                default_loss_db.max(0.0)
+            } else {
+                PortalAcousticState::FALLBACK_BLOCKED_LOSS_DB
+            },
+            surface_losses: BTreeMap::new(),
+        }
+    }
+
+    /// Sets the transmission loss in dB for a specific surface.
+    pub fn with_surface_loss(mut self, surface: SurfaceId, loss_db: f32) -> Self {
+        if loss_db.is_finite() && loss_db >= 0.0 {
+            self.surface_losses.insert(surface, loss_db);
+        }
+        self
+    }
+}
+
+impl AcousticOccluder for QuerySceneAcousticOccluder<'_> {
+    fn trace_occlusion_loss_db(&self, from: Vec3, to: Vec3) -> OcclusionResult {
+        if !from.is_finite() || !to.is_finite() {
+            return OcclusionResult {
+                loss_db: PortalAcousticState::FALLBACK_BLOCKED_LOSS_DB,
+                budget_exhausted: true,
+            };
+        }
+        let delta = to - from;
+        let dist = delta.length();
+        if dist <= 1e-4 {
+            return OcclusionResult::CLEAR;
+        }
+        let Ok(hit) = self.scene.raycast(from, delta / dist, dist, self.filter) else {
+            return OcclusionResult {
+                loss_db: PortalAcousticState::FALLBACK_BLOCKED_LOSS_DB,
+                budget_exhausted: true,
+            };
+        };
+        if let Some(hit) = hit {
+            let loss = self
+                .surface_losses
+                .get(&hit.surface)
+                .copied()
+                .unwrap_or(self.default_loss_db);
+            OcclusionResult {
+                loss_db: loss.min(PortalAcousticState::FALLBACK_BLOCKED_LOSS_DB * 2.0),
+                budget_exhausted: false,
+            }
+        } else {
+            OcclusionResult::CLEAR
+        }
+    }
+}
+
+/// Checks whether an interaction from `eye` facing `forward` reaches `target` within `max_reach_m`,
+/// `min_facing_dot`, and without a blocking collider in between (`logic/02.1`).
+pub fn interaction_reach_clear(
+    scene: &QueryScene,
+    eye: Vec3,
+    forward: Vec3,
+    target: Vec3,
+    max_reach_m: f32,
+    min_facing_dot: f32,
+    filter: QueryFilter,
+) -> Result<bool, PhysicsError> {
+    if !eye.is_finite()
+        || !forward.is_finite()
+        || !target.is_finite()
+        || !max_reach_m.is_finite()
+        || max_reach_m <= 0.0
+        || !min_facing_dot.is_finite()
+    {
+        return Err(PhysicsError::InvalidInput);
+    }
+    let delta = target - eye;
+    let dist_sq = delta.length_squared();
+    if dist_sq > max_reach_m * max_reach_m {
+        return Ok(false);
+    }
+    let dist = dist_sq.sqrt();
+    if dist <= 1e-5 {
+        return Ok(true);
+    }
+    let dir = delta / dist;
+    let fwd = forward.normalize_or_zero();
+    if fwd == Vec3::ZERO || fwd.dot(dir) < min_facing_dot {
+        return Ok(false);
+    }
+    let hit = scene.raycast(eye, dir, (dist - CONTACT_MARGIN).max(0.0), filter)?;
+    Ok(hit.is_none())
 }

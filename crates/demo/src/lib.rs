@@ -2,7 +2,7 @@
 use glam::{Quat, Vec2, Vec3};
 use rg_core::{EntityId, EventId, FixedClock, Pose, SystemId, TICK_SECONDS};
 use rg_physics::{
-    BlockPolicy, Character, ColliderKey, ColliderShape, Layers, Mobility, MotionIntent,
+    BlockPolicy, CONTACT_MARGIN, Character, ColliderKey, ColliderShape, Layers, Mobility, MotionIntent,
     MotorSettings, OverlapEvent, OverlapPhase, PhysicsError, QueryFilter, QueryHistory, QueryScene,
     SceneCollider, SensorTracker, SurfaceId,
 };
@@ -20,6 +20,9 @@ mod web;
 
 const ACTOR: ColliderKey = key(1);
 const DOOR: ColliderKey = key(2);
+const DOOR_HALF_HEIGHT: f32 = 1.36;
+// Keep the closed door beyond the sweep margin so the floor cannot trigger reopening.
+const DOOR_CLOSED_Y: f32 = DOOR_HALF_HEIGHT + 2.0 * CONTACT_MARGIN;
 const LIFT: ColliderKey = key(3);
 #[cfg(feature = "dynamics")]
 const CRATE: ColliderKey = key(4);
@@ -210,10 +213,10 @@ impl Room {
                 SceneCollider::solid(shape, block_pose(b), SurfaceId(b.surface)),
             ));
         }
-        let door = pose(Vec3::new(0.0, 1.36, -2.0));
+        let door = pose(Vec3::new(0.0, DOOR_CLOSED_Y, -2.0));
         let lift = pose(Vec3::new(3.25, 0.10, -5.05));
         for (key, half, pose, surface) in [
-            (DOOR, Vec3::new(1.23, 1.36, 0.09), door, 2),
+            (DOOR, Vec3::new(1.23, DOOR_HALF_HEIGHT, 0.09), door, 2),
             (LIFT, Vec3::new(1.20, 0.1, 0.82), lift, 2),
         ] {
             let mut collider =
@@ -343,7 +346,7 @@ impl Room {
         let next = self.tick.checked_add(1).ok_or(PhysicsError::InvalidInput)?;
         self.door_open ^= input.toggle_door;
         self.lift_up ^= input.toggle_lift;
-        let door_goal = if self.door_open { 4.13 } else { 1.36 };
+        let door_goal = if self.door_open { 4.13 } else { DOOR_CLOSED_Y };
         let lift_goal = if self.lift_up { 1.40 } else { 0.10 };
         let target_door = move_y(self.last.door, door_goal, 3.0);
         let target_lift = move_y(self.last.lift, lift_goal, 1.2);
@@ -536,6 +539,21 @@ mod tests {
         assert_ne!(open.collider, DOOR);
         assert!(open.distance > closed.distance + 4.0);
         assert_eq!(room.walking_distance(), 0.0);
+    }
+
+    #[test]
+    fn the_door_can_close_without_hitting_the_floor() {
+        for close_tick in [1, 62] {
+            let mut room = Room::new().unwrap();
+            for tick in 0..(close_tick + 62) {
+                room.tick(Input {
+                    toggle_door: tick == 0 || tick == close_tick,
+                    ..Default::default()
+                }).unwrap();
+            }
+            assert_eq!(room.aim().unwrap().unwrap().collider, DOOR);
+            assert!(!room.door_open);
+        }
     }
 
     #[test]

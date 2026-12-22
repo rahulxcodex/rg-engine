@@ -422,14 +422,25 @@ impl ProjectDocument {
             for f in obj.local_transform.scale.to_array() {
                 h.update(&f.to_bits().to_le_bytes());
             }
+            match &obj.prefab_template {
+                Some(t) => {
+                    h.update(&[1]);
+                    h.update(&t.to_le_bytes());
+                }
+                None => h.update(&[0]),
+            }
             for (&comp, fields) in &obj.components {
-                if matches!(
-                    comp,
-                    ComponentKind::MeshRenderer
-                        | ComponentKind::Light
-                        | ComponentKind::UiWidget
-                        | ComponentKind::ParticleEmitter
-                ) {
+                let is_authoritative_emitter = comp == ComponentKind::ParticleEmitter
+                    && matches!(fields.get("authoritative"), Some(FieldValue::Bool(true)));
+                if !is_authoritative_emitter
+                    && matches!(
+                        comp,
+                        ComponentKind::MeshRenderer
+                            | ComponentKind::Light
+                            | ComponentKind::UiWidget
+                            | ComponentKind::ParticleEmitter
+                    )
+                {
                     continue;
                 }
                 h.update(&[comp as u8]);
@@ -536,7 +547,12 @@ impl ProjectDocument {
             1 => TargetPlatform::BrowserWasm,
             2 => TargetPlatform::WindowsDx12,
             3 => TargetPlatform::LinuxVulkan,
-            _ => TargetPlatform::HeadlessLinux,
+            4 => TargetPlatform::HeadlessLinux,
+            other => {
+                return Err(ToolError::Invalid(format!(
+                    "unknown TargetPlatform byte {other}"
+                )));
+            }
         };
         let name = read_str(body, &mut c)?;
         let entry_scene = read_str(body, &mut c)?;

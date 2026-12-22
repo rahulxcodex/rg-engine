@@ -2,7 +2,7 @@
 mod camera;
 mod frame_graph;
 mod gpu;
-mod lighting;
+pub mod lighting;
 mod readback;
 mod scene;
 mod surface;

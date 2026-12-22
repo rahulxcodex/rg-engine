@@ -243,8 +243,10 @@ impl SequenceAckWindow {
         }
         if diff > 0 {
             let shift = diff as u32;
-            if shift >= 64 {
+            if shift > 64 {
                 self.ack_bits = 0;
+            } else if shift == 64 {
+                self.ack_bits = 1u64 << 63;
             } else {
                 self.ack_bits = (self.ack_bits << shift) | (1u64 << (shift - 1));
             }
@@ -662,5 +664,18 @@ mod tests {
             history.query_target(12, 12, 0, target.id, 1).unwrap(),
             Some(target)
         );
+    }
+
+    #[test]
+    fn sequence_ack_window_preserves_packet_at_shift_64() {
+        let mut window = SequenceAckWindow::default();
+        assert!(window.record(0));
+        assert!(window.record(64));
+        assert!(window.is_acked(64));
+        assert!(window.is_acked(0));
+        assert!(!window.record(0));
+        assert!(window.record(65));
+        assert!(!window.is_acked(0));
+        assert!(window.is_acked(64));
     }
 }

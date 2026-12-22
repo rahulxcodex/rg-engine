@@ -51,6 +51,13 @@ impl SensorTracker {
         *self = Self::default();
     }
 
+    /// Removes all tracked state belonging to `owner` so unloading never leaks into a reused slot.
+    pub fn unload_entity(&mut self, owner: EntityId) {
+        self.pairs.retain(|p| p.sensor != owner && p.other != owner);
+        self.continuous.retain(|k| k.owner != owner);
+        self.previous.retain(|k, _| k.owner != owner);
+    }
+
     /// Compare committed poses after motion. Pass only live, same-epoch collider identities.
     pub fn update(&mut self, scene: &QueryScene) -> Result<Vec<OverlapEvent>, PhysicsError> {
         let mut present = BTreeSet::new();
@@ -86,8 +93,7 @@ impl SensorTracker {
             };
             let sensor_moved = old_sensor.pose != sensor.pose;
             for (&other_key, other) in &relevant {
-                if other.sensor
-                    || other_key.owner == key.owner
+                if other_key.owner == key.owner
                     || !other.layers.intersects(sensor.mask)
                     || !sensor.layers.intersects(other.mask)
                     || !other.shape.convex

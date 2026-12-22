@@ -2078,6 +2078,164 @@ pub enum PlatformLifecycleEvent {
     UserGestureUnlocked,
 }
 
+/// Stable authored object identity preserved across save, rename, and import (`logic/00.2`).
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct AuthoredObjectKey {
+    /// Owning project identifier.
+    pub project: u64,
+    /// Owning scene identifier within the project.
+    pub scene: u64,
+    /// Nested prefab instance path (empty for top-level scene objects).
+    pub instance_path: Vec<u64>,
+    /// Local object identifier within the scene or prefab template.
+    pub local_object_id: u64,
+}
+
+/// Live object slot handle scoped to world generation, slot, and slot generation (`logic/00.2`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct LiveHandle {
+    /// Monotonic world generation (bumped on restore/reload).
+    pub world_gen: u64,
+    /// Slot index in the generational pool.
+    pub slot: u32,
+    /// Generation of that slot (bumped on reuse).
+    pub slot_gen: u32,
+}
+
+impl LiveHandle {
+    /// Returns true if `self` matches the expected `(world_gen, slot, slot_gen)` triple.
+    pub const fn matches(self, world_gen: u64, slot: u32, slot_gen: u32) -> bool {
+        self.world_gen == world_gen && self.slot == slot && self.slot_gen == slot_gen
+    }
+}
+
+/// Stable reward/grant key that survives across world epochs (`logic/00.2`, `13.2`).
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct GrantKey {
+    /// Campaign/slot identifier.
+    pub slot_id: u64,
+    /// Mission, interaction, or rule identifier.
+    pub source_id: u64,
+    /// Reward identifier.
+    pub reward_id: u64,
+    /// Beneficiary seat or party identifier (`0` for shared party).
+    pub beneficiary: u64,
+    /// Optional iteration for explicitly repeatable grants (`None` for one-time).
+    pub repeatable_iteration: Option<u32>,
+}
+
+/// Committed fact produced once per cause (`logic/00.2`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CommittedFact {
+    /// Stable event identity `(epoch, tick, system, order)`.
+    pub event_id: EventId,
+    /// Cause action instance, if initiated by an action.
+    pub cause: Option<ActionInstanceId>,
+    /// Seats allowed to observe this fact (empty means unrestricted within `audience`).
+    pub allowed_participants: Vec<SeatId>,
+    /// Domain-specific scalar/tag payload value.
+    pub value: i64,
+    /// Disclosure policy controlling audience visibility.
+    pub audience: AudiencePolicy,
+    /// Disclosure revision active when emitted.
+    pub disclosure_revision: GrantRevision,
+    /// Optional durable grant key for cross-epoch rewards.
+    pub grant_key: Option<GrantKey>,
+}
+
+/// Total order key for simultaneous simulation work (`logic/00.2`).
+///
+/// Hash-table iteration, worker completion, and draw order have no authority.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct WorkOrderKey {
+    /// Lower numeric priority runs first.
+    pub priority: u16,
+    /// Stable simulation actor identifier.
+    pub actor_id: u64,
+    /// Initiating action ordinal.
+    pub action_ordinal: u64,
+    /// Target identifier (`0` when untargeted).
+    pub target_id: u64,
+    /// Sub-index (e.g., burst shot or pellet index).
+    pub sub_index: u32,
+}
+
+/// Canonical six ordered phases of one 60 Hz world tick (`logic/00.3`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[repr(u8)]
+pub enum WorldTickPhase {
+    /// Phase 1: intent, connections, timers, validation, dedup, bot intent.
+    Intent = 1,
+    /// Phase 2: supports, blockers, voluntary motion, bodies, spatial indices, hit proxies.
+    Motion = 2,
+    /// Phase 3: cancellations, surviving milestones, new requests, projectiles, proposals.
+    Actions = 3,
+    /// Phase 4: protection, damage, interrupts, permitted healing, terminal states.
+    Effects = 4,
+    /// Phase 5: objectives, scores, terminal predicates before timeout, choices, barrier.
+    Rules = 5,
+    /// Phase 6: history snapshot, replay record, checkpoint request, filtered publication.
+    Publish = 6,
+}
+
+impl WorldTickPhase {
+    /// Ordered sequence of all six tick phases.
+    pub const ALL: [Self; 6] = [
+        Self::Intent,
+        Self::Motion,
+        Self::Actions,
+        Self::Effects,
+        Self::Rules,
+        Self::Publish,
+    ];
+}
+
+/// Reference launch profile kinds checked by subtraction (`logic/00.1`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum LaunchProfileKind {
+    /// Local world, actions, collision, presentation, selected equipment (no login/net/campaign/roles).
+    SmallOfflineRoom,
+    /// Local world, interactions, mission graph, durable local slot (no FPS package or net).
+    OfflineStory,
+    /// Headless or seat-connected session, game rules, selected FPS capabilities, disclosure policy.
+    CompetitiveMatch,
+    /// Session, campaign authority, shared slot (competitive scoring disabled).
+    SharedStory,
+}
+
+/// Derives an isolated deterministic 64-bit random stream seed for `(run_seed, system, owner, occurrence)`.
+///
+/// Uses splitmix64 mixing so cosmetic streams never share state with gameplay streams (`logic/00.4`).
+pub fn derive_stream_seed(run_seed: u64, system: SystemId, owner: u64, occurrence: u64) -> u64 {
+    fn mix(mut x: u64) -> u64 {
+        x = x.wrapping_add(0x9e37_79b9_7f4a_7c15);
+        x = (x ^ (x >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        x = (x ^ (x >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+        x ^ (x >> 31)
+    }
+    let s1 = mix(run_seed ^ ((system as u64).wrapping_mul(0x517c_c1b7_2722_0a95)));
+    let s2 = mix(s1 ^ owner);
+    mix(s2 ^ occurrence)
+}
+
+/// Compares two sorted owner-digest maps and returns the first differing `SystemId`, if any (`logic/00.4`).
+pub fn first_digest_mismatch(
+    expected: &std::collections::BTreeMap<SystemId, u64>,
+    actual: &std::collections::BTreeMap<SystemId, u64>,
+) -> Option<(SystemId, Option<u64>, Option<u64>)> {
+    let mut keys = std::collections::BTreeSet::new();
+    keys.extend(expected.keys().copied());
+    keys.extend(actual.keys().copied());
+    for key in keys {
+        let e = expected.get(&key).copied();
+        let a = actual.get(&key).copied();
+        if e != a {
+            return Some((key, e, a));
+        }
+    }
+    None
+}
+
 #[cfg(test)]
 mod contract_tests {
     use super::*;

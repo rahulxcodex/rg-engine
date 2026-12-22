@@ -329,6 +329,10 @@ impl AuthorizedView {
         }
         view.hud
             .sort_by_key(|quad| (quad.layer, quad.sibling, quad.id));
+        let mut hud_ids = BTreeSet::new();
+        if view.hud.iter().any(|quad| !hud_ids.insert(quad.id)) {
+            return Err(RenderError::Invalid("duplicate HUD quad ID"));
+        }
         if view.hud.iter().any(|quad| {
             !quad.color.is_finite()
                 || quad.color.min_element() < 0.0
@@ -472,13 +476,12 @@ impl DrawHistory {
                 .meshes
                 .get(&object.mesh)
                 .ok_or_else(|| RenderError::Missing(format!("mesh {}", object.mesh.0)))?;
-            let bounds = object.lods.iter().try_fold(mesh.bounds, |bounds, lod| {
+            let bounds = object.lods.iter().fold(mesh.bounds, |bounds, lod| {
                 assets
                     .meshes
                     .get(&lod.mesh)
-                    .map(|m| bounds.union(m.bounds))
-                    .ok_or_else(|| RenderError::Missing(format!("LOD mesh {}", lod.mesh.0)))
-            })?;
+                    .map_or(bounds, |m| bounds.union(m.bounds))
+            });
             let material = assets
                 .materials
                 .get(&object.material)
@@ -513,13 +516,20 @@ impl DrawHistory {
                 state.3 += 1;
             }
             retained.insert(object.id);
+            let selected_mesh = state
+                .3
+                .checked_sub(1)
+                .and_then(|idx| {
+                    (0..=idx)
+                        .rev()
+                        .map(|i| object.lods[i].mesh)
+                        .find(|m| assets.meshes.contains_key(m))
+                })
+                .unwrap_or(object.mesh);
             let draw = Draw {
                 id: object.id,
                 model,
-                mesh: state
-                    .3
-                    .checked_sub(1)
-                    .map_or(object.mesh, |i| object.lods[i].mesh),
+                mesh: selected_mesh,
                 material: object.material,
                 depth: camera.depth(current_bounds.center()),
                 blend_layer: object.blend_layer,
@@ -591,6 +601,161 @@ fn transform_bounds(model: Mat4, bounds: Aabb) -> Result<Aabb, RenderError> {
     let extent = Mat3::from_cols(basis.x_axis.abs(), basis.y_axis.abs(), basis.z_axis.abs())
         * bounds.half_extents();
     Aabb::new(center - extent, center + extent).ok_or(RenderError::Invalid("instance bounds"))
+}
+
+/// Conservative hierarchical-Z max-depth occlusion grid (`logic/01.2`).
+///
+/// Missing tiles, camera cuts, or door openings invalidate the grid so objects are treated as
+/// visible until retested.
+#[derive(Debug, Clone)]
+pub struct HiZBuffer {
+    width: usize,
+    height: usize,
+    depth: Vec<f32>,
+    valid: bool,
+    revision: u64,
+}
+
+impl HiZBuffer {
+    /// Creates an empty (invalidated) Hi-Z tile grid.
+    pub fn new(width: usize, height: usize) -> Self {
+        Self {
+            width: width.max(1),
+            height: height.max(1),
+            depth: vec![1.0; width.max(1) * height.max(1)],
+            valid: false,
+            revision: 0,
+        }
+    }
+
+    /// Invalidates all tiles (call on camera cuts, door state changes, or device loss).
+    pub fn invalidate(&mut self) {
+        self.depth.fill(1.0);
+        self.valid = false;
+        self.revision = self.revision.saturating_add(1);
+    }
+
+    /// Builds conservative max-depth tiles from an opaque depth buffer of size `width * height`.
+    pub fn build(&mut self, opaque_depth: &[f32]) -> Result<(), RenderError> {
+        if opaque_depth.len() != self.width * self.height {
+            return Err(RenderError::Invalid("Hi-Z depth buffer length mismatch"));
+        }
+        for (dst, &src) in self.depth.iter_mut().zip(opaque_depth) {
+            *dst = if src.is_finite() {
+                src.clamp(0.0, 1.0)
+            } else {
+                1.0
+            };
+        }
+        self.valid = true;
+        self.revision = self.revision.saturating_add(1);
+        Ok(())
+    }
+
+    /// Returns `true` only if the candidate is strictly behind every covering tile plus `bias`.
+    pub fn is_occluded(
+        &self,
+        min_x: usize,
+        min_y: usize,
+        max_x: usize,
+        max_y: usize,
+        nearest_depth: f32,
+        bias: f32,
+    ) -> bool {
+        if !self.valid || !nearest_depth.is_finite() || !bias.is_finite() {
+            return false;
+        }
+        let x0 = min_x.min(self.width - 1);
+        let y0 = min_y.min(self.height - 1);
+        let x1 = max_x.min(self.width - 1);
+        let y1 = max_y.min(self.height - 1);
+        if x1 < x0 || y1 < y0 {
+            return false;
+        }
+        let mut max_covering = 0.0f32;
+        for y in y0..=y1 {
+            for x in x0..=x1 {
+                max_covering = max_covering.max(self.depth[y * self.width + x]);
+            }
+        }
+        nearest_depth > max_covering + bias.max(0.0)
+    }
+
+    /// Current invalidation/build revision.
+    pub fn revision(&self) -> u64 {
+        self.revision
+    }
+}
+
+/// Top-down anchor specification relative to a parent HUD rectangle (`logic/01.4`).
+#[derive(Debug, Clone, Copy)]
+pub struct HudAnchor {
+    pub min: Vec2,
+    pub max: Vec2,
+    pub offset_min: Vec2,
+    pub offset_max: Vec2,
+}
+
+impl HudAnchor {
+    /// Resolves this anchor inside `parent` and intersects it with `parent_clip`.
+    pub fn resolve(self, parent: Viewport, parent_clip: Viewport) -> Option<Viewport> {
+        let px = parent.x as f32;
+        let py = parent.y as f32;
+        let pw = parent.width as f32;
+        let ph = parent.height as f32;
+        let x0 = (px + pw * self.min.x + self.offset_min.x).max(0.0);
+        let y0 = (py + ph * self.min.y + self.offset_min.y).max(0.0);
+        let x1 = (px + pw * self.max.x + self.offset_max.x).max(x0);
+        let y1 = (py + ph * self.max.y + self.offset_max.y).max(y0);
+        let rect = Viewport {
+            x: x0.floor() as u32,
+            y: y0.floor() as u32,
+            width: (x1 - x0).floor() as u32,
+            height: (y1 - y0).floor() as u32,
+        };
+        rect.intersect(parent_clip)
+    }
+}
+
+/// Authorized HUD marker supporting immediate revocation clearing (`logic/01.4`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct HudMarker {
+    pub id: u64,
+    pub entity: EntityId,
+    pub grant_revision: u64,
+    pub label: String,
+    pub high_contrast_shape: &'static str,
+    pub fade_alpha: f32,
+    pub direction_arrow: Option<f32>,
+    pub tooltip: Option<String>,
+    pub is_prediction: bool,
+}
+
+/// Removes any revoked marker (including fade, direction arrow, and tooltip) immediately (`logic/01.4`).
+pub fn apply_marker_revocations(markers: &mut Vec<HudMarker>, revoked_entity: EntityId, min_allowed_rev: u64) {
+    markers.retain(|m| !(m.entity == revoked_entity && m.grant_revision < min_allowed_rev));
+}
+
+/// Clamps a HUD resource bar fraction into `[0, 1]`, omitting absent resources (`logic/01.4`).
+pub fn clamp_resource_bar(current: f32, max: f32) -> Option<f32> {
+    if !current.is_finite() || !max.is_finite() || max <= 0.0 {
+        return None;
+    }
+    Some((current / max).clamp(0.0, 1.0))
+}
+
+/// Visual comfort options that never alter authoritative geometry, timing, or disclosure (`logic/01.4`).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct AccessibilityOptions {
+    pub reduced_motion: bool,
+    pub high_contrast: bool,
+}
+
+impl AccessibilityOptions {
+    /// Returns camera shake/bob scale (`0.0` when reduced motion is active).
+    pub fn camera_decoration_scale(self) -> f32 {
+        if self.reduced_motion { 0.0 } else { 1.0 }
+    }
 }
 
 #[cfg(test)]

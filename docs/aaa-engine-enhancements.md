@@ -88,7 +88,7 @@ This pass elevates `rg-engine` closer to production AAA engine standards (drawin
 
 ### `crates/world`
 - `src/script.rs`: Added `MAX_NODES_PER_ACTIVATION` fuel guard in `ScriptRunner::advance`.
-- `src/ai.rs`: Fixed `Navigation::route` saturating add and `Guard::goal` backward-tick branch; added `PerceptionMemory`, `NavMesh` A* with partial-path fallback, `funnel_pull`, `UtilityScorer`, `BtNode`, and `solve_orca_velocity`.
+- `src/ai.rs`: Fixed `Navigation::route` saturating add and `Guard::goal` backward-tick branch; added `PerceptionMemory`, `NavMesh` A* with partial-path fallback, `funnel_pull`, `UtilityScorer` (`UtilityGoalCandidate`, preserving `main`'s `UtilityCandidate`), `BtNode`, and `solve_orca_velocity`.
 - `src/scene.rs`: Added dirty-flag `TransformTree` (`LocalTrs` with scale, `Mat4` + cofactor normal matrix caching, cycle-checked `reparent_keep_world`) with unit test.
 
 ### `crates/assets`

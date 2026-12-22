@@ -14,11 +14,8 @@ use std::{
 };
 use wasm_bindgen::prelude::*;
 
-const JUMP: u32 = 1;
 const CROUCH: u32 = 2;
 const SPRINT: u32 = 4;
-const DOOR: u32 = 8;
-const LIFT: u32 = 16;
 const ZOOM: u32 = 32;
 const SMOKE: u32 = 64;
 const OPTIC: u32 = 128;
@@ -28,8 +25,7 @@ pub struct WebRoom {
     room: Room,
     graphics: BrowserGraphics,
     clock: FixedClock,
-    last_mask: u32,
-    pending: u32,
+    pending_presses: [u8; 3],
 }
 
 #[wasm_bindgen]
@@ -66,8 +62,7 @@ impl WebRoom {
             room: Room::new().map_err(js_error)?,
             graphics,
             clock: FixedClock::default(),
-            last_mask: 0,
-            pending: 0,
+            pending_presses: [0; 3],
         })
     }
 
@@ -82,6 +77,7 @@ impl WebRoom {
         yaw: f32,
         pitch: f32,
         mask: u32,
+        presses: &[u8],
     ) -> Result<u32, JsValue> {
         if !delta_ms.is_finite()
             || delta_ms < 0.0
@@ -92,15 +88,20 @@ impl WebRoom {
         {
             return Err(JsValue::from_str("Invalid frame input"));
         }
-        self.pending |= mask & !self.last_mask & (JUMP | DOOR | LIFT);
-        self.last_mask = mask;
+        if presses.len() != self.pending_presses.len() {
+            return Err(JsValue::from_str("Expected jump, door and lift press counts"));
+        }
+        for (pending, count) in self.pending_presses.iter_mut().zip(presses) {
+            *pending = pending.saturating_add(*count);
+        }
         let advance = self
             .clock
             .advance(Duration::from_secs_f64(delta_ms.min(1000.0) / 1000.0));
         if advance.paused {
-            self.pending = 0;
+            self.clear_presses();
         }
         for _ in 0..advance.ticks {
+            let [jump, door, lift] = self.pending_presses.map(|count| count > 0);
             self.room
                 .tick(Input {
                     movement: Vec2::new(strafe, forward),
@@ -108,12 +109,14 @@ impl WebRoom {
                     pitch,
                     crouch: mask & CROUCH != 0,
                     sprint: mask & SPRINT != 0,
-                    jump: self.pending & JUMP != 0,
-                    toggle_door: self.pending & DOOR != 0,
-                    toggle_lift: self.pending & LIFT != 0,
+                    jump,
+                    toggle_door: door,
+                    toggle_lift: lift,
                 })
                 .map_err(js_error)?;
-            self.pending = 0;
+            for pending in &mut self.pending_presses {
+                *pending = pending.saturating_sub(1);
+            }
         }
         if width == 0 || height == 0 {
             return Ok(0);
@@ -132,6 +135,10 @@ impl WebRoom {
             .render(width, height, &previous, &current, advance.alpha)
             .map_err(js_error)?;
         Ok(stats.map_or(0, |s| s.visible as u32))
+    }
+
+    pub fn clear_presses(&mut self) {
+        self.pending_presses = [0; 3];
     }
 
     pub fn set_low_quality(&mut self, enabled: bool) -> Result<(), JsValue> {

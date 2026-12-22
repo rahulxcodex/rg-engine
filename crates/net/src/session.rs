@@ -419,16 +419,22 @@ impl BaselineAssembler {
         max_chunk_bytes: usize,
         max_total_bytes: usize,
     ) -> Result<Option<Vec<u8>>, NetError> {
-        if chunk.index >= chunk.total {
+        if chunk.total == 0 || chunk.index >= chunk.total {
             return Err(NetError::Invalid("baseline chunk index out of bounds"));
         }
         if chunk.bytes.len() > max_chunk_bytes {
             return Err(NetError::Invalid("baseline chunk exceeds max_chunk_bytes"));
         }
-        if self.active_id.is_some_and(|cur| chunk.baseline_id < cur) {
+        if self.active_id.is_some() && chunk.epoch < self.epoch {
+            return Err(NetError::Stale("baseline chunk from older epoch"));
+        }
+        if self
+            .active_id
+            .is_some_and(|cur| chunk.baseline_id < cur && chunk.epoch == self.epoch)
+        {
             return Err(NetError::Stale("superseded baseline chunk"));
         }
-        if self.active_id != Some(chunk.baseline_id) {
+        if self.active_id != Some(chunk.baseline_id) || chunk.epoch > self.epoch {
             self.active_id = Some(chunk.baseline_id);
             self.epoch = chunk.epoch;
             self.tick = chunk.tick;
@@ -567,5 +573,19 @@ impl SeatReservationTable {
     pub fn is_current(&self, seat: SeatId, conn_gen: ConnectionGen) -> bool {
         self.active_gen.get(&seat) == Some(&conn_gen)
             && !self.disconnected_deadline.contains_key(&seat)
+    }
+
+    /// Releases all reservations whose deadline has expired at or before `now_tick` (`logic/09.5`).
+    pub fn release_expired(&mut self, now_tick: u64) -> Vec<SeatId> {
+        let expired: Vec<SeatId> = self
+            .disconnected_deadline
+            .iter()
+            .filter_map(|(&seat, &deadline)| (now_tick >= deadline).then_some(seat))
+            .collect();
+        for &seat in &expired {
+            self.disconnected_deadline.remove(&seat);
+            self.active_gen.remove(&seat);
+        }
+        expired
     }
 }

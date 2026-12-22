@@ -417,10 +417,9 @@ pub fn retarget_joint_pose(
             "invalid retargeting pose or limb_ratio",
         ));
     }
-    let delta_rot = src_sample.rotation.normalize() * src_rest.rotation.normalize().conjugate();
-    let dst_rot = (delta_rot * dst_rest.rotation.normalize()).normalize();
-    let basis_rot = dst_rest.rotation.normalize() * src_rest.rotation.normalize().conjugate();
-    let delta_pos = basis_rot * ((src_sample.translation - src_rest.translation) * limb_ratio);
+    let rel_rot = src_rest.rotation.normalize().conjugate() * src_sample.rotation.normalize();
+    let dst_rot = (dst_rest.rotation.normalize() * rel_rot).normalize();
+    let delta_pos = (src_sample.translation - src_rest.translation) * limb_ratio;
     Ok(LocalJointPose {
         translation: dst_rest.translation + delta_pos,
         rotation: dst_rot,

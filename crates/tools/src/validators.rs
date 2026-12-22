@@ -256,7 +256,7 @@ pub fn validate_script_graph(
 
 /// Iterative Tarjan strongly connected components algorithm (no recursion limit on deep graphs).
 fn tarjan_scc<'a>(adj: &BTreeMap<&'a str, Vec<&'a str>>) -> Vec<Vec<&'a str>> {
-    let mut index = 0usize;
+    let mut index: usize = 0;
     let mut indices: BTreeMap<&'a str, usize> = BTreeMap::new();
     let mut lowlink: BTreeMap<&'a str, usize> = BTreeMap::new();
     let mut tarjan_stack: Vec<&'a str> = Vec::new();
@@ -276,11 +276,11 @@ fn tarjan_scc<'a>(adj: &BTreeMap<&'a str, Vec<&'a str>>) -> Vec<Vec<&'a str>> {
         on_stack.insert(root);
         call_stack.push((root, 0));
 
-        while let Some((v, ni)) = call_stack.pop() {
+        while let Some((v, next_idx)) = call_stack.pop() {
             let neighbors = adj.get(v).map(Vec::as_slice).unwrap_or(&[]);
-            if ni < neighbors.len() {
-                call_stack.push((v, ni + 1));
-                let w = neighbors[ni];
+            if next_idx < neighbors.len() {
+                call_stack.push((v, next_idx + 1));
+                let w = neighbors[next_idx];
                 if !indices.contains_key(w) {
                     indices.insert(w, index);
                     lowlink.insert(w, index);
@@ -294,12 +294,12 @@ fn tarjan_scc<'a>(adj: &BTreeMap<&'a str, Vec<&'a str>>) -> Vec<Vec<&'a str>> {
                     *lv = (*lv).min(iw);
                 }
             } else {
+                let lv = lowlink[v];
                 if let Some(&(parent, _)) = call_stack.last() {
-                    let lv = lowlink[v];
                     let lp = lowlink.get_mut(parent).unwrap();
                     *lp = (*lp).min(lv);
                 }
-                if lowlink[v] == indices[v] {
+                if lv == indices[v] {
                     let mut comp = Vec::new();
                     while let Some(w) = tarjan_stack.pop() {
                         on_stack.remove(w);
@@ -904,16 +904,35 @@ pub fn validate_watchdog_layout(
         }
     }
 
-    let lineups = generate_role_lineups(role_count, team_size).len();
-    let candidate_rule_cases = team_a.len().saturating_mul(team_b.len())
-        .saturating_mul(lineups).saturating_mul(lineups);
+    let lineups_count = generate_role_lineups(role_count, team_size).len();
+    let candidate_rule_cases = team_a
+        .len()
+        .saturating_mul(team_b.len())
+        .saturating_mul(lineups_count)
+        .saturating_mul(lineups_count);
+
+    // True iterative leave-one-out: removing any single socket from either half must still leave
+    // >= 6 approved sockets and >= 2 per hint zone with max_flow >= 2.
     let leave_one_out_ok = !diagnostics.iter().any(|d| d.severity == DiagnosticSeverity::Error)
         && [&team_a, &team_b].into_iter().all(|half| {
-            let mut zones = BTreeMap::new();
-            for socket in half {
-                *zones.entry(&socket.zone).or_insert(0) += 1;
+            if half.is_empty() {
+                return false;
             }
-            half.len() >= 7 && zones.values().all(|&count| count >= 3)
+            (0..half.len()).all(|skip_idx| {
+                let remaining: Vec<_> = half
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(i, s)| (i != skip_idx).then_some(*s))
+                    .collect();
+                if remaining.len() < 6 {
+                    return false;
+                }
+                let mut zones = BTreeMap::new();
+                for s in &remaining {
+                    *zones.entry(&s.zone).or_insert(0usize) += 1;
+                }
+                zones.values().all(|&count| count >= 2)
+            })
         });
 
     WatchdogValidationReport {

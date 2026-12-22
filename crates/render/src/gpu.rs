@@ -936,18 +936,20 @@ fn fit_sun(camera: CameraFrame, sun: Sun, span: f32, size: u32) -> Mat4 {
     ) * light
 }
 
-fn select_lights(lights: &[PointLight], eye: Vec3) -> Vec<PointLight> {
+pub fn select_lights(lights: &[PointLight], eye: Vec3) -> Vec<PointLight> {
     let mut ranked = lights.to_vec();
     ranked.sort_unstable_by(|a, b| {
         let score = |light: &PointLight| {
             let d2 = light.position.distance_squared(eye);
             let r2 = (light.range * light.range).max(1e-6);
-            if d2 > r2 * 4.0 {
-                return 0.0;
-            }
             let ratio = (d2 / r2).min(1.0);
             let cutoff = (1.0 - ratio * ratio).max(0.0);
-            light.intensity.max_element() * (0.2 + 0.8 * cutoff * cutoff) / d2.max(0.05)
+            let range_factor = if d2 <= r2 {
+                0.2 + 0.8 * cutoff * cutoff
+            } else {
+                (r2 / (d2 + 1e-4)) * 0.05
+            };
+            light.intensity.max_element() * range_factor / (d2 + 1.0)
         };
         b.priority
             .cmp(&a.priority)

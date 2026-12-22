@@ -145,27 +145,17 @@ impl ObjectiveKnowledgeTracker {
         self.last_sight_tick = Some(active_offset);
         self.update_timers(active_offset);
 
-        let mut sight = BTreeSet::new();
-        let mut qualifying = BTreeSet::new();
-        let mut seen_seats: BTreeMap<SeatId, bool> = BTreeMap::new();
+        let mut sight_map: std::collections::BTreeMap<SeatId, bool> = std::collections::BTreeMap::new();
+        let mut qualify_map: std::collections::BTreeMap<SeatId, bool> = std::collections::BTreeMap::new();
         for &(seat, visible, distance_m) in samples {
-            if let Some(&prev_vis) = seen_seats.get(&seat) {
-                if prev_vis != visible {
-                    // Fail closed on conflicting duplicate sight entries for the same seat in one tick.
-                    sight.remove(&seat);
-                    qualifying.remove(&seat);
-                    continue;
-                }
-            } else {
-                seen_seats.insert(seat, visible);
-            }
-            if visible {
-                sight.insert(seat);
-                if (0.0..=TEAM_MARK_MAX_RANGE_M).contains(&distance_m) {
-                    qualifying.insert(seat);
-                }
-            }
+            let entry_s = sight_map.entry(seat).or_insert(visible);
+            *entry_s &= visible;
+            let q = visible && distance_m.is_finite() && (0.0..=TEAM_MARK_MAX_RANGE_M).contains(&distance_m);
+            let entry_q = qualify_map.entry(seat).or_insert(q);
+            *entry_q &= q;
         }
+        let sight: BTreeSet<SeatId> = sight_map.into_iter().filter_map(|(s, v)| v.then_some(s)).collect();
+        let qualifying: BTreeSet<SeatId> = qualify_map.into_iter().filter_map(|(s, q)| q.then_some(s)).collect();
         if sight != self.current_sight {
             self.current_sight = sight;
             self.grant_revision.0 = self.grant_revision.0.saturating_add(1);

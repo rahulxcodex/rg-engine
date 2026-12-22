@@ -147,10 +147,10 @@ impl CampaignState {
     /// Resolves exclusive sibling cancellations before committing later completions on the same tick.
     pub fn advance_phase5(&mut self, facts: &[(EventId, u16)], beneficiary: &str) -> Vec<String> {
         let mut newly_completed = Vec::new();
-        let mut canceled_this_tick: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
+        let mut canceled_this_tick = BTreeSet::new();
         let ids: Vec<String> = self.missions.keys().cloned().collect();
 
-        // Phase A: apply facts to all active missions.
+        // Phase A: evaluate every active mission before canceling unfinished branches.
         let mut met_ids = Vec::new();
         for id in &ids {
             let m = self.missions.get_mut(id).unwrap();
@@ -158,6 +158,10 @@ impl CampaignState {
                 continue;
             };
             for &(event_id, fact_class) in facts {
+                let matches_any = m.objectives.iter().any(|o| o.fact_class == fact_class);
+                if !matches_any {
+                    continue;
+                }
                 if !self
                     .consumed_facts
                     .insert((id.clone(), iteration, event_id))
@@ -184,12 +188,8 @@ impl CampaignState {
             }
         }
 
-        // Phase B: commit completions in canonical ID order, canceling mutually-exclusive siblings
-        // immediately so no two exclusive branches can both complete & claim rewards in one tick.
+        // Phase B: commit all completions reached on this tick before canceling unfinished branches.
         for id in met_ids {
-            if canceled_this_tick.contains(&id) {
-                continue;
-            }
             let (iteration, reward_opt, reward_repeatable, cancels) = {
                 let m = self.missions.get_mut(&id).unwrap();
                 let MissionState::Active { iteration } = m.state else {
@@ -209,9 +209,7 @@ impl CampaignState {
             self.completed.insert(id.clone());
             self.consumed_facts.retain(|(mid, _, _)| mid != &id);
             newly_completed.push(id.clone());
-            for bid in cancels {
-                canceled_this_tick.insert(bid);
-            }
+            canceled_this_tick.extend(cancels);
             if let Some(reward) = reward_opt {
                 let grant_iter = if reward_repeatable { iteration } else { 0 };
                 let _ = self.reward_ledger.claim_reward(RewardGrantKey {

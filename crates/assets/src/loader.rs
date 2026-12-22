@@ -147,10 +147,13 @@ impl AssetManager {
     pub fn set_manifest_version(&mut self, manifest_version: u64) {
         if self.active_manifest_version != manifest_version {
             self.active_manifest_version = manifest_version;
-            let canceled = std::mem::take(&mut self.in_flight);
-            self.canceled_loads = self.canceled_loads.saturating_add(canceled.len() as u64);
-            for claim in canceled.into_values().flatten() {
-                self.claim_to_key.remove(&claim);
+            for waiters in std::mem::take(&mut self.in_flight).into_values() {
+                if !waiters.is_empty() {
+                    self.canceled_loads = self.canceled_loads.saturating_add(1);
+                }
+                for claim in waiters {
+                    self.claim_to_key.remove(&claim);
+                }
             }
         }
     }

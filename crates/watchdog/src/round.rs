@@ -64,7 +64,9 @@ impl PrivateSocketVote {
         }
         let mut counts: BTreeMap<&str, usize> = BTreeMap::new();
         for s in self.ballots.values() {
-            *counts.entry(s.as_str()).or_insert(0) += 1;
+            if self.valid_sockets.iter().any(|v| v == s) {
+                *counts.entry(s.as_str()).or_insert(0) += 1;
+            }
         }
         let majority = self.frozen_seats.len() / 2 + 1;
         if let Some((&sock, _)) = counts.iter().find(|&(_, &c)| c >= majority) {

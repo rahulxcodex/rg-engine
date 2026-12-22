@@ -224,11 +224,16 @@ fn sample_hemi_env(dir: vec3f, base_ambient: vec3f, sun_dir: vec3f, sun_col: vec
     return hemi + sun_lobe;
 }
 
-fn evaluate_light(n: vec3f, v: vec3f, l: vec3f, color: vec3f, metal: f32, rough: f32) -> vec3f {
+struct LightEval {
+    diffuse: vec3f,
+    specular: vec3f,
+}
+
+fn evaluate_light(n: vec3f, v: vec3f, l: vec3f, color: vec3f, metal: f32, rough: f32) -> LightEval {
     let h = try_normalize(v + l, n);
     let nv = max(dot(n, v), 0.0001);
     let nl = max(dot(n, l), 0.0);
-    if nl <= 0.0 { return vec3f(0.0); }
+    if nl <= 0.0 { return LightEval(vec3f(0.0), vec3f(0.0)); }
     let nh = max(dot(n, h), 0.0);
     let vh = clamp(dot(v, h), 0.0, 1.0);
     let alpha = rough * rough;
@@ -247,20 +252,18 @@ fn evaluate_light(n: vec3f, v: vec3f, l: vec3f, color: vec3f, metal: f32, rough:
     let multi_scatter = vec3f(1.0) + f0 * (energy_loss / max(1.0 - energy_loss, 0.25)) * 0.45;
     let spec = min(distribution * vis, 64.0) * fresnel * multi_scatter;
     let diffuse = (vec3f(1.0) - fresnel) * (1.0 - metal) * color / PI;
-    return (diffuse + spec) * nl;
+    return LightEval(diffuse * nl, spec * nl);
 }
 
 fn shade_surface(input: Varying, base: vec4f) -> vec4f {
+    let map_normal = textureSample(normal_map, material_sampler, input.uv).xyz * 2.0 - 1.0;
     let n = try_normalize(input.normal, vec3f(0.0, 1.0, 0.0));
-    var normal = n;
-    if material.surface.w > 0.5 {
-        let map_normal = textureSample(normal_map, material_sampler, input.uv).xyz * 2.0 - 1.0;
-        let t_ortho = input.tangent.xyz - n * dot(n, input.tangent.xyz);
-        let fallback_t = select(vec3f(0.0, 0.0, 1.0), vec3f(1.0, 0.0, 0.0), abs(n.x) < 0.9);
-        let t = try_normalize(t_ortho, try_normalize(cross(fallback_t, n), vec3f(1.0, 0.0, 0.0)));
-        let b = cross(n, t) * input.tangent.w;
-        normal = try_normalize(mat3x3f(t, b, n) * map_normal, n);
-    }
+    let t_ortho = input.tangent.xyz - n * dot(n, input.tangent.xyz);
+    let fallback_t = select(vec3f(0.0, 0.0, 1.0), vec3f(1.0, 0.0, 0.0), abs(n.x) < 0.9);
+    let t = try_normalize(t_ortho, try_normalize(cross(fallback_t, n), vec3f(1.0, 0.0, 0.0)));
+    let b = cross(n, t) * input.tangent.w;
+    let mapped = try_normalize(mat3x3f(t, b, n) * map_normal, n);
+    let normal = try_normalize(mix(n, mapped, clamp(material.surface.w, 0.0, 1.0)), n);
     let v = try_normalize(frame.eye.xyz - input.world, vec3f(0.0, 0.0, 1.0));
     let nv = max(dot(normal, v), 0.0001);
     let direction = frame.sun_direction.xyz;
@@ -280,13 +283,10 @@ fn shade_surface(input: Varying, base: vec4f) -> vec4f {
     var radiance_diff = diffuse_ambient + material.emissive.xyz;
     var radiance_spec = specular_ambient;
     let sun_vis = shadow_visibility(input.world, normal, direction);
-    let sun_full = evaluate_light(normal, v, direction, base.rgb, metallic, roughness)
-        * frame.sun_intensity.xyz * sun_vis;
-    // Separate rough diffuse vs crisp Fresnel reflection contribution for transparent glass.
-    let sun_fresnel = fresnel_schlick(f0, clamp(dot(v, try_normalize(v + direction, normal)), 0.0, 1.0));
-    let sun_diff_share = (vec3f(1.0) - sun_fresnel) * (1.0 - metallic);
-    radiance_diff += sun_full * sun_diff_share;
-    radiance_spec += sun_full * (vec3f(1.0) - sun_diff_share);
+    let sun_eval = evaluate_light(normal, v, direction, base.rgb, metallic, roughness);
+    let sun_scale = frame.sun_intensity.xyz * sun_vis;
+    radiance_diff += sun_eval.diffuse * sun_scale;
+    radiance_spec += sun_eval.specular * sun_scale;
 
     var indices = array<u32, 8>(input.lights.x, input.lights.y, input.lights.z, input.lights.w,
         0xffffffffu, 0xffffffffu, 0xffffffffu, 0xffffffffu);
@@ -307,9 +307,10 @@ fn shade_surface(input: Varying, base: vec4f) -> vec4f {
         let cutoff = max(1.0 - ratio * ratio, 0.0);
         let attenuation = cutoff * cutoff / max(distance2, 0.05);
         let l = offset * inverseSqrt(max(distance2, 0.000001));
-        let p_contrib = evaluate_light(normal, v, l, base.rgb, metallic, roughness) * light.intensity.xyz * attenuation;
-        radiance_diff += p_contrib * (1.0 - metallic);
-        radiance_spec += p_contrib * metallic;
+        let p_eval = evaluate_light(normal, v, l, base.rgb, metallic, roughness);
+        let p_scale = light.intensity.xyz * attenuation;
+        radiance_diff += p_eval.diffuse * p_scale;
+        radiance_spec += p_eval.specular * p_scale;
     }
     if material.emissive.w > 0.5 {
         let alpha = clamp(base.a, 0.0, 1.0);

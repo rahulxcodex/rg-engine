@@ -5,6 +5,8 @@
 use crate::InfraError;
 use rg_core::{EntityId, SeatId, TeamId};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 /// Scope filter for event subscriptions (`docs/logic/12.4`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -204,61 +206,77 @@ impl<K: Ord, V> CoalescingQueue<K, V> {
 /// Never discards critical items silently.
 #[derive(Debug)]
 pub struct CriticalQueue<T> {
-    queue_id: u64,
     items: VecDeque<T>,
     capacity: usize,
-    reserved: usize,
+    reserved: Arc<AtomicUsize>,
 }
 
 /// Slot reservation token returned by [`CriticalQueue::reserve`].
-#[must_use = "commit or release QueueReservation so capacity is not leaked"]
+///
+/// Automatically returns its reserved slot to the originating queue if dropped without being
+/// passed to [`CriticalQueue::commit`] or [`CriticalQueue::release`].
+#[must_use = "commit or release QueueReservation promptly to return reserved capacity"]
 #[derive(Debug)]
 pub struct QueueReservation {
-    queue_id: u64,
+    reserved: Arc<AtomicUsize>,
+    active: bool,
 }
 
-static NEXT_CRITICAL_QUEUE_ID: std::sync::atomic::AtomicU64 =
-    std::sync::atomic::AtomicU64::new(1);
+impl Drop for QueueReservation {
+    fn drop(&mut self) {
+        if self.active {
+            self.reserved.fetch_sub(1, Ordering::Relaxed);
+            self.active = false;
+        }
+    }
+}
 
 impl<T> CriticalQueue<T> {
     /// Creates a critical queue holding up to `capacity` entries (including reserved slots).
     pub fn new(capacity: usize) -> Self {
-        let queue_id = NEXT_CRITICAL_QUEUE_ID.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         Self {
-            queue_id,
             items: VecDeque::new(),
             capacity: capacity.max(1),
-            reserved: 0,
+            reserved: Arc::new(AtomicUsize::new(0)),
         }
+    }
+
+    /// Current number of active uncommitted reservations.
+    pub fn reserved_count(&self) -> usize {
+        self.reserved.load(Ordering::Relaxed)
     }
 
     /// Reserves one slot before mutating state. Returns [`InfraError::QueueFull`] if full.
     pub fn reserve(&mut self) -> Result<QueueReservation, InfraError> {
-        if self.items.len().saturating_add(self.reserved) >= self.capacity {
+        let reserved = self.reserved.load(Ordering::Relaxed);
+        if self.items.len().saturating_add(reserved) >= self.capacity {
             return Err(InfraError::QueueFull);
         }
-        self.reserved += 1;
+        self.reserved.fetch_add(1, Ordering::Relaxed);
         Ok(QueueReservation {
-            queue_id: self.queue_id,
+            reserved: Arc::clone(&self.reserved),
+            active: true,
         })
     }
 
-    /// Commits an item into a previously reserved slot belonging to this queue.
-    pub fn commit(&mut self, reservation: QueueReservation, item: T) -> Result<(), InfraError> {
-        if reservation.queue_id != self.queue_id {
-            return Err(InfraError::Invalid(
-                "QueueReservation belongs to a different CriticalQueue",
-            ));
+    /// Commits an item into a previously reserved slot.
+    pub fn commit(&mut self, mut reservation: QueueReservation, item: T) -> Result<(), InfraError> {
+        if !Arc::ptr_eq(&self.reserved, &reservation.reserved) {
+            return Err(InfraError::Invalid("reservation belongs to a different queue"));
         }
-        self.reserved = self.reserved.saturating_sub(1);
+        if reservation.active {
+            reservation.active = false;
+            self.reserved.fetch_sub(1, Ordering::Relaxed);
+        }
         self.items.push_back(item);
         Ok(())
     }
 
-    /// Cancels an unused reservation belonging to this queue, returning the slot to capacity.
-    pub fn release(&mut self, reservation: QueueReservation) {
-        if reservation.queue_id == self.queue_id {
-            self.reserved = self.reserved.saturating_sub(1);
+    /// Cancels an unused reservation, returning the slot to capacity.
+    pub fn release(&mut self, mut reservation: QueueReservation) {
+        if reservation.active && Arc::ptr_eq(&self.reserved, &reservation.reserved) {
+            reservation.active = false;
+            self.reserved.fetch_sub(1, Ordering::Relaxed);
         }
     }
 

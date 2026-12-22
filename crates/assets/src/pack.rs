@@ -150,6 +150,9 @@ impl ContentPack {
     ) -> Result<Self, AssetError> {
         let mut sorted: Vec<&(AssetMeta, CookedOutput)> = items.iter().collect();
         sorted.sort_by_key(|(m, _)| m.id);
+        if sorted.windows(2).any(|w| w[0].0.id == w[1].0.id) {
+            return Err(AssetError::Invalid("duplicate AssetId in ContentPack::build".into()));
+        }
         let mut dedup: BTreeMap<Sha256Digest, (u64, u64, u64, PackCompression)> = BTreeMap::new();
         let mut blob_data = Vec::new();
         let mut entries = Vec::with_capacity(sorted.len());
@@ -428,21 +431,23 @@ impl ReleaseManifest {
         h.update(self.cosmetic_hash.as_bytes());
         let mut sorted_packs = self.packs.clone();
         sorted_packs.sort_by(|a, b| a.filename.cmp(&b.filename));
+        h.update(&(sorted_packs.len() as u32).to_le_bytes());
         for p in sorted_packs {
             h.update_len_prefixed(p.filename.as_bytes());
+            h.update_len_prefixed(p.partition.filename().as_bytes());
             h.update(p.pack_sha256.as_bytes());
             h.update(&p.stored_bytes.to_le_bytes());
             h.update(&p.decoded_bytes.to_le_bytes());
-            h.update(&(p.asset_ids.len() as u64).to_le_bytes());
+            h.update(&(p.asset_ids.len() as u32).to_le_bytes());
             for id in p.asset_ids {
                 h.update(&id.0.to_le_bytes());
             }
         }
         let mut sorted_notices = self.notices.clone();
         sorted_notices.sort();
-        h.update(&(sorted_notices.len() as u64).to_le_bytes());
-        for notice in sorted_notices {
-            h.update_len_prefixed(notice.as_bytes());
+        h.update(&(sorted_notices.len() as u32).to_le_bytes());
+        for n in sorted_notices {
+            h.update_len_prefixed(n.as_bytes());
         }
         h.finish()
     }
