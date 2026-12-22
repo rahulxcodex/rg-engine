@@ -117,25 +117,38 @@ impl StructuredLogger {
         self.rate_evictions
     }
 
-    /// Redacts credentials, tokens, API keys, JSON secrets, emails, and marked private coordinates (UTF-8 safe).
+    /// Redacts credentials, tokens, API/private/signing keys, authorization headers,
+    /// JSON secrets, emails, and marked private coordinates (UTF-8 safe).
     pub fn redact_sensitive(input: &str) -> String {
         let step1 = redact_json_secret_fields(
             input,
-            &["token", "secret", "password", "api_key", "api-key"],
+            &[
+                "token",
+                "secret",
+                "password",
+                "api_key",
+                "api-key",
+                "private_key",
+                "signing_key",
+                "authorization",
+            ],
         );
-        let step2 = redact_kv_prefixes(
-            &step1,
+        let step2 = redact_authorization_headers(&step1);
+        let step3 = redact_kv_prefixes(
+            &step2,
             &[
                 "token=",
                 "secret=",
                 "password=",
                 "api_key=",
                 "api-key=",
+                "private_key=",
+                "signing_key=",
                 "bearer ",
                 "private_pos=",
             ],
         );
-        redact_emails(&step2)
+        redact_emails(&step3)
     }
 
     fn evict_excess_rate_entries(&mut self) {
@@ -263,10 +276,10 @@ impl StructuredLogger {
             scene_gen,
             tick,
             frame,
-            action_id,
-            participant_alias,
+            action_id: action_id.map(|s| Self::redact_sensitive(&s)),
+            participant_alias: participant_alias.map(|s| Self::redact_sensitive(&s)),
             resource_total_bytes,
-            cause: cause.to_string(),
+            cause: Self::redact_sensitive(cause),
             message: Self::redact_sensitive(message),
             suppressed_repeats,
         });
@@ -282,6 +295,107 @@ impl StructuredLogger {
     pub fn export_consented(&self) -> Option<Vec<LogRecord>> {
         self.diagnostics_consent
             .then(|| self.records.iter().cloned().collect())
+    }
+}
+
+fn is_auth_value_delim(ch: char) -> bool {
+    ch.is_whitespace() || matches!(ch, ',' | ';' | ')' | '&' | '"' | '\'' | '}')
+}
+
+fn redact_authorization_headers(input: &str) -> String {
+    const NEEDLE: &[u8] = b"authorization:";
+    let bytes = input.as_bytes();
+    let mut out = String::new();
+    let mut changed = false;
+    let mut cursor = 0usize;
+    let mut i = 0usize;
+
+    while i + NEEDLE.len() <= bytes.len() {
+        if input.is_char_boundary(i)
+            && input.is_char_boundary(i + NEEDLE.len())
+            && bytes[i..i + NEEDLE.len()].eq_ignore_ascii_case(NEEDLE)
+        {
+            let mut val_start = i + NEEDLE.len();
+            while val_start < bytes.len()
+                && (bytes[val_start] == b' ' || bytes[val_start] == b'\t')
+            {
+                val_start += 1;
+            }
+            let mut tok1_end = val_start;
+            for ch in input[val_start..].chars() {
+                if is_auth_value_delim(ch) {
+                    break;
+                }
+                tok1_end += ch.len_utf8();
+            }
+            if tok1_end == val_start {
+                i = val_start.max(i + 1);
+                continue;
+            }
+            let tok1 = &input[val_start..tok1_end];
+            let mut val_end = tok1_end;
+            let tok1_lower = tok1.to_ascii_lowercase();
+            if matches!(tok1_lower.as_str(), "digest" | "aws4-hmac-sha256") {
+                for ch in input[tok1_end..].chars() {
+                    if matches!(ch, '\r' | '\n' | ';' | '}') {
+                        break;
+                    }
+                    val_end += ch.len_utf8();
+                }
+            } else {
+                let mut sp = tok1_end;
+                while sp < bytes.len() && (bytes[sp] == b' ' || bytes[sp] == b'\t') {
+                    sp += 1;
+                }
+                if sp > tok1_end && sp < bytes.len() {
+                    let mut tok2_end = sp;
+                    for ch in input[sp..].chars() {
+                        if is_auth_value_delim(ch) {
+                            break;
+                        }
+                        tok2_end += ch.len_utf8();
+                    }
+                    let tok2 = &input[sp..tok2_end];
+                    let known_scheme = matches!(
+                        tok1_lower.as_str(),
+                        "bearer"
+                            | "basic"
+                            | "token"
+                            | "apikey"
+                            | "api-key"
+                            | "negotiate"
+                            | "ntlm"
+                            | "vapid"
+                            | "hoba"
+                            | "oauth"
+                    );
+                    let tok2_is_kv = tok2.trim_end_matches('=').contains('=');
+                    if !tok2.is_empty()
+                        && (known_scheme || (!tok1.contains('=') && !tok2_is_kv))
+                    {
+                        val_end = tok2_end;
+                    }
+                }
+            }
+            if !changed {
+                changed = true;
+                out.reserve(input.len());
+            }
+            out.push_str(&input[cursor..val_start]);
+            out.push_str("[REDACTED]");
+            cursor = val_end;
+            i = val_end;
+            continue;
+        }
+        let ch_len = input[i..].chars().next().map_or(1, char::len_utf8);
+        i += ch_len;
+    }
+
+    if changed {
+        out.push_str(&input[cursor..]);
+        out
+    } else {
+        input.to_string()
     }
 }
 
@@ -307,13 +421,30 @@ fn redact_kv_prefixes(input: &str, needles: &[&str]) -> String {
                 rebuilt.push_str(&out[cursor..key_end]);
                 rebuilt.push_str("[REDACTED]");
                 let mut val_end = key_end;
-                for ch in out[key_end..].chars() {
-                    if ch.is_whitespace()
-                        || matches!(ch, ',' | ';' | ')' | '&' | '"' | '\'' | '}')
-                    {
-                        break;
+                if needle.eq_ignore_ascii_case("private_pos=")
+                    && out[key_end..].starts_with('(')
+                {
+                    let mut depth = 0i32;
+                    for ch in out[key_end..].chars() {
+                        val_end += ch.len_utf8();
+                        if ch == '(' {
+                            depth += 1;
+                        } else if ch == ')' {
+                            depth -= 1;
+                            if depth <= 0 {
+                                break;
+                            }
+                        }
                     }
-                    val_end += ch.len_utf8();
+                } else {
+                    for ch in out[key_end..].chars() {
+                        if ch.is_whitespace()
+                            || matches!(ch, ',' | ';' | ')' | '&' | '"' | '\'' | '}')
+                        {
+                            break;
+                        }
+                        val_end += ch.len_utf8();
+                    }
                 }
                 cursor = val_end;
                 scan = val_end;
@@ -488,17 +619,55 @@ pub fn nearest_rank_percentile(samples: &[f64], fraction: f64) -> Option<f64> {
     if samples.is_empty() || !fraction.is_finite() || !(0.0..=1.0).contains(&fraction) {
         return None;
     }
-    let mut sorted: Vec<f64> = samples.iter().copied().filter(|v| v.is_finite()).collect();
-    if sorted.is_empty() {
+    let mut vals: Vec<f64> = samples.iter().copied().filter(|v| v.is_finite()).collect();
+    if vals.is_empty() {
         return None;
     }
-    sorted.sort_by(f64::total_cmp);
-    if fraction == 0.0 {
-        return Some(sorted[0]);
+    let idx = if fraction == 0.0 {
+        0
+    } else {
+        (((vals.len() as f64) * fraction).ceil() as usize).clamp(1, vals.len()) - 1
+    };
+    let (_, nth, _) = vals.select_nth_unstable_by(idx, f64::total_cmp);
+    Some(*nth)
+}
+
+/// Computes multiple exact nearest-rank percentiles in a single pass with one buffer copy.
+pub fn nearest_rank_percentiles(samples: &[f64], fractions: &[f64]) -> Option<Vec<f64>> {
+    if samples.is_empty()
+        || fractions.is_empty()
+        || fractions
+            .iter()
+            .any(|f| !f.is_finite() || !(0.0..=1.0).contains(f))
+    {
+        return None;
     }
-    let rank = ((sorted.len() as f64) * fraction).ceil() as usize;
-    let idx = rank.clamp(1, sorted.len()) - 1;
-    Some(sorted[idx])
+    let mut vals: Vec<f64> = samples.iter().copied().filter(|v| v.is_finite()).collect();
+    if vals.is_empty() {
+        return None;
+    }
+    let mut order: Vec<(usize, usize)> = fractions
+        .iter()
+        .enumerate()
+        .map(|(i, &f)| {
+            let idx = if f == 0.0 {
+                0
+            } else {
+                (((vals.len() as f64) * f).ceil() as usize).clamp(1, vals.len()) - 1
+            };
+            (idx, i)
+        })
+        .collect();
+    order.sort_unstable_by_key(|&(idx, _)| idx);
+    let mut out = vec![0.0; fractions.len()];
+    let mut start = 0usize;
+    for (idx, orig_i) in order {
+        let local = idx - start;
+        let (_, nth, _) = vals[start..].select_nth_unstable_by(local, f64::total_cmp);
+        out[orig_i] = *nth;
+        start = idx;
+    }
+    Some(out)
 }
 
 /// Ordered presentation degradation knobs (`docs/logic/18.2`).
@@ -655,5 +824,34 @@ mod tests {
         assert_eq!(ctl.update(&[20.0; 20]), DegradationLevel::ReduceShadowRange);
         assert_eq!(ctl.update(&[10.0; 20]), DegradationLevel::ReduceShadowRange);
         assert_eq!(ctl.update(&[10.0; 20]), DegradationLevel::ReduceOptionalEffects);
+    }
+
+    #[test]
+    fn redact_authorization_and_coordinates() {
+        let out = StructuredLogger::redact_sensitive(
+            "Authorization: Bearer live-secret-token user=ok",
+        );
+        assert_eq!(out, "Authorization: [REDACTED] user=ok");
+        assert!(!out.contains("live-secret-token"));
+
+        let basic = StructuredLogger::redact_sensitive(
+            "Authorization: Basic dXNlcjpwYXNz==, status=401",
+        );
+        assert_eq!(basic, "Authorization: [REDACTED], status=401");
+
+        let digest = StructuredLogger::redact_sensitive(
+            "Authorization: Digest username=\"alice\", response=\"deadbeef\"; ok",
+        );
+        assert!(!digest.contains("deadbeef"));
+        assert!(!digest.contains("alice"));
+
+        let json = StructuredLogger::redact_sensitive(
+            "{\"authorization\": \"Bearer json-secret\", \"private_key\": \"abc\"}",
+        );
+        assert!(!json.contains("json-secret"));
+        assert!(!json.contains("abc"));
+
+        let pos = StructuredLogger::redact_sensitive("private_pos=(1.0, 2.0, 3.0) safe");
+        assert_eq!(pos, "private_pos=[REDACTED] safe");
     }
 }

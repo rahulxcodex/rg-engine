@@ -158,7 +158,13 @@ impl UpgradeManager {
     }
 
     /// Rolls back to the previous known-good manifest if startup/validation of the new release fails.
+    /// Refuses rolling back underneath active pinned sessions (`docs/logic/10.4`).
     pub fn rollback(&mut self) -> Result<u64, AssetError> {
+        if !self.pinned_sessions.is_empty() {
+            return Err(AssetError::Invalid(
+                "cannot roll back manifest while active sessions remain pinned".into(),
+            ));
+        }
         let Some(prev) = self.previous_good.take() else {
             return Err(AssetError::Missing(
                 "rollback failed: no previous compatible manifest pinned".into(),

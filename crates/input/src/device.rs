@@ -347,18 +347,22 @@ pub enum RawInputEvent {
 
 impl RawInputEvent {
     /// Returns `true` if this event is a replaceable continuous sample safe to evict under overflow.
-    const fn is_replaceable(&self) -> bool {
-        matches!(
-            self,
+    /// Trigger axis zero/release samples are protected so Fire/Aim never stick held.
+    fn is_replaceable(&self) -> bool {
+        match self {
             Self::MouseMotion { .. }
-                | Self::MouseWheel { .. }
-                | Self::GamepadAxis { .. }
-                | Self::Gyroscope { .. }
-                | Self::Touch {
-                    phase: TouchPhase::Moved,
-                    ..
-                }
-        )
+            | Self::MouseWheel { .. }
+            | Self::Gyroscope { .. }
+            | Self::Touch {
+                phase: TouchPhase::Moved,
+                ..
+            } => true,
+            Self::GamepadAxis { axis, value, .. } => {
+                !matches!(axis, GamepadAxis::LeftTrigger | GamepadAxis::RightTrigger)
+                    || *value > 0.05
+            }
+            _ => false,
+        }
     }
 }
 

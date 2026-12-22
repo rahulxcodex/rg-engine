@@ -847,4 +847,98 @@ mod tests {
                 .is_err()
         );
     }
+
+    #[test]
+    fn hiz_pyramid_max_reduction_occludes_only_strictly_behind_tiles() {
+        let mut hiz = HiZPyramid::build(4, 4, &[0.5; 16]);
+        assert!(hiz.is_occluded(0, 0, 3, 3, 0.7));
+        assert!(!hiz.is_occluded(0, 0, 3, 3, 0.4));
+        hiz.invalidate();
+        assert!(!hiz.is_occluded(0, 0, 3, 3, 0.99));
+    }
+}
+
+/// Hierarchical max-depth pyramid (`docs/logic/01-rendering.md` §01.2) for conservative
+/// software/readback occlusion testing with ordinary `[0, 1]` depth.
+#[derive(Debug, Clone)]
+pub struct HiZPyramid {
+    mips: Vec<(usize, usize, Vec<f32>)>,
+    valid: bool,
+}
+
+impl HiZPyramid {
+    /// Builds a max-depth mip chain from opaque scene depth `[0.0, 1.0]`.
+    pub fn build(width: usize, height: usize, depth: &[f32]) -> Self {
+        if width == 0 || height == 0 || depth.len() < width * height {
+            return Self {
+                mips: Vec::new(),
+                valid: false,
+            };
+        }
+        let mut mips = vec![(width, height, depth[..width * height].to_vec())];
+        while let Some(&(w, h, ref prev)) = mips.last() {
+            if w <= 1 && h <= 1 {
+                break;
+            }
+            let nw = w.div_ceil(2);
+            let nh = h.div_ceil(2);
+            let mut next = vec![0.0_f32; nw * nh];
+            for y in 0..nh {
+                for x in 0..nw {
+                    let mut m = 0.0_f32;
+                    for dy in 0..2 {
+                        for dx in 0..2 {
+                            let sx = (x * 2 + dx).min(w - 1);
+                            let sy = (y * 2 + dy).min(h - 1);
+                            let v = prev[sy * w + sx];
+                            // Missing/non-finite depth stays conservative (1.0 = unoccluded).
+                            m = m.max(if v.is_finite() { v.clamp(0.0, 1.0) } else { 1.0 });
+                        }
+                    }
+                    next[y * nw + x] = m;
+                }
+            }
+            mips.push((nw, nh, next));
+        }
+        Self { mips, valid: true }
+    }
+
+    /// Invalidates cached occlusion results (must be called on camera cuts or door openings).
+    pub fn invalidate(&mut self) {
+        self.valid = false;
+    }
+
+    /// Conservatively returns `true` only when `nearest_depth` lies strictly behind the
+    /// coarsest covering mip tile with bias. Returns `false` when invalidated or missing.
+    pub fn is_occluded(
+        &self,
+        min_x: usize,
+        min_y: usize,
+        max_x: usize,
+        max_y: usize,
+        nearest_depth: f32,
+    ) -> bool {
+        if !self.valid || self.mips.is_empty() || !nearest_depth.is_finite() {
+            return false;
+        }
+        let (w0, h0, _) = self.mips[0];
+        if min_x > max_x || min_y > max_y || max_x >= w0 || max_y >= h0 {
+            return false;
+        }
+        let span = (max_x - min_x + 1).max(max_y - min_y + 1);
+        let level = (usize::BITS - span.leading_zeros()).saturating_sub(1) as usize;
+        let level = level.min(self.mips.len() - 1);
+        let (wl, hl, ref data) = self.mips[level];
+        let x0 = (min_x >> level).min(wl - 1);
+        let x1 = (max_x >> level).min(wl - 1);
+        let y0 = (min_y >> level).min(hl - 1);
+        let y1 = (max_y >> level).min(hl - 1);
+        let mut furthest_occluder = 0.0_f32;
+        for y in y0..=y1 {
+            for x in x0..=x1 {
+                furthest_occluder = furthest_occluder.max(data[y * wl + x]);
+            }
+        }
+        nearest_depth > furthest_occluder + 1e-4
+    }
 }

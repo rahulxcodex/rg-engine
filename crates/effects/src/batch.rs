@@ -230,3 +230,66 @@ pub fn resolve_effect_batch(
         duplicate_contacts: dup_count,
     }
 }
+
+/// Rolling-window damage contributor tracker for elimination assists (`15.1`).
+#[derive(Debug, Default, Clone)]
+pub struct AssistTracker {
+    window_ticks: u64,
+    // victim -> (attacker -> (last_hit_tick, accumulated_damage))
+    entries: BTreeMap<EntityId, BTreeMap<EntityId, (u64, i64)>>,
+}
+
+impl AssistTracker {
+    /// Creates an assist tracker retaining contributions for `window_ticks`.
+    pub const fn new(window_ticks: u64) -> Self {
+        Self {
+            window_ticks,
+            entries: BTreeMap::new(),
+        }
+    }
+
+    /// Records positive post-protection damage dealt by `attacker` to `victim` at `tick`.
+    pub fn record(&mut self, tick: u64, victim: EntityId, attacker: EntityId, damage: i64) {
+        if damage <= 0 || victim == attacker {
+            return;
+        }
+        let slot = self
+            .entries
+            .entry(victim)
+            .or_default()
+            .entry(attacker)
+            .or_insert((tick, 0));
+        if tick.saturating_sub(slot.0) > self.window_ticks {
+            *slot = (tick, damage);
+        } else {
+            slot.0 = slot.0.max(tick);
+            slot.1 = slot.1.saturating_add(damage);
+        }
+    }
+
+    /// Consumes and returns sorted assisting attackers (excluding `killer`) meeting `min_damage`.
+    pub fn take_assists(
+        &mut self,
+        tick: u64,
+        victim: EntityId,
+        killer: EntityId,
+        min_damage: i64,
+    ) -> Vec<EntityId> {
+        let Some(map) = self.entries.remove(&victim) else {
+            return Vec::new();
+        };
+        map.into_iter()
+            .filter_map(|(attacker, (last_tick, dmg))| {
+                (attacker != killer
+                    && tick.saturating_sub(last_tick) <= self.window_ticks
+                    && dmg >= min_damage)
+                    .then_some(attacker)
+            })
+            .collect()
+    }
+
+    /// Clears all tracked contributions (e.g., on round reset).
+    pub fn clear(&mut self) {
+        self.entries.clear();
+    }
+}

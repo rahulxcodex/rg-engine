@@ -77,6 +77,100 @@ pub fn order_passes(
     Ok(result)
 }
 
+/// Assignment of non-overlapping transient frame-graph resources onto shared physical slots.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TransientAliasPlan {
+    /// Mapping from logical resource key to shared physical slot index.
+    pub slot_for_resource: BTreeMap<&'static str, usize>,
+    /// Minimum physical slot count needed per [`Format`].
+    pub slots_per_format: BTreeMap<FormatKey, usize>,
+}
+
+/// Orderable wrapper around [`Format`] for deterministic alias maps.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum FormatKey {
+    /// Depth buffer format.
+    Depth,
+    /// Linear HDR color buffer format.
+    LinearHdr,
+    /// Final output format.
+    Output,
+}
+
+impl From<Format> for FormatKey {
+    fn from(value: Format) -> Self {
+        match value {
+            Format::Depth => Self::Depth,
+            Format::LinearHdr => Self::LinearHdr,
+            Format::Output => Self::Output,
+        }
+    }
+}
+
+/// Computes resource lifetime intervals `[first_pass, last_pass]` along `ordered` passes
+/// and greedily aliases non-overlapping transient resources of matching format onto shared slots.
+pub fn plan_transient_aliases(
+    imports: &[Resource],
+    passes: &[Pass],
+    ordered: &[&'static str],
+) -> Result<TransientAliasPlan, RenderError> {
+    let pass_map: BTreeMap<&'static str, &Pass> = passes.iter().map(|p| (p.key, p)).collect();
+    let import_keys: BTreeSet<&'static str> = imports.iter().map(|r| r.key).collect();
+    let mut lifetimes: BTreeMap<&'static str, (FormatKey, usize, usize)> = BTreeMap::new();
+
+    for (step, &name) in ordered.iter().enumerate() {
+        let pass = pass_map
+            .get(name)
+            .ok_or_else(|| RenderError::Missing(name.into()))?;
+        for res in pass.writes {
+            if import_keys.contains(res.key) {
+                continue;
+            }
+            lifetimes
+                .entry(res.key)
+                .and_modify(|entry| entry.2 = entry.2.max(step))
+                .or_insert((FormatKey::from(res.format), step, step));
+        }
+        for res in pass.reads {
+            if import_keys.contains(res.key) {
+                continue;
+            }
+            if let Some(entry) = lifetimes.get_mut(res.key) {
+                entry.2 = entry.2.max(step);
+            }
+        }
+    }
+
+    let mut ordered_items: Vec<(&'static str, FormatKey, usize, usize)> = lifetimes
+        .into_iter()
+        .map(|(k, (f, s, e))| (k, f, s, e))
+        .collect();
+    ordered_items.sort_by_key(|&(k, f, s, _)| (f, s, k));
+
+    let mut slot_end: BTreeMap<FormatKey, Vec<usize>> = BTreeMap::new();
+    let mut slot_for_resource = BTreeMap::new();
+    for (key, fmt, start, end) in ordered_items {
+        let pool = slot_end.entry(fmt).or_default();
+        if let Some((slot_idx, last)) = pool.iter_mut().enumerate().find(|(_, last)| **last < start)
+        {
+            *last = end;
+            slot_for_resource.insert(key, slot_idx);
+        } else {
+            let slot_idx = pool.len();
+            pool.push(end);
+            slot_for_resource.insert(key, slot_idx);
+        }
+    }
+    let slots_per_format = slot_end
+        .into_iter()
+        .map(|(fmt, vec)| (fmt, vec.len()))
+        .collect();
+    Ok(TransientAliasPlan {
+        slot_for_resource,
+        slots_per_format,
+    })
+}
+
 /// First and last ordered pass index during which a transient frame-graph resource is live (`logic/01.3`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TransientLifetime {
@@ -135,4 +229,25 @@ pub fn compute_transient_lifetimes(
         }
     }
     Ok(lifetimes.into_values().collect())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn transient_aliasing_reuses_non_overlapping_hdr_slots() {
+        const A: Resource = Resource { key: "a", format: Format::LinearHdr };
+        const B: Resource = Resource { key: "b", format: Format::LinearHdr };
+        const C: Resource = Resource { key: "c", format: Format::LinearHdr };
+        let passes = [
+            Pass { key: "p0", reads: &[], writes: &[A] },
+            Pass { key: "p1", reads: &[A], writes: &[B] },
+            Pass { key: "p2", reads: &[B], writes: &[C] },
+        ];
+        let order = order_passes(&[], &passes).unwrap();
+        let plan = plan_transient_aliases(&[], &passes, &order).unwrap();
+        assert_eq!(plan.slots_per_format.get(&FormatKey::LinearHdr), Some(&2));
+        assert_eq!(plan.slot_for_resource["a"], plan.slot_for_resource["c"]);
+    }
 }

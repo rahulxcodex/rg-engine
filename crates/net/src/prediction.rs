@@ -218,6 +218,197 @@ impl AdaptiveInterpDelay {
     }
 }
 
+/// Sliding-window 64-packet ack/sequence bitfield (RFC-1982 wrap-safe).
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct SequenceAckWindow {
+    /// Latest received sequence number.
+    pub latest_ack: u32,
+    /// Bit `i` set means `latest_ack - 1 - i` was received.
+    pub ack_bits: u64,
+    initialized: bool,
+}
+
+impl SequenceAckWindow {
+    /// Records arrival of `seq`, returning `false` on duplicates or packets older than 64 behind.
+    pub fn record(&mut self, seq: u32) -> bool {
+        if !self.initialized {
+            self.initialized = true;
+            self.latest_ack = seq;
+            self.ack_bits = 0;
+            return true;
+        }
+        let diff = seq.wrapping_sub(self.latest_ack) as i32;
+        if diff == 0 {
+            return false;
+        }
+        if diff > 0 {
+            let shift = diff as u32;
+            if shift > 64 {
+                self.ack_bits = 0;
+            } else if shift == 64 {
+                self.ack_bits = 1u64 << 63;
+            } else {
+                self.ack_bits = (self.ack_bits << shift) | (1u64 << (shift - 1));
+            }
+            self.latest_ack = seq;
+            true
+        } else {
+            let age = (-diff) as u32;
+            if age > 64 {
+                return false;
+            }
+            let mask = 1u64 << (age - 1);
+            if self.ack_bits & mask != 0 {
+                return false;
+            }
+            self.ack_bits |= mask;
+            true
+        }
+    }
+
+    /// Returns `true` if `seq` is acknowledged by this window.
+    pub fn is_acked(&self, seq: u32) -> bool {
+        if !self.initialized {
+            return false;
+        }
+        if seq == self.latest_ack {
+            return true;
+        }
+        let diff = self.latest_ack.wrapping_sub(seq) as i32;
+        if diff > 0 && diff <= 64 {
+            (self.ack_bits & (1u64 << (diff - 1))) != 0
+        } else {
+            false
+        }
+    }
+}
+
+/// Transport timing estimator combining EWMA SRTT, RFC 3550 interarrival jitter,
+/// and Jacobson/Karels RTO (`SRTT + max(clock_granularity, 4 * RTTVAR)`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct NetTimingEstimator {
+    /// Smoothed round-trip time (ms).
+    pub srtt_ms: f64,
+    /// RTT variation (ms).
+    pub rttvar_ms: f64,
+    /// Retransmission timeout (ms).
+    pub rto_ms: f64,
+    /// RFC 3550 smoothed interarrival jitter (ms).
+    pub jitter_ms: f64,
+    initialized: bool,
+    last_transit_ms: Option<f64>,
+}
+
+impl Default for NetTimingEstimator {
+    fn default() -> Self {
+        Self {
+            srtt_ms: 0.0,
+            rttvar_ms: 0.0,
+            rto_ms: 250.0,
+            jitter_ms: 0.0,
+            initialized: false,
+            last_transit_ms: None,
+        }
+    }
+}
+
+impl NetTimingEstimator {
+    /// Updates SRTT, RTTVAR, and RTO from one RTT measurement (ms).
+    pub fn observe_rtt(&mut self, rtt_ms: f64) {
+        if !rtt_ms.is_finite() || rtt_ms < 0.0 {
+            return;
+        }
+        if !self.initialized {
+            self.initialized = true;
+            self.srtt_ms = rtt_ms;
+            self.rttvar_ms = rtt_ms * 0.5;
+        } else {
+            let err = (self.srtt_ms - rtt_ms).abs();
+            self.rttvar_ms = 0.75 * self.rttvar_ms + 0.25 * err;
+            self.srtt_ms = 0.875 * self.srtt_ms + 0.125 * rtt_ms;
+        }
+        self.rto_ms = (self.srtt_ms + (4.0 * self.rttvar_ms).max(16.67)).clamp(50.0, 2_000.0);
+    }
+
+    /// Updates RFC 3550 jitter from one-way transit delay `arrival_ms - send_ms`.
+    pub fn observe_transit(&mut self, transit_ms: f64) {
+        if !transit_ms.is_finite() {
+            return;
+        }
+        if let Some(prev) = self.last_transit_ms {
+            let d = (transit_ms - prev).abs();
+            self.jitter_ms += (d - self.jitter_ms) / 16.0;
+        }
+        self.last_transit_ms = Some(transit_ms);
+    }
+}
+
+/// Visual reconciliation smoother separating hard simulation correction from decayed display offset.
+#[derive(Debug, Default, Clone, Copy, PartialEq)]
+pub struct VisualCorrectionSmoother {
+    /// Current cosmetic render offset added to the authoritative sim position.
+    pub offset: glam::Vec3,
+}
+
+impl VisualCorrectionSmoother {
+    /// Records a server reconciliation error; hard-snaps above `snap_threshold_m`.
+    pub fn apply_correction(&mut self, sim_delta: glam::Vec3, snap_threshold_m: f32) {
+        if !sim_delta.is_finite() || sim_delta.length() > snap_threshold_m.max(0.1) {
+            self.offset = glam::Vec3::ZERO;
+        } else {
+            self.offset -= sim_delta;
+        }
+    }
+
+    /// Exponentially decays the visual offset toward zero over `dt_sec`.
+    pub fn step(&mut self, decay_rate_per_sec: f32, dt_sec: f32) -> glam::Vec3 {
+        if dt_sec.is_finite() && dt_sec > 0.0 {
+            let factor = (-decay_rate_per_sec.max(0.1) * dt_sec).exp();
+            self.offset *= factor;
+            if self.offset.length_squared() < 1e-8 {
+                self.offset = glam::Vec3::ZERO;
+            }
+        }
+        self.offset
+    }
+}
+
+/// Timestamped remote actor snapshot for Hermite interpolation and clamped extrapolation (`09.4`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct RemoteSample {
+    /// Server time in seconds.
+    pub time_sec: f64,
+    /// Position in meters.
+    pub pos: glam::Vec3,
+    /// Linear velocity in m/s.
+    pub vel: glam::Vec3,
+    /// Spawn/teleport generation (never interpolate across changes).
+    pub spawn_gen: u32,
+}
+
+/// Evaluates a remote actor's interpolated pose using cubic Hermite splines between
+/// bracketing samples, or clamps linear extrapolation to `max_extrapolate_sec`.
+pub fn interpolate_remote(a: RemoteSample, b: RemoteSample, render_time_sec: f64, max_extrapolate_sec: f64) -> glam::Vec3 {
+    if a.spawn_gen != b.spawn_gen || b.time_sec <= a.time_sec {
+        return b.pos;
+    }
+    let dt = b.time_sec - a.time_sec;
+    if render_time_sec <= b.time_sec {
+        let t = ((render_time_sec - a.time_sec) / dt).clamp(0.0, 1.0) as f32;
+        let t2 = t * t;
+        let t3 = t2 * t;
+        let h00 = 2.0 * t3 - 3.0 * t2 + 1.0;
+        let h10 = t3 - 2.0 * t2 + t;
+        let h01 = -2.0 * t3 + 3.0 * t2;
+        let h11 = t3 - t2;
+        let dtf = dt as f32;
+        a.pos * h00 + a.vel * (h10 * dtf) + b.pos * h01 + b.vel * (h11 * dtf)
+    } else {
+        let extra = (render_time_sec - b.time_sec).min(max_extrapolate_sec.max(0.0)) as f32;
+        b.pos + b.vel * extra
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -473,5 +664,18 @@ mod tests {
             history.query_target(12, 12, 0, target.id, 1).unwrap(),
             Some(target)
         );
+    }
+
+    #[test]
+    fn sequence_ack_window_preserves_packet_at_shift_64() {
+        let mut window = SequenceAckWindow::default();
+        assert!(window.record(0));
+        assert!(window.record(64));
+        assert!(window.is_acked(64));
+        assert!(window.is_acked(0));
+        assert!(!window.record(0));
+        assert!(window.record(65));
+        assert!(!window.is_acked(0));
+        assert!(window.is_acked(64));
     }
 }

@@ -119,6 +119,109 @@ impl ActiveThrowable {
     }
 }
 
+/// Physical projectile parameters for drag, gravity drop, material penetration, and ricochet (`14.3`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BallisticProfile {
+    /// Gravity acceleration magnitude in m/s².
+    pub gravity: f32,
+    /// Linear aerodynamic drag coefficient (`1/s`).
+    pub drag: f32,
+    /// Remaining penetration budget (arbitrary material thickness units).
+    pub penetration_power: f32,
+    /// Maximum grazing angle (radians) from surface tangent eligible for ricochet.
+    pub ricochet_max_angle_rad: f32,
+    /// Energy retention multiplier on ricochet (`[0, 1]`).
+    pub ricochet_retention: f32,
+}
+
+/// Live ballistic projectile stepped deterministically in world space (`14.3`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ActiveProjectile {
+    /// Current position (meters).
+    pub position: Vec3,
+    /// Current velocity (m/s).
+    pub velocity: Vec3,
+    /// Remaining penetration power.
+    pub remaining_penetration: f32,
+    /// Remaining lifetime ticks.
+    pub ticks_left: u32,
+    /// Whether the projectile is still active.
+    pub alive: bool,
+}
+
+impl ActiveProjectile {
+    /// Integrates one fixed step with semi-implicit Euler + exponential drag.
+    /// Returns the swept `(prev_pos, next_pos)` segment to test against geometry.
+    pub fn step(&mut self, profile: BallisticProfile, dt_sec: f32) -> (Vec3, Vec3) {
+        let prev = self.position;
+        if !self.alive || self.ticks_left == 0 || !dt_sec.is_finite() || dt_sec <= 0.0 {
+            self.alive = false;
+            return (prev, prev);
+        }
+        self.ticks_left -= 1;
+        let damp = (-profile.drag.max(0.0) * dt_sec).exp();
+        self.velocity *= damp;
+        self.velocity.y -= profile.gravity * dt_sec;
+        self.position += self.velocity * dt_sec;
+        if self.ticks_left == 0 {
+            self.alive = false;
+        }
+        (prev, self.position)
+    }
+
+    /// Resolves surface impact: ricochets on shallow grazing angles, penetrates if budget suffices,
+    /// otherwise stops the projectile.
+    pub fn resolve_impact(
+        &mut self,
+        profile: BallisticProfile,
+        normal: Vec3,
+        material_resistance: f32,
+    ) -> &'static str {
+        let Some(n) = normal.try_normalize() else {
+            self.alive = false;
+            return "stop";
+        };
+        let speed = self.velocity.length();
+        if speed > 1e-4 {
+            let dir = self.velocity / speed;
+            let graze = (-dir.dot(n)).clamp(0.0, 1.0).asin();
+            if graze <= profile.ricochet_max_angle_rad {
+                let refl = dir - n * (2.0 * dir.dot(n));
+                self.velocity = refl * (speed * profile.ricochet_retention.clamp(0.0, 1.0));
+                return "ricochet";
+            }
+        }
+        if self.remaining_penetration >= material_resistance && material_resistance >= 0.0 {
+            self.remaining_penetration -= material_resistance;
+            let atten = (1.0 - (material_resistance / profile.penetration_power.max(1e-3))).clamp(0.2, 1.0);
+            self.velocity *= atten;
+            return "penetrate";
+        }
+        self.alive = false;
+        "stop"
+    }
+}
+
+/// Predicts a deterministic preview arc for throwables using identical Euler integration as [`ActiveThrowable`].
+pub fn predict_trajectory(
+    origin: Vec3,
+    initial_velocity: Vec3,
+    gravity: f32,
+    dt_sec: f32,
+    steps: usize,
+) -> Vec<Vec3> {
+    let mut pos = origin;
+    let mut vel = initial_velocity;
+    let mut pts = Vec::with_capacity(steps.saturating_add(1));
+    pts.push(pos);
+    for _ in 0..steps {
+        vel.y -= gravity * dt_sec;
+        pos += vel * dt_sec;
+        pts.push(pos);
+    }
+    pts
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -230,6 +333,36 @@ mod tests {
         assert_eq!(inst.tick(&def, 20, true, true, false), None);
         assert_eq!(inst.tick(&def, 49, false, false, false), Some(2));
         assert_eq!(inst.last_shot_charge_ticks, 10);
+    }
+
+    #[test]
+    fn ballistic_drag_ricochet_penetration_and_trajectory_prediction() {
+        let profile = BallisticProfile {
+            gravity: 9.81,
+            drag: 0.5,
+            penetration_power: 10.0,
+            ricochet_max_angle_rad: 0.25,
+            ricochet_retention: 0.8,
+        };
+        let mut p = ActiveProjectile {
+            position: Vec3::ZERO,
+            velocity: Vec3::new(100.0, -5.0, 0.0),
+            remaining_penetration: 10.0,
+            ticks_left: 10,
+            alive: true,
+        };
+        let (prev, next) = p.step(profile, 1.0 / 60.0);
+        assert!(next.x > prev.x && p.velocity.x < 100.0);
+        assert_eq!(p.resolve_impact(profile, Vec3::Y, 5.0), "ricochet");
+        assert!(p.velocity.y > 0.0);
+        p.velocity = Vec3::new(0.0, -50.0, 0.0);
+        assert_eq!(p.resolve_impact(profile, Vec3::Y, 6.0), "penetrate");
+        assert_eq!(p.resolve_impact(profile, Vec3::Y, 6.0), "stop");
+        assert!(!p.alive);
+
+        let arc = predict_trajectory(Vec3::ZERO, Vec3::new(5.0, 10.0, 0.0), 9.81, 1.0 / 60.0, 5);
+        assert_eq!(arc.len(), 6);
+        assert!(arc[5].x > arc[0].x);
     }
 
     #[test]

@@ -105,6 +105,12 @@ impl MarkerTracker {
         fired.into_iter().map(|(_, key)| key).collect()
     }
 
+    /// Evicts marker dedup state for one completed action instance to bound memory.
+    pub fn finish_action(&mut self, action: ActionInstanceId) {
+        self.emitted.retain(|k| k.action != action);
+        self.restored_through.remove(&action);
+    }
+
     /// Clears state on action end or new actor generation.
     pub fn clear(&mut self) {
         self.emitted.clear();
@@ -121,6 +127,28 @@ pub fn extract_root_motion(
     let delta = cur_root.translation - prev_root.translation;
     cur_root.translation = Vec3::ZERO;
     (delta, cur_root)
+}
+
+/// Extracts planar XZ translation delta and shortest-arc yaw rotation delta (radians),
+/// keeping vertical `Y` motion on the rendered root pose (`docs/logic/05.4`).
+pub fn extract_root_motion_delta(
+    prev_root: LocalJointPose,
+    mut cur_root: LocalJointPose,
+) -> (Vec3, f32, LocalJointPose) {
+    let dx = cur_root.translation.x - prev_root.translation.x;
+    let dz = cur_root.translation.z - prev_root.translation.z;
+    let prev_yaw = prev_root.rotation.normalize().to_euler(glam::EulerRot::YXZ).0;
+    let cur_yaw = cur_root.rotation.normalize().to_euler(glam::EulerRot::YXZ).0;
+    let mut dyaw = cur_yaw - prev_yaw;
+    while dyaw > std::f32::consts::PI {
+        dyaw -= std::f32::consts::TAU;
+    }
+    while dyaw < -std::f32::consts::PI {
+        dyaw += std::f32::consts::TAU;
+    }
+    cur_root.translation.x = 0.0;
+    cur_root.translation.z = 0.0;
+    (Vec3::new(dx, 0.0, dz), dyaw, cur_root)
 }
 
 #[cfg(test)]

@@ -54,14 +54,16 @@ impl CanonicalTransform {
         Mat4::from_scale_rotation_translation(self.scale, self.rotation, self.translation)
     }
 
-    /// Computes the inverse-transpose normal matrix for transforming normals under nonuniform scale.
+    /// Computes the inverse-transpose normal matrix (`R * diag(1/s)`) for transforming normals
+    /// under nonuniform scale without losing precision at small valid scales.
     pub fn normal_matrix(self) -> Result<Mat3, InfraError> {
-        let linear = Mat3::from_mat4(self.to_matrix());
-        let det = linear.determinant();
-        if !det.is_finite() || det.abs() < 1e-9 {
-            return Err(InfraError::SingularTransform("normal matrix determinant near zero"));
+        if !self.scale.is_finite() || self.scale.min_element() <= 1e-6 || !self.rotation.is_finite()
+        {
+            return Err(InfraError::SingularTransform("degenerate scale or rotation"));
         }
-        let inv_t = linear.inverse().transpose();
+        let rot = Mat3::from_quat(self.rotation.normalize());
+        let inv_s = Vec3::ONE / self.scale;
+        let inv_t = Mat3::from_cols(rot.x_axis * inv_s.x, rot.y_axis * inv_s.y, rot.z_axis * inv_s.z);
         if !inv_t.is_finite() {
             return Err(InfraError::SingularTransform("non-finite normal matrix"));
         }
@@ -121,11 +123,16 @@ pub fn decompose_trs_checked(
     let rotation = Quat::from_mat3(&rot_mat).normalize();
     let result = CanonicalTransform::new(translation, rotation, Vec3::new(sx, sy, sz))?;
 
-    // Check recomposition residual.
+    // Check relative recomposition residual so valid transforms far from origin are accepted.
     let recomposed = result.to_matrix();
     let diff = (recomposed - matrix).to_cols_array();
     let max_err = diff.iter().map(|v| v.abs()).fold(0.0f32, f32::max);
-    if !max_err.is_finite() || max_err > residual_tol {
+    let max_mag = matrix
+        .to_cols_array()
+        .iter()
+        .map(|v| v.abs())
+        .fold(1.0f32, f32::max);
+    if !max_err.is_finite() || max_err > residual_tol * max_mag {
         return Err(InfraError::SingularTransform("recomposition residual exceeds tolerance"));
     }
     Ok(result)
@@ -163,12 +170,16 @@ pub fn safe_normalize(v: Vec3, min_len_eps: f32) -> Option<Vec3> {
     Some(v / len_sq.sqrt())
 }
 
-/// Compares squared distance between `a` and `b` against `max_range` without taking a square root.
+/// Compares squared distance between `a` and `b` against `max_range` in `f64` to avoid overflow.
 pub fn distance_sq_within(a: Vec3, b: Vec3, max_range: f32) -> bool {
     if !a.is_finite() || !b.is_finite() || !max_range.is_finite() || max_range < 0.0 {
         return false;
     }
-    (b - a).length_squared() <= max_range * max_range
+    let dx = f64::from(b.x) - f64::from(a.x);
+    let dy = f64::from(b.y) - f64::from(a.y);
+    let dz = f64::from(b.z) - f64::from(a.z);
+    let r = f64::from(max_range);
+    dx * dx + dy * dy + dz * dz <= r * r
 }
 
 /// Computes facing dot product between two direction vectors (returns `None` if either is degenerate).

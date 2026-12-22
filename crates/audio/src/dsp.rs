@@ -291,12 +291,7 @@ impl BinauralPanner {
         self.shadow_l_smoother.set_target(far_l);
         self.shadow_r_smoother.set_target(far_r);
         self.rear_smoother.set_target(rear_fc);
-        // Update biquad coefficients once per control update instead of every sample.
-        self.head_shadow_l.set_cutoff(self.shadow_l_smoother.current());
-        self.head_shadow_r.set_cutoff(self.shadow_r_smoother.current());
-        let rc = self.rear_smoother.current();
-        self.rear_lpf_l.set_cutoff(rc);
-        self.rear_lpf_r.set_cutoff(rc);
+        self.refresh_filters();
     }
 
     /// Immediately jumps direction and filter cutoffs (used when starting a voice so initial
@@ -328,9 +323,13 @@ impl BinauralPanner {
         let x = sanitize_sample(mono);
         let pan = self.pan_smoother.next_sample().clamp(-1.0, 1.0);
         let signed_itd = self.itd_smoother.next_sample();
-        let _ = self.shadow_l_smoother.next_sample();
-        let _ = self.shadow_r_smoother.next_sample();
-        let _ = self.rear_smoother.next_sample();
+        let fc_l = self.shadow_l_smoother.next_sample();
+        let fc_r = self.shadow_r_smoother.next_sample();
+        let fc_rear = self.rear_smoother.next_sample();
+        self.head_shadow_l.set_cutoff(fc_l);
+        self.head_shadow_r.set_cutoff(fc_r);
+        self.rear_lpf_l.set_cutoff(fc_rear);
+        self.rear_lpf_r.set_cutoff(fc_rear);
 
         // Preserve contralateral energy so ITD remains audible even at hard pan ±1.0.
         let (gl, gr) = EqualPowerPanner::gains(pan * 0.78);
@@ -352,7 +351,7 @@ impl BinauralPanner {
         (sanitize_sample(out_l), sanitize_sample(out_r))
     }
 
-    /// Updates biquad filter coefficients from the smoothed cutoff targets (called once per block).
+    /// Updates biquad filter coefficients from the smoothed cutoff targets.
     pub fn refresh_filters(&mut self) {
         self.head_shadow_l.set_cutoff(self.shadow_l_smoother.current());
         self.head_shadow_r.set_cutoff(self.shadow_r_smoother.current());
@@ -735,7 +734,11 @@ impl PeakLimiter {
             self.idx = 0;
         }
 
-        let peak = sl.abs().max(sr.abs()).max(dl.abs().max(dr.abs()));
+        let mut window_peak = sl.abs().max(sr.abs());
+        for (&bl, &br) in self.delay_l.iter().zip(self.delay_r.iter()) {
+            window_peak = window_peak.max(bl.abs().max(br.abs()));
+        }
+        let peak = window_peak;
         if !self.envelope.is_finite() {
             self.envelope = 0.0;
         }
@@ -784,6 +787,214 @@ impl PeakLimiter {
         self.delay_r.fill(0.0);
         self.idx = 0;
         self.envelope = 0.0;
+    }
+}
+
+/// Parametric distance attenuation curve with smooth cosine fade-to-zero taper near `max_range_m`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum AttenuationCurve {
+    /// Physically inspired `r_ref / max(d, r_ref)` rolloff.
+    InverseSquare,
+    /// Linear rolloff from `r_ref` to `max_range_m`.
+    Linear,
+    /// Logarithmic curve.
+    Logarithmic,
+    /// Smooth cubic Hermite S-curve.
+    SCurve,
+}
+
+impl AttenuationCurve {
+    /// Evaluates smooth attenuation gain in `[0.0, 1.0]` with no hard pop at `max_range_m`.
+    pub fn gain(self, distance_m: f32, ref_dist_m: f32, max_range_m: f32) -> f32 {
+        if !distance_m.is_finite() || !ref_dist_m.is_finite() || !max_range_m.is_finite() {
+            return 0.0;
+        }
+        let r_ref = ref_dist_m.max(0.01);
+        let r_max = max_range_m.max(r_ref + 0.01);
+        if distance_m >= r_max {
+            return 0.0;
+        }
+        let d = distance_m.max(r_ref);
+        let u = ((d - r_ref) / (r_max - r_ref)).clamp(0.0, 1.0);
+        let raw = match self {
+            Self::InverseSquare => r_ref / d,
+            Self::Linear => 1.0 - u,
+            Self::Logarithmic => (1.0 - (1.0 + 9.0 * u).ln() / 10.0_f32.ln()).max(0.0),
+            Self::SCurve => 1.0 - (3.0 * u * u - 2.0 * u * u * u),
+        };
+        let fade_start = 0.85;
+        let taper = if u <= fade_start {
+            1.0
+        } else {
+            let t = (u - fade_start) / (1.0 - fade_start);
+            0.5 * (1.0 + (core::f32::consts::PI * t).cos())
+        };
+        (raw * taper).clamp(0.0, 1.0)
+    }
+}
+
+/// Computes a clamped Doppler pitch multiplier from radial relative velocity.
+pub fn doppler_ratio(
+    source_vel: [f32; 3],
+    listener_vel: [f32; 3],
+    dir_source_to_listener: [f32; 3],
+    max_ratio: f32,
+) -> f32 {
+    let dot = |a: [f32; 3], b: [f32; 3]| a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    let len_sq = dot(dir_source_to_listener, dir_source_to_listener);
+    if !len_sq.is_finite() || len_sq <= 1e-8 {
+        return 1.0;
+    }
+    let inv = len_sq.sqrt().recip();
+    let d = [
+        dir_source_to_listener[0] * inv,
+        dir_source_to_listener[1] * inv,
+        dir_source_to_listener[2] * inv,
+    ];
+    let v_s = dot(source_vel, d).clamp(-SPEED_OF_SOUND_MPS * 0.5, SPEED_OF_SOUND_MPS * 0.5);
+    let v_l = dot(listener_vel, d).clamp(-SPEED_OF_SOUND_MPS * 0.5, SPEED_OF_SOUND_MPS * 0.5);
+    let limit = max_ratio.clamp(1.0, 4.0);
+    ((SPEED_OF_SOUND_MPS - v_l) / (SPEED_OF_SOUND_MPS - v_s)).clamp(1.0 / limit, limit)
+}
+
+/// Soft-knee stereo bus compressor with makeup gain and gain-reduction metering.
+#[derive(Debug, Clone)]
+pub struct BusCompressor {
+    threshold_db: f32,
+    ratio: f32,
+    knee_db: f32,
+    makeup_linear: f32,
+    attack_coeff: f32,
+    release_coeff: f32,
+    envelope_db: f32,
+    last_gr_db: f32,
+}
+
+impl BusCompressor {
+    /// Creates a bus compressor configured for `sample_rate`.
+    pub fn new(
+        sample_rate: u32,
+        threshold_db: f32,
+        ratio: f32,
+        knee_db: f32,
+        attack_ms: f32,
+        release_ms: f32,
+        makeup_db: f32,
+    ) -> Self {
+        let sr = sample_rate.max(4_000) as f32;
+        Self {
+            threshold_db: clamp_finite(threshold_db, -60.0, 0.0, -18.0),
+            ratio: clamp_finite(ratio, 1.0, 20.0, 4.0),
+            knee_db: clamp_finite(knee_db, 0.0, 24.0, 6.0),
+            makeup_linear: 10.0_f32.powf(clamp_finite(makeup_db, -12.0, 24.0, 0.0) / 20.0),
+            attack_coeff: (-1.0 / (clamp_finite(attack_ms, 0.5, 500.0, 10.0) * 0.001 * sr)).exp(),
+            release_coeff: (-1.0 / (clamp_finite(release_ms, 5.0, 2_000.0, 120.0) * 0.001 * sr)).exp(),
+            envelope_db: -96.0,
+            last_gr_db: 0.0,
+        }
+    }
+
+    /// Compresses one stereo pair `(l, r)` in-place without allocating.
+    pub fn process_stereo(&mut self, l: f32, r: f32) -> (f32, f32) {
+        let peak = sanitize_sample(l).abs().max(sanitize_sample(r).abs()).max(1e-5);
+        let in_db = 20.0 * peak.log10();
+        let over = in_db - self.threshold_db;
+        let half_knee = self.knee_db * 0.5;
+        let target_gr = if over <= -half_knee {
+            0.0
+        } else if over >= half_knee {
+            over * (1.0 / self.ratio - 1.0)
+        } else {
+            let x = over + half_knee;
+            ((1.0 / self.ratio - 1.0) * x * x) / (2.0 * self.knee_db.max(1e-4))
+        };
+        let coeff = if target_gr < self.last_gr_db {
+            self.attack_coeff
+        } else {
+            self.release_coeff
+        };
+        self.last_gr_db = target_gr + coeff * (self.last_gr_db - target_gr);
+        self.envelope_db = in_db;
+        let gain = 10.0_f32.powf(self.last_gr_db / 20.0) * self.makeup_linear;
+        (sanitize_sample(l * gain), sanitize_sample(r * gain))
+    }
+
+    /// Returns the most recent applied gain reduction in dB (`<= 0.0`).
+    pub const fn gain_reduction_db(&self) -> f32 {
+        self.last_gr_db
+    }
+}
+
+/// 8×8 Householder Feedback Delay Network (FDN) reverb parameterized by room volume and RT60.
+#[derive(Debug, Clone)]
+pub struct FdnReverb {
+    lines: [Vec<f32>; 8],
+    cursors: [usize; 8],
+    lp_state: [f32; 8],
+    gains: [f32; 8],
+    damp: f32,
+}
+
+impl FdnReverb {
+    const BASE_PRIMES_48K: [usize; 8] = [673, 761, 887, 1019, 1181, 1361, 1559, 1787];
+
+    /// Builds an 8-line Householder FDN tuned to `sample_rate`, `rt60_sec`, and room scale.
+    pub fn new(sample_rate: u32, room_scale: f32, rt60_sec: f32, damping: f32) -> Self {
+        let sr_ratio = sample_rate.max(8_000) as f32 / 48_000.0;
+        let scale = clamp_finite(room_scale, 0.35, 3.0, 1.0);
+        let lines = core::array::from_fn(|i| {
+            let len = ((Self::BASE_PRIMES_48K[i] as f32 * sr_ratio * scale).round() as usize).max(16);
+            vec![0.0; len]
+        });
+        let mut reverb = Self {
+            lines,
+            cursors: [0; 8],
+            lp_state: [0.0; 8],
+            gains: [0.5; 8],
+            damp: clamp_finite(damping, 0.0, 0.92, 0.35),
+        };
+        reverb.set_rt60(sample_rate, rt60_sec, damping);
+        reverb
+    }
+
+    /// Recomputes per-line feedback gains `10^(-3 * delay_sec / rt60)` for target decay time.
+    pub fn set_rt60(&mut self, sample_rate: u32, rt60_sec: f32, damping: f32) {
+        let sr = sample_rate.max(8_000) as f32;
+        let rt60 = clamp_finite(rt60_sec, 0.15, 12.0, 1.2);
+        self.damp = clamp_finite(damping, 0.0, 0.92, 0.35);
+        for (i, line) in self.lines.iter().enumerate() {
+            let delay_sec = line.len() as f32 / sr;
+            self.gains[i] = 10.0_f32.powf(-3.0 * delay_sec / rt60).clamp(0.0, 0.97);
+        }
+    }
+
+    /// Processes a stereo input sample pair into decorrelated diffuse stereo reverb output.
+    pub fn process_stereo(&mut self, l: f32, r: f32) -> (f32, f32) {
+        let mono = 0.5 * (sanitize_sample(l) + sanitize_sample(r));
+        let mut y = [0.0_f32; 8];
+        let mut sum = 0.0_f32;
+        for i in 0..8 {
+            let raw = self.lines[i][self.cursors[i]];
+            let filt = raw * (1.0 - self.damp) + self.lp_state[i] * self.damp;
+            self.lp_state[i] = if filt.abs() < DENORMAL_FLUSH_THRESHOLD { 0.0 } else { filt };
+            let scaled = self.lp_state[i] * self.gains[i];
+            y[i] = scaled;
+            sum += scaled;
+        }
+        // Energy-preserving Householder matrix: H = I - (2/N) * 1 * 1^T.
+        let coeff = sum * (2.0 / 8.0);
+        for i in 0..8 {
+            let sign = if i & 1 == 0 { 1.0 } else { -1.0 };
+            let next_in = sanitize_sample(y[i] - coeff + mono * 0.25 * sign);
+            self.lines[i][self.cursors[i]] = next_in;
+            self.cursors[i] += 1;
+            if self.cursors[i] >= self.lines[i].len() {
+                self.cursors[i] = 0;
+            }
+        }
+        let out_l = (y[0] + y[2] + y[4] + y[6]) * 0.35;
+        let out_r = (y[1] + y[3] + y[5] + y[7]) * 0.35;
+        (sanitize_sample(out_l), sanitize_sample(out_r))
     }
 }
 

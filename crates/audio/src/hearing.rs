@@ -633,3 +633,39 @@ impl SoundPropagationEngine {
         }
     }
 }
+
+/// Extended portal acoustic geometry enabling area-weighted energy-domain transmission
+/// (`-10*log10((1-f)*T_closed + f*T_open)`) and edge-diffraction loss without changing
+/// [`rg_core::PortalAcousticState::current_loss_db`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PortalGeometry {
+    /// Closed-door transmission loss in dB (`>= 0`).
+    pub closed_loss_db: f32,
+    /// Open-portal loss in dB (`>= 0`).
+    pub open_loss_db: f32,
+    /// Fraction of portal opening in `[0.0, 1.0]`.
+    pub open_fraction: f32,
+    /// Normalized portal face normal.
+    pub normal: Vec3,
+}
+
+impl PortalGeometry {
+    /// Computes physically motivated energy-domain transmission loss (dB) plus mild
+    /// off-axis diffraction attenuation for grazing listener angles.
+    pub fn effective_loss_db(&self, dir_to_listener: Vec3) -> f32 {
+        let f = self.open_fraction.clamp(0.0, 1.0);
+        let t_closed = 10.0_f32.powf(-self.closed_loss_db.max(0.0) / 10.0);
+        let t_open = 10.0_f32.powf(-self.open_loss_db.max(0.0) / 10.0);
+        let t_eff = ((1.0 - f) * t_closed + f * t_open).max(1e-6);
+        let trans_db = -10.0 * t_eff.log10();
+        let diff_db = if let (Some(n), Some(d)) = (
+            self.normal.try_normalize(),
+            dir_to_listener.try_normalize(),
+        ) {
+            (1.0 - n.dot(d).abs()).clamp(0.0, 1.0) * 4.5 * (1.0 - 0.5 * f)
+        } else {
+            0.0
+        };
+        (trans_db + diff_db).max(0.0)
+    }
+}

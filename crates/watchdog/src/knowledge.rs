@@ -223,3 +223,77 @@ impl ObjectiveKnowledgeTracker {
                 == ObjectiveKnowledge::Exact
     }
 }
+
+/// Paired secrecy check confirming identical decisions across all 14 [`DisclosureSurface`]s (`17.3`).
+pub fn verify_all_14_surfaces_consistent(
+    tracker: &ObjectiveKnowledgeTracker,
+    seat: SeatId,
+    team: TeamId,
+) -> bool {
+    let first = tracker.authorize(seat, team, DisclosureSurface::ALL[0]);
+    DisclosureSurface::ALL
+        .iter()
+        .all(|&s| tracker.authorize(seat, team, s) == first)
+}
+
+/// Adapter mapping [`ObjectiveKnowledgeTracker`] onto [`rg_core::DisclosureOracle`] so
+/// audio, captions, and downstream subsystems share the exact same pre-replication gate.
+#[derive(Debug, Clone)]
+pub struct WatchdogDisclosureOracle<'a> {
+    /// Underlying Watchdog knowledge state.
+    pub tracker: &'a ObjectiveKnowledgeTracker,
+}
+
+impl rg_core::DisclosureOracle for WatchdogDisclosureOracle<'_> {
+    fn authorize(
+        &self,
+        _source_team: Option<TeamId>,
+        _source_owner: Option<SeatId>,
+        audience: rg_core::AudiencePolicy,
+        world_pos: glam::Vec3,
+        _coarse_region: Option<RegionId>,
+        listener_seat: SeatId,
+        listener_team: Option<TeamId>,
+    ) -> rg_core::DisclosureDecision {
+        let rev = self.tracker.grant_revision;
+        if !world_pos.is_finite() {
+            return rg_core::DisclosureDecision {
+                level: rg_core::DisclosureLevel::Hidden,
+                grant_revision: rev,
+            };
+        }
+        let audience_ok = match audience {
+            rg_core::AudiencePolicy::Public => true,
+            rg_core::AudiencePolicy::TeamOnly(team) => listener_team == Some(team),
+            rg_core::AudiencePolicy::OwnerOnly(seat) => listener_seat == seat,
+        };
+        if !audience_ok {
+            return rg_core::DisclosureDecision {
+                level: rg_core::DisclosureLevel::Hidden,
+                grant_revision: rev,
+            };
+        }
+        let Some(team) = listener_team else {
+            return rg_core::DisclosureDecision {
+                level: rg_core::DisclosureLevel::Hidden,
+                grant_revision: rev,
+            };
+        };
+        let level = match self
+            .tracker
+            .authorize(listener_seat, team, DisclosureSurface::ExactAudio)
+        {
+            ObjectiveKnowledge::Hidden => rg_core::DisclosureLevel::Hidden,
+            ObjectiveKnowledge::CoarseZone(region) => {
+                rg_core::DisclosureLevel::CoarseRegion { region }
+            }
+            ObjectiveKnowledge::Exact => rg_core::DisclosureLevel::Exact {
+                position: world_pos,
+            },
+        };
+        rg_core::DisclosureDecision {
+            level,
+            grant_revision: rev,
+        }
+    }
+}

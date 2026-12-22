@@ -49,8 +49,12 @@ pub(crate) fn cluster_lights(camera: CameraFrame, lights: &[PointLight]) -> Clus
                 let mut ranked = Vec::new();
                 for (index, &(light, position)) in lights.iter().enumerate() {
                     let distance_sq = position.distance_squared(position.clamp(min, max));
-                    if distance_sq <= light.range * light.range {
-                        let strength = light.intensity.max_element() / (1.0 + distance_sq);
+                    let range_sq = (light.range * light.range).max(1e-6);
+                    if distance_sq <= range_sq {
+                        let ratio = distance_sq / range_sq;
+                        let cutoff = (1.0 - ratio * ratio).max(0.0);
+                        let attenuation = cutoff * cutoff / distance_sq.max(0.05);
+                        let strength = light.intensity.max_element() * attenuation;
                         ranked.push((index, light.priority, strength, light.id));
                     }
                 }

@@ -728,7 +728,8 @@ impl InputProfile {
         }
     }
 
-    /// Returns sanitized sensitivity scale for `magnification` (defaults to `1 / magnification`).
+    /// Returns sanitized sensitivity scale for `magnification` (interpolated in log space
+    /// between custom knots when not an exact hit; defaults to `1 / magnification`).
     pub fn sensitivity_for_zoom(&self, magnification: f32) -> f32 {
         if !magnification.is_finite() || magnification <= 1.0 {
             return 1.0;
@@ -739,6 +740,21 @@ impl InputProfile {
             && v > 0.0
         {
             return v.clamp(0.01, 10.0);
+        }
+        if let (Some((&k0, &v0)), Some((&k1, &v1))) = (
+            self.zoom_sensitivity.range(..key).next_back(),
+            self.zoom_sensitivity.range(key..).next(),
+        ) && k1 > k0
+            && v0.is_finite()
+            && v1.is_finite()
+            && v0 > 0.0
+            && v1 > 0.0
+        {
+            let lm = magnification.ln();
+            let l0 = (k0 as f32 / 100.0).ln();
+            let l1 = (k1 as f32 / 100.0).ln();
+            let t = ((lm - l0) / (l1 - l0).max(1e-6)).clamp(0.0, 1.0);
+            return (v0 + (v1 - v0) * t).clamp(0.01, 10.0);
         }
         (1.0 / magnification).clamp(0.05, 1.0)
     }
@@ -763,5 +779,151 @@ impl InputProfile {
         let curved = self.stick_curve.apply(clamped_frac).clamp(0.0, 1.0);
         let scale = curved / r;
         (raw_x * scale, raw_y * scale)
+    }
+}
+
+/// Advanced per-stick configuration supporting axial + radial inner/outer deadzones,
+/// anti-deadzone floor, cubic Hermite S-curve, and dual-zone outer turn boost.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct StickConfig {
+    /// Axial deadzone suppressing drift near X/Y axes (`[0.0, 0.5]`).
+    pub axial_deadzone: f32,
+    /// Inner radial deadzone (`[0.0, 0.9]`).
+    pub inner_deadzone: f32,
+    /// Outer radial saturation radius (`(inner_deadzone, 1.0]`).
+    pub outer_deadzone: f32,
+    /// Minimum non-zero output after leaving deadzone (`[0.0, 0.4]`).
+    pub anti_deadzone: f32,
+    /// Optional cubic S-curve blend in `[0.0, 1.0]`.
+    pub s_curve_blend: f32,
+    /// Extra turn multiplier applied above `dual_zone_threshold` (`>= 1.0`).
+    pub dual_zone_boost: f32,
+    /// Normalized deflection where dual-zone boost starts (`[0.5, 0.99]`).
+    pub dual_zone_threshold: f32,
+}
+
+impl Default for StickConfig {
+    fn default() -> Self {
+        Self {
+            axial_deadzone: 0.0,
+            inner_deadzone: 0.2,
+            outer_deadzone: 1.0,
+            anti_deadzone: 0.0,
+            s_curve_blend: 0.0,
+            dual_zone_boost: 1.0,
+            dual_zone_threshold: 0.85,
+        }
+    }
+}
+
+impl StickConfig {
+    /// Applies axial/radial/outer deadzones, anti-deadzone, S-curve, and dual-zone shaping.
+    pub fn shape(&self, raw_x: f32, raw_y: f32) -> (f32, f32) {
+        if !raw_x.is_finite() || !raw_y.is_finite() {
+            return (0.0, 0.0);
+        }
+        let ax = self.axial_deadzone.clamp(0.0, 0.5);
+        let x = if raw_x.abs() <= ax { 0.0 } else { (raw_x.abs() - ax) / (1.0 - ax) }.copysign(raw_x);
+        let y = if raw_y.abs() <= ax { 0.0 } else { (raw_y.abs() - ax) / (1.0 - ax) }.copysign(raw_y);
+        let r = (x * x + y * y).sqrt();
+        let inner = self.inner_deadzone.clamp(0.0, 0.9);
+        let outer = self.outer_deadzone.clamp(inner + 0.05, 1.0);
+        if r <= inner || r <= 1e-6 || !r.is_finite() {
+            return (0.0, 0.0);
+        }
+        let mut t = ((r - inner) / (outer - inner)).clamp(0.0, 1.0);
+        let s_blend = self.s_curve_blend.clamp(0.0, 1.0);
+        let s_curve = t * t * (3.0 - 2.0 * t);
+        t = t + (s_curve - t) * s_blend;
+        let anti = self.anti_deadzone.clamp(0.0, 0.4);
+        let mut out_mag = anti + (1.0 - anti) * t;
+        let thr = self.dual_zone_threshold.clamp(0.5, 0.99);
+        if t > thr && self.dual_zone_boost > 1.0 {
+            let f = (t - thr) / (1.0 - thr);
+            out_mag *= 1.0 + (self.dual_zone_boost - 1.0) * f;
+        }
+        let scale = out_mag / r;
+        (x * scale, y * scale)
+    }
+}
+
+/// Adaptive 1€ (One Euro) low-pass filter suppressing stationary gyro jitter while
+/// keeping high-velocity flicks nearly lag-free.
+#[derive(Debug, Clone, Copy)]
+pub struct OneEuroFilter {
+    min_cutoff_hz: f32,
+    beta: f32,
+    d_cutoff_hz: f32,
+    prev_x: Option<f32>,
+    prev_dx: f32,
+}
+
+impl OneEuroFilter {
+    /// Creates a 1€ filter with minimum cutoff (Hz), speed slope `beta`, and derivative cutoff.
+    pub fn new(min_cutoff_hz: f32, beta: f32, d_cutoff_hz: f32) -> Self {
+        Self {
+            min_cutoff_hz: min_cutoff_hz.max(0.01),
+            beta: beta.max(0.0),
+            d_cutoff_hz: d_cutoff_hz.max(0.01),
+            prev_x: None,
+            prev_dx: 0.0,
+        }
+    }
+
+    fn alpha(cutoff: f32, dt: f32) -> f32 {
+        let tau = 1.0 / (2.0 * core::f32::consts::PI * cutoff.max(0.01));
+        1.0 / (1.0 + tau / dt.max(1e-5))
+    }
+
+    /// Filters a new scalar measurement over step `dt_sec`.
+    pub fn filter(&mut self, value: f32, dt_sec: f32) -> f32 {
+        if !value.is_finite() || !dt_sec.is_finite() || dt_sec <= 0.0 {
+            return self.prev_x.unwrap_or(0.0);
+        }
+        let Some(prev) = self.prev_x else {
+            self.prev_x = Some(value);
+            self.prev_dx = 0.0;
+            return value;
+        };
+        let dx = (value - prev) / dt_sec;
+        let a_d = Self::alpha(self.d_cutoff_hz, dt_sec);
+        let edx = self.prev_dx + a_d * (dx - self.prev_dx);
+        self.prev_dx = edx;
+        let cutoff = self.min_cutoff_hz + self.beta * edx.abs();
+        let a = Self::alpha(cutoff, dt_sec);
+        let filtered = prev + a * (value - prev);
+        self.prev_x = Some(filtered);
+        filtered
+    }
+}
+
+/// Fixed-tick input action buffer enabling responsive jump/reload/attack queuing.
+#[derive(Debug, Default, Clone)]
+pub struct ActionBuffer {
+    pending: BTreeMap<ActionId, u64>,
+}
+
+impl ActionBuffer {
+    /// Queues `action` with inclusive-start expiry `now_tick + window_ticks` (exclusive end).
+    pub fn push(&mut self, action: ActionId, now_tick: u64, window_ticks: u64) {
+        let expires = now_tick.saturating_add(window_ticks.max(1));
+        self.pending
+            .entry(action)
+            .and_modify(|e| *e = (*e).max(expires))
+            .or_insert(expires);
+    }
+
+    /// Consumes `action` if still unexpired at `now_tick`.
+    pub fn consume(&mut self, action: ActionId, now_tick: u64) -> bool {
+        if let Some(&exp) = self.pending.get(&action) {
+            self.pending.remove(&action);
+            return now_tick < exp;
+        }
+        false
+    }
+
+    /// Drops all expired buffered actions at `now_tick`.
+    pub fn prune(&mut self, now_tick: u64) {
+        self.pending.retain(|_, &mut exp| now_tick < exp);
     }
 }

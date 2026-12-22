@@ -66,10 +66,34 @@ impl ComparableRun {
 pub struct RunDivergence {
     /// First mismatched tick.
     pub tick: u64,
-    /// Differing owner subsystems (empty if only continuous error exceeded tolerance).
+    /// Sorted unique differing owner subsystems (empty if only world/continuous differed).
     pub mismatched_owners: Vec<SystemId>,
     /// Absolute continuous error at this tick.
     pub continuous_error: f32,
+}
+
+/// Detailed digest mismatch for one subsystem owner (`18.1`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct OwnerDigestDiff {
+    /// Subsystem owner that diverged.
+    pub owner: SystemId,
+    /// Digest from reference run (`None` if missing in reference).
+    pub reference: Option<u64>,
+    /// Digest from candidate run (`None` if missing in candidate).
+    pub candidate: Option<u64>,
+}
+
+/// Extended diagnostic result returned by [`compare_runs_detailed`].
+#[derive(Debug, Clone, PartialEq)]
+pub struct DetailedDivergence {
+    /// Base divergence summary.
+    pub base: RunDivergence,
+    /// Whether `RunMetadata` fields incompatible across runs differed.
+    pub metadata_mismatch: bool,
+    /// Whether `world_digest` disagreed.
+    pub world_digest_mismatch: bool,
+    /// Per-owner digest mismatches in sorted `SystemId` order.
+    pub owner_diffs: Vec<OwnerDigestDiff>,
 }
 
 /// Checks whether two runs share identical deterministic simulation inputs (`seed`, `scenario`,
@@ -85,6 +109,7 @@ pub fn metadata_compatible(a: &RunMetadata, b: &RunMetadata) -> bool {
 /// Compares two runs (e.g. headless vs 30/60/120 fps), reporting discrete owner mismatches
 /// first and checking continuous error against `continuous_tol` (`docs/logic/18.1`).
 /// Returns an error when the recorded simulation inputs are incompatible.
+/// Rejects `NaN` or negative `continuous_tol` as an immediate divergence.
 pub fn compare_runs(
     reference: &ComparableRun,
     candidate: &ComparableRun,
@@ -93,35 +118,92 @@ pub fn compare_runs(
     if !metadata_compatible(&reference.meta, &candidate.meta) {
         return Err(ValidationError::Failed("incompatible replay metadata".into()));
     }
+    Ok(compare_runs_detailed(reference, candidate, continuous_tol).map(|d| d.base))
+}
+
+/// Detailed comparable-run check validating metadata compatibility (`seed`, `manifest_version`,
+/// `scenario`, `versions`, `modules`), owner digests, world digest, and continuous tolerance.
+pub fn compare_runs_detailed(
+    reference: &ComparableRun,
+    candidate: &ComparableRun,
+    continuous_tol: f32,
+) -> Option<DetailedDivergence> {
+    if !metadata_compatible(&reference.meta, &candidate.meta) {
+        return Some(DetailedDivergence {
+            base: RunDivergence {
+                tick: 0,
+                mismatched_owners: vec![],
+                continuous_error: f32::INFINITY,
+            },
+            metadata_mismatch: true,
+            world_digest_mismatch: false,
+            owner_diffs: vec![],
+        });
+    }
+    if !continuous_tol.is_finite() || continuous_tol < 0.0 {
+        return Some(DetailedDivergence {
+            base: RunDivergence {
+                tick: 0,
+                mismatched_owners: vec![],
+                continuous_error: f32::INFINITY,
+            },
+            metadata_mismatch: false,
+            world_digest_mismatch: false,
+            owner_diffs: vec![],
+        });
+    }
+
     let min_len = reference.ticks.len().min(candidate.ticks.len());
     for i in 0..min_len {
         let a = &reference.ticks[i];
         let b = &candidate.ticks[i];
         if a.tick != b.tick {
-            return Ok(Some(RunDivergence {
-                tick: a.tick,
-                mismatched_owners: vec![],
-                continuous_error: f32::INFINITY,
-            }));
+            return Some(DetailedDivergence {
+                base: RunDivergence {
+                    tick: a.tick,
+                    mismatched_owners: vec![],
+                    continuous_error: f32::INFINITY,
+                },
+                metadata_mismatch: false,
+                world_digest_mismatch: true,
+                owner_diffs: vec![],
+            });
         }
-        let mut mismatched = Vec::new();
+        let mut owner_diffs = Vec::new();
         for (&sys, &da) in &a.owner_digests {
-            if b.owner_digests.get(&sys) != Some(&da) {
-                mismatched.push(sys);
+            let db = b.owner_digests.get(&sys).copied();
+            if db != Some(da) {
+                owner_diffs.push(OwnerDigestDiff {
+                    owner: sys,
+                    reference: Some(da),
+                    candidate: db,
+                });
             }
         }
-        for &sys in b.owner_digests.keys() {
+        for (&sys, &db) in &b.owner_digests {
             if !a.owner_digests.contains_key(&sys) {
-                mismatched.push(sys);
+                owner_diffs.push(OwnerDigestDiff {
+                    owner: sys,
+                    reference: None,
+                    candidate: Some(db),
+                });
             }
         }
+        owner_diffs.sort_by_key(|d| d.owner);
+        let mismatched: Vec<SystemId> = owner_diffs.iter().map(|d| d.owner).collect();
         let err = (a.continuous_sample - b.continuous_sample).abs();
-        if !mismatched.is_empty() || a.world_digest != b.world_digest || !err.is_finite() || err > continuous_tol {
-            return Ok(Some(RunDivergence {
-                tick: a.tick,
-                mismatched_owners: mismatched,
-                continuous_error: err,
-            }));
+        let world_mismatch = a.world_digest != b.world_digest;
+        if !mismatched.is_empty() || world_mismatch || !err.is_finite() || err > continuous_tol {
+            return Some(DetailedDivergence {
+                base: RunDivergence {
+                    tick: a.tick,
+                    mismatched_owners: mismatched,
+                    continuous_error: err,
+                },
+                metadata_mismatch: false,
+                world_digest_mismatch: world_mismatch,
+                owner_diffs,
+            });
         }
     }
     if reference.ticks.len() != candidate.ticks.len() {
@@ -130,11 +212,97 @@ pub fn compare_runs(
             .get(min_len)
             .or_else(|| candidate.ticks.get(min_len))
             .map_or(0, |r| r.tick);
-        return Ok(Some(RunDivergence {
-            tick,
-            mismatched_owners: vec![],
-            continuous_error: f32::INFINITY,
-        }));
+        return Some(DetailedDivergence {
+            base: RunDivergence {
+                tick,
+                mismatched_owners: vec![],
+                continuous_error: f32::INFINITY,
+            },
+            metadata_mismatch: false,
+            world_digest_mismatch: true,
+            owner_diffs: vec![],
+        });
     }
-    Ok(None)
+    None
+}
+
+/// Network impairment trial point (`docs/logic/18.1`: 20/80/150 ms RTT, loss, jitter, reordering).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct NetworkImpairmentProfile {
+    /// Round-trip time in milliseconds.
+    pub rtt_ms: u32,
+    /// Packet drop probability in `[0.0, 1.0]`.
+    pub loss_rate: f32,
+    /// Jitter standard deviation/bound in milliseconds.
+    pub jitter_ms: u32,
+    /// Whether packets may be reordered.
+    pub reorder: bool,
+    /// Whether packets may be duplicated.
+    pub duplicate: bool,
+}
+
+/// Returns the standard 6-point clean/impaired RTT matrix from `docs/logic/18.1`.
+pub fn standard_impairment_matrix() -> [NetworkImpairmentProfile; 6] {
+    [
+        NetworkImpairmentProfile { rtt_ms: 20, loss_rate: 0.0, jitter_ms: 0, reorder: false, duplicate: false },
+        NetworkImpairmentProfile { rtt_ms: 20, loss_rate: 0.02, jitter_ms: 20, reorder: true, duplicate: true },
+        NetworkImpairmentProfile { rtt_ms: 80, loss_rate: 0.0, jitter_ms: 0, reorder: false, duplicate: false },
+        NetworkImpairmentProfile { rtt_ms: 80, loss_rate: 0.02, jitter_ms: 20, reorder: true, duplicate: true },
+        NetworkImpairmentProfile { rtt_ms: 150, loss_rate: 0.0, jitter_ms: 0, reorder: false, duplicate: false },
+        NetworkImpairmentProfile { rtt_ms: 150, loss_rate: 0.02, jitter_ms: 20, reorder: true, duplicate: true },
+    ]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn meta(seed: u64) -> RunMetadata {
+        RunMetadata {
+            build_id: "b1".into(),
+            target: "linux".into(),
+            driver: "headless".into(),
+            versions: EngineVersions::default(),
+            manifest_version: 1,
+            modules: vec!["core".into()],
+            scenario: "door".into(),
+            seed,
+        }
+    }
+
+    #[test]
+    fn compare_runs_rejects_nan_tol_and_metadata_mismatch_and_sorts_owners() {
+        let mut r1 = ComparableRun {
+            meta: meta(42),
+            ticks: vec![TickDigestRecord {
+                tick: 1,
+                owner_digests: BTreeMap::from([(SystemId::Physics, 1), (SystemId::Audio, 2)]),
+                world_digest: 10,
+                continuous_sample: 0.0,
+            }],
+            notes: vec!["user@example.com api_key=XYZ".into()],
+        };
+        let mut r2 = r1.clone();
+        r2.meta.seed = 99;
+        assert!(compare_runs_detailed(&r1, &r2, 0.01).unwrap().metadata_mismatch);
+
+        r2.meta.seed = 42;
+        assert!(compare_runs(&r1, &r2, f32::NAN).unwrap().is_some());
+        assert!(compare_runs(&r1, &r2, -1.0).unwrap().is_some());
+
+        r2.ticks[0].owner_digests.insert(SystemId::Physics, 999);
+        r2.ticks[0].owner_digests.insert(SystemId::Input, 7);
+        let div = compare_runs_detailed(&r1, &r2, 0.01).unwrap();
+        let mut sorted = div.base.mismatched_owners.clone();
+        sorted.sort();
+        assert_eq!(div.base.mismatched_owners, sorted);
+        assert_eq!(div.owner_diffs.len(), 2);
+
+        r1.notes.push("private_pos=(1.0, 2.0, 3.0)".into());
+        let scrubbed = r1.scrubbed_notes();
+        assert!(!scrubbed[0].contains("user@example.com"));
+        assert!(!scrubbed[0].contains("XYZ"));
+        assert!(!scrubbed[1].contains("2.0"));
+        assert_eq!(standard_impairment_matrix().len(), 6);
+    }
 }

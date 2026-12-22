@@ -216,8 +216,8 @@ impl SimulationClock {
             };
         };
         if now_ns < prev {
+            // Preserve `last_raw_ns` so returning to the monotonic clock does not emit a fake spike.
             self.discontinuity_count = self.discontinuity_count.saturating_add(1);
-            self.last_raw_ns = Some(now_ns);
             return ClockStep {
                 ticks: 0,
                 alpha: (self.debt as f64 / NANOS_PER_SEC as f64).min(1.0) as f32,
@@ -339,9 +339,13 @@ impl ServerDeadlineScheduler {
         let latest_due = if now_ns < self.epoch_start_ns {
             None
         } else {
-            let elapsed_ns = u128::from(now_ns - self.epoch_start_ns);
+            let elapsed_ns = u128::from(now_ns.saturating_sub(self.epoch_start_ns));
             // deadline_ns rounds down. Invert floor(tick * N / hz) <= elapsed_ns.
-            let tick = ((elapsed_ns + 1) * u128::from(self.tick_hz) - 1) / NANOS_PER_SEC;
+            let tick = elapsed_ns
+                .saturating_add(1)
+                .saturating_mul(u128::from(self.tick_hz))
+                .saturating_sub(1)
+                / NANOS_PER_SEC;
             Some(u64::try_from(tick).unwrap_or(u64::MAX))
         };
         let due_total = latest_due

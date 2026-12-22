@@ -53,6 +53,8 @@ pub struct EventBus<E> {
     inbox: BTreeMap<SubscriptionId, VecDeque<E>>,
     dispatching: bool,
     max_per_sub: usize,
+    /// Total events dropped because a subscriber inbox was already at `max_per_sub`.
+    pub dropped_count: u64,
 }
 
 impl<E: Clone> EventBus<E> {
@@ -66,6 +68,7 @@ impl<E: Clone> EventBus<E> {
             inbox: BTreeMap::new(),
             dispatching: false,
             max_per_sub: max_per_sub.max(1),
+            dropped_count: 0,
         }
     }
 
@@ -110,11 +113,13 @@ impl<E: Clone> EventBus<E> {
             .unwrap_or_default();
         let mut delivered = 0usize;
         for id in snapshot {
-            if let Some(q) = self.inbox.get_mut(&id)
-                && q.len() < self.max_per_sub
-            {
-                q.push_back(event.clone());
-                delivered += 1;
+            if let Some(q) = self.inbox.get_mut(&id) {
+                if q.len() < self.max_per_sub {
+                    q.push_back(event.clone());
+                    delivered += 1;
+                } else {
+                    self.dropped_count = self.dropped_count.saturating_add(1);
+                }
             }
         }
         self.dispatching = false;
@@ -210,6 +215,7 @@ pub struct CriticalQueue<T> {
 ///
 /// Automatically returns its reserved slot to the originating queue if dropped without being
 /// passed to [`CriticalQueue::commit`] or [`CriticalQueue::release`].
+#[must_use = "commit or release QueueReservation promptly to return reserved capacity"]
 #[derive(Debug)]
 pub struct QueueReservation {
     reserved: Arc<AtomicUsize>,

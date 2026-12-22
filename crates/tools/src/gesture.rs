@@ -129,6 +129,9 @@ impl GestureCapture {
 
 /// Deterministic ray-AABB intersection distance (`>= 0.0`).
 fn ray_aabb(origin: Vec3, dir: Vec3, aabb: Aabb) -> Option<f32> {
+    if !origin.is_finite() || !dir.is_finite() {
+        return None;
+    }
     let mut tmin = 0.0f32;
     let mut tmax = f32::INFINITY;
     for i in 0..3 {
@@ -152,7 +155,7 @@ fn ray_aabb(origin: Vec3, dir: Vec3, aabb: Aabb) -> Option<f32> {
             }
         }
     }
-    Some(tmin)
+    (tmax >= 0.0 && tmin.is_finite()).then_some(tmin)
 }
 
 /// Picks the nearest selectable object in a [`Bvh<ObjectId>`] with deterministic ID tie-breaking.

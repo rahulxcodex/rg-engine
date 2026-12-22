@@ -180,18 +180,85 @@ impl WebGamepadSnapshot {
 #[derive(Debug, Default, Clone)]
 pub struct WebGamepadDiffer {
     prev: Option<WebGamepadSnapshot>,
+    axis_epsilon: f32,
 }
 
 impl WebGamepadDiffer {
-    /// Creates a fresh differ with no prior snapshot.
+    /// Creates a fresh differ with no prior snapshot and exact (`0.0`) axis diffing.
     pub const fn new() -> Self {
-        Self { prev: None }
+        Self {
+            prev: None,
+            axis_epsilon: 0.0,
+        }
+    }
+
+    /// Creates a differ suppressing analog jitter smaller than `epsilon` (endpoints `0.0`, `±1.0` always emit).
+    pub fn with_axis_epsilon(epsilon: f32) -> Self {
+        Self {
+            prev: None,
+            axis_epsilon: if epsilon.is_finite() && epsilon >= 0.0 {
+                epsilon
+            } else {
+                0.0
+            },
+        }
     }
 
     /// Appends only transitions since the previous snapshot into `out`.
     pub fn ingest(&mut self, snapshot: &WebGamepadSnapshot, out: &mut Vec<RawInputEvent>) {
-        snapshot.diff_raw_events(self.prev.as_ref(), out);
-        self.prev = Some(snapshot.clone());
+        if self.axis_epsilon <= 0.0 || self.prev.is_none() {
+            snapshot.diff_raw_events(self.prev.as_ref(), out);
+            self.prev = Some(snapshot.clone());
+            return;
+        }
+        let start = out.len();
+        let old = self.prev.as_ref().unwrap();
+        let mut next_prev = snapshot.clone();
+        snapshot.diff_raw_events(Some(old), out);
+        let eps = self.axis_epsilon;
+        let mut kept = Vec::with_capacity(out.len().saturating_sub(start));
+        for ev in out.drain(start..) {
+            let mut drop_ev = false;
+            if let RawInputEvent::GamepadAxis { axis, value } = ev {
+                let old_val = match axis {
+                    GamepadAxis::LeftStickX => {
+                        WebGamepadSnapshot::sanitized_axis(old.axes[0], false)
+                    }
+                    GamepadAxis::LeftStickY => {
+                        WebGamepadSnapshot::sanitized_axis(old.axes[1], true)
+                    }
+                    GamepadAxis::RightStickX => {
+                        WebGamepadSnapshot::sanitized_axis(old.axes[2], false)
+                    }
+                    GamepadAxis::RightStickY => {
+                        WebGamepadSnapshot::sanitized_axis(old.axes[3], true)
+                    }
+                    GamepadAxis::LeftTrigger => {
+                        WebGamepadSnapshot::sanitized_trigger(old.left_trigger)
+                    }
+                    GamepadAxis::RightTrigger => {
+                        WebGamepadSnapshot::sanitized_trigger(old.right_trigger)
+                    }
+                };
+                let at_endpoint = value == 0.0 || value.abs() >= 1.0;
+                if !at_endpoint && (value - old_val).abs() < eps {
+                    match axis {
+                        GamepadAxis::LeftStickX => next_prev.axes[0] = old.axes[0],
+                        GamepadAxis::LeftStickY => next_prev.axes[1] = old.axes[1],
+                        GamepadAxis::RightStickX => next_prev.axes[2] = old.axes[2],
+                        GamepadAxis::RightStickY => next_prev.axes[3] = old.axes[3],
+                        GamepadAxis::LeftTrigger => next_prev.left_trigger = old.left_trigger,
+                        GamepadAxis::RightTrigger => next_prev.right_trigger = old.right_trigger,
+                    }
+                    drop_ev = true;
+                }
+            }
+            if !drop_ev {
+                kept.push(ev);
+            }
+        }
+        out.extend(kept);
+        self.prev = Some(next_prev);
     }
 
     /// Clears stored snapshot state (call on gamepad disconnect).

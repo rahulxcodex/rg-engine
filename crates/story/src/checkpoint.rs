@@ -92,6 +92,9 @@ impl StoryCheckpoint {
         let completed_missions = read_list(&mut input)?;
         let granted_rewards = read_list(&mut input)?;
         let fact_count = read_len(&mut input)?;
+        if fact_count > input.len() / 8 {
+            return Err(INVALID);
+        }
         let mut facts = BTreeMap::new();
         for _ in 0..fact_count {
             let key = read_text(&mut input)?;

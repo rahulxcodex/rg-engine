@@ -1699,12 +1699,8 @@ impl AudioMixer {
 
         for entry in &mut self.reverb_contributors {
             if let Some(c) = *entry
-                && c.actor == actor
+                && rule.matches(c.actor, c.actor_gen, c.grant_revision)
                 && self.sample_cursor < c.expire_sample
-                && (c.actor_gen < actor_gen
-                    || (c.actor_gen == actor_gen
-                        && (min_allowed_revision == GrantRevision(0)
-                            || c.grant_revision < min_allowed_revision)))
             {
                 if c.is_secret {
                     flush_secret = true;

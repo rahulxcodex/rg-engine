@@ -129,7 +129,9 @@ impl DeathmatchMode {
             {
                 continue;
             }
-            *self.team_scores.entry(ev.killer_team).or_insert(0) += 1;
+            if !self.is_ffa {
+                *self.team_scores.entry(ev.killer_team).or_insert(0) += 1;
+            }
             *self.seat_scores.entry(ev.killer_seat).or_insert(0) += 1;
         }
 

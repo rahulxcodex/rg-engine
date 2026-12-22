@@ -74,6 +74,39 @@ pub fn carrier_transfer_supply(
     Ok(moved)
 }
 
+/// Checks whether an incoming segment intersects a finite oriented Guardian barrier face
+/// from the protected frontal side (`15.3`).
+pub fn guardian_face_blocks(
+    barrier_center: Vec3,
+    barrier_right: Vec3,
+    barrier_up: Vec3,
+    half_width: f32,
+    half_height: f32,
+    from: Vec3,
+    to: Vec3,
+) -> bool {
+    let (Some(r), Some(u)) = (barrier_right.try_normalize(), barrier_up.try_normalize()) else {
+        return false;
+    };
+    let n = r.cross(u);
+    let Some(normal) = n.try_normalize() else {
+        return false;
+    };
+    let d0 = (from - barrier_center).dot(normal);
+    let d1 = (to - barrier_center).dot(normal);
+    // Attack must originate strictly on the frontal side and cross the barrier plane.
+    if d0 <= 0.0 || d1 > 0.0 {
+        return false;
+    }
+    let denom = d0 - d1;
+    if denom.abs() <= 1e-8 {
+        return false;
+    }
+    let t = (d0 / denom).clamp(0.0, 1.0);
+    let hit = from.lerp(to, t) - barrier_center;
+    hit.dot(r).abs() <= half_width.max(0.0) && hit.dot(u).abs() <= half_height.max(0.0)
+}
+
 /// Scout directional cone scan filter that ALWAYS excludes Watchdog objective tags (`15.3`).
 pub fn scout_scan_allows(
     scanner_pos: Vec3,
@@ -84,12 +117,17 @@ pub fn scout_scan_allows(
     is_hidden_objective: bool,
     has_line_of_sight: bool,
 ) -> bool {
-    if is_hidden_objective || !has_line_of_sight {
+    if is_hidden_objective
+        || !has_line_of_sight
+        || !max_range_m.is_finite()
+        || max_range_m <= 0.0
+        || !min_dot.is_finite()
+    {
         return false;
     }
     let delta = target_pos - scanner_pos;
     let dist_sq = delta.length_squared();
-    if dist_sq <= 1e-6 || dist_sq > max_range_m * max_range_m {
+    if !dist_sq.is_finite() || dist_sq <= 1e-6 || dist_sq > max_range_m * max_range_m {
         return false;
     }
     let Some(fwd) = scanner_fwd.try_normalize() else {

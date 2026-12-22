@@ -154,6 +154,9 @@ pub enum WireError {
     /// Client wire bundles cannot carry pre-substituted commands.
     #[error("substituted commands cannot be encoded on client wire")]
     CannotEncodeSubstituted,
+    /// Wire integrity checksum (CRC-32C) verification failed.
+    #[error("input bundle checksum mismatch")]
+    ChecksumMismatch,
 }
 
 /// Computes the exact wire byte length of one encoded command.
@@ -483,5 +486,480 @@ impl<'a> Reader<'a> {
 
     fn u64(&mut self) -> Result<u64, WireError> {
         Ok(u64::from_le_bytes(self.take::<8>()?))
+    }
+}
+
+/// Wire protocol version 2 (delta-compressed zigzag varints + CRC-32C integrity trailer).
+pub const WIRE_VERSION_V2: u8 = 2;
+
+fn crc32c(data: &[u8]) -> u32 {
+    let mut crc = 0xffff_ffffu32;
+    for &b in data {
+        crc ^= u32::from(b);
+        for _ in 0..8 {
+            let mask = (crc & 1).wrapping_neg();
+            crc = (crc >> 1) ^ (0x82f6_3b78 & mask);
+        }
+    }
+    !crc
+}
+
+fn push_varint_u64(out: &mut Vec<u8>, mut val: u64) {
+    loop {
+        let mut byte = (val & 0x7f) as u8;
+        val >>= 7;
+        if val != 0 {
+            byte |= 0x80;
+        }
+        out.push(byte);
+        if val == 0 {
+            break;
+        }
+    }
+}
+
+fn read_varint_u64(r: &mut Reader<'_>) -> Result<u64, WireError> {
+    let mut result = 0u64;
+    let mut shift = 0u32;
+    for _ in 0..10 {
+        let b = r.u8()?;
+        if shift == 63 && b > 1 {
+            return Err(WireError::ValueOutOfRange);
+        }
+        result |= u64::from(b & 0x7f) << shift;
+        if b & 0x80 == 0 {
+            return Ok(result);
+        }
+        shift += 7;
+    }
+    Err(WireError::ValueOutOfRange)
+}
+
+const fn zigzag_i64(v: i64) -> u64 {
+    ((v << 1) ^ (v >> 63)) as u64
+}
+
+const fn unzigzag_i64(u: u64) -> i64 {
+    ((u >> 1) as i64) ^ (-((u & 1) as i64))
+}
+
+/// Encodes an [`InputBundle`] using `WIRE_VERSION_V2` lossless delta compression + CRC-32C trailer.
+///
+/// Compared to `WIRE_VERSION = 1`, steady-state held movement/aim packets shrink substantially
+/// via per-field presence masks, zigzag LEB128 varints, and XOR `held_mask` encoding while
+/// preserving every field of [`TickCommand`] identically.
+pub fn encode_input_bundle_v2(bundle: &InputBundle) -> Result<Vec<u8>, WireError> {
+    let count = bundle.commands.len();
+    if count == 0 {
+        return Err(WireError::EmptyBundle);
+    }
+    if count > MAX_COMMANDS_PER_BUNDLE {
+        return Err(WireError::TooManyCommands(count));
+    }
+
+    let mut out = Vec::with_capacity(64);
+    out.push(WIRE_VERSION_V2);
+    push_varint_u64(&mut out, bundle.session_epoch);
+    push_varint_u64(&mut out, u64::from(bundle.connection_gen.0));
+    push_varint_u64(&mut out, u64::from(bundle.seat.0));
+    out.push(count as u8);
+
+    let mut prev_seq: Option<u32> = None;
+    let mut prev_focus = 0u32;
+    let mut prev_tick: Option<u64> = None;
+    let mut prev_held = 0u64;
+    let mut prev_mx = 0i16;
+    let mut prev_my = 0i16;
+    let mut prev_yaw = 0i32;
+    let mut prev_pitch = 0i16;
+
+    for (idx, cmd) in bundle.commands.iter().enumerate() {
+        if cmd.session_epoch != bundle.session_epoch
+            || cmd.connection_gen != bundle.connection_gen
+            || cmd.seat != bundle.seat
+        {
+            return Err(WireError::IdentityMismatch);
+        }
+        if cmd.is_substituted {
+            return Err(WireError::CannotEncodeSubstituted);
+        }
+        if let Some(ps) = prev_seq
+            && !seq_gt(cmd.sequence, ps)
+        {
+            return Err(WireError::InvalidOrdering);
+        }
+        if let Some(pt) = prev_tick
+            && cmd.intended_tick <= pt
+        {
+            return Err(WireError::InvalidOrdering);
+        }
+        validate_command_invariants(cmd)?;
+
+        let has_aa = cmd.aim_assist.yaw_q != 0 || cmd.aim_assist.pitch_q != 0;
+        let mut mask = 0u16;
+        if idx == 0 || cmd.sequence != prev_seq.unwrap_or(0).wrapping_add(1) {
+            mask |= 1 << 0;
+        }
+        if idx == 0 || cmd.intended_tick != prev_tick.unwrap_or(0).saturating_add(1) {
+            mask |= 1 << 1;
+        }
+        if cmd.focus_gen != prev_focus {
+            mask |= 1 << 2;
+        }
+        if cmd.move_x_q != prev_mx || cmd.move_y_q != prev_my {
+            mask |= 1 << 3;
+        }
+        if cmd.look_yaw_delta_q != 0 || cmd.look_pitch_delta_q != 0 {
+            mask |= 1 << 4;
+        }
+        if cmd.aim_yaw_q != prev_yaw || cmd.aim_pitch_q != prev_pitch {
+            mask |= 1 << 5;
+        }
+        if cmd.held_mask != prev_held {
+            mask |= 1 << 6;
+        }
+        if !cmd.edges.is_empty() || cmd.edges_truncated {
+            mask |= 1 << 7;
+        }
+        if cmd.rendered_view_tick.is_some() {
+            mask |= 1 << 8;
+        }
+        if has_aa {
+            mask |= 1 << 9;
+        }
+
+        out.extend_from_slice(&mask.to_le_bytes());
+        if mask & (1 << 0) != 0 {
+            push_varint_u64(&mut out, u64::from(cmd.sequence));
+        }
+        if mask & (1 << 1) != 0 {
+            push_varint_u64(&mut out, cmd.intended_tick);
+        }
+        if mask & (1 << 2) != 0 {
+            push_varint_u64(&mut out, u64::from(cmd.focus_gen));
+        }
+        if mask & (1 << 3) != 0 {
+            push_varint_u64(
+                &mut out,
+                zigzag_i64(i64::from(cmd.move_x_q) - i64::from(prev_mx)),
+            );
+            push_varint_u64(
+                &mut out,
+                zigzag_i64(i64::from(cmd.move_y_q) - i64::from(prev_my)),
+            );
+        }
+        if mask & (1 << 4) != 0 {
+            push_varint_u64(&mut out, zigzag_i64(i64::from(cmd.look_yaw_delta_q)));
+            push_varint_u64(&mut out, zigzag_i64(i64::from(cmd.look_pitch_delta_q)));
+        }
+        if mask & (1 << 5) != 0 {
+            push_varint_u64(
+                &mut out,
+                zigzag_i64(i64::from(cmd.aim_yaw_q) - i64::from(prev_yaw)),
+            );
+            push_varint_u64(
+                &mut out,
+                zigzag_i64(i64::from(cmd.aim_pitch_q) - i64::from(prev_pitch)),
+            );
+        }
+        if mask & (1 << 6) != 0 {
+            push_varint_u64(&mut out, cmd.held_mask ^ prev_held);
+        }
+        if mask & (1 << 7) != 0 {
+            let count_byte = (cmd.edges.len() as u8) | if cmd.edges_truncated { 0x80 } else { 0 };
+            out.push(count_byte);
+            for e in &cmd.edges {
+                let wire_action = e.action.try_to_wire().ok_or(WireError::InvalidEnumValue)?;
+                out.push(wire_action);
+                out.push(e.kind as u8);
+                push_varint_u64(&mut out, u64::from(e.subtick_offset_ns));
+                push_varint_u64(&mut out, u64::from(e.order));
+            }
+        }
+        if let Some(vt) = cmd.rendered_view_tick {
+            push_varint_u64(&mut out, vt);
+        }
+        if has_aa {
+            push_varint_u64(&mut out, zigzag_i64(i64::from(cmd.aim_assist.yaw_q)));
+            push_varint_u64(&mut out, zigzag_i64(i64::from(cmd.aim_assist.pitch_q)));
+        }
+        out.push(cmd.category as u8);
+
+        prev_seq = Some(cmd.sequence);
+        prev_focus = cmd.focus_gen;
+        prev_tick = Some(cmd.intended_tick);
+        prev_held = cmd.held_mask;
+        prev_mx = cmd.move_x_q;
+        prev_my = cmd.move_y_q;
+        prev_yaw = cmd.aim_yaw_q;
+        prev_pitch = cmd.aim_pitch_q;
+    }
+
+    let crc = crc32c(&out);
+    out.extend_from_slice(&crc.to_le_bytes());
+    if out.len() > MAX_BUNDLE_BYTES {
+        return Err(WireError::BundleTooLarge(out.len()));
+    }
+    Ok(out)
+}
+
+/// Decodes and CRC-32C-verifies a `WIRE_VERSION_V2` delta-compressed [`InputBundle`].
+pub fn decode_input_bundle_v2(bytes: &[u8]) -> Result<InputBundle, WireError> {
+    if bytes.len() < 5 {
+        return Err(WireError::Truncated);
+    }
+    if bytes.len() > MAX_BUNDLE_BYTES {
+        return Err(WireError::BundleTooLarge(bytes.len()));
+    }
+    let (payload, trailer) = bytes.split_at(bytes.len() - 4);
+    let expected_crc = u32::from_le_bytes(trailer.try_into().unwrap());
+    if crc32c(payload) != expected_crc {
+        return Err(WireError::ChecksumMismatch);
+    }
+
+    let mut r = Reader(payload);
+    let version = r.u8()?;
+    if version != WIRE_VERSION_V2 {
+        return Err(WireError::UnsupportedVersion(version));
+    }
+    let session_epoch = read_varint_u64(&mut r)?;
+    let connection_gen = ConnectionGen(
+        u32::try_from(read_varint_u64(&mut r)?).map_err(|_| WireError::ValueOutOfRange)?,
+    );
+    let seat =
+        SeatId(u16::try_from(read_varint_u64(&mut r)?).map_err(|_| WireError::ValueOutOfRange)?);
+    let count = usize::from(r.u8()?);
+    if count == 0 {
+        return Err(WireError::EmptyBundle);
+    }
+    if count > MAX_COMMANDS_PER_BUNDLE {
+        return Err(WireError::TooManyCommands(count));
+    }
+
+    const V2_MASK_ALLOWED: u16 = (1 << 10) - 1;
+    let mut commands = Vec::with_capacity(count);
+    let mut prev_seq: Option<u32> = None;
+    let mut prev_focus = 0u32;
+    let mut prev_tick: Option<u64> = None;
+    let mut prev_held = 0u64;
+    let mut prev_mx = 0i16;
+    let mut prev_my = 0i16;
+    let mut prev_yaw = 0i32;
+    let mut prev_pitch = 0i16;
+
+    for idx in 0..count {
+        let mask = r.u16()?;
+        if (mask & !V2_MASK_ALLOWED) != 0 {
+            return Err(WireError::InvalidFlags((mask >> 8) as u8));
+        }
+        let sequence = if mask & (1 << 0) != 0 {
+            u32::try_from(read_varint_u64(&mut r)?).map_err(|_| WireError::ValueOutOfRange)?
+        } else if idx == 0 {
+            return Err(WireError::ValueOutOfRange);
+        } else {
+            prev_seq.unwrap_or(0).wrapping_add(1)
+        };
+        let intended_tick = if mask & (1 << 1) != 0 {
+            read_varint_u64(&mut r)?
+        } else if idx == 0 {
+            return Err(WireError::ValueOutOfRange);
+        } else {
+            prev_tick.unwrap_or(0).saturating_add(1)
+        };
+        if let Some(ps) = prev_seq
+            && !seq_gt(sequence, ps)
+        {
+            return Err(WireError::InvalidOrdering);
+        }
+        if let Some(pt) = prev_tick
+            && intended_tick <= pt
+        {
+            return Err(WireError::InvalidOrdering);
+        }
+        let focus_gen = if mask & (1 << 2) != 0 {
+            u32::try_from(read_varint_u64(&mut r)?).map_err(|_| WireError::ValueOutOfRange)?
+        } else {
+            prev_focus
+        };
+        let (move_x_q, move_y_q) = if mask & (1 << 3) != 0 {
+            let dx = unzigzag_i64(read_varint_u64(&mut r)?);
+            let dy = unzigzag_i64(read_varint_u64(&mut r)?);
+            (
+                i16::try_from(i64::from(prev_mx) + dx).map_err(|_| WireError::ValueOutOfRange)?,
+                i16::try_from(i64::from(prev_my) + dy).map_err(|_| WireError::ValueOutOfRange)?,
+            )
+        } else {
+            (prev_mx, prev_my)
+        };
+        let (look_yaw_delta_q, look_pitch_delta_q) = if mask & (1 << 4) != 0 {
+            (
+                i32::try_from(unzigzag_i64(read_varint_u64(&mut r)?))
+                    .map_err(|_| WireError::ValueOutOfRange)?,
+                i32::try_from(unzigzag_i64(read_varint_u64(&mut r)?))
+                    .map_err(|_| WireError::ValueOutOfRange)?,
+            )
+        } else {
+            (0, 0)
+        };
+        let (aim_yaw_q, aim_pitch_q) = if mask & (1 << 5) != 0 {
+            let dyaw = unzigzag_i64(read_varint_u64(&mut r)?);
+            let dpitch = unzigzag_i64(read_varint_u64(&mut r)?);
+            (
+                i32::try_from(i64::from(prev_yaw) + dyaw).map_err(|_| WireError::ValueOutOfRange)?,
+                i16::try_from(i64::from(prev_pitch) + dpitch)
+                    .map_err(|_| WireError::ValueOutOfRange)?,
+            )
+        } else {
+            (prev_yaw, prev_pitch)
+        };
+        let held_mask = if mask & (1 << 6) != 0 {
+            prev_held ^ read_varint_u64(&mut r)?
+        } else {
+            prev_held
+        };
+        let (edges, edges_truncated) = if mask & (1 << 7) != 0 {
+            let cb = r.u8()?;
+            let trunc = cb & 0x80 != 0;
+            let ec = usize::from(cb & 0x7f);
+            if ec > quant::MAX_EDGES_PER_TICK {
+                return Err(WireError::TooManyEdges(ec));
+            }
+            let mut list = Vec::with_capacity(ec);
+            for _ in 0..ec {
+                let action = ActionId::from_wire(r.u8()?).ok_or(WireError::InvalidEnumValue)?;
+                let kind = ActionEdgeKind::from_wire(r.u8()?).ok_or(WireError::InvalidEnumValue)?;
+                let subtick_offset_ns = u32::try_from(read_varint_u64(&mut r)?)
+                    .map_err(|_| WireError::ValueOutOfRange)?;
+                let order = u16::try_from(read_varint_u64(&mut r)?)
+                    .map_err(|_| WireError::ValueOutOfRange)?;
+                list.push(ActionEdge {
+                    action,
+                    kind,
+                    subtick_offset_ns,
+                    order,
+                });
+            }
+            (list, trunc)
+        } else {
+            (Vec::new(), false)
+        };
+        let rendered_view_tick = if mask & (1 << 8) != 0 {
+            Some(read_varint_u64(&mut r)?)
+        } else {
+            None
+        };
+        let aim_assist = if mask & (1 << 9) != 0 {
+            let yaw_q = i32::try_from(unzigzag_i64(read_varint_u64(&mut r)?))
+                .map_err(|_| WireError::ValueOutOfRange)?;
+            let pitch_q = i16::try_from(unzigzag_i64(read_varint_u64(&mut r)?))
+                .map_err(|_| WireError::ValueOutOfRange)?;
+            if yaw_q == 0 && pitch_q == 0 {
+                return Err(WireError::NonCanonicalAimAssist);
+            }
+            AimAssistAdjustment { yaw_q, pitch_q }
+        } else {
+            AimAssistAdjustment::default()
+        };
+        let category = InputCategory::from_wire(r.u8()?).ok_or(WireError::InvalidEnumValue)?;
+
+        let cmd = TickCommand {
+            session_epoch,
+            connection_gen,
+            focus_gen,
+            seat,
+            sequence,
+            intended_tick,
+            rendered_view_tick,
+            category,
+            move_x_q,
+            move_y_q,
+            look_yaw_delta_q,
+            look_pitch_delta_q,
+            aim_yaw_q,
+            aim_pitch_q,
+            edges,
+            edges_truncated,
+            held_mask,
+            aim_assist,
+            is_substituted: false,
+        };
+        validate_command_invariants(&cmd)?;
+        prev_seq = Some(cmd.sequence);
+        prev_focus = cmd.focus_gen;
+        prev_tick = Some(cmd.intended_tick);
+        prev_held = cmd.held_mask;
+        prev_mx = cmd.move_x_q;
+        prev_my = cmd.move_y_q;
+        prev_yaw = cmd.aim_yaw_q;
+        prev_pitch = cmd.aim_pitch_q;
+        commands.push(cmd);
+    }
+
+    if !r.is_empty() {
+        return Err(WireError::TrailingBytes(r.remaining()));
+    }
+    Ok(InputBundle {
+        session_epoch,
+        connection_gen,
+        seat,
+        commands,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn v2_codec_round_trips_and_compresses_steady_state() {
+        let mut cmds = Vec::new();
+        for i in 0..4u32 {
+            cmds.push(TickCommand {
+                session_epoch: 9,
+                connection_gen: ConnectionGen(3),
+                focus_gen: 2,
+                seat: SeatId(1),
+                sequence: 100 + i,
+                intended_tick: 500 + u64::from(i),
+                rendered_view_tick: if i == 3 { Some(499) } else { None },
+                category: InputCategory::KeyboardMouse,
+                move_x_q: 0,
+                move_y_q: 32_767,
+                look_yaw_delta_q: 0,
+                look_pitch_delta_q: 0,
+                aim_yaw_q: 10_000,
+                aim_pitch_q: -250,
+                edges: if i == 1 {
+                    vec![ActionEdge {
+                        action: ActionId::Fire,
+                        kind: ActionEdgeKind::Pressed,
+                        subtick_offset_ns: 2_500_000,
+                        order: 0,
+                    }]
+                } else {
+                    Vec::new()
+                },
+                edges_truncated: false,
+                held_mask: 1u64 << ActionId::Sprint.bit_index().unwrap(),
+                aim_assist: if i == 2 {
+                    AimAssistAdjustment { yaw_q: 12, pitch_q: -3 }
+                } else {
+                    AimAssistAdjustment::default()
+                },
+                is_substituted: false,
+            });
+        }
+        let bundle = InputBundle {
+            session_epoch: 9,
+            connection_gen: ConnectionGen(3),
+            seat: SeatId(1),
+            commands: cmds,
+        };
+        let v1 = encode_input_bundle(&bundle).unwrap();
+        let mut v2 = encode_input_bundle_v2(&bundle).unwrap();
+        assert!(v2.len() < v1.len(), "v2={} should be smaller than v1={}", v2.len(), v1.len());
+        assert_eq!(decode_input_bundle_v2(&v2).unwrap(), bundle);
+        v2[4] ^= 0x01;
+        assert_eq!(decode_input_bundle_v2(&v2), Err(WireError::ChecksumMismatch));
     }
 }

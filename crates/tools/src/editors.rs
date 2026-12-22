@@ -219,23 +219,36 @@ pub fn validate_project_editors(doc: &ProjectDocument) -> Vec<Diagnostic> {
         }
     }
 
-    // Check every checkpoint against every solid wall/collider.
+    // Broadphase solid colliders with SAH BVH so large maps scale past O(C * S).
+    let solid_map: BTreeMap<ObjectId, Aabb> = solids.iter().copied().collect();
+    let bvh = rg_core::Bvh::build(solids);
     for (cp_id, cp_box) in &checkpoints {
-        for (wall_id, wall_box) in &solids {
-            if cp_id != wall_id && cp_box.intersects(*wall_box) {
-                diags.push(Diagnostic {
-                    severity: DiagnosticSeverity::Error,
-                    editor: EditorKind::Level,
-                    object_id: Some(*cp_id),
-                    rule_id: "level.checkpoint_overlap".into(),
-                    measured: format!("overlaps solid object {}", wall_id.0),
-                    expected: "disjoint clear volume".into(),
-                    message: format!(
-                        "Checkpoint {} overlaps solid collider {}",
-                        cp_id.0, wall_id.0
-                    ),
-                });
-            }
+        let mut hits = Vec::new();
+        bvh.visit(
+            |node_box| node_box.intersects(*cp_box),
+            |wall_id| {
+                if wall_id != *cp_id
+                    && let Some(&wall_box) = solid_map.get(&wall_id)
+                    && cp_box.intersects(wall_box)
+                {
+                    hits.push(wall_id);
+                }
+            },
+        );
+        hits.sort_unstable();
+        for wall_id in hits {
+            diags.push(Diagnostic {
+                severity: DiagnosticSeverity::Error,
+                editor: EditorKind::Level,
+                object_id: Some(*cp_id),
+                rule_id: "level.checkpoint_overlap".into(),
+                measured: format!("overlaps solid object {}", wall_id.0),
+                expected: "disjoint clear volume".into(),
+                message: format!(
+                    "Checkpoint {} overlaps solid collider {}",
+                    cp_id.0, wall_id.0
+                ),
+            });
         }
     }
     diags

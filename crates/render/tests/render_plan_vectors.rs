@@ -134,6 +134,29 @@ fn range_aware_select_lights_keeps_in_range_over_distant_bright_light() {
 }
 
 #[test]
+fn select_lights_retains_distant_light_when_under_cap() {
+    let lights = [
+        PointLight {
+            id: EntityId::new(1, 1),
+            position: Vec3::new(0.0, 1.0, 0.0),
+            intensity: Vec3::splat(5.0),
+            range: 4.0,
+            priority: 0,
+        },
+        PointLight {
+            id: EntityId::new(1, 2),
+            position: Vec3::new(0.0, 1.0, -50.0),
+            intensity: Vec3::splat(8.0),
+            range: 2.0,
+            priority: 0,
+        },
+    ];
+    let selected = select_lights(&lights, Vec3::ZERO);
+    assert_eq!(selected.len(), 2);
+    assert!(selected.iter().any(|l| l.id == EntityId::new(1, 2)));
+}
+
+#[test]
 fn frame_graph_transient_lifetimes_allow_non_overlapping_aliasing() {
     let depth = Resource { key: "depth", format: Format::Depth };
     let hdr_a = Resource { key: "hdr_a", format: Format::LinearHdr };

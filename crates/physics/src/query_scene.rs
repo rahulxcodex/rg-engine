@@ -321,6 +321,25 @@ impl QueryScene {
         Ok(())
     }
 
+    /// Replaces an existing collider's shape in-place without remove+insert double BVH rebuilds.
+    pub fn update_shape(
+        &mut self,
+        key: ColliderKey,
+        shape: ColliderShape,
+    ) -> Result<(), PhysicsError> {
+        let existing = self.get(key).ok_or(PhysicsError::MissingCollider(key))?;
+        let bounds = shape.bounds(existing.pose)?;
+        let (collider, stored) = self.colliders.get_mut(&key).unwrap();
+        collider.shape = shape;
+        *stored = bounds;
+        let mobility = collider.mobility;
+        match mobility {
+            Mobility::Static => self.statics.refit(|k| self.colliders[&k].1),
+            Mobility::Moving => self.moving.refit(|k| self.colliders[&k].1),
+        }
+        Ok(())
+    }
+
     fn rebuild(&mut self, mobility: Mobility) {
         let entries = self
             .colliders
@@ -353,6 +372,28 @@ impl QueryScene {
         out
     }
 
+    fn ray_candidates(
+        &self,
+        origin: Vec3,
+        dir: Vec3,
+        distance: f32,
+        filter: QueryFilter,
+    ) -> Vec<(ColliderKey, &SceneCollider)> {
+        let mut out = Vec::new();
+        let mut accept = |key| {
+            let collider = &self.colliders[&key].0;
+            if filter.accepts(key, collider) {
+                out.push((key, collider));
+            }
+        };
+        self.statics
+            .visit(|aabb| aabb.ray_intersect_t(origin, dir, distance).is_some(), &mut accept);
+        self.moving
+            .visit(|aabb| aabb.ray_intersect_t(origin, dir, distance).is_some(), accept);
+        out.sort_unstable_by_key(|entry| entry.0);
+        out
+    }
+
     pub fn raycast(
         &self,
         origin: Vec3,
@@ -370,11 +411,9 @@ impl QueryScene {
         if !origin.is_finite() || !end.is_finite() {
             return Err(PhysicsError::InvalidInput);
         }
-        let bounds =
-            Aabb::new(origin.min(end), origin.max(end)).ok_or(PhysicsError::InvalidInput)?;
         let ray = Ray::new(point(origin), vector(direction));
         let hits = self
-            .candidates(bounds, filter)
+            .ray_candidates(origin, direction, distance, filter)
             .into_iter()
             .filter_map(|(key, collider)| {
                 let hit = collider.shape.shape.cast_ray_and_get_normal(
@@ -694,9 +733,11 @@ impl QueryHistory {
     }
 
     pub fn at(&self, tick: u64) -> Option<&QueryScene> {
-        self.frames
-            .iter()
-            .find_map(|(time, scene)| (*time == tick).then_some(scene))
+        let idx = self
+            .frames
+            .binary_search_by_key(&tick, |(time, _)| *time)
+            .ok()?;
+        Some(&self.frames[idx].1)
     }
 
     /// Interpolate continuous transforms between two consecutive saved ticks.

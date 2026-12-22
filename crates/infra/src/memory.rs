@@ -124,7 +124,7 @@ pub struct BudgetReservation {
 
 #[derive(Debug, Default, Clone, Copy)]
 struct PoolState {
-    limit_bytes: u64,
+    limit_bytes: Option<u64>,
     current_bytes: u64,
     peak_bytes: u64,
     denied_requests: u64,
@@ -169,9 +169,16 @@ impl MemoryBudget {
         }
     }
 
-    /// Configures a dedicated per-pool cap.
+    /// Configures a dedicated per-pool cap (`0` explicitly forbids allocations in that pool).
     pub fn set_pool_limit(&mut self, pool: MemoryPoolKind, limit_bytes: u64) {
-        self.pools.entry(pool).or_default().limit_bytes = limit_bytes;
+        self.pools.entry(pool).or_default().limit_bytes = Some(limit_bytes);
+    }
+
+    /// Clears a dedicated per-pool cap so the pool is bounded only by global headroom.
+    pub fn clear_pool_limit(&mut self, pool: MemoryPoolKind) {
+        if let Some(state) = self.pools.get_mut(&pool) {
+            state.limit_bytes = None;
+        }
     }
 
     /// Builds a tracker from a [`DeviceProfileBudgets`] preset.
@@ -182,11 +189,18 @@ impl MemoryBudget {
         budget
     }
 
-    /// Available global bytes for normal (non-critical-save) allocations.
+    /// Available global bytes for normal (non-critical-save) allocations without double-charging
+    /// bytes already consumed inside [`MemoryPoolKind::CriticalSaveReserve`].
     pub fn available_normal_bytes(&self) -> u64 {
+        let critical_used = self
+            .pools
+            .get(&MemoryPoolKind::CriticalSaveReserve)
+            .map_or(0, |s| s.current_bytes);
+        let non_critical_used = self.total_current_bytes.saturating_sub(critical_used);
+        let reserved_headroom = self.critical_reserve_bytes.max(critical_used);
         self.total_limit_bytes
-            .saturating_sub(self.critical_reserve_bytes)
-            .saturating_sub(self.total_current_bytes)
+            .saturating_sub(reserved_headroom)
+            .saturating_sub(non_critical_used)
     }
 
     /// Available bytes inside a specific pool (capped by global headroom).
@@ -196,11 +210,12 @@ impl MemoryBudget {
         } else {
             self.available_normal_bytes()
         };
-        match self.pools.get(&pool) {
-            Some(state) if state.limit_bytes > 0 => {
-                global.min(state.limit_bytes.saturating_sub(state.current_bytes))
+        match self.pools.get(&pool).and_then(|s| s.limit_bytes) {
+            Some(limit) => {
+                let current = self.pools.get(&pool).map_or(0, |s| s.current_bytes);
+                global.min(limit.saturating_sub(current))
             }
-            _ => global,
+            None => global,
         }
     }
 
@@ -281,12 +296,22 @@ impl MemoryBudget {
         self.active.len()
     }
 
-    /// Produces a deterministic telemetry snapshot.
+    /// Produces a deterministic telemetry snapshot (`u64::MAX` denotes no per-pool cap).
     pub fn report(&self) -> AllocationReport {
         let pools = self
             .pools
             .iter()
-            .map(|(&k, s)| (k, (s.current_bytes, s.peak_bytes, s.limit_bytes, s.denied_requests)))
+            .map(|(&k, s)| {
+                (
+                    k,
+                    (
+                        s.current_bytes,
+                        s.peak_bytes,
+                        s.limit_bytes.unwrap_or(u64::MAX),
+                        s.denied_requests,
+                    ),
+                )
+            })
             .collect();
         AllocationReport {
             total_current_bytes: self.total_current_bytes,
@@ -294,6 +319,67 @@ impl MemoryBudget {
             outstanding_handles: self.active.len(),
             pools,
         }
+    }
+}
+
+/// Safe aligned linear byte bump arena for per-frame scratch allocations (`docs/logic/12.3`).
+#[derive(Debug, Clone)]
+pub struct FrameBumpArena {
+    storage: Vec<u8>,
+    cursor: usize,
+    peak: usize,
+}
+
+impl FrameBumpArena {
+    /// Creates a bump arena with fixed `capacity_bytes`.
+    pub fn new(capacity_bytes: usize) -> Self {
+        Self {
+            storage: vec![0u8; capacity_bytes],
+            cursor: 0,
+            peak: 0,
+        }
+    }
+
+    /// Allocates an aligned mutable slice of `len` zeroed bytes, returning `None` if exhausted.
+    pub fn alloc_aligned(&mut self, len: usize, align: usize) -> Option<&mut [u8]> {
+        let a = align.max(1).next_power_of_two();
+        let aligned = self.cursor.checked_add(a - 1)? & !(a - 1);
+        let end = aligned.checked_add(len)?;
+        if end > self.storage.len() {
+            return None;
+        }
+        self.cursor = end;
+        self.peak = self.peak.max(end);
+        let slice = &mut self.storage[aligned..end];
+        slice.fill(0);
+        Some(slice)
+    }
+
+    /// Copies `data` into the arena with the requested power-of-two alignment.
+    pub fn push_bytes(&mut self, data: &[u8], align: usize) -> Option<&[u8]> {
+        let dst = self.alloc_aligned(data.len(), align)?;
+        dst.copy_from_slice(data);
+        Some(dst)
+    }
+
+    /// Resets the cursor to zero in O(1) while retaining backing memory.
+    pub fn reset(&mut self) {
+        self.cursor = 0;
+    }
+
+    /// Bytes currently allocated since the last reset.
+    pub const fn used_bytes(&self) -> usize {
+        self.cursor
+    }
+
+    /// High-water mark observed across frames.
+    pub const fn peak_bytes(&self) -> usize {
+        self.peak
+    }
+
+    /// Total backing capacity in bytes.
+    pub fn capacity_bytes(&self) -> usize {
+        self.storage.len()
     }
 }
 

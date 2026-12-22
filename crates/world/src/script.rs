@@ -208,6 +208,7 @@ impl ScriptRunner {
             .collect();
 
         let mut output = Dispatch::default();
+        const MAX_NODES_PER_ACTIVATION: usize = MAX_NODES * 2;
         for (trigger, node) in due.into_iter().chain(
             admitted
                 .into_iter()
@@ -215,7 +216,14 @@ impl ScriptRunner {
         ) {
             let mut node_index = node;
             let request_start = output.requests.len();
+            let mut fuel = MAX_NODES_PER_ACTIVATION;
             loop {
+                if fuel == 0 {
+                    output.requests.truncate(request_start);
+                    output.rejected.push(trigger);
+                    break;
+                }
+                fuel -= 1;
                 match self.script.nodes[node_index] {
                     Node::SetFlag { flag, value, next } => {
                         output.requests.push(FlagRequest {

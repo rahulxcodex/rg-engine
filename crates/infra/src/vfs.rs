@@ -94,18 +94,47 @@ impl MountPath {
         }
         let mut segments = Vec::new();
         for seg in relative.split('/') {
-            if seg.is_empty() || seg == "." || seg == ".." || seg.contains('\r') || seg.contains('\n') {
+            if seg.is_empty()
+                || seg == "."
+                || seg == ".."
+                || seg.starts_with(".rg_tmp_")
+                || seg.ends_with(' ')
+                || seg.ends_with('.')
+                || seg.chars().any(char::is_control)
+            {
                 return Err(InfraError::PathViolation(format!(
                     "disallowed segment '{seg}' in '{relative}'"
                 )));
             }
-            if !seg.is_ascii() {
-                // Allow valid UTF-8 without control chars.
-                if seg.chars().any(char::is_control) {
-                    return Err(InfraError::PathViolation(format!(
-                        "control character in '{relative}'"
-                    )));
-                }
+            let stem = seg.split('.').next().unwrap_or(seg);
+            if matches!(
+                stem.to_ascii_uppercase().as_str(),
+                "CON"
+                    | "PRN"
+                    | "AUX"
+                    | "NUL"
+                    | "COM1"
+                    | "COM2"
+                    | "COM3"
+                    | "COM4"
+                    | "COM5"
+                    | "COM6"
+                    | "COM7"
+                    | "COM8"
+                    | "COM9"
+                    | "LPT1"
+                    | "LPT2"
+                    | "LPT3"
+                    | "LPT4"
+                    | "LPT5"
+                    | "LPT6"
+                    | "LPT7"
+                    | "LPT8"
+                    | "LPT9"
+            ) {
+                return Err(InfraError::PathViolation(format!(
+                    "reserved device name '{seg}' in '{relative}'"
+                )));
             }
             segments.push(seg);
         }
@@ -167,6 +196,35 @@ pub trait StorageBackend {
     fn list(&self, mount: MountKind) -> Vec<MountPath>;
     /// Returns remaining writable quota bytes for `mount`.
     fn free_bytes(&self, mount: MountKind) -> u64;
+    /// Appends `bytes` to `path` (creating it if absent). Defaults to read-modify-write.
+    fn append(&mut self, path: &MountPath, bytes: &[u8]) -> Result<(), InfraError> {
+        let mut existing = if self.exists(path) {
+            self.read(path)?
+        } else {
+            Vec::new()
+        };
+        existing.extend_from_slice(bytes);
+        self.write(path, &existing)
+    }
+    /// Flushes durable storage state for `mount`. Defaults to no-op for in-memory backends.
+    fn sync(&mut self, _mount: MountKind) -> Result<(), InfraError> {
+        Ok(())
+    }
+    /// Atomically replaces `dst` with `src` within the same mount. Defaults to write + remove.
+    fn atomic_rename(&mut self, src: &MountPath, dst: &MountPath) -> Result<(), InfraError> {
+        if src.mount != dst.mount {
+            return Err(InfraError::PathViolation(
+                "cross-mount atomic rename is not allowed".into(),
+            ));
+        }
+        if src.mount.is_read_only() {
+            return Err(InfraError::ReadOnlyMount(src.mount.label()));
+        }
+        let data = self.read(src)?;
+        self.write(dst, &data)?;
+        let _ = self.remove(src)?;
+        Ok(())
+    }
 }
 
 /// In-memory storage backend with per-mount quotas and deterministic fault injection for tests.
@@ -297,12 +355,14 @@ impl StorageBackend for MemoryStorageBackend {
 /// Rejects path traversal, absolute escapes, symlink components, and writes to read-only mounts;
 /// enforces per-mount quota accounting; and commits writes via temp file + `sync_all()` + atomic rename.
 #[cfg(not(target_arch = "wasm32"))]
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct FsStorageBackend {
     root: std::path::PathBuf,
     quotas: BTreeMap<MountKind, u64>,
     max_depth: usize,
     temp_counter: u64,
+    dirty_files: BTreeMap<MountKind, BTreeSet<std::path::PathBuf>>,
+    dirty_dirs: BTreeMap<MountKind, BTreeSet<std::path::PathBuf>>,
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -330,6 +390,8 @@ impl FsStorageBackend {
             quotas,
             max_depth: ArchiveBounds::default().max_depth,
             temp_counter: 0,
+            dirty_files: BTreeMap::new(),
+            dirty_dirs: BTreeMap::new(),
         })
     }
 
@@ -341,6 +403,28 @@ impl FsStorageBackend {
     /// Returns the canonicalized root directory of this backend.
     pub fn root(&self) -> &std::path::Path {
         &self.root
+    }
+
+    fn ensure_confined_parent(&self, mount: MountKind, target: &std::path::Path) -> Result<std::path::PathBuf, InfraError> {
+        let parent = target
+            .parent()
+            .ok_or_else(|| InfraError::PathViolation("target has no parent directory".into()))?;
+        std::fs::create_dir_all(parent)
+            .map_err(|e| InfraError::Storage(format!("failed to create parent directory: {e}")))?;
+        let canon_parent = std::fs::canonicalize(parent)
+            .map_err(|e| InfraError::Storage(format!("failed to canonicalize parent: {e}")))?;
+        if !canon_parent.starts_with(self.root.join(mount.label())) {
+            return Err(InfraError::PathViolation("parent escaped mount directory".into()));
+        }
+        Ok(canon_parent)
+    }
+
+    fn sync_dir(dir: &std::path::Path) -> Result<(), InfraError> {
+        let handle = std::fs::File::open(dir)
+            .map_err(|e| InfraError::Storage(format!("failed to open directory for sync: {e}")))?;
+        handle
+            .sync_all()
+            .map_err(|e| InfraError::Storage(format!("failed to sync directory: {e}")))
     }
 
     /// Validates `path` against traversal and symlink escapes strictly inside `self.root`.
@@ -515,21 +599,12 @@ impl StorageBackend for FsStorageBackend {
                 available: quota.saturating_sub(used),
             });
         }
-        let parent = target
-            .parent()
-            .ok_or_else(|| InfraError::PathViolation("target has no parent directory".into()))?;
-        std::fs::create_dir_all(parent)
-            .map_err(|e| InfraError::Storage(format!("failed to create parent directory: {e}")))?;
-        let canon_parent = std::fs::canonicalize(parent)
-            .map_err(|e| InfraError::Storage(format!("failed to canonicalize parent: {e}")))?;
-        if !canon_parent.starts_with(self.root.join(path.mount.label())) {
-            return Err(InfraError::PathViolation("parent escaped mount directory".into()));
-        }
+        let canon_parent = self.ensure_confined_parent(path.mount, &target)?;
 
         let pid = std::process::id();
         let (tmp_path, mut tmp_file) = loop {
             self.temp_counter = self.temp_counter.wrapping_add(1);
-            let candidate = parent.join(format!(".rg_tmp_{pid}_{}", self.temp_counter));
+            let candidate = canon_parent.join(format!(".rg_tmp_{pid}_{}", self.temp_counter));
             match std::fs::OpenOptions::new()
                 .write(true)
                 .create_new(true)
@@ -555,8 +630,124 @@ impl StorageBackend for FsStorageBackend {
             let _ = std::fs::remove_file(&tmp_path);
             return Err(InfraError::Storage(format!("atomic rename failed: {e}")));
         }
-        if let Ok(dir) = std::fs::File::open(parent) {
-            let _ = dir.sync_all();
+        Self::sync_dir(&canon_parent)
+    }
+
+    fn append(&mut self, path: &MountPath, bytes: &[u8]) -> Result<(), InfraError> {
+        use std::io::Write;
+
+        if path.mount.is_read_only() {
+            return Err(InfraError::ReadOnlyMount(path.mount.label()));
+        }
+        let target = self.resolve_confined(path, false)?;
+        let used = self.used_bytes(path.mount);
+        let quota = self.quotas.get(&path.mount).copied().unwrap_or(0);
+        let add_len = bytes.len() as u64;
+        if used.saturating_add(add_len) > quota {
+            return Err(InfraError::BudgetExhausted {
+                pool: path.mount.label().into(),
+                requested: add_len,
+                available: quota.saturating_sub(used),
+            });
+        }
+        let canon_parent = self.ensure_confined_parent(path.mount, &target)?;
+        let file_name = target
+            .file_name()
+            .ok_or_else(|| InfraError::PathViolation("target has no file name".into()))?;
+        let confined_target = canon_parent.join(file_name);
+        let existed = confined_target.exists();
+        let mut f = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&confined_target)
+            .map_err(|e| InfraError::Storage(format!("open append failed: {e}")))?;
+        f.write_all(bytes)
+            .map_err(|e| InfraError::Storage(format!("append failed: {e}")))?;
+        self.dirty_files
+            .entry(path.mount)
+            .or_default()
+            .insert(confined_target);
+        if !existed {
+            self.dirty_dirs
+                .entry(path.mount)
+                .or_default()
+                .insert(canon_parent);
+        }
+        Ok(())
+    }
+
+    fn sync(&mut self, mount: MountKind) -> Result<(), InfraError> {
+        if let Some(files) = self.dirty_files.get_mut(&mount) {
+            let pending: Vec<std::path::PathBuf> = files.iter().cloned().collect();
+            for path in pending {
+                match std::fs::File::open(&path) {
+                    Ok(f) => {
+                        f.sync_all().map_err(|e| {
+                            InfraError::Storage(format!("file sync failed for '{}': {e}", path.display()))
+                        })?;
+                        files.remove(&path);
+                    }
+                    Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                        files.remove(&path);
+                    }
+                    Err(e) => {
+                        return Err(InfraError::Storage(format!(
+                            "open file for sync failed for '{}': {e}",
+                            path.display()
+                        )));
+                    }
+                }
+            }
+        }
+        if let Some(dirs) = self.dirty_dirs.get_mut(&mount) {
+            let pending: Vec<std::path::PathBuf> = dirs.iter().cloned().collect();
+            for dir in pending {
+                match Self::sync_dir(&dir) {
+                    Ok(()) => {
+                        dirs.remove(&dir);
+                    }
+                    Err(e) => return Err(e),
+                }
+            }
+        }
+        let mount_dir = self.root.join(mount.label());
+        if mount_dir.exists() {
+            Self::sync_dir(&mount_dir)?;
+        }
+        Ok(())
+    }
+
+    fn atomic_rename(&mut self, src: &MountPath, dst: &MountPath) -> Result<(), InfraError> {
+        if src.mount != dst.mount {
+            return Err(InfraError::PathViolation(
+                "cross-mount atomic rename is not allowed".into(),
+            ));
+        }
+        if src.mount.is_read_only() {
+            return Err(InfraError::ReadOnlyMount(src.mount.label()));
+        }
+        let src_full = self.resolve_confined(src, true)?;
+        let dst_full = self.resolve_confined(dst, false)?;
+        let src_parent = self.ensure_confined_parent(src.mount, &src_full)?;
+        let dst_parent = self.ensure_confined_parent(dst.mount, &dst_full)?;
+        let src_name = src_full
+            .file_name()
+            .ok_or_else(|| InfraError::PathViolation("source has no file name".into()))?;
+        let dst_name = dst_full
+            .file_name()
+            .ok_or_else(|| InfraError::PathViolation("destination has no file name".into()))?;
+        let src_canon = src_parent.join(src_name);
+        let dst_canon = dst_parent.join(dst_name);
+        std::fs::rename(&src_canon, &dst_canon)
+            .map_err(|e| InfraError::Storage(format!("atomic rename failed: {e}")))?;
+        if let Some(files) = self.dirty_files.get_mut(&src.mount)
+            && files.remove(&src_canon)
+        {
+            files.insert(dst_canon);
+        }
+        Self::sync_dir(&dst_parent)?;
+        if src_parent != dst_parent {
+            Self::sync_dir(&src_parent)?;
         }
         Ok(())
     }
@@ -569,6 +760,15 @@ impl StorageBackend for FsStorageBackend {
             Ok(target) => {
                 std::fs::remove_file(&target)
                     .map_err(|e| InfraError::Storage(format!("remove failed: {e}")))?;
+                if let Some(files) = self.dirty_files.get_mut(&path.mount) {
+                    files.remove(&target);
+                }
+                if let Some(parent) = target.parent() {
+                    self.dirty_dirs
+                        .entry(path.mount)
+                        .or_default()
+                        .insert(parent.to_path_buf());
+                }
                 Ok(true)
             }
             Err(InfraError::Missing(_)) => Ok(false),
@@ -970,5 +1170,61 @@ mod tests {
         assert!(outbox.record_match_result(key.clone(), b"winner=team1").unwrap());
         assert!(!outbox.record_match_result(key.clone(), b"winner=team1").unwrap());
         assert!(outbox.record_match_result(key, b"winner=team2").is_err());
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn fs_storage_backend_atomic_write_append_and_quota() {
+        let dir = std::env::temp_dir().join(format!("rg_vfs_test_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let mut fs = FsStorageBackend::new(&dir, 64).unwrap();
+        let p = MountPath::new(MountKind::Saves, "slot/state.bin", 4).unwrap();
+        fs.write(&p, b"hello").unwrap();
+        fs.append(&p, b" world").unwrap();
+        fs.sync(MountKind::Saves).unwrap();
+        assert_eq!(fs.read(&p).unwrap(), b"hello world");
+        assert!(fs.write(&p, &[0u8; 128]).is_err());
+        let p2 = MountPath::new(MountKind::Saves, "slot/moved.bin", 4).unwrap();
+        fs.atomic_rename(&p, &p2).unwrap();
+        assert!(!fs.exists(&p));
+        assert_eq!(fs.read(&p2).unwrap(), b"hello world");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn fs_storage_backend_rejects_reserved_prefix_symlinks_and_temp_collisions() {
+        assert!(MountPath::new(MountKind::Saves, ".rg_tmp_evil", 4).is_err());
+        assert!(MountPath::new(MountKind::Saves, "dir/.rg_tmp_file", 4).is_err());
+
+        let base = std::env::temp_dir().join(format!("rg_vfs_sec_{}", std::process::id()));
+        let outside = std::env::temp_dir().join(format!("rg_vfs_out_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let _ = std::fs::remove_dir_all(&outside);
+        std::fs::create_dir_all(&outside).unwrap();
+
+        let mut fs = FsStorageBackend::new(&base, 256).unwrap();
+        // Existing unrelated file matching old predictable temp pattern must remain intact.
+        let decoy = MountPath::new(MountKind::Saves, "state.rg_tmp_1", 4).unwrap();
+        fs.write(&decoy, b"keep-me").unwrap();
+        let state = MountPath::new(MountKind::Saves, "state.bin", 4).unwrap();
+        fs.write(&state, b"new-data").unwrap();
+        assert_eq!(fs.read(&decoy).unwrap(), b"keep-me");
+        assert_eq!(fs.read(&state).unwrap(), b"new-data");
+
+        // Symlink ancestor directory pointing outside mount must be rejected before creating target.
+        #[cfg(unix)]
+        {
+            let link_path = base.join("saves").join("escape_link");
+            std::os::unix::fs::symlink(&outside, &link_path).unwrap();
+            let escaped = MountPath::new(MountKind::Saves, "escape_link/new.bin", 4).unwrap();
+            assert!(fs.write(&escaped, b"x").is_err());
+            assert!(fs.append(&escaped, b"x").is_err());
+            assert!(fs.atomic_rename(&state, &escaped).is_err());
+            assert!(!outside.join("new.bin").exists());
+        }
+
+        let _ = std::fs::remove_dir_all(&base);
+        let _ = std::fs::remove_dir_all(&outside);
     }
 }

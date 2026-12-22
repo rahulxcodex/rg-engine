@@ -95,14 +95,15 @@ impl RecipientReplicator {
     }
 
     /// Clears history on epoch or audience change (`09.3`).
+    /// Same-epoch updates preserve active tombstones so prior revocations are never forgotten.
     pub fn reset_for_epoch(&mut self, epoch: u64, team: Option<TeamId>) {
         if self.epoch != epoch {
             self.public_occurrence = 0;
+            self.tombstones.clear();
         }
         self.epoch = epoch;
         self.recipient_team = team;
         self.last_sent.clear();
-        self.tombstones.clear();
     }
 
     /// Explicitly revokes an entity even if the client never acknowledged its creation (`09.3`).
@@ -180,13 +181,12 @@ impl RecipientReplicator {
             .copied()
             .collect();
         for id in removed {
-            let next_revision =
-                GrantRevision(self.last_sent[&id].grant_revision.0.saturating_add(1));
+            let prior_rev = self.last_sent[&id].grant_revision;
             let rev = revoked_revisions
                 .get(&id)
                 .copied()
-                .unwrap_or(next_revision)
-                .max(next_revision);
+                .filter(|r| r.0 >= prior_rev.0)
+                .unwrap_or(prior_rev);
             ops.push(self.revoke(id, rev));
         }
 
@@ -208,6 +208,222 @@ impl RecipientReplicator {
             public_occurrence: self.public_occurrence,
             ops,
         }))
+    }
+}
+
+/// Bit-level writer for compact quantized delta snapshots (`09.3`).
+#[derive(Debug, Default, Clone)]
+pub struct BitWriter {
+    bytes: Vec<u8>,
+    bit_pos: u8,
+}
+
+impl BitWriter {
+    /// Writes the lowest `bits` (`1..=32`) of `value` LSB-first.
+    pub fn write_bits(&mut self, value: u32, bits: u8) {
+        let mut remaining = bits.min(32);
+        let mut v = value;
+        while remaining > 0 {
+            if self.bit_pos == 0 {
+                self.bytes.push(0);
+            }
+            let space = 8 - self.bit_pos;
+            let take = remaining.min(space);
+            let mask = (1u32 << take) - 1;
+            let chunk = (v & mask) as u8;
+            let last = self.bytes.last_mut().unwrap();
+            *last |= chunk << self.bit_pos;
+            v >>= take;
+            self.bit_pos += take;
+            if self.bit_pos == 8 {
+                self.bit_pos = 0;
+            }
+            remaining -= take;
+        }
+    }
+
+    /// Consumes the writer and returns the packed byte buffer.
+    pub fn finish(self) -> Vec<u8> {
+        self.bytes
+    }
+}
+
+/// Bit-level reader paired with [`BitWriter`].
+#[derive(Debug, Clone)]
+pub struct BitReader<'a> {
+    bytes: &'a [u8],
+    byte_idx: usize,
+    bit_pos: u8,
+}
+
+impl<'a> BitReader<'a> {
+    /// Wraps a packed byte buffer for LSB-first decoding.
+    pub fn new(bytes: &'a [u8]) -> Self {
+        Self {
+            bytes,
+            byte_idx: 0,
+            bit_pos: 0,
+        }
+    }
+
+    /// Reads `bits` (`1..=32`), returning `None` if truncated.
+    pub fn read_bits(&mut self, bits: u8) -> Option<u32> {
+        let mut remaining = bits.min(32);
+        let mut out = 0u32;
+        let mut shift = 0u8;
+        while remaining > 0 {
+            let byte = *self.bytes.get(self.byte_idx)?;
+            let avail = 8 - self.bit_pos;
+            let take = remaining.min(avail);
+            let mask = ((1u16 << take) - 1) as u8;
+            let chunk = (byte >> self.bit_pos) & mask;
+            out |= u32::from(chunk) << shift;
+            shift += take;
+            self.bit_pos += take;
+            if self.bit_pos == 8 {
+                self.bit_pos = 0;
+                self.byte_idx += 1;
+            }
+            remaining -= take;
+        }
+        Some(out)
+    }
+}
+
+/// Packs a unit quaternion into 32 bits using smallest-three encoding
+/// (2-bit largest-component index + 3 × 10-bit signed components in `[-1/√2, 1/√2]`).
+pub fn pack_smallest_three_quat(q: glam::Quat) -> u32 {
+    let n = if q.is_finite() && q.length_squared() > 1e-12 {
+        q.normalize()
+    } else {
+        glam::Quat::IDENTITY
+    };
+    let comps = [n.x, n.y, n.z, n.w];
+    let mut largest = 0usize;
+    let mut max_abs = comps[0].abs();
+    for (i, &c) in comps.iter().enumerate().skip(1) {
+        if c.abs() > max_abs {
+            max_abs = c.abs();
+            largest = i;
+        }
+    }
+    let sign = if comps[largest] < 0.0 { -1.0_f32 } else { 1.0_f32 };
+    let inv_max = core::f32::consts::SQRT_2; // 1 / (1/sqrt(2))
+    let mut packed = (largest as u32) << 30;
+    let mut shift = 20u32;
+    for (i, &c) in comps.iter().enumerate() {
+        if i == largest {
+            continue;
+        }
+        let norm = (c * sign * inv_max).clamp(-1.0, 1.0);
+        let q10 = ((norm * 0.5 + 0.5) * 1023.0).round().clamp(0.0, 1023.0) as u32;
+        packed |= q10 << shift;
+        shift = shift.saturating_sub(10);
+    }
+    packed
+}
+
+/// Unpacks a 32-bit smallest-three quaternion produced by [`pack_smallest_three_quat`].
+pub fn unpack_smallest_three_quat(packed: u32) -> glam::Quat {
+    let largest = ((packed >> 30) & 0x3) as usize;
+    let mut comps = [0.0_f32; 4];
+    let mut sum_sq = 0.0_f32;
+    let mut shift = 20u32;
+    for (i, slot) in comps.iter_mut().enumerate() {
+        if i == largest {
+            continue;
+        }
+        let q10 = ((packed >> shift) & 0x3ff) as f32;
+        let v = ((q10 / 1023.0) * 2.0 - 1.0) * core::f32::consts::FRAC_1_SQRT_2;
+        *slot = v;
+        sum_sq += v * v;
+        shift = shift.saturating_sub(10);
+    }
+    comps[largest] = (1.0 - sum_sq).max(0.0).sqrt();
+    glam::Quat::from_array(comps).normalize()
+}
+
+/// Unreal Iris-style priority/relevance accumulator scheduler executed strictly
+/// **after** disclosure filtering (`09.3`), preventing hidden entities from affecting priority.
+#[derive(Debug, Default, Clone)]
+pub struct ReplicationScheduler {
+    accumulated: BTreeMap<EntityId, f32>,
+}
+
+impl ReplicationScheduler {
+    /// Accumulates `base_priority * relevance * dt_sec` for already-authorized entities,
+    /// pruning entries no longer authorized and returning up to `budget_count` highest-priority
+    /// IDs (deterministic tie-break by `EntityId`).
+    pub fn select_batch(
+        &mut self,
+        authorized: &[(EntityId, f32, f32)],
+        dt_sec: f32,
+        budget_count: usize,
+    ) -> Vec<EntityId> {
+        let dt = if dt_sec.is_finite() { dt_sec.max(0.0) } else { 0.0 };
+        let live: std::collections::BTreeSet<EntityId> =
+            authorized.iter().map(|&(id, _, _)| id).collect();
+        self.accumulated.retain(|id, _| live.contains(id));
+
+        let mut ranked: Vec<(EntityId, f32)> = Vec::with_capacity(authorized.len());
+        for &(id, base_prio, relevance) in authorized {
+            let bp = if base_prio.is_finite() { base_prio.max(0.0) } else { 0.0 };
+            let rel = if relevance.is_finite() { relevance.max(0.0) } else { 0.0 };
+            let gain = bp * rel * dt;
+            let acc = self.accumulated.entry(id).or_insert(0.0);
+            *acc += gain;
+            ranked.push((id, *acc));
+        }
+        ranked.sort_by(|a, b| b.1.total_cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+        ranked.truncate(budget_count);
+        for &(id, _) in &ranked {
+            self.accumulated.insert(id, 0.0);
+        }
+        ranked.into_iter().map(|(id, _)| id).collect()
+    }
+}
+
+/// Continuous token-bucket egress bandwidth pacer preventing bursty replication packets from saturating links.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct LeakyBucketPacer {
+    bytes_per_sec: f64,
+    burst_bytes: f64,
+    tokens: f64,
+}
+
+impl LeakyBucketPacer {
+    /// Creates a token bucket with sustained `bytes_per_sec` rate and `burst_bytes` ceiling.
+    pub fn new(bytes_per_sec: f64, burst_bytes: f64) -> Self {
+        let rate = if bytes_per_sec.is_finite() { bytes_per_sec.max(0.0) } else { 0.0 };
+        let burst = if burst_bytes.is_finite() { burst_bytes.max(0.0) } else { 0.0 };
+        Self {
+            bytes_per_sec: rate,
+            burst_bytes: burst,
+            tokens: burst,
+        }
+    }
+
+    /// Refills tokens for elapsed `dt_sec`.
+    pub fn refill(&mut self, dt_sec: f64) {
+        if dt_sec.is_finite() && dt_sec > 0.0 {
+            self.tokens = (self.tokens + self.bytes_per_sec * dt_sec).min(self.burst_bytes);
+        }
+    }
+
+    /// Consumes `bytes` if available, returning `true` when permitted to send.
+    pub fn try_consume(&mut self, bytes: usize) -> bool {
+        let cost = bytes as f64;
+        if cost <= self.tokens {
+            self.tokens -= cost;
+            true
+        } else {
+            false
+        }
+    }
+
+    /// Current available token budget in bytes.
+    pub fn available_bytes(&self) -> f64 {
+        self.tokens
     }
 }
 

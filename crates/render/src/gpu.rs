@@ -596,9 +596,9 @@ impl Renderer {
             ],
         );
         let mut instances = Vec::new();
-        let shadow = batches(&lists.shadows, &mut instances, lights, true)?;
-        let opaque = batches(&lists.opaque, &mut instances, lights, true)?;
-        let blend = batches(&lists.blend, &mut instances, lights, false)?;
+        let shadow = batches(&lists.shadows, &mut instances, lights, true, false)?;
+        let opaque = batches(&lists.opaque, &mut instances, lights, true, true)?;
+        let blend = batches(&lists.blend, &mut instances, lights, false, true)?;
         let instance_data = if instances.is_empty() {
             vec![InstanceData::zeroed()]
         } else {
@@ -610,7 +610,8 @@ impl Renderer {
             wgpu::BufferUsages::VERTEX,
             &instance_data,
         );
-        for (index, layer) in self.shadow.layers.iter().enumerate() {
+        let active_cascades = (self.settings.shadow_cascades as usize).min(self.shadow.layers.len());
+        for (index, layer) in self.shadow.layers.iter().take(active_cascades).enumerate() {
             frame.shadow_params[3] = index as f32;
             let uniform = buffer(
                 &self.device,
@@ -761,13 +762,14 @@ impl Renderer {
             let y = |value| 1.0 - 2.0 * value as f32 / output.height as f32;
             let [left, right] = [x(rect.x), x(rect.right())];
             let [top, bottom] = [y(rect.y), y(rect.bottom())];
-            let alpha = quad.color.w;
+            let alpha = quad.color.w.clamp(0.0, 1.0);
+            let linear_premul = quad.color.truncate() * alpha;
             let rgb = if self.output_format.is_srgb() {
-                quad.color.truncate()
+                linear_premul
             } else {
-                quad.color.truncate().map(linear_to_srgb)
+                linear_premul.map(linear_to_srgb)
             };
-            let color = (rgb * alpha).extend(alpha).to_array();
+            let color = rgb.extend(alpha).to_array();
             for position in [
                 [left, top],
                 [left, bottom],
@@ -935,23 +937,19 @@ fn fit_sun(camera: CameraFrame, sun: Sun, span: f32, size: u32) -> Mat4 {
 }
 
 pub fn select_lights(lights: &[PointLight], eye: Vec3) -> Vec<PointLight> {
-    let mut ranked: Vec<PointLight> = lights
-        .iter()
-        .copied()
-        .filter(|light| light.position.distance(eye) <= light.range * 4.0 + 16.0)
-        .collect();
-    if ranked.is_empty() && !lights.is_empty() {
-        ranked = lights.to_vec();
-    }
+    let mut ranked = lights.to_vec();
     ranked.sort_unstable_by(|a, b| {
         let score = |light: &PointLight| {
-            let d = light.position.distance(eye);
-            let range_factor = if d <= light.range {
-                1.0
+            let d2 = light.position.distance_squared(eye);
+            let r2 = (light.range * light.range).max(1e-6);
+            let ratio = (d2 / r2).min(1.0);
+            let cutoff = (1.0 - ratio * ratio).max(0.0);
+            let range_factor = if d2 <= r2 {
+                0.2 + 0.8 * cutoff * cutoff
             } else {
-                (light.range / (d + 1e-4)).powi(2)
+                (r2 / (d2 + 1e-4)) * 0.05
             };
-            (light.intensity.max_element() * range_factor) / (d * d + 1.0)
+            light.intensity.max_element() * range_factor / (d2 + 1.0)
         };
         b.priority
             .cmp(&a.priority)
@@ -995,6 +993,7 @@ fn batches(
     data: &mut Vec<InstanceData>,
     lights: &[PointLight],
     merge: bool,
+    compute_lights: bool,
 ) -> Result<Vec<Batch>, RenderError> {
     let mut result: Vec<Batch> = Vec::new();
     for &draw in draws {
@@ -1005,7 +1004,11 @@ fn batches(
             .ok_or(RenderError::Invalid("too many instances"))?;
         data.push(InstanceData {
             model: draw.model.to_cols_array_2d(),
-            lights: light_indices(lights, draw),
+            lights: if compute_lights {
+                light_indices(lights, draw)
+            } else {
+                [u32::MAX; 4]
+            },
         });
         if let Some(batch) = result
             .last_mut()

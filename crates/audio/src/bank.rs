@@ -232,6 +232,9 @@ pub fn decode_wav(bytes: &[u8]) -> Result<AudioClip, BankError> {
 
         match chunk_id {
             b"fmt " => {
+                if fmt_seen {
+                    return Err(BankError::InvalidHeader);
+                }
                 if payload.len() < 16 {
                     return Err(BankError::Truncated);
                 }
@@ -276,6 +279,9 @@ pub fn decode_wav(bytes: &[u8]) -> Result<AudioClip, BankError> {
                 fmt_seen = true;
             }
             b"data" => {
+                if data_slice.is_some() {
+                    return Err(BankError::InvalidHeader);
+                }
                 data_slice = Some(payload);
             }
             b"smpl" => {

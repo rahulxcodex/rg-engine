@@ -175,21 +175,29 @@ impl JobScheduler {
             }
         }
         if order.len() != specs.len() {
-            return Err(InfraError::Cycle("job dependency DAG contains a cycle".into()));
+            let cycle_ids: Vec<u64> = indegree
+                .iter()
+                .filter_map(|(&id, &deg)| (deg > 0).then_some(id.0))
+                .collect();
+            return Err(InfraError::Cycle(format!(
+                "job dependency DAG contains a cycle involving {cycle_ids:?}"
+            )));
         }
         Ok(order)
     }
 
-    /// Submits a validated batch of jobs (rejecting cycles or missing dependencies atomically).
+    /// Submits a validated batch of jobs (rejecting cycles, canceled deps, or missing dependencies atomically).
     pub fn submit_batch(&mut self, specs: Vec<JobSpec>) -> Result<(), InfraError> {
         for s in &specs {
             if self.jobs.contains_key(&s.id) {
                 return Err(InfraError::Invalid("job ID already submitted"));
             }
         }
-        // Check combined DAG including existing active jobs (completed deps satisfy immediately).
-        let mut id_set: BTreeSet<JobId> = specs.iter().map(|s| s.id).collect();
+        // Normalize dependencies once per spec to avoid triple cloning/sorting.
+        let mut normalized_deps: Vec<Vec<JobId>> = Vec::with_capacity(specs.len());
+        let id_set: BTreeSet<JobId> = specs.iter().map(|s| s.id).collect();
         let mut indegree: BTreeMap<JobId, usize> = BTreeMap::new();
+        let mut batch_in: BTreeMap<JobId, usize> = BTreeMap::new();
         let mut local_adj: BTreeMap<JobId, Vec<JobId>> = BTreeMap::new();
 
         for s in &specs {
@@ -197,35 +205,34 @@ impl JobScheduler {
             deps.sort_unstable();
             deps.dedup();
             let mut rem = 0usize;
-            for d in deps {
+            let mut local_rem = 0usize;
+            for &d in &deps {
                 if id_set.contains(&d) {
                     rem += 1;
+                    local_rem += 1;
                     local_adj.entry(d).or_default().push(s.id);
                 } else if let Some(existing) = self.jobs.get(&d) {
-                    if existing.state == JobState::Canceled {
-                        return Err(InfraError::Invalid("job depends on an already canceled job"));
-                    }
-                    if existing.state != JobState::Completed {
-                        rem += 1;
+                    match existing.state {
+                        JobState::Completed => {}
+                        JobState::Canceled => {
+                            return Err(InfraError::Invalid(
+                                "job depends on a previously canceled job",
+                            ));
+                        }
+                        JobState::Pending | JobState::Running { .. } => {
+                            rem += 1;
+                        }
                     }
                 } else {
                     return Err(InfraError::Missing(format!("job {:?} missing dependency {:?}", s.id, d)));
                 }
             }
             indegree.insert(s.id, rem);
+            batch_in.insert(s.id, local_rem);
+            normalized_deps.push(deps);
         }
 
         // Kahn check restricted to the new batch edges.
-        let mut batch_in: BTreeMap<JobId, usize> = specs
-            .iter()
-            .map(|s| {
-                let mut deps = s.dependencies.clone();
-                deps.sort_unstable();
-                deps.dedup();
-                let count = deps.into_iter().filter(|d| id_set.contains(d)).count();
-                (s.id, count)
-            })
-            .collect();
         let mut q: VecDeque<JobId> = batch_in
             .iter()
             .filter_map(|(&id, &deg)| (deg == 0).then_some(id))
@@ -246,19 +253,14 @@ impl JobScheduler {
         if visited != specs.len() {
             return Err(InfraError::Cycle("submitted job batch contains a cycle".into()));
         }
-        id_set.clear();
 
-        for s in specs {
-            let mut deps = s.dependencies.clone();
-            deps.sort_unstable();
-            deps.dedup();
-            let rem = *indegree.get(&s.id).unwrap();
+        for (mut spec, deps) in specs.into_iter().zip(normalized_deps) {
+            let rem = *indegree.get(&spec.id).unwrap();
             for d in deps {
                 if self.jobs.get(&d).is_none_or(|e| e.state != JobState::Completed) {
-                    self.dependents.entry(d).or_default().push(s.id);
+                    self.dependents.entry(d).or_default().push(spec.id);
                 }
             }
-            let mut spec = s;
             spec.total_slices = spec.total_slices.max(1);
             self.jobs.insert(
                 spec.id,
@@ -326,11 +328,15 @@ impl JobScheduler {
     }
 
     /// Marks `id` complete, releases its memory reservation, and unlocks downstream dependents.
+    /// Refuses to complete a `Pending` job that still has unsatisfied dependencies.
     pub fn complete(&mut self, id: JobId, budget: &mut MemoryBudget) -> bool {
         let Some(entry) = self.jobs.get_mut(&id) else {
             return false;
         };
         if matches!(entry.state, JobState::Completed | JobState::Canceled) {
+            return false;
+        }
+        if entry.state == JobState::Pending && entry.remaining_deps > 0 {
             return false;
         }
         if let Some(res) = entry.reservation.take() {
@@ -377,6 +383,23 @@ impl JobScheduler {
             }
         }
         true
+    }
+
+    /// Removes finished (`Completed` or `Canceled`) jobs with no live dependents to bound memory.
+    pub fn reap_finished(&mut self) -> usize {
+        let finished: Vec<JobId> = self
+            .jobs
+            .iter()
+            .filter_map(|(&id, e)| {
+                (matches!(e.state, JobState::Completed | JobState::Canceled)
+                    && !self.dependents.contains_key(&id))
+                .then_some(id)
+            })
+            .collect();
+        for id in &finished {
+            self.jobs.remove(id);
+        }
+        finished.len()
     }
 
     /// Returns the current lifecycle state of `id`, if known.
@@ -598,6 +621,195 @@ pub const fn is_staggered_due(agent_serial: u64, tick: u64, period: u64) -> bool
         return false;
     }
     (agent_serial % period) == (tick % period)
+}
+
+/// Complete trace span formatted for Chrome Trace Event JSON (`chrome://tracing`, Perfetto).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TraceEvent {
+    /// Span or counter label.
+    pub name: String,
+    /// Category tag (e.g. `"sim"`, `"render"`, `"cook"`).
+    pub category: String,
+    /// Event phase (`'X'` complete span, `'C'` counter, `'B'` begin, `'E'` end).
+    pub phase: char,
+    /// Start timestamp in microseconds.
+    pub ts_us: u64,
+    /// Duration in microseconds (for `'X'` spans).
+    pub dur_us: u64,
+    /// Logical worker/thread ID.
+    pub tid: u32,
+}
+
+/// Bounded ring-buffer profiler exporting Chrome Trace Event JSON.
+#[derive(Debug, Clone)]
+pub struct TraceProfiler {
+    events: VecDeque<TraceEvent>,
+    max_events: usize,
+}
+
+impl TraceProfiler {
+    /// Creates a bounded profiler storing up to `max_events` entries.
+    pub fn new(max_events: usize) -> Self {
+        Self {
+            events: VecDeque::new(),
+            max_events: max_events.max(1),
+        }
+    }
+
+    /// Records a complete duration span (`'X'`).
+    pub fn record_span(
+        &mut self,
+        name: impl Into<String>,
+        category: impl Into<String>,
+        ts_us: u64,
+        dur_us: u64,
+        tid: u32,
+    ) {
+        if self.events.len() == self.max_events {
+            self.events.pop_front();
+        }
+        self.events.push_back(TraceEvent {
+            name: name.into(),
+            category: category.into(),
+            phase: 'X',
+            ts_us,
+            dur_us,
+            tid,
+        });
+    }
+
+    /// Returns recorded events in insertion order.
+    pub fn events(&self) -> &VecDeque<TraceEvent> {
+        &self.events
+    }
+
+    /// Serializes recorded events into Chrome Trace Event JSON array format.
+    pub fn to_chrome_trace_json(&self) -> String {
+        let mut out = String::from("{\"traceEvents\":[");
+        for (idx, ev) in self.events.iter().enumerate() {
+            if idx > 0 {
+                out.push(',');
+            }
+            let name = ev.name.replace('\\', "\\\\").replace('"', "\\\"");
+            let cat = ev.category.replace('\\', "\\\\").replace('"', "\\\"");
+            out.push_str(&format!(
+                "{{\"name\":\"{name}\",\"cat\":\"{cat}\",\"ph\":\"{}\",\"ts\":{},\"dur\":{},\"pid\":1,\"tid\":{}}}",
+                ev.phase, ev.ts_us, ev.dur_us, ev.tid
+            ));
+        }
+        out.push_str("]}");
+        out
+    }
+}
+
+/// Safe `std::thread` parallel job executor with per-worker deques and work stealing
+/// (zero `unsafe` code; suitable for parallel culling, decompression, and asset cooking).
+pub struct ThreadPoolExecutor {
+    workers: Vec<std::thread::JoinHandle<()>>,
+    shared: std::sync::Arc<PoolShared>,
+}
+
+type JobFn = Box<dyn FnOnce() + Send + 'static>;
+
+struct PoolShared {
+    queues: Vec<std::sync::Mutex<VecDeque<JobFn>>>,
+    notify: std::sync::Condvar,
+    shutdown: std::sync::atomic::AtomicBool,
+    next_queue: std::sync::atomic::AtomicUsize,
+}
+
+impl ThreadPoolExecutor {
+    /// Spawns `worker_count` threads (clamped to `>= 1`).
+    pub fn new(worker_count: usize) -> Self {
+        let count = worker_count.max(1);
+        let queues = (0..count)
+            .map(|_| std::sync::Mutex::new(VecDeque::new()))
+            .collect();
+        let shared = std::sync::Arc::new(PoolShared {
+            queues,
+            notify: std::sync::Condvar::new(),
+            shutdown: std::sync::atomic::AtomicBool::new(false),
+            next_queue: std::sync::atomic::AtomicUsize::new(0),
+        });
+        let mut workers = Vec::with_capacity(count);
+        for worker_id in 0..count {
+            let shared_clone = std::sync::Arc::clone(&shared);
+            workers.push(std::thread::spawn(move || loop {
+                // 1. Try local queue first (LIFO for cache warmth).
+                let local = shared_clone.queues[worker_id]
+                    .lock()
+                    .ok()
+                    .and_then(|mut q| q.pop_back());
+                if let Some(task) = local {
+                    task();
+                    continue;
+                }
+                // 2. Steal oldest task (FIFO) from another worker queue.
+                let mut stolen = None;
+                for offset in 1..shared_clone.queues.len() {
+                    let victim = (worker_id + offset) % shared_clone.queues.len();
+                    if let Ok(mut q) = shared_clone.queues[victim].lock()
+                        && let Some(task) = q.pop_front()
+                    {
+                        stolen = Some(task);
+                        break;
+                    }
+                }
+                if let Some(task) = stolen {
+                    task();
+                    continue;
+                }
+                // 3. Park until new work arrives or shutdown is requested.
+                if shared_clone
+                    .shutdown
+                    .load(std::sync::atomic::Ordering::Acquire)
+                {
+                    break;
+                }
+                if let Ok(guard) = shared_clone.queues[worker_id].lock()
+                    && guard.is_empty()
+                    && !shared_clone
+                        .shutdown
+                        .load(std::sync::atomic::Ordering::Acquire)
+                {
+                    let _ = shared_clone
+                        .notify
+                        .wait_timeout(guard, std::time::Duration::from_millis(2));
+                }
+            }));
+        }
+        Self { workers, shared }
+    }
+
+    /// Submits a task round-robin across worker queues.
+    pub fn spawn(&self, task: impl FnOnce() + Send + 'static) {
+        let idx = self
+            .shared
+            .next_queue
+            .fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+            % self.shared.queues.len();
+        if let Ok(mut q) = self.shared.queues[idx].lock() {
+            q.push_back(Box::new(task));
+        }
+        self.shared.notify.notify_one();
+    }
+
+    /// Returns the number of worker threads.
+    pub fn worker_count(&self) -> usize {
+        self.workers.len()
+    }
+}
+
+impl Drop for ThreadPoolExecutor {
+    fn drop(&mut self) {
+        self.shared
+            .shutdown
+            .store(true, std::sync::atomic::Ordering::Release);
+        self.shared.notify.notify_all();
+        for handle in self.workers.drain(..) {
+            let _ = handle.join();
+        }
+    }
 }
 
 #[cfg(test)]

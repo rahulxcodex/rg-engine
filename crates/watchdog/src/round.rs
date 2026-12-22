@@ -111,17 +111,21 @@ pub enum WatchdogRoundOutcome {
 }
 
 /// Evaluates the exact `17.4` Phase 5 truth table including last included active offset `8,999`.
+/// Arrivals at `active_offset >= ACTIVE_DURATION_TICKS` belong to cleanup/next round and return `None`.
 pub fn evaluate_round_outcome(
     active_offset: u64,
     team_a_destroyed: bool,
     team_b_destroyed: bool,
 ) -> Option<WatchdogRoundOutcome> {
+    if active_offset >= ACTIVE_DURATION_TICKS {
+        return None;
+    }
     match (team_a_destroyed, team_b_destroyed) {
         (true, true) => Some(WatchdogRoundOutcome::Draw),
         (false, true) => Some(WatchdogRoundOutcome::TeamAWins),
         (true, false) => Some(WatchdogRoundOutcome::TeamBWins),
         (false, false) => {
-            (active_offset >= ACTIVE_DURATION_TICKS - 1).then_some(WatchdogRoundOutcome::Draw)
+            (active_offset == ACTIVE_DURATION_TICKS - 1).then_some(WatchdogRoundOutcome::Draw)
         }
     }
 }
