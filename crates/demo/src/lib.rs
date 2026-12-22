@@ -2,9 +2,9 @@
 use glam::{Quat, Vec2, Vec3};
 use rg_core::{EntityId, EventId, FixedClock, Pose, SystemId, TICK_SECONDS};
 use rg_physics::{
-    BlockPolicy, CONTACT_MARGIN, Character, ColliderKey, ColliderShape, Layers, Mobility, MotionIntent,
-    MotorSettings, OverlapEvent, OverlapPhase, PhysicsError, QueryFilter, QueryHistory, QueryScene,
-    SceneCollider, SensorTracker, SurfaceId,
+    BlockPolicy, CONTACT_MARGIN, Character, ColliderKey, ColliderShape, Layers, Mobility,
+    MotionIntent, MotorSettings, OverlapEvent, OverlapPhase, PhysicsError, QueryFilter,
+    QueryHistory, QueryScene, SceneCollider, SensorTracker, SurfaceId,
 };
 use rg_world::scene::{Object, ObjectId, Scene};
 use rg_world::script::{FlagId, Node, Script, ScriptRunner, Trigger};
@@ -549,7 +549,8 @@ mod tests {
                 room.tick(Input {
                     toggle_door: tick == 0 || tick == close_tick,
                     ..Default::default()
-                }).unwrap();
+                })
+                .unwrap();
             }
             assert_eq!(room.aim().unwrap().unwrap().collider, DOOR);
             assert!(!room.door_open);

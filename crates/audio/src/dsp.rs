@@ -264,7 +264,11 @@ impl BinauralPanner {
         }
     }
 
-    fn compute_targets(&self, right_component: f32, forward_component: f32) -> (f32, f32, f32, f32, f32) {
+    fn compute_targets(
+        &self,
+        right_component: f32,
+        forward_component: f32,
+    ) -> (f32, f32, f32, f32, f32) {
         let pan = clamp_finite(right_component, -1.0, 1.0, 0.0);
         let fwd = clamp_finite(forward_component, -1.0, 1.0, 1.0);
         // Woodworth spherical-head ITD signed: >0 delays left ear (sound on right).
@@ -311,7 +315,12 @@ impl BinauralPanner {
     }
 
     /// Updates direction targets and processes one mono sample into binaural stereo `(left, right)`.
-    pub fn process(&mut self, mono: f32, right_component: f32, forward_component: f32) -> (f32, f32) {
+    pub fn process(
+        &mut self,
+        mono: f32,
+        right_component: f32,
+        forward_component: f32,
+    ) -> (f32, f32) {
         self.set_direction(right_component, forward_component);
         self.process_smoothed(mono)
     }
@@ -353,8 +362,10 @@ impl BinauralPanner {
 
     /// Updates biquad filter coefficients from the smoothed cutoff targets.
     pub fn refresh_filters(&mut self) {
-        self.head_shadow_l.set_cutoff(self.shadow_l_smoother.current());
-        self.head_shadow_r.set_cutoff(self.shadow_r_smoother.current());
+        self.head_shadow_l
+            .set_cutoff(self.shadow_l_smoother.current());
+        self.head_shadow_r
+            .set_cutoff(self.shadow_r_smoother.current());
         let rc = self.rear_smoother.current();
         self.rear_lpf_l.set_cutoff(rc);
         self.rear_lpf_r.set_cutoff(rc);
@@ -630,7 +641,8 @@ impl DiffuseReverb {
             .set_target(clamp_finite(preset.room_size, 0.0, MAX_ROOM_SIZE, 0.62));
         self.damping
             .set_target(clamp_finite(preset.damping, 0.0, MAX_DAMPING, 0.42));
-        self.wet.set_target(clamp_finite(preset.wet, 0.0, 1.0, 0.22));
+        self.wet
+            .set_target(clamp_finite(preset.wet, 0.0, 1.0, 0.22));
         self.early_gain
             .set_target(clamp_finite(preset.early_gain, 0.0, 1.0, 0.25));
     }
@@ -888,7 +900,8 @@ impl BusCompressor {
             knee_db: clamp_finite(knee_db, 0.0, 24.0, 6.0),
             makeup_linear: 10.0_f32.powf(clamp_finite(makeup_db, -12.0, 24.0, 0.0) / 20.0),
             attack_coeff: (-1.0 / (clamp_finite(attack_ms, 0.5, 500.0, 10.0) * 0.001 * sr)).exp(),
-            release_coeff: (-1.0 / (clamp_finite(release_ms, 5.0, 2_000.0, 120.0) * 0.001 * sr)).exp(),
+            release_coeff: (-1.0 / (clamp_finite(release_ms, 5.0, 2_000.0, 120.0) * 0.001 * sr))
+                .exp(),
             envelope_db: -96.0,
             last_gr_db: 0.0,
         }
@@ -896,7 +909,10 @@ impl BusCompressor {
 
     /// Compresses one stereo pair `(l, r)` in-place without allocating.
     pub fn process_stereo(&mut self, l: f32, r: f32) -> (f32, f32) {
-        let peak = sanitize_sample(l).abs().max(sanitize_sample(r).abs()).max(1e-5);
+        let peak = sanitize_sample(l)
+            .abs()
+            .max(sanitize_sample(r).abs())
+            .max(1e-5);
         let in_db = 20.0 * peak.log10();
         let over = in_db - self.threshold_db;
         let half_knee = self.knee_db * 0.5;
@@ -943,7 +959,8 @@ impl FdnReverb {
         let sr_ratio = sample_rate.max(8_000) as f32 / 48_000.0;
         let scale = clamp_finite(room_scale, 0.35, 3.0, 1.0);
         let lines = core::array::from_fn(|i| {
-            let len = ((Self::BASE_PRIMES_48K[i] as f32 * sr_ratio * scale).round() as usize).max(16);
+            let len =
+                ((Self::BASE_PRIMES_48K[i] as f32 * sr_ratio * scale).round() as usize).max(16);
             vec![0.0; len]
         });
         let mut reverb = Self {
@@ -976,7 +993,11 @@ impl FdnReverb {
         for i in 0..8 {
             let raw = self.lines[i][self.cursors[i]];
             let filt = raw * (1.0 - self.damp) + self.lp_state[i] * self.damp;
-            self.lp_state[i] = if filt.abs() < DENORMAL_FLUSH_THRESHOLD { 0.0 } else { filt };
+            self.lp_state[i] = if filt.abs() < DENORMAL_FLUSH_THRESHOLD {
+                0.0
+            } else {
+                filt
+            };
             let scaled = self.lp_state[i] * self.gains[i];
             y[i] = scaled;
             sum += scaled;

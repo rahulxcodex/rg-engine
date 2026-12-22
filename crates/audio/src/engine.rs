@@ -11,16 +11,18 @@ use std::collections::BTreeMap;
 
 use glam::Vec3;
 use rg_core::{
-    AcousticOccluder, AudioStatusSnapshot, AudiencePolicy, CaptionCategory, CaptionCue,
-    CaptionDirection, CueKey, DisclosureLevel, DisclosureOracle, EntityId, GrantRevision,
-    LocaleId, PlatformLifecycleEvent, PortalAcousticState, RegionId, RoomId, SeatId, SoundBankId,
+    AcousticOccluder, AudiencePolicy, AudioStatusSnapshot, CaptionCategory, CaptionCue,
+    CaptionDirection, CueKey, DisclosureLevel, DisclosureOracle, EntityId, GrantRevision, LocaleId,
+    PlatformLifecycleEvent, PortalAcousticState, RegionId, RoomId, SeatId, SoundBankId,
     SubtitleKey, TeamId,
 };
 
 use crate::backend::{AudioRenderCallback, RealTimeBridgeHandle, RealTimePullBridge};
 use crate::bank::{AudioClip, SoundBankRegistry, StreamingAudioSource};
 use crate::dsp::ReverbPreset;
-use crate::hearing::{HearingConfig, HearingStimulus, PortalGraph, PropagationResult, SoundPropagationEngine};
+use crate::hearing::{
+    HearingConfig, HearingStimulus, PortalGraph, PropagationResult, SoundPropagationEngine,
+};
 use crate::mixer::{
     AudioBus, AudioCommand, AudioMixer, AudioMixerConfig, AuthorizedPosition, CueLedger,
     ListenerTransform, SampleClockAnchor, VoiceClass, VoicePlayRequest,
@@ -57,14 +59,22 @@ pub fn trace_path_occlusion_db(
         }
     };
     if source_room == listener_room {
-        return sanitize_loss(occluder.trace_occlusion_loss_db(source_pos, listener_pos).loss_db);
+        return sanitize_loss(
+            occluder
+                .trace_occlusion_loss_db(source_pos, listener_pos)
+                .loss_db,
+        );
     }
     if let (Some(entry), Some(exit)) = (portal_res.entry_portal_pos, portal_res.exit_portal_pos) {
         let seg_a = sanitize_loss(occluder.trace_occlusion_loss_db(source_pos, entry).loss_db);
         let seg_b = sanitize_loss(occluder.trace_occlusion_loss_db(exit, listener_pos).loss_db);
         seg_a + seg_b
     } else {
-        sanitize_loss(occluder.trace_occlusion_loss_db(source_pos, listener_pos).loss_db)
+        sanitize_loss(
+            occluder
+                .trace_occlusion_loss_db(source_pos, listener_pos)
+                .loss_db,
+        )
     }
 }
 
@@ -263,8 +273,9 @@ impl CaptionQueue {
             .entry(actor)
             .and_modify(|e| e.update(actor_gen, min_allowed_revision))
             .or_insert(rule);
-        self.cues
-            .retain(|c| !(c.speaker == Some(actor) && rule.matches(c.source_gen, c.grant_revision)));
+        self.cues.retain(|c| {
+            !(c.speaker == Some(actor) && rule.matches(c.source_gen, c.grant_revision))
+        });
     }
 
     /// Immediately cancels captions for a skipped dialogue line or cue key.
@@ -396,7 +407,13 @@ impl AudioEngine {
         let tick_hz = config.tick_hz.max(1);
         let mixer = AudioMixer::new(config.mixer);
         let latency = mixer.output_latency_ms();
-        Self::build(config, sr, tick_hz, MixerTransport::Offline(Box::new(mixer)), latency)
+        Self::build(
+            config,
+            sr,
+            tick_hz,
+            MixerTransport::Offline(Box::new(mixer)),
+            latency,
+        )
     }
 
     /// Creates a real-time engine connected to an [`AudioRenderCallback`] solely over lock-free
@@ -597,7 +614,8 @@ impl AudioEngine {
         if sent {
             self.attached_stream_bytes.insert(cue_key, bytes);
             if let MixerTransport::Realtime {
-                cached_stream_bytes, ..
+                cached_stream_bytes,
+                ..
             } = &mut self.transport
             {
                 *cached_stream_bytes = self.attached_stream_bytes.values().sum();
@@ -650,13 +668,7 @@ impl AudioEngine {
         occluder: &dyn AcousticOccluder,
     ) -> Option<HearingStimulus> {
         self.propagation.evaluate_hearing(
-            event,
-            agent_seat,
-            agent_team,
-            agent_pos,
-            agent_room,
-            disclosure,
-            occluder,
+            event, agent_seat, agent_team, agent_pos, agent_room, disclosure, occluder,
         )
     }
 
@@ -674,7 +686,11 @@ impl AudioEngine {
             .is_some_and(|rec| rec.matches(actor_gen, grant_revision))
     }
 
-    fn select_clip_for_event(&mut self, event: &WorldSoundEvent, spec: &SoundPlaySpec) -> Option<AudioClip> {
+    fn select_clip_for_event(
+        &mut self,
+        event: &WorldSoundEvent,
+        spec: &SoundPlaySpec,
+    ) -> Option<AudioClip> {
         match event.kind {
             SoundOccurrenceKind::Footstep { surface, .. }
             | SoundOccurrenceKind::Landing { surface, .. } => {
@@ -716,10 +732,18 @@ impl AudioEngine {
         }
         match layer {
             SoundLayerKind::Primary => (base_clip.clone(), spec.gain, 1.0, spec.reverb_send),
-            SoundLayerKind::Mechanical => (base_clip.clone(), spec.gain * 0.25, 1.05, spec.reverb_send * 0.5),
-            SoundLayerKind::DistantReport => {
-                (base_clip.clone(), spec.gain * 0.35, 0.92, spec.reverb_send * 0.85)
-            }
+            SoundLayerKind::Mechanical => (
+                base_clip.clone(),
+                spec.gain * 0.25,
+                1.05,
+                spec.reverb_send * 0.5,
+            ),
+            SoundLayerKind::DistantReport => (
+                base_clip.clone(),
+                spec.gain * 0.35,
+                0.92,
+                spec.reverb_send * 0.85,
+            ),
             SoundLayerKind::RoomTail => (
                 base_clip.clone(),
                 spec.gain * 0.15,
@@ -760,60 +784,67 @@ impl AudioEngine {
         }
 
         // Reject revoked sources and stale grant revisions.
-        if self.is_source_revoked(event.source_actor, event.source_gen, decision.grant_revision) {
+        if self.is_source_revoked(
+            event.source_actor,
+            event.source_gen,
+            decision.grant_revision,
+        ) {
             return false;
         }
 
         // Resolve spatial reachability before publishing any directional caption.
-        let (auth_pos, cutoff_hz, direct_gain_mult, is_exact, caption_in_range) = match decision.level {
-            DisclosureLevel::Exact { position } => {
-                if !position.is_finite() {
-                    return false;
+        let (auth_pos, cutoff_hz, direct_gain_mult, is_exact, caption_in_range) =
+            match decision.level {
+                DisclosureLevel::Exact { position } => {
+                    if !position.is_finite() {
+                        return false;
+                    }
+                    let portal = self.propagation.portals.shortest_loss_path(
+                        event.room,
+                        position,
+                        self.listener_room,
+                        self.listener_transform.position,
+                    );
+                    if portal.unreachable {
+                        return false;
+                    }
+                    let direct_loss = trace_path_occlusion_db(
+                        occluder,
+                        event.room,
+                        position,
+                        self.listener_room,
+                        self.listener_transform.position,
+                        &portal,
+                    );
+                    let total_loss_db = (portal.portal_loss_db + direct_loss).max(0.0);
+                    let gain_mult = 10.0_f32.powf(-total_loss_db / 20.0).clamp(0.0, 1.0);
+                    let norm = (total_loss_db / 30.0).clamp(0.0, 1.0);
+                    let cutoff = 18_000.0 * (650.0_f32 / 18_000.0).powf(norm);
+                    let caption_in_range =
+                        event.max_range_m.is_finite() && portal.path_distance_m < event.max_range_m;
+                    (
+                        AuthorizedPosition::Exact(position),
+                        cutoff,
+                        gain_mult,
+                        true,
+                        caption_in_range,
+                    )
                 }
-                let portal = self.propagation.portals.shortest_loss_path(
-                    event.room,
-                    position,
-                    self.listener_room,
-                    self.listener_transform.position,
-                );
-                if portal.unreachable {
-                    return false;
-                }
-                let direct_loss = trace_path_occlusion_db(
-                    occluder,
-                    event.room,
-                    position,
-                    self.listener_room,
-                    self.listener_transform.position,
-                    &portal,
-                );
-                let total_loss_db = (portal.portal_loss_db + direct_loss).max(0.0);
-                let gain_mult = 10.0_f32.powf(-total_loss_db / 20.0).clamp(0.0, 1.0);
-                let norm = (total_loss_db / 30.0).clamp(0.0, 1.0);
-                let cutoff = 18_000.0 * (650.0_f32 / 18_000.0).powf(norm);
-                let caption_in_range = event.max_range_m.is_finite()
-                    && portal.path_distance_m < event.max_range_m;
-                (
-                    AuthorizedPosition::Exact(position),
-                    cutoff,
-                    gain_mult,
+                DisclosureLevel::CoarseRegion { region } => (
+                    AuthorizedPosition::CoarseRegion(region),
+                    18_000.0,
+                    1.0,
+                    false,
                     true,
-                    caption_in_range,
-                )
-            }
-            DisclosureLevel::CoarseRegion { region } => {
-                (AuthorizedPosition::CoarseRegion(region), 18_000.0, 1.0, false, true)
-            }
-            DisclosureLevel::ListenerLocal => {
-                (AuthorizedPosition::ListenerLocal, 18_000.0, 1.0, true, true)
-            }
-            DisclosureLevel::Hidden => return false,
-        };
+                ),
+                DisclosureLevel::ListenerLocal => {
+                    (AuthorizedPosition::ListenerLocal, 18_000.0, 1.0, true, true)
+                }
+                DisclosureLevel::Hidden => return false,
+            };
 
         // Device availability and missing clips do not affect authorized captions.
-        if caption_in_range
-            && let Some(sub_key) = event.subtitle_key
-        {
+        if caption_in_range && let Some(sub_key) = event.subtitle_key {
             let dir = match decision.level {
                 DisclosureLevel::Exact { position } => {
                     let local = self
@@ -826,9 +857,9 @@ impl AudioEngine {
             };
             let category = match event.kind {
                 SoundOccurrenceKind::Speech { .. } => CaptionCategory::Dialogue,
-                SoundOccurrenceKind::ThrowableOrAbility { is_hazard: true, .. } => {
-                    CaptionCategory::Hazard
-                }
+                SoundOccurrenceKind::ThrowableOrAbility {
+                    is_hazard: true, ..
+                } => CaptionCategory::Hazard,
                 _ => CaptionCategory::Sfx,
             };
             let _ = self.captions.push(
@@ -914,7 +945,8 @@ impl AudioEngine {
             } else if is_speech {
                 self.discarded_stale_speech = self.discarded_stale_speech.saturating_add(1);
             } else {
-                self.discarded_unlocked_oneshots = self.discarded_unlocked_oneshots.saturating_add(1);
+                self.discarded_unlocked_oneshots =
+                    self.discarded_unlocked_oneshots.saturating_add(1);
             }
             return false;
         }
@@ -991,10 +1023,8 @@ impl AudioEngine {
                 is_predicted: event.is_predicted,
             };
             if is_loop && i == 0 {
-                self.active_loops.insert(
-                    layer_key,
-                    ActiveLoopSnapshot { req: req.clone() },
-                );
+                self.active_loops
+                    .insert(layer_key, ActiveLoopSnapshot { req: req.clone() });
             }
             if self.send_command(AudioCommand::Play(req)) {
                 any_sent = true;
@@ -1260,7 +1290,8 @@ impl AudioEngine {
                 m.render_block(out_stereo);
             }
             MixerTransport::Realtime {
-                cached_sample_cursor, ..
+                cached_sample_cursor,
+                ..
             } => {
                 out_stereo.fill(0.0);
                 *cached_sample_cursor =
@@ -1287,7 +1318,8 @@ impl AudioEngine {
         match &self.transport {
             MixerTransport::Offline(m) => m.sample_cursor(),
             MixerTransport::Realtime {
-                cached_sample_cursor, ..
+                cached_sample_cursor,
+                ..
             } => *cached_sample_cursor,
         }
     }
@@ -1298,7 +1330,8 @@ impl AudioEngine {
         match &self.transport {
             MixerTransport::Offline(m) => m.status(self.awaiting_user_gesture, bank_bytes),
             MixerTransport::Realtime {
-                cached_stream_bytes, ..
+                cached_stream_bytes,
+                ..
             } => AudioStatusSnapshot {
                 active_voices: 0,
                 virtualized_voices: 0,

@@ -237,7 +237,8 @@ pub fn evaluate_canary_stats(
     let p1 = base_failures as f64 / base_total as f64;
     let p2 = canary_failures as f64 / canary_total as f64;
     let pooled = (base_failures + canary_failures) as f64 / (base_total + canary_total) as f64;
-    let se = (pooled * (1.0 - pooled) * (1.0 / base_total as f64 + 1.0 / canary_total as f64)).sqrt();
+    let se =
+        (pooled * (1.0 - pooled) * (1.0 / base_total as f64 + 1.0 / canary_total as f64)).sqrt();
     let regression = if se <= 1e-12 {
         p2 > p1
     } else {
@@ -356,7 +357,13 @@ pub struct GateRegistry {
 
 impl GateRegistry {
     /// Records a gate check result.
-    pub fn record(&mut self, gate: DeliveryGate, id: impl Into<String>, status: CheckStatus, evidence: impl Into<String>) {
+    pub fn record(
+        &mut self,
+        gate: DeliveryGate,
+        id: impl Into<String>,
+        status: CheckStatus,
+        evidence: impl Into<String>,
+    ) {
         self.checks.push(GateCheck {
             gate,
             id: id.into(),
@@ -424,7 +431,11 @@ mod tests {
         assert_eq!(plan.payload_bytes_per_hour, 8 * 25 * 1024 * 3600);
 
         let mut matrix = GateEvidenceMatrix::default();
-        matrix.record(DeliveryGate::BFoundation, "door_replay", CheckStatus::Passed);
+        matrix.record(
+            DeliveryGate::BFoundation,
+            "door_replay",
+            CheckStatus::Passed,
+        );
         assert!(matrix.gate_cleared(DeliveryGate::BFoundation));
         matrix.record(DeliveryGate::EQuality, "phone_thermal", CheckStatus::Unrun);
         assert!(!matrix.gate_cleared(DeliveryGate::EQuality));

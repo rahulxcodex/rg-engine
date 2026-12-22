@@ -163,9 +163,7 @@ mod desktop {
                         }
                     }
                     if !recovered {
-                        return Err(last_err
-                            .unwrap_or(RenderError::DeviceLost)
-                            .into());
+                        return Err(last_err.unwrap_or(RenderError::DeviceLost).into());
                     }
                 }
                 Err(error) => return Err(error.into()),

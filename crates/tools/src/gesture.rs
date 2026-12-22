@@ -35,7 +35,9 @@ pub fn screen_to_world_ray(
         || params.viewport_wh[1] <= 0.0
         || !params.inverse_view_projection.is_finite()
     {
-        return Err(ToolError::Invalid("invalid viewport or camera matrix".into()));
+        return Err(ToolError::Invalid(
+            "invalid viewport or camera matrix".into(),
+        ));
     }
     let lx = physical_xy[0] / params.pixel_density - params.viewport_xy[0];
     let ly = physical_xy[1] / params.pixel_density - params.viewport_xy[1];
@@ -258,7 +260,12 @@ impl DragSession {
     /// Updates preview transform strictly from `original` (zero accumulated drift).
     /// Retains `last_valid` if ray becomes nearly parallel.
     pub fn update(&mut self, ray_origin: Vec3, ray_dir: Vec3) -> CanonicalTransform {
-        if let Some(hit) = intersect_constraint(self.original.translation, self.constraint, ray_origin, ray_dir) {
+        if let Some(hit) = intersect_constraint(
+            self.original.translation,
+            self.constraint,
+            ray_origin,
+            ray_dir,
+        ) {
             let raw_delta = hit - self.anchor;
             let snapped_delta = if self.grid_step_m > 0.0 {
                 Vec3::new(
@@ -270,7 +277,8 @@ impl DragSession {
                 raw_delta
             };
             let pos = self.original.translation + snapped_delta;
-            if let Ok(t) = CanonicalTransform::new(pos, self.original.rotation, self.original.scale) {
+            if let Ok(t) = CanonicalTransform::new(pos, self.original.rotation, self.original.scale)
+            {
                 self.last_valid = t;
             }
         }
@@ -283,7 +291,12 @@ impl DragSession {
     }
 }
 
-fn intersect_constraint(origin_pt: Vec3, constraint: GizmoConstraint, ray_o: Vec3, ray_d: Vec3) -> Option<Vec3> {
+fn intersect_constraint(
+    origin_pt: Vec3,
+    constraint: GizmoConstraint,
+    ray_o: Vec3,
+    ray_d: Vec3,
+) -> Option<Vec3> {
     let rd = ray_d.try_normalize()?;
     match constraint {
         GizmoConstraint::TranslatePlane(normal) => {
@@ -319,7 +332,10 @@ mod tests {
     #[test]
     fn orbit_blocks_placement_and_drag_recomputes_without_drift() {
         let mut cap = GestureCapture::default();
-        assert_eq!(cap.begin_pointer(false, false, 2), GestureMode::OrbitNavigation);
+        assert_eq!(
+            cap.begin_pointer(false, false, 2),
+            GestureMode::OrbitNavigation
+        );
         assert!(!cap.allow_scene_placement());
         cap.end_pointer(0);
         assert_eq!(cap.begin_pointer(false, true, 1), GestureMode::GizmoHandle);

@@ -164,7 +164,8 @@ impl AssetManager {
         let stale: Vec<ResourceKey> = self.entries.keys().cloned().collect();
         for key in stale {
             if let Some(entry) = self.entries.remove(&key) {
-                self.lru_order.remove(&(entry.last_used_seq, key.asset_id, key));
+                self.lru_order
+                    .remove(&(entry.last_used_seq, key.asset_id, key));
                 for r in entry.reservations {
                     budget.release(r);
                 }
@@ -179,7 +180,10 @@ impl AssetManager {
     pub fn notify_fence_completed(&mut self, fence: u64) {
         self.completed_fence = self.completed_fence.max(fence);
         for entry in self.entries.values_mut() {
-            if entry.pending_fence.is_some_and(|f| self.completed_fence >= f) {
+            if entry
+                .pending_fence
+                .is_some_and(|f| self.completed_fence >= f)
+            {
                 entry.pending_fence = None;
             }
         }
@@ -274,13 +278,22 @@ impl AssetManager {
         }
         if sha256(&payload) != expected_hash {
             self.corrupt_evictions = self.corrupt_evictions.saturating_add(1);
-            return Err(AssetError::Verification("loaded payload hash mismatch".into()));
+            return Err(AssetError::Verification(
+                "loaded payload hash mismatch".into(),
+            ));
         }
         if self.in_flight.get(&key).is_none_or(BTreeSet::is_empty) {
             return Ok(false);
         }
-        let res = budget.reserve(MemoryPoolKind::GpuResidency, footprint.resident_bytes, key.device_gen)?;
-        let claims = self.in_flight.remove(&key).expect("waiters checked before reserving memory");
+        let res = budget.reserve(
+            MemoryPoolKind::GpuResidency,
+            footprint.resident_bytes,
+            key.device_gen,
+        )?;
+        let claims = self
+            .in_flight
+            .remove(&key)
+            .expect("waiters checked before reserving memory");
         self.use_seq = self.use_seq.saturating_add(1);
         if let Some(prev) = self.entries.get(&key) {
             self.lru_order
@@ -373,7 +386,14 @@ impl AssetManager {
             .entries
             .iter()
             .filter(|(_, e)| e.claims.is_empty() && !e.pinned_match && e.pending_fence.is_none())
-            .map(|(k, e)| (e.last_used_seq, k.asset_id, k.clone(), e.footprint.resident_bytes))
+            .map(|(k, e)| {
+                (
+                    e.last_used_seq,
+                    k.asset_id,
+                    k.clone(),
+                    e.footprint.resident_bytes,
+                )
+            })
             .collect();
         candidates.sort_by_key(|&(seq, id, _, _)| (seq, id));
 

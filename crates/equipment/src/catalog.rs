@@ -285,7 +285,16 @@ pub fn validate_catalog(
 }
 
 #[allow(clippy::too_many_arguments)]
-fn base_gun(id: &str, family: WeaponFamily, slot: u8, mode: FireMode, mag: u32, res: u32, rpm: u32, dmg: f32) -> EquipmentDef {
+fn base_gun(
+    id: &str,
+    family: WeaponFamily,
+    slot: u8,
+    mode: FireMode,
+    mag: u32,
+    res: u32,
+    rpm: u32,
+    dmg: f32,
+) -> EquipmentDef {
     EquipmentDef {
         id: id.into(),
         family,
@@ -300,11 +309,23 @@ fn base_gun(id: &str, family: WeaponFamily, slot: u8, mode: FireMode, mag: u32, 
         pellets: 1,
         hip_spread_tan: 0.02,
         aim_spread_tan: 0.005,
-        range_curve: vec![RangeKnot { distance_m: 10.0, damage: dmg }, RangeKnot { distance_m: 60.0, damage: dmg * 0.5 }],
+        range_curve: vec![
+            RangeKnot {
+                distance_m: 10.0,
+                damage: dmg,
+            },
+            RangeKnot {
+                distance_m: 60.0,
+                damage: dmg * 0.5,
+            },
+        ],
         zoom_steps: vec![1.0, 1.5],
         has_muzzle_socket: true,
         hearing_range_m: 45.0,
-        reload: ReloadMode::Magazine { duration_ticks: 90, commit_tick: 60 },
+        reload: ReloadMode::Magazine {
+            duration_ticks: 90,
+            commit_tick: 60,
+        },
         heat_per_shot: 0.0,
         heat_cool_per_tick: 0.0,
         heat_lock: 1.0,
@@ -317,41 +338,419 @@ fn base_gun(id: &str, family: WeaponFamily, slot: u8, mode: FireMode, mag: u32, 
 pub fn reference_catalog() -> Vec<EquipmentDef> {
     let mut list = vec![
         // Pistols (P1–P4)
-        base_gun("P1", WeaponFamily::Pistol, 1, FireMode::SemiAuto, 15, 60, 420, 22.0),
-        { let mut d = base_gun("P2", WeaponFamily::Pistol, 1, FireMode::SemiAuto, 7, 35, 180, 48.0); d.cycle_ticks = 18; d },
-        base_gun("P3", WeaponFamily::Pistol, 1, FireMode::Burst { count: 3, reset_ticks: 12 }, 18, 72, 900, 18.0),
-        { let mut d = base_gun("P4", WeaponFamily::Pistol, 1, FireMode::SemiAuto, 12, 48, 360, 20.0); d.hearing_range_m = 14.0; d },
+        base_gun(
+            "P1",
+            WeaponFamily::Pistol,
+            1,
+            FireMode::SemiAuto,
+            15,
+            60,
+            420,
+            22.0,
+        ),
+        {
+            let mut d = base_gun(
+                "P2",
+                WeaponFamily::Pistol,
+                1,
+                FireMode::SemiAuto,
+                7,
+                35,
+                180,
+                48.0,
+            );
+            d.cycle_ticks = 18;
+            d
+        },
+        base_gun(
+            "P3",
+            WeaponFamily::Pistol,
+            1,
+            FireMode::Burst {
+                count: 3,
+                reset_ticks: 12,
+            },
+            18,
+            72,
+            900,
+            18.0,
+        ),
+        {
+            let mut d = base_gun(
+                "P4",
+                WeaponFamily::Pistol,
+                1,
+                FireMode::SemiAuto,
+                12,
+                48,
+                360,
+                20.0,
+            );
+            d.hearing_range_m = 14.0;
+            d
+        },
         // Assault rifles (A1–A5)
-        base_gun("A1", WeaponFamily::AssaultRifle, 0, FireMode::Automatic, 30, 120, 660, 26.0),
-        base_gun("A2", WeaponFamily::AssaultRifle, 0, FireMode::Burst { count: 3, reset_ticks: 16 }, 30, 120, 800, 28.0),
-        { let mut d = base_gun("A3", WeaponFamily::AssaultRifle, 0, FireMode::Automatic, 20, 80, 450, 38.0); d.cycle_ticks = 4; d },
-        base_gun("A4", WeaponFamily::AssaultRifle, 0, FireMode::Automatic, 30, 120, 800, 21.0),
-        { let mut d = base_gun("A5", WeaponFamily::AssaultRifle, 0, FireMode::Automatic, 30, 120, 720, 25.0); d.fire_modes.push(FireMode::Burst { count: 2, reset_ticks: 10 }); d.fire_modes.push(FireMode::SemiAuto); d },
+        base_gun(
+            "A1",
+            WeaponFamily::AssaultRifle,
+            0,
+            FireMode::Automatic,
+            30,
+            120,
+            660,
+            26.0,
+        ),
+        base_gun(
+            "A2",
+            WeaponFamily::AssaultRifle,
+            0,
+            FireMode::Burst {
+                count: 3,
+                reset_ticks: 16,
+            },
+            30,
+            120,
+            800,
+            28.0,
+        ),
+        {
+            let mut d = base_gun(
+                "A3",
+                WeaponFamily::AssaultRifle,
+                0,
+                FireMode::Automatic,
+                20,
+                80,
+                450,
+                38.0,
+            );
+            d.cycle_ticks = 4;
+            d
+        },
+        base_gun(
+            "A4",
+            WeaponFamily::AssaultRifle,
+            0,
+            FireMode::Automatic,
+            30,
+            120,
+            800,
+            21.0,
+        ),
+        {
+            let mut d = base_gun(
+                "A5",
+                WeaponFamily::AssaultRifle,
+                0,
+                FireMode::Automatic,
+                30,
+                120,
+                720,
+                25.0,
+            );
+            d.fire_modes.push(FireMode::Burst {
+                count: 2,
+                reset_ticks: 10,
+            });
+            d.fire_modes.push(FireMode::SemiAuto);
+            d
+        },
         // SMGs (S1–S4)
-        { let mut d = base_gun("S1", WeaponFamily::Smg, 0, FireMode::Automatic, 25, 100, 780, 19.0); d.draw_ticks = 4; d },
-        base_gun("S2", WeaponFamily::Smg, 0, FireMode::Automatic, 30, 150, 1000, 16.0),
-        base_gun("S3", WeaponFamily::Smg, 0, FireMode::Automatic, 50, 150, 750, 17.0),
-        { let mut d = base_gun("S4", WeaponFamily::Smg, 0, FireMode::Automatic, 28, 112, 820, 18.0); d.hearing_range_m = 18.0; d },
+        {
+            let mut d = base_gun(
+                "S1",
+                WeaponFamily::Smg,
+                0,
+                FireMode::Automatic,
+                25,
+                100,
+                780,
+                19.0,
+            );
+            d.draw_ticks = 4;
+            d
+        },
+        base_gun(
+            "S2",
+            WeaponFamily::Smg,
+            0,
+            FireMode::Automatic,
+            30,
+            150,
+            1000,
+            16.0,
+        ),
+        base_gun(
+            "S3",
+            WeaponFamily::Smg,
+            0,
+            FireMode::Automatic,
+            50,
+            150,
+            750,
+            17.0,
+        ),
+        {
+            let mut d = base_gun(
+                "S4",
+                WeaponFamily::Smg,
+                0,
+                FireMode::Automatic,
+                28,
+                112,
+                820,
+                18.0,
+            );
+            d.hearing_range_m = 18.0;
+            d
+        },
         // LMGs (L1–L3)
-        { let mut d = base_gun("L1", WeaponFamily::Lmg, 0, FireMode::Automatic, 100, 200, 580, 28.0); d.reload = ReloadMode::Magazine { duration_ticks: 240, commit_tick: 190 }; d },
-        base_gun("L2", WeaponFamily::Lmg, 0, FireMode::Automatic, 60, 180, 620, 26.0),
-        { let mut d = base_gun("L3", WeaponFamily::Lmg, 0, FireMode::Automatic, 200, 200, 750, 24.0); d.heat_per_shot = 0.08; d.heat_cool_per_tick = 0.015; d.heat_lock = 1.0; d.heat_unlock = 0.3; d },
+        {
+            let mut d = base_gun(
+                "L1",
+                WeaponFamily::Lmg,
+                0,
+                FireMode::Automatic,
+                100,
+                200,
+                580,
+                28.0,
+            );
+            d.reload = ReloadMode::Magazine {
+                duration_ticks: 240,
+                commit_tick: 190,
+            };
+            d
+        },
+        base_gun(
+            "L2",
+            WeaponFamily::Lmg,
+            0,
+            FireMode::Automatic,
+            60,
+            180,
+            620,
+            26.0,
+        ),
+        {
+            let mut d = base_gun(
+                "L3",
+                WeaponFamily::Lmg,
+                0,
+                FireMode::Automatic,
+                200,
+                200,
+                750,
+                24.0,
+            );
+            d.heat_per_shot = 0.08;
+            d.heat_cool_per_tick = 0.015;
+            d.heat_lock = 1.0;
+            d.heat_unlock = 0.3;
+            d
+        },
         // Precision rifles (R1–R4)
-        { let mut d = base_gun("R1", WeaponFamily::PrecisionRifle, 0, FireMode::SemiAuto, 5, 25, 50, 100.0); d.cycle_ticks = 45; d.zoom_steps = vec![1.0, 4.0]; d },
-        { let mut d = base_gun("R2", WeaponFamily::PrecisionRifle, 0, FireMode::SemiAuto, 10, 40, 240, 55.0); d.cycle_ticks = 10; d.zoom_steps = vec![1.0, 2.0]; d },
-        { let mut d = base_gun("R3", WeaponFamily::PrecisionRifle, 0, FireMode::SemiAuto, 5, 20, 45, 110.0); d.zoom_steps = vec![6.0]; d },
-        { let mut d = base_gun("R4", WeaponFamily::PrecisionRifle, 0, FireMode::SemiAuto, 5, 20, 45, 115.0); d.zoom_steps = vec![1.0, 2.0, 4.0, 8.0]; d },
+        {
+            let mut d = base_gun(
+                "R1",
+                WeaponFamily::PrecisionRifle,
+                0,
+                FireMode::SemiAuto,
+                5,
+                25,
+                50,
+                100.0,
+            );
+            d.cycle_ticks = 45;
+            d.zoom_steps = vec![1.0, 4.0];
+            d
+        },
+        {
+            let mut d = base_gun(
+                "R2",
+                WeaponFamily::PrecisionRifle,
+                0,
+                FireMode::SemiAuto,
+                10,
+                40,
+                240,
+                55.0,
+            );
+            d.cycle_ticks = 10;
+            d.zoom_steps = vec![1.0, 2.0];
+            d
+        },
+        {
+            let mut d = base_gun(
+                "R3",
+                WeaponFamily::PrecisionRifle,
+                0,
+                FireMode::SemiAuto,
+                5,
+                20,
+                45,
+                110.0,
+            );
+            d.zoom_steps = vec![6.0];
+            d
+        },
+        {
+            let mut d = base_gun(
+                "R4",
+                WeaponFamily::PrecisionRifle,
+                0,
+                FireMode::SemiAuto,
+                5,
+                20,
+                45,
+                115.0,
+            );
+            d.zoom_steps = vec![1.0, 2.0, 4.0, 8.0];
+            d
+        },
         // Shotguns (H1–H4)
-        { let mut d = base_gun("H1", WeaponFamily::Shotgun, 0, FireMode::SemiAuto, 5, 25, 75, 14.0); d.pellets = 8; d.cycle_ticks = 30; d.reload = ReloadMode::PerShell { ticks_per_shell: 24 }; d },
-        { let mut d = base_gun("H2", WeaponFamily::Shotgun, 0, FireMode::SemiAuto, 6, 30, 180, 12.0); d.pellets = 8; d },
-        { let mut d = base_gun("H3", WeaponFamily::Shotgun, 0, FireMode::SemiAuto, 2, 24, 150, 16.0); d.pellets = 10; d.reload = ReloadMode::PerShell { ticks_per_shell: 28 }; d },
-        { let mut d = base_gun("H4", WeaponFamily::Shotgun, 0, FireMode::SemiAuto, 8, 32, 200, 11.0); d.pellets = 7; d },
+        {
+            let mut d = base_gun(
+                "H1",
+                WeaponFamily::Shotgun,
+                0,
+                FireMode::SemiAuto,
+                5,
+                25,
+                75,
+                14.0,
+            );
+            d.pellets = 8;
+            d.cycle_ticks = 30;
+            d.reload = ReloadMode::PerShell {
+                ticks_per_shell: 24,
+            };
+            d
+        },
+        {
+            let mut d = base_gun(
+                "H2",
+                WeaponFamily::Shotgun,
+                0,
+                FireMode::SemiAuto,
+                6,
+                30,
+                180,
+                12.0,
+            );
+            d.pellets = 8;
+            d
+        },
+        {
+            let mut d = base_gun(
+                "H3",
+                WeaponFamily::Shotgun,
+                0,
+                FireMode::SemiAuto,
+                2,
+                24,
+                150,
+                16.0,
+            );
+            d.pellets = 10;
+            d.reload = ReloadMode::PerShell {
+                ticks_per_shell: 28,
+            };
+            d
+        },
+        {
+            let mut d = base_gun(
+                "H4",
+                WeaponFamily::Shotgun,
+                0,
+                FireMode::SemiAuto,
+                8,
+                32,
+                200,
+                11.0,
+            );
+            d.pellets = 7;
+            d
+        },
         // Melee & Throwables
-        { let mut d = base_gun("Punch", WeaponFamily::Melee, 2, FireMode::MeleeSwing { windup_ticks: 4, active_ticks: 6 }, 0, 0, 120, 25.0); d.reload = ReloadMode::None; d.hearing_range_m = 6.0; d },
-        { let mut d = base_gun("Knife", WeaponFamily::Melee, 2, FireMode::MeleeSwing { windup_ticks: 3, active_ticks: 5 }, 0, 0, 140, 50.0); d.reload = ReloadMode::None; d.hearing_range_m = 5.0; d },
-        { let mut d = base_gun("Frag", WeaponFamily::Throwable, 3, FireMode::Throw { fuse_ticks: 150 }, 1, 2, 60, 100.0); d.reload = ReloadMode::None; d },
-        { let mut d = base_gun("Smoke", WeaponFamily::Throwable, 3, FireMode::Throw { fuse_ticks: 120 }, 1, 2, 60, 0.0); d.reload = ReloadMode::None; d },
-        { let mut d = base_gun("Flash", WeaponFamily::Throwable, 3, FireMode::Throw { fuse_ticks: 90 }, 1, 2, 60, 0.0); d.reload = ReloadMode::None; d },
+        {
+            let mut d = base_gun(
+                "Punch",
+                WeaponFamily::Melee,
+                2,
+                FireMode::MeleeSwing {
+                    windup_ticks: 4,
+                    active_ticks: 6,
+                },
+                0,
+                0,
+                120,
+                25.0,
+            );
+            d.reload = ReloadMode::None;
+            d.hearing_range_m = 6.0;
+            d
+        },
+        {
+            let mut d = base_gun(
+                "Knife",
+                WeaponFamily::Melee,
+                2,
+                FireMode::MeleeSwing {
+                    windup_ticks: 3,
+                    active_ticks: 5,
+                },
+                0,
+                0,
+                140,
+                50.0,
+            );
+            d.reload = ReloadMode::None;
+            d.hearing_range_m = 5.0;
+            d
+        },
+        {
+            let mut d = base_gun(
+                "Frag",
+                WeaponFamily::Throwable,
+                3,
+                FireMode::Throw { fuse_ticks: 150 },
+                1,
+                2,
+                60,
+                100.0,
+            );
+            d.reload = ReloadMode::None;
+            d
+        },
+        {
+            let mut d = base_gun(
+                "Smoke",
+                WeaponFamily::Throwable,
+                3,
+                FireMode::Throw { fuse_ticks: 120 },
+                1,
+                2,
+                60,
+                0.0,
+            );
+            d.reload = ReloadMode::None;
+            d
+        },
+        {
+            let mut d = base_gun(
+                "Flash",
+                WeaponFamily::Throwable,
+                3,
+                FireMode::Throw { fuse_ticks: 90 },
+                1,
+                2,
+                60,
+                0.0,
+            );
+            d.reload = ReloadMode::None;
+            d
+        },
     ];
     list.shrink_to_fit();
     list

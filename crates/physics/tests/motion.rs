@@ -36,8 +36,10 @@ fn walk() -> MotionIntent {
 fn spawn_at_floor_contact_has_support_before_first_move() {
     for size in [10.0, 15.0] {
         let scene = QueryScene::from_colliders([(
-            key(1, 0), solid(Vec3::new(0.0, -0.5, 0.0), Vec3::new(size, 0.5, size)),
-        )]).unwrap();
+            key(1, 0),
+            solid(Vec3::new(0.0, -0.5, 0.0), Vec3::new(size, 0.5, size)),
+        )])
+        .unwrap();
         let mut player = actor(&scene, Vec3::ZERO);
         assert!(player.support().is_some());
         for _ in 0..60 {

@@ -43,7 +43,11 @@ impl AssetGraph {
     }
 
     /// Renames an asset's logical path without changing its [`AssetId`] or invalidating dependents.
-    pub fn rename_asset(&mut self, id: AssetId, new_logical_path: impl Into<String>) -> Result<(), AssetError> {
+    pub fn rename_asset(
+        &mut self,
+        id: AssetId,
+        new_logical_path: impl Into<String>,
+    ) -> Result<(), AssetError> {
         let meta = self
             .nodes
             .get_mut(&id)
@@ -169,7 +173,14 @@ impl AssetGraph {
         }
 
         for root in sorted_roots {
-            dfs(root, self, server_strip_presentation, &mut marks, &mut stack, &mut topo)?;
+            dfs(
+                root,
+                self,
+                server_strip_presentation,
+                &mut marks,
+                &mut stack,
+                &mut topo,
+            )?;
         }
         Ok(topo)
     }
@@ -306,7 +317,11 @@ impl IncrementalCooker {
             let dep_keys: Vec<(AssetId, RevisionClass, Sha256Digest)> = graph
                 .hard_dependencies(id)
                 .into_iter()
-                .filter_map(|dep_id| produced.get(&dep_id).map(|&(cls, hash)| (dep_id, cls, hash)))
+                .filter_map(|dep_id| {
+                    produced
+                        .get(&dep_id)
+                        .map(|&(cls, hash)| (dep_id, cls, hash))
+                })
                 .collect();
             let key = compute_build_key(meta, settings, &dep_keys);
             let output = if let Some(cached) = self.cache.get(&(id, key)) {
@@ -385,9 +400,23 @@ mod tests {
     #[test]
     fn rename_reuses_cache_and_cosmetic_change_preserves_gameplay_hash() {
         let mut graph = AssetGraph::default();
-        graph.upsert_asset(meta(1, "scenes/room.scn", AssetKind::Scene, RevisionClass::Gameplay, b"room"));
-        graph.upsert_asset(meta(2, "tex/wall.png", AssetKind::Texture, RevisionClass::Cosmetic, b"tex1"));
-        graph.add_dependency(AssetId(1), AssetId(2), DependencyKind::HardRequired, None).unwrap();
+        graph.upsert_asset(meta(
+            1,
+            "scenes/room.scn",
+            AssetKind::Scene,
+            RevisionClass::Gameplay,
+            b"room",
+        ));
+        graph.upsert_asset(meta(
+            2,
+            "tex/wall.png",
+            AssetKind::Texture,
+            RevisionClass::Cosmetic,
+            b"tex1",
+        ));
+        graph
+            .add_dependency(AssetId(1), AssetId(2), DependencyKind::HardRequired, None)
+            .unwrap();
 
         let desktop = CookSettings {
             variant: PlatformVariantTag::DesktopBc,
@@ -399,32 +428,44 @@ mod tests {
         };
         let mut cooker = IncrementalCooker::default();
         let (_, r1) = cooker
-            .cook_reachable(&graph, &[AssetId(1)], &desktop, false, |m, _| Ok(m.source_hash.0.to_vec()))
+            .cook_reachable(&graph, &[AssetId(1)], &desktop, false, |m, _| {
+                Ok(m.source_hash.0.to_vec())
+            })
             .unwrap();
         assert_eq!(r1.rebuilt.len(), 2);
 
         // Re-cook unchanged -> 100% reused.
         let (_, r2) = cooker
-            .cook_reachable(&graph, &[AssetId(1)], &desktop, false, |m, _| Ok(m.source_hash.0.to_vec()))
+            .cook_reachable(&graph, &[AssetId(1)], &desktop, false, |m, _| {
+                Ok(m.source_hash.0.to_vec())
+            })
             .unwrap();
         assert!(r2.rebuilt.is_empty());
         assert_eq!(r2.reused.len(), 2);
 
         // Rename preserves logical ID -> still reused.
-        graph.rename_asset(AssetId(2), "tex/wall_renamed.png").unwrap();
+        graph
+            .rename_asset(AssetId(2), "tex/wall_renamed.png")
+            .unwrap();
         let (_, r3) = cooker
-            .cook_reachable(&graph, &[AssetId(1)], &desktop, false, |m, _| Ok(m.source_hash.0.to_vec()))
+            .cook_reachable(&graph, &[AssetId(1)], &desktop, false, |m, _| {
+                Ok(m.source_hash.0.to_vec())
+            })
             .unwrap();
         assert!(r3.rebuilt.is_empty());
 
         // Cross-target mobile cook keeps identical gameplay hash!
         let (_, r_mob) = cooker
-            .cook_reachable(&graph, &[AssetId(1)], &mobile, false, |m, _| Ok(m.source_hash.0.to_vec()))
+            .cook_reachable(&graph, &[AssetId(1)], &mobile, false, |m, _| {
+                Ok(m.source_hash.0.to_vec())
+            })
             .unwrap();
         assert_eq!(r1.gameplay_hash, r_mob.gameplay_hash);
         // Server strips texture completely.
         let (srv_out, r_srv) = cooker
-            .cook_reachable(&graph, &[AssetId(1)], &desktop, true, |m, _| Ok(m.source_hash.0.to_vec()))
+            .cook_reachable(&graph, &[AssetId(1)], &desktop, true, |m, _| {
+                Ok(m.source_hash.0.to_vec())
+            })
             .unwrap();
         assert_eq!(srv_out.len(), 1);
         assert_eq!(r_srv.gameplay_hash, r1.gameplay_hash);
@@ -433,11 +474,31 @@ mod tests {
     #[test]
     fn hard_cycle_and_unfallback_soft_link_are_rejected() {
         let mut g = AssetGraph::default();
-        g.upsert_asset(meta(1, "a", AssetKind::Prefab, RevisionClass::Gameplay, b"a"));
-        g.upsert_asset(meta(2, "b", AssetKind::Prefab, RevisionClass::Gameplay, b"b"));
-        g.add_dependency(AssetId(1), AssetId(2), DependencyKind::HardRequired, None).unwrap();
-        g.add_dependency(AssetId(2), AssetId(1), DependencyKind::HardRequired, None).unwrap();
-        assert!(matches!(g.resolve_closure(&[AssetId(1)], false), Err(AssetError::Cycle(_))));
-        assert!(g.add_dependency(AssetId(1), AssetId(2), DependencyKind::SoftOptional, None).is_err());
+        g.upsert_asset(meta(
+            1,
+            "a",
+            AssetKind::Prefab,
+            RevisionClass::Gameplay,
+            b"a",
+        ));
+        g.upsert_asset(meta(
+            2,
+            "b",
+            AssetKind::Prefab,
+            RevisionClass::Gameplay,
+            b"b",
+        ));
+        g.add_dependency(AssetId(1), AssetId(2), DependencyKind::HardRequired, None)
+            .unwrap();
+        g.add_dependency(AssetId(2), AssetId(1), DependencyKind::HardRequired, None)
+            .unwrap();
+        assert!(matches!(
+            g.resolve_closure(&[AssetId(1)], false),
+            Err(AssetError::Cycle(_))
+        ));
+        assert!(
+            g.add_dependency(AssetId(1), AssetId(2), DependencyKind::SoftOptional, None)
+                .is_err()
+        );
     }
 }

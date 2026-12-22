@@ -9,9 +9,7 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use glam::Vec3;
-use rg_audio::backend::{
-    AudioOutputBackend, OfflineRenderBackend, RealTimePullBridge,
-};
+use rg_audio::backend::{AudioOutputBackend, OfflineRenderBackend, RealTimePullBridge};
 use rg_audio::bank::{
     AudioClip, BankError, BankKey, CosmeticRng, StreamingAudioSource, decode_wav, encode_wav_pcm16,
     resample_sinc,
@@ -36,7 +34,7 @@ use rg_core::{
     AcousticOccluder, ActionInstanceId, ActionOrigin, AllowAllDisclosure, AudiencePolicy,
     CaptionCategory, CaptionCue, CaptionDirection, CueKey, DisclosureLevel, EntityId, EventId,
     GrantRevision, LocaleId, NoOcclusion, OcclusionResult, PortalAcousticState, PortalId, RegionId,
-    RoomId, SeatId, SoundBankId, SubtitleKey, SurfaceId, SystemId, TeamId, TeamDisclosureRule,
+    RoomId, SeatId, SoundBankId, SubtitleKey, SurfaceId, SystemId, TeamDisclosureRule, TeamId,
 };
 
 fn test_action(actor_serial: u64, actor_gen: u32, ordinal: u32) -> ActionInstanceId {
@@ -50,7 +48,14 @@ fn test_action(actor_serial: u64, actor_gen: u32, ordinal: u32) -> ActionInstanc
 }
 
 fn test_cue(actor_serial: u64, actor_gen: u32, occurrence: u32) -> CueKey {
-    CueKey::for_action(test_action(actor_serial, actor_gen, 1), 1, 0, occurrence, 0, 0)
+    CueKey::for_action(
+        test_action(actor_serial, actor_gen, 1),
+        1,
+        0,
+        occurrence,
+        0,
+        0,
+    )
 }
 
 fn test_event(
@@ -69,7 +74,14 @@ fn test_event(
     };
     WorldSoundEvent {
         event_id: ev,
-        cue_key: CueKey::for_action(test_action(actor_serial, actor_gen, 1), kind.kind_tag(), 0, tick as u32, 0, 0),
+        cue_key: CueKey::for_action(
+            test_action(actor_serial, actor_gen, 1),
+            kind.kind_tag(),
+            0,
+            tick as u32,
+            0,
+            0,
+        ),
         source_actor: Some(EntityId::new(1, actor_serial)),
         source_gen: actor_gen,
         source_team: Some(TeamId(1)),
@@ -169,12 +181,13 @@ fn spsc_non_copy_drop_tracking_overflow_bounds_and_flush_epoch() {
         for round in 0..8 {
             for i in 0..3 {
                 created += 1;
-                assert!(tx
-                    .try_push(DropTracker {
+                assert!(
+                    tx.try_push(DropTracker {
                         _id: round * 10 + i,
                         drops: Arc::clone(&drops),
                     })
-                    .is_ok());
+                    .is_ok()
+                );
             }
             if round < 7 {
                 for _ in 0..3 {
@@ -311,7 +324,10 @@ fn step_accumulator_boundary_zero_length_landing_stance_and_cap() {
         segments: vec![],
         ..r.clone()
     };
-    assert!(acc.process_motion(&no_pt_landing, None, RoomId(0), None).is_empty());
+    assert!(
+        acc.process_motion(&no_pt_landing, None, RoomId(0), None)
+            .is_empty()
+    );
 
     let td = Vec3::new(3.0, 1.0, -4.0);
     let with_pt_landing = MotionStepReport {
@@ -409,9 +425,18 @@ fn portal_dijkstra_non_collinear_cache_sealed_and_cross_room_occlusion() {
     ev.max_range_m = 20.0;
     ev.loudness_db_at_ref = 110.0;
     let allow = AllowAllDisclosure::default();
-    assert!(prop
-        .evaluate_hearing(&ev, SeatId(2), Some(TeamId(2)), listener, RoomId(2), &allow, &NoOcclusion)
-        .is_none());
+    assert!(
+        prop.evaluate_hearing(
+            &ev,
+            SeatId(2),
+            Some(TeamId(2)),
+            listener,
+            RoomId(2),
+            &allow,
+            &NoOcclusion
+        )
+        .is_none()
+    );
 
     // Extending max_range makes it audible, AND cross-room occluder IS invoked on both segments.
     ev.max_range_m = 40.0;
@@ -420,7 +445,15 @@ fn portal_dijkstra_non_collinear_cache_sealed_and_cross_room_occlusion() {
         loss_db: 5.0,
     };
     let stim = prop
-        .evaluate_hearing(&ev, SeatId(2), Some(TeamId(2)), listener, RoomId(2), &allow, &occ)
+        .evaluate_hearing(
+            &ev,
+            SeatId(2),
+            Some(TeamId(2)),
+            listener,
+            RoomId(2),
+            &allow,
+            &occ,
+        )
         .expect("audible via portal");
     assert_eq!(occ.blocked_calls.get(), 2);
     // Low/medium margin => approx_position is deterministically noised, never raw Vec3::ZERO.
@@ -429,9 +462,18 @@ fn portal_dijkstra_non_collinear_cache_sealed_and_cross_room_occlusion() {
     // Completely sealed disconnected room (Room 99) is strictly inaudible even at 120 dB.
     ev.loudness_db_at_ref = 120.0;
     ev.max_range_m = 100.0;
-    assert!(prop
-        .evaluate_hearing(&ev, SeatId(2), Some(TeamId(2)), listener, RoomId(99), &allow, &NoOcclusion)
-        .is_none());
+    assert!(
+        prop.evaluate_hearing(
+            &ev,
+            SeatId(2),
+            Some(TeamId(2)),
+            listener,
+            RoomId(99),
+            &allow,
+            &NoOcclusion
+        )
+        .is_none()
+    );
 
     // CoarseRegion returns nondirectional hint without world position.
     let rule = TeamDisclosureRule {
@@ -441,7 +483,15 @@ fn portal_dijkstra_non_collinear_cache_sealed_and_cross_room_occlusion() {
         revision: GrantRevision(2),
     };
     let coarse = prop
-        .evaluate_hearing(&ev, SeatId(2), Some(TeamId(2)), listener, RoomId(2), &rule, &NoOcclusion)
+        .evaluate_hearing(
+            &ev,
+            SeatId(2),
+            Some(TeamId(2)),
+            listener,
+            RoomId(2),
+            &rule,
+            &NoOcclusion,
+        )
         .expect("coarse hint");
     assert!(coarse.region_only);
     assert_eq!(coarse.region, Some(RegionId(42)));
@@ -465,16 +515,19 @@ fn direct_gain_mult_attenuates_bass_through_closed_door() {
             vec![bass.clone()],
             1,
         );
-        engine.propagation.portals.upsert_portal(PortalAcousticState {
-            portal: PortalId(1),
-            room_a: RoomId(0),
-            room_b: RoomId(1),
-            position: Vec3::new(0.0, 0.0, -2.0),
-            open_fraction,
-            closed_loss_db: 24.0,
-            open_loss_db: 0.0,
-            portal_revision: 1,
-        });
+        engine
+            .propagation
+            .portals
+            .upsert_portal(PortalAcousticState {
+                portal: PortalId(1),
+                room_a: RoomId(0),
+                room_b: RoomId(1),
+                position: Vec3::new(0.0, 0.0, -2.0),
+                open_fraction,
+                closed_loss_db: 24.0,
+                open_loss_db: 0.0,
+                portal_revision: 1,
+            });
         engine.set_listener(ListenerTransform::default(), RoomId(1));
         let ev = test_event(
             0,
@@ -486,7 +539,13 @@ fn direct_gain_mult_attenuates_bass_through_closed_door() {
         );
         assert!(engine.submit_event(
             &ev,
-            SoundPlaySpec::simple(bass_bank, AudioBus::Ambience, VoiceClass::Ambience, 0.8, 0.0),
+            SoundPlaySpec::simple(
+                bass_bank,
+                AudioBus::Ambience,
+                VoiceClass::Ambience,
+                0.8,
+                0.0
+            ),
             &allow,
             &NoOcclusion,
         ));
@@ -499,7 +558,10 @@ fn direct_gain_mult_attenuates_bass_through_closed_door() {
     let closed_rms = run(0.0);
     assert!(open_rms > 0.05, "open_rms={open_rms}");
     let atten_db = 20.0 * (closed_rms / open_rms).max(1e-6).log10();
-    assert!(atten_db < -20.0, "expected >=20 dB bass attenuation, got {atten_db} dB");
+    assert!(
+        atten_db < -20.0,
+        "expected >=20 dB bass attenuation, got {atten_db} dB"
+    );
 }
 
 #[test]
@@ -527,7 +589,12 @@ fn watchdog_secrecy_flushes_reverb_tail_and_rejects_late_events() {
     );
     let mut spec = SoundPlaySpec::simple(bank, AudioBus::World, VoiceClass::WorldSfx, 0.8, 1.0);
     spec.is_secret = true;
-    assert!(engine.submit_event(&ev, spec.clone(), &AllowAllDisclosure::default(), &NoOcclusion));
+    assert!(engine.submit_event(
+        &ev,
+        spec.clone(),
+        &AllowAllDisclosure::default(),
+        &NoOcclusion
+    ));
 
     let mut active_buf = vec![0.0_f32; 4_000 * 2];
     engine.render_block(1, &mut active_buf);
@@ -573,16 +640,30 @@ fn watchdog_secrecy_flushes_reverb_tail_and_rejects_late_events() {
         source_gen: 2,
         grant_revision: GrantRevision(6),
     };
-    assert!(q.push(c.clone(), DisclosureLevel::CoarseRegion { region: RegionId(4) }));
+    assert!(q.push(
+        c.clone(),
+        DisclosureLevel::CoarseRegion {
+            region: RegionId(4)
+        }
+    ));
     assert_eq!(q.active()[0].speaker, None);
-    assert_eq!(q.active()[0].direction, CaptionDirection::RegionOnly(RegionId(4)));
+    assert_eq!(
+        q.active()[0].direction,
+        CaptionDirection::RegionOnly(RegionId(4))
+    );
     let mut c2 = c;
     c2.cue_key = test_cue(99, 1, 1);
-    assert!(q.push(c2, DisclosureLevel::Exact { position: Vec3::ZERO }));
-    assert!(q
-        .active()
-        .iter()
-        .any(|x| x.cue_key == test_cue(99, 1, 1) && x.direction == CaptionDirection::None));
+    assert!(q.push(
+        c2,
+        DisclosureLevel::Exact {
+            position: Vec3::ZERO
+        }
+    ));
+    assert!(
+        q.active()
+            .iter()
+            .any(|x| x.cue_key == test_cue(99, 1, 1) && x.direction == CaptionDirection::None)
+    );
 }
 
 #[test]
@@ -742,7 +823,10 @@ fn mixer_resurrection_steal_order_duck_token_leaks_and_zero_sr_clamp() {
         synth::sine_clip(400.0, 1.0, 48_000, 0.4),
         VoiceClass::WorldSfx,
     )));
-    assert!(!steal_mixer.is_cue_playing(older), "oldest voice should be stolen");
+    assert!(
+        !steal_mixer.is_cue_playing(older),
+        "oldest voice should be stolen"
+    );
     assert!(steal_mixer.is_cue_playing(newer));
     assert!(steal_mixer.is_cue_playing(third));
 
@@ -772,14 +856,16 @@ fn render_planar_large_quantum_and_realtime_spsc_end_to_end() {
     let (mut handle, mut cb) =
         RealTimePullBridge::create_with_quantum(AudioMixerConfig::default(), 64, 128)
             .expect("bridge");
-    assert!(handle
-        .commands
-        .try_push(AudioCommand::Play(basic_req(
-            test_cue(1, 1, 1),
-            synth::sine_clip(440.0, 0.01, 48_000, 0.6),
-            VoiceClass::WorldSfx,
-        )))
-        .is_ok());
+    assert!(
+        handle
+            .commands
+            .try_push(AudioCommand::Play(basic_req(
+                test_cue(1, 1, 1),
+                synth::sine_clip(440.0, 0.01, 48_000, 0.6),
+                VoiceClass::WorldSfx,
+            )))
+            .is_ok()
+    );
 
     // Request > max_quantum_frames with mismatched slice lengths.
     let mut left = vec![1.0_f32; 1_024];
@@ -787,7 +873,10 @@ fn render_planar_large_quantum_and_realtime_spsc_end_to_end() {
     cb.render_planar_f32(&mut left, &mut right);
     assert!(left[900..].iter().all(|&s| s == 0.0));
     assert!(rms(&left[..900]) > 0.01);
-    assert!(handle.collect_retired() >= 1, "finished clip should retire via GC ring");
+    assert!(
+        handle.collect_retired() >= 1,
+        "finished clip should retire via GC ring"
+    );
 
     // OfflineRenderBackend pause silences output.
     let mut off = OfflineRenderBackend::new(AudioMixerConfig::default());
@@ -815,7 +904,14 @@ fn render_planar_large_quantum_and_realtime_spsc_end_to_end() {
         vec![synth::sine_clip(520.0, 0.01, 48_000, 0.7)],
         1,
     );
-    let ev = test_event(0, 1, 1, Vec3::new(0.0, 0.0, -2.0), RoomId(0), SoundOccurrenceKind::Ambience { bank });
+    let ev = test_event(
+        0,
+        1,
+        1,
+        Vec3::new(0.0, 0.0, -2.0),
+        RoomId(0),
+        SoundOccurrenceKind::Ambience { bank },
+    );
     assert!(eng.submit_event(
         &ev,
         SoundPlaySpec::simple(bank, AudioBus::Ambience, VoiceClass::Ambience, 0.8, 0.0),
@@ -847,14 +943,20 @@ fn dsp_nan_resilience_binaural_itd_reverb_stability_and_looping_tone() {
     bp.snap_direction(1.0, 0.0); // hard right
     let (l0, r0) = bp.process_smoothed(1.0); // sample 0 enters causal 1-sample delay
     let (l1, r1) = bp.process_smoothed(0.0); // sample 1: right ear arrives first
-    assert!(r1 > l1.abs(), "expected right ear impulse first: l1={l1} r1={r1}");
+    assert!(
+        r1 > l1.abs(),
+        "expected right ear impulse first: l1={l1} r1={r1}"
+    );
     let mut left_energy = l0.abs() + l1.abs();
     let _ = r0;
     for _ in 0..64 {
         let (l, _) = bp.process_smoothed(0.0);
         left_energy += l.abs();
     }
-    assert!(left_energy > 0.05, "contralateral ear should stay audible for ITD");
+    assert!(
+        left_energy > 0.05,
+        "contralateral ear should stay audible for ITD"
+    );
     let _ = bp.process(f32::INFINITY, f32::NAN, f32::NAN);
     let (rl, rr) = bp.process_smoothed(0.25);
     assert!(rl.is_finite() && rr.is_finite());
@@ -872,7 +974,10 @@ fn dsp_nan_resilience_binaural_itd_reverb_stability_and_looping_tone() {
         assert!(l.is_finite() && r.is_finite());
         max_rev = max_rev.max(l.abs().max(r.abs()));
     }
-    assert!(max_rev < 2.5, "HALL reverb overdrove on sustained tone: {max_rev}");
+    assert!(
+        max_rev < 2.5,
+        "HALL reverb overdrove on sustained tone: {max_rev}"
+    );
 
     let mut lim = PeakLimiter::new(48_000, f32::NAN, 50.0);
     assert!(lim.process_stereo(f32::NAN, 10.0).0.is_finite());
@@ -890,7 +995,10 @@ fn dsp_nan_resilience_binaural_itd_reverb_stability_and_looping_tone() {
     assert!(loop_clip.sample(0, 0).abs() < 1e-6);
     let diff = loop_clip.sample(1, 0) - loop_clip.sample(0, 0);
     let wrap_diff = loop_clip.sample(0, 0) - loop_clip.sample(999, 0);
-    assert!((diff - wrap_diff).abs() < 1e-3, "seam discontinuity: diff={diff} wrap={wrap_diff}");
+    assert!(
+        (diff - wrap_diff).abs() < 1e-3,
+        "seam discontinuity: diff={diff} wrap={wrap_diff}"
+    );
     assert_eq!(synth::looping_tone(440.0, 0, 0, 0.5).frame_count, 1);
 }
 
@@ -955,16 +1063,24 @@ fn wav_codecs_overflow_extensible_smpl_and_sinc_downsample() {
     );
 
     // Hermite looping wraps across loop seam.
-    let looped = AudioClip::from_interleaved(vec![0.0, 1.0, 2.0, 3.0], 48_000, 1, Some((0, 4))).unwrap();
+    let looped =
+        AudioClip::from_interleaved(vec![0.0, 1.0, 2.0, 3.0], 48_000, 1, Some((0, 4))).unwrap();
     let mid = looped.sample_hermite(3.5, 0, true);
     assert!(mid.is_finite());
-    assert!(mid < 3.0 && mid > 0.0, "expected wrapped interpolation between 3 and 0, got {mid}");
+    assert!(
+        mid < 3.0 && mid > 0.0,
+        "expected wrapped interpolation between 3 and 0, got {mid}"
+    );
 
     // Downsampling sinc anti-aliases 12 kHz @ 48 kHz -> 16 kHz (target Nyquist 8 kHz).
     let hi = synth::sine_clip(12_000.0, 0.05, 48_000, 0.8);
     let down = resample_sinc(&hi, 16_000).expect("downsample");
     let mid_slice = &down.samples[100..down.samples.len() - 100];
-    assert!(rms(mid_slice) < 0.08, "expected strong anti-aliasing, got rms={}", rms(mid_slice));
+    assert!(
+        rms(mid_slice) < 0.08,
+        "expected strong anti-aliasing, got rms={}",
+        rms(mid_slice)
+    );
 
     // Edge loop range (440, 441) resamples cleanly with zero InvalidLoopRange crash.
     let edge = AudioClip::from_interleaved(vec![0.0; 441], 44_100, 1, Some((440, 441))).unwrap();
@@ -997,14 +1113,22 @@ fn streaming_audio_source_live_mixer_seek_flush_and_underrun() {
 
     let mut buf1 = vec![0.0_f32; 128 * 2];
     engine.render_block(1, &mut buf1);
-    assert!(buf1[200] > 0.1, "expected pre-seek +0.25 region, got {}", buf1[200]);
+    assert!(
+        buf1[200] > 0.1,
+        "expected pre-seek +0.25 region, got {}",
+        buf1[200]
+    );
 
     // Seek to 1500 (-0.75 region) and flush stale pre-seek samples!
     src.seek_to_frame(1_500);
     assert_eq!(src.pump(256), 256);
     let mut buf2 = vec![0.0_f32; 256 * 2];
     engine.render_block(2, &mut buf2);
-    assert!(buf2[400] < -0.2, "expected post-seek -0.75 region, got {}", buf2[400]);
+    assert!(
+        buf2[400] < -0.2,
+        "expected post-seek -0.75 region, got {}",
+        buf2[400]
+    );
 
     // Starving the ring increments underruns.
     let mut buf3 = vec![0.0_f32; 1_024 * 2];
@@ -1033,7 +1157,14 @@ fn engine_route_change_unlock_layers_melee_captions_ledger_and_clock() {
         vec![synth::sine_clip(440.0, 0.05, 48_000, 0.6)],
         1,
     );
-    let future_ev = test_event(10, 1, 1, Vec3::ZERO, RoomId(0), SoundOccurrenceKind::Ambience { bank });
+    let future_ev = test_event(
+        10,
+        1,
+        1,
+        Vec3::ZERO,
+        RoomId(0),
+        SoundOccurrenceKind::Ambience { bank },
+    );
     assert!(sched.submit_event(
         &future_ev,
         SoundPlaySpec::simple(bank, AudioBus::Ambience, VoiceClass::Ambience, 0.8, 0.0),
@@ -1063,7 +1194,13 @@ fn engine_route_change_unlock_layers_melee_captions_ledger_and_clock() {
     ];
     assert!(sched.submit_event(
         &shot_ev,
-        SoundPlaySpec::simple(SoundBankId(999), AudioBus::World, VoiceClass::WorldSfx, 0.6, 0.2),
+        SoundPlaySpec::simple(
+            SoundBankId(999),
+            AudioBus::World,
+            VoiceClass::WorldSfx,
+            0.6,
+            0.2
+        ),
         &AllowAllDisclosure::default(),
         &NoOcclusion,
     ));
@@ -1115,9 +1252,15 @@ fn engine_route_change_unlock_layers_melee_captions_ledger_and_clock() {
         vec![synth::sine_clip(700.0, 0.05, 48_000, 0.5)],
         1,
     );
-    let mut spec_swish = SoundPlaySpec::simple(hit_bank, AudioBus::Local, VoiceClass::LocalAction, 0.8, 0.0);
+    let mut spec_swish =
+        SoundPlaySpec::simple(hit_bank, AudioBus::Local, VoiceClass::LocalAction, 0.8, 0.0);
     spec_swish.miss_bank = Some(miss_bank);
-    assert!(eng.submit_event(&melee_miss, spec_swish, &AllowAllDisclosure::default(), &NoOcclusion));
+    assert!(eng.submit_event(
+        &melee_miss,
+        spec_swish,
+        &AllowAllDisclosure::default(),
+        &NoOcclusion
+    ));
 
     // CoarseRegion -> Exact upgrade on CueLedger.
     let mut ledger = CueLedger::new(64);
@@ -1204,11 +1347,24 @@ fn engine_route_change_unlock_layers_melee_captions_ledger_and_clock() {
     assert_eq!(cq.active()[1].priority, 50);
 
     // reject_prediction wrapper & checkpoint restore resets stride state.
-    let mut spec_l = SoundPlaySpec::simple(hit_bank, AudioBus::Local, VoiceClass::LocalAction, 0.8, 0.0);
+    let mut spec_l =
+        SoundPlaySpec::simple(hit_bank, AudioBus::Local, VoiceClass::LocalAction, 0.8, 0.0);
     spec_l.layer_banks = BTreeMap::new();
-    let mut pred_ev = test_event(0, 8, 1, Vec3::ZERO, RoomId(0), SoundOccurrenceKind::Ambience { bank: hit_bank });
+    let mut pred_ev = test_event(
+        0,
+        8,
+        1,
+        Vec3::ZERO,
+        RoomId(0),
+        SoundOccurrenceKind::Ambience { bank: hit_bank },
+    );
     pred_ev.is_predicted = true;
-    eng.submit_event(&pred_ev, spec_l, &AllowAllDisclosure::default(), &NoOcclusion);
+    eng.submit_event(
+        &pred_ev,
+        spec_l,
+        &AllowAllDisclosure::default(),
+        &NoOcclusion,
+    );
     eng.reject_prediction(pred_ev.cue_key);
     eng.steps.set_phase_fraction(EntityId::new(1, 1), 1, 0.75);
     eng.restore_checkpoint(20);
@@ -1263,8 +1419,18 @@ fn audit_recheck_rereveal_causal_binaural_layers_mirror_and_underrun_edge() {
 
     // Revision-scoped revocation at gen 1 (< 5): kills rev 3, preserves active rev 10!
     engine.revoke_source_with_revision(actor, 1, GrantRevision(5));
-    assert!(!engine.offline_mixer().unwrap().is_cue_playing(old_ev.cue_key));
-    assert!(engine.offline_mixer().unwrap().is_cue_playing(high_rev_ev.cue_key));
+    assert!(
+        !engine
+            .offline_mixer()
+            .unwrap()
+            .is_cue_playing(old_ev.cue_key)
+    );
+    assert!(
+        engine
+            .offline_mixer()
+            .unwrap()
+            .is_cue_playing(high_rev_ev.cue_key)
+    );
 
     // Late rev 3 is still blocked; legitimate same-gen re-reveal at rev 5 SUCCEEDS!
     let mut stale_ev = old_ev.clone();
@@ -1288,11 +1454,13 @@ fn audit_recheck_rereveal_causal_binaural_layers_mirror_and_underrun_edge() {
         },
         &NoOcclusion,
     ));
-    assert!(engine
-        .captions
-        .active()
-        .iter()
-        .any(|c| c.cue_key == rereveal_ev.cue_key));
+    assert!(
+        engine
+            .captions
+            .active()
+            .iter()
+            .any(|c| c.cue_key == rereveal_ev.cue_key)
+    );
 
     // Full-gen revocation blocks even rev 99 at gen 1!
     engine.revoke_source(actor, 1);
@@ -1399,7 +1567,13 @@ fn exact_captions_require_acoustic_reach_and_survive_muted_missing_audio() {
     );
     event.subtitle_key = Some(subtitle);
     let disclosure = AllowAllDisclosure::default();
-    let spec = SoundPlaySpec::simple(SoundBankId(2), AudioBus::Speech, VoiceClass::Speech, 1.0, 0.0);
+    let spec = SoundPlaySpec::simple(
+        SoundBankId(2),
+        AudioBus::Speech,
+        VoiceClass::Speech,
+        1.0,
+        0.0,
+    );
 
     assert!(!engine.submit_event(&event, spec.clone(), &disclosure, &NoOcclusion));
     assert!(engine.captions.active().is_empty());

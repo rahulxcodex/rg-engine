@@ -66,8 +66,18 @@ impl SpawnSelector {
                 })
                 .max_by(|(_, a), (_, b)| {
                     let score = |p: &SpawnPoint| {
-                        let safe = |v: f32| if v.is_finite() { v.clamp(0.0, 1.0) } else { 0.0 };
-                        let tm = if is_ffa { 0.0 } else { safe(p.teammate_proximity) };
+                        let safe = |v: f32| {
+                            if v.is_finite() {
+                                v.clamp(0.0, 1.0)
+                            } else {
+                                0.0
+                            }
+                        };
+                        let tm = if is_ffa {
+                            0.0
+                        } else {
+                            safe(p.teammate_proximity)
+                        };
                         let exposure = if p.death_exposure.is_finite() {
                             p.death_exposure.clamp(0.0, 1.0)
                         } else {
@@ -112,7 +122,13 @@ pub struct RespawnQueue {
 
 impl RespawnQueue {
     /// Enqueues a seat for individual respawn after `delay_ticks`.
-    pub fn schedule_individual(&mut self, seat: SeatId, retired_life_id: u64, now_tick: u64, delay_ticks: u64) {
+    pub fn schedule_individual(
+        &mut self,
+        seat: SeatId,
+        retired_life_id: u64,
+        now_tick: u64,
+        delay_ticks: u64,
+    ) {
         self.queue.insert(PendingRespawn {
             due_tick: now_tick.saturating_add(delay_ticks),
             seat,
@@ -121,7 +137,13 @@ impl RespawnQueue {
     }
 
     /// Enqueues a seat aligned to the next synchronized wave boundary.
-    pub fn schedule_wave(&mut self, seat: SeatId, retired_life_id: u64, now_tick: u64, wave_period_ticks: u64) {
+    pub fn schedule_wave(
+        &mut self,
+        seat: SeatId,
+        retired_life_id: u64,
+        now_tick: u64,
+        wave_period_ticks: u64,
+    ) {
         let period = wave_period_ticks.max(1);
         let due_tick = ((now_tick / period) + 1) * period;
         self.queue.insert(PendingRespawn {
@@ -178,7 +200,8 @@ impl ThreatFieldSpawnScorer {
     /// Evaluates normalized exposure in `[0.0, 1.0]` at `spawn_pos` and prunes old entries.
     pub fn evaluate_exposure(&mut self, now_tick: u64, spawn_pos: Vec3) -> f32 {
         let max_age = (self.half_life_ticks * 6.0) as u64;
-        self.deaths.retain(|&(t, _)| now_tick.saturating_sub(t) <= max_age);
+        self.deaths
+            .retain(|&(t, _)| now_tick.saturating_sub(t) <= max_age);
         let r2 = self.radius_m * self.radius_m;
         let mut sum = 0.0_f32;
         for &(t, p) in &self.deaths {

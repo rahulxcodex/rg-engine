@@ -292,7 +292,10 @@ impl TransformTree {
                 return Err(SceneError::ParentCycle(id));
             }
             if !self.nodes.contains_key(&p) {
-                return Err(SceneError::MissingParent { object: id, parent: p });
+                return Err(SceneError::MissingParent {
+                    object: id,
+                    parent: p,
+                });
             }
             if self.is_ancestor(id, p) {
                 return Err(SceneError::ParentCycle(id));
@@ -334,10 +337,10 @@ impl TransformTree {
         if !local.translation.is_finite() || !local.scale.is_finite() {
             return Err(SceneError::InvalidWorldPose(id));
         }
-        let node = self
-            .nodes
-            .get_mut(&id)
-            .ok_or(SceneError::MissingParent { object: id, parent: id })?;
+        let node = self.nodes.get_mut(&id).ok_or(SceneError::MissingParent {
+            object: id,
+            parent: id,
+        })?;
         node.local = local;
         self.mark_dirty(id);
         Ok(())
@@ -350,14 +353,20 @@ impl TransformTree {
         new_parent: Option<ObjectId>,
     ) -> Result<(), SceneError> {
         if !self.nodes.contains_key(&id) {
-            return Err(SceneError::MissingParent { object: id, parent: id });
+            return Err(SceneError::MissingParent {
+                object: id,
+                parent: id,
+            });
         }
         if let Some(np) = new_parent {
             if np == id || self.is_ancestor(id, np) {
                 return Err(SceneError::ParentCycle(id));
             }
             if !self.nodes.contains_key(&np) {
-                return Err(SceneError::MissingParent { object: id, parent: np });
+                return Err(SceneError::MissingParent {
+                    object: id,
+                    parent: np,
+                });
             }
         }
         self.update_dirty();
@@ -516,6 +525,12 @@ mod tests {
         assert!((before_n.x_axis.x - 0.5).abs() < 1e-5);
         tree.reparent_keep_world(child, Some(alt)).unwrap();
         let (after_w, _) = tree.world_and_normal(child).unwrap();
-        assert!(after_w.w_axis.truncate().distance(before_w.w_axis.truncate()) < 1e-4);
+        assert!(
+            after_w
+                .w_axis
+                .truncate()
+                .distance(before_w.w_axis.truncate())
+                < 1e-4
+        );
     }
 }

@@ -187,7 +187,16 @@ impl Character {
             // Recheck from a free pose one contact margin above the authored spawn.
             let start = state.feet;
             let rise = Vec3::Y * CONTACT_MARGIN;
-            if scene.sweep_group(state.capsule(), state.at(start)?, rise, state.filter(), false)?.is_empty() {
+            if scene
+                .sweep_group(
+                    state.capsule(),
+                    state.at(start)?,
+                    rise,
+                    state.filter(),
+                    false,
+                )?
+                .is_empty()
+            {
                 state.feet += rise;
                 state.probe_ground(scene, 2.0 * CONTACT_MARGIN)?;
                 if state.support.is_none() {
@@ -474,9 +483,17 @@ impl Character {
         }
         if let Some(hit) = hit {
             let adjustment = CONTACT_MARGIN - hit.distance;
-            if adjustment <= 0.0 || scene.sweep_group(
-                self.capsule(), self.at(self.feet)?, Vec3::Y * adjustment, self.filter(), false,
-            )?.is_empty() {
+            if adjustment <= 0.0
+                || scene
+                    .sweep_group(
+                        self.capsule(),
+                        self.at(self.feet)?,
+                        Vec3::Y * adjustment,
+                        self.filter(),
+                        false,
+                    )?
+                    .is_empty()
+            {
                 self.feet.y += adjustment;
             }
             if let Some(collider) = scene.get(hit.collider) {
@@ -881,7 +898,12 @@ impl BodyImpulseQueue {
     }
 
     /// Queues a bounded impulse keyed by `(actor, target_collider)` so duplicate contacts merge deterministically.
-    pub fn enqueue(&mut self, actor: rg_core::EntityId, target: ColliderKey, impulse: Vec3) -> Result<(), PhysicsError> {
+    pub fn enqueue(
+        &mut self,
+        actor: rg_core::EntityId,
+        target: ColliderKey,
+        impulse: Vec3,
+    ) -> Result<(), PhysicsError> {
         if !impulse.is_finite() {
             return Err(PhysicsError::InvalidInput);
         }

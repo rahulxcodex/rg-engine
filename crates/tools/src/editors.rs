@@ -187,7 +187,10 @@ pub fn validate_project_editors(doc: &ProjectDocument) -> Vec<Diagnostic> {
                         rule_id: "scene.unresolved_ref".into(),
                         measured: format!("missing ObjectId({})", target.0),
                         expected: "existing object".into(),
-                        message: format!("Field '{fk}' on {:?} references deleted/missing object", comp),
+                        message: format!(
+                            "Field '{fk}' on {:?} references deleted/missing object",
+                            comp
+                        ),
                     });
                 }
             }
@@ -331,7 +334,8 @@ impl TerrainTile {
             return false;
         }
         (0..self.size).all(|z| {
-            (self.heights[z * self.size + (self.size - 1)] - east.heights[z * east.size]).abs() <= tol
+            (self.heights[z * self.size + (self.size - 1)] - east.heights[z * east.size]).abs()
+                <= tol
         })
     }
 }
@@ -474,7 +478,9 @@ pub fn validate_ui_screen(controls: &[UiControlSpec], min_touch_px: f32) -> Vec<
                     rule_id: "ui.unreachable_cancel".into(),
                     measured: cancel.to_string(),
                     expected: "reachable from default focus".into(),
-                    message: format!("Cancel control '{cancel}' is unreachable from default focus '{start}'"),
+                    message: format!(
+                        "Cancel control '{cancel}' is unreachable from default focus '{start}'"
+                    ),
                 });
             }
         }
@@ -504,7 +510,11 @@ mod tests {
     fn doorway_over_checkpoint_reports_and_clears_after_move() {
         let mut doc = ProjectDocument::new("test", "entry", TargetPlatform::AndroidArm64);
         let mut wall = ProjectObject::new(ObjectId(1), "wall", Vec3::new(0.0, 1.0, 0.0));
-        wall.set_field(ComponentKind::Collider, "half_extents", FieldValue::Vec3([0.5, 1.0, 0.5]));
+        wall.set_field(
+            ComponentKind::Collider,
+            "half_extents",
+            FieldValue::Vec3([0.5, 1.0, 0.5]),
+        );
         wall.set_field(ComponentKind::Collider, "solid", FieldValue::Bool(true));
         let mut cp = ProjectObject::new(ObjectId(2), "cp", Vec3::new(0.2, 1.0, 0.0));
         cp.set_field(ComponentKind::Checkpoint, "active", FieldValue::Bool(true));
@@ -512,10 +522,18 @@ mod tests {
         doc.objects.insert(ObjectId(2), cp);
 
         let d1 = validate_project_editors(&doc);
-        assert!(d1.iter().any(|d| d.rule_id == "level.checkpoint_overlap" && d.object_id == Some(ObjectId(2))));
+        assert!(
+            d1.iter().any(
+                |d| d.rule_id == "level.checkpoint_overlap" && d.object_id == Some(ObjectId(2))
+            )
+        );
 
         // Move checkpoint clear -> error disappears.
-        doc.objects.get_mut(&ObjectId(2)).unwrap().local_transform.translation = Vec3::new(5.0, 1.0, 0.0);
+        doc.objects
+            .get_mut(&ObjectId(2))
+            .unwrap()
+            .local_transform
+            .translation = Vec3::new(5.0, 1.0, 0.0);
         let d2 = validate_project_editors(&doc);
         assert!(d2.is_empty());
     }

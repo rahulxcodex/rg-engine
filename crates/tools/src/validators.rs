@@ -53,7 +53,11 @@ pub fn validate_script_graph(
 ) -> Vec<Diagnostic> {
     let mut diags = Vec::new();
     let map: BTreeMap<&str, &ScriptNodeSpec> = nodes.iter().map(|n| (n.id.as_str(), n)).collect();
-    let entries: Vec<&str> = nodes.iter().filter(|n| n.is_entry).map(|n| n.id.as_str()).collect();
+    let entries: Vec<&str> = nodes
+        .iter()
+        .filter(|n| n.is_entry)
+        .map(|n| n.id.as_str())
+        .collect();
 
     // Pass 1: Structure (missing targets, unit mismatches, reachability from entries).
     let mut reachable = BTreeSet::new();
@@ -75,7 +79,10 @@ pub fn validate_script_graph(
                             rule_id: "script.unit_mismatch".into(),
                             measured: node.output_unit.clone(),
                             expected: expected_unit.clone(),
-                            message: format!("Edge '{}' -> '{}' mismatches units", node.id, target.id),
+                            message: format!(
+                                "Edge '{}' -> '{}' mismatches units",
+                                node.id, target.id
+                            ),
                         });
                     }
                     if reachable.insert(target.id.as_str()) {
@@ -132,7 +139,10 @@ pub fn validate_script_graph(
                 rule_id: "script.client_grant_forbidden".into(),
                 measured: node.id.clone(),
                 expected: "authority scope".into(),
-                message: format!("Client-scope node '{}' cannot perform authoritative grants", node.id),
+                message: format!(
+                    "Client-scope node '{}' cannot perform authoritative grants",
+                    node.id
+                ),
             });
         }
         if node.reads_secret_writes_public {
@@ -177,7 +187,10 @@ pub fn validate_script_graph(
                 rule_id: "script.immediate_cycle".into(),
                 measured: chain.join(", "),
                 expected: "acyclic immediate execution (break with positive wait)".into(),
-                message: format!("Immediate execution cycle detected across [{}]", chain.join(", ")),
+                message: format!(
+                    "Immediate execution cycle detected across [{}]",
+                    chain.join(", ")
+                ),
             });
         }
     }
@@ -440,7 +453,9 @@ pub fn validate_story_graph(nodes: &[StoryNodeSpec], max_states: usize) -> Vec<D
             rule_id: "story.unverified_flag_paths".into(),
             measured: format!("state budget {max_states} exhausted"),
             expected: "complete flag exploration".into(),
-            message: "Story flag exploration hit budget; some conditional branches remain unverified".into(),
+            message:
+                "Story flag exploration hit budget; some conditional branches remain unverified"
+                    .into(),
         });
     } else if !reached_ending_under_flags && !nodes.is_empty() {
         diags.push(Diagnostic {
@@ -493,35 +508,79 @@ pub fn validate_equipment_catalog(
 ) -> Vec<Diagnostic> {
     let mut diags = Vec::new();
     let mut seen = BTreeSet::new();
-    let max_rpm = max_events_per_tick.saturating_mul(tick_hz).saturating_mul(60);
+    let max_rpm = max_events_per_tick
+        .saturating_mul(tick_hz)
+        .saturating_mul(60);
 
     for item in items {
         if !seen.insert(item.id.as_str()) {
-            diags.push(err_eq(&item.id, "equipment.duplicate_id", "duplicate equipment ID"));
+            diags.push(err_eq(
+                &item.id,
+                "equipment.duplicate_id",
+                "duplicate equipment ID",
+            ));
         }
         if item.cost < 0 {
-            diags.push(err_eq(&item.id, "equipment.negative_cost", "inventory cost must be >= 0"));
+            diags.push(err_eq(
+                &item.id,
+                "equipment.negative_cost",
+                "inventory cost must be >= 0",
+            ));
         }
         if !item.has_muzzle_socket {
-            diags.push(err_eq(&item.id, "equipment.missing_muzzle", "missing required muzzle socket"));
+            diags.push(err_eq(
+                &item.id,
+                "equipment.missing_muzzle",
+                "missing required muzzle socket",
+            ));
         }
         if !item.can_return_ready {
-            diags.push(err_eq(&item.id, "equipment.unreachable_ready", "action graph cannot return to ready"));
+            diags.push(err_eq(
+                &item.id,
+                "equipment.unreachable_ready",
+                "action graph cannot return to ready",
+            ));
         }
         if item.has_attachment_conflict {
-            diags.push(err_eq(&item.id, "equipment.attachment_conflict", "conflicting attachments active"));
+            diags.push(err_eq(
+                &item.id,
+                "equipment.attachment_conflict",
+                "conflicting attachments active",
+            ));
         }
         if item.rpm == 0 || item.rpm > max_rpm {
-            diags.push(err_eq(&item.id, "equipment.invalid_cadence", "cadence exceeds per-tick occurrence cap or is zero"));
+            diags.push(err_eq(
+                &item.id,
+                "equipment.invalid_cadence",
+                "cadence exceeds per-tick occurrence cap or is zero",
+            ));
         }
         if item.burst_count == 0 || item.burst_count > 32 {
-            diags.push(err_eq(&item.id, "equipment.unbounded_burst", "burst count must be in 1..=32"));
+            diags.push(err_eq(
+                &item.id,
+                "equipment.unbounded_burst",
+                "burst count must be in 1..=32",
+            ));
         }
-        if item.zoom_steps.iter().any(|&z| !z.is_finite() || !(1.0..=128.0).contains(&z)) {
-            diags.push(err_eq(&item.id, "equipment.invalid_zoom", "zoom magnification must be in 1..=128"));
+        if item
+            .zoom_steps
+            .iter()
+            .any(|&z| !z.is_finite() || !(1.0..=128.0).contains(&z))
+        {
+            diags.push(err_eq(
+                &item.id,
+                "equipment.invalid_zoom",
+                "zoom magnification must be in 1..=128",
+            ));
         }
-        if item.uses_heat && (!item.heat_cool_per_tick.is_finite() || item.heat_cool_per_tick <= 0.0) {
-            diags.push(err_eq(&item.id, "equipment.never_cools", "heat weapon never cools"));
+        if item.uses_heat
+            && (!item.heat_cool_per_tick.is_finite() || item.heat_cool_per_tick <= 0.0)
+        {
+            diags.push(err_eq(
+                &item.id,
+                "equipment.never_cools",
+                "heat weapon never cools",
+            ));
         }
     }
     diags
@@ -583,7 +642,9 @@ pub fn validate_all_role_lineup_pairs(
                     rule_id: "roles.unplayable_lineup".into(),
                     measured: format!("{a:?} vs {b:?}"),
                     expected: "every legal lineup can reach and damage objective".into(),
-                    message: format!("Opposing lineup pair {a:?} vs {b:?} fails objective capability check"),
+                    message: format!(
+                        "Opposing lineup pair {a:?} vs {b:?} fails objective capability check"
+                    ),
                 });
             }
         }
@@ -649,11 +710,7 @@ pub fn is_asymmetry_flagged(a: f32, b: f32) -> (bool, f32) {
 ///
 /// Nodes/choke-groups are split `(in -> out)` with capacity `1` so two routes sharing one
 /// corridor node or one lockable door group only count as flow `1`.
-pub fn choke_disjoint_max_flow(
-    edges: &[RouteEdge],
-    staging: &str,
-    targets: &[String],
-) -> u32 {
+pub fn choke_disjoint_max_flow(edges: &[RouteEdge], staging: &str, targets: &[String]) -> u32 {
     let mut node_ids: BTreeMap<String, usize> = BTreeMap::new();
     let mut intern = |name: String| -> usize {
         let next = node_ids.len();
@@ -713,8 +770,16 @@ pub fn choke_disjoint_max_flow(
     let mut add_edge = |u: usize, v: usize, c: i32| {
         let rev_u = adj[v].len();
         let rev_v = adj[u].len();
-        adj[u].push(FlowEdge { to: v, rev: rev_u, cap: c });
-        adj[v].push(FlowEdge { to: u, rev: rev_v, cap: 0 });
+        adj[u].push(FlowEdge {
+            to: v,
+            rev: rev_u,
+            cap: c,
+        });
+        adj[v].push(FlowEdge {
+            to: u,
+            rev: rev_v,
+            cap: 0,
+        });
     };
     let mut seen_dir: BTreeSet<(usize, usize)> = BTreeSet::new();
     for (u, v, c) in cap_edges {
@@ -836,7 +901,9 @@ pub fn validate_watchdog_layout(
                     rule_id: "watchdog.hint_zone_singleton".into(),
                     measured: count.to_string(),
                     expected: ">= 2".into(),
-                    message: format!("Team {label} hint zone '{zone}' must contain at least 2 sockets"),
+                    message: format!(
+                        "Team {label} hint zone '{zone}' must contain at least 2 sockets"
+                    ),
                 });
             }
         }
@@ -887,10 +954,14 @@ pub fn validate_watchdog_layout(
                 rule_id: "watchdog.single_choke".into(),
                 measured: format!("max_flow={flow}"),
                 expected: ">= 2 independent choke-disjoint approaches".into(),
-                message: format!("Socket '{}' fails max-flow=2 choke-split check from '{enemy_staging}'", s.id),
+                message: format!(
+                    "Socket '{}' fails max-flow=2 choke-split check from '{enemy_staging}'",
+                    s.id
+                ),
             });
         }
-        let (flagged, ratio) = is_asymmetry_flagged(s.mirrored_arrival_sec_a, s.mirrored_arrival_sec_b);
+        let (flagged, ratio) =
+            is_asymmetry_flagged(s.mirrored_arrival_sec_a, s.mirrored_arrival_sec_b);
         if flagged {
             diagnostics.push(Diagnostic {
                 severity: DiagnosticSeverity::Warning,
@@ -899,7 +970,10 @@ pub fn validate_watchdog_layout(
                 rule_id: "watchdog.asymmetry_review".into(),
                 measured: format!("{:.1}%", ratio * 100.0),
                 expected: "<= 10.0%".into(),
-                message: format!("Socket '{}' arrival-time asymmetry exceeds 10% review flag", s.id),
+                message: format!(
+                    "Socket '{}' arrival-time asymmetry exceeds 10% review flag",
+                    s.id
+                ),
             });
         }
     }
@@ -913,7 +987,9 @@ pub fn validate_watchdog_layout(
 
     // True iterative leave-one-out: removing any single socket from either half must still leave
     // >= 6 approved sockets and >= 2 per hint zone with max_flow >= 2.
-    let leave_one_out_ok = !diagnostics.iter().any(|d| d.severity == DiagnosticSeverity::Error)
+    let leave_one_out_ok = !diagnostics
+        .iter()
+        .any(|d| d.severity == DiagnosticSeverity::Error)
         && [&team_a, &team_b].into_iter().all(|half| {
             if half.is_empty() {
                 return false;
@@ -960,8 +1036,9 @@ pub fn validate_watchdog_layout_leave_one_out(
             .enumerate()
             .filter_map(|(i, s)| (i != skip_idx).then_some(s.clone()))
             .collect();
-        let report =
-            validate_watchdog_layout(&reduced, routes, staging_a, staging_b, role_count, team_size);
+        let report = validate_watchdog_layout(
+            &reduced, routes, staging_a, staging_b, role_count, team_size,
+        );
         if report
             .diagnostics
             .iter()
@@ -997,7 +1074,12 @@ pub struct BakedNavGrid {
 impl BakedNavGrid {
     /// Returns whether Euclidean straight-line A* heuristic (`dist / max_speed`) is admissible
     /// for all traversal links (`docs/logic/08.3`); otherwise Dijkstra (`0.0`) must be used!
-    pub fn astar_heuristic(&self, from: [f32; 2], to: [f32; 2], all_links_respect_speed: bool) -> f32 {
+    pub fn astar_heuristic(
+        &self,
+        from: [f32; 2],
+        to: [f32; 2],
+        all_links_respect_speed: bool,
+    ) -> f32 {
         if !all_links_respect_speed
             || !self.max_link_speed_mps.is_finite()
             || self.max_link_speed_mps <= 0.0
@@ -1153,10 +1235,26 @@ mod tests {
     #[test]
     fn watchdog_max_flow_two_choke_split_asymmetry_and_8100_cases() {
         let shared_door = vec![
-            RouteEdge { from: "spawn_b".into(), to: "hall".into(), choke_group: Some("door_1".into()) },
-            RouteEdge { from: "spawn_b".into(), to: "vent".into(), choke_group: Some("door_1".into()) },
-            RouteEdge { from: "hall".into(), to: "fire_1".into(), choke_group: None },
-            RouteEdge { from: "vent".into(), to: "fire_2".into(), choke_group: None },
+            RouteEdge {
+                from: "spawn_b".into(),
+                to: "hall".into(),
+                choke_group: Some("door_1".into()),
+            },
+            RouteEdge {
+                from: "spawn_b".into(),
+                to: "vent".into(),
+                choke_group: Some("door_1".into()),
+            },
+            RouteEdge {
+                from: "hall".into(),
+                to: "fire_1".into(),
+                choke_group: None,
+            },
+            RouteEdge {
+                from: "vent".into(),
+                to: "fire_2".into(),
+                choke_group: None,
+            },
         ];
         assert_eq!(
             choke_disjoint_max_flow(&shared_door, "spawn_b", &["fire_1".into(), "fire_2".into()]),
@@ -1164,10 +1262,26 @@ mod tests {
         );
 
         let distinct = vec![
-            RouteEdge { from: "spawn_b".into(), to: "hall".into(), choke_group: None },
-            RouteEdge { from: "spawn_b".into(), to: "vent".into(), choke_group: None },
-            RouteEdge { from: "hall".into(), to: "fire_1".into(), choke_group: None },
-            RouteEdge { from: "vent".into(), to: "fire_2".into(), choke_group: None },
+            RouteEdge {
+                from: "spawn_b".into(),
+                to: "hall".into(),
+                choke_group: None,
+            },
+            RouteEdge {
+                from: "spawn_b".into(),
+                to: "vent".into(),
+                choke_group: None,
+            },
+            RouteEdge {
+                from: "hall".into(),
+                to: "fire_1".into(),
+                choke_group: None,
+            },
+            RouteEdge {
+                from: "vent".into(),
+                to: "fire_2".into(),
+                choke_group: None,
+            },
         ];
         assert_eq!(
             choke_disjoint_max_flow(&distinct, "spawn_b", &["fire_1".into(), "fire_2".into()]),
@@ -1200,7 +1314,11 @@ mod tests {
 
     #[test]
     fn nav_bake_leave_one_out_and_deep_iterative_script() {
-        let obs = Aabb::new(glam::Vec3::new(1.0, 0.0, 1.0), glam::Vec3::new(2.0, 2.0, 2.0)).unwrap();
+        let obs = Aabb::new(
+            glam::Vec3::new(1.0, 0.0, 1.0),
+            glam::Vec3::new(2.0, 2.0, 2.0),
+        )
+        .unwrap();
         let grid = bake_nav_grid(6, 6, 1.0, &[obs], 0.2, f32::NAN);
         assert!(!grid.walkable[7]);
         assert!(grid.walkable[0]);
@@ -1245,12 +1363,29 @@ mod tests {
             })
             .collect();
         let routes = vec![
-            RouteEdge { from: "sa".into(), to: "f1".into(), choke_group: None },
-            RouteEdge { from: "sa".into(), to: "f2".into(), choke_group: None },
-            RouteEdge { from: "sb".into(), to: "f1".into(), choke_group: None },
-            RouteEdge { from: "sb".into(), to: "f2".into(), choke_group: None },
+            RouteEdge {
+                from: "sa".into(),
+                to: "f1".into(),
+                choke_group: None,
+            },
+            RouteEdge {
+                from: "sa".into(),
+                to: "f2".into(),
+                choke_group: None,
+            },
+            RouteEdge {
+                from: "sb".into(),
+                to: "f1".into(),
+                choke_group: None,
+            },
+            RouteEdge {
+                from: "sb".into(),
+                to: "f2".into(),
+                choke_group: None,
+            },
         ];
-        let (ok, failures) = validate_watchdog_layout_leave_one_out(&sockets, &routes, "sa", "sb", 6, 4);
+        let (ok, failures) =
+            validate_watchdog_layout_leave_one_out(&sockets, &routes, "sa", "sb", 6, 4);
         assert!(!ok, "6 sockets/half should fail leave-one-out");
         assert!(!failures.is_empty());
     }

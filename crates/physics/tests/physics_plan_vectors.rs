@@ -12,9 +12,19 @@ use rg_physics::{
 const FLOOR: SurfaceId = SurfaceId(1);
 const WALL: SurfaceId = SurfaceId(2);
 
-fn solid_box(serial: u64, pos: Vec3, half: Vec3, mobility: Mobility, surface: SurfaceId) -> (ColliderKey, SceneCollider) {
+fn solid_box(
+    serial: u64,
+    pos: Vec3,
+    half: Vec3,
+    mobility: Mobility,
+    surface: SurfaceId,
+) -> (ColliderKey, SceneCollider) {
     let key = ColliderKey::new(EntityId::new(1, serial), 0);
-    let mut col = SceneCollider::solid(ColliderShape::cuboid(half).unwrap(), Pose::at(pos).unwrap(), surface);
+    let mut col = SceneCollider::solid(
+        ColliderShape::cuboid(half).unwrap(),
+        Pose::at(pos).unwrap(),
+        surface,
+    );
     col.mobility = mobility;
     (key, col)
 }
@@ -32,7 +42,11 @@ fn steep_slope_cannot_be_climbed_by_horizontal_push() {
     let key = ColliderKey::new(EntityId::new(1, 2), 0);
     let col = SceneCollider::solid(
         ColliderShape::cuboid(Vec3::new(3.0, 0.1, 4.0)).unwrap(),
-        Pose::new(Vec3::new(0.0, 1.0, -2.5), Quat::from_rotation_x(65.0f32.to_radians())).unwrap(),
+        Pose::new(
+            Vec3::new(0.0, 1.0, -2.5),
+            Quat::from_rotation_x(65.0f32.to_radians()),
+        )
+        .unwrap(),
         WALL,
     );
     scene.insert(key, col).unwrap();
@@ -58,7 +72,11 @@ fn steep_slope_cannot_be_climbed_by_horizontal_push() {
             )
             .unwrap();
     }
-    assert!(actor.feet().y <= start_y + 0.05, "actor climbed steep slope to y={}", actor.feet().y);
+    assert!(
+        actor.feet().y <= start_y + 0.05,
+        "actor climbed steep slope to y={}",
+        actor.feet().y
+    );
 }
 
 #[test]
@@ -97,7 +115,10 @@ fn ledge_departure_has_no_takeoff_impulse() {
         }
     }
     assert!(went_airborne);
-    assert!(max_vy <= 1e-4, "expected no takeoff impulse, got vy={max_vy}");
+    assert!(
+        max_vy <= 1e-4,
+        "expected no takeoff impulse, got vy={max_vy}"
+    );
 }
 
 #[test]
@@ -116,7 +137,12 @@ fn thin_wall_catches_fast_projectile_identically_across_30_60_120_fps() {
         for tick in 0..10u64 {
             let from = Vec3::new(0.0, 1.0, z);
             if scene
-                .raycast(from, Vec3::NEG_Z, speed_per_tick, QueryFilter::new(Layers::COVER))
+                .raycast(
+                    from,
+                    Vec3::NEG_Z,
+                    speed_per_tick,
+                    QueryFilter::new(Layers::COVER),
+                )
                 .unwrap()
                 .is_some()
             {
@@ -134,7 +160,13 @@ fn thin_wall_catches_fast_projectile_identically_across_30_60_120_fps() {
 
 #[test]
 fn acoustic_occluder_reach_arbiter_impulse_queue_and_sensor_unload() {
-    let (wall, wall_col) = solid_box(1, Vec3::new(0.0, 1.0, -2.0), Vec3::new(2.0, 2.0, 0.1), Mobility::Moving, WALL);
+    let (wall, wall_col) = solid_box(
+        1,
+        Vec3::new(0.0, 1.0, -2.0),
+        Vec3::new(2.0, 2.0, 0.1),
+        Mobility::Moving,
+        WALL,
+    );
     let mut scene = QueryScene::from_colliders([(wall, wall_col)]).unwrap();
     let occluder = QuerySceneAcousticOccluder::new(&scene, QueryFilter::new(Layers::COVER), 10.0)
         .with_surface_loss(WALL, 15.0);
@@ -142,16 +174,18 @@ fn acoustic_occluder_reach_arbiter_impulse_queue_and_sensor_unload() {
     assert!(!res.budget_exhausted);
     assert!((res.loss_db - 15.0).abs() < 1e-4);
 
-    assert!(!interaction_reach_clear(
-        &scene,
-        Vec3::new(0.0, 1.0, 0.0),
-        Vec3::NEG_Z,
-        Vec3::new(0.0, 1.0, -3.0),
-        4.0,
-        0.5,
-        QueryFilter::new(Layers::COVER),
-    )
-    .unwrap());
+    assert!(
+        !interaction_reach_clear(
+            &scene,
+            Vec3::new(0.0, 1.0, 0.0),
+            Vec3::NEG_Z,
+            Vec3::new(0.0, 1.0, -3.0),
+            4.0,
+            0.5,
+            QueryFilter::new(Layers::COVER),
+        )
+        .unwrap()
+    );
 
     let moves = SimultaneousFixtureArbiter::resolve(
         &mut scene,
@@ -166,19 +200,23 @@ fn acoustic_occluder_reach_arbiter_impulse_queue_and_sensor_unload() {
     assert_eq!(moves.len(), 1);
     assert!(!moves[0].1.blocked);
 
-    assert!(interaction_reach_clear(
-        &scene,
-        Vec3::new(0.0, 1.0, 0.0),
-        Vec3::NEG_Z,
-        Vec3::new(0.0, 1.0, -3.0),
-        4.0,
-        0.5,
-        QueryFilter::new(Layers::COVER),
-    )
-    .unwrap());
+    assert!(
+        interaction_reach_clear(
+            &scene,
+            Vec3::new(0.0, 1.0, 0.0),
+            Vec3::NEG_Z,
+            Vec3::new(0.0, 1.0, -3.0),
+            4.0,
+            0.5,
+            QueryFilter::new(Layers::COVER),
+        )
+        .unwrap()
+    );
 
     let mut impulses = BodyImpulseQueue::new(10.0).unwrap();
-    impulses.enqueue(EntityId::new(1, 5), wall, Vec3::new(100.0, 0.0, 0.0)).unwrap();
+    impulses
+        .enqueue(EntityId::new(1, 5), wall, Vec3::new(100.0, 0.0, 0.0))
+        .unwrap();
     let drained = impulses.drain();
     assert_eq!(drained.len(), 1);
     assert!((drained[0].1.length() - 10.0).abs() < 1e-4);
@@ -196,7 +234,11 @@ fn acoustic_occluder_reach_arbiter_impulse_queue_and_sensor_unload() {
     let mut sensors = SensorTracker::default();
     let old_owner = EntityId::new(1, 50);
     let sensor_key = ColliderKey::new(old_owner, 0);
-    let mut scol = SceneCollider::solid(ColliderShape::cuboid(Vec3::ONE).unwrap(), Pose::IDENTITY, FLOOR);
+    let mut scol = SceneCollider::solid(
+        ColliderShape::cuboid(Vec3::ONE).unwrap(),
+        Pose::IDENTITY,
+        FLOOR,
+    );
     scol.sensor = true;
     scol.layers = Layers::SENSOR;
     scol.mask = Layers::ACTOR;

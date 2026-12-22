@@ -62,7 +62,9 @@ pub fn carrier_transfer_supply(
         return Err(EffectsError::AbilityRejected("self-transfer forbidden"));
     }
     if amount == 0 || *caster_pool < amount {
-        return Err(EffectsError::AbilityRejected("insufficient carrier supply pool"));
+        return Err(EffectsError::AbilityRejected(
+            "insufficient carrier supply pool",
+        ));
     }
     let space = recipient_cap.saturating_sub(*recipient_count);
     let moved = amount.min(space);
@@ -202,7 +204,9 @@ impl RosterSelector {
             let chosen = RoleId::ALL
                 .into_iter()
                 .find(|r| !self.unique_per_team || !taken.contains(r))
-                .ok_or(EffectsError::RoleRejected("no legal roles remain for autofill"))?;
+                .ok_or(EffectsError::RoleRejected(
+                    "no legal roles remain for autofill",
+                ))?;
             self.picks.insert((team, seat), chosen);
         }
         self.locked = true;
@@ -234,20 +238,66 @@ mod tests {
             team: Some(TeamId(2)),
             alive: true,
             immune: false,
-            pool: DefensePool { shield: 10, armor: 8, health: 20, armor_absorption_pct: 50 },
+            pool: DefensePool {
+                shield: 10,
+                armor: 8,
+                health: 20,
+                armor_absorption_pct: 50,
+            },
             max_health: 20,
             is_objective: false,
         }];
         let dmg = [
-            DamageProposal { contact_id: 1, action_order: 1, contact_index: 0, source: a, source_team: Some(TeamId(1)), cause_action_id: 11, target: victim, target_gen: 1, amount: 18, is_objective: false },
-            DamageProposal { contact_id: 2, action_order: 2, contact_index: 0, source: b, source_team: Some(TeamId(1)), cause_action_id: 22, target: victim, target_gen: 1, amount: 22, is_objective: false },
+            DamageProposal {
+                contact_id: 1,
+                action_order: 1,
+                contact_index: 0,
+                source: a,
+                source_team: Some(TeamId(1)),
+                cause_action_id: 11,
+                target: victim,
+                target_gen: 1,
+                amount: 18,
+                is_objective: false,
+            },
+            DamageProposal {
+                contact_id: 2,
+                action_order: 2,
+                contact_index: 0,
+                source: b,
+                source_team: Some(TeamId(1)),
+                cause_action_id: 22,
+                target: victim,
+                target_gen: 1,
+                amount: 22,
+                is_objective: false,
+            },
             // Duplicate contact B ignored!
-            DamageProposal { contact_id: 2, action_order: 2, contact_index: 0, source: b, source_team: Some(TeamId(1)), cause_action_id: 22, target: victim, target_gen: 1, amount: 22, is_objective: false },
+            DamageProposal {
+                contact_id: 2,
+                action_order: 2,
+                contact_index: 0,
+                source: b,
+                source_team: Some(TeamId(1)),
+                cause_action_id: 22,
+                target: victim,
+                target_gen: 1,
+                amount: 22,
+                is_objective: false,
+            },
         ];
-        let heals = [HealProposal { target: victim, target_gen: 1, amount: 5, from_channel_caster: None }];
+        let heals = [HealProposal {
+            target: victim,
+            target_gen: 1,
+            amount: 5,
+            from_channel_caster: None,
+        }];
         let res = resolve_effect_batch(&initial, &dmg, &heals, false);
         let st = res.states[&victim];
-        assert_eq!((st.pool.shield, st.pool.armor, st.pool.health, st.alive), (0, 0, 0, false));
+        assert_eq!(
+            (st.pool.shield, st.pool.armor, st.pool.health, st.alive),
+            (0, 0, 0, false)
+        );
         assert_eq!(res.duplicate_contacts, 1);
         assert_eq!(res.eliminations.len(), 1);
         assert_eq!(res.eliminations[0].killer, b);
@@ -257,13 +307,31 @@ mod tests {
     fn obscuration_15_4_and_status_exclusive_end_tick() {
         let s1 = Obscurant::sphere(Vec3::ZERO, 1.0, 0.2).unwrap(); // chord 2.0 * 0.2 = 0.4
         let s2 = Obscurant::sphere(Vec3::ZERO, 1.0, 0.3).unwrap(); // chord 2.0 * 0.3 = 0.6
-        let (vis2, t2) = sight_visible_through_obscurants(&[s1, s2], Vec3::new(-2.0, 0.0, 0.0), Vec3::new(2.0, 0.0, 0.0), 0.5);
+        let (vis2, t2) = sight_visible_through_obscurants(
+            &[s1, s2],
+            Vec3::new(-2.0, 0.0, 0.0),
+            Vec3::new(2.0, 0.0, 0.0),
+            0.5,
+        );
         assert!(!vis2 && (t2 - (-1.0f32).exp()).abs() < 1e-4);
-        let (vis1, t1) = sight_visible_through_obscurants(&[s1], Vec3::new(-2.0, 0.0, 0.0), Vec3::new(2.0, 0.0, 0.0), 0.5);
+        let (vis1, t1) = sight_visible_through_obscurants(
+            &[s1],
+            Vec3::new(-2.0, 0.0, 0.0),
+            Vec3::new(2.0, 0.0, 0.0),
+            0.5,
+        );
         assert!(vis1 && (t1 - (-0.4f32).exp()).abs() < 1e-4);
 
         let mut set = StatusSet::default();
-        set.apply(StatusEffect { def_id: 1, source_id: 1, priority: 1, flat_add: 5.0, mult: 1.0, expires_at_tick: 160, policy: StackPolicy::Unique });
+        set.apply(StatusEffect {
+            def_id: 1,
+            source_id: 1,
+            priority: 1,
+            flat_add: 5.0,
+            mult: 1.0,
+            expires_at_tick: 160,
+            policy: StackPolicy::Unique,
+        });
         assert_eq!(set.expire_at(159), 0);
         assert_eq!(set.expire_at(160), 1);
     }
@@ -272,18 +340,31 @@ mod tests {
     fn role_abilities_and_atomic_roster_lock() {
         assert!(guardian_barrier_blocks(Vec3::NEG_Z, Vec3::NEG_Z));
         assert!(!guardian_barrier_blocks(Vec3::NEG_Z, Vec3::X));
-        assert!(!scout_scan_allows(Vec3::ZERO, Vec3::NEG_Z, Vec3::new(0.0, 0.0, -1.0), 10.0, 0.5, true, true));
+        assert!(!scout_scan_allows(
+            Vec3::ZERO,
+            Vec3::NEG_Z,
+            Vec3::new(0.0, 0.0, -1.0),
+            10.0,
+            0.5,
+            true,
+            true
+        ));
 
         let mut pool = 2;
         let mut recv = 1;
         assert!(carrier_transfer_supply(SeatId(1), SeatId(1), &mut pool, &mut recv, 3, 1).is_err());
-        assert_eq!(carrier_transfer_supply(SeatId(1), SeatId(2), &mut pool, &mut recv, 3, 1).unwrap(), 1);
+        assert_eq!(
+            carrier_transfer_supply(SeatId(1), SeatId(2), &mut pool, &mut recv, 3, 1).unwrap(),
+            1
+        );
         assert_eq!((pool, recv), (1, 2));
 
         let mut roster = RosterSelector::new(true);
         roster.pick(TeamId(1), SeatId(0), RoleId::Guardian).unwrap();
         assert!(roster.pick(TeamId(1), SeatId(1), RoleId::Guardian).is_err());
-        roster.lock_with_autofill(&[(TeamId(1), SeatId(0)), (TeamId(1), SeatId(1))]).unwrap();
+        roster
+            .lock_with_autofill(&[(TeamId(1), SeatId(0)), (TeamId(1), SeatId(1))])
+            .unwrap();
         assert_ne!(roster.role_of(TeamId(1), SeatId(1)), Some(RoleId::Guardian));
     }
 }

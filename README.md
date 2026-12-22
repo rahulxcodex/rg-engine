@@ -18,7 +18,7 @@ The [rendering and physics implementation notes](docs/rendering-physics-implemen
 
 ## Engine quality enhancements (Antigravity)
 
-- **[AAA-class engine quality enhancements](docs/aaa-engine-enhancements.md)** documents the research, bug fixes, algorithmic upgrades, and verification across all 18 crates (SAH BVH, slicing-by-8 CRC-32, GGX/ACES/Vogel-disk PCF shaders, XPBD cloth, inertialization/FABRIK/dual-quat skinning, FDN reverb, delta-compressed `WIRE_VERSION_V2`, NavMesh A*/funnel/ORCA, iterative Tarjan/sparse Dinic, Iris-style replication scheduling, ballistics, Watchdog oracle & 24,300-case matrix, and statistical validation gates) while keeping zero new external dependencies.
+- **[Engine quality enhancements](docs/aaa-engine-enhancements.md)** documents the bug fixes, algorithmic upgrades, and unit-test verification across all 18 crates (SAH BVH, slicing-by-8 CRC-32, GGX/ACES/Vogel-disk PCF shaders, XPBD cloth, inertialization/FABRIK/dual-quat skinning, FDN reverb, delta-compressed `WIRE_VERSION_V2`, NavMesh A*/funnel/ORCA, iterative Tarjan/sparse Dinic, replication scheduling, ballistics, Watchdog oracle & 24,300-case matrix, and statistical validation gates) while keeping zero new external dependencies. Note: several listed subsystems are pure-Rust libraries not yet wired into a runnable binary or tested on physical target hardware.
 
 ## Implementation (Audio & Input — Gemini)
 

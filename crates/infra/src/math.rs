@@ -59,11 +59,17 @@ impl CanonicalTransform {
     pub fn normal_matrix(self) -> Result<Mat3, InfraError> {
         if !self.scale.is_finite() || self.scale.min_element() <= 1e-6 || !self.rotation.is_finite()
         {
-            return Err(InfraError::SingularTransform("degenerate scale or rotation"));
+            return Err(InfraError::SingularTransform(
+                "degenerate scale or rotation",
+            ));
         }
         let rot = Mat3::from_quat(self.rotation.normalize());
         let inv_s = Vec3::ONE / self.scale;
-        let inv_t = Mat3::from_cols(rot.x_axis * inv_s.x, rot.y_axis * inv_s.y, rot.z_axis * inv_s.z);
+        let inv_t = Mat3::from_cols(
+            rot.x_axis * inv_s.x,
+            rot.y_axis * inv_s.y,
+            rot.z_axis * inv_s.z,
+        );
         if !inv_t.is_finite() {
             return Err(InfraError::SingularTransform("non-finite normal matrix"));
         }
@@ -113,12 +119,17 @@ pub fn decompose_trs_checked(
     let rz = z_col / sz;
 
     // Reject shear (non-orthogonal basis axes).
-    if rx.dot(ry).abs() > shear_tol || rx.dot(rz).abs() > shear_tol || ry.dot(rz).abs() > shear_tol {
-        return Err(InfraError::SingularTransform("unsupported shear in transform"));
+    if rx.dot(ry).abs() > shear_tol || rx.dot(rz).abs() > shear_tol || ry.dot(rz).abs() > shear_tol
+    {
+        return Err(InfraError::SingularTransform(
+            "unsupported shear in transform",
+        ));
     }
     let rot_mat = Mat3::from_cols(rx, ry, rz);
     if rot_mat.determinant() <= 0.0 {
-        return Err(InfraError::SingularTransform("reflection/negative scale unsupported"));
+        return Err(InfraError::SingularTransform(
+            "reflection/negative scale unsupported",
+        ));
     }
     let rotation = Quat::from_mat3(&rot_mat).normalize();
     let result = CanonicalTransform::new(translation, rotation, Vec3::new(sx, sy, sz))?;
@@ -133,7 +144,9 @@ pub fn decompose_trs_checked(
         .map(|v| v.abs())
         .fold(1.0f32, f32::max);
     if !max_err.is_finite() || max_err > residual_tol * max_mag {
-        return Err(InfraError::SingularTransform("recomposition residual exceeds tolerance"));
+        return Err(InfraError::SingularTransform(
+            "recomposition residual exceeds tolerance",
+        ));
     }
     Ok(result)
 }
@@ -147,7 +160,9 @@ pub fn reparent_keep_world(
     shear_tol: f32,
 ) -> Result<CanonicalTransform, InfraError> {
     if !child_world.is_finite() || !new_parent_world.is_finite() {
-        return Err(InfraError::SingularTransform("non-finite parent or child matrix"));
+        return Err(InfraError::SingularTransform(
+            "non-finite parent or child matrix",
+        ));
     }
     let parent_linear_det = Mat3::from_mat4(new_parent_world).determinant();
     if !parent_linear_det.is_finite() || parent_linear_det.abs() < 1e-9 {
@@ -232,13 +247,17 @@ impl QuantizedCellPos {
         let size = i64::from(cell_size_mm);
         for i in 0..3 {
             let mm_f = f64::from(pos[i]) * 1000.0;
-            if !mm_f.is_finite() || mm_f < (i32::MIN as f64) * (size as f64) || mm_f > (i32::MAX as f64) * (size as f64) {
+            if !mm_f.is_finite()
+                || mm_f < (i32::MIN as f64) * (size as f64)
+                || mm_f > (i32::MAX as f64) * (size as f64)
+            {
                 return Err(InfraError::Invalid("world position overflows cell grid"));
             }
             let total_mm = mm_f.round() as i64;
             let c = total_mm.div_euclid(size);
             let rem = total_mm.rem_euclid(size);
-            cell[i] = i32::try_from(c).map_err(|_| InfraError::Invalid("cell coordinate overflow"))?;
+            cell[i] =
+                i32::try_from(c).map_err(|_| InfraError::Invalid("cell coordinate overflow"))?;
             local_mm[i] = rem as i32;
         }
         Ok(Self {
@@ -260,7 +279,8 @@ impl QuantizedCellPos {
             let next_cell = i64::from(self.cell[i])
                 .checked_add(cell_carry)
                 .ok_or(InfraError::Invalid("cell carry overflow"))?;
-            self.cell[i] = i32::try_from(next_cell).map_err(|_| InfraError::Invalid("cell carry overflow"))?;
+            self.cell[i] =
+                i32::try_from(next_cell).map_err(|_| InfraError::Invalid("cell carry overflow"))?;
             self.local_mm[i] = rem as i32;
         }
         Ok(self)
@@ -342,27 +362,16 @@ mod tests {
 
     #[test]
     fn reparent_keep_world_matches_06_3_worked_example() {
-        let parent_a = CanonicalTransform::new(
-            Vec3::new(10.0, 0.0, 0.0),
-            Quat::IDENTITY,
-            Vec3::splat(2.0),
-        )
-        .unwrap();
-        let child_local = CanonicalTransform::new(
-            Vec3::new(2.0, 0.0, 0.0),
-            Quat::IDENTITY,
-            Vec3::ONE,
-        )
-        .unwrap();
+        let parent_a =
+            CanonicalTransform::new(Vec3::new(10.0, 0.0, 0.0), Quat::IDENTITY, Vec3::splat(2.0))
+                .unwrap();
+        let child_local =
+            CanonicalTransform::new(Vec3::new(2.0, 0.0, 0.0), Quat::IDENTITY, Vec3::ONE).unwrap();
         let child_world = parent_a.to_matrix() * child_local.to_matrix();
         assert!((child_world.w_axis.x - 14.0).abs() < 1e-5);
 
-        let parent_b = CanonicalTransform::new(
-            Vec3::new(5.0, 0.0, 0.0),
-            Quat::IDENTITY,
-            Vec3::ONE,
-        )
-        .unwrap();
+        let parent_b =
+            CanonicalTransform::new(Vec3::new(5.0, 0.0, 0.0), Quat::IDENTITY, Vec3::ONE).unwrap();
         let kept = reparent_keep_world(child_world, parent_b.to_matrix(), 1e-4, 1e-4).unwrap();
         assert!((kept.translation.x - 9.0).abs() < 1e-5);
 

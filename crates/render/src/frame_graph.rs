@@ -237,13 +237,34 @@ mod tests {
 
     #[test]
     fn transient_aliasing_reuses_non_overlapping_hdr_slots() {
-        const A: Resource = Resource { key: "a", format: Format::LinearHdr };
-        const B: Resource = Resource { key: "b", format: Format::LinearHdr };
-        const C: Resource = Resource { key: "c", format: Format::LinearHdr };
+        const A: Resource = Resource {
+            key: "a",
+            format: Format::LinearHdr,
+        };
+        const B: Resource = Resource {
+            key: "b",
+            format: Format::LinearHdr,
+        };
+        const C: Resource = Resource {
+            key: "c",
+            format: Format::LinearHdr,
+        };
         let passes = [
-            Pass { key: "p0", reads: &[], writes: &[A] },
-            Pass { key: "p1", reads: &[A], writes: &[B] },
-            Pass { key: "p2", reads: &[B], writes: &[C] },
+            Pass {
+                key: "p0",
+                reads: &[],
+                writes: &[A],
+            },
+            Pass {
+                key: "p1",
+                reads: &[A],
+                writes: &[B],
+            },
+            Pass {
+                key: "p2",
+                reads: &[B],
+                writes: &[C],
+            },
         ];
         let order = order_passes(&[], &passes).unwrap();
         let plan = plan_transient_aliases(&[], &passes, &order).unwrap();

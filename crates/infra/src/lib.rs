@@ -56,7 +56,9 @@ pub enum InfraError {
         remedy: String,
     },
     /// Memory or storage budget exhausted.
-    #[error("budget exhausted in pool '{pool}': requested {requested} bytes, available {available} bytes")]
+    #[error(
+        "budget exhausted in pool '{pool}': requested {requested} bytes, available {available} bytes"
+    )]
     BudgetExhausted {
         /// Pool or mount name.
         pool: String,
@@ -75,7 +77,9 @@ pub enum InfraError {
     #[error("integrity failure: {0}")]
     Integrity(String),
     /// Stale write lease or unexpected storage generation.
-    #[error("write lease conflict: expected ({expected_token}, {expected_gen}), got ({got_token}, {got_gen})")]
+    #[error(
+        "write lease conflict: expected ({expected_token}, {expected_gen}), got ({got_token}, {got_gen})"
+    )]
     LeaseConflict {
         /// Expected lease owner token.
         expected_token: u64,

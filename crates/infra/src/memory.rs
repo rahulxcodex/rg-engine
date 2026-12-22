@@ -94,7 +94,7 @@ impl DeviceProfileBudgets {
     pub const PC_HIGH: Self = Self {
         name: "pc-high",
         target_fps: 60,
-        working_set_bytes: 5 * GIB / 2, // 2.5 GiB
+        working_set_bytes: 5 * GIB / 2,  // 2.5 GiB
         texture_pool_bytes: 5 * GIB / 4, // 1.25 GiB
         critical_save_reserve_bytes: 32 * MIB,
     };
@@ -183,8 +183,14 @@ impl MemoryBudget {
 
     /// Builds a tracker from a [`DeviceProfileBudgets`] preset.
     pub fn from_profile(profile: DeviceProfileBudgets) -> Self {
-        let mut budget = Self::new(profile.working_set_bytes, profile.critical_save_reserve_bytes);
-        budget.set_pool_limit(MemoryPoolKind::CriticalSaveReserve, profile.critical_save_reserve_bytes);
+        let mut budget = Self::new(
+            profile.working_set_bytes,
+            profile.critical_save_reserve_bytes,
+        );
+        budget.set_pool_limit(
+            MemoryPoolKind::CriticalSaveReserve,
+            profile.critical_save_reserve_bytes,
+        );
         budget.set_pool_limit(MemoryPoolKind::GpuResidency, profile.texture_pool_bytes);
         budget
     }
@@ -206,7 +212,8 @@ impl MemoryBudget {
     /// Available bytes inside a specific pool (capped by global headroom).
     pub fn available_in_pool(&self, pool: MemoryPoolKind) -> u64 {
         let global = if pool == MemoryPoolKind::CriticalSaveReserve {
-            self.total_limit_bytes.saturating_sub(self.total_current_bytes)
+            self.total_limit_bytes
+                .saturating_sub(self.total_current_bytes)
         } else {
             self.available_normal_bytes()
         };
@@ -405,7 +412,9 @@ impl<T> RotatingFrameArenas<T> {
     /// Creates `slot_count` arenas each with an element cap `capacity`.
     pub fn new(slot_count: usize, capacity: usize) -> Result<Self, InfraError> {
         if slot_count == 0 || capacity == 0 {
-            return Err(InfraError::Invalid("arena slot_count and capacity must be > 0"));
+            return Err(InfraError::Invalid(
+                "arena slot_count and capacity must be > 0",
+            ));
         }
         let mut slots = Vec::with_capacity(slot_count);
         for _ in 0..slot_count {
@@ -433,9 +442,7 @@ impl<T> RotatingFrameArenas<T> {
         for offset in 1..=self.slots.len() {
             let idx = (self.current + offset) % self.slots.len();
             let slot = &self.slots[idx];
-            let gpu_done = slot
-                .gpu_fence
-                .is_none_or(|f| self.completed_gpu_fence >= f);
+            let gpu_done = slot.gpu_fence.is_none_or(|f| self.completed_gpu_fence >= f);
             if slot.cpu_readers == 0 && gpu_done {
                 self.current = idx;
                 self.slots[idx].items.clear();
@@ -498,10 +505,18 @@ mod tests {
     #[test]
     fn memory_budget_protects_critical_save_reserve_and_tracks_peak() {
         let mut budget = MemoryBudget::new(100, 20);
-        let r1 = budget.reserve(MemoryPoolKind::StreamingDecoded, 60, 1).unwrap();
+        let r1 = budget
+            .reserve(MemoryPoolKind::StreamingDecoded, 60, 1)
+            .unwrap();
         // Only 20 normal bytes left (20 reserved for critical saves).
-        assert!(budget.reserve(MemoryPoolKind::StreamingDecoded, 25, 1).is_err());
-        let save_res = budget.reserve(MemoryPoolKind::CriticalSaveReserve, 20, 1).unwrap();
+        assert!(
+            budget
+                .reserve(MemoryPoolKind::StreamingDecoded, 25, 1)
+                .is_err()
+        );
+        let save_res = budget
+            .reserve(MemoryPoolKind::CriticalSaveReserve, 20, 1)
+            .unwrap();
         assert_eq!(budget.outstanding_handles(), 2);
         assert!(budget.release(r1));
         assert!(!budget.release(r1));

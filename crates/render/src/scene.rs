@@ -732,7 +732,11 @@ pub struct HudMarker {
 }
 
 /// Removes any revoked marker (including fade, direction arrow, and tooltip) immediately (`logic/01.4`).
-pub fn apply_marker_revocations(markers: &mut Vec<HudMarker>, revoked_entity: EntityId, min_allowed_rev: u64) {
+pub fn apply_marker_revocations(
+    markers: &mut Vec<HudMarker>,
+    revoked_entity: EntityId,
+    min_allowed_rev: u64,
+) {
     markers.retain(|m| !(m.entity == revoked_entity && m.grant_revision < min_allowed_rev));
 }
 
@@ -892,7 +896,11 @@ impl HiZPyramid {
                             let sy = (y * 2 + dy).min(h - 1);
                             let v = prev[sy * w + sx];
                             // Missing/non-finite depth stays conservative (1.0 = unoccluded).
-                            m = m.max(if v.is_finite() { v.clamp(0.0, 1.0) } else { 1.0 });
+                            m = m.max(if v.is_finite() {
+                                v.clamp(0.0, 1.0)
+                            } else {
+                                1.0
+                            });
                         }
                     }
                     next[y * nw + x] = m;

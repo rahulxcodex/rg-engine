@@ -89,7 +89,9 @@ impl WebRoom {
             return Err(JsValue::from_str("Invalid frame input"));
         }
         if presses.len() != self.pending_presses.len() {
-            return Err(JsValue::from_str("Expected jump, door and lift press counts"));
+            return Err(JsValue::from_str(
+                "Expected jump, door and lift press counts",
+            ));
         }
         for (pending, count) in self.pending_presses.iter_mut().zip(presses) {
             *pending = pending.saturating_add(*count);

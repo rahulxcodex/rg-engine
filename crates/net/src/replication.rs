@@ -307,7 +307,11 @@ pub fn pack_smallest_three_quat(q: glam::Quat) -> u32 {
             largest = i;
         }
     }
-    let sign = if comps[largest] < 0.0 { -1.0_f32 } else { 1.0_f32 };
+    let sign = if comps[largest] < 0.0 {
+        -1.0_f32
+    } else {
+        1.0_f32
+    };
     let inv_max = core::f32::consts::SQRT_2; // 1 / (1/sqrt(2))
     let mut packed = (largest as u32) << 30;
     let mut shift = 20u32;
@@ -360,15 +364,27 @@ impl ReplicationScheduler {
         dt_sec: f32,
         budget_count: usize,
     ) -> Vec<EntityId> {
-        let dt = if dt_sec.is_finite() { dt_sec.max(0.0) } else { 0.0 };
+        let dt = if dt_sec.is_finite() {
+            dt_sec.max(0.0)
+        } else {
+            0.0
+        };
         let live: std::collections::BTreeSet<EntityId> =
             authorized.iter().map(|&(id, _, _)| id).collect();
         self.accumulated.retain(|id, _| live.contains(id));
 
         let mut ranked: Vec<(EntityId, f32)> = Vec::with_capacity(authorized.len());
         for &(id, base_prio, relevance) in authorized {
-            let bp = if base_prio.is_finite() { base_prio.max(0.0) } else { 0.0 };
-            let rel = if relevance.is_finite() { relevance.max(0.0) } else { 0.0 };
+            let bp = if base_prio.is_finite() {
+                base_prio.max(0.0)
+            } else {
+                0.0
+            };
+            let rel = if relevance.is_finite() {
+                relevance.max(0.0)
+            } else {
+                0.0
+            };
             let gain = bp * rel * dt;
             let acc = self.accumulated.entry(id).or_insert(0.0);
             *acc += gain;
@@ -394,8 +410,16 @@ pub struct LeakyBucketPacer {
 impl LeakyBucketPacer {
     /// Creates a token bucket with sustained `bytes_per_sec` rate and `burst_bytes` ceiling.
     pub fn new(bytes_per_sec: f64, burst_bytes: f64) -> Self {
-        let rate = if bytes_per_sec.is_finite() { bytes_per_sec.max(0.0) } else { 0.0 };
-        let burst = if burst_bytes.is_finite() { burst_bytes.max(0.0) } else { 0.0 };
+        let rate = if bytes_per_sec.is_finite() {
+            bytes_per_sec.max(0.0)
+        } else {
+            0.0
+        };
+        let burst = if burst_bytes.is_finite() {
+            burst_bytes.max(0.0)
+        } else {
+            0.0
+        };
         Self {
             bytes_per_sec: rate,
             burst_bytes: burst,

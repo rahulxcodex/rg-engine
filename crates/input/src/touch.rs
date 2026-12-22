@@ -242,7 +242,14 @@ impl TouchController {
         rotation: DisplayRotation,
     ) -> Vec<TouchOutput> {
         let mut out = Vec::new();
-        self.set_viewport_into(width_px, height_px, scale_factor, safe_insets, rotation, &mut out);
+        self.set_viewport_into(
+            width_px,
+            height_px,
+            scale_factor,
+            safe_insets,
+            rotation,
+            &mut out,
+        );
         out
     }
 
@@ -394,11 +401,7 @@ impl TouchController {
                 let Some(removed) = self.contacts.remove(&contact_id) else {
                     return;
                 };
-                self.emit_release_or_cancel(
-                    removed.widget_id,
-                    phase == TouchPhase::Canceled,
-                    out,
-                );
+                self.emit_release_or_cancel(removed.widget_id, phase == TouchPhase::Canceled, out);
             }
         }
     }
@@ -511,7 +514,11 @@ impl TouchController {
             .iter()
             .copied()
             .filter(|(_, rect)| rect.contains(lx, ly))
-            .max_by(|(a, _), (b, _)| a.priority.cmp(&b.priority).then_with(|| a.widget_id.cmp(&b.widget_id)))
+            .max_by(|(a, _), (b, _)| {
+                a.priority
+                    .cmp(&b.priority)
+                    .then_with(|| a.widget_id.cmp(&b.widget_id))
+            })
     }
 
     fn recompute_rects(&mut self) {

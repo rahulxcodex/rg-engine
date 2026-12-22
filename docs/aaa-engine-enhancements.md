@@ -1,10 +1,10 @@
-# AAA-Class Engine Quality Enhancements
+# Engine Quality Enhancements
 
 Authored by **Antigravity** on branch `rg/engine-quality-enhancements`.
 
 ## Goal & Constraints
 
-This pass elevates `rg-engine` closer to production AAA engine standards (drawing proven designs from **Unreal Engine 5 / Chaos / Iris / GAS**, **Rockstar RAGE**, **Source 2**, **id Tech**, **Frostbite**, **Wwise**, and **GGPO / Valorant / Overwatch** networking) while strictly preserving:
+This pass records algorithmic upgrades and bug fixes across the 18 workspace crates (referencing designs from Unreal Engine, RAGE, Source 2, id Tech, Frostbite, Wwise, and GGPO networking; not yet benchmarked or verified on physical target hardware as a full playable game) while strictly preserving:
 
 - Every mechanic, invariant, wire format, and acceptance contract in `docs/logic/00-world.md` through `18-validation.md`.
 - Zero new external dependencies (`Cargo.toml` and `Cargo.lock` remain untouched; `--locked` builds stay clean).

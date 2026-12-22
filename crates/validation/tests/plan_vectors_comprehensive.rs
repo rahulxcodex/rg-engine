@@ -74,7 +74,10 @@ fn logic_00_handles_rng_streams_and_digest_diff() {
 #[test]
 fn logic_03_2_exact_70db_10m_15db_door_falls_below_40db_threshold() {
     let level_10m = SoundPropagationEngine::free_field_level_db(70.0, 1.0, 10.0);
-    assert!((level_10m - 50.0).abs() < 1e-3, "expected 50 dB, got {level_10m}");
+    assert!(
+        (level_10m - 50.0).abs() < 1e-3,
+        "expected 50 dB, got {level_10m}"
+    );
     let after_door = level_10m - 15.0;
     assert!((after_door - 35.0).abs() < 1e-3);
     assert!(after_door < 40.0);
@@ -149,12 +152,24 @@ fn logic_05_retarget_hysteresis_foot_lock_clock_and_morph_validation() {
 
     let mut lock = FootLockState::default();
     let lift = EntityId::new(1, 5);
-    lock.update(true, Some(lift), Vec3::ZERO, Vec3::new(0.2, 0.0, 0.0), false);
+    lock.update(
+        true,
+        Some(lift),
+        Vec3::ZERO,
+        Vec3::new(0.2, 0.0, 0.0),
+        false,
+    );
     assert_eq!(
         lock.world_target(Vec3::new(0.0, 3.0, 0.0)),
         Some(Vec3::new(0.2, 3.0, 0.0))
     );
-    lock.update(true, Some(lift), Vec3::new(0.0, 3.0, 0.0), Vec3::new(0.2, 3.0, 0.0), true);
+    lock.update(
+        true,
+        Some(lift),
+        Vec3::new(0.0, 3.0, 0.0),
+        Vec3::new(0.2, 3.0, 0.0),
+        true,
+    );
     assert!(!lock.is_planted());
 
     let clock = SharedActionClock {
@@ -187,8 +202,14 @@ fn logic_08_half_life_decay_and_utility_switch_margin() {
             immediate_danger: false,
         },
     ];
-    assert_eq!(select_utility_goal(&candidates, Some((1, 1)), 0.05), Some((1, 1)));
-    assert_eq!(select_utility_goal(&candidates, Some((1, 1)), 0.02), Some((2, 1)));
+    assert_eq!(
+        select_utility_goal(&candidates, Some((1, 1)), 0.05),
+        Some((1, 1))
+    );
+    assert_eq!(
+        select_utility_goal(&candidates, Some((1, 1)), 0.02),
+        Some((2, 1))
+    );
 }
 
 #[test]
@@ -294,8 +315,10 @@ fn logic_11_world_space_aabb_target_reject_deep_tarjan_and_24300_watchdog_matrix
     let parent_id = ObjectId(1);
     let wall_id = ObjectId(2);
     let cp_id = ObjectId(3);
-    doc.objects
-        .insert(parent_id, ProjectObject::new(parent_id, "Parent", Vec3::new(10.0, 0.0, 0.0)));
+    doc.objects.insert(
+        parent_id,
+        ProjectObject::new(parent_id, "Parent", Vec3::new(10.0, 0.0, 0.0)),
+    );
     let mut wall = ProjectObject::new(wall_id, "ChildWall", Vec3::ZERO);
     wall.parent = Some(parent_id);
     let mut wf = BTreeMap::new();
@@ -304,11 +327,16 @@ fn logic_11_world_space_aabb_target_reject_deep_tarjan_and_24300_watchdog_matrix
     doc.objects.insert(wall_id, wall);
 
     let mut cp = ProjectObject::new(cp_id, "WorldCheckpoint", Vec3::new(10.0, 0.0, 0.0));
-    cp.components.insert(ComponentKind::Checkpoint, BTreeMap::new());
+    cp.components
+        .insert(ComponentKind::Checkpoint, BTreeMap::new());
     doc.objects.insert(cp_id, cp);
 
     let diags = validate_project_editors(&doc);
-    assert!(diags.iter().any(|d| d.severity == DiagnosticSeverity::Error));
+    assert!(
+        diags
+            .iter()
+            .any(|d| d.severity == DiagnosticSeverity::Error)
+    );
 
     let mut encoded = doc.encode();
     let body_len = encoded.len() - 4;
@@ -417,7 +445,10 @@ fn logic_13_to_18_bug_regressions_and_gates() {
     assert!(camp.completed.contains("b"));
     assert_eq!(
         camp.missions["c"].state,
-        MissionState::Terminal { iteration: 1, succeeded: false }
+        MissionState::Terminal {
+            iteration: 1,
+            succeeded: false
+        }
     );
 
     // 13.4 Consensus with invalid option must NOT pass.
@@ -541,7 +572,11 @@ fn logic_13_to_18_bug_regressions_and_gates() {
             death_exposure: 0.0,
         },
     ];
-    assert_eq!(sel.select(&mut pts, Some(TeamId(0)), false, 10, SeatId(1)).unwrap(), 2);
+    assert_eq!(
+        sel.select(&mut pts, Some(TeamId(0)), false, 10, SeatId(1))
+            .unwrap(),
+        2
+    );
 
     // 17.2-17.3 PrivateSocketVote + conflicting sight sample dedup.
     let mut pvote = PrivateSocketVote::new(BTreeSet::from([SeatId(1)]), vec!["s1".into()]);
@@ -555,9 +590,22 @@ fn logic_13_to_18_bug_regressions_and_gates() {
 
     // 18.1-18.4 GateRegistry + metadata_compatible + egress formula.
     let mut gates = GateRegistry::default();
-    gates.record(DeliveryGate::APlatform, "rust_build", CheckStatus::Passed, "compiled");
-    gates.record(DeliveryGate::APlatform, "android_device", CheckStatus::Unrun, "no physical phone");
-    assert_eq!(gates.gate_status(DeliveryGate::APlatform), CheckStatus::Unrun);
+    gates.record(
+        DeliveryGate::APlatform,
+        "rust_build",
+        CheckStatus::Passed,
+        "compiled",
+    );
+    gates.record(
+        DeliveryGate::APlatform,
+        "android_device",
+        CheckStatus::Unrun,
+        "no physical phone",
+    );
+    assert_eq!(
+        gates.gate_status(DeliveryGate::APlatform),
+        CheckStatus::Unrun
+    );
     assert_eq!(estimate_match_hour_egress_bytes(8, 25 * 1024), 737_280_000);
 
     let m1 = RunMetadata {

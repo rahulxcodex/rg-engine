@@ -930,7 +930,13 @@ impl StreamSlot {
     }
 }
 
-fn advance_playhead(playhead: &mut f64, age: &mut u64, meta: &ActiveMeta, frames: usize, step: f64) -> bool {
+fn advance_playhead(
+    playhead: &mut f64,
+    age: &mut u64,
+    meta: &ActiveMeta,
+    frames: usize,
+    step: f64,
+) -> bool {
     *playhead += step * frames as f64;
     *age = age.saturating_add(frames as u64);
     let fc = meta.clip.frame_count;
@@ -1630,9 +1636,9 @@ impl AudioMixer {
 
         let rule = RevokedEntry::new(actor, actor_gen, min_allowed_revision);
         for i in 0..self.voice_pool.len() {
-            let matches = self.voice_pool[i].meta.as_ref().is_some_and(|m| {
-                matches!(m.source_actor, Some((a, g)) if rule.matches(a, g, m.grant_revision))
-            });
+            let matches = self.voice_pool[i].meta.as_ref().is_some_and(
+                |m| matches!(m.source_actor, Some((a, g)) if rule.matches(a, g, m.grant_revision)),
+            );
             if matches && let Some(m) = self.voice_pool[i].take_meta() {
                 any_revoked_active = true;
                 if m.reverb_send > 0.0 {
@@ -1779,7 +1785,15 @@ impl AudioMixer {
             Some(_) => 0,
             None => start_delay,
         };
-        self.start_voice_meta(meta, start_clip_frame, rel_delay, 0, cutoff_hz, direct_gain_mult, 0.0);
+        self.start_voice_meta(
+            meta,
+            start_clip_frame,
+            rel_delay,
+            0,
+            cutoff_hz,
+            direct_gain_mult,
+            0.0,
+        );
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -1963,11 +1977,10 @@ impl AudioMixer {
 
     fn insert_virtual_loop(&mut self, incoming: VirtualSlot) {
         // Overwrite existing entry for the same CueKey without leaking old clip or duck_token.
-        if let Some(idx) = self
-            .virtual_pool
-            .iter()
-            .position(|e| e.as_ref().is_some_and(|v| v.meta.cue_key == incoming.meta.cue_key))
-        {
+        if let Some(idx) = self.virtual_pool.iter().position(|e| {
+            e.as_ref()
+                .is_some_and(|v| v.meta.cue_key == incoming.meta.cue_key)
+        }) {
             if let Some(old) = self.virtual_pool[idx].replace(incoming) {
                 if let Some(tok) = old.meta.duck_token
                     && self.virtual_pool[idx]
@@ -2033,17 +2046,29 @@ impl AudioMixer {
         }
     }
 
-    fn find_steal_candidate(&self, incoming_class: VoiceClass, incoming_gain: f32) -> Option<usize> {
+    fn find_steal_candidate(
+        &self,
+        incoming_class: VoiceClass,
+        incoming_gain: f32,
+    ) -> Option<usize> {
         let mut best: Option<(usize, VoiceClass, f32, u64, CueKey)> = None;
         let hazard_count = self
             .voice_pool
             .iter()
-            .filter(|v| v.meta.as_ref().is_some_and(|m| m.class == VoiceClass::Hazard))
+            .filter(|v| {
+                v.meta
+                    .as_ref()
+                    .is_some_and(|m| m.class == VoiceClass::Hazard)
+            })
             .count();
         let speech_count = self
             .voice_pool
             .iter()
-            .filter(|v| v.meta.as_ref().is_some_and(|m| m.class == VoiceClass::Speech))
+            .filter(|v| {
+                v.meta
+                    .as_ref()
+                    .is_some_and(|m| m.class == VoiceClass::Speech)
+            })
             .count();
 
         let norm_in = normalize_zero(incoming_gain);
@@ -2173,8 +2198,15 @@ impl AudioMixer {
         // 1. Advance virtualized loops ONCE per control block (never per sample!).
         for i in 0..self.virtual_pool.len() {
             let finished = if let Some(vl) = &mut self.virtual_pool[i] {
-                let step = (vl.meta.clip.sample_rate as f64 / f64::from(sr)) * f64::from(vl.meta.pitch);
-                advance_playhead(&mut vl.playhead, &mut vl.age_samples, &vl.meta, chunk_frames, step)
+                let step =
+                    (vl.meta.clip.sample_rate as f64 / f64::from(sr)) * f64::from(vl.meta.pitch);
+                advance_playhead(
+                    &mut vl.playhead,
+                    &mut vl.age_samples,
+                    &vl.meta,
+                    chunk_frames,
+                    step,
+                )
             } else {
                 false
             };
@@ -2509,7 +2541,11 @@ impl AudioMixer {
     }
 
     /// Reads current telemetry snapshot using fixed-width `u64` byte counters.
-    pub fn status(&self, awaiting_user_gesture: bool, decoded_bank_bytes: u64) -> AudioStatusSnapshot {
+    pub fn status(
+        &self,
+        awaiting_user_gesture: bool,
+        decoded_bank_bytes: u64,
+    ) -> AudioStatusSnapshot {
         AudioStatusSnapshot {
             active_voices: self.active_voice_count() as u32,
             virtualized_voices: self.virtualized_loop_count() as u32,

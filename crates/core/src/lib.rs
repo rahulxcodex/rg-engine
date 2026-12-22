@@ -334,7 +334,8 @@ impl<K: Copy + Ord> Bvh<K> {
                 }
                 let la = left.bounds.map_or(0.0, Aabb::surface_area);
                 let ra = right_acc.bounds.map_or(0.0, Aabb::surface_area);
-                let cost = 1.0 + (la * left.count as f32 + ra * right_acc.count as f32) / parent_area;
+                let cost =
+                    1.0 + (la * left.count as f32 + ra * right_acc.count as f32) / parent_area;
                 if cost < best_cost {
                     best_cost = cost;
                     best_axis = axis;
@@ -1729,11 +1730,7 @@ impl TickCommand {
         let y = self.move_y_q.max(quant::MIN_MOVE_Q) as f32 / quant::MOVE_SCALE as f32;
         let v = Vec2::new(x, y);
         let len_sq = v.length_squared();
-        if len_sq > 1.0 {
-            v / len_sq.sqrt()
-        } else {
-            v
-        }
+        if len_sq > 1.0 { v / len_sq.sqrt() } else { v }
     }
 
     /// Decodes quantized look delta `(yaw_rad, pitch_rad)`.
@@ -2620,7 +2617,11 @@ mod contract_tests {
             Vec3::new(2.0, 3.0, 5.0)
         );
         let turned = AudioListenerState::from_pose(
-            Pose::new(Vec3::ZERO, Quat::from_rotation_y(std::f32::consts::FRAC_PI_2)).unwrap(),
+            Pose::new(
+                Vec3::ZERO,
+                Quat::from_rotation_y(std::f32::consts::FRAC_PI_2),
+            )
+            .unwrap(),
             RoomId(1),
         );
         let ahead = turned.world_to_listener_audio(Vec3::new(-5.0, 0.0, 0.0));
@@ -2680,12 +2681,9 @@ mod contract_tests {
         assert!(bvh.bounds().is_some());
 
         // Ray along +X at y=1, z=0.5 should hit id=0 first at t=0.
-        let hit = bvh.raycast_nearest(
-            Vec3::new(-2.0, 1.0, 0.5),
-            Vec3::X,
-            100.0,
-            |_k, b, max_t| b.ray_intersect_t(Vec3::new(-2.0, 1.0, 0.5), Vec3::X, max_t),
-        );
+        let hit = bvh.raycast_nearest(Vec3::new(-2.0, 1.0, 0.5), Vec3::X, 100.0, |_k, b, max_t| {
+            b.ray_intersect_t(Vec3::new(-2.0, 1.0, 0.5), Vec3::X, max_t)
+        });
         assert_eq!(hit, Some((0, 2.0)));
 
         // Visit with bounds returns exact AABBs.
@@ -2704,11 +2702,20 @@ mod contract_tests {
         bvh.frustum_query(&[glam::Vec4::new(1.0, 0.0, 0.0, -10.0)], |k, _| {
             visible.push(k);
         });
-        assert!(visible.iter().all(|&k| entries[k as usize].1.max().x >= 10.0));
+        assert!(
+            visible
+                .iter()
+                .all(|&k| entries[k as usize].1.max().x >= 10.0)
+        );
         assert!(!visible.is_empty());
 
         // Refit moves all boxes by +100 X.
-        bvh.refit(|k| entries[k as usize].1.translated(Vec3::new(100.0, 0.0, 0.0)).unwrap());
+        bvh.refit(|k| {
+            entries[k as usize]
+                .1
+                .translated(Vec3::new(100.0, 0.0, 0.0))
+                .unwrap()
+        });
         assert!(bvh.bounds().unwrap().min().x >= 100.0);
     }
 
@@ -2725,9 +2732,18 @@ mod contract_tests {
         assert!(round.rotation().dot(Quat::IDENTITY).abs() > 0.9999);
 
         let smoke = Obscurant::sphere(Vec3::new(10_000.0, 0.0, 0.0), 1.0, 0.5).unwrap();
-        assert_eq!(smoke.optical_depth_checked(Vec3::new(f32::NAN, 0.0, 0.0), Vec3::ZERO), None);
-        assert_eq!(smoke.optical_depth(Vec3::new(f32::NAN, 0.0, 0.0), Vec3::ZERO), f32::INFINITY);
-        assert_eq!(transmission(&[smoke], Vec3::new(f32::INFINITY, 0.0, 0.0), Vec3::ZERO), 0.0);
+        assert_eq!(
+            smoke.optical_depth_checked(Vec3::new(f32::NAN, 0.0, 0.0), Vec3::ZERO),
+            None
+        );
+        assert_eq!(
+            smoke.optical_depth(Vec3::new(f32::NAN, 0.0, 0.0), Vec3::ZERO),
+            f32::INFINITY
+        );
+        assert_eq!(
+            transmission(&[smoke], Vec3::new(f32::INFINITY, 0.0, 0.0), Vec3::ZERO),
+            0.0
+        );
         let od = smoke.optical_depth(Vec3::new(9_995.0, 0.0, 0.0), Vec3::new(10_005.0, 0.0, 0.0));
         assert!((od - 1.0).abs() < 1e-4);
 

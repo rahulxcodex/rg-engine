@@ -386,10 +386,14 @@ impl QueryScene {
                 out.push((key, collider));
             }
         };
-        self.statics
-            .visit(|aabb| aabb.ray_intersect_t(origin, dir, distance).is_some(), &mut accept);
-        self.moving
-            .visit(|aabb| aabb.ray_intersect_t(origin, dir, distance).is_some(), accept);
+        self.statics.visit(
+            |aabb| aabb.ray_intersect_t(origin, dir, distance).is_some(),
+            &mut accept,
+        );
+        self.moving.visit(
+            |aabb| aabb.ray_intersect_t(origin, dir, distance).is_some(),
+            accept,
+        );
         out.sort_unstable_by_key(|entry| entry.0);
         out
     }

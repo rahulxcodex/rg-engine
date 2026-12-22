@@ -133,8 +133,14 @@ fn outbox_deduplicates_and_rejects_conflicting_payload() {
     use rg_infra::vfs::MatchResultKey;
 
     let mut outbox = IdempotentOutbox::default();
-    let k1 = MatchResultKey { match_id: "7".to_string(), outcome_revision: 1 };
-    let k2 = MatchResultKey { match_id: "7".to_string(), outcome_revision: 2 };
+    let k1 = MatchResultKey {
+        match_id: "7".to_string(),
+        outcome_revision: 1,
+    };
+    let k2 = MatchResultKey {
+        match_id: "7".to_string(),
+        outcome_revision: 2,
+    };
     assert!(outbox.record_match_result(k1.clone(), b"win").unwrap());
     assert!(!outbox.record_match_result(k1.clone(), b"win").unwrap());
     assert!(outbox.record_match_result(k1, b"loss").is_err());
@@ -156,7 +162,8 @@ fn thread_job_executor_single_vs_multi_worker_deterministic_results() {
                     std::thread::sleep(std::time::Duration::from_millis(sleep_ms));
                 }
                 id * 11 + 3
-            }).unwrap();
+            })
+            .unwrap();
         }
         let mut results = Vec::new();
         for _ in 0..6 {

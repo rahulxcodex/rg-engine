@@ -216,9 +216,9 @@ impl TagSet {
 
     /// Returns `true` if `tag` or any child tag prefixed with `"{prefix}."` is active.
     pub fn has_prefix(&self, prefix: &str) -> bool {
-        self.counts
-            .keys()
-            .any(|k| k == prefix || (k.starts_with(prefix) && k.as_bytes().get(prefix.len()) == Some(&b'.')))
+        self.counts.keys().any(|k| {
+            k == prefix || (k.starts_with(prefix) && k.as_bytes().get(prefix.len()) == Some(&b'.'))
+        })
     }
 
     /// Clears all active tags.

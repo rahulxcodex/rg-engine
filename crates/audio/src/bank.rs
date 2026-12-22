@@ -126,7 +126,9 @@ impl AudioClip {
     /// Resident PCM footprint in bytes.
     #[inline]
     pub fn decoded_bytes(&self) -> usize {
-        self.samples.len().saturating_mul(core::mem::size_of::<f32>())
+        self.samples
+            .len()
+            .saturating_mul(core::mem::size_of::<f32>())
     }
 
     /// Reads one sample at integer `(frame, channel)`, safely clamping channel index.
@@ -163,7 +165,11 @@ impl AudioClip {
             }
         } else {
             let max_i = (self.frame_count - 1) as isize;
-            return Self::eval_hermite(t, |i| self.sample(i.clamp(0, max_i) as usize, channel), base);
+            return Self::eval_hermite(
+                t,
+                |i| self.sample(i.clamp(0, max_i) as usize, channel),
+                base,
+            );
         };
         Self::eval_hermite(t, get, base)
     }
@@ -224,7 +230,9 @@ pub fn decode_wav(bytes: &[u8]) -> Result<AudioClip, BankError> {
             bytes[pos + 6],
             bytes[pos + 7],
         ]) as usize;
-        let payload_end = header_end.checked_add(chunk_size).ok_or(BankError::Truncated)?;
+        let payload_end = header_end
+            .checked_add(chunk_size)
+            .ok_or(BankError::Truncated)?;
         if payload_end > parse_end {
             return Err(BankError::Truncated);
         }
@@ -249,8 +257,7 @@ pub fn decode_wav(bytes: &[u8]) -> Result<AudioClip, BankError> {
                 if channels == 0 || channels > 8 {
                     return Err(BankError::InvalidChannels(channels));
                 }
-                sample_rate =
-                    u32::from_le_bytes([payload[4], payload[5], payload[6], payload[7]]);
+                sample_rate = u32::from_le_bytes([payload[4], payload[5], payload[6], payload[7]]);
                 if !(4_000..=192_000).contains(&sample_rate) {
                     return Err(BankError::InvalidSampleRate(sample_rate));
                 }
@@ -349,7 +356,10 @@ pub fn decode_wav(bytes: &[u8]) -> Result<AudioClip, BankError> {
 
     #[allow(clippy::chunks_exact_to_as_chunks)]
     let samples = match (format_tag, bits_per_sample) {
-        (1, 8) => raw.iter().map(|&b| (f32::from(b) - 128.0) / 128.0).collect(),
+        (1, 8) => raw
+            .iter()
+            .map(|&b| (f32::from(b) - 128.0) / 128.0)
+            .collect(),
         (1, 16) => raw
             .chunks_exact(2)
             .map(|c| f32::from(i16::from_le_bytes([c[0], c[1]])) / 32_768.0)
@@ -381,7 +391,10 @@ pub fn decode_wav(bytes: &[u8]) -> Result<AudioClip, BankError> {
 /// points when present). Returns [`BankError::ExceedsSizeLimit`] if payload exceeds 32-bit RIFF size.
 pub fn encode_wav_pcm16(clip: &AudioClip) -> Result<Vec<u8>, BankError> {
     let ch = u32::from(clip.channels);
-    let block_align = clip.channels.checked_mul(2).ok_or(BankError::ExceedsSizeLimit)?;
+    let block_align = clip
+        .channels
+        .checked_mul(2)
+        .ok_or(BankError::ExceedsSizeLimit)?;
     let byte_rate = clip
         .sample_rate
         .checked_mul(u32::from(block_align))
@@ -675,7 +688,11 @@ impl SoundBankRegistry {
     }
 
     /// Draws the next variation matching `(bank, surface)` or falls back to `(bank, None)`.
-    pub fn select_sfx(&mut self, bank: SoundBankId, surface: Option<SurfaceId>) -> Option<AudioClip> {
+    pub fn select_sfx(
+        &mut self,
+        bank: SoundBankId,
+        surface: Option<SurfaceId>,
+    ) -> Option<AudioClip> {
         let exact = BankKey {
             bank,
             surface,
@@ -826,7 +843,9 @@ impl StreamingAudioSource {
             written_frames += 1;
         }
         if written_frames > 0 {
-            let _ = self.producer.push_slice(&self.scratch[..written_frames * ch]);
+            let _ = self
+                .producer
+                .push_slice(&self.scratch[..written_frames * ch]);
         }
         written_frames
     }
