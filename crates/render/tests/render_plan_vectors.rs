@@ -63,6 +63,13 @@ fn duplicate_hud_id_rejected_and_marker_revocation_clears_immediately() {
     let id = FrameIdentity { epoch: 1, tick: 1, audience: 0, disclosure_revision: 0 };
     assert!(AuthorizedView::publish(id, empty_view(1, vec![quad(7), quad(7)], vec![])).is_err());
 
+    let mut separated = quad(7);
+    separated.layer = 1;
+    assert!(AuthorizedView::publish(
+        id,
+        empty_view(1, vec![quad(7), quad(8), separated], vec![]),
+    ).is_err());
+
     let mut markers = vec![HudMarker {
         id: 1,
         entity: EntityId::new(1, 9),

@@ -329,7 +329,8 @@ impl AuthorizedView {
         }
         view.hud
             .sort_by_key(|quad| (quad.layer, quad.sibling, quad.id));
-        if view.hud.windows(2).any(|w| w[0].id == w[1].id) {
+        let mut hud_ids = BTreeSet::new();
+        if view.hud.iter().any(|quad| !hud_ids.insert(quad.id)) {
             return Err(RenderError::Invalid("duplicate HUD quad ID"));
         }
         if view.hud.iter().any(|quad| {

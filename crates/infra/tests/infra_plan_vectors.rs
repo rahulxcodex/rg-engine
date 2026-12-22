@@ -63,6 +63,24 @@ fn server_deadline_scheduler_handles_extreme_clock_jump_bounded() {
 }
 
 #[test]
+fn deadlines_match_floor_rounding_and_capped_polls_count_misses_once() {
+    let mut exact = ServerDeadlineScheduler::new(25, 60, 3).unwrap();
+    for index in 0..120 {
+        let deadline = exact.deadline_ns(index);
+        assert_eq!(exact.poll(deadline - 1).ticks_due, 0);
+        assert_eq!(exact.poll(deadline).ticks_due, 1);
+    }
+    assert_eq!(exact.missed_deadlines, 0);
+
+    let mut capped = ServerDeadlineScheduler::new(25, 60, 3).unwrap();
+    let now = capped.deadline_ns(6);
+    for due in [2, 2, 2, 1, 0] {
+        assert_eq!(capped.poll_bounded(now, 2).ticks_due, due);
+        assert_eq!(capped.missed_deadlines, 6);
+    }
+}
+
+#[test]
 fn critical_queue_reservation_returns_capacity_on_drop() {
     let mut q: CriticalQueue<u32> = CriticalQueue::new(1);
     {
@@ -138,7 +156,7 @@ fn thread_job_executor_single_vs_multi_worker_deterministic_results() {
                     std::thread::sleep(std::time::Duration::from_millis(sleep_ms));
                 }
                 id * 11 + 3
-            });
+            }).unwrap();
         }
         let mut results = Vec::new();
         for _ in 0..6 {
@@ -147,7 +165,7 @@ fn thread_job_executor_single_vs_multi_worker_deterministic_results() {
             results.push((res.job_id.0, res.payload));
         }
         // Stale world_gen result rejected.
-        exec.submit(JobId(99), owner, 0, 10, || 999);
+        exec.submit(JobId(99), owner, 0, 10, || 999).unwrap();
         let stale = exec.recv_result().unwrap();
         assert!(validate_job_result(&stale, owner, 1, 10).is_err());
         results.sort_unstable();
@@ -155,6 +173,23 @@ fn thread_job_executor_single_vs_multi_worker_deterministic_results() {
     };
 
     assert_eq!(run(1), run(4));
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn thread_executor_bounds_work_until_the_result_is_collected() {
+    use rg_infra::{InfraError, jobs::ThreadJobExecutor};
+
+    let executor = ThreadJobExecutor::with_capacity(1, 1);
+    let owner = EntityId::new(1, 1);
+    executor.submit(JobId(1), owner, 1, 1, || 10).unwrap();
+    assert!(matches!(
+        executor.submit(JobId(2), owner, 1, 1, || 20),
+        Err(InfraError::QueueFull)
+    ));
+    assert_eq!(executor.recv_result().unwrap().payload, 10);
+    executor.submit(JobId(2), owner, 1, 1, || 20).unwrap();
+    assert_eq!(executor.recv_result().unwrap().payload, 20);
 }
 
 #[cfg(not(target_arch = "wasm32"))]

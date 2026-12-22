@@ -146,14 +146,10 @@ impl CampaignState {
     /// at most once per activation; rewards use durable slot/mission/reward/beneficiary keys!).
     pub fn advance_phase5(&mut self, facts: &[(EventId, u16)], beneficiary: &str) -> Vec<String> {
         let mut newly_completed = Vec::new();
-        let mut cancel_set = std::collections::BTreeSet::new();
-        let ids: Vec<String> = self.missions.keys().cloned().collect();
+        let mut cancel_set = BTreeSet::new();
 
-        for id in ids {
-            if cancel_set.contains(&id) {
-                continue;
-            }
-            let m = self.missions.get_mut(&id).unwrap();
+        // Evaluate every active mission before canceling unfinished branches.
+        for (id, m) in &mut self.missions {
             let MissionState::Active { iteration } = m.state else {
                 continue;
             };

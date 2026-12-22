@@ -2,7 +2,7 @@
 
 This audit records every concrete bug, specification mismatch, inaccurate doc comment, stubbed implementation, and missing pure-Rust feature found by inspecting all 18 crates against `docs/logic/00-world.md` through `docs/logic/18-validation.md` and `docs/engine-verification.md` prior to the verification completion pass.
 
-External items requiring physical Android/Windows/GPU hardware, OS audio routes, live WebRTC/TURN/HTTPS deployment, external release signing HSMs, or human pilot playtests remain explicitly tracked as `Unrun` in `rg_validation::gates::GateRegistry`.
+External items requiring physical Android/Windows/GPU hardware, OS audio routes, live WebRTC/TURN/HTTPS deployment, external release signing HSMs, or human pilot playtests remain unverified.
 
 ## 1. Bugs & Spec Mismatches Discovered
 
@@ -40,9 +40,9 @@ External items requiring physical Android/Windows/GPU hardware, OS audio routes,
 
 ## 3. Pure-Rust Scope vs External Hardware / Infrastructure
 
-Every engine bug, pure-Rust subsystem gap, 24,300-case Watchdog matrix, loopback/UDP networking loop, unified 6-phase host, desktop/web input & audio wiring, and plan-derived test vector listed above is addressed in this branch.
+The tables above record findings and proposed work. This change addresses a subset. The unified six-phase host, live transport (including loopback and UDP), native and browser input and audio integration, and geometry-backed Watchdog runtime matrix remain open. The static validator reports 24,300 candidate cases across the three fixtures and zero runtime cases exercised. See [engine verification](engine-verification.md) for current evidence.
 
-The following items strictly require external hardware, native mobile/desktop SDKs, third-party production media/font toolchains, or live cloud infrastructure and remain tracked honestly as `Unrun`:
+The following items strictly require external hardware, native mobile/desktop SDKs, third-party production media/font toolchains, or live cloud infrastructure and remain unverified:
 - Physical Android ARM64 devices (4 GB / 8 GB, two GPU families), GameActivity, SAF document picker, hardware touch/gyro, 20-minute thermal runs.
 - Physical Windows DX12 / Linux Vulkan / browser WebGPU & WebGL2 GPU/driver matrices and measured 6 ms CPU / 13 ms GPU overlap budgets.
 - Physical audio hardware (`cpal` output streams, Bluetooth/headset route changes, measured latency) and production Opus/Vorbis/AAC encoders.

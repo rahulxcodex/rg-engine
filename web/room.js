@@ -8,16 +8,15 @@ const checkpoint = document.querySelector("#checkpoint");
 const readback = new URLSearchParams(location.search).get("readback") === "1";
 const context = readback ? canvas.getContext("2d") : null;
 const touch = matchMedia("(pointer: coarse)").matches;
-const bit = { jump: 1, crouch: 2, sprint: 4, door: 8, lift: 16, zoom: 32, smoke: 64, optic: 128 };
+const bit = { crouch: 2, sprint: 4, zoom: 32, smoke: 64, optic: 128 };
+const pressIndex = { jump: 0, door: 1, lift: 2 };
 const keys = new Set();
 let room;
 let playing = false;
 let yaw = 0;
 let pitch = 0;
 let touches = 0;
-let pulse = 0;
-let sentPulses = 0;
-let pendingPulses = 0;
+const presses = new Uint8Array(3);
 let toggles = 0;
 let zoomMouse = 0;
 let lowQuality = false;
@@ -31,7 +30,9 @@ function message(text, enabled = true) {
 }
 function clearInput() {
     keys.clear();
-    touches = pulse = sentPulses = pendingPulses = zoomMouse = 0;
+    touches = zoomMouse = 0;
+    presses.fill(0);
+    room?.clear_presses();
     movement = [0, 0];
     document.querySelector("#stick div").style.transform = "";
 }
@@ -41,7 +42,10 @@ function setPlaying(active) {
     document.body.classList.toggle("playing", active);
     if (!active) clearInput();
 }
-function queueEdge(name) { pendingPulses |= bit[name]; }
+function queueEdge(name) {
+    const index = pressIndex[name];
+    presses[index] = Math.min(255, presses[index] + 1);
+}
 function look(dx, dy) {
     yaw = (yaw - dx * 0.0024) % (Math.PI * 2);
     pitch = Math.min(1.49, Math.max(-1.49, pitch - dy * 0.0024));
@@ -139,10 +143,7 @@ async function frame(time) {
     const scale = readback ? Math.min(1, 1024 / Math.max(1, canvas.clientWidth)) : Math.min(devicePixelRatio, 1.75);
     const width = Math.round(canvas.clientWidth * scale);
     const height = Math.round(canvas.clientHeight * scale);
-    pulse = pendingPulses;
-    pendingPulses = 0;
-    sentPulses = pulse;
-    const mask = toggles | zoomMouse | touches | pulse | (keys.has("KeyC") ? bit.crouch : 0)
+    const mask = toggles | zoomMouse | touches | (keys.has("KeyC") ? bit.crouch : 0)
         | (keys.has("ShiftLeft") || keys.has("ShiftRight") ? bit.sprint : 0);
     try {
         if (qualityDirty) { room.set_low_quality(lowQuality); qualityDirty = false; }
@@ -159,12 +160,14 @@ async function frame(time) {
                 canvas.dataset.presented = Number(canvas.dataset.presented ?? 0) + 1;
             }
         }
-        const visible = room.frame(delta, width, height, x, y, yaw, pitch, mask);
+        const visible = room.frame(delta, width, height, x, y, yaw, pitch, mask, presses);
+        presses.fill(0);
         if (visible > 0) canvas.dataset.visible = visible;
         canvas.dataset.tick = room.tick();
         checkpoint.hidden = !room.checkpoint();
     } catch (error) {
         if (String(error).includes("device was lost")) {
+            clearInput();
             let recovered = false;
             for (let attempt = 0; attempt < 3; attempt += 1) {
                 try {

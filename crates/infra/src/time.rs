@@ -288,6 +288,7 @@ pub struct ServerDeadlineScheduler {
     epoch_start_ns: u64,
     tick_hz: u32,
     next_tick: u64,
+    counted_misses_until: u64,
     /// Total deadlines missed so far.
     pub missed_deadlines: u64,
     /// Consecutive missed deadlines for overload shedding.
@@ -319,6 +320,7 @@ impl ServerDeadlineScheduler {
             epoch_start_ns,
             tick_hz,
             next_tick: 0,
+            counted_misses_until: 0,
             missed_deadlines: 0,
             consecutive_misses: 0,
             interrupt_threshold,
@@ -334,21 +336,25 @@ impl ServerDeadlineScheduler {
     /// Polls at `now_ns` with an explicit upper bound on returned ticks per call.
     pub fn poll_bounded(&mut self, now_ns: u64, max_steps: u32) -> ServerTickDecision {
         let cap = max_steps.max(1);
-        let due_total: u64 = if now_ns < self.deadline_ns(self.next_tick) {
-            0
+        let latest_due = if now_ns < self.epoch_start_ns {
+            None
         } else {
-            let elapsed_ns = u128::from(now_ns.saturating_sub(self.epoch_start_ns));
-            let target_tick = (elapsed_ns * u128::from(self.tick_hz)) / NANOS_PER_SEC;
-            let inclusive_target = u64::try_from(target_tick.saturating_add(1)).unwrap_or(u64::MAX);
-            inclusive_target.saturating_sub(self.next_tick)
+            let elapsed_ns = u128::from(now_ns - self.epoch_start_ns);
+            // deadline_ns rounds down. Invert floor(tick * N / hz) <= elapsed_ns.
+            let tick = ((elapsed_ns + 1) * u128::from(self.tick_hz) - 1) / NANOS_PER_SEC;
+            Some(u64::try_from(tick).unwrap_or(u64::MAX))
         };
-        let due = u32::try_from(due_total.min(u64::from(cap))).unwrap_or(cap);
-        if due_total > 1 {
-            let late = due_total - 1;
-            self.missed_deadlines = self.missed_deadlines.saturating_add(late);
+        let due_total = latest_due
+            .filter(|&tick| tick >= self.next_tick)
+            .map_or(0, |tick| (tick - self.next_tick).saturating_add(1));
+        let due = due_total.min(u64::from(cap)) as u32;
+        if let Some(tick) = latest_due.filter(|_| due_total > 1) {
+            let newly_missed = tick.saturating_sub(self.next_tick.max(self.counted_misses_until));
+            self.counted_misses_until = self.counted_misses_until.max(tick);
+            self.missed_deadlines = self.missed_deadlines.saturating_add(newly_missed);
             self.consecutive_misses = self
                 .consecutive_misses
-                .saturating_add(u32::try_from(late).unwrap_or(u32::MAX));
+                .saturating_add(u32::try_from(newly_missed).unwrap_or(u32::MAX));
         } else if due_total == 1 {
             self.consecutive_misses = 0;
         }

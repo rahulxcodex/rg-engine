@@ -340,8 +340,8 @@ fn logic_11_world_space_aabb_target_reject_deep_tarjan_and_24300_watchdog_matrix
         .collect();
     let _ = validate_script_graph(&nodes, &BTreeSet::new(), 1000, 1000);
 
-    // Execute all 24,300 Watchdog placement x lineup combinations across all 3 fixtures!
-    let mut total_checked = 0usize;
+    // Enumerate the required matrix without recording static checks as runtime coverage.
+    let mut total_candidates = 0usize;
     for kind in [
         WatchdogFixtureKind::Courtyard,
         WatchdogFixtureKind::SplitLevel,
@@ -350,16 +350,16 @@ fn logic_11_world_space_aabb_target_reject_deep_tarjan_and_24300_watchdog_matrix
         let (sockets, routes) = build_fixture(kind, false);
         let rep = validate_watchdog_layout(&sockets, &routes, "sa", "sb", 6, 4);
         assert_eq!(rep.candidate_rule_cases, 8_100);
-        assert_eq!(rep.rule_cases_checked, 8_100);
+        assert_eq!(rep.rule_cases_checked, 0);
         assert!(!rep.leave_one_out_ok);
-        total_checked += rep.rule_cases_checked;
+        total_candidates += rep.candidate_rule_cases;
     }
-    assert_eq!(total_checked, 24_300);
+    assert_eq!(total_candidates, 24_300);
 }
 
 #[test]
 fn logic_13_to_18_bug_regressions_and_gates() {
-    // 13.2 merge-cancel race: completing "a" cancels "b" in the same tick even though "b" sorts after "a".
+    // 13.2 preserves successful branches and cancels only unfinished ones.
     let mut camp = CampaignState::new("slot1", "ch1");
     camp.missions.insert(
         "a".into(),
@@ -374,7 +374,7 @@ fn logic_13_to_18_bug_regressions_and_gates() {
                 threshold: 1,
             }],
             join: ObjectiveJoin::All,
-            cancel_branches_on_complete: vec!["b".into()],
+            cancel_branches_on_complete: vec!["b".into(), "c".into()],
             reward_id: None,
             reward_repeatable: false,
         },
@@ -397,6 +397,10 @@ fn logic_13_to_18_bug_regressions_and_gates() {
             reward_repeatable: false,
         },
     );
+    let mut unfinished = camp.missions["b"].clone();
+    unfinished.id = "c".into();
+    unfinished.objectives[0].threshold = 2;
+    camp.missions.insert("c".into(), unfinished);
     let done = camp.advance_phase5(
         &[(
             EventId {
@@ -409,8 +413,12 @@ fn logic_13_to_18_bug_regressions_and_gates() {
         )],
         "party",
     );
-    assert_eq!(done, vec!["a".to_string()]);
-    assert!(!camp.completed.contains("b"));
+    assert_eq!(done, vec!["a".to_string(), "b".to_string()]);
+    assert!(camp.completed.contains("b"));
+    assert_eq!(
+        camp.missions["c"].state,
+        MissionState::Terminal { iteration: 1, succeeded: false }
+    );
 
     // 13.4 Consensus with invalid option must NOT pass.
     let mut vote = SharedDecisionVote::open(

@@ -1,9 +1,10 @@
 //! Comparable-run recorder, owner-digest comparison, first-diverged-tick finder,
 //! and client-report privacy scrubber (`docs/logic/18.1`).
 
+use crate::ValidationError;
 use rg_core::{EngineVersions, SystemId};
 use rg_infra::logging::StructuredLogger;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Frozen metadata header capturing everything required to reproduce a run (`18.1`).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -72,30 +73,36 @@ pub struct RunDivergence {
 }
 
 /// Checks whether two runs share identical deterministic simulation inputs (`seed`, `scenario`,
-/// `manifest_version`) before tick-by-tick comparison (`docs/logic/18.1`).
+/// manifest, engine versions and enabled modules) before tick-by-tick comparison (`docs/logic/18.1`).
 pub fn metadata_compatible(a: &RunMetadata, b: &RunMetadata) -> bool {
     a.seed == b.seed
         && a.scenario == b.scenario
         && a.manifest_version == b.manifest_version
+        && a.versions == b.versions
+        && a.modules.iter().collect::<BTreeSet<_>>() == b.modules.iter().collect()
 }
 
 /// Compares two runs (e.g. headless vs 30/60/120 fps), reporting discrete owner mismatches
 /// first and checking continuous error against `continuous_tol` (`docs/logic/18.1`).
+/// Returns an error when the recorded simulation inputs are incompatible.
 pub fn compare_runs(
     reference: &ComparableRun,
     candidate: &ComparableRun,
     continuous_tol: f32,
-) -> Option<RunDivergence> {
+) -> Result<Option<RunDivergence>, ValidationError> {
+    if !metadata_compatible(&reference.meta, &candidate.meta) {
+        return Err(ValidationError::Failed("incompatible replay metadata".into()));
+    }
     let min_len = reference.ticks.len().min(candidate.ticks.len());
     for i in 0..min_len {
         let a = &reference.ticks[i];
         let b = &candidate.ticks[i];
         if a.tick != b.tick {
-            return Some(RunDivergence {
+            return Ok(Some(RunDivergence {
                 tick: a.tick,
                 mismatched_owners: vec![],
                 continuous_error: f32::INFINITY,
-            });
+            }));
         }
         let mut mismatched = Vec::new();
         for (&sys, &da) in &a.owner_digests {
@@ -110,11 +117,11 @@ pub fn compare_runs(
         }
         let err = (a.continuous_sample - b.continuous_sample).abs();
         if !mismatched.is_empty() || a.world_digest != b.world_digest || !err.is_finite() || err > continuous_tol {
-            return Some(RunDivergence {
+            return Ok(Some(RunDivergence {
                 tick: a.tick,
                 mismatched_owners: mismatched,
                 continuous_error: err,
-            });
+            }));
         }
     }
     if reference.ticks.len() != candidate.ticks.len() {
@@ -123,11 +130,11 @@ pub fn compare_runs(
             .get(min_len)
             .or_else(|| candidate.ticks.get(min_len))
             .map_or(0, |r| r.tick);
-        return Some(RunDivergence {
+        return Ok(Some(RunDivergence {
             tick,
             mismatched_owners: vec![],
             continuous_error: f32::INFINITY,
-        });
+        }));
     }
-    None
+    Ok(None)
 }
