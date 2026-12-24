@@ -1,0 +1,16 @@
+closed 960x540 | 120 fenced frames | p50 35.44 ms | p95 38.73 ms | max 43.12 ms
+Mali-G57 MC2 Vulkan | FrameStats { visible: 65, draw_calls: 16, shadow_casters: 33, dropped_point_lights: 0, cluster_overflow: 0 } | main.ppm
+closed 960x540 | 120 fenced frames | p50 33.37 ms | p95 45.03 ms | max 46.36 ms
+Mali-G57 MC2 Vulkan | FrameStats { visible: 47, draw_calls: 16, shadow_casters: 28, dropped_point_lights: 0, cluster_overflow: 0 } | after.ppm
+low 960x540 | 120 fenced frames | p50 27.67 ms | p95 28.70 ms | max 31.91 ms
+Mali-G57 MC2 Vulkan | FrameStats { visible: 65, draw_calls: 16, shadow_casters: 33, dropped_point_lights: 0, cluster_overflow: 0 } | mainlow.ppm
+low 960x540 | 120 fenced frames | p50 18.95 ms | p95 20.76 ms | max 28.39 ms
+Mali-G57 MC2 Vulkan | FrameStats { visible: 47, draw_calls: 16, shadow_casters: 28, dropped_point_lights: 0, cluster_overflow: 0 } | low.ppm
+low 960x540 | 120 fenced frames | p50 19.07 ms | p95 20.21 ms | max 30.22 ms
+Mali-G57 MC2 Vulkan | FrameStats { visible: 47, draw_calls: 16, shadow_casters: 28, dropped_point_lights: 0, cluster_overflow: 0 } | low.ppm
+low 960x540 | 120 fenced frames | p50 27.76 ms | p95 29.40 ms | max 32.37 ms
+Mali-G57 MC2 Vulkan | FrameStats { visible: 65, draw_calls: 16, shadow_casters: 33, dropped_point_lights: 0, cluster_overflow: 0 } | mainlow.ppm
+closed 960x540 | 120 fenced frames | p50 33.99 ms | p95 38.91 ms | max 42.55 ms
+Mali-G57 MC2 Vulkan | FrameStats { visible: 47, draw_calls: 16, shadow_casters: 28, dropped_point_lights: 0, cluster_overflow: 0 } | after.ppm
+closed 960x540 | 120 fenced frames | p50 35.41 ms | p95 38.07 ms | max 41.19 ms
+Mali-G57 MC2 Vulkan | FrameStats { visible: 65, draw_calls: 16, shadow_casters: 33, dropped_point_lights: 0, cluster_overflow: 0 } | main.ppm
