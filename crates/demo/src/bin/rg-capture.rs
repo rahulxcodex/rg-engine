@@ -9,8 +9,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     use std::{io::Write, sync::Arc};
 
+    let bench = std::env::args().any(|arg| arg == "--bench");
     let software = std::env::args().any(|arg| arg == "--software");
-    let mut args = std::env::args().skip(1).filter(|arg| arg != "--software");
+    let mut args = std::env::args()
+        .skip(1)
+        .filter(|arg| arg != "--software" && arg != "--bench");
     let path = args.next().unwrap_or_else(|| "room.ppm".into());
     let scenario = args.next().unwrap_or_else(|| "closed".into());
     if !matches!(
@@ -19,7 +22,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ) || args.next().is_some()
     {
         return Err(
-            "usage: rg-capture [--software] [path.ppm] [closed|open|smoke|optic|low|cluster|restore]"
+            "usage: rg-capture [--bench] [--software] [path.ppm] [closed|open|smoke|optic|low|cluster|restore]"
                 .into(),
         );
     }
@@ -93,6 +96,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         },
     )?;
     let validation = device.push_error_scope(wgpu::ErrorFilter::Validation);
+    if bench {
+        // Fence each submission. Exclude setup, pipeline warmup and pixel readback.
+        let mut samples = Vec::with_capacity(120);
+        for i in 0..150 {
+            let start = std::time::Instant::now();
+            renderer.render(target.output(), None, &frame, 1.0)?;
+            device.poll(wgpu::PollType::wait_indefinitely())?;
+            if i >= 30 {
+                samples.push(start.elapsed().as_secs_f64() * 1000.0);
+            }
+        }
+        samples.sort_by(f64::total_cmp);
+        println!(
+            "{scenario} {width}x{height} | 120 fenced frames | p50 {:.2} ms | p95 {:.2} ms | max {:.2} ms",
+            samples[59], samples[113], samples[119]
+        );
+    }
     let stats = renderer.render(target.output(), None, &frame, 1.0)?;
     let (sender, receive) = std::sync::mpsc::channel();
     target.read(&device, renderer.queue(), move |pixels| {
