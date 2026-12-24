@@ -1,3 +1,4 @@
+import { MobileResolution } from "./resolution.mjs";
 import init, { WebRoom } from "./pkg/rg_demo.js";
 
 const canvas = document.querySelector("#room");
@@ -22,6 +23,7 @@ const held = new Map();
 const presses = new Uint8Array(3);
 let toggles = 0;
 let zoomMouse = 0;
+const resolution = new MobileResolution();
 let lowQuality = false;
 let qualityDirty = false;
 let lastTime;
@@ -111,6 +113,7 @@ for (const button of document.querySelectorAll("[data-toggle]")) {
         else if (name === "quality") {
             lowQuality = !lowQuality;
             qualityDirty = true;
+            resolution.reset();
             button.setAttribute("aria-pressed", lowQuality);
         } else {
             const flag = name === "optic" ? bit.optic | bit.zoom : bit[name];
@@ -161,7 +164,9 @@ for (const button of document.querySelectorAll("[data-hold]")) {
 async function frame(time) {
     const delta = lastTime === undefined ? 0 : time - lastTime;
     lastTime = time;
-    const scale = readback ? Math.min(1, 1024 / Math.max(1, canvas.clientWidth)) : Math.min(devicePixelRatio, 1.75);
+    const scale = readback ? Math.min(1, 1024 / Math.max(1, canvas.clientWidth))
+        : touch ? resolution.scale(canvas.clientWidth, canvas.clientHeight, devicePixelRatio)
+        : Math.min(devicePixelRatio, 1.75);
     const width = Math.round(canvas.clientWidth * scale);
     const height = Math.round(canvas.clientHeight * scale);
     let touches = 0;
@@ -187,6 +192,7 @@ async function frame(time) {
         }
         const visible = room.frame(delta, width, height, x, y, yaw, pitch, mask, presses);
         presses.fill(0);
+        if (touch && !readback && !document.hidden) resolution.observe(delta, visible > 0);
         if (visible > 0) canvas.dataset.visible = visible;
         canvas.dataset.tick = room.tick();
         checkpoint.hidden = !room.checkpoint();
