@@ -48,7 +48,9 @@ The release WebAssembly build and resolution controller tests passed. A live pho
 
 GitHub Actions ran 213 tests successfully with one ignored, and passed formatting, Clippy, deterministic replays and the Android, Windows and WebAssembly compile checks on 3b84db8.
 
-Native Windows GNU test executables linked after the DLL export fix, but the graphics-linked tests exited with an access violation at startup. Treat Windows graphics as unverified.
+The Windows PC rendered the room on the Intel UHD Graphics 620 via Direct3D 12, with dynamics enabled. The four software D3D12 image tests matched the Linux goldens when run serially. Parallel captures crashed on this host, so the test binary serializes GPU capture on Windows. This does not serialize gameplay. Use GNU Binutils with the Windows GNU toolchain. Mixing LLVM dlltool with the bundled GNU linker produced startup crashes here. Rebuilding the Windows dependencies with GNU dlltool and GNU as cleared those crashes.
+
+![Windows Direct3D 12 capture](windows.png)
 
 All 39 Windows infrastructure tests passed after fixing save flushes. The Windows backend flushes file contents with a writable handle and checks that the parent directory still exists. It cannot promise Unix-style directory metadata persistence after power loss. The existing directory sync remains on other platforms.
 

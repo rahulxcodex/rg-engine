@@ -228,7 +228,15 @@ fn render_scenario_rgb(scenario: &str) -> Vec<u8> {
 }
 
 fn check_reference(scenario: &str) {
+    // Concurrent software D3D12 device creation crashed on our Windows host.
+    // Serialize only this test binary's GPU work. Keep all pixel checks intact.
+    #[cfg(windows)]
+    static CAPTURE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    #[cfg(windows)]
+    let guard = CAPTURE.lock().unwrap_or_else(|e| e.into_inner());
     let actual_rgb = render_scenario_rgb(scenario);
+    #[cfg(windows)]
+    drop(guard);
     let ref_path = reference_dir().join(format!("{scenario}.ppm"));
     if std::env::var_os("RG_UPDATE_REFERENCES").is_some() {
         std::fs::create_dir_all(reference_dir()).expect("create reference dir");
