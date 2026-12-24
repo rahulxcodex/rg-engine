@@ -146,18 +146,14 @@ fn sample_shadow_cascade(world: vec3f, normal: vec3f, light: vec3f, cascade: u32
         }
         return visibility / 16.0;
     }
-    for (var y = -1; y <= 1; y += 1) {
-        for (var x = -1; x <= 1; x += 1) {
-            visibility += textureSampleCompareLevel(
-                shadow_map,
-                shadow_sampler,
-                uv + texel * vec2f(f32(x), f32(y)),
-                i32(cascade),
-                biased
-            );
+    // Four bilinear comparison footprints cover the central 3x3 texels.
+    for (var y = -1; y <= 1; y += 2) {
+        for (var x = -1; x <= 1; x += 2) {
+            visibility += textureSampleCompareLevel(shadow_map, shadow_sampler,
+                uv + 0.625 * texel * vec2f(f32(x), f32(y)), i32(cascade), biased);
         }
     }
-    return visibility / 9.0;
+    return visibility * 0.25;
 }
 
 fn shadow_visibility(world: vec3f, normal: vec3f, light: vec3f) -> f32 {
@@ -256,14 +252,17 @@ fn evaluate_light(n: vec3f, v: vec3f, l: vec3f, color: vec3f, metal: f32, rough:
 }
 
 fn shade_surface(input: Varying, base: vec4f) -> vec4f {
-    let map_normal = textureSample(normal_map, material_sampler, input.uv).xyz * 2.0 - 1.0;
     let n = try_normalize(input.normal, vec3f(0.0, 1.0, 0.0));
-    let t_ortho = input.tangent.xyz - n * dot(n, input.tangent.xyz);
-    let fallback_t = select(vec3f(0.0, 0.0, 1.0), vec3f(1.0, 0.0, 0.0), abs(n.x) < 0.9);
-    let t = try_normalize(t_ortho, try_normalize(cross(fallback_t, n), vec3f(1.0, 0.0, 0.0)));
-    let b = cross(n, t) * input.tangent.w;
-    let mapped = try_normalize(mat3x3f(t, b, n) * map_normal, n);
-    let normal = try_normalize(mix(n, mapped, clamp(material.surface.w, 0.0, 1.0)), n);
+    var normal = n;
+    if material.surface.w > 0.5 {
+        let map_normal = textureSample(normal_map, material_sampler, input.uv).xyz * 2.0 - 1.0;
+        let t_ortho = input.tangent.xyz - n * dot(n, input.tangent.xyz);
+        let fallback_t = select(vec3f(0.0, 0.0, 1.0), vec3f(1.0, 0.0, 0.0), abs(n.x) < 0.9);
+        let t = try_normalize(t_ortho, try_normalize(cross(fallback_t, n), vec3f(1.0, 0.0, 0.0)));
+        let b = cross(n, t) * input.tangent.w;
+        let mapped = try_normalize(mat3x3f(t, b, n) * map_normal, n);
+        normal = mapped;
+    }
     let v = try_normalize(frame.eye.xyz - input.world, vec3f(0.0, 0.0, 1.0));
     let nv = max(dot(normal, v), 0.0001);
     let direction = frame.sun_direction.xyz;
@@ -282,11 +281,13 @@ fn shade_surface(input: Varying, base: vec4f) -> vec4f {
 
     var radiance_diff = diffuse_ambient + material.emissive.xyz;
     var radiance_spec = specular_ambient;
-    let sun_vis = shadow_visibility(input.world, normal, direction);
-    let sun_eval = evaluate_light(normal, v, direction, base.rgb, metallic, roughness);
-    let sun_scale = frame.sun_intensity.xyz * sun_vis;
-    radiance_diff += sun_eval.diffuse * sun_scale;
-    radiance_spec += sun_eval.specular * sun_scale;
+    if dot(normal, direction) > 0.0 {
+        let sun_vis = shadow_visibility(input.world, normal, direction);
+        let sun_eval = evaluate_light(normal, v, direction, base.rgb, metallic, roughness);
+        let sun_scale = frame.sun_intensity.xyz * sun_vis;
+        radiance_diff += sun_eval.diffuse * sun_scale;
+        radiance_spec += sun_eval.specular * sun_scale;
+    }
 
     var indices = array<u32, 8>(input.lights.x, input.lights.y, input.lights.z, input.lights.w,
         0xffffffffu, 0xffffffffu, 0xffffffffu, 0xffffffffu);
@@ -299,11 +300,12 @@ fn shade_surface(input: Varying, base: vec4f) -> vec4f {
     }
     for (var i = 0u; i < 8u; i += 1u) {
         let index = indices[i];
-        if index >= 64u { continue; }
+        if index >= 64u { break; }
         let light = frame.points[index];
         let offset = light.position_range.xyz - input.world;
         let distance2 = dot(offset, offset);
         let ratio = distance2 / (light.position_range.w * light.position_range.w);
+        if ratio >= 1.0 { continue; }
         let cutoff = max(1.0 - ratio * ratio, 0.0);
         let attenuation = cutoff * cutoff / max(distance2, 0.05);
         let l = offset * inverseSqrt(max(distance2, 0.000001));

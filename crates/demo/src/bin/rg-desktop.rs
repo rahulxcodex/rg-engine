@@ -243,6 +243,7 @@ mod desktop {
                                 RenderSettings {
                                     render_scale: 0.55,
                                     shadow_size: 512,
+                                    bloom: 0.0,
                                     ..Default::default()
                                 }
                             } else {
