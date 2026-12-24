@@ -42,7 +42,13 @@ The headless room and bot crossed the checkpoint with matching results at 30, 60
 
 ## Other platforms
 
-The release WebAssembly build and resolution controller tests passed. A live phone browser test is still needed. Windows Chromium did not expose a WebGPU adapter in the headless test environment. Native Windows GNU test executables linked after the DLL export fix, but the graphics-linked tests exited with an access violation at startup. Treat Windows graphics as unverified.
+The release WebAssembly build and resolution controller tests passed. A live phone browser test is still needed. The bundled headless Chromium shell did not expose a WebGPU adapter on this PC. With installed Chrome, the keyboard checkpoint run, simulated touch readback and a high-DPI direct touch run all passed. Run `$env:RG_BROWSER_CHANNEL="chrome"` then `py scripts/browser_smoke.py` in PowerShell after building the web package. The touch checks simulate a phone on the PC.
+
+![Touch controls in installed Chrome on Windows](touch.png)
+
+GitHub Actions ran 213 tests successfully with one ignored, and passed formatting, Clippy, deterministic replays and the Android, Windows and WebAssembly compile checks on 3b84db8.
+
+Native Windows GNU test executables linked after the DLL export fix, but the graphics-linked tests exited with an access violation at startup. Treat Windows graphics as unverified.
 
 All 39 Windows infrastructure tests passed after fixing save flushes. The Windows backend flushes file contents with a writable handle and checks that the parent directory still exists. It cannot promise Unix-style directory metadata persistence after power loss. The existing directory sync remains on other platforms.
 
