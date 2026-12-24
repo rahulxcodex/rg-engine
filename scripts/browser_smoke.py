@@ -2,6 +2,7 @@
 
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from os import getenv
 from pathlib import Path
 from shutil import which
 from threading import Thread
@@ -21,8 +22,10 @@ def check_pixels(canvas):
 
 
 def exercise(browser, url, mobile):
+    direct_touch = mobile and "readback=0" in url
     page = browser.new_page(
-        viewport={"width": 640, "height": 360},
+        device_scale_factor=3 if direct_touch else 1,
+        viewport={"width": 840 if direct_touch else 640, "height": 460 if direct_touch else 360},
         has_touch=mobile,
         is_mobile=mobile,
     )
@@ -39,6 +42,10 @@ def exercise(browser, url, mobile):
         if mode == "readback":
             page.wait_for_function("Number(document.querySelector('#room').dataset.presented) >= 2")
             check_pixels(canvas)
+        if direct_touch:
+            assert mode == "direct"
+            # Rounding each dimension may add a partial row or column.
+            assert canvas.evaluate("c => c.width * c.height <= 923000 && c.width * c.height > 0")
         if mobile:
             page.tap("#enter")
             box = page.locator("#stick").bounding_box()
@@ -70,7 +77,7 @@ def exercise(browser, url, mobile):
             page.wait_for_function("document.querySelector('#room').width === 512")
             check_pixels(canvas)
         assert not errors, errors
-        name = "touch" if mobile else "keyboard"
+        name = "direct-touch" if direct_touch else "touch" if mobile else "keyboard"
         page.screenshot(path=ROOT / "target" / f"browser-{name}.png")
         print(name, mode, canvas.evaluate("c => ({...c.dataset})"))
     finally:
@@ -85,7 +92,10 @@ def main():
     handler = partial(SimpleHTTPRequestHandler, directory=str(ROOT / "web"))
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
         Thread(target=server.serve_forever, daemon=True).start()
-        browser = pw.chromium.launch(
+        # Installed Chrome can use the hardware adapter on Windows machines
+        # where the bundled headless shell exposes no WebGPU adapter.
+        channel = getenv("RG_BROWSER_CHANNEL")
+        browser = pw.chromium.launch(channel=channel) if channel else pw.chromium.launch(
             executable_path=which("chromium"),
             args=["--enable-unsafe-webgpu", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
         )
@@ -93,6 +103,8 @@ def main():
             url = f"http://127.0.0.1:{server.server_port}/"
             exercise(browser, url, False)
             exercise(browser, url + "?readback=1", True)
+            if channel:
+                exercise(browser, url + "?readback=0", True)
         finally:
             browser.close()
             server.shutdown()

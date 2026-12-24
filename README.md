@@ -6,6 +6,8 @@ The runtime includes a GPU-free 60 Hz physics library, a custom wgpu renderer, a
 
 See the [release review and test instructions](docs/release-review.md) for a checklist covering all 85 plan sections, current limitations, and free hardware and browser checks.
 
+[Physical Android results, before and after images, and profiling instructions](docs/mobile-rendering/README.md)
+
 ## Run the reference room
 
 ```sh

@@ -49,7 +49,6 @@ pub fn room_assets() -> Result<RenderAssets, RenderError> {
                 } else {
                     AlphaMode::Opaque
                 },
-                ..Default::default()
             },
         )?;
     }

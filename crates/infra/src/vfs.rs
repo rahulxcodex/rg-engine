@@ -431,6 +431,20 @@ impl FsStorageBackend {
         Ok(canon_parent)
     }
 
+    // Windows does not support Unix-style directory fsync through File::open.
+    // Flush file contents on writable handles, and verify the parent still exists.
+    // This does not guarantee directory metadata persistence after a power loss.
+    #[cfg(windows)]
+    fn sync_dir(dir: &std::path::Path) -> Result<(), InfraError> {
+        let metadata = std::fs::metadata(dir)
+            .map_err(|e| InfraError::Storage(format!("failed to inspect directory: {e}")))?;
+        if !metadata.is_dir() {
+            return Err(InfraError::Storage("sync target is not a directory".into()));
+        }
+        Ok(())
+    }
+
+    #[cfg(not(windows))]
     fn sync_dir(dir: &std::path::Path) -> Result<(), InfraError> {
         let handle = std::fs::File::open(dir)
             .map_err(|e| InfraError::Storage(format!("failed to open directory for sync: {e}")))?;
@@ -705,7 +719,11 @@ impl StorageBackend for FsStorageBackend {
         if let Some(files) = self.dirty_files.get_mut(&mount) {
             let pending: Vec<std::path::PathBuf> = files.iter().cloned().collect();
             for path in pending {
-                match std::fs::File::open(&path) {
+                #[cfg(windows)]
+                let handle = std::fs::OpenOptions::new().write(true).open(&path);
+                #[cfg(not(windows))]
+                let handle = std::fs::File::open(&path);
+                match handle {
                     Ok(f) => {
                         f.sync_all().map_err(|e| {
                             InfraError::Storage(format!(
