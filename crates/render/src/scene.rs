@@ -616,6 +616,15 @@ pub struct HiZBuffer {
     revision: u64,
 }
 
+// Unknown coverage cannot establish occlusion, even at mip level zero.
+fn conservative_depth(value: f32) -> f32 {
+    if (0.0..=1.0).contains(&value) {
+        value
+    } else {
+        1.0
+    }
+}
+
 impl HiZBuffer {
     /// Creates an empty (invalidated) Hi-Z tile grid.
     pub fn new(width: usize, height: usize) -> Self {
@@ -638,14 +647,11 @@ impl HiZBuffer {
     /// Builds conservative max-depth tiles from an opaque depth buffer of size `width * height`.
     pub fn build(&mut self, opaque_depth: &[f32]) -> Result<(), RenderError> {
         if opaque_depth.len() != self.width * self.height {
+            self.invalidate();
             return Err(RenderError::Invalid("Hi-Z depth buffer length mismatch"));
         }
         for (dst, &src) in self.depth.iter_mut().zip(opaque_depth) {
-            *dst = if src.is_finite() {
-                src.clamp(0.0, 1.0)
-            } else {
-                1.0
-            };
+            *dst = conservative_depth(src);
         }
         self.valid = true;
         self.revision = self.revision.saturating_add(1);
@@ -662,19 +668,19 @@ impl HiZBuffer {
         nearest_depth: f32,
         bias: f32,
     ) -> bool {
-        if !self.valid || !nearest_depth.is_finite() || !bias.is_finite() {
-            return false;
-        }
-        let x0 = min_x.min(self.width - 1);
-        let y0 = min_y.min(self.height - 1);
-        let x1 = max_x.min(self.width - 1);
-        let y1 = max_y.min(self.height - 1);
-        if x1 < x0 || y1 < y0 {
+        if !self.valid
+            || !(0.0..=1.0).contains(&nearest_depth)
+            || !bias.is_finite()
+            || max_x >= self.width
+            || max_y >= self.height
+            || min_x > max_x
+            || min_y > max_y
+        {
             return false;
         }
         let mut max_covering = 0.0f32;
-        for y in y0..=y1 {
-            for x in x0..=x1 {
+        for y in min_y..=max_y {
+            for x in min_x..=max_x {
                 max_covering = max_covering.max(self.depth[y * self.width + x]);
             }
         }
@@ -853,6 +859,26 @@ mod tests {
     }
 
     #[test]
+    fn unknown_depth_never_hides_visible_geometry() {
+        let mut buffer = HiZBuffer::new(3, 1);
+        for bad in [f32::NAN, f32::NEG_INFINITY, -0.1, 1.1] {
+            let depth = [0.2, 0.3, bad];
+            buffer.build(&depth).unwrap();
+            let pyramid = HiZPyramid::build(3, 1, &depth);
+            assert!(pyramid.is_occluded(0, 0, 1, 0, 0.7));
+            for x in [0, 2] {
+                assert!(!pyramid.is_occluded(x, 0, 2, 0, 0.7));
+                assert!(!buffer.is_occluded(x, 0, 2, 0, 0.7, 0.0));
+            }
+        }
+        assert!(!HiZPyramid::build(usize::MAX, 2, &[]).is_occluded(0, 0, 0, 0, 0.9));
+        buffer.build(&[0.1; 3]).unwrap();
+        assert!(!buffer.is_occluded(0, 0, 3, 0, 0.7, 0.0));
+        assert!(buffer.build(&[]).is_err());
+        assert!(!buffer.is_occluded(0, 0, 0, 0, 0.7, 0.0));
+    }
+
+    #[test]
     fn hiz_pyramid_max_reduction_occludes_only_strictly_behind_tiles() {
         let mut hiz = HiZPyramid::build(4, 4, &[0.5; 16]);
         assert!(hiz.is_occluded(0, 0, 3, 3, 0.7));
@@ -873,13 +899,26 @@ pub struct HiZPyramid {
 impl HiZPyramid {
     /// Builds a max-depth mip chain from opaque scene depth `[0.0, 1.0]`.
     pub fn build(width: usize, height: usize, depth: &[f32]) -> Self {
-        if width == 0 || height == 0 || depth.len() < width * height {
+        if width == 0
+            || height == 0
+            || width
+                .checked_mul(height)
+                .is_none_or(|len| len > depth.len())
+        {
             return Self {
                 mips: Vec::new(),
                 valid: false,
             };
         }
-        let mut mips = vec![(width, height, depth[..width * height].to_vec())];
+        let mut mips = vec![(
+            width,
+            height,
+            depth[..width * height]
+                .iter()
+                .copied()
+                .map(conservative_depth)
+                .collect::<Vec<_>>(),
+        )];
         while let Some(&(w, h, ref prev)) = mips.last() {
             if w <= 1 && h <= 1 {
                 break;
@@ -894,13 +933,7 @@ impl HiZPyramid {
                         for dx in 0..2 {
                             let sx = (x * 2 + dx).min(w - 1);
                             let sy = (y * 2 + dy).min(h - 1);
-                            let v = prev[sy * w + sx];
-                            // Missing/non-finite depth stays conservative (1.0 = unoccluded).
-                            m = m.max(if v.is_finite() {
-                                v.clamp(0.0, 1.0)
-                            } else {
-                                1.0
-                            });
+                            m = m.max(prev[sy * w + sx]);
                         }
                     }
                     next[y * nw + x] = m;
@@ -926,7 +959,7 @@ impl HiZPyramid {
         max_y: usize,
         nearest_depth: f32,
     ) -> bool {
-        if !self.valid || self.mips.is_empty() || !nearest_depth.is_finite() {
+        if !self.valid || self.mips.is_empty() || !(0.0..=1.0).contains(&nearest_depth) {
             return false;
         }
         let (w0, h0, _) = self.mips[0];

@@ -145,7 +145,7 @@ impl RespawnQueue {
         wave_period_ticks: u64,
     ) {
         let period = wave_period_ticks.max(1);
-        let due_tick = ((now_tick / period) + 1) * period;
+        let due_tick = now_tick.saturating_add(period - now_tick % period);
         self.queue.insert(PendingRespawn {
             due_tick,
             seat,

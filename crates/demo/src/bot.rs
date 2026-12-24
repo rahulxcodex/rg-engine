@@ -70,11 +70,14 @@ pub fn bot_replay(render_rate: u32) -> Result<Replay, PhysicsError> {
         let goal = match guard.goal(frame.tick) {
             Goal::Patrol(point) | Goal::Investigate(point) => point,
         };
+        let current = navigation
+            .nearest(frame.feet)
+            .ok_or(PhysicsError::InvalidInput)?;
         let next_waypoint = navigation
-            .route(APPROACH, goal, 2)
+            .route(current, goal, 2)
             .map_err(|_| PhysicsError::InvalidInput)?
             .and_then(|route| route.get(1).copied())
-            .unwrap_or(APPROACH);
+            .unwrap_or(current);
         let target = navigation
             .position(next_waypoint)
             .ok_or(PhysicsError::InvalidInput)?;

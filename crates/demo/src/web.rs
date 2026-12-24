@@ -1,5 +1,5 @@
 use crate::{
-    Input, Room,
+    Input, PendingPresses, Room,
     presentation::{ViewOptions, room_assets, room_view},
 };
 use glam::Vec2;
@@ -25,7 +25,7 @@ pub struct WebRoom {
     room: Room,
     graphics: BrowserGraphics,
     clock: FixedClock,
-    pending_presses: [u8; 3],
+    pending_presses: PendingPresses,
 }
 
 #[wasm_bindgen]
@@ -62,7 +62,7 @@ impl WebRoom {
             room: Room::new().map_err(js_error)?,
             graphics,
             clock: FixedClock::default(),
-            pending_presses: [0; 3],
+            pending_presses: PendingPresses::default(),
         })
     }
 
@@ -88,14 +88,11 @@ impl WebRoom {
         {
             return Err(JsValue::from_str("Invalid frame input"));
         }
-        if presses.len() != self.pending_presses.len() {
-            return Err(JsValue::from_str(
-                "Expected jump, door and lift press counts",
-            ));
-        }
-        for (pending, count) in self.pending_presses.iter_mut().zip(presses) {
-            *pending = pending.saturating_add(*count);
-        }
+        self.pending_presses.enqueue(
+            presses
+                .try_into()
+                .map_err(|_| JsValue::from_str("Expected jump, door and lift press counts"))?,
+        );
         let advance = self
             .clock
             .advance(Duration::from_secs_f64(delta_ms.min(1000.0) / 1000.0));
@@ -103,7 +100,7 @@ impl WebRoom {
             self.clear_presses();
         }
         for _ in 0..advance.ticks {
-            let [jump, door, lift] = self.pending_presses.map(|count| count > 0);
+            let [jump, door, lift] = self.pending_presses.take_tick();
             self.room
                 .tick(Input {
                     movement: Vec2::new(strafe, forward),
@@ -116,9 +113,6 @@ impl WebRoom {
                     toggle_lift: lift,
                 })
                 .map_err(js_error)?;
-            for pending in &mut self.pending_presses {
-                *pending = pending.saturating_sub(1);
-            }
         }
         if width == 0 || height == 0 {
             return Ok(0);
@@ -140,7 +134,7 @@ impl WebRoom {
     }
 
     pub fn clear_presses(&mut self) {
-        self.pending_presses = [0; 3];
+        self.pending_presses.clear();
     }
 
     pub fn set_low_quality(&mut self, enabled: bool) -> Result<(), JsValue> {
@@ -168,13 +162,20 @@ impl WebRoom {
         .map_err(js_error)
     }
 
-    pub fn take_pixels(&mut self) -> wasm_bindgen::Clamped<Vec<u8>> {
+    pub fn take_pixels(&mut self, width: u32, height: u32) -> wasm_bindgen::Clamped<Vec<u8>> {
         let BrowserGraphics::Readback(readback) = &mut self.graphics else {
             return wasm_bindgen::Clamped(Vec::new());
         };
         let mut image = readback.image.lock().unwrap();
         match std::mem::take(&mut *image) {
-            Pixels::Ready(pixels) => wasm_bindgen::Clamped(pixels),
+            Pixels::Ready(pixels) => {
+                // A rotation can preserve the pixel count while changing row stride.
+                let matches = readback.target.as_ref().is_some_and(|target| {
+                    let output = target.output();
+                    (output.width, output.height) == (width, height)
+                });
+                wasm_bindgen::Clamped(if matches { pixels } else { Vec::new() })
+            }
             waiting => {
                 *image = waiting;
                 wasm_bindgen::Clamped(Vec::new())

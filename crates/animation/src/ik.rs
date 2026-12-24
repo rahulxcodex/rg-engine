@@ -102,12 +102,15 @@ pub fn solve_fabrik(
     let root = points[0];
     let to_target = target - root;
     let dist = to_target.length();
+    if !dist.is_finite() || !total_len.is_finite() {
+        return Err(AnimationError::Invalid("unrepresentable FABRIK distance"));
+    }
     if dist >= total_len {
         let dir = to_target.try_normalize().unwrap_or(Vec3::Y);
         for i in 0..lengths.len() {
             points[i + 1] = points[i] + dir * lengths[i];
         }
-        return Ok(false);
+        return Ok(points[points.len() - 1].distance(target) <= tolerance);
     }
     let last = points.len() - 1;
     for _ in 0..max_iterations.max(1) {
@@ -388,5 +391,25 @@ impl SharedActionClock {
             return 0.0;
         }
         ((current_tick - self.start_tick) as f32 / self.duration_ticks as f32).clamp(0.0, 1.0)
+    }
+}
+
+#[cfg(test)]
+mod fabrik_tests {
+    use super::*;
+
+    #[test]
+    fn full_extension_respects_tolerance_and_preserves_lengths() {
+        let mut chain = [Vec3::ZERO, Vec3::Y, Vec3::Y * 2.0];
+        for (distance, reached) in [(2.0, true), (2.001, true), (2.1, false)] {
+            assert_eq!(
+                solve_fabrik(&mut chain, Vec3::X * distance, 0.01, 4).unwrap(),
+                reached
+            );
+            assert_eq!(chain, [Vec3::ZERO, Vec3::X, Vec3::X * 2.0]);
+        }
+        let before = chain;
+        assert!(solve_fabrik(&mut chain, Vec3::splat(f32::MAX), 0.01, 4).is_err());
+        assert_eq!(chain, before);
     }
 }

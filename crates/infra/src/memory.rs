@@ -459,6 +459,9 @@ impl<T> RotatingFrameArenas<T> {
             .slots
             .get_mut(slot_idx)
             .ok_or(InfraError::Invalid("invalid arena slot"))?;
+        if slot.cpu_readers != 0 || slot.gpu_fence.is_some() {
+            return Err(InfraError::Invalid("frame arena is in use"));
+        }
         if slot.items.len() >= slot.capacity {
             return Err(InfraError::BudgetExhausted {
                 pool: "frame_arena".into(),
@@ -488,7 +491,7 @@ impl<T> RotatingFrameArenas<T> {
     /// Attaches a GPU submission fence guarding `slot_idx` until completion.
     pub fn tag_gpu_fence(&mut self, slot_idx: usize, fence: u64) {
         if let Some(slot) = self.slots.get_mut(slot_idx) {
-            slot.gpu_fence = Some(fence);
+            slot.gpu_fence = Some(slot.gpu_fence.map_or(fence, |previous| previous.max(fence)));
         }
     }
 
@@ -531,13 +534,18 @@ mod tests {
         let a = arenas.begin_frame().unwrap();
         arenas.push(a, 10).unwrap();
         arenas.add_cpu_reader(a);
+        assert!(arenas.push(a, 20).is_err());
         arenas.tag_gpu_fence(a, 5);
+        arenas.tag_gpu_fence(a, 2);
+        arenas.notify_gpu_fence_completed(2);
 
         let b = arenas.begin_frame().unwrap();
         arenas.tag_gpu_fence(b, 6);
         assert!(arenas.begin_frame().is_err());
 
         arenas.release_cpu_reader(a);
+        assert!(arenas.push(a, 30).is_err());
+        assert_eq!(arenas.items(a).unwrap(), &[10]);
         assert!(arenas.begin_frame().is_err());
 
         arenas.notify_gpu_fence_completed(5);

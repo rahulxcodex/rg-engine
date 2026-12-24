@@ -99,8 +99,8 @@ pub fn build_fixture(
     (sockets, routes)
 }
 
-/// Executes the full Watchdog fixture matrix across all 3 reference layouts (`Courtyard`,
-/// `SplitLevel`, `Loop`): `3 × 36 placements × 225 role-lineup pairs = 24,300` rule checks.
+/// Counts static candidates in the Watchdog fixture matrix across all 3 reference layouts (`Courtyard`,
+/// `SplitLevel`, `Loop`): `3 × 36 placements × 225 role-lineup pairs = 24,300` candidates. No geometry or match simulation is executed.
 pub fn run_watchdog_matrix_24300() -> usize {
     let lineups = rg_tools::validators::generate_role_lineups(6, 4);
     let mut checked = 0usize;

@@ -3,7 +3,7 @@ mod desktop {
     use glam::Vec2;
     use rg_core::FixedClock;
     use rg_demo::{
-        Input, Room,
+        Input, PendingPresses, Room,
         presentation::{ViewOptions, room_assets, room_view},
     };
     use rg_render::{RenderError, RenderSettings, SurfaceRenderer, graphics_instance};
@@ -27,9 +27,7 @@ mod desktop {
             error: None,
             last: Instant::now(),
             keys: HashSet::new(),
-            jump: false,
-            door: false,
-            lift: false,
+            pending: PendingPresses::default(),
             captured: false,
             zoom: false,
             smoke: false,
@@ -52,9 +50,7 @@ mod desktop {
         error: Option<String>,
         last: Instant,
         keys: HashSet<KeyCode>,
-        jump: bool,
-        door: bool,
-        lift: bool,
+        pending: PendingPresses,
         captured: bool,
         zoom: bool,
         smoke: bool,
@@ -71,9 +67,7 @@ mod desktop {
 
         fn clear_input(&mut self) {
             self.keys.clear();
-            self.jump = false;
-            self.door = false;
-            self.lift = false;
+            self.pending.clear();
             self.zoom = false;
         }
 
@@ -107,9 +101,7 @@ mod desktop {
             let step = self.clock.advance(now.duration_since(self.last));
             self.last = now;
             if step.paused {
-                self.jump = false;
-                self.door = false;
-                self.lift = false;
+                self.pending.clear();
             }
             let pressed = |key| f32::from(self.keys.contains(&key));
             let movement = Vec2::new(
@@ -117,6 +109,7 @@ mod desktop {
                 pressed(KeyCode::KeyW) - pressed(KeyCode::KeyS),
             );
             for _ in 0..step.ticks {
+                let [jump, door, lift] = self.pending.take_tick();
                 self.room.tick(Input {
                     movement,
                     yaw: self.look.x,
@@ -124,9 +117,9 @@ mod desktop {
                     crouch: self.keys.contains(&KeyCode::KeyC),
                     sprint: self.keys.contains(&KeyCode::ShiftLeft)
                         || self.keys.contains(&KeyCode::ShiftRight),
-                    jump: std::mem::take(&mut self.jump),
-                    toggle_door: std::mem::take(&mut self.door),
-                    toggle_lift: std::mem::take(&mut self.lift),
+                    jump,
+                    toggle_door: door,
+                    toggle_lift: lift,
                 })?;
             }
             let size = window.inner_size();
@@ -239,9 +232,9 @@ mod desktop {
                     }
                     match key {
                         KeyCode::Escape => self.capture(false),
-                        KeyCode::Space => self.jump = true,
-                        KeyCode::KeyE => self.door = true,
-                        KeyCode::KeyL => self.lift = true,
+                        KeyCode::Space => self.pending.enqueue([1, 0, 0]),
+                        KeyCode::KeyE => self.pending.enqueue([0, 1, 0]),
+                        KeyCode::KeyL => self.pending.enqueue([0, 0, 1]),
                         KeyCode::KeyF => self.smoke ^= true,
                         KeyCode::KeyV => self.optic ^= true,
                         KeyCode::KeyQ => {

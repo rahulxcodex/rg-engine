@@ -190,14 +190,15 @@ impl RosterSelector {
         if self.locked {
             return Err(EffectsError::RoleRejected("roster is already locked"));
         }
+        // Stage the roster so a failed fill leaves every reservation intact.
+        let mut picks = self.picks.clone();
         let mut sorted = seats.to_vec();
         sorted.sort();
         for (team, seat) in sorted {
-            if self.picks.contains_key(&(team, seat)) {
+            if picks.contains_key(&(team, seat)) {
                 continue;
             }
-            let taken: BTreeSet<RoleId> = self
-                .picks
+            let taken: BTreeSet<RoleId> = picks
                 .iter()
                 .filter_map(|(&(t, _), &r)| (t == team).then_some(r))
                 .collect();
@@ -207,8 +208,9 @@ impl RosterSelector {
                 .ok_or(EffectsError::RoleRejected(
                     "no legal roles remain for autofill",
                 ))?;
-            self.picks.insert((team, seat), chosen);
+            picks.insert((team, seat), chosen);
         }
+        self.picks = picks;
         self.locked = true;
         Ok(())
     }
