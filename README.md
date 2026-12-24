@@ -8,6 +8,18 @@ See the [release review and test instructions](docs/release-review.md) for a che
 
 [Physical Android results, before and after images, and profiling instructions](docs/mobile-rendering/README.md)
 
+## Play Deadzone in Chrome
+
+[Deadzone](docs/deadzone.md) is a solo zombie survival mode for WebGL 2 browsers. Scavenge Karst Valley, fight through five waves and evacuate or stay for harder waves. Choose a weapon and spawn in Loadout. The Field Manual covers keyboard, mouse and touch controls.
+
+```sh
+rustup target add wasm32-unknown-unknown
+npm ci --prefix web/outbreak
+npm run portable --prefix web/outbreak
+```
+
+Open `target/Deadzone.html` or serve `web/outbreak/dist`. The mode runs the Rust survival rules in WebAssembly with a Three.js browser client. See [build steps, tests and asset credits](docs/deadzone.md).
+
 ## Run the reference room
 
 ```sh

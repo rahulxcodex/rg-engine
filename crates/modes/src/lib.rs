@@ -5,6 +5,7 @@
 
 pub mod modes;
 pub mod spawn;
+pub mod survival;
 
 /// Errors returned by mode graph validation, scoring, or phase transitions.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]

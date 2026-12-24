@@ -1,0 +1,23 @@
+{
+  "name": "outbreak",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "cargo build --locked --release -p rg-modes --example outbreak --target wasm32-unknown-unknown && node build.mjs",
+    "test": "node --test *.test.mjs ../resolution.test.mjs",
+    "portable": "npm run build && node portable.mjs"
+  },
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "dependencies": {
+    "@fontsource/anton": "5.3.1",
+    "@fontsource/barlow-condensed": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "lucide": "0.468.0",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "prettier": "3.10.3"
+  },
+  "private": true
+}
