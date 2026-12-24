@@ -1,3 +1,4 @@
+import { clinic, puddle, room } from "./route.mjs";
 import { asset } from "./resources.js";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -94,9 +95,15 @@ export class Game {
       textures.onLoad = resolve;
       textures.onError = (url) => reject(new Error(url));
     });
-    const files = ["infected", "carbine", "breacher", "sidearm"].map((n) =>
-      loader.loadAsync(asset("assets/" + n + ".glb")),
-    );
+    const files = [
+      "infected",
+      "carbine",
+      "breacher",
+      "sidearm",
+      "door-v1",
+      "medkit-v1",
+      "rain-v1",
+    ].map((n) => loader.loadAsync(asset("assets/" + n + ".glb")));
     const hdr = new HDRLoader().loadAsync(
       asset("assets/the_sky_is_on_fire.hdr"),
     );
@@ -183,8 +190,17 @@ export class Game {
       if (m.material.name === "eyes")
         m.material.emissive.set(0xff8e00).multiplyScalar(4);
     });
-    this.guns = models.slice(1).map((m) => m.scene);
+    this.guns = models.slice(1, 4).map((m) => m.scene);
     this.hands.add(...this.guns);
+    for (const z of clinic.doors) {
+      const doorway = models[4].scene.clone();
+      doorway.position.set(clinic.x, 0, z);
+      this.scene.add(doorway);
+    }
+    this.medkit = models[5].scene;
+    const rain = models[6].scene;
+    rain.position.set(puddle.x, 0.004, puddle.z);
+    this.scene.add(rain);
     this.makeProps();
     this.bind();
     this.resize();
@@ -203,7 +219,9 @@ export class Game {
         group.add(mesh);
       };
       const c = colors[id];
-      if (id >= 4 && id < 7) {
+      if (id === 1) {
+        group.add(this.medkit);
+      } else if (id >= 4 && id < 7) {
         add(new T.CylinderGeometry(0.105, 0.105, 0.24, 16), c, 0, 0, 0);
         add(
           new T.CylinderGeometry(0.063, 0.06, 0.085, 12),
@@ -225,12 +243,6 @@ export class Game {
             0,
             0,
           );
-        if (id === 1)
-          for (const scale of [
-            [0.14, 0.042],
-            [0.042, 0.14],
-          ])
-            add(new T.BoxGeometry(...scale, 0.31), 0xffffff, 0, 0, 0, true);
       }
       add(new T.CylinderGeometry(0.012, 0.012, 0.68, 6), c, 0, 0.55, 0, true);
       const ring = new T.Mesh(
@@ -238,7 +250,9 @@ export class Game {
         new T.MeshBasicMaterial({ color: c, side: T.DoubleSide }),
       );
       ring.rotation.x = -Math.PI / 2;
-      ring.position.y = -0.29;
+      group.userData.base =
+        id === 1 ? 0 : id === 7 ? 0.27 : id >= 4 && id < 7 ? 0.12 : 0.14;
+      ring.position.y = 0.012 - group.userData.base;
       group.add(ring);
       return group;
     });
@@ -555,7 +569,11 @@ export class Game {
   }
   drop(x, z, id) {
     const obj = this.lootModels[id].clone();
-    obj.position.set(x, 0.35, z);
+    obj.position.set(
+      x,
+      obj.userData.base + (room({ x, z }) ? 0.031 : 0.003),
+      z,
+    );
     this.dynamic.add(obj);
     this.drops.push({ obj, id });
     if (this.drops.length > 155) this.dynamic.remove(this.drops.shift().obj);
@@ -880,7 +898,7 @@ export class Game {
       const a = d.obj.position,
         dist = range(a, p);
       d.obj.visible = dist < 38;
-      if (dist < 22) d.obj.rotation.y += 0.013;
+
       if (dist < best && this.nav.clear(p, a)) {
         this.nearest = d;
         best = dist;

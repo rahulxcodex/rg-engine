@@ -32,3 +32,20 @@ test("flow field reaches the player through an opening and excludes enclosed spa
   }
   assert.deepEqual(p, goal);
 });
+
+import { frames, floor } from "./route.mjs";
+test("Clinic clearance, jambs and surface boundaries", () => {
+  const n = new Navigation();
+  frames(n);
+  for (const z of [36, 46]) {
+    assert(n.free(-41, z, 0.43));
+    assert(!n.free(-40.1, z));
+    assert.equal(
+      n.trace({ x: -41, y: 1.62, z: z - 1 }, { x: 0, y: 0, z: 1 }, 2),
+      2,
+    );
+  }
+  assert.equal(floor({ x: -41, z: 37 }), "tile");
+  assert.equal(floor({ x: -54, z: 28 }), "wet");
+  assert.equal(floor({ x: -56, z: 28 }), "asphalt");
+});

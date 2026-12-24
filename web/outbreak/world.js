@@ -1,3 +1,4 @@
+import { frames } from "./route.mjs";
 import { asset } from "./resources.js";
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -288,12 +289,22 @@ export function world(scene, loader) {
       [x - 3, z + 2, (id % 3) + 4],
     );
   }
+  // Freeze the original footprints independently of random wear on signs.
+  const blocks = [
+    [-70, 1, 2, 2, 1, 0, 2],
+    [-41, 1, 3, 1, 0, 1, 1],
+    [-15, 2, 2, 1, 0, 0, 3],
+    [15, 3, 1, 3, 3, 3, 1],
+    [41, 3, 2, 2, 0, 0, 2],
+    [70, 1, 2, 2, 1, 2, 3],
+  ];
   let id = 0;
-  for (const x of [-70, -41, -15, 15, 41, 70])
-    for (const z of [-69, -41, -15, 15, 41, 69]) {
-      if ((Math.abs(x) === 41 && z === 15) || rand() < 0.18) continue;
-      house(x, z, 1 + Math.floor(rand() * 3), id++);
-    }
+  for (const [x, ...levels] of blocks)
+    levels.forEach((level, i) => {
+      if (level) house(x, [-69, -41, -15, 15, 41, 69][i], level, id++);
+    });
+  frames(nav);
+  seed = 3666831380;
   function barrier(x, z) {
     box(concrete, 0xc5bba7, x, 0.51, z, 3.6, 1.02, 0.56, true);
     box(concrete, 0x928f85, x, 0.14, z, 3.75, 0.28, 0.84);

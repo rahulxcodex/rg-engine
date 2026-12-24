@@ -11,6 +11,7 @@ views = [(-56,36,0,-.16),(-56,26,.61,-.14),(-43,31,-2.8,0),(-41,38,3.14159,-.36)
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=which('chromium'),args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
     page = b.new_page(viewport={'width':960,'height':540}, offline=True)
+    page.set_default_timeout(180000)
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
     page.on('console',lambda m: print(m.text[:180]) if m.type=='error' else None)
