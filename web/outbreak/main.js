@@ -43,6 +43,15 @@ const icons = {
 const dialog = document.querySelector("dialog");
 const options = {
   audio: true,
+  weapons: 85,
+  threats: 100,
+  world: 70,
+  interface: 80,
+  captions: false,
+  compress: false,
+  reducedFlash: false,
+  reducedMotion: false,
+  markers: true,
   primary: 0,
   spawn: 0,
   finish: 0,

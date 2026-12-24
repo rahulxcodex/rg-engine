@@ -1,3 +1,6 @@
+import { clone as cloneRig } from "three/addons/utils/SkeletonUtils.js";
+import { Mix } from "./mix.js";
+import { pose, animate, cueAt } from "./motion.mjs";
 import { clinic, puddle, room } from "./route.mjs";
 import { asset } from "./resources.js";
 import * as T from "three";
@@ -61,16 +64,6 @@ export class Game {
     this.audio ??= new AudioContext();
     this.audio.resume();
   }
-  sound(name, volume = 1, rate = 1) {
-    if (!this.options.audio || !this.sounds[name]) return;
-    const s = this.audio.createBufferSource(),
-      g = this.audio.createGain();
-    s.buffer = this.sounds[name];
-    s.playbackRate.value = rate;
-    g.gain.value = volume;
-    s.connect(g).connect(this.audio.destination);
-    s.start();
-  }
   async init() {
     const gl = this.canvas.getContext("webgl2", {
       antialias: false,
@@ -97,12 +90,13 @@ export class Game {
     });
     const files = [
       "infected",
-      "carbine",
+      "ar30-v1",
       "breacher",
       "sidearm",
       "door-v1",
       "medkit-v1",
       "rain-v1",
+      "walker-v1",
     ].map((n) => loader.loadAsync(asset("assets/" + n + ".glb")));
     const hdr = new HDRLoader().loadAsync(
       asset("assets/the_sky_is_on_fire.hdr"),
@@ -110,20 +104,14 @@ export class Game {
     const wasm = fetch(asset("outbreak.wasm"))
       .then((r) => r.arrayBuffer())
       .then((b) => WebAssembly.instantiate(b));
-    if (this.audio)
-      for (const n of ["shot", "blast", "growl", "reload"]) {
-        fetch(asset("assets/" + n + ".ogg"))
-          .then((r) => r.arrayBuffer())
-          .then((b) => this.audio.decodeAudioData(b))
-          .then((b) => (this.sounds[n] = b))
-          .catch(console.warn);
-      }
+    this.mix = new Mix(this);
     Object.assign(this, world(this.scene, new T.TextureLoader(textures)));
     const [module, sky, models] = await Promise.all([
       wasm,
       hdr,
       Promise.all(files),
       ready,
+      this.mix.load(),
     ]);
     this.run = module.instance.exports;
     sky.mapping = T.EquirectangularReflectionMapping;
@@ -192,6 +180,12 @@ export class Game {
     });
     this.guns = models.slice(1, 4).map((m) => m.scene);
     this.hands.add(...this.guns);
+    this.arPose = pose(this.guns[0]);
+    this.muzzle = this.guns[0].getObjectByName("Muzzle");
+    this.walker = models[7].scene;
+    this.walker.traverse((m) => {
+      if (m.isMesh) m.castShadow = true;
+    });
     for (const z of clinic.doors) {
       const doorway = models[4].scene.clone();
       doorway.position.set(clinic.x, 0, z);
@@ -334,6 +328,10 @@ export class Game {
     }
   }
   reset() {
+    this.mix.stop();
+    this.falls = [];
+    this.throwTime = 0;
+    this.swapTime = 0;
     this.run.reset(this.options.primary);
     for (const gun of this.guns)
       gun.traverse((m) => {
@@ -386,6 +384,7 @@ export class Game {
     this.frame(this.last);
   }
   stop() {
+    this.mix.stop();
     this.active = false;
     cancelAnimationFrame(this.request);
     this.controls.clear();
@@ -510,15 +509,20 @@ export class Game {
     const r = this.run;
     if (!this.active) return;
     if (code === "Space" && this.jump === 0) this.vy = 4.5;
-    if (code === "KeyR" && r.reload()) this.sound("reload", 0.65);
+    if (code === "KeyR" && r.reload()) this.reloadCue();
     if (code.startsWith("Digit")) {
       const id = Number(code.at(-1)) - 1;
-      if (id >= 0 && id < 3 && !r.select(id) && r.gun() !== id)
+      if (r.gun() !== id && id >= 0 && id < 3 && r.select(id)) {
+        this.mix.stop("reload");
+        this.swapTime = 15;
+        this.kick = 0;
+      } else if (id >= 0 && id < 3 && r.gun() !== id)
         this.notify("Find a weapon case");
     }
     if (code === "KeyE" && this.nearest) {
       const d = this.nearest;
       if (r.take(d.id)) {
+        this.mix.play("pack", 0.5, 1, null, "interface");
         this.notify(
           [
             "+30 ammo",
@@ -543,10 +547,12 @@ export class Game {
         this.notify(r.bag(id) ? "Already full or active" : "No " + items[id]);
         return;
       }
+      this.mix.play("pack", 0.39, 1.3, null, "interface");
       if (id < 4) {
         this.notify(items[id] + " used");
         return;
       }
+      this.throwTime = 24;
       const obj = this.lootModels[id].clone();
       obj.remove(...obj.children.slice(-2));
       obj.scale.setScalar(0.58);
@@ -559,6 +565,25 @@ export class Game {
         life: 78,
       });
     }
+  }
+  reloadCue() {
+    const r = this.run;
+    if (r.gun() !== 0) {
+      this.mix.play("reload", 0.65, 1, null, "weapons", "reload");
+      return;
+    }
+    const i = cueAt(r.reloading());
+    if (i >= 0 && i < 4)
+      this.mix.play(
+        "reload",
+        0.65,
+        1,
+        null,
+        "weapons",
+        "reload",
+        [0, 0.21, 0.45, 0.73][i],
+        [0.21, 0.24, 0.28, 0.27][i],
+      );
   }
   forward() {
     return new V(
@@ -610,7 +635,15 @@ export class Game {
       obj.add(m);
       return m;
     };
-    const torso = part("torso");
+    const bones = {};
+    if (!type) {
+      const rig = cloneRig(this.walker);
+      obj.add(rig);
+      rig.traverse((b) => {
+        if (b.isBone) bones[b.name] = b;
+      });
+    }
+    const torso = type ? part("torso") : bones.Chest;
     if (type === 2) part("armor");
     if (type === 1)
       torso.traverse((m) => {
@@ -622,10 +655,11 @@ export class Game {
       });
     const arms = [],
       legs = [];
-    for (const s of [-1, 1]) {
-      arms.push(part("arm", s * 0.25, 1.4, 0.11));
-      legs.push(part("leg", s * 0.105, 0.94));
-    }
+    if (type)
+      for (const s of [-1, 1]) {
+        arms.push(part("arm", s * 0.25, 1.4, 0.11));
+        legs.push(part("leg", s * 0.105, 0.94));
+      }
     const size = [1, 0.94, 1.25][type];
     obj.position.set(x, 0, z);
     obj.scale.setScalar(size);
@@ -637,6 +671,10 @@ export class Game {
       legs,
       size,
       type,
+      bones: type ? null : bones,
+      hit: 0,
+      pace: 0,
+      stunPose: 0,
       phase: Math.random() * 6,
       stun: 0,
       attack: 0,
@@ -644,10 +682,17 @@ export class Game {
       speed: [1.34, 3.32, 0.99][type] + Math.min(1.65, (r.wave() - 1) * 0.14),
     });
     if (type || r.ticks() === 1)
-      this.sound("growl", 0.36, type === 2 ? 0.7 : 1);
+      this.mix.play(
+        "growl",
+        0.36,
+        type === 2 ? 0.7 : 1,
+        obj.position,
+        "threats",
+      );
   }
   wound(e, dmg, head) {
     e.hp -= dmg;
+    e.hit = 13;
     this.marker = 9;
     $("hit").style.color = head ? "#ff5f29" : "white";
     if (e.hp > 0) return;
@@ -662,7 +707,7 @@ export class Game {
           ? 0
           : 1 + Math.floor(Math.random() * 6),
     );
-    this.dynamic.remove(e.obj);
+    this.falls.push({ obj: e.obj, life: 29 });
     this.enemies.splice(this.enemies.indexOf(e), 1);
     this.burst(p, 0x9c6945, 1, 15);
     if (head) this.notify("Headshot", 44);
@@ -677,7 +722,7 @@ export class Game {
     const gun = r.gun(),
       p = this.eye.position,
       dir = this.forward();
-    this.sound("shot", 0.69, [1, 0.63, 1.27][gun]);
+    this.mix.play("shot", 0.69, [1, 0.63, 1.27][gun]);
     this.recoil = gun === 1 ? 1.6 : 1;
     this.kick = 4;
     for (let i = 0; i < (gun === 1 ? 9 : 1); i++) {
@@ -699,7 +744,10 @@ export class Game {
           [0.56, 0.234],
           [0.24, 0.22],
         ]) {
-          const diff = new V(a.x, y * e.size, a.z).sub(p);
+          const center = new V(a.x, y * e.size + a.y, a.z);
+          if (e.bones && y > 1.5)
+            e.bones.Head.localToWorld(center.set(0, 0.13, 0.046));
+          const diff = center.sub(p);
           const t = diff.dot(v),
             disc = (rad * e.size) ** 2 - diff.lengthSq() + t * t;
           if (disc < 0 || t < 0) continue;
@@ -750,7 +798,14 @@ export class Game {
       if (--g.life > 0) continue;
       this.dynamic.remove(g.obj);
       this.projectiles.splice(this.projectiles.indexOf(g), 1);
-      this.sound("blast", g.id === 5 ? 0.19 : 0.8, g.id === 6 ? 1.6 : 1);
+      this.mix.play(
+        g.id === 5 ? "hiss" : "blast",
+        g.id === 5 ? 0.48 : 0.8,
+        g.id === 6 ? 1.6 : 1,
+        p,
+        "world",
+        g.id === 5 ? "smoke" : "blast",
+      );
       if (g.id === 5) {
         for (let i = 0; i < 11; i++)
           this.burst(
@@ -798,6 +853,8 @@ export class Game {
     for (const e of this.enemies) {
       const a = e.obj.position,
         d = range(p, a);
+      e.hit = Math.max(0, e.hit - 1);
+      e.stunPose = e.stun ? 1 : 0;
       if (e.stun > 0) {
         e.stun--;
         e.torso.rotation.x = 0.35;
@@ -814,6 +871,7 @@ export class Game {
       a.y = 0;
       e.obj.rotation.y = Math.atan2(v.x, v.z);
       e.attack--;
+      let travel = 0;
       if (d > 1.31 * e.size || !visible) {
         for (const other of this.enemies) {
           if (e === other) continue;
@@ -836,22 +894,36 @@ export class Game {
             .multiplyScalar(step * e.speed);
           this.nav.move(a, n.x, n.z);
         }
-        e.phase += step * e.speed * 4.8;
+        travel = Math.hypot(a.x - x, a.z - z);
+        const before = Math.floor(e.phase / Math.PI);
+        e.phase += travel * 4.8;
+        if (d < 19 && Math.floor(e.phase / Math.PI) !== before)
+          this.mix.step(a, true);
       } else if (e.attack <= 0) {
         r.hit([12, 9, 26][e.type]);
         this.damage = 1;
         e.attack = 69;
-        this.sound("growl", 0.56, 0.84 + Math.random() * 0.38);
+        this.mix.play(
+          "growl",
+          0.56,
+          0.84 + Math.random() * 0.38,
+          a,
+          "threats",
+          "warning",
+        );
       }
-      const walk = Math.sin(e.phase);
+      e.pace += ((travel > 0.002 ? 1 : 0) - e.pace) * 0.24;
+      const walk = Math.sin(e.phase) * e.pace;
+      animate(e, walk, Math.max(0, e.attack - 49) / 20);
       a.y = 0.045 * Math.abs(walk);
-      for (let i = 0; i < 2; i++) {
-        const s = i ? 1 : -1;
-        e.legs[i].rotation.x = s * walk * 0.56;
-        e.arms[i].rotation.x =
-          -0.95 + s * walk * 0.33 - Math.max(0, e.attack - 49) * 0.035;
-        e.arms[i].rotation.z = s * 0.11;
-      }
+      if (e.type)
+        for (let i = 0; i < 2; i++) {
+          const s = i ? 1 : -1;
+          e.legs[i].rotation.x = s * walk * 0.56;
+          e.arms[i].rotation.x =
+            -0.95 + s * walk * 0.33 - Math.max(0, e.attack - 49) * 0.035;
+          e.arms[i].rotation.z = s * 0.11;
+        }
     }
   }
   tick() {
@@ -871,12 +943,26 @@ export class Game {
         !this.aiming,
       range(p, origin) < 4,
     );
+    if (r.gun() === 0 && r.reloading()) this.reloadCue();
+    this.swapTime = Math.max(0, this.swapTime - 1);
+    this.throwTime = Math.max(0, this.throwTime - 1);
+    for (const f of this.falls) {
+      f.obj.rotation.x = -1.48 * (1 - f.life / 29) ** 2;
+      if (!--f.life) this.dynamic.remove(f.obj);
+    }
+    this.falls = this.falls.filter((f) => f.life);
+    const oldX = p.x,
+      oldZ = p.z;
     const speed = this.aiming ? 2.75 : this.sprinting ? 7.8 : 4.7;
     this.nav.move(p, move.x * speed * step, move.z * speed * step);
     this.vy -= 12 * step;
     this.jump = Math.max(0, this.jump + this.vy * step);
     if (!this.jump) this.vy = 0;
-    this.bob += move.length() * speed * step * 2.2;
+    const before = Math.floor(this.bob / Math.PI);
+    this.bob += Math.hypot(p.x - oldX, p.z - oldZ) * 4.1;
+    this.mix.update();
+    if (!this.jump && Math.floor(this.bob / Math.PI) !== before)
+      this.mix.step(p);
     this.eye.position.set(
       p.x,
       1.62 + this.jump + 0.028 * Math.sin(this.bob),
@@ -1022,7 +1108,12 @@ export class Game {
           m.geometry.boundingSphere.radius <
           50;
     this.foliage.visible = !this.lite;
-    this.eye.rotation.set(this.pitch + this.recoil * 0.018, this.yaw, 0, "YXZ");
+    this.eye.rotation.set(
+      this.pitch + this.recoil * (this.options.reducedMotion ? 0 : 0.018),
+      this.yaw,
+      0,
+      "YXZ",
+    );
     this.eye.fov = 74 - this.ads * 26 + this.sprinting * 4;
     this.eye.updateProjectionMatrix();
     const night = (1 - Math.cos(r.ticks() * 0.00055)) * 0.5;
@@ -1041,6 +1132,13 @@ export class Game {
       ? Math.sin((Math.PI * r.reloading()) / [87, 114, 65][gun])
       : 0;
     const sway = 1 - this.ads;
+    this.arPose(gun === 0 ? r.reloading() : 0, gun === 0 ? this.recoil : 0);
+    const lower = Math.max(
+      Math.sin((this.throwTime * Math.PI) / 24),
+      Math.sin((this.swapTime * Math.PI) / 15),
+      this.sprinting ? 0.48 : 0,
+      1 - this.nav.trace(this.eye.position, this.forward(), 0.8) / 0.8,
+    );
     const aim = gun === 2 ? 0.064 : 0.084;
     g.position.set(
       (Math.min(0.166, this.eye.aspect * 0.112) +
@@ -1057,9 +1155,13 @@ export class Game {
     this.flash.position
       .copy(g.position)
       .add(new V(-0.067 * sway, 0.04, -[0.57, 0.65, 0.28][gun]));
-    this.flash.intensity = this.kick * 0.36;
+    g.rotation.x -= lower * 0.49;
+    g.position.y -= lower * 0.106;
+    if (!gun) this.muzzle.getWorldPosition(this.flash.position);
+    this.flash.intensity =
+      this.kick * (this.options.reducedFlash ? 0.04 : 0.36);
     this.flare.position.copy(this.flash.position);
-    this.flare.visible = this.kick > 0;
+    this.flare.visible = !this.options.reducedFlash && this.kick > 0;
     this.flare.scale.setScalar(0.09 * this.kick);
     this.impact.visible = this.kick > 0;
     if (!this.kick) this.impact.position.y = -10;

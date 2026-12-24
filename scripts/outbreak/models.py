@@ -6,6 +6,12 @@ from mathutils import Vector, Matrix
 from random import Random
 from pathlib import Path
 
+import sys
+production = '--production' in sys.argv
+if production:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import rigs
+
 rng = Random(82)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 out = Path.cwd() / 'web/outbreak/assets'
@@ -154,9 +160,15 @@ for i in range(4):
     box('boot',(0,-.28+i*.019,1.41-i*.082),(.45,.029,.057),.09,.21)
 ball('steel',(0,-.2,1.787),(.32,.33,.182),0,20)
 finish('armor')
-export('infected')
+if production:
+    rigs.walker()
+    export('walker-v1')
+else:
+    export('infected')
 
 for w, name in enumerate(['carbine','breacher','sidearm']):
+    if production and w:
+        break
     start()
     pistol=w==2
     end=[.57,.66,.264][w]
@@ -165,7 +177,19 @@ for w, name in enumerate(['carbine','breacher','sidearm']):
     box('rubber',(0,.087,-.127),(.054,.078,.151),.18,-.21)
     if not pistol:
         box('rubber',(0,-.057,0),(.061,.184,.059),.23)
+        if production:
+            finish('Receiver')
+            start()
         box('blued',(0,.184,-.148),(.059,.089,.211),.12,.15)
+        if production:
+            finish('Magazine')
+            start()
+            box('steel',(.04,.172,.012),(.009,.069,.017))
+            finish('Bolt')
+            start()
+            box('blued',(0,.123,-.097),(.012,.013,.038),.15,.29)
+            finish('Trigger')
+            start()
         tube('blued',(0,(end+.25)/2,.006),end-.25,.035)
         for i in range(4):
             tube('steel',(0,end-.01-i*.008,.006),.005,.047)
@@ -220,4 +244,8 @@ for w, name in enumerate(['carbine','breacher','sidearm']):
         for t,r,m in [(0,.129,'rubber'),(.1,.14,'canvas'),(.16,.151,'canvas'),(.23,.144,'canvas'),(.28,.151,'canvas'),(.35,.155,'canvas'),(.5,.181,'canvas'),(.67,.19,'canvas'),(.84,.196,'canvas'),(1,.208,'canvas')]:
             ball(m,a.lerp(b,t),(r,r*1.28,r),.51,16)
     finish('gloves')
-    export(name)
+    if production:
+        rigs.gloves()
+        export('ar30-v1')
+    else:
+        export(name)

@@ -559,6 +559,7 @@ export function world(scene, loader) {
     )
       continue;
     const h = 7 + rand() * 13;
+    if(x > -51 && x < -36 && z > 26 && z < 51) continue;
     post(0x382d1f, x, h * 0.46, z, 0.145, h * 0.92);
     nav.add(x, z, 0.42, 0.42, h);
     for (let j = 0; j < 3; j++) {

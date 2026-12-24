@@ -49,3 +49,20 @@ test("Clinic clearance, jambs and surface boundaries", () => {
   assert.equal(floor({ x: -54, z: 28 }), "wet");
   assert.equal(floor({ x: -56, z: 28 }), "asphalt");
 });
+
+import {cueAt,pose} from "./motion.mjs";
+import {Object3D} from "three";
+test("AR-30 cues occur once per mark, the magazine clears and a swap restores the grip",()=>{
+ const parts=new Map();
+ const rig=pose({getObjectByName(name){const obj=new Object3D();parts.set(name,obj);return obj}});
+ const cues=[];
+ for(let t=0;t<=87;t++){
+   if(cueAt(87-t)>=0)cues.push(t);
+   rig(87-t,0);
+   if(t===42)assert(parts.get("Magazine").position.y<-.2);
+   if(t>=67)assert.equal(parts.get("Magazine").position.length(),0);
+ }
+ assert.deepEqual(cues,[0,20,42,67,87]);
+ rig(45,0);rig(0,0);
+ for(const name of ["Magazine","Support"])assert.equal(parts.get(name).position.length(),0);
+});
