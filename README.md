@@ -4,12 +4,15 @@ A first-person game engine in development for Android, browsers and PC, with gam
 
 The runtime includes a GPU-free 60 Hz physics library, a custom wgpu renderer, and an original reference room that exercises physics, scene setup, scripting, and bot input.
 
+See the [release review and test instructions](docs/release-review.md) for a checklist covering all 85 plan sections, current limitations, and free hardware and browser checks.
+
 ## Run the reference room
 
 ```sh
 cargo run --locked -p rg-demo --bin rg-headless
 cargo run --locked -p rg-demo --features desktop,dynamics --bin rg-desktop
 cargo test --locked --workspace --all-features
+cargo run --locked --release -p rg-demo --example tick_budget
 ```
 
 The desktop room uses Vulkan on Linux and Direct3D 12 on Windows. Click to capture the mouse. Use **WASD** to move, **Space** to jump, **C** to crouch, **Shift** to sprint, **E** for the door, and **L** for the lift. Hold the right mouse button to zoom. **V** selects the second-view optic, **F** toggles smoke, and **Q** changes quality.

@@ -605,13 +605,18 @@ fn err_eq(id: &str, rule: &str, msg: &str) -> Diagnostic {
 /// Generates all `C(role_count, team_size)` unique role lineups (for 6 roles, 4 seats => 15 lineups).
 pub fn generate_role_lineups(role_count: usize, team_size: usize) -> Vec<Vec<usize>> {
     let mut out = Vec::new();
+    if team_size > role_count {
+        return out;
+    }
     let mut cur = Vec::with_capacity(team_size);
     fn comb(start: usize, n: usize, k: usize, cur: &mut Vec<usize>, out: &mut Vec<Vec<usize>>) {
         if cur.len() == k {
             out.push(cur.clone());
             return;
         }
-        for i in start..n {
+        // Prune prefixes that cannot be extended to a full team.
+        let remaining = k - cur.len();
+        for i in start..=n - remaining {
             cur.push(i);
             comb(i + 1, n, k, cur, out);
             cur.pop();
@@ -978,7 +983,29 @@ pub fn validate_watchdog_layout(
         }
     }
 
-    let lineups_count = generate_role_lineups(role_count, team_size).len();
+    let lineups_count = if team_size == 0 || team_size > role_count {
+        diagnostics.push(Diagnostic {
+            severity: DiagnosticSeverity::Error,
+            editor: EditorKind::GameplayStory,
+            object_id: None,
+            rule_id: "watchdog.invalid_lineup".into(),
+            measured: format!("{team_size} seats, {role_count} roles"),
+            expected: "one or more seats and a distinct role for each seat".into(),
+            message: "No legal Watchdog lineup".into(),
+        });
+        0
+    } else {
+        // Count combinations without allocating the entire matrix for a static check.
+        let k = team_size.min(role_count - team_size);
+        let mut count = 1_u128;
+        for i in 1..=k {
+            count = count * (role_count - k + i) as u128 / i as u128;
+            if count >= usize::MAX as u128 {
+                break;
+            }
+        }
+        count.min(usize::MAX as u128) as usize
+    };
     let candidate_rule_cases = team_a
         .len()
         .saturating_mul(team_b.len())

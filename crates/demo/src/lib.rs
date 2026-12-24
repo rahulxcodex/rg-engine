@@ -10,6 +10,32 @@ use rg_world::scene::{Object, ObjectId, Scene};
 use rg_world::script::{FlagId, Node, Script, ScriptRunner, Trigger};
 use std::time::Duration;
 
+/// Bounded edge counts shared by the desktop and WebAssembly frame loops.
+/// Each simulation tick consumes at most one press per action.
+#[derive(Default)]
+pub struct PendingPresses([u8; 3]);
+
+impl PendingPresses {
+    /// Accumulate jump, door and lift counts between simulation ticks.
+    pub fn enqueue(&mut self, counts: [u8; 3]) {
+        for (pending, count) in self.0.iter_mut().zip(counts) {
+            *pending = pending.saturating_add(count);
+        }
+    }
+
+    /// Drain one simulation tick in jump, door, lift order.
+    pub fn take_tick(&mut self) -> [bool; 3] {
+        let pressed = self.0.map(|count| count > 0);
+        self.0 = self.0.map(|count| count.saturating_sub(1));
+        pressed
+    }
+
+    /// Discard pending input on pause or focus loss.
+    pub fn clear(&mut self) {
+        self.0 = [0; 3];
+    }
+}
+
 mod bot;
 pub use bot::bot_replay;
 
@@ -20,6 +46,9 @@ mod web;
 
 const ACTOR: ColliderKey = key(1);
 const DOOR: ColliderKey = key(2);
+const CEILING_Y: f32 = 5.45;
+// Stop below the ceiling instead of attempting a blocked sweep every open tick.
+const DOOR_OPEN_Y: f32 = CEILING_Y - DOOR_HALF_HEIGHT - 2.0 * CONTACT_MARGIN;
 const DOOR_HALF_HEIGHT: f32 = 1.36;
 // Keep the closed door beyond the sweep margin so the floor cannot trigger reopening.
 const DOOR_CLOSED_Y: f32 = DOOR_HALF_HEIGHT + 2.0 * CONTACT_MARGIN;
@@ -76,7 +105,12 @@ fn block(
     }
 }
 
-fn room_blocks() -> Vec<Block> {
+fn room_blocks() -> &'static [Block] {
+    static BLOCKS: std::sync::OnceLock<Vec<Block>> = std::sync::OnceLock::new();
+    BLOCKS.get_or_init(build_room_blocks)
+}
+
+fn build_room_blocks() -> Vec<Block> {
     let mut blocks = vec![
         block(10, [0.0, -0.15, 1.25], [10.0, 0.3, 6.5], 1, 1, true),
         block(11, [0.0, -0.15, -5.25], [10.0, 0.3, 6.5], 2, 2, true),
@@ -84,7 +118,14 @@ fn room_blocks() -> Vec<Block> {
         block(13, [5.05, 2.75, -2.0], [0.2, 5.5, 13.0], 1, 3, true),
         block(14, [0.0, 2.75, -8.55], [10.0, 5.5, 0.2], 1, 3, true),
         block(15, [0.0, 2.75, 4.55], [10.0, 5.5, 0.2], 1, 3, true),
-        block(16, [0.0, 5.55, -2.0], [10.0, 0.2, 13.0], 1, 2, true),
+        block(
+            16,
+            [0.0, CEILING_Y + 0.1, -2.0],
+            [10.0, 0.2, 13.0],
+            1,
+            2,
+            true,
+        ),
         block(17, [-3.12, 2.75, -2.0], [3.76, 5.5, 0.34], 1, 3, true),
         block(18, [3.12, 2.75, -2.0], [3.76, 5.5, 0.34], 1, 3, true),
         block(19, [0.0, 0.65, -7.25], [1.55, 1.3, 0.65], 2, 4, true),
@@ -346,7 +387,11 @@ impl Room {
         let next = self.tick.checked_add(1).ok_or(PhysicsError::InvalidInput)?;
         self.door_open ^= input.toggle_door;
         self.lift_up ^= input.toggle_lift;
-        let door_goal = if self.door_open { 4.13 } else { DOOR_CLOSED_Y };
+        let door_goal = if self.door_open {
+            DOOR_OPEN_Y
+        } else {
+            DOOR_CLOSED_Y
+        };
         let lift_goal = if self.lift_up { 1.40 } else { 0.10 };
         let target_door = move_y(self.last.door, door_goal, 3.0);
         let target_lift = move_y(self.last.lift, lift_goal, 1.2);
@@ -502,10 +547,15 @@ fn run_replay(
     render_rate: u32,
     mut input: impl FnMut(&Room) -> Result<Input, PhysicsError>,
 ) -> Result<Replay, PhysicsError> {
+    // The fixed clock runs at most four ticks per redraw. Limit synthetic
+    // frames to one per nanosecond and avoid overflowing frame arithmetic.
+    if !(15..=1_000_000_000).contains(&render_rate) {
+        return Err(PhysicsError::InvalidInput);
+    }
     let mut room = Room::new()?;
     let mut clock = FixedClock::default();
-    for frame in 0..render_rate * 6 {
-        let time = |frame| u64::from(frame) * 1_000_000_000 / u64::from(render_rate);
+    for frame in 0..u64::from(render_rate) * 6 {
+        let time = |frame: u64| (frame * 1_000_000_000).div_ceil(u64::from(render_rate));
         let frame = clock.advance(Duration::from_nanos(time(frame + 1) - time(frame)));
         for _ in 0..frame.ticks {
             room.tick(input(&room)?)?;
@@ -524,6 +574,32 @@ mod tests {
     use super::*;
 
     #[test]
+    fn bursts_survive_zero_tick_frames_and_clear_on_pause() {
+        let mut pending = PendingPresses::default();
+        pending.enqueue([1, 1, 0]);
+        pending.enqueue([0, 1, 1]);
+        assert_eq!(pending.take_tick(), [true, true, true]);
+        assert_eq!(pending.take_tick(), [false, true, false]);
+        assert_eq!(pending.take_tick(), [false; 3]);
+        pending.enqueue([255; 3]);
+        pending.enqueue([1; 3]);
+        assert_eq!(pending.take_tick(), [true; 3]);
+        pending.clear();
+        assert_eq!(pending.take_tick(), [false; 3]);
+    }
+
+    #[test]
+    fn replay_rejects_impossible_rates_and_covers_fractional_periods() {
+        for rate in [0, 14, u32::MAX] {
+            assert!(replay(rate).is_err());
+        }
+        let reference = replay(60).unwrap();
+        for rate in [15, 59, 144] {
+            assert_eq!(replay(rate).unwrap(), reference);
+        }
+    }
+
+    #[test]
     fn opening_the_door_exposes_the_same_center_ray() {
         let mut room = Room::new().unwrap();
         let closed = room.aim().unwrap().unwrap();
@@ -535,6 +611,7 @@ mod tests {
             })
             .unwrap();
         }
+        assert_eq!(room.frames().1.door.position().y, DOOR_OPEN_Y);
         let open = room.aim().unwrap().unwrap();
         assert_ne!(open.collider, DOOR);
         assert!(open.distance > closed.distance + 4.0);

@@ -168,10 +168,14 @@ impl RealTimePullBridge {
             completed_duck_tokens: tok_tx,
         });
         let quantum = max_quantum_frames.max(1);
+        let samples = quantum.checked_mul(2)?;
+        let mut planar_scratch = Vec::new();
+        planar_scratch.try_reserve_exact(samples).ok()?;
+        planar_scratch.resize(samples, 0.0);
         let callback = AudioRenderCallback {
             mixer,
             commands: cmd_rx,
-            planar_scratch: vec![0.0_f32; quantum * 2],
+            planar_scratch,
             max_quantum_frames: quantum,
         };
         let handle = RealTimeBridgeHandle {

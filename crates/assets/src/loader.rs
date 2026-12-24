@@ -161,6 +161,8 @@ impl AssetManager {
     /// Bumps device generation after GPU/audio loss so old uploads cannot publish.
     pub fn bump_device_gen(&mut self, budget: &mut MemoryBudget) {
         self.device_gen = self.device_gen.saturating_add(1);
+        // Fence values belong to a single device timeline.
+        self.completed_fence = 0;
         let stale: Vec<ResourceKey> = self.entries.keys().cloned().collect();
         for key in stale {
             if let Some(entry) = self.entries.remove(&key) {
@@ -318,7 +320,7 @@ impl AssetManager {
     }
 
     /// Drops one caller's claim. Cancels an in-flight load only when the LAST claimant leaves.
-    /// Attaches `fence` when the last claim leaves a resident resource and the fence is still pending.
+    /// Keeps the highest outstanding submission fence across all claimants.
     pub fn release_claim(&mut self, claim: ClaimId, fence: Option<u64>) -> bool {
         let Some((key, _)) = self.claim_to_key.remove(&claim) else {
             return false;
@@ -334,9 +336,9 @@ impl AssetManager {
         }
         if let Some(entry) = self.entries.get_mut(&key) {
             entry.claims.remove(&claim);
-            if entry.claims.is_empty() {
-                entry.pending_fence = fence.filter(|&f| f > self.completed_fence);
-            }
+            entry.pending_fence = entry
+                .pending_fence
+                .max(fence.filter(|&f| f > self.completed_fence));
             return true;
         }
         false
@@ -382,31 +384,27 @@ impl AssetManager {
     /// Evicts unpinned, unclaimed, unfenced resources in deterministic LRU `(last_used_seq, asset_id)`
     /// order until `target_bytes` are freed.
     pub fn evict_lru(&mut self, target_bytes: u64, budget: &mut MemoryBudget) -> u64 {
-        let mut candidates: Vec<(u64, AssetId, ResourceKey, u64)> = self
-            .entries
-            .iter()
-            .filter(|(_, e)| e.claims.is_empty() && !e.pinned_match && e.pending_fence.is_none())
-            .map(|(k, e)| {
-                (
-                    e.last_used_seq,
-                    k.asset_id,
-                    k.clone(),
-                    e.footprint.resident_bytes,
-                )
-            })
-            .collect();
-        candidates.sort_by_key(|&(seq, id, _, _)| (seq, id));
-
         let mut freed = 0u64;
-        for (_, _, key, bytes) in candidates {
+        let mut retired = Vec::new();
+        for item @ (_, _, key) in &self.lru_order {
             if freed >= target_bytes {
                 break;
             }
-            if let Some(entry) = self.entries.remove(&key) {
-                for r in entry.reservations {
-                    budget.release(r);
+            let Some(entry) = self.entries.get(key) else {
+                continue;
+            };
+            if !entry.claims.is_empty() || entry.pinned_match || entry.pending_fence.is_some() {
+                continue;
+            }
+            freed = freed.saturating_add(entry.footprint.resident_bytes);
+            retired.push(item.clone());
+        }
+        for item in retired {
+            self.lru_order.remove(&item);
+            if let Some(entry) = self.entries.remove(&item.2) {
+                for reservation in entry.reservations {
+                    budget.release(reservation);
                 }
-                freed = freed.saturating_add(bytes);
             }
         }
         freed
@@ -445,6 +443,47 @@ mod tests {
             variant: PlatformVariantTag::DesktopBc,
             device_gen: 1,
         }
+    }
+
+    #[test]
+    fn earlier_claimant_fence_survives_last_release_and_cache_hit() {
+        let mut mgr = AssetManager::new(1, 1);
+        let mut budget = MemoryBudget::new(100, 0);
+        let k = key(8);
+        let (first, _, _) = mgr.request_claim(k.clone(), 1);
+        let (last, _, _) = mgr.request_claim(k.clone(), 2);
+        assert!(
+            mgr.publish_loaded(
+                k.clone(),
+                1,
+                sha256(b"test"),
+                b"test".to_vec(),
+                ResourceFootprint {
+                    compressed_bytes: 0,
+                    decoded_bytes: 0,
+                    staging_bytes: 0,
+                    resident_bytes: 4
+                },
+                LoadPriority::OptionalDetail,
+                false,
+                &mut budget
+            )
+            .unwrap()
+        );
+        mgr.release_claim(first, Some(9));
+        mgr.release_claim(last, Some(4));
+        mgr.notify_fence_completed(4);
+        assert_eq!(mgr.evict_lru(4, &mut budget), 0);
+        let (again, hit, _) = mgr.request_claim(k, 3);
+        assert!(hit);
+        mgr.release_claim(again, None);
+        assert_eq!(mgr.evict_lru(4, &mut budget), 0);
+        mgr.notify_fence_completed(9);
+        assert_eq!(mgr.evict_lru(4, &mut budget), 4);
+        assert!(mgr.lru_order.is_empty());
+        assert_eq!(budget.outstanding_handles(), 0);
+        mgr.bump_device_gen(&mut budget);
+        assert_eq!(mgr.completed_fence, 0);
     }
 
     #[test]

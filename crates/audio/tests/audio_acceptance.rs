@@ -857,6 +857,10 @@ fn render_planar_large_quantum_and_realtime_spsc_end_to_end() {
         RealTimePullBridge::create_with_quantum(AudioMixerConfig::default(), 64, 128)
             .expect("bridge");
     assert!(
+        RealTimePullBridge::create_with_quantum(AudioMixerConfig::default(), 64, usize::MAX)
+            .is_none()
+    );
+    assert!(
         handle
             .commands
             .try_push(AudioCommand::Play(basic_req(

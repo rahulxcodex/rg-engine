@@ -113,37 +113,40 @@ fn tone_map(input: Fullscreen) -> @location(0) vec4f {
     let halo = bloom_threshold(inner) * 0.6 + bloom_threshold(outer) * 0.4;
     color += halo * post.settings.y;
 
-    let depth = textureLoad(scene_depth, center, 0);
-    let ndc = vec2f(input.uv.x * 2.0 - 1.0, 1.0 - input.uv.y * 2.0);
-    let world = post.inverse_view_projection * vec4f(ndc, depth, 1.0);
-    let ortho_origin = post.inverse_view_projection * vec4f(ndc, 0.0, 1.0);
-    let world_w = select(world.w, 1.0, abs(world.w) < 1e-6);
-    let origin_w = select(ortho_origin.w, 1.0, abs(ortho_origin.w) < 1e-6);
-    let origin = select(post.eye.xyz, ortho_origin.xyz / origin_w, post.eye.w > 0.5);
-    let delta = world.xyz / world_w - origin;
-    let length_ray = length(delta);
-    let direction = delta / max(length_ray, 0.000001);
-    var optical_depth = 0.0;
+    // Skip depth fetch, ray reconstruction and scattering on clear frames.
     let smoke_count = min(u32(max(post.settings.w, 0.0)), 16u);
-    for (var i = 0u; i < smoke_count; i += 1u) {
-        let sphere = post.spheres[i];
-        let offset = sphere.xyz - origin;
-        let projection = dot(offset, direction);
-        let orthogonal = offset - projection * direction;
-        let discriminant = sphere.w * sphere.w - dot(orthogonal, orthogonal);
-        if discriminant > 0.0 {
-            let half = sqrt(discriminant);
-            let path = max(0.0, min(length_ray, projection + half) - max(0.0, projection - half));
-            optical_depth += path * post.densities[i].x;
+    if smoke_count > 0u {
+        let depth = textureLoad(scene_depth, center, 0);
+        let ndc = vec2f(input.uv.x * 2.0 - 1.0, 1.0 - input.uv.y * 2.0);
+        let world = post.inverse_view_projection * vec4f(ndc, depth, 1.0);
+        let ortho_origin = post.inverse_view_projection * vec4f(ndc, 0.0, 1.0);
+        let world_w = select(world.w, 1.0, abs(world.w) < 1e-6);
+        let origin_w = select(ortho_origin.w, 1.0, abs(ortho_origin.w) < 1e-6);
+        let origin = select(post.eye.xyz, ortho_origin.xyz / origin_w, post.eye.w > 0.5);
+        let delta = world.xyz / world_w - origin;
+        let length_ray = length(delta);
+        let direction = delta / max(length_ray, 0.000001);
+        var optical_depth = 0.0;
+        for (var i = 0u; i < smoke_count; i += 1u) {
+            let sphere = post.spheres[i];
+            let offset = sphere.xyz - origin;
+            let projection = dot(offset, direction);
+            let orthogonal = offset - projection * direction;
+            let discriminant = sphere.w * sphere.w - dot(orthogonal, orthogonal);
+            if discriminant > 0.0 {
+                let half = sqrt(discriminant);
+                let path = max(0.0, min(length_ray, projection + half) - max(0.0, projection - half));
+                optical_depth += path * post.densities[i].x;
+            }
         }
+        // Henyey-Greenstein forward-scattering approximation for volumetric smoke tint.
+        let key_dir = normalize(vec3f(0.4, 0.8, 0.45));
+        let cos_theta = dot(direction, key_dir);
+        let g = 0.45;
+        let hg = (1.0 - g * g) / max(4.0 * 3.14159265 * pow(max(1.0 + g * g - 2.0 * g * cos_theta, 0.01), 1.5), 0.1);
+        let smoke_albedo = vec3f(0.18, 0.21, 0.24) + vec3f(0.14, 0.12, 0.10) * clamp(hg, 0.0, 1.0);
+        color = mix(smoke_albedo, color, exp(-optical_depth));
     }
-    // Henyey-Greenstein forward-scattering approximation for volumetric smoke tint.
-    let key_dir = normalize(vec3f(0.4, 0.8, 0.45));
-    let cos_theta = dot(direction, key_dir);
-    let g = 0.45;
-    let hg = (1.0 - g * g) / max(4.0 * 3.14159265 * pow(max(1.0 + g * g - 2.0 * g * cos_theta, 0.01), 1.5), 0.1);
-    let smoke_albedo = vec3f(0.18, 0.21, 0.24) + vec3f(0.14, 0.12, 0.10) * clamp(hg, 0.0, 1.0);
-    color = mix(smoke_albedo, color, exp(-optical_depth));
     color = min(color * post.settings.x, vec3f(1000.0));
     let mapped = aces_hill(color) * lens_alpha;
     return vec4f(select(mapped, srgb(mapped), post.settings.z > 0.5), 1.0);

@@ -97,21 +97,41 @@ pub fn room_view(
     height: u32,
     options: ViewOptions,
 ) -> Result<AuthorizedView, RenderError> {
-    let mut instances: Vec<_> = room_blocks()
-        .into_iter()
-        .map(|block| {
-            instance(
-                block.serial,
-                Pose::new(block.center, block.rotation).unwrap(),
-                block.size,
-                block.material,
-            )
-        })
-        .collect();
+    // Each redraw needs both interpolants. Build the fixed scenery only once.
+    static SCENERY: std::sync::OnceLock<Vec<Instance>> = std::sync::OnceLock::new();
+    let scenery = SCENERY.get_or_init(|| {
+        room_blocks()
+            .iter()
+            .map(|&block| {
+                instance(
+                    block.serial,
+                    super::block_pose(block),
+                    block.size,
+                    block.material,
+                )
+            })
+            .collect()
+    });
+    let mut instances = Vec::with_capacity(scenery.len() + 15);
+    instances.extend_from_slice(scenery);
     instances.extend([
         instance(2, frame.door, Vec3::new(2.46, 2.72, 0.18), 6),
         instance(3, frame.lift, Vec3::new(2.40, 0.20, 1.64), 6),
     ]);
+    // A pair of moving jamb lights shows actual clearance even when the
+    // door reverses. Static end stops retain the original guide strips.
+    let gap = frame.door.position().y - super::DOOR_CLOSED_Y;
+    let travel = super::DOOR_OPEN_Y - super::DOOR_CLOSED_Y;
+    if gap > 0.0 && gap < travel {
+        for (i, side) in [-1.0, 1.0].into_iter().enumerate() {
+            instances.push(instance(
+                520 + i as u64,
+                Pose::at(Vec3::new(side * 1.29, gap + 0.12, -1.60)).unwrap(),
+                Vec3::new(0.14, 0.08, 0.025),
+                7,
+            ));
+        }
+    }
     for i in 0..5 {
         let offset = Vec3::new(0.0, -0.89 + i as f32 * 0.40, 0.102);
         instances.push(instance(
@@ -145,7 +165,8 @@ pub fn room_view(
     let camera = Camera {
         id: EntityId::new(1, 900),
         revision: 0,
-        pose: Pose::new(frame.eye, look(angles.x, angles.y)).unwrap(),
+        pose: Pose::new(frame.eye, look(angles.x, angles.y))
+            .ok_or(RenderError::Invalid("camera pose"))?,
         near: 0.045,
         far: 70.0,
         aspect_cap: 2.0,
@@ -232,4 +253,41 @@ pub fn room_view(
             optic,
         },
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{Input, Room};
+
+    #[test]
+    fn clearance_lights_track_motion_and_invalid_look_is_rejected() {
+        let mut room = Room::new().unwrap();
+        let view = |frame| room_view(frame, 640, 360, ViewOptions::default()).unwrap();
+        let closed = view(room.frames().1);
+        room.tick(Input {
+            toggle_door: true,
+            ..Default::default()
+        })
+        .unwrap();
+        let moving = view(room.frames().1);
+        assert_eq!(
+            moving.contents().instances.len(),
+            closed.contents().instances.len() + 2
+        );
+        let bad = ViewOptions {
+            immediate_look: Some(Vec2::NAN),
+            ..Default::default()
+        };
+        assert!(room_view(room.frames().1, 640, 360, bad).is_err());
+        room.tick(Input {
+            toggle_door: true,
+            ..Default::default()
+        })
+        .unwrap();
+        assert_eq!(
+            view(room.frames().1).contents().instances.len(),
+            closed.contents().instances.len()
+        );
+    }
 }

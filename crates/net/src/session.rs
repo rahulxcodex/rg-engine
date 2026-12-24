@@ -577,15 +577,6 @@ impl SeatReservationTable {
 
     /// Releases all reservations whose deadline has expired at or before `now_tick` (`logic/09.5`).
     pub fn release_expired(&mut self, now_tick: u64) -> Vec<SeatId> {
-        let expired: Vec<SeatId> = self
-            .disconnected_deadline
-            .iter()
-            .filter_map(|(&seat, &deadline)| (now_tick >= deadline).then_some(seat))
-            .collect();
-        for &seat in &expired {
-            self.disconnected_deadline.remove(&seat);
-            self.active_gen.remove(&seat);
-        }
-        expired
+        self.expire_at(now_tick)
     }
 }

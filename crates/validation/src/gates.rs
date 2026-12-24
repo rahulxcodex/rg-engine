@@ -68,6 +68,12 @@ pub fn evaluate_profile_budget(
     profile: DeviceProfileBudgets,
     sample: &ProfileBudgetSample,
 ) -> Result<(BudgetCheckResult, Vec<&'static str>), ValidationError> {
+    if [sample.cpu_p95_ms, sample.gpu_p95_ms]
+        .iter()
+        .any(|ms| !ms.is_finite() || *ms < 0.0)
+    {
+        return Err(ValidationError::Failed("invalid CPU or GPU timing".into()));
+    }
     let frame = evaluate_frame_budget(profile, &sample.frame_ms)?;
     let mut failures = Vec::new();
     if !frame.passed {
@@ -228,7 +234,10 @@ pub fn evaluate_canary_stats(
     if secrecy_or_integrity_defect {
         return RolloutDecision::StopAndRollback;
     }
-    if base_total < min_samples_per_cohort || canary_total < min_samples_per_cohort {
+    if !z_threshold.is_finite()
+        || z_threshold <= 0.0
+        || base_total.min(canary_total) < min_samples_per_cohort.max(1)
+    {
         return RolloutDecision::PauseInconclusive;
     }
     if base_failures > base_total || canary_failures > canary_total {
@@ -236,7 +245,8 @@ pub fn evaluate_canary_stats(
     }
     let p1 = base_failures as f64 / base_total as f64;
     let p2 = canary_failures as f64 / canary_total as f64;
-    let pooled = (base_failures + canary_failures) as f64 / (base_total + canary_total) as f64;
+    let pooled =
+        (base_failures as f64 + canary_failures as f64) / (base_total as f64 + canary_total as f64);
     let se =
         (pooled * (1.0 - pooled) * (1.0 / base_total as f64 + 1.0 / canary_total as f64)).sqrt();
     let regression = if se <= 1e-12 {
@@ -407,6 +417,45 @@ pub const fn estimate_match_hour_egress_bytes(clients: u64, bytes_per_sec_per_cl
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn invalid_measurements_cannot_approve_release() {
+        for (total, threshold) in [(0, 1.96), (100, f64::NAN), (100, f64::INFINITY), (100, 0.0)] {
+            assert_eq!(
+                evaluate_canary_stats(0, total, 0, total, 0, false, threshold),
+                RolloutDecision::PauseInconclusive
+            );
+        }
+        assert_eq!(
+            evaluate_canary_stats(0, u64::MAX, u64::MAX, u64::MAX, 1, false, 1.96),
+            RolloutDecision::StopAndRollback
+        );
+        let mut sample = ProfileBudgetSample {
+            frame_ms: vec![16.0; 100],
+            cpu_p95_ms: 6.0,
+            gpu_p95_ms: 13.0,
+            working_set_bytes: 1,
+            texture_pool_bytes: 1,
+            audio_underruns: 0,
+            web_entry_bytes: Some(1),
+            first_room_bytes: Some(1),
+        };
+        let profile = DeviceProfileBudgets::DESKTOP_WEB;
+        assert!(
+            evaluate_profile_budget(profile, &sample)
+                .unwrap()
+                .1
+                .is_empty()
+        );
+        for bad in [f64::NAN, -1.0, f64::INFINITY] {
+            sample.cpu_p95_ms = bad;
+            assert!(evaluate_profile_budget(profile, &sample).is_err());
+            sample.cpu_p95_ms = 1.0;
+            sample.gpu_p95_ms = bad;
+            assert!(evaluate_profile_budget(profile, &sample).is_err());
+            sample.gpu_p95_ms = 1.0;
+        }
+    }
 
     #[test]
     fn statistical_canary_capacity_and_evidence_matrix() {

@@ -5,8 +5,9 @@ const welcome = document.querySelector("#welcome");
 const status = document.querySelector("#status");
 const enter = document.querySelector("#enter");
 const checkpoint = document.querySelector("#checkpoint");
-const readback = new URLSearchParams(location.search).get("readback") === "1";
-const context = readback ? canvas.getContext("2d") : null;
+let readback = false;
+let context;
+const shortcuts = { KeyF: "smoke", KeyV: "optic", KeyQ: "quality" };
 const touch = matchMedia("(pointer: coarse)").matches;
 const bit = { crouch: 2, sprint: 4, zoom: 32, smoke: 64, optic: 128 };
 const pressIndex = { jump: 0, door: 1, lift: 2 };
@@ -15,7 +16,9 @@ let room;
 let playing = false;
 let yaw = 0;
 let pitch = 0;
-let touches = 0;
+let drag;
+let stickPointer;
+const held = new Map();
 const presses = new Uint8Array(3);
 let toggles = 0;
 let zoomMouse = 0;
@@ -30,7 +33,9 @@ function message(text, enabled = true) {
 }
 function clearInput() {
     keys.clear();
-    touches = zoomMouse = 0;
+    drag = stickPointer = undefined;
+    held.clear();
+    zoomMouse = 0;
     presses.fill(0);
     room?.clear_presses();
     movement = [0, 0];
@@ -66,6 +71,8 @@ document.addEventListener("keydown", event => {
     if (["Space", "KeyW", "KeyA", "KeyS", "KeyD"].includes(event.code)) event.preventDefault();
     keys.add(event.code);
     if (!event.repeat) {
+        const toggle = shortcuts[event.code];
+        if (toggle) document.querySelector(`[data-toggle="${toggle}"]`).click();
         if (event.code === "Space") queueEdge("jump");
         if (event.code === "KeyE") queueEdge("door");
         if (event.code === "KeyL") queueEdge("lift");
@@ -85,12 +92,11 @@ document.addEventListener("mousemove", event => {
         look(event.movementX, event.movementY);
     }
 });
-let drag;
 canvas.addEventListener("pointerdown", event => {
     if (playing && event.pointerType === "touch" && !drag) drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
 });
 canvas.addEventListener("pointermove", event => {
-    if (drag?.id !== event.pointerId) return;
+    if (!playing || drag?.id !== event.pointerId) return;
     look((event.clientX - drag.x) * 1.4, (event.clientY - drag.y) * 1.4);
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
 });
@@ -122,20 +128,35 @@ function moveStick(event) {
     movement = [x / length, -y / length];
     stick.firstElementChild.style.transform = `translate(${28 * movement[0]}px,${-28 * movement[1]}px)`;
 }
-stick.addEventListener("pointerdown", event => { stick.setPointerCapture(event.pointerId); moveStick(event); });
-stick.addEventListener("pointermove", event => { if (stick.hasPointerCapture(event.pointerId)) moveStick(event); });
-stick.addEventListener("pointercancel", () => { movement = [0, 0]; stick.firstElementChild.style.transform = ""; });
-stick.addEventListener("lostpointercapture", () => { movement = [0, 0]; stick.firstElementChild.style.transform = ""; });
+const releaseEvents = ["pointerup", "pointercancel", "lostpointercapture"];
+stick.addEventListener("pointerdown", event => {
+    if (!playing || stickPointer !== undefined) return;
+    stick.setPointerCapture(event.pointerId);
+    stickPointer = event.pointerId;
+    moveStick(event);
+});
+stick.addEventListener("pointermove", event => {
+    if (stickPointer === event.pointerId) moveStick(event);
+});
+for (const type of releaseEvents) {
+    stick.addEventListener(type, event => {
+        if (stickPointer !== event.pointerId) return;
+        stickPointer = undefined;
+        movement = [0, 0];
+        stick.firstElementChild.style.transform = "";
+    });
+}
 for (const button of document.querySelectorAll("[data-hold]")) {
     const name = button.dataset.hold;
     button.addEventListener("pointerdown", event => {
         if (!playing) return;
         button.setPointerCapture(event.pointerId);
         if (name === "jump") queueEdge(name);
-        else touches |= bit[name];
+        else held.set(event.pointerId, bit[name]);
     });
-    button.addEventListener("pointercancel", () => { touches &= ~bit[name]; });
-    button.addEventListener("lostpointercapture", () => { touches &= ~bit[name]; });
+    for (const type of releaseEvents) {
+        button.addEventListener(type, event => held.delete(event.pointerId));
+    }
 }
 async function frame(time) {
     const delta = lastTime === undefined ? 0 : time - lastTime;
@@ -143,6 +164,8 @@ async function frame(time) {
     const scale = readback ? Math.min(1, 1024 / Math.max(1, canvas.clientWidth)) : Math.min(devicePixelRatio, 1.75);
     const width = Math.round(canvas.clientWidth * scale);
     const height = Math.round(canvas.clientHeight * scale);
+    let touches = 0;
+    for (const flag of held.values()) touches |= flag;
     const mask = toggles | zoomMouse | touches | (keys.has("KeyC") ? bit.crouch : 0)
         | (keys.has("ShiftLeft") || keys.has("ShiftRight") ? bit.sprint : 0);
     try {
@@ -150,12 +173,14 @@ async function frame(time) {
         const x = Number(keys.has("KeyD")) - Number(keys.has("KeyA")) + movement[0];
         const y = Number(keys.has("KeyW")) - Number(keys.has("KeyS")) + movement[1];
         if (context && width && height) {
-            const pixels = room.take_pixels();
-            if (canvas.width !== width || canvas.height !== height) {
-                canvas.width = width;
-                canvas.height = height;
-            }
+            const pixels = room.take_pixels(width, height);
             if (pixels?.length === width * height * 4) {
+                // Setting either dimension clears the canvas. Preserve the
+                // previous frame until the resized readback is actually ready.
+                if (canvas.width !== width || canvas.height !== height) {
+                    canvas.width = width;
+                    canvas.height = height;
+                }
                 context.putImageData(new ImageData(pixels, width, height), 0, 0);
                 canvas.dataset.presented = Number(canvas.dataset.presented ?? 0) + 1;
             }
@@ -192,6 +217,20 @@ async function frame(time) {
 }
 try {
     if (!navigator.gpu) throw new Error("This room needs WebGPU on a secure origin.");
+    // Chromium's software compositor can present a blank direct WebGPU
+    // canvas. Keep the direct path on hardware and allow either path in QA.
+    const requested = new URLSearchParams(location.search).get("readback");
+    if (requested === null) {
+        const adapter = await navigator.gpu.requestAdapter();
+        readback = adapter?.info?.architecture === "swiftshader";
+    } else {
+        readback = requested === "1";
+    }
+    if (readback) {
+        context = canvas.getContext("2d");
+        if (!context) throw new Error("Unable to create a readback canvas.");
+    }
+    canvas.dataset.presentation = readback ? "readback" : "direct";
     await init();
     room = await WebRoom.create(canvas, readback);
     message(touch ? "Use the left stick to move and drag to look." : "Click to capture the mouse. Press Esc to release it.");

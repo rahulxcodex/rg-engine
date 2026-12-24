@@ -142,7 +142,10 @@ pub fn compare_runs_detailed(
             owner_diffs: vec![],
         });
     }
-    if !continuous_tol.is_finite() || continuous_tol < 0.0 {
+    if !continuous_tol.is_finite()
+        || continuous_tol < 0.0
+        || (reference.ticks.is_empty() && candidate.ticks.is_empty())
+    {
         return Some(DetailedDivergence {
             base: RunDivergence {
                 tick: 0,
@@ -159,10 +162,10 @@ pub fn compare_runs_detailed(
     for i in 0..min_len {
         let a = &reference.ticks[i];
         let b = &candidate.ticks[i];
-        if a.tick != b.tick {
+        if a.tick != b.tick || (i > 0 && a.tick <= reference.ticks[i - 1].tick) {
             return Some(DetailedDivergence {
                 base: RunDivergence {
-                    tick: a.tick,
+                    tick: a.tick.min(b.tick),
                     mismatched_owners: vec![],
                     continuous_error: f32::INFINITY,
                 },
@@ -320,6 +323,11 @@ mod tests {
             }],
             notes: vec!["user@example.com api_key=XYZ".into()],
         };
+        let mut malformed = r1.clone();
+        malformed.ticks.push(malformed.ticks[0].clone());
+        assert!(compare_runs(&malformed, &malformed, 0.0).unwrap().is_some());
+        malformed.ticks.clear();
+        assert!(compare_runs(&malformed, &malformed, 0.0).unwrap().is_some());
         let mut r2 = r1.clone();
         r2.meta.seed = 99;
         assert!(

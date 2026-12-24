@@ -145,33 +145,29 @@ impl ObjectiveKnowledgeTracker {
         self.last_sight_tick = Some(active_offset);
         self.update_timers(active_offset);
 
-        let mut sight_map: std::collections::BTreeMap<SeatId, bool> =
-            std::collections::BTreeMap::new();
-        let mut qualify_map: std::collections::BTreeMap<SeatId, bool> =
-            std::collections::BTreeMap::new();
+        // Conflicting duplicates must never strengthen a grant. A malformed
+        // distance cannot establish sight, even for a single direct shot.
+        let mut observations = BTreeMap::new();
         for &(seat, visible, distance_m) in samples {
-            let entry_s = sight_map.entry(seat).or_insert(visible);
-            *entry_s &= visible;
-            let q = visible
-                && distance_m.is_finite()
-                && (0.0..=TEAM_MARK_MAX_RANGE_M).contains(&distance_m);
-            let entry_q = qualify_map.entry(seat).or_insert(q);
-            *entry_q &= q;
+            let seen = visible && distance_m.is_finite() && distance_m >= 0.0;
+            let (sight, qualifies) = observations.entry(seat).or_insert((true, true));
+            *sight &= seen;
+            *qualifies &= seen && distance_m <= TEAM_MARK_MAX_RANGE_M;
         }
-        let sight: BTreeSet<SeatId> = sight_map
-            .into_iter()
-            .filter_map(|(s, v)| v.then_some(s))
-            .collect();
-        let qualifying: BTreeSet<SeatId> = qualify_map
-            .into_iter()
-            .filter_map(|(s, q)| q.then_some(s))
+        let sight = observations
+            .iter()
+            .filter_map(|(&seat, &(seen, _))| seen.then_some(seat))
             .collect();
         if sight != self.current_sight {
             self.current_sight = sight;
             self.grant_revision.0 = self.grant_revision.0.saturating_add(1);
         }
-        self.streaks.retain(|seat, _| qualifying.contains(seat));
-        for seat in qualifying {
+        self.streaks
+            .retain(|seat, _| matches!(observations.get(seat), Some((_, true))));
+        for (seat, (_, qualifies)) in observations {
+            if !qualifies {
+                continue;
+            }
             let count = self.streaks.entry(seat).or_default();
             *count = count.saturating_add(1);
             if *count >= TEAM_MARK_STREAK_TICKS && !self.team_marked {

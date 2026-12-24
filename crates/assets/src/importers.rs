@@ -450,6 +450,24 @@ fn linear_to_srgb(l: f32) -> u8 {
     (s * 255.0).round().clamp(0.0, 255.0) as u8
 }
 
+// For an odd extent 2n+1 the destination footprint starts at 2i+i/n
+// and ends at 2i+2+(i+1)/n. Integer weights avoid rounding the boundaries.
+fn mip_taps(extent: u32, i: u32) -> impl Iterator<Item = (usize, f32)> {
+    let n = extent / 2;
+    let (weights, len) = if extent == 1 {
+        ([1, 0, 0], 1)
+    } else if extent.is_multiple_of(2) {
+        ([1, 1, 0], 2)
+    } else {
+        ([n - i, n, i + 1], 3)
+    };
+    weights
+        .into_iter()
+        .take(len)
+        .enumerate()
+        .map(move |(offset, weight)| ((2 * i) as usize + offset, weight as f32))
+}
+
 /// Generates a full mip chain filtered in linear light, renormalizing normal maps and
 /// preserving alpha cutout coverage across mip levels (`docs/logic/10.2`).
 pub fn generate_mip_chain(
@@ -496,41 +514,40 @@ pub fn generate_mip_chain(
         let prev = levels.last().unwrap();
         let nw = (prev.width / 2).max(1);
         let nh = (prev.height / 2).max(1);
-        let mut next = vec![0u8; (nw * nh * 4) as usize];
+        let mut next = vec![0u8; nw as usize * nh as usize * 4];
         for y in 0..nh {
             for x in 0..nw {
                 let mut acc = [0.0f32; 4];
                 let mut n_acc = Vec3::ZERO;
                 let mut count = 0.0f32;
-                for dy in 0..2u32 {
-                    for dx in 0..2u32 {
-                        let sx = (x * 2 + dx).min(prev.width - 1);
-                        let sy = (y * 2 + dy).min(prev.height - 1);
-                        let i = ((sy * prev.width + sx) * 4) as usize;
+                for (sy, wy) in mip_taps(prev.height, y) {
+                    for (sx, wx) in mip_taps(prev.width, x) {
+                        let weight = wx * wy;
+                        let i = (sy * prev.width as usize + sx) * 4;
                         match semantic {
                             TextureSemantic::BaseColorSrgb => {
-                                acc[0] += srgb_to_linear(prev.rgba8[i]);
-                                acc[1] += srgb_to_linear(prev.rgba8[i + 1]);
-                                acc[2] += srgb_to_linear(prev.rgba8[i + 2]);
-                                acc[3] += f32::from(prev.rgba8[i + 3]) / 255.0;
+                                acc[0] += weight * srgb_to_linear(prev.rgba8[i]);
+                                acc[1] += weight * srgb_to_linear(prev.rgba8[i + 1]);
+                                acc[2] += weight * srgb_to_linear(prev.rgba8[i + 2]);
+                                acc[3] += weight * f32::from(prev.rgba8[i + 3]) / 255.0;
                             }
                             TextureSemantic::NormalLinear => {
                                 let nx = f32::from(prev.rgba8[i]) / 127.5 - 1.0;
                                 let ny = f32::from(prev.rgba8[i + 1]) / 127.5 - 1.0;
                                 let nz = f32::from(prev.rgba8[i + 2]) / 127.5 - 1.0;
-                                n_acc += Vec3::new(nx, ny, nz);
-                                acc[3] += f32::from(prev.rgba8[i + 3]) / 255.0;
+                                n_acc += weight * Vec3::new(nx, ny, nz);
+                                acc[3] += weight * f32::from(prev.rgba8[i + 3]) / 255.0;
                             }
                             TextureSemantic::CutoutAlpha { .. } | TextureSemantic::OrmLinear => {
                                 for c in 0..4 {
-                                    acc[c] += f32::from(prev.rgba8[i + c]) / 255.0;
+                                    acc[c] += weight * f32::from(prev.rgba8[i + c]) / 255.0;
                                 }
                             }
                         }
-                        count += 1.0;
+                        count += weight;
                     }
                 }
-                let oi = ((y * nw + x) * 4) as usize;
+                let oi = (y as usize * nw as usize + x as usize) * 4;
                 match semantic {
                     TextureSemantic::BaseColorSrgb => {
                         next[oi] = linear_to_srgb(acc[0] / count);
@@ -585,10 +602,13 @@ pub fn generate_mip_chain(
 
 /// Calculates total decoded RGBA8 residency bytes including the entire mip chain.
 pub fn decoded_mip_chain_bytes(width: u32, height: u32) -> u64 {
+    if width == 0 || height == 0 {
+        return 0;
+    }
     let mut total = 0u64;
     let (mut w, mut h) = (width, height);
     loop {
-        total = total.saturating_add(u64::from(w) * u64::from(h) * 4);
+        total = total.saturating_add((u64::from(w) * u64::from(h)).saturating_mul(4));
         if w == 1 && h == 1 {
             break;
         }
@@ -1149,6 +1169,22 @@ mod tests {
             )
             .is_err()
         );
+    }
+
+    #[test]
+    fn odd_mips_keep_border_texels_and_share_center_coverage() {
+        for (w, h) in [(5, 1), (1, 5)] {
+            let pixels = [0u8, 0, 100, 0, 200].map(|value| [value; 4]).concat();
+            let levels = generate_mip_chain(w, h, &pixels, TextureSemantic::OrmLinear, 8).unwrap();
+            assert_eq!(levels[1].rgba8, [[20; 4], [100; 4]].concat());
+            assert_eq!(levels[2].rgba8, [60; 4]);
+        }
+        let mut pixels = [0; 36];
+        pixels[32..].fill(255);
+        let levels = generate_mip_chain(3, 3, &pixels, TextureSemantic::OrmLinear, 8).unwrap();
+        assert_eq!(levels[1].rgba8, [28; 4]);
+        assert_eq!(decoded_mip_chain_bytes(u32::MAX, u32::MAX), u64::MAX);
+        assert_eq!(decoded_mip_chain_bytes(0, 64), 0);
     }
 
     #[test]

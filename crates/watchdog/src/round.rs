@@ -20,7 +20,7 @@ pub struct PrivateSocketVote {
     pub frozen_seats: BTreeSet<SeatId>,
     /// Valid candidate socket IDs on this half.
     pub valid_sockets: Vec<String>,
-    ballots: BTreeMap<SeatId, String>,
+    ballots: BTreeMap<SeatId, (u64, String)>,
     /// Locked private selection (never sent to opposing team before exact reveal!).
     pub locked_socket: Option<String>,
 }
@@ -36,15 +36,36 @@ impl PrivateSocketVote {
         }
     }
 
-    /// Accepts one current valid ballot from a frozen teammate.
+    /// Records an ordered local setup event. Network hosts must use
+    /// [Self::cast_ballot] with their authoritative setup clock and input sequence.
     pub fn vote(&mut self, seat: SeatId, socket_id: &str) -> bool {
-        if self.locked_socket.is_some()
+        let seq = self
+            .ballots
+            .get(&seat)
+            .map_or(0, |(seq, _)| seq.saturating_add(1));
+        self.cast_ballot(0, seat, seq, socket_id)
+    }
+
+    /// Accepts the latest ballot for a frozen seat before the exclusive deadline.
+    pub fn cast_ballot(
+        &mut self,
+        elapsed_setup_ticks: u64,
+        seat: SeatId,
+        seq: u64,
+        socket_id: &str,
+    ) -> bool {
+        if elapsed_setup_ticks >= SETUP_DURATION_TICKS
+            || self
+                .ballots
+                .get(&seat)
+                .is_some_and(|(previous, _)| seq <= *previous)
+            || self.locked_socket.is_some()
             || !self.frozen_seats.contains(&seat)
             || !self.valid_sockets.iter().any(|s| s == socket_id)
         {
             return false;
         }
-        self.ballots.insert(seat, socket_id.to_string());
+        self.ballots.insert(seat, (seq, socket_id.to_string()));
         true
     }
 
@@ -63,7 +84,7 @@ impl PrivateSocketVote {
             return Err(WatchdogError::Invalid("no valid sockets remain for team"));
         }
         let mut counts: BTreeMap<&str, usize> = BTreeMap::new();
-        for s in self.ballots.values() {
+        for (_, s) in self.ballots.values() {
             if self.valid_sockets.iter().any(|v| v == s) {
                 *counts.entry(s.as_str()).or_insert(0) += 1;
             }
@@ -78,7 +99,7 @@ impl PrivateSocketVote {
                 run_seed,
                 RngStreamKind::PrivateServer,
                 EntityId::new(1, u64::from(team.0)),
-                elapsed_setup_ticks,
+                SETUP_DURATION_TICKS,
             );
             let chosen = if counts.is_empty() {
                 let idx = rng.next_range(self.valid_sockets.len() as u64) as usize;
@@ -152,6 +173,32 @@ mod tests {
     use rg_core::RegionId;
     use rg_tools::editors::DiagnosticSeverity;
     use rg_tools::validators::validate_watchdog_layout;
+
+    #[test]
+    fn vote_rejects_old_and_late_packets_before_timeout_evaluation() {
+        let seat = SeatId(1);
+        let mut vote = PrivateSocketVote::new(BTreeSet::from([seat]), vec!["a".into(), "b".into()]);
+        assert!(vote.cast_ballot(1499, seat, 2, "a"));
+        assert!(!vote.cast_ballot(1499, seat, 1, "b"));
+        assert!(!vote.cast_ballot(1499, seat, 2, "b"));
+        assert!(!vote.cast_ballot(1500, seat, 3, "b"));
+        assert_eq!(
+            vote.evaluate(1501, 12, TeamId(0)).unwrap().as_deref(),
+            Some("a")
+        );
+    }
+
+    #[test]
+    fn malformed_sight_revokes_direct_damage_even_with_duplicate_samples() {
+        let seat = SeatId(1);
+        let mut tracker = ObjectiveKnowledgeTracker::new(TeamId(0), RegionId(1));
+        tracker.record_sight_tick(0, &[(seat, true, 19.0)]);
+        assert!(tracker.allows_direct_damage(seat, TeamId(1), true));
+        for (i, bad) in [f32::NAN, -0.1, f32::INFINITY].into_iter().enumerate() {
+            tracker.record_sight_tick(i as u64 + 1, &[(seat, true, bad), (seat, true, 5.0)]);
+            assert!(!tracker.allows_direct_damage(seat, TeamId(1), true));
+        }
+    }
 
     #[test]
     fn all_three_layout_fixtures_pass_when_valid_and_fail_on_injected_defect() {
