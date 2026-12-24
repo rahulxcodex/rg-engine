@@ -48,6 +48,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if scenario == "low" {
         settings.render_scale = 0.5;
         settings.shadow_size = 512;
+        settings.bloom = 0.0;
     }
     let mut renderer = pollster::block_on(Renderer::new(
         device,

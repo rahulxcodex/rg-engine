@@ -3,6 +3,7 @@ struct Post {
     eye: vec4f,
     settings: vec4f, // exposure, bloom, manual sRGB encode, smoke count
     lens: vec4f, // center in output pixels, radius, enabled
+    output_size: vec4f,
     spheres: array<vec4f, 16>,
     densities: array<vec4f, 16>,
 };
@@ -10,6 +11,8 @@ struct Post {
 @group(0) @binding(0) var<uniform> post: Post;
 @group(0) @binding(1) var scene_color: texture_2d<f32>;
 @group(0) @binding(2) var scene_depth: texture_depth_2d;
+
+@group(0) @binding(3) var linear_clamp: sampler;
 
 struct Fullscreen {
     @builtin(position) position: vec4f,
@@ -28,13 +31,6 @@ fn fullscreen(@builtin(vertex_index) i: u32) -> Fullscreen {
 fn load(pixel: vec2i) -> vec3f {
     let extent = vec2i(textureDimensions(scene_color));
     return textureLoad(scene_color, clamp(pixel, vec2i(0), extent - 1), 0).rgb;
-}
-
-fn sample_scene(coordinate: vec2f) -> vec3f {
-    let index = vec2i(floor(coordinate));
-    let blend = fract(coordinate);
-    return mix(mix(load(index), load(index + vec2i(1, 0)), blend.x),
-        mix(load(index + vec2i(0, 1)), load(index + vec2i(1, 1)), blend.x), blend.y);
 }
 
 fn luminance(color: vec3f) -> f32 {
@@ -91,27 +87,31 @@ fn tone_map(input: Fullscreen) -> @location(0) vec4f {
     let image_position = input.uv * vec2f(extent) - 0.5;
     // Align integer depth/AA/bloom taps with the bilinear sample center.
     let center = clamp(vec2i(floor(image_position + 0.5)), vec2i(0), extent - 1);
-    var color = sample_scene(image_position);
-    let n = load(center + vec2i(0, -1));
-    let s = load(center + vec2i(0, 1));
-    let e = load(center + vec2i(1, 0));
-    let w = load(center + vec2i(-1, 0));
-    let lo = min(min(luminance(n), luminance(s)), min(luminance(e), luminance(w)));
-    let hi = max(max(luminance(n), luminance(s)), max(luminance(e), luminance(w)));
-    let edge = smoothstep(0.08, 0.35, (hi - lo) / max(hi, 0.1));
-    let neighbor = select((e + w) * 0.5, (n + s) * 0.5,
-        abs(luminance(e) - luminance(w)) < abs(luminance(n) - luminance(s)));
-    color = mix(color, neighbor, edge * 0.28);
+    var color = textureSampleLevel(scene_color, linear_clamp, input.uv, 0.0).rgb;
+    // At reduced resolution the bilinear upscale already softens edges.
+    if post.settings.y > 0.0 || all(vec2f(extent) >= 0.75 * post.output_size.xy) {
+        let n = load(center + vec2i(0, -1));
+        let s = load(center + vec2i(0, 1));
+        let e = load(center + vec2i(1, 0));
+        let w = load(center + vec2i(-1, 0));
+        let lo = min(min(luminance(n), luminance(s)), min(luminance(e), luminance(w)));
+        let hi = max(max(luminance(n), luminance(s)), max(luminance(e), luminance(w)));
+        let edge = smoothstep(0.08, 0.35, (hi - lo) / max(hi, 0.1));
+        let neighbor = select((e + w) * 0.5, (n + s) * 0.5,
+            abs(luminance(e) - luminance(w)) < abs(luminance(n) - luminance(s)));
+        color = mix(color, neighbor, edge * 0.28);
 
-    // Dual-ring soft-threshold tent bloom (reduces ghosting vs single 4-tap sample).
-    let inner = (load(center + vec2i(1, 1)) + load(center + vec2i(-1, 1))
-        + load(center + vec2i(1, -1)) + load(center + vec2i(-1, -1))) * 0.25;
-    let outer = (load(center + vec2i(3, 0)) + load(center + vec2i(-3, 0))
-        + load(center + vec2i(0, 3)) + load(center + vec2i(0, -3))
-        + load(center + vec2i(2, 2)) + load(center + vec2i(-2, 2))
-        + load(center + vec2i(2, -2)) + load(center + vec2i(-2, -2))) * 0.125;
-    let halo = bloom_threshold(inner) * 0.6 + bloom_threshold(outer) * 0.4;
-    color += halo * post.settings.y;
+        if post.settings.y > 0.0 {
+            // Reuse the AA cross and gather four bilinear footprints on the outer ring.
+            let step_uv = vec2f(2.5) / vec2f(extent);
+            let outer = textureSampleLevel(scene_color, linear_clamp, input.uv + step_uv, 0.0).rgb
+                + textureSampleLevel(scene_color, linear_clamp, input.uv - step_uv, 0.0).rgb
+                + textureSampleLevel(scene_color, linear_clamp, input.uv + vec2f(step_uv.x, -step_uv.y), 0.0).rgb
+                + textureSampleLevel(scene_color, linear_clamp, input.uv + vec2f(-step_uv.x, step_uv.y), 0.0).rgb;
+            let halo = bloom_threshold((n + s + e + w) * 0.25) * 0.6 + bloom_threshold(outer * 0.25) * 0.4;
+            color += halo * post.settings.y;
+        }
+    }
 
     // Skip depth fetch, ray reconstruction and scattering on clear frames.
     let smoke_count = min(u32(max(post.settings.w, 0.0)), 16u);

@@ -136,6 +136,7 @@ struct PostUniform {
     eye: [f32; 4],
     settings: [f32; 4],
     lens: [f32; 4],
+    output_size: [f32; 4],
     spheres: [[f32; 4]; MAX_OBSCURANTS],
     densities: [[f32; 4]; MAX_OBSCURANTS],
 }
@@ -242,6 +243,8 @@ pub struct Renderer {
     materials: BTreeMap<MaterialId, wgpu::BindGroup>,
     shadow: ShadowTargets,
     shadow_sampler: wgpu::Sampler,
+    post_sampler: wgpu::Sampler,
+    empty_clusters: wgpu::Buffer,
     targets: Option<Targets>,
     optic_targets: Option<Targets>,
     history: DrawHistory,
@@ -328,8 +331,22 @@ impl Renderer {
             })
             .collect();
         let shadow = ShadowTargets::new(&device, settings.shadow_size, settings.shadow_cascades);
+        let empty_clusters = buffer(
+            &device,
+            "unused cluster binding",
+            wgpu::BufferUsages::STORAGE,
+            &[[u32::MAX; CLUSTER_CAPACITY]],
+        );
+        let post_sampler = device.create_sampler(&wgpu::SamplerDescriptor {
+            label: Some("HDR reconstruction"),
+            min_filter: wgpu::FilterMode::Linear,
+            mag_filter: wgpu::FilterMode::Linear,
+            ..Default::default()
+        });
         let shadow_sampler = device.create_sampler(&wgpu::SamplerDescriptor {
             label: Some("shadow comparison"),
+            mag_filter: wgpu::FilterMode::Linear,
+            min_filter: wgpu::FilterMode::Linear,
             compare: Some(wgpu::CompareFunction::LessEqual),
             ..Default::default()
         });
@@ -350,6 +367,8 @@ impl Renderer {
             materials,
             shadow,
             shadow_sampler,
+            post_sampler,
+            empty_clusters,
             targets: None,
             optic_targets: None,
             history: DrawHistory::default(),
@@ -536,17 +555,14 @@ impl Renderer {
         let world = view.contents();
         let clustered = self.settings.lighting == LightingMode::Clustered;
         let clusters = clustered.then(|| cluster_lights(lists.camera, lights));
-        let indices = clusters
-            .as_ref()
-            .map_or(&[[u32::MAX; CLUSTER_CAPACITY]][..], |grid| {
-                grid.indices.as_slice()
-            });
-        let cluster_buffer = buffer(
-            &self.device,
-            "forward light indices",
-            wgpu::BufferUsages::STORAGE,
-            indices,
-        );
+        let cluster_buffer = clusters.as_ref().map(|grid| {
+            buffer(
+                &self.device,
+                "forward light indices",
+                wgpu::BufferUsages::STORAGE,
+                &grid.indices,
+            )
+        });
         let range = world.sun.shadow_range.min(lists.camera.camera.far).max(0.5);
         let split = if self.settings.shadow_cascades == 2 {
             range * 0.42
@@ -592,13 +608,16 @@ impl Renderer {
                 uniform.as_entire_binding(),
                 wgpu::BindingResource::TextureView(&self.shadow.array),
                 wgpu::BindingResource::Sampler(&self.shadow_sampler),
-                cluster_buffer.as_entire_binding(),
+                cluster_buffer
+                    .as_ref()
+                    .unwrap_or(&self.empty_clusters)
+                    .as_entire_binding(),
             ],
         );
         let mut instances = Vec::new();
         let shadow = batches(&lists.shadows, &mut instances, lights, true, false)?;
-        let opaque = batches(&lists.opaque, &mut instances, lights, true, true)?;
-        let blend = batches(&lists.blend, &mut instances, lights, false, true)?;
+        let opaque = batches(&lists.opaque, &mut instances, lights, true, !clustered)?;
+        let blend = batches(&lists.blend, &mut instances, lights, false, !clustered)?;
         let instance_data = if instances.is_empty() {
             vec![InstanceData::zeroed()]
         } else {
@@ -613,17 +632,24 @@ impl Renderer {
         let active_cascades =
             (self.settings.shadow_cascades as usize).min(self.shadow.layers.len());
         for (index, layer) in self.shadow.layers.iter().take(active_cascades).enumerate() {
-            frame.shadow_params[3] = index as f32;
-            let uniform = buffer(
-                &self.device,
-                "cascade uniform",
-                wgpu::BufferUsages::UNIFORM,
-                &[frame],
-            );
+            // The main view already carries the first cascade's index.
+            let next_uniform;
+            let cascade_uniform = if index == 0 {
+                &uniform
+            } else {
+                frame.shadow_params[3] = index as f32;
+                next_uniform = buffer(
+                    &self.device,
+                    "cascade uniform",
+                    wgpu::BufferUsages::UNIFORM,
+                    &[frame],
+                );
+                &next_uniform
+            };
             let sun_group = bind(
                 &self.device,
                 &self.pipelines.shadow_layout,
-                &[uniform.as_entire_binding()],
+                &[cascade_uniform.as_entire_binding()],
             );
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
                 label: Some("sun shadow cascade"),
@@ -672,6 +698,12 @@ impl Renderer {
                 .extend(f32::from(ortho))
                 .to_array(),
             lens,
+            output_size: [
+                lists.camera.viewport.width as f32,
+                lists.camera.viewport.height as f32,
+                0.0,
+                0.0,
+            ],
             settings: [
                 self.settings.exposure,
                 self.settings.bloom,
@@ -698,6 +730,7 @@ impl Renderer {
                 post_buffer.as_entire_binding(),
                 wgpu::BindingResource::TextureView(&targets.color),
                 wgpu::BindingResource::TextureView(&targets.depth),
+                wgpu::BindingResource::Sampler(&self.post_sampler),
             ],
         );
         let load = if clear {
@@ -1262,11 +1295,9 @@ impl Pipelines {
             device,
             &[
                 (Stage::FRAGMENT, uniform),
-                (
-                    Stage::FRAGMENT,
-                    texture(Sample::Float { filterable: false }),
-                ),
+                (Stage::FRAGMENT, texture(Sample::Float { filterable: true })),
                 (Stage::FRAGMENT, texture(Sample::Depth)),
+                (Stage::FRAGMENT, Binding::Sampler(Sampler::Filtering)),
             ],
         );
         let world_shader = shader(
