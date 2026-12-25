@@ -16,7 +16,7 @@ The game keeps Three.js and WebGL 2 in the browser. Rust owns reload completion,
 
 ## Reproduce the checks
 
-Run the [installation and verification steps](deadzone.md) first. Use Blender 4.3.2 for exports, Chromium and Python Playwright for browser tests, and FFmpeg for video. Run the following from the repository root on Linux.
+Run commands from `games/zombie-survival/`. Follow the [installation and verification steps](deadzone.md) first. Use Blender 4.3.2 for exports, Chromium and Python Playwright for browser tests, and FFmpeg for video. Run the following from the repository root on Linux.
 
 ```sh
 REVIEW=1 npm run portable --prefix web/outbreak

@@ -1,23 +1,23 @@
 [workspace]
 members = [
-    "crates/core",
-    "crates/physics",
-    "crates/render",
-    "crates/demo",
-    "crates/input",
-    "crates/audio",
-    "crates/world",
-    "crates/infra",
-    "crates/assets",
-    "crates/tools",
-    "crates/animation",
-    "crates/net",
-    "crates/equipment",
-    "crates/effects",
-    "crates/modes",
-    "crates/story",
-    "crates/watchdog",
-    "crates/validation",
+    "engine/crates/core",
+    "engine/crates/physics",
+    "engine/crates/render",
+    "engine/crates/demo",
+    "engine/crates/input",
+    "engine/crates/audio",
+    "engine/crates/world",
+    "engine/crates/infra",
+    "engine/crates/assets",
+    "engine/crates/tools",
+    "engine/crates/animation",
+    "engine/crates/net",
+    "engine/crates/equipment",
+    "engine/crates/effects",
+    "engine/crates/modes",
+    "engine/crates/story",
+    "engine/crates/watchdog",
+    "engine/crates/validation",
 ]
 resolver = "2"
 
@@ -28,22 +28,22 @@ license = "MIT OR Apache-2.0"
 authors = ["RG Engine Contributors", "Gemini (Audio, Input, Infrastructure, Assets, Tools & Engine Completion)"]
 
 [workspace.dependencies]
-rg-core = { path = "crates/core" }
-rg-physics = { path = "crates/physics", default-features = false }
-rg-render = { path = "crates/render" }
-rg-input = { path = "crates/input" }
-rg-audio = { path = "crates/audio" }
-rg-world = { path = "crates/world" }
-rg-infra = { path = "crates/infra" }
-rg-assets = { path = "crates/assets" }
-rg-tools = { path = "crates/tools" }
-rg-animation = { path = "crates/animation" }
-rg-net = { path = "crates/net" }
-rg-equipment = { path = "crates/equipment" }
-rg-effects = { path = "crates/effects" }
-rg-modes = { path = "crates/modes" }
-rg-story = { path = "crates/story" }
-rg-watchdog = { path = "crates/watchdog" }
+rg-core = { path = "engine/crates/core" }
+rg-physics = { path = "engine/crates/physics", default-features = false }
+rg-render = { path = "engine/crates/render" }
+rg-input = { path = "engine/crates/input" }
+rg-audio = { path = "engine/crates/audio" }
+rg-world = { path = "engine/crates/world" }
+rg-infra = { path = "engine/crates/infra" }
+rg-assets = { path = "engine/crates/assets" }
+rg-tools = { path = "engine/crates/tools" }
+rg-animation = { path = "engine/crates/animation" }
+rg-net = { path = "engine/crates/net" }
+rg-equipment = { path = "engine/crates/equipment" }
+rg-effects = { path = "engine/crates/effects" }
+rg-modes = { path = "engine/crates/modes" }
+rg-story = { path = "engine/crates/story" }
+rg-watchdog = { path = "engine/crates/watchdog" }
 glam = "0.30"
 thiserror = "2"
 parry3d = { version = "0.21.1", features = ["enhanced-determinism"] }

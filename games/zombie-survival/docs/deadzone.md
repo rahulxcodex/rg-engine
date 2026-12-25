@@ -28,21 +28,21 @@ The lighting defaults to a fixed afternoon. Settings includes an optional daylig
 
 ## Build
 
-Use the repository Rust toolchain, rustup, Node.js 22 or newer, npm and Python 3. From the repository root run
+Use the repository Rust toolchain, rustup, Node.js 22 or newer, npm and Python 3. From `games/zombie-survival/` run
 
 ```sh
 rustup target add wasm32-unknown-unknown
 cd web/outbreak
-npm ci
+npm install --no-save --ignore-scripts
 npm run portable
 python3 -m http.server 3000 --directory dist
 ```
 
-Visit [localhost](http://localhost:3000). The portable command also writes target/Deadzone.html at the repository root. Use `npm run build` to build just the hosted version. Rebuild after changes. The original reference room at web/index.html retains its separate WebGPU build.
+Visit [localhost](http://localhost:3000). The portable command also writes target/Deadzone.html under `games/zombie-survival/`. Use `npm run build` to build just the hosted version. Rebuild after changes. The original reference room at `engine/web/index.html` retains its separate WebGPU build.
 
 ## Verify
 
-From the repository root after building, run
+From `games/zombie-survival/` after building, run
 
 ```sh
 cargo test --locked -p rg-modes
@@ -55,7 +55,7 @@ The last command requires Python Playwright and Chromium on PATH. It starts a te
 
 ## Implementation and scope
 
-- The survival state machine lives in [rg-modes](../crates/modes/src/survival.rs). A small [WebAssembly adapter](../crates/modes/examples/outbreak.rs) exposes it to the browser. The 60 Hz loop advances waves, damage, reloads, inventory, stamina and the extraction clock. The client supplies positions, movement, collisions, hit detection, steering, audio and rendering.
+- The survival state machine lives in [rg-modes](../../../engine/crates/modes/src/survival.rs). A small [WebAssembly adapter](../../../engine/crates/modes/examples/outbreak.rs) exposes it to the browser. The 60 Hz loop advances waves, damage, reloads, inventory, stamina and the extraction clock. The client supplies positions, movement, collisions, hit detection, steering, audio and rendering.
 - Karst Valley is one continuous 160 × 160 metre play area with enterable ground floors. A shared grid steers enemies around structures. Shots and thrown items use collision boxes. The jump is for vertical movement and aiming. Solid obstacles still block horizontal movement. The world is bounded and has no streaming or drivable vehicles.
 - The browser uses Three.js WebGL 2 with ACES tone mapping, physically based materials, roughness variation, normal maps, environment reflections and filtered directional shadow maps. It uses the repository's adaptive resolution controller on Auto. Low sacrifices reflections, shadows, grass density and view distance. Auto chooses this path on detected software renderers. High favors image quality. The result is a stylized prototype with procedural character animation. Reflections come from an HDR environment and do not show moving enemies. There is no hardware ray tracing or native Android build.
 - The engine's original reference room and wgpu renderer are unchanged. This mode uses its own browser presentation and a specialized movement and combat implementation. It does not wire every native engine crate into the browser.
