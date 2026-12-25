@@ -1,6 +1,6 @@
 """Phase 10 (ART07, ART19) — Render All 60 Equipment Icons (IC01-IC60) from Render-icons.csv.
 
-Reads docs/second-bell/Render-icons.csv and renders clean transparent 256x256 RGBA PNG
+Reads story-mode/plan/master/Render-icons.csv and renders clean transparent 256x256 RGBA PNG
 icons in a consistent neutral Cycles CPU studio for every single item ID IC01..IC60, plus
 writes a manifest mapping each icon ID to its image path, dimensions, and asset family.
 (Also packs a quick contact-sheet PNG via Blender image API so you can inspect all 60 at once!)
@@ -140,7 +140,7 @@ def main() -> None:
     col = get_or_create_collection("Phase10_60_Studio_Icons")
     mats = _icon_mats()
 
-    csv_path = REPO_ROOT / "docs/second-bell/Render-icons.csv"
+    csv_path = REPO_ROOT / "story-mode/plan/master/Render-icons.csv"
     with csv_path.open(encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
 

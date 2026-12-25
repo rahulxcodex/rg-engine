@@ -2,7 +2,7 @@
 
 **Design proposal · No runtime implementation**
 
-[Engine](../README.md) · [Campaign design](../../games/zombie-survival/docs/second-bell/10-Resonance.md) · [Game tuning](../../games/zombie-survival/docs/second-bell/Tuning.csv) · [Research](#12-research-and-decisions)
+[Engine](../README.md) · [Campaign design](../../games/zombie-survival/story-mode/plan/master/10-Resonance.md) · [Game tuning](../../games/zombie-survival/story-mode/plan/master/Tuning.csv) · [Research](#12-research-and-decisions)
 
 **Decision.** Give a character an optional set of abilities that can come from training, a permanent discovery, equipment or a temporary condition. Let a game define the fantasy, rules and numbers. Keep execution, costs, timing, effects and progress consistent across games. Prove the first version in a single offline room before building a general editor.
 
@@ -107,7 +107,7 @@ At tick 100 Lev has 55 charge, no recharge pending, no locks and a visible car d
 
 ## 5. Targeting, effects and sensory rules
 
-Choose the cheapest query that gives the agreed result. The game defines the numbers in [Tuning.csv](../../games/zombie-survival/docs/second-bell/Tuning.csv). The rules below are the first integration fixture, not engine constants.
+Choose the cheapest query that gives the agreed result. The game defines the numbers in [Tuning.csv](../../games/zombie-survival/story-mode/plan/master/Tuning.csv). The rules below are the first integration fixture, not engine constants.
 
 | Case | How it resolves | Observable counterplay |
 |---|---|---|
@@ -148,7 +148,7 @@ Treat learning, equipping and casting as separate transactions. Owning Hush make
 
 **Prerequisites and refunds.** Resolve prerequisites as a directed acyclic graph. Check rank continuity, cost, exclusivity, source ownership, wallet totals and equipment effects before accepting an edit. Preview dependent reversals in reverse order. If losing a kit slot, move the exact excess to a named available chest in the same transaction. When no space exists, show the deficit and preserve the old build. Refits require a safe bench, no active channel, no held transaction and no unresolved temporary power. Preserve remaining cooldowns and per-encounter usage. Recalculate future casts from the new ranks.
 
-**Why the numbers create a choice.** With 100 charge, base Recoil then Hush leaves 5 if used at the earliest group opening. Knock now needs another 15 points, 630 ticks after Hush. Taking the cheaper Hush rank leaves 15, so Knock becomes affordable 330 ticks after Hush. Compare the recovered time against the choice to invest in a quieter Recoil. Recheck the math if delay, costs or group locks change. The full [campaign chapter](../../games/zombie-survival/docs/second-bell/10-Resonance.md) includes two M14 builds.
+**Why the numbers create a choice.** With 100 charge, base Recoil then Hush leaves 5 if used at the earliest group opening. Knock now needs another 15 points, 630 ticks after Hush. Taking the cheaper Hush rank leaves 15, so Knock becomes affordable 330 ticks after Hush. Compare the recovered time against the choice to invest in a quieter Recoil. Recheck the math if delay, costs or group locks change. The full [campaign chapter](../../games/zombie-survival/story-mode/plan/master/10-Resonance.md) includes two M14 builds.
 
 **Protect the survival loop.** A car horn reaches 80 m and a PA reaches 150 m. A base Knock reaches only 18 m from a visible metal target. Stun equipment can stop exposed common infected for 300 ticks versus Recoil’s 60. Keep the distinct benefits of throwables, stealth, human assistance and ordinary routes. No kill XP, randomized shard drops, mandatory grinding, paid refits or power checks on endings.
 
@@ -202,11 +202,11 @@ Design the first catalog as reviewable data. Start with a definition inspector, 
 
 Use validation budgets that fail visibly as **unverified** when state exploration is incomplete. Enumerate all 256 subsets of the eight optional sites with R01 granted. For skills, enumerate four ranks plus zero in each of four disciplines, at most 625 vectors before pruning by mark budget. For powers, enumerate three ranks including zero per power, 27 vectors before pruning by unlocks and cost. Test narrative gates independently of these vectors, then run representative combined routes and every discovered edge case in the playable room.
 
-**Asset handoff.** Keep asset scope separate from grant scope. A reusable sound renderer is an engine capability even when the sound recording is specific to one game. The [asset review policy](../../games/README.md#asset-ownership) covers the later split. Submit the new [production requests](../../games/zombie-survival/docs/second-bell/10-Resonance.md#what-to-prove-at-the-clinic) against existing masters and the 60-icon register before ordering additional work. A missing particle effect can use a static shape. A missing collision proxy, required caption or simulation marker blocks the relevant build.
+**Asset handoff.** Keep asset scope separate from grant scope. A reusable sound renderer is an engine capability even when the sound recording is specific to one game. The [asset review policy](../../games/README.md#asset-ownership) covers the later split. Submit the new [production requests](../../games/zombie-survival/story-mode/plan/master/10-Resonance.md#what-to-prove-at-the-clinic) against existing masters and the 60-icon register before ordering additional work. A missing particle effect can use a static shape. A missing collision proxy, required caption or simulation marker blocks the relevant build.
 
 ## 10. Test and tune before expansion
 
-Use identical seeds, content revisions, hardware, input recordings and start states for comparable runs. Capture the first differing owner and tick. Preserve a no-powers recording permanently. [Priority tests](../../games/zombie-survival/docs/second-bell/Priority-tests.csv) include a dozen campaign checks.
+Use identical seeds, content revisions, hardware, input recordings and start states for comparable runs. Capture the first differing owner and tick. Preserve a no-powers recording permanently. [Priority tests](../../games/zombie-survival/story-mode/plan/master/Priority-tests.csv) include a dozen campaign checks.
 
 | Test family | Exercise | Required result |
 |---|---|---|
