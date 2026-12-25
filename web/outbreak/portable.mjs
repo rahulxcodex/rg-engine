@@ -49,8 +49,11 @@ const html = read("index.html")
       licenses.replaceAll("&", "&amp;").replaceAll("<", "&lt;") +
       "</pre></body>",
   );
-if (!html.includes("<style>") || !html.includes("data:image/png;base64,") ||
-    !html.includes("const EMBEDDED_ASSETS=")) {
-  throw new Error("Missing embedded stylesheet, cover art or game script")
+if (
+  !html.includes("<style>") ||
+  !html.includes("data:image/png;base64,") ||
+  !html.includes("const EMBEDDED_ASSETS=")
+) {
+  throw new Error("Missing embedded stylesheet, cover art or game script");
 }
 writeFileSync("../../target/Deadzone.html", html);

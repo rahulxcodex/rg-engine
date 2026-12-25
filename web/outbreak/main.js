@@ -51,7 +51,8 @@ const options = {
   compress: false,
   reducedFlash: false,
   reducedMotion: false,
-  markers: true,
+  markers: false,
+  cycle: false,
   primary: 0,
   spawn: 0,
   finish: 0,
@@ -188,6 +189,20 @@ $("kit").onclick = () => {
     closePanel();
   };
 };
+const levels = {
+  weapons: "Weapons",
+  threats: "Infected",
+  world: "Surroundings",
+  interface: "Interface",
+};
+const toggles = {
+  captions: "Threat captions",
+  compress: "Reduced dynamic range",
+  reducedFlash: "Reduced flashes",
+  reducedMotion: "Reduced motion",
+  markers: "Loot markers",
+  cycle: "Daylight cycle",
+};
 function settings() {
   const modes = ["Auto", "High", "Low"];
   panel(
@@ -199,12 +214,26 @@ function settings() {
       '"></label><label>Sound<input type="checkbox" id="sfx" ' +
       (options.audio ? "checked" : "") +
       "></label>" +
+      Object.entries(levels)
+        .map(
+          ([id, label]) =>
+            `<label>${label}<input type="range" id="${id}" value="${options[id]}" min="0" max="100"></label>`,
+        )
+        .join("") +
+      Object.entries(toggles)
+        .map(
+          ([id, label]) =>
+            `<label>${label}<input type="checkbox" id="${id}" ${options[id] ? "checked" : ""}></label>`,
+        )
+        .join("") +
       button("apply", "Apply", true),
   );
   $("apply").onclick = () => {
     options.quality = $("quality").value;
     options.sensitivity = +$("sensitivity").value;
     options.audio = $("sfx").checked;
+    for (const id of Object.keys(levels)) options[id] = +$(id).value;
+    for (const id of Object.keys(toggles)) options[id] = $(id).checked;
     save();
     game?.resize();
     closePanel();

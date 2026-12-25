@@ -1,4 +1,4 @@
-import { room, floor } from "./route.mjs";
+import { shelter, floor } from "./route.mjs";
 import { asset } from "./resources.js";
 const names = [
   "shot",
@@ -56,7 +56,10 @@ export class Mix {
         v.source.stop();
         this.voices.delete(v);
       }
-    if (!tag) this.loops = [];
+    if (!tag) {
+      this.loops = [];
+      this.duck = 0;
+    }
   }
   update() {
     const { player: p, eye, options: o, yaw, run } = this.game,
@@ -68,11 +71,7 @@ export class Mix {
     this.limit.threshold.value = o.compress ? -30 : -10;
     c.listener.setPosition(p.x, eye.position.y, p.z);
     c.listener.setOrientation(-Math.sin(yaw), 0, -Math.cos(yaw), 0, 1, 0);
-    const inside = Math.min(
-      1,
-      Math.max(0, 6 - Math.abs(p.z - 41)),
-      Math.max(0, 7 - Math.abs(p.x + 41)),
-    );
+    const inside = shelter(p);
     this.tail.gain.setTargetAtTime(0.06 + 0.27 * inside, now, 0.08);
     if (o.audio && !this.loops.length) {
       this.loops = ["wind", "room"].map((n) =>

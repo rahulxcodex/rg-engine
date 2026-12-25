@@ -1,3 +1,4 @@
+import { floor } from "./route.mjs";
 // One-metre flow field shared by the entire horde. Direct steering takes
 // over where the player's position is visible from the agent.
 export const LIMIT = 80;
@@ -9,7 +10,7 @@ export class Navigation {
   grid = Array.from({ length: width * width }, () => []);
   cost = new Int32Array(width * width);
   queue = new Int32Array(width * width);
-  add(x, z, w, d, top, bottom = 0) {
+  add(x, z, w, d, top, bottom = 0, surface = "concrete") {
     const rect = {
       x0: x - w / 2,
       x1: x + w / 2,
@@ -17,6 +18,7 @@ export class Navigation {
       z1: z + d / 2,
       top,
       bottom,
+      surface,
     };
     this.obstacles.push(rect);
     for (
@@ -96,7 +98,25 @@ export class Navigation {
     return { x: (best % width) - LIMIT, z: Math.floor(best / width) - LIMIT };
   }
   // Distance along a unit direction to the first solid surface.
-  trace(p, v, max, radius = 0) {
+  contact(p, v, max, radius = 0) {
+    const hit = {};
+    let t = this.trace(p, v, max, radius, hit);
+    if (v.y < 0 && p.y >= radius) {
+      const ground = (radius - p.y) / v.y;
+      if (ground < t) {
+        t = ground;
+        hit.normal = { x: 0, y: 1, z: 0 };
+        hit.surface = floor({ x: p.x + t * v.x, z: p.z + t * v.z });
+      }
+    }
+    if (t >= max) return null;
+    return {
+      ...hit,
+      t,
+      point: { x: p.x + t * v.x, y: p.y + t * v.y, z: p.z + t * v.z },
+    };
+  }
+  trace(p, v, max, radius = 0, hit = null) {
     const invX = 1 / (v.x || 1e-10),
       invY = 1 / (v.y || 1e-10),
       invZ = 1 / (v.z || 1e-10);
@@ -108,13 +128,25 @@ export class Navigation {
       const near = Math.max(0, Math.min(x0, x1), Math.min(z0, z1));
       if (near >= max || near > Math.min(Math.max(x0, x1), Math.max(z0, z1)))
         continue;
-      const y0 = (b.bottom - p.y) * invY,
-        y1 = (b.top - p.y) * invY;
+      const y0 = (b.bottom - radius - p.y) * invY,
+        y1 = (b.top + radius - p.y) * invY;
       const entry = Math.max(near, Math.min(y0, y1));
       if (
         entry <= Math.min(Math.max(y0, y1), Math.max(x0, x1), Math.max(z0, z1))
-      )
+      ) {
+        if (entry < max && hit) {
+          hit.surface = b.surface;
+          const axis =
+            entry === Math.min(x0, x1)
+              ? "x"
+              : entry === Math.min(z0, z1)
+                ? "z"
+                : "y";
+          hit.normal = { x: 0, y: 0, z: 0 };
+          hit.normal[axis] = -Math.sign(v[axis]);
+        }
         max = Math.min(max, entry);
+      }
     }
     return max;
   }

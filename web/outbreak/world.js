@@ -121,7 +121,16 @@ export function world(scene, loader) {
         uv.getY(i) * (i >= 8 && i < 16 ? d : h),
       );
     batch(g, m, c, x, y, z, 0, 0, rz);
-    if (block) nav.add(x, z, w, d, y + h / 2, y - h / 2);
+    if (block)
+      nav.add(
+        x,
+        z,
+        w,
+        d,
+        y + h / 2,
+        y - h / 2,
+        m === rust ? "metal" : m === brick ? "brick" : "concrete",
+      );
   }
   function post(c, x, y, z, r, h, m = solid, rx = 0, rz = 0) {
     batch(new T.CylinderGeometry(r, r * 1.06, h, 16), m, c, x, y, z, rx, 0, rz);
@@ -278,7 +287,7 @@ export function world(scene, loader) {
         z + s * 5.2,
         3.8,
         0.74,
-        clinic ? "#982e1a" : "#263633",
+        clinic ? "#316555" : "#263633",
         s < 0,
       );
     box(solid, 0x342f27, x - 3.5, 0.43, z - 3, 3, 0.85, 1.3, true);
@@ -303,6 +312,64 @@ export function world(scene, loader) {
     levels.forEach((level, i) => {
       if (level) house(x, [-69, -41, -15, 15, 41, 69][i], level, id++);
     });
+  // West Road triage. Keep the central aisle and both sight lines open.
+  for (const s of [-1, 1]) {
+    box(solid, 0x548274, -41 + s * 5.79, 1.18, 41, 0.05, 0.24, 9.6);
+    box(solid, 0x447869, -41 + s * 5.6, 1.16, 35.79, 0.62, 0.17, 0.08);
+    box(glow, 0xffe9b8, -41, 2.8, 41 + s * 4.62, 1.24, 0.09, 0.19);
+    box(solid, 0x4c5a51, -38 + s * 0.93, 1, 42.35, 0.036, 2, 0.04, true);
+    box(solid, 0x3a413b, -38 + s * 0.93, 0.08, 42.35, 0.05, 0.06, 0.69);
+  }
+  for (let i = 0; i < 16; i++)
+    box(
+      solid,
+      i % 2 ? 0xb7c9be : 0x9eb3ab,
+      -38.9 + i * 0.12,
+      1.17,
+      42.35,
+      0.121,
+      1.52,
+      0.046,
+      true,
+    );
+  box(solid, 0xc9c2a6, -44.5, 0.9, 38, 3.12, 0.11, 1.41);
+  box(solid, 0x477263, -44.5, 0.63, 38.67, 2.94, 0.21, 0.04);
+  box(solid, 0x467366, -44.45, 0.46, 39.64, 0.58, 0.095, 0.56, true);
+  box(solid, 0x487163, -44.45, 0.74, 39.9, 0.59, 0.49, 0.065, true);
+  for (const x of [-44.69, -44.21])
+    for (const z of [39.4, 39.88])
+      box(solid, 0x373d3a, x, 0.22, z, 0.04, 0.44, 0.04);
+  box(solid, 0x618375, -43.43, 0.32, 43.42, 0.07, 0.58, 0.59, true);
+  box(solid, 0x618375, -43.16, 0.32, 43.71, 0.58, 0.58, 0.056, true);
+  for (let i = 0; i < 13; i++) {
+    box(
+      solid,
+      0xdad3be,
+      -42.52 + Math.sin(i * 3.42) * 0.83,
+      0.031 + i * 0.0004,
+      37 + i * 0.52,
+      0.22,
+      0.004,
+      0.3,
+    );
+    box(solid, 0x514f49, -46.55 + i * 0.9, 0.028, 41, 0.009, 0.002, 9.6);
+  }
+  for (let i = 0; i < 11; i++)
+    box(solid, 0x514f49, -41, 0.028, 36.5 + i * 0.9, 11.6, 0.002, 0.009);
+  for (let i = 0; i < 32; i++)
+    box(
+      solid,
+      0x655f54,
+      -50.53 + Math.sin(i) * 0.13,
+      -0.02,
+      18 + i * 0.65,
+      0.21,
+      0.06,
+      0.63,
+    );
+  const lamp = new T.PointLight(0xffe0aa, 9, 6);
+  lamp.position.set(-42, 2.72, 40);
+  scene.add(lamp);
   frames(nav);
   seed = 3666831380;
   function barrier(x, z) {
@@ -362,8 +429,66 @@ export function world(scene, loader) {
   }
   function car(x, z, c) {
     box(rust, c, x, 0.76, z, 2.08, 0.73, 4.55, true);
-    box(glass, 0x364042, x, 1.39, z - 0.22, 1.87, 0.69, 2.42, true);
-    box(rust, c, x, 1.76, z - 0.22, 1.96, 0.12, 2.59);
+    if (x === -59.5 && z === 21) {
+      // Stripped windows. The roof, pillars and seats stop shots.
+      for (const side of [-1, 1]) {
+        for (const dz of [-1.37, 0.1, 0.93])
+          box(
+            rust,
+            c,
+            x + side * 0.915,
+            1.41,
+            z + dz,
+            0.086,
+            0.67,
+            0.079,
+            true,
+          );
+        for (const dz of [-0.76, 0.48]) {
+          box(
+            solid,
+            0x262a29,
+            x + side * 0.51,
+            1.26,
+            z + dz,
+            0.63,
+            0.41,
+            0.18,
+            true,
+          );
+          box(
+            solid,
+            0x3a3a34,
+            x + side * 0.51,
+            1.53,
+            z + dz,
+            0.36,
+            0.21,
+            0.15,
+            true,
+          );
+          box(solid, 0x262723, x + side * 1.05, 0.81, z + dz, 0.03, 0.58, 1.07);
+          box(rust, c, x + side * 1.075, 0.81, z + dz, 0.04, 0.56, 1.046);
+          box(
+            solid,
+            0xbab393,
+            x + side * 1.11,
+            1,
+            z + dz + 0.32,
+            0.05,
+            0.045,
+            0.23,
+          );
+        }
+        box(rust, c, x + side * 1.16, 1.13, z - 0.98, 0.22, 0.112, 0.16);
+      }
+      box(solid, 0x303532, x, 1.19, z - 1.21, 1.82, 0.13, 0.38, true);
+      box(rust, c, x, 1.76, z - 0.22, 1.96, 0.12, 2.59, true);
+    } else {
+      box(glass, 0x364042, x, 1.39, z - 0.22, 1.87, 0.69, 2.42, true);
+      box(rust, c, x, 1.76, z - 0.22, 1.96, 0.12, 2.59);
+    }
+
     for (let s of [-1, 1]) {
       for (let t of [-1, 1]) {
         post(
@@ -559,7 +684,7 @@ export function world(scene, loader) {
     )
       continue;
     const h = 7 + rand() * 13;
-    if(x > -51 && x < -36 && z > 26 && z < 51) continue;
+    if (x > -51 && x < -36 && z > 26 && z < 51) continue;
     post(0x382d1f, x, h * 0.46, z, 0.145, h * 0.92);
     nav.add(x, z, 0.42, 0.42, h);
     for (let j = 0; j < 3; j++) {

@@ -24,3 +24,11 @@ export function frames(nav) {
     nav.add(clinic.x, z, 2.2, 0.43, 2.65, 2.53, "metal");
   }
 }
+
+export function shelter({ x, z }) {
+  return Math.min(
+    1,
+    Math.max(0, 6 - Math.abs(z - clinic.z)),
+    Math.max(0, 7 - Math.abs(x - clinic.x)),
+  );
+}

@@ -1,3 +1,5 @@
+import { Contacts } from "./contacts.js";
+import { shelter } from "./route.mjs";
 import { clone as cloneRig } from "three/addons/utils/SkeletonUtils.js";
 import { Mix } from "./mix.js";
 import { pose, animate, cueAt } from "./motion.mjs";
@@ -228,7 +230,13 @@ export class Game {
       } else {
         const w = id === 8 ? 0.84 : 0.44,
           h = id === 7 ? 0.52 : 0.26;
-        add(new T.BoxGeometry(w, h, 0.3), c, 0, 0, 0);
+        add(
+          new T.BoxGeometry(w, h, 0.3),
+          id === 7 ? 0x53593c : id === 0 ? 0x745638 : c,
+          0,
+          0,
+          0,
+        );
         for (const s of [-1, 1])
           add(
             new T.BoxGeometry(0.04, h + 0.02, 0.32),
@@ -237,6 +245,16 @@ export class Game {
             0,
             0,
           );
+      }
+      if (id === 7) {
+        add(new T.BoxGeometry(0.34, 0.24, 0.084), 0x686844, 0, -0.09, 0.177);
+        for (const x of [-0.14, 0.14])
+          add(new T.BoxGeometry(0.04, 0.53, 0.015), 0x373924, x, 0, 0.222);
+        add(new T.BoxGeometry(0.36, 0.014, 0.02), 0xc6ae83, 0, 0.035, 0.212);
+      }
+      if (id === 0) {
+        add(new T.BoxGeometry(0.45, 0.067, 0.31), 0xa28557, 0, 0.094, 0);
+        add(new T.BoxGeometry(0.22, 0.08, 0.01), 0xe3dec1, 0, -0.01, 0.152);
       }
       add(new T.CylinderGeometry(0.012, 0.012, 0.68, 6), c, 0, 0.55, 0, true);
       const ring = new T.Mesh(
@@ -268,13 +286,8 @@ export class Game {
       }),
     );
     this.hands.add(this.flare);
-    this.impact = new T.Mesh(
-      new T.SphereGeometry(0.04, 6, 4),
-      new T.MeshBasicMaterial({ color: 0xff9b35 }),
-    );
-    this.scene.add(this.impact);
-    this.impact.visible = false;
-    this.impact.position.y = -10;
+    this.contacts = new Contacts(this);
+    this.spritePool = [];
     this.beacon = new T.Mesh(
       new T.CylinderGeometry(0.86, 2.7, 36, 32),
       new T.MeshBasicMaterial({
@@ -340,7 +353,7 @@ export class Game {
             [0x887258, 0xad3a22, 0x477594][this.options.finish],
           );
       });
-    for (const e of this.effects || []) e.obj.material.dispose();
+    for (const e of this.effects || []) this.spritePool.push(e.obj);
     this.dynamic.clear();
     Object.assign(this, {
       yaw: 0,
@@ -365,7 +378,7 @@ export class Game {
     });
     this.player.set([0, -56, 56][this.options.spawn] ?? 0, 0, 36);
     this.eye.position.set(this.player.x, 1.62, 36);
-    this.impact.position.set(0, -10, 0);
+    this.contacts.reset();
     this.nav.update(this.player);
     this.caches.forEach((a) => this.drop(...a));
     this.notify("Survive 5 waves  ·  E to collect", 240);
@@ -618,7 +631,14 @@ export class Game {
       const d = r.ticks() === 1 ? 14 : 12 + Math.random() * 14;
       x = p.x - Math.sin(a) * d;
       z = p.z - Math.cos(a) * d;
-      if (this.nav.reachable(x, z)) break;
+      if (
+        this.nav.reachable(x, z) &&
+        !this.enemies.some((e) => range(e.obj.position, { x, z }) < 1)
+      ) {
+        const inView =
+          Math.cos(a - this.yaw) > 0.2 && this.nav.clear(p, { x, z });
+        if (r.ticks() === 1 || !inView) break;
+      }
       if (i === 49) return;
     }
     if (!r.spawn()) return;
@@ -731,7 +751,8 @@ export class Game {
         v.add(
           new V().randomDirection().multiplyScalar(0.065 * Math.random()),
         ).normalize();
-      let best = this.nav.trace(p, v, 98),
+      const hit = this.nav.contact(p, v, 98);
+      let best = hit?.t ?? 98,
         target,
         head;
       for (const e of this.enemies) {
@@ -760,22 +781,27 @@ export class Game {
         }
       }
       if (target) this.wound(target, [35, 20, 28][gun] * (head ? 3 : 1), head);
-      else if (best < 98) {
-        this.impact.position.copy(p).addScaledVector(v, best);
-      }
+      else if (hit) this.contacts.emit(hit, "shot", gun === 1 ? 0.13 : 0.44);
     }
     this.pitch = Math.min(1.35, this.pitch + (gun === 1 ? 0.027 : 0.003));
   }
   burst(p, color, size, life, smoke = false) {
-    const obj = new T.Sprite(
-      new T.SpriteMaterial({
-        map: this.puff,
-        color,
-        transparent: true,
-        depthWrite: false,
-        blending: smoke ? T.NormalBlending : T.AdditiveBlending,
-      }),
-    );
+    if (this.effects.length >= 40) {
+      const old = this.effects.findIndex((f) => !f.smoke);
+      if (old < 0) return;
+      this.spritePool.push(this.effects.splice(old, 1)[0].obj);
+    }
+    const obj =
+      this.spritePool.pop() ??
+      new T.Sprite(
+        new T.SpriteMaterial({
+          map: this.puff,
+          transparent: true,
+          depthWrite: false,
+        }),
+      );
+    obj.material.color.set(color);
+    obj.material.blending = smoke ? T.NormalBlending : T.AdditiveBlending;
     obj.position.copy(p);
     obj.position.y += 0.8;
     this.effects.push({ obj, size, life, total: life, smoke });
@@ -786,14 +812,18 @@ export class Game {
       const p = g.obj.position;
       g.v.y -= 10 * step;
       const len = g.v.length() * step;
-      if (this.nav.trace(p, g.v.clone().normalize(), len) < len)
-        g.v.multiplyScalar(-0.32);
-      p.addScaledVector(g.v, step);
-      if (p.y < 0.12) {
-        p.y = 0.12;
-        g.v.y = Math.abs(g.v.y) * 0.32;
-        g.v.multiplyScalar(0.86);
-      }
+      const dir = g.v.clone().normalize();
+      const hit = this.nav.contact(p, dir, len, 0.118);
+      if (hit) {
+        const n = new V().copy(hit.normal);
+        p.copy(hit.point).addScaledVector(n, 0.002);
+        const inward = g.v.dot(n);
+        if (inward < -1.5) this.contacts.emit(hit, "bounce", 0.22);
+        g.v
+          .addScaledVector(n, -inward)
+          .multiplyScalar(0.78)
+          .addScaledVector(n, -inward * 0.32);
+      } else p.addScaledVector(g.v, step);
       g.obj.rotation.x += 0.13;
       if (--g.life > 0) continue;
       this.dynamic.remove(g.obj);
@@ -824,7 +854,12 @@ export class Game {
             true,
           );
       } else {
-        this.burst(p, g.id === 4 ? 0xff7022 : 0xffffff, 11, 25);
+        this.burst(
+          p,
+          g.id === 4 ? 0x926645 : 0xb6bbbc,
+          this.options.reducedFlash ? 2 : 5,
+          19,
+        );
         for (const e of [...this.enemies]) {
           const d = range(p, e.obj.position);
           if (d > 8 || !this.nav.clear(p, e.obj.position)) continue;
@@ -837,12 +872,18 @@ export class Game {
       f.life--;
       const age = f.total - f.life;
       f.obj.scale.setScalar(
-        f.size * Math.min(1, 0.12 + age / (f.smoke ? 50 : 10)),
+        f.size *
+          Math.min(
+            1,
+            0.12 + age / (f.smoke ? 50 : 10),
+            f.life / (f.smoke ? 95 : 6),
+          ),
       );
+      if (f.smoke) f.obj.position.x += 0.001;
       f.obj.material.opacity = Math.min(0.84, f.life / (f.smoke ? 110 : 20));
       if (f.life <= 0) {
         this.dynamic.remove(f.obj);
-        f.obj.material.dispose();
+        this.spritePool.push(f.obj);
         this.effects.splice(this.effects.indexOf(f), 1);
       }
     }
@@ -862,7 +903,10 @@ export class Game {
       }
       e.torso.rotation.x = 0;
       const blind = this.effects.some(
-        (f) => f.smoke && f.life > 50 && cover(a, p, f.obj.position, 4),
+        (f) =>
+          f.smoke &&
+          f.life > 0 &&
+          cover(a, p, f.obj.position, f.obj.scale.x * 0.5),
       );
       if (blind) continue;
       const visible = this.nav.clear(a, p, 0.35);
@@ -965,7 +1009,9 @@ export class Game {
       this.mix.step(p);
     this.eye.position.set(
       p.x,
-      1.62 + this.jump + 0.028 * Math.sin(this.bob),
+      1.62 +
+        this.jump +
+        (this.options.reducedMotion ? 0 : 0.028) * Math.sin(this.bob),
       p.z,
     );
     this.ads += ((this.aiming ? 1 : 0) - this.ads) * 0.26;
@@ -985,6 +1031,11 @@ export class Game {
         dist = range(a, p);
       d.obj.visible = dist < 38;
 
+      if (d.obj.visible) {
+        const children = d.obj.children;
+        children.at(-1).visible = children.at(-2).visible =
+          this.options.markers;
+      }
       if (dist < best && this.nav.clear(p, a)) {
         this.nearest = d;
         best = dist;
@@ -1116,15 +1167,24 @@ export class Game {
     );
     this.eye.fov = 74 - this.ads * 26 + this.sprinting * 4;
     this.eye.updateProjectionMatrix();
-    const night = (1 - Math.cos(r.ticks() * 0.00055)) * 0.5;
+    const night = this.options.cycle
+      ? (1 - Math.cos(r.ticks() * 0.00055)) * 0.5
+      : 0;
+    const shade = shelter(p);
     this.sun.position.set(p.x - 34, 38 - night * 18, p.z - 52);
     this.sun.target.position.copy(p);
-    this.sun.intensity = 3.6 - 2.9 * night;
-    this.skyLight.intensity = (this.lite ? 1.65 : 1.1) - 0.62 * night;
+    this.sun.intensity = 1.75 - 1.37 * night;
+    this.skyLight.intensity = (this.lite ? 2.25 : 1.62) - 1.06 * night;
+    const [key, fill] = this.hands.children;
+    key.intensity = this.sun.intensity * (1 - 0.88 * shade);
+    key.position.copy(this.sun.position).sub(p).applyAxisAngle(up, -this.yaw);
+    fill.intensity = this.skyLight.intensity * (1 - 0.4 * shade);
+    fill.color.copy(this.skyLight.color);
+    this.hands.environmentIntensity = 1 - 0.72 * shade - 0.23 * night;
     this.dome.position.copy(this.eye.position);
     this.dome.material.uniforms.day.value = 0.69 - 0.55 * night;
     this.dome.material.uniforms.mist.value.copy(this.scene.fog.color);
-    this.scene.fog.color.set(0xe4a777).lerp(new T.Color(0x5b6574), night);
+    this.scene.fog.color.set(0xb1bab9).lerp(new T.Color(0x5b6574), night);
     this.beacon.visible = !!r.evac();
     this.guns.forEach((g, i) => (g.visible = i === gun));
     const g = this.guns[gun];
@@ -1163,8 +1223,7 @@ export class Game {
     this.flare.position.copy(this.flash.position);
     this.flare.visible = !this.options.reducedFlash && this.kick > 0;
     this.flare.scale.setScalar(0.09 * this.kick);
-    this.impact.visible = this.kick > 0;
-    if (!this.kick) this.impact.position.y = -10;
+    this.contacts.update(r.ticks());
     const gl = this.renderer;
     gl.clear();
     gl.render(this.scene, this.eye);
