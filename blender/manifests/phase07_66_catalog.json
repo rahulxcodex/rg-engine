@@ -1,0 +1,697 @@
+{
+  "buildings_count": 66,
+  "total_lod0_tris": 906088,
+  "validation_mesh": {
+    "check": "validate_mesh",
+    "pass": true,
+    "mesh_count": 66,
+    "total_lod0_tris": 906088,
+    "issues": [],
+    "details": [
+      {
+        "name": "BLDG_A1_Extractor_stairs",
+        "eval_tris": 6744,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_A2_Gallery_grille",
+        "eval_tris": 9888,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_A3_Ridge_shelter",
+        "eval_tris": 17444,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_A4_Listening_post",
+        "eval_tris": 5564,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_B1_Chair_station",
+        "eval_tris": 18344,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_B2_Lookout",
+        "eval_tris": 14644,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_B3_Radio_studio",
+        "eval_tris": 13228,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_B4_Firebreak",
+        "eval_tris": 15948,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_C1_Resort_gate",
+        "eval_tris": 23636,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_C2_Lake_infirmary",
+        "eval_tris": 12936,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_C3_Drowned_hotel",
+        "eval_tris": 27468,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_C4_Cable_landing",
+        "eval_tris": 19680,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_D1_Crest_house",
+        "eval_tris": 6728,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_D2_Counterweight_hall",
+        "eval_tris": 9916,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_D3_Penstock_stairs",
+        "eval_tris": 14196,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_D4_Master_relay",
+        "eval_tris": 8620,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_E1_Spoil_camp",
+        "eval_tris": 12720,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_E2_Survey_rim",
+        "eval_tris": 22812,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_E3_White_pit",
+        "eval_tris": 11936,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_E4_Sump_shaft",
+        "eval_tris": 17264,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_F1_Shelter_hotel",
+        "eval_tris": 22756,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_F2_Registry",
+        "eval_tris": 12012,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_F3_Public_baths",
+        "eval_tris": 17384,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_F4_Hearing_hall",
+        "eval_tris": 8212,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_G1_Exchange_lift",
+        "eval_tris": 30004,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_G2_Phone_bank",
+        "eval_tris": 11464,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_G3_Balcony_flats",
+        "eval_tris": 19196,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_G4_Relay_tenement",
+        "eval_tris": 7968,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_H1_Convoy_gate",
+        "eval_tris": 16020,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_H2_Paper_press",
+        "eval_tris": 23444,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_H3_Casting_floor",
+        "eval_tris": 16112,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_H4_Coil_store",
+        "eval_tris": 14436,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_I1_West_Road_clinic",
+        "eval_tris": 16236,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_I2_Sector_07_pad",
+        "eval_tris": 3460,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_I3_Blue_laundry",
+        "eval_tris": 15100,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_I4_Line_cottages",
+        "eval_tris": 20024,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_J1_Ration_hall",
+        "eval_tris": 10988,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_J2_Tin_alley",
+        "eval_tris": 15824,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_J3_Cold_store",
+        "eval_tris": 20404,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_J4_Transformer_row",
+        "eval_tris": 12848,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_K1_Ticket_office",
+        "eval_tris": 15476,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_K2_Coach_shed",
+        "eval_tris": 8904,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_K3_Baggage_room",
+        "eval_tris": 10404,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_K4_Dispatch_perch",
+        "eval_tris": 11244,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_L1_Boathouse",
+        "eval_tris": 20068,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_L2_Ferry_market",
+        "eval_tris": 13536,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_L3_Grounded_boat",
+        "eval_tris": 5916,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "BLDG_L4_Eel_lock",
+        "eval_tris": 992,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "HOME_TwoUp_Cottage_Authored",
+        "eval_tris": 10580,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "HOME_TwoUp_Cottage_Adapted",
+        "eval_tris": 11300,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "HOME_TwoUp_Cottage_Damaged",
+        "eval_tris": 12112,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "HOME_Rail_Lodging_Authored",
+        "eval_tris": 11240,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "HOME_Rail_Lodging_Adapted",
+        "eval_tris": 11960,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "HOME_Rail_Lodging_Damaged",
+        "eval_tris": 12772,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "HOME_Flood_House_Authored",
+        "eval_tris": 10500,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "HOME_Flood_House_Adapted",
+        "eval_tris": 11220,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "HOME_Flood_House_Damaged",
+        "eval_tris": 12032,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "HOME_WalkUp_Flat_Authored",
+        "eval_tris": 14548,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "HOME_WalkUp_Flat_Adapted",
+        "eval_tris": 15268,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "HOME_WalkUp_Flat_Damaged",
+        "eval_tris": 16080,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "HOME_Quarry_Terrace_Authored",
+        "eval_tris": 10492,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "HOME_Quarry_Terrace_Adapted",
+        "eval_tris": 11212,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "HOME_Quarry_Terrace_Damaged",
+        "eval_tris": 12024,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "HOME_Keeper_Cabin_Authored",
+        "eval_tris": 10116,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "HOME_Keeper_Cabin_Adapted",
+        "eval_tris": 10836,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "HOME_Keeper_Cabin_Damaged",
+        "eval_tris": 11648,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      }
+    ]
+  },
+  "validation_textures": {
+    "check": "validate_textures",
+    "pass": true,
+    "meshes_without_uv": [],
+    "image_backed_materials": 25,
+    "procedural_only_materials": [],
+    "missing_images": [],
+    "issues": []
+  },
+  "sample_export_D4_Relay": {
+    "check": "validate_export",
+    "pass": true,
+    "file": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/phase07_buildings/BLDG_D4_Master_relay.glb",
+    "size_kb": 8441.9,
+    "mesh_objects": 2,
+    "triangles": 8668,
+    "armatures": 0,
+    "images_embedded": 12,
+    "actions_count": 0,
+    "actions": [],
+    "issues": []
+  },
+  "per_building_tris": {
+    "BLDG_A1_Extractor_stairs": 6744,
+    "BLDG_A2_Gallery_grille": 9888,
+    "BLDG_A3_Ridge_shelter": 17444,
+    "BLDG_A4_Listening_post": 5564,
+    "BLDG_B1_Chair_station": 18344,
+    "BLDG_B2_Lookout": 14644,
+    "BLDG_B3_Radio_studio": 13228,
+    "BLDG_B4_Firebreak": 15948,
+    "BLDG_C1_Resort_gate": 23636,
+    "BLDG_C2_Lake_infirmary": 12936,
+    "BLDG_C3_Drowned_hotel": 27468,
+    "BLDG_C4_Cable_landing": 19680,
+    "BLDG_D1_Crest_house": 6728,
+    "BLDG_D2_Counterweight_hall": 9916,
+    "BLDG_D3_Penstock_stairs": 14196,
+    "BLDG_D4_Master_relay": 8620,
+    "BLDG_E1_Spoil_camp": 12720,
+    "BLDG_E2_Survey_rim": 22812,
+    "BLDG_E3_White_pit": 11936,
+    "BLDG_E4_Sump_shaft": 17264,
+    "BLDG_F1_Shelter_hotel": 22756,
+    "BLDG_F2_Registry": 12012,
+    "BLDG_F3_Public_baths": 17384,
+    "BLDG_F4_Hearing_hall": 8212,
+    "BLDG_G1_Exchange_lift": 30004,
+    "BLDG_G2_Phone_bank": 11464,
+    "BLDG_G3_Balcony_flats": 19196,
+    "BLDG_G4_Relay_tenement": 7968,
+    "BLDG_H1_Convoy_gate": 16020,
+    "BLDG_H2_Paper_press": 23444,
+    "BLDG_H3_Casting_floor": 16112,
+    "BLDG_H4_Coil_store": 14436,
+    "BLDG_I1_West_Road_clinic": 16236,
+    "BLDG_I2_Sector_07_pad": 3460,
+    "BLDG_I3_Blue_laundry": 15100,
+    "BLDG_I4_Line_cottages": 20024,
+    "BLDG_J1_Ration_hall": 10988,
+    "BLDG_J2_Tin_alley": 15824,
+    "BLDG_J3_Cold_store": 20404,
+    "BLDG_J4_Transformer_row": 12848,
+    "BLDG_K1_Ticket_office": 15476,
+    "BLDG_K2_Coach_shed": 8904,
+    "BLDG_K3_Baggage_room": 10404,
+    "BLDG_K4_Dispatch_perch": 11244,
+    "BLDG_L1_Boathouse": 20068,
+    "BLDG_L2_Ferry_market": 13536,
+    "BLDG_L3_Grounded_boat": 5916,
+    "BLDG_L4_Eel_lock": 992,
+    "HOME_TwoUp_Cottage_Authored": 10580,
+    "HOME_TwoUp_Cottage_Adapted": 11300,
+    "HOME_TwoUp_Cottage_Damaged": 12112,
+    "HOME_Rail_Lodging_Authored": 11240,
+    "HOME_Rail_Lodging_Adapted": 11960,
+    "HOME_Rail_Lodging_Damaged": 12772,
+    "HOME_Flood_House_Authored": 10500,
+    "HOME_Flood_House_Adapted": 11220,
+    "HOME_Flood_House_Damaged": 12032,
+    "HOME_WalkUp_Flat_Authored": 14548,
+    "HOME_WalkUp_Flat_Adapted": 15268,
+    "HOME_WalkUp_Flat_Damaged": 16080,
+    "HOME_Quarry_Terrace_Authored": 10492,
+    "HOME_Quarry_Terrace_Adapted": 11212,
+    "HOME_Quarry_Terrace_Damaged": 12024,
+    "HOME_Keeper_Cabin_Authored": 10116,
+    "HOME_Keeper_Cabin_Adapted": 10836,
+    "HOME_Keeper_Cabin_Damaged": 11648
+  }
+}

@@ -1,0 +1,266 @@
+{
+  "hdris": [
+    {
+      "id": "overcast_soil_puresky",
+      "file": "overcast.hdr",
+      "source": "https://polyhaven.com/a/overcast_soil_puresky",
+      "licence": "CC0 1.0",
+      "author": "Poly Haven",
+      "cached": true
+    },
+    {
+      "id": "syferfontein_0d_clear_puresky",
+      "file": "cold_dawn.hdr",
+      "source": "https://polyhaven.com/a/syferfontein_0d_clear_puresky",
+      "licence": "CC0 1.0",
+      "author": "Poly Haven",
+      "cached": true
+    },
+    {
+      "id": "industrial_sunset_puresky",
+      "file": "sodium_dusk.hdr",
+      "source": "https://polyhaven.com/a/industrial_sunset_puresky",
+      "licence": "CC0 1.0",
+      "author": "Poly Haven",
+      "cached": true
+    },
+    {
+      "id": "moonlit_golf",
+      "file": "moonlit_rain.hdr",
+      "source": "https://polyhaven.com/a/moonlit_golf",
+      "licence": "CC0 1.0",
+      "author": "Poly Haven",
+      "cached": true
+    }
+  ],
+  "materials": [
+    {
+      "slot": "plaster",
+      "id": "Plaster001",
+      "res": "1K-JPG",
+      "source": "https://ambientcg.com/view?id=Plaster001",
+      "author": "Lennart Demes / ambientCG",
+      "licence": "CC0 1.0 Universal"
+    },
+    {
+      "slot": "plaster_damaged",
+      "id": "Plaster003",
+      "res": "1K-JPG",
+      "source": "https://ambientcg.com/view?id=Plaster003",
+      "author": "Lennart Demes / ambientCG",
+      "licence": "CC0 1.0 Universal"
+    },
+    {
+      "slot": "red_brick",
+      "id": "Bricks059",
+      "res": "1K-JPG",
+      "source": "https://ambientcg.com/view?id=Bricks059",
+      "author": "Lennart Demes / ambientCG",
+      "licence": "CC0 1.0 Universal"
+    },
+    {
+      "slot": "concrete",
+      "id": "Concrete034",
+      "res": "1K-JPG",
+      "source": "https://ambientcg.com/view?id=Concrete034",
+      "author": "Lennart Demes / ambientCG",
+      "licence": "CC0 1.0 Universal"
+    },
+    {
+      "slot": "concrete_damaged",
+      "id": "Concrete031",
+      "res": "1K-JPG",
+      "source": "https://ambientcg.com/view?id=Concrete031",
+      "author": "Lennart Demes / ambientCG",
+      "licence": "CC0 1.0 Universal"
+    },
+    {
+      "slot": "limestone",
+      "id": "Rock030",
+      "res": "1K-JPG",
+      "source": "https://ambientcg.com/view?id=Rock030",
+      "author": "Lennart Demes / ambientCG",
+      "licence": "CC0 1.0 Universal"
+    },
+    {
+      "slot": "rock_cliff",
+      "id": "Rock029",
+      "res": "1K-JPG",
+      "source": "https://ambientcg.com/view?id=Rock029",
+      "author": "Lennart Demes / ambientCG",
+      "licence": "CC0 1.0 Universal"
+    },
+    {
+      "slot": "slate_roof",
+      "id": "RoofingTiles009",
+      "res": "1K-JPG",
+      "source": "https://ambientcg.com/view?id=RoofingTiles009",
+      "author": "Lennart Demes / ambientCG",
+      "licence": "CC0 1.0 Universal"
+    },
+    {
+      "slot": "corrugated_metal",
+      "id": "CorrugatedSteel005",
+      "res": "1K-JPG",
+      "source": "https://ambientcg.com/view?id=CorrugatedSteel005",
+      "author": "Lennart Demes / ambientCG",
+      "licence": "CC0 1.0 Universal"
+    },
+    {
+      "slot": "wood_planks",
+      "id": "Planks019",
+      "res": "1K-JPG",
+      "source": "https://ambientcg.com/view?id=Planks019",
+      "author": "Lennart Demes / ambientCG",
+      "licence": "CC0 1.0 Universal"
+    },
+    {
+      "slot": "wood_floor",
+      "id": "WoodFloor040",
+      "res": "1K-JPG",
+      "source": "https://ambientcg.com/view?id=WoodFloor040",
+      "author": "Lennart Demes / ambientCG",
+      "licence": "CC0 1.0 Universal"
+    },
+    {
+      "slot": "asphalt",
+      "id": "Asphalt012",
+      "res": "1K-JPG",
+      "source": "https://ambientcg.com/view?id=Asphalt012",
+      "author": "Lennart Demes / ambientCG",
+      "licence": "CC0 1.0 Universal"
+    },
+    {
+      "slot": "gravel",
+      "id": "Gravel023",
+      "res": "1K-JPG",
+      "source": "https://ambientcg.com/view?id=Gravel023",
+      "author": "Lennart Demes / ambientCG",
+      "licence": "CC0 1.0 Universal"
+    },
+    {
+      "slot": "mud_soil",
+      "id": "Ground054",
+      "res": "1K-JPG",
+      "source": "https://ambientcg.com/view?id=Ground054",
+      "author": "Lennart Demes / ambientCG",
+      "licence": "CC0 1.0 Universal"
+    },
+    {
+      "slot": "forest_floor",
+      "id": "Ground048",
+      "res": "1K-JPG",
+      "source": "https://ambientcg.com/view?id=Ground048",
+      "author": "Lennart Demes / ambientCG",
+      "licence": "CC0 1.0 Universal"
+    },
+    {
+      "slot": "bark_pine",
+      "id": "Bark012",
+      "res": "1K-JPG",
+      "source": "https://ambientcg.com/view?id=Bark012",
+      "author": "Lennart Demes / ambientCG",
+      "licence": "CC0 1.0 Universal"
+    },
+    {
+      "slot": "bark_birch",
+      "id": "Bark013",
+      "res": "1K-JPG",
+      "source": "https://ambientcg.com/view?id=Bark013",
+      "author": "Lennart Demes / ambientCG",
+      "licence": "CC0 1.0 Universal"
+    },
+    {
+      "slot": "rust_metal",
+      "id": "Rust004",
+      "res": "1K-JPG",
+      "source": "https://ambientcg.com/view?id=Rust004",
+      "author": "Lennart Demes / ambientCG",
+      "licence": "CC0 1.0 Universal"
+    },
+    {
+      "slot": "painted_metal",
+      "id": "Metal032",
+      "res": "1K-JPG",
+      "source": "https://ambientcg.com/view?id=Metal032",
+      "author": "Lennart Demes / ambientCG",
+      "licence": "CC0 1.0 Universal"
+    },
+    {
+      "slot": "pool_tile",
+      "id": "Tiles074",
+      "res": "1K-JPG",
+      "source": "https://ambientcg.com/view?id=Tiles074",
+      "author": "Lennart Demes / ambientCG",
+      "licence": "CC0 1.0 Universal"
+    },
+    {
+      "slot": "ceramic_floor",
+      "id": "Tiles036",
+      "res": "1K-JPG",
+      "source": "https://ambientcg.com/view?id=Tiles036",
+      "author": "Lennart Demes / ambientCG",
+      "licence": "CC0 1.0 Universal"
+    },
+    {
+      "slot": "fabric_burlap",
+      "id": "Fabric030",
+      "res": "1K-JPG",
+      "source": "https://ambientcg.com/view?id=Fabric030",
+      "author": "Lennart Demes / ambientCG",
+      "licence": "CC0 1.0 Universal"
+    }
+  ],
+  "animals": [
+    {
+      "file": "blender/assets_cc0/animals/dog_german_shepherd.glb",
+      "slug": "german-shepherd-dog",
+      "name": "German Shepherd Dog",
+      "triangles": 19356,
+      "glb_bytes": 2103532,
+      "source": "https://mint.gg/free-3d-models/german-shepherd-dog",
+      "author": "Mint Free 3D Models (AI-generated original)",
+      "licence": "CC0 1.0 Universal"
+    },
+    {
+      "file": "blender/assets_cc0/animals/deer_white_tailed.glb",
+      "slug": "white-tailed-deer-buck",
+      "name": "White-Tailed Deer Buck",
+      "triangles": 19650,
+      "glb_bytes": 2092024,
+      "source": "https://mint.gg/free-3d-models/white-tailed-deer-buck",
+      "author": "Mint Free 3D Models (AI-generated original)",
+      "licence": "CC0 1.0 Universal"
+    },
+    {
+      "file": "blender/assets_cc0/animals/crow_black.glb",
+      "slug": "black-crow",
+      "name": "Black Crow",
+      "triangles": 19598,
+      "glb_bytes": 2304428,
+      "source": "https://mint.gg/free-3d-models/black-crow",
+      "author": "Mint Free 3D Models (AI-generated original)",
+      "licence": "CC0 1.0 Universal"
+    },
+    {
+      "file": "blender/assets_cc0/animals/eel_european.glb",
+      "slug": "european-eel",
+      "name": "European Eel",
+      "triangles": 18872,
+      "glb_bytes": 1609636,
+      "source": "https://mint.gg/free-3d-models/european-eel",
+      "author": "Mint Free 3D Models (AI-generated original)",
+      "licence": "CC0 1.0 Universal"
+    },
+    {
+      "file": "blender/assets_cc0/animals/trout_rainbow.glb",
+      "slug": "rainbow-trout",
+      "name": "Rainbow Trout",
+      "triangles": 19912,
+      "glb_bytes": 2685176,
+      "source": "https://mint.gg/free-3d-models/rainbow-trout",
+      "author": "Mint Free 3D Models (AI-generated original)",
+      "licence": "CC0 1.0 Universal"
+    }
+  ]
+}
