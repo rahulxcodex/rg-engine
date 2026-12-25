@@ -1,0 +1,433 @@
+{
+  "asset": "P7_ModularKit_And_Interactions",
+  "render_mesh_count": 30,
+  "collision_mesh_count": 1,
+  "lod0_tris": 23712,
+  "actions_per_mechanism": 12,
+  "validation_mesh": {
+    "check": "validate_mesh",
+    "pass": true,
+    "mesh_count": 30,
+    "total_lod0_tris": 23712,
+    "issues": [],
+    "details": [
+      {
+        "name": "MOD_Wall_Solid_4m",
+        "eval_tris": 132,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "MOD_Wall_Door_4m",
+        "eval_tris": 352,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "MOD_Wall_Window_4m",
+        "eval_tris": 1556,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "MOD_Roof_Slate_4x4m",
+        "eval_tris": 3268,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "MOD_Stair_Flight_3m",
+        "eval_tris": 1996,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "MOD_Pipes_Conduit_Rack",
+        "eval_tris": 748,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "FRM_Door_Hinged_Frame",
+        "eval_tris": 176,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "FRM_Door_Sliding_Track",
+        "eval_tris": 396,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "FRM_Door_Locked_Frame",
+        "eval_tris": 176,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "FRM_Door_Broken_Frame",
+        "eval_tris": 220,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "FRM_Window_Test_Pier",
+        "eval_tris": 188,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "FRM_Kitchen_Cabinet_Base",
+        "eval_tris": 132,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "FRM_Wall_Cupboard_Carcass",
+        "eval_tris": 88,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "FRM_Switch_Valve_Lever_Stand",
+        "eval_tris": 704,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "INT_Door_Broken",
+        "eval_tris": 660,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "PROP_Vertical_Ladder_3m",
+        "eval_tris": 1720,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "PROP_Wood_Barricade",
+        "eval_tris": 396,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "PROP_Breakable_Crate",
+        "eval_tris": 572,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "INT_Door_Hinged",
+        "eval_tris": 676,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "INT_Door_Sliding",
+        "eval_tris": 1076,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "INT_Door_Locked_Chain",
+        "eval_tris": 3744,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "INT_Window_Sash",
+        "eval_tris": 292,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "INT_Window_Casement",
+        "eval_tris": 248,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "INT_Storm_Shutter",
+        "eval_tris": 616,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "INT_Kitchen_Drawer",
+        "eval_tris": 124,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "INT_Cupboard_Door",
+        "eval_tris": 124,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "INT_Light_Switch",
+        "eval_tris": 88,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "INT_Valve_Wheel",
+        "eval_tris": 636,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "INT_Control_Lever",
+        "eval_tris": 168,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "INT_Freight_Lift_Cage",
+        "eval_tris": 2440,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      }
+    ]
+  },
+  "validation_textures": {
+    "check": "validate_textures",
+    "pass": true,
+    "meshes_without_uv": [],
+    "image_backed_materials": 15,
+    "procedural_only_materials": [],
+    "missing_images": [],
+    "issues": []
+  },
+  "validation_rig": {
+    "check": "validate_rig",
+    "pass": true,
+    "armature_count": 1,
+    "rigs": [
+      {
+        "name": "P7_Interactions_Rig",
+        "bones": 13,
+        "unweighted": 0,
+        "over_4_weights": 0,
+        "actions": [
+          {
+            "name": "P7_Casement_Open",
+            "fcurves": 3,
+            "frames": [
+              1.0,
+              30.0
+            ]
+          },
+          {
+            "name": "P7_Cupboard_Open",
+            "fcurves": 3,
+            "frames": [
+              1.0,
+              25.0
+            ]
+          },
+          {
+            "name": "P7_Door_Hinged_Open",
+            "fcurves": 3,
+            "frames": [
+              1.0,
+              40.0
+            ]
+          },
+          {
+            "name": "P7_Door_Locked_Rattle",
+            "fcurves": 3,
+            "frames": [
+              1.0,
+              16.0
+            ]
+          },
+          {
+            "name": "P7_Door_Sliding_Open",
+            "fcurves": 3,
+            "frames": [
+              1.0,
+              40.0
+            ]
+          },
+          {
+            "name": "P7_Drawer_Pull",
+            "fcurves": 3,
+            "frames": [
+              1.0,
+              25.0
+            ]
+          },
+          {
+            "name": "P7_Lever_Pull",
+            "fcurves": 3,
+            "frames": [
+              1.0,
+              20.0
+            ]
+          },
+          {
+            "name": "P7_Lift_Travel",
+            "fcurves": 3,
+            "frames": [
+              1.0,
+              60.0
+            ]
+          },
+          {
+            "name": "P7_Sash_Window_Slide",
+            "fcurves": 3,
+            "frames": [
+              1.0,
+              30.0
+            ]
+          },
+          {
+            "name": "P7_Shutter_Swing",
+            "fcurves": 3,
+            "frames": [
+              1.0,
+              30.0
+            ]
+          },
+          {
+            "name": "P7_Switch_Flip",
+            "fcurves": 3,
+            "frames": [
+              1.0,
+              10.0
+            ]
+          },
+          {
+            "name": "P7_Valve_Turn",
+            "fcurves": 3,
+            "frames": [
+              1.0,
+              40.0
+            ]
+          }
+        ]
+      }
+    ],
+    "issues": []
+  },
+  "validation_export": {
+    "check": "validate_export",
+    "pass": true,
+    "file": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/phase07_buildings/P7_ModularKit_And_Interactions.glb",
+    "size_kb": 19543.9,
+    "mesh_objects": 31,
+    "triangles": 23760,
+    "armatures": 1,
+    "images_embedded": 21,
+    "actions_count": 12,
+    "actions": [
+      "P7_Casement_Open",
+      "P7_Cupboard_Open",
+      "P7_Door_Hinged_Open",
+      "P7_Door_Locked_Rattle",
+      "P7_Door_Sliding_Open",
+      "P7_Drawer_Pull",
+      "P7_Lever_Pull",
+      "P7_Lift_Travel",
+      "P7_Sash_Window_Slide",
+      "P7_Shutter_Swing",
+      "P7_Switch_Flip",
+      "P7_Valve_Turn"
+    ],
+    "issues": []
+  }
+}

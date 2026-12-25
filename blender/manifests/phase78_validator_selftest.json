@@ -1,0 +1,29 @@
+{
+  "selftest_all_caught": true,
+  "mesh_failed_as_expected": true,
+  "mesh_issues": [
+    "Broken_Test: unapplied scale [2.0, 1.0, 1.0]",
+    "Broken_Test: 6 non-manifold edges",
+    "Broken_Test: wire_edges=0, loose_verts=1",
+    "Broken_Test: 1 zero-area faces",
+    "Broken_Test: 2 duplicate verts",
+    "Missing _LOD1 tier object",
+    "Missing _LOD2 tier object",
+    "Missing _LOD3 tier object"
+  ],
+  "tex_failed_as_expected": true,
+  "tex_issues": [
+    "Broken_Test: missing UVMap",
+    "Material lacks image texture (won't bake to GLB): Broken_ProcOnly"
+  ],
+  "rig_failed_as_expected": true,
+  "rig_issues": [
+    "Broken_Rig: 7 unweighted vertices",
+    "Broken_Rig: zero animated clips with fcurves",
+    "Missing required clip matching 'Walk'"
+  ],
+  "export_failed_as_expected": true,
+  "export_issues": [
+    "GLB has zero embedded image textures"
+  ]
+}
