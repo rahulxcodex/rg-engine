@@ -1,6 +1,6 @@
 # DEADZONE / Second Bell — Forensic Blender Audit & Complete Item Checklist
 
-> **Audit stance:** All prior work and earlier claims in [`DELIVERY_REPORT.md`](file:///home/antigravity/rahulxcodex/rg-engine/blender/docs/DELIVERY_REPORT.md) were treated as **unverified** and audited directly against the actual `.blend` files, `.glb` exports, raw glTF JSON headers, `/tmp` fluid cache, git repository state, and `docs/second-bell/` source files using [`forensic_audit.py`](file:///home/antigravity/rahulxcodex/rg-engine/blender/pipeline/forensic_audit.py) → [`forensic_audit.json`](file:///home/antigravity/rahulxcodex/rg-engine/blender/manifests/forensic_audit.json).
+> **Audit stance:** All prior work and earlier claims in [`DELIVERY_REPORT.md`](../docs/DELIVERY_REPORT.md) were treated as **unverified** and audited directly against the actual `.blend` files, `.glb` exports, raw glTF JSON headers, `/tmp` fluid cache, git repository state, and `docs/second-bell/` source files using [`forensic_audit.py`](../pipeline/forensic_audit.py) → [`forensic_audit.json`](../manifests/forensic_audit.json).
 >
 > **Scope compliance:** Strictly **Blender-only** (`blender/`). Zero edits to `crates/`, `web/`, or `docs/second-bell/`.
 >

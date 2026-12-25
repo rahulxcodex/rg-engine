@@ -74,7 +74,7 @@ Each numbered item below corresponds to one heading in the [logic plan](logic/RE
 
 ## Free reproduction
 
-Use the pinned Rust toolchain and lockfile. On Linux, install your distribution's Vulkan loader and Mesa Vulkan driver for software image checks. Keep the checked-in image baselines unchanged. Run from the repository root.
+Use the pinned Rust toolchain and lockfile. On Linux, install your distribution's Vulkan loader and Mesa Vulkan driver for software image checks. Keep the checked-in image baselines unchanged. Run from the `engine/` directory.
 
 ```sh
 cargo fmt --all -- --check

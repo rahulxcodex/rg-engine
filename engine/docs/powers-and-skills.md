@@ -1,6 +1,7 @@
 # Powers and skills in RG Engine
 
-**Design proposal · No runtime implementation**  
+**Design proposal · No runtime implementation**
+
 [Engine](../README.md) · [Campaign design](../../games/zombie-survival/docs/second-bell/10-Resonance.md) · [Game tuning](../../games/zombie-survival/docs/second-bell/Tuning.csv) · [Research](#12-research-and-decisions)
 
 **Decision.** Give a character an optional set of abilities that can come from training, a permanent discovery, equipment or a temporary condition. Let a game define the fantasy, rules and numbers. Keep execution, costs, timing, effects and progress consistent across games. Prove the first version in a single offline room before building a general editor.

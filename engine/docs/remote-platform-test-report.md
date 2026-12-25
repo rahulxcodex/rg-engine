@@ -118,4 +118,4 @@ Minor UI notes: at `390×844`, the `#controls` buttons wrap tightly beside the `
 2. **Browser direct WebGPU swapchain**:
    - Test `/` (without `?readback=1`) on hardware-GPU Chrome (desktop & Android), Firefox, and Safari/WebKit to confirm direct swapchain presentation works outside software SwiftShader.
 3. **CI expansion**:
-   - Extend [.github/workflows/ci.yml](../.github/workflows/ci.yml) with Lavapipe `rg-capture --software` + `open`/`restore` byte-comparison, WASM + Playwright `?readback=1` checks, and `aarch64-linux-android` NDK library build checks.
+   - Extend [.github/workflows/ci.yml](../../.github/workflows/ci.yml) with Lavapipe `rg-capture --software` + `open`/`restore` byte-comparison, WASM + Playwright `?readback=1` checks, and `aarch64-linux-android` NDK library build checks.
