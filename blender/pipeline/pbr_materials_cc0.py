@@ -317,70 +317,70 @@ def get_cc0_material(key: str, wet: float = 0.0, uv_scale: Tuple[float, float] =
         return _build_gltf_pbr_mat(mat_name, diff_path=maps["diff"], rough_path=maps["rough"], nor_path=maps["nor_gl"], uv_scale=uv_scale, metallic=0.0, normal_strength=0.85, transmission=0.88, ior=1.333, coat_weight=1.0, coat_roughness=0.02)
 
     if key == "plastic_polymer":
-        maps = _generate_procedural_image_set("polymer_stipple", (0.14, 0.15, 0.16), 0.48, 0.12, 3.8, 28.0, size=512, mode="pores")
-        return _build_gltf_pbr_mat(mat_name, diff_path=maps["diff"], rough_path=maps["rough"], nor_path=maps["nor_gl"], uv_scale=uv_scale, metallic=0.04, normal_strength=0.65, coat_weight=wet * 0.8, coat_roughness=0.06)
+        maps = _generate_procedural_image_set("polymer_stipple_v2", (0.12, 0.13, 0.14), 0.56, 0.08, 1.35, 36.0, size=512, mode="pores")
+        return _build_gltf_pbr_mat(mat_name, diff_path=maps["diff"], rough_path=maps["rough"], nor_path=maps["nor_gl"], uv_scale=uv_scale, metallic=0.02, normal_strength=0.38, coat_weight=wet * 0.7, coat_roughness=0.08)
 
     if key == "polymer_fde":
-        maps = _generate_procedural_image_set("polymer_fde_stipple", (0.43, 0.36, 0.26), 0.54, 0.10, 3.2, 26.0, size=512, mode="pores")
-        return _build_gltf_pbr_mat(mat_name, diff_path=maps["diff"], rough_path=maps["rough"], nor_path=maps["nor_gl"], uv_scale=uv_scale, metallic=0.02, normal_strength=0.6, coat_weight=wet * 0.75, coat_roughness=0.06)
+        maps = _generate_procedural_image_set("polymer_fde_stipple_v2", (0.40, 0.34, 0.25), 0.62, 0.08, 1.25, 34.0, size=512, mode="pores")
+        return _build_gltf_pbr_mat(mat_name, diff_path=maps["diff"], rough_path=maps["rough"], nor_path=maps["nor_gl"], uv_scale=uv_scale, metallic=0.01, normal_strength=0.34, coat_weight=wet * 0.65, coat_roughness=0.08)
 
     if key == "skin":
-        maps = _generate_procedural_image_set("skin_human_pores", (0.68, 0.49, 0.39), 0.42, 0.10, 2.2, 24.0, size=512, mode="pores")
-        return _build_gltf_pbr_mat(mat_name, diff_path=maps["diff"], rough_path=maps["rough"], nor_path=maps["nor_gl"], uv_scale=uv_scale, metallic=0.0, normal_strength=0.45, subsurface=0.35, coat_weight=wet * 0.65, coat_roughness=0.10)
+        maps = _generate_procedural_image_set("skin_human_pores_v2", (0.62, 0.45, 0.36), 0.54, 0.08, 0.85, 32.0, size=512, mode="pores")
+        return _build_gltf_pbr_mat(mat_name, diff_path=maps["diff"], rough_path=maps["rough"], nor_path=maps["nor_gl"], uv_scale=uv_scale, metallic=0.0, normal_strength=0.22, subsurface=0.28, coat_weight=wet * 0.55, coat_roughness=0.14)
 
     if key == "gunmetal":
-        maps = _generate_procedural_image_set("gunmetal_anodized", (0.17, 0.19, 0.21), 0.32, 0.12, 1.9, 22.0, size=512, mode="grain")
-        return _build_gltf_pbr_mat(mat_name, diff_path=maps["diff"], rough_path=maps["rough"], nor_path=maps["nor_gl"], uv_scale=uv_scale, metallic=0.92, normal_strength=0.35, coat_weight=0.15 + wet * 0.7, coat_roughness=0.08)
+        maps = _generate_procedural_image_set("parkerized_gunmetal_v2", (0.14, 0.155, 0.17), 0.44, 0.10, 1.15, 30.0, size=512, mode="pores")
+        return _build_gltf_pbr_mat(mat_name, diff_path=maps["diff"], rough_path=maps["rough"], nor_path=maps["nor_gl"], uv_scale=uv_scale, metallic=0.86, normal_strength=0.24, coat_weight=wet * 0.65, coat_roughness=0.10)
 
     if key == "blued_steel":
-        maps = _generate_procedural_image_set("blued_steel_micro", (0.14, 0.17, 0.22), 0.26, 0.09, 1.5, 24.0, size=512, mode="grain")
-        return _build_gltf_pbr_mat(mat_name, diff_path=maps["diff"], rough_path=maps["rough"], nor_path=maps["nor_gl"], uv_scale=uv_scale, metallic=0.94, normal_strength=0.28, coat_weight=0.2 + wet * 0.7, coat_roughness=0.06)
+        maps = _generate_procedural_image_set("blued_steel_v2", (0.16, 0.18, 0.21), 0.36, 0.08, 1.0, 28.0, size=512, mode="pores")
+        return _build_gltf_pbr_mat(mat_name, diff_path=maps["diff"], rough_path=maps["rough"], nor_path=maps["nor_gl"], uv_scale=uv_scale, metallic=0.90, normal_strength=0.20, coat_weight=wet * 0.65, coat_roughness=0.08)
 
     if key == "brushed_steel":
-        maps = _generate_procedural_image_set("brushed_steel_micro", (0.64, 0.67, 0.69), 0.24, 0.08, 1.4, 30.0, size=512, mode="grain")
-        return _build_gltf_pbr_mat(mat_name, diff_path=maps["diff"], rough_path=maps["rough"], nor_path=maps["nor_gl"], uv_scale=uv_scale, metallic=0.96, normal_strength=0.25)
+        maps = _generate_procedural_image_set("brushed_steel_micro", (0.64, 0.67, 0.69), 0.28, 0.08, 1.2, 30.0, size=512, mode="grain")
+        return _build_gltf_pbr_mat(mat_name, diff_path=maps["diff"], rough_path=maps["rough"], nor_path=maps["nor_gl"], uv_scale=uv_scale, metallic=0.94, normal_strength=0.22)
 
     if key == "brass":
-        maps = _generate_procedural_image_set("brass_micro", (0.76, 0.58, 0.26), 0.24, 0.08, 1.2, 20.0, size=512, mode="grain")
-        return _build_gltf_pbr_mat(mat_name, diff_path=maps["diff"], rough_path=maps["rough"], nor_path=maps["nor_gl"], uv_scale=uv_scale, metallic=0.96, normal_strength=0.22)
+        maps = _generate_procedural_image_set("brass_micro", (0.76, 0.58, 0.26), 0.26, 0.08, 1.1, 20.0, size=512, mode="grain")
+        return _build_gltf_pbr_mat(mat_name, diff_path=maps["diff"], rough_path=maps["rough"], nor_path=maps["nor_gl"], uv_scale=uv_scale, metallic=0.95, normal_strength=0.20)
 
     if key == "copper":
-        maps = _generate_procedural_image_set("copper_micro", (0.72, 0.39, 0.22), 0.28, 0.09, 1.4, 22.0, size=512, mode="grain")
-        return _build_gltf_pbr_mat(mat_name, diff_path=maps["diff"], rough_path=maps["rough"], nor_path=maps["nor_gl"], uv_scale=uv_scale, metallic=0.95, normal_strength=0.28)
+        maps = _generate_procedural_image_set("copper_micro", (0.72, 0.39, 0.22), 0.30, 0.09, 1.2, 22.0, size=512, mode="grain")
+        return _build_gltf_pbr_mat(mat_name, diff_path=maps["diff"], rough_path=maps["rough"], nor_path=maps["nor_gl"], uv_scale=uv_scale, metallic=0.94, normal_strength=0.24)
 
     if key == "safety_orange":
-        maps = _generate_procedural_image_set("safety_orange_coat", (0.85, 0.30, 0.09), 0.38, 0.08, 1.2, 16.0, size=256, mode="grain")
-        return _build_gltf_pbr_mat(mat_name, diff_path=maps["diff"], rough_path=maps["rough"], nor_path=maps["nor_gl"], uv_scale=uv_scale, metallic=0.04, normal_strength=0.25, coat_weight=0.35 + wet * 0.55)
+        maps = _generate_procedural_image_set("safety_orange_coat", (0.80, 0.28, 0.08), 0.44, 0.08, 1.0, 16.0, size=256, mode="pores")
+        return _build_gltf_pbr_mat(mat_name, diff_path=maps["diff"], rough_path=maps["rough"], nor_path=maps["nor_gl"], uv_scale=uv_scale, metallic=0.02, normal_strength=0.18, coat_weight=wet * 0.55)
 
     if key == "emissive_red":
-        return _build_gltf_pbr_mat(mat_name, base_color=(1.0, 0.12, 0.08, 1.0), metallic=0.0, roughness=0.2, emission_color=(1.0, 0.14, 0.06, 1.0), emission_strength=6.0)
+        return _build_gltf_pbr_mat(mat_name, base_color=(1.0, 0.12, 0.06, 1.0), metallic=0.0, roughness=0.2, emission_color=(1.0, 0.14, 0.04, 1.0), emission_strength=9.0)
 
     if key == "optic_lens":
-        return _build_gltf_pbr_mat(mat_name, base_color=(0.10, 0.35, 0.42, 1.0), metallic=0.1, roughness=0.03, transmission=0.88, ior=1.55, coat_weight=1.0, coat_roughness=0.01)
+        return _build_gltf_pbr_mat(mat_name, base_color=(0.12, 0.32, 0.38, 1.0), metallic=0.05, roughness=0.04, transmission=0.95, ior=1.01, coat_weight=0.45, coat_roughness=0.02)
 
     if key == "pedestal_dark":
-        maps = _generate_procedural_image_set("pedestal_matte", (0.09, 0.095, 0.10), 0.62, 0.08, 1.4, 18.0, size=256, mode="grain")
-        return _build_gltf_pbr_mat(mat_name, diff_path=maps["diff"], rough_path=maps["rough"], nor_path=maps["nor_gl"], uv_scale=uv_scale, metallic=0.15, normal_strength=0.3)
+        maps = _generate_procedural_image_set("pedestal_matte", (0.09, 0.095, 0.10), 0.68, 0.08, 1.1, 18.0, size=256, mode="pores")
+        return _build_gltf_pbr_mat(mat_name, diff_path=maps["diff"], rough_path=maps["rough"], nor_path=maps["nor_gl"], uv_scale=uv_scale, metallic=0.10, normal_strength=0.22)
 
     # CC0 Poly Haven scanned texture sets
     cc0_specs = {
-        "metal_plate": ("metal_plate", 0.92, 1.0, 0.0),
-        "rusty_metal": ("rusty_metal", 0.35, 1.15, 0.0),
-        "painted_metal": ("painted_metal", 0.45, 1.0, 0.18),
-        "wood_walnut": ("wood_walnut", 0.0, 0.85, 0.25),
-        "wood_weathered": ("wood_weathered", 0.0, 1.1, 0.0),
-        "concrete": ("concrete", 0.0, 1.1, 0.0),
-        "concrete_damaged": ("concrete_damaged", 0.0, 1.25, 0.0),
-        "asphalt": ("asphalt", 0.0, 1.15, 0.0),
-        "plaster": ("plaster", 0.0, 1.05, 0.0),
-        "plaster_damaged": ("plaster_damaged", 0.0, 1.2, 0.0),
+        "metal_plate": ("metal_plate", 0.85, 0.95, 0.0),
+        "rusty_metal": ("rusty_metal", 0.30, 1.10, 0.0),
+        "painted_metal": ("painted_metal", 0.35, 0.95, 0.08),
+        "wood_walnut": ("wood_walnut", 0.0, 0.72, 0.04),
+        "wood_weathered": ("wood_weathered", 0.0, 1.0, 0.0),
+        "concrete": ("concrete", 0.0, 1.05, 0.0),
+        "concrete_damaged": ("concrete_damaged", 0.0, 1.2, 0.0),
+        "asphalt": ("asphalt", 0.0, 1.1, 0.0),
+        "plaster": ("plaster", 0.0, 0.95, 0.0),
+        "plaster_damaged": ("plaster_damaged", 0.0, 1.15, 0.0),
         "brick": ("brick", 0.0, 1.2, 0.0),
-        "rubber": ("rubber", 0.0, 1.0, 0.0),
-        "fabric_olive": ("fabric_olive", 0.0, 1.05, 0.0),
-        "leather": ("leather", 0.0, 1.05, 0.08),
-        "mud": ("mud", 0.0, 1.25, 0.0),
-        "soil": ("soil", 0.0, 1.25, 0.0),
-        "foliage": ("foliage", 0.0, 1.0, 0.0),
+        "rubber": ("rubber", 0.0, 0.95, 0.0),
+        "fabric_olive": ("fabric_olive", 0.0, 0.95, 0.0),
+        "leather": ("leather", 0.0, 0.95, 0.04),
+        "mud": ("mud", 0.0, 1.15, 0.0),
+        "soil": ("soil", 0.0, 1.15, 0.0),
+        "foliage": ("foliage", 0.0, 1.05, 0.0),
     }
 
     if key not in cc0_specs:
@@ -397,6 +397,59 @@ def get_cc0_material(key: str, wet: float = 0.0, uv_scale: Tuple[float, float] =
 
     if wet > 0.05:
         diff_p, rough_p = _make_wet_variant_files(tdir, folder, wet=wet)
+    elif key == "wood_walnut" and rough_p.exists():
+        # Satin oiled walnut — eliminate razor-sharp bowling-ball softbox reflections
+        _ensure_dir()
+        out_r = VAR_TEX_DIR / "wood_walnut_satin_rough.png"
+        if not out_r.exists():
+            img = bpy.data.images.load(str(rough_p), check_existing=False)
+            img.colorspace_settings.name = "Non-Color"
+            px = list(img.pixels[:])
+            for i in range(0, len(px), 4):
+                v = max(0.46, min(0.82, px[i] * 0.55 + 0.38))
+                px[i] = px[i + 1] = px[i + 2] = v
+            img.pixels[:] = px
+            img.filepath_raw = str(out_r)
+            img.file_format = "PNG"
+            img.save()
+            bpy.data.images.remove(img)
+        rough_p = out_r
+    elif key == "brick" and rough_p.exists():
+        # Matte unglazed clay brick
+        _ensure_dir()
+        out_r = VAR_TEX_DIR / "brick_matte_rough.png"
+        if not out_r.exists():
+            img = bpy.data.images.load(str(rough_p), check_existing=False)
+            img.colorspace_settings.name = "Non-Color"
+            px = list(img.pixels[:])
+            for i in range(0, len(px), 4):
+                v = max(0.76, min(0.96, px[i] * 0.35 + 0.65))
+                px[i] = px[i + 1] = px[i + 2] = v
+            img.pixels[:] = px
+            img.filepath_raw = str(out_r)
+            img.file_format = "PNG"
+            img.save()
+            bpy.data.images.remove(img)
+        rough_p = out_r
+    elif key == "foliage" and diff_p.exists():
+        # Mute overly bright orange leaf specks for cohesive Second Bell palette
+        _ensure_dir()
+        out_d = VAR_TEX_DIR / "foliage_muted_diff.png"
+        if not out_d.exists():
+            img = bpy.data.images.load(str(diff_p), check_existing=False)
+            img.colorspace_settings.name = "Non-Color"
+            px = list(img.pixels[:])
+            for i in range(0, len(px), 4):
+                lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]
+                px[i] = min(1.0, (px[i] * 0.45 + lum * 0.55) * 0.85)
+                px[i + 1] = min(1.0, (px[i + 1] * 0.55 + lum * 0.45) * 0.85)
+                px[i + 2] = min(1.0, (px[i + 2] * 0.45 + lum * 0.55) * 0.78)
+            img.pixels[:] = px
+            img.filepath_raw = str(out_d)
+            img.file_format = "PNG"
+            img.save()
+            bpy.data.images.remove(img)
+        diff_p = out_d
 
     return _build_gltf_pbr_mat(
         mat_name=mat_name,

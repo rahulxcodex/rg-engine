@@ -6,8 +6,8 @@
   "lod0_stats": {
     "collection": "ART02_AR30_LOD0",
     "mesh_objects": 7,
-    "triangles": 33196,
-    "vertices": 17090,
+    "triangles": 33392,
+    "vertices": 17192,
     "materials": 12,
     "armatures": 1,
     "bones": 7,
@@ -27,26 +27,26 @@
       "ART02_AR30_Reload_Tactical"
     ],
     "dimensions_m": [
-      0.068,
-      0.919,
-      0.327
+      0.064,
+      0.917,
+      0.318
     ],
     "bbox_min": [
-      -0.034,
-      -0.359,
-      -0.217
+      -0.029,
+      -0.357,
+      -0.211
     ],
     "bbox_max": [
       0.035,
       0.56,
-      0.11
+      0.106
     ]
   },
   "lods": {
-    "LOD0": 33196,
-    "LOD1": 14930,
-    "LOD2": 6634,
-    "LOD3": 2502
+    "LOD0": 33392,
+    "LOD1": 15018,
+    "LOD2": 6672,
+    "LOD3": 2520
   },
   "actions_count": 11,
   "actions": [

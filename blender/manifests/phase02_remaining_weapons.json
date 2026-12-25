@@ -7,8 +7,8 @@
       "stats": {
         "collection": "ART03_S8_Breacher",
         "mesh_objects": 5,
-        "triangles": 4848,
-        "vertices": 2446,
+        "triangles": 7612,
+        "vertices": 3860,
         "materials": 12,
         "armatures": 1,
         "bones": 5,
@@ -57,19 +57,19 @@
           "ART17_CoilCarbine_Reload_Tactical"
         ],
         "dimensions_m": [
-          0.055,
-          0.891,
-          0.161
+          0.067,
+          0.899,
+          0.2
         ],
         "bbox_min": [
-          -0.027,
-          -0.344,
-          -0.116
+          -0.04,
+          -0.347,
+          -0.123
         ],
         "bbox_max": [
           0.027,
-          0.547,
-          0.045
+          0.552,
+          0.077
         ]
       }
     },
@@ -78,8 +78,8 @@
       "stats": {
         "collection": "ART04_P15_Sidearm",
         "mesh_objects": 4,
-        "triangles": 1624,
-        "vertices": 840,
+        "triangles": 2604,
+        "vertices": 1352,
         "materials": 12,
         "armatures": 1,
         "bones": 4,
@@ -128,19 +128,19 @@
           "ART17_CoilCarbine_Reload_Tactical"
         ],
         "dimensions_m": [
-          0.029,
-          0.196,
+          0.032,
+          0.197,
           0.184
         ],
         "bbox_min": [
-          -0.014,
-          -0.09,
-          -0.136
+          -0.017,
+          -0.091,
+          -0.134
         ],
         "bbox_max": [
-          0.014,
+          0.015,
           0.106,
-          0.048
+          0.05
         ]
       }
     },
@@ -149,79 +149,8 @@
       "stats": {
         "collection": "ART17_ServiceRifle",
         "mesh_objects": 4,
-        "triangles": 2280,
-        "vertices": 1160,
-        "materials": 12,
-        "armatures": 1,
-        "bones": 4,
-        "sockets": 0,
-        "actions": 60,
-        "action_names": [
-          "ART03_S8_ADS_In",
-          "ART03_S8_Draw",
-          "ART03_S8_DryFire",
-          "ART03_S8_Fire",
-          "ART03_S8_Holster",
-          "ART03_S8_Idle",
-          "ART03_S8_Inspect",
-          "ART03_S8_LowReady",
-          "ART03_S8_Reload_Empty",
-          "ART03_S8_Reload_Tactical",
-          "ART04_P15_ADS_In",
-          "ART04_P15_Draw",
-          "ART04_P15_DryFire",
-          "ART04_P15_Fire",
-          "ART04_P15_Holster",
-          "ART04_P15_Idle",
-          "ART04_P15_Inspect",
-          "ART04_P15_LowReady",
-          "ART04_P15_Reload_Empty",
-          "ART04_P15_Reload_Tactical",
-          "ART17_Bow_ADS_In",
-          "ART17_Bow_Draw",
-          "ART17_Bow_DryFire",
-          "ART17_Bow_Fire",
-          "ART17_Bow_Holster",
-          "ART17_Bow_Idle",
-          "ART17_Bow_Inspect",
-          "ART17_Bow_LowReady",
-          "ART17_Bow_Reload_Empty",
-          "ART17_Bow_Reload_Tactical",
-          "ART17_CoilCarbine_ADS_In",
-          "ART17_CoilCarbine_Draw",
-          "ART17_CoilCarbine_DryFire",
-          "ART17_CoilCarbine_Fire",
-          "ART17_CoilCarbine_Holster",
-          "ART17_CoilCarbine_Idle",
-          "ART17_CoilCarbine_Inspect",
-          "ART17_CoilCarbine_LowReady",
-          "ART17_CoilCarbine_Reload_Empty",
-          "ART17_CoilCarbine_Reload_Tactical"
-        ],
-        "dimensions_m": [
-          0.056,
-          0.943,
-          0.168
-        ],
-        "bbox_min": [
-          -0.019,
-          -0.353,
-          -0.084
-        ],
-        "bbox_max": [
-          0.038,
-          0.59,
-          0.084
-        ]
-      }
-    },
-    "coil_carbine": {
-      "glb": "blender/exports/art17_coil_carbine_rigged.glb",
-      "stats": {
-        "collection": "ART17_CoilCarbine",
-        "mesh_objects": 4,
-        "triangles": 5140,
-        "vertices": 2584,
+        "triangles": 4484,
+        "vertices": 2284,
         "materials": 12,
         "armatures": 1,
         "bones": 4,
@@ -271,18 +200,89 @@
         ],
         "dimensions_m": [
           0.059,
-          0.75,
-          0.169
+          0.933,
+          0.174
+        ],
+        "bbox_min": [
+          -0.02,
+          -0.353,
+          -0.08
+        ],
+        "bbox_max": [
+          0.039,
+          0.58,
+          0.094
+        ]
+      }
+    },
+    "coil_carbine": {
+      "glb": "blender/exports/art17_coil_carbine_rigged.glb",
+      "stats": {
+        "collection": "ART17_CoilCarbine",
+        "mesh_objects": 4,
+        "triangles": 7480,
+        "vertices": 3782,
+        "materials": 12,
+        "armatures": 1,
+        "bones": 4,
+        "sockets": 0,
+        "actions": 60,
+        "action_names": [
+          "ART03_S8_ADS_In",
+          "ART03_S8_Draw",
+          "ART03_S8_DryFire",
+          "ART03_S8_Fire",
+          "ART03_S8_Holster",
+          "ART03_S8_Idle",
+          "ART03_S8_Inspect",
+          "ART03_S8_LowReady",
+          "ART03_S8_Reload_Empty",
+          "ART03_S8_Reload_Tactical",
+          "ART04_P15_ADS_In",
+          "ART04_P15_Draw",
+          "ART04_P15_DryFire",
+          "ART04_P15_Fire",
+          "ART04_P15_Holster",
+          "ART04_P15_Idle",
+          "ART04_P15_Inspect",
+          "ART04_P15_LowReady",
+          "ART04_P15_Reload_Empty",
+          "ART04_P15_Reload_Tactical",
+          "ART17_Bow_ADS_In",
+          "ART17_Bow_Draw",
+          "ART17_Bow_DryFire",
+          "ART17_Bow_Fire",
+          "ART17_Bow_Holster",
+          "ART17_Bow_Idle",
+          "ART17_Bow_Inspect",
+          "ART17_Bow_LowReady",
+          "ART17_Bow_Reload_Empty",
+          "ART17_Bow_Reload_Tactical",
+          "ART17_CoilCarbine_ADS_In",
+          "ART17_CoilCarbine_Draw",
+          "ART17_CoilCarbine_DryFire",
+          "ART17_CoilCarbine_Fire",
+          "ART17_CoilCarbine_Holster",
+          "ART17_CoilCarbine_Idle",
+          "ART17_CoilCarbine_Inspect",
+          "ART17_CoilCarbine_LowReady",
+          "ART17_CoilCarbine_Reload_Empty",
+          "ART17_CoilCarbine_Reload_Tactical"
+        ],
+        "dimensions_m": [
+          0.066,
+          0.764,
+          0.193
         ],
         "bbox_min": [
           -0.03,
-          -0.26,
-          -0.115
+          -0.274,
+          -0.125
         ],
         "bbox_max": [
-          0.03,
+          0.036,
           0.49,
-          0.054
+          0.068
         ]
       }
     },
@@ -291,8 +291,8 @@
       "stats": {
         "collection": "ART17_RescueBow",
         "mesh_objects": 3,
-        "triangles": 1676,
-        "vertices": 852,
+        "triangles": 1960,
+        "vertices": 1010,
         "materials": 12,
         "armatures": 1,
         "bones": 4,
@@ -341,19 +341,19 @@
           "ART17_CoilCarbine_Reload_Tactical"
         ],
         "dimensions_m": [
-          0.052,
-          0.648,
-          1.064
+          0.071,
+          0.671,
+          1.056
         ],
         "bbox_min": [
           -0.026,
-          -0.23,
-          -0.532
+          -0.24,
+          -0.528
         ],
         "bbox_max": [
-          0.026,
-          0.418,
-          0.532
+          0.045,
+          0.431,
+          0.528
         ]
       }
     },
@@ -362,8 +362,8 @@
       "stats": {
         "collection": "ART17_FlarePistol",
         "mesh_objects": 4,
-        "triangles": 892,
-        "vertices": 456,
+        "triangles": 1740,
+        "vertices": 896,
         "materials": 12,
         "armatures": 1,
         "bones": 4,
@@ -412,19 +412,19 @@
           "ART17_CoilCarbine_Reload_Tactical"
         ],
         "dimensions_m": [
-          0.036,
-          0.267,
-          0.154
+          0.038,
+          0.274,
+          0.159
         ],
         "bbox_min": [
-          -0.018,
+          -0.019,
           -0.092,
           -0.108
         ],
         "bbox_max": [
-          0.018,
-          0.175,
-          0.046
+          0.019,
+          0.182,
+          0.051
         ]
       }
     },
@@ -432,8 +432,8 @@
       "stats": {
         "collection": "ART16_ART17_Melee_Fittings_Ammo",
         "mesh_objects": 10,
-        "triangles": 2924,
-        "vertices": 1498,
+        "triangles": 4372,
+        "vertices": 2244,
         "materials": 12,
         "armatures": 0,
         "bones": 0,
@@ -482,19 +482,19 @@
           "ART17_CoilCarbine_Reload_Tactical"
         ],
         "dimensions_m": [
-          0.933,
-          0.998,
-          0.12
+          0.992,
+          1.018,
+          0.128
         ],
         "bbox_min": [
-          -0.231,
-          -0.201,
-          -0.028
+          -0.254,
+          -0.202,
+          -0.032
         ],
         "bbox_max": [
-          0.702,
-          0.797,
-          0.093
+          0.738,
+          0.816,
+          0.096
         ]
       }
     }

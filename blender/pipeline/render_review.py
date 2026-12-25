@@ -165,6 +165,8 @@ def setup_hdri_lookdev(
         az = math.radians(azim_deg)
         lobj.location = ctr + Vector((math.cos(el) * math.sin(az) * 10.0, -math.cos(el) * math.cos(az) * 10.0, math.sin(el) * 10.0))
         _aim_at(lobj, ctr)
+        if look == "moonlit_rain":
+            lobj.visible_glossy = False
         col.objects.link(lobj)
 
     if add_floor:

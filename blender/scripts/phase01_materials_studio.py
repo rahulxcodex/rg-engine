@@ -45,17 +45,21 @@ from blender.pipeline.scene_utils import (
 def build_shader_ball(col: bpy.types.Collection, name: str, mat: bpy.types.Material, x: float, y: float, z: float = 0.0) -> bpy.types.Object:
     """Build a crisp AAA look-dev shader ball with machined chamfered base & stepped crest."""
     bm = bmesh.new()
-    # Machined chamfered plinth base
+    # Machined chamfered plinth base with 4 clearly visible metallic corner hex fasteners
     bm_add_beveled_box(bm, (x, y, z + 0.025), (0.46, 0.46, 0.05), bevel=0.012, segments=3, mat_idx=0)
+    for bx in (-0.198, 0.198):
+        for by in (-0.198, 0.198):
+            bm_add_cylinder(bm, (x + bx, y + by, z + 0.055), 0.015, 0.013, 0.014, segments=6, mat_idx=2, bevel_cap=0.002)
     bm_add_cylinder(bm, (x, y, z + 0.085), 0.195, 0.17, 0.07, segments=48, mat_idx=0, bevel_cap=0.008)
     bm_add_cylinder(bm, (x, y, z + 0.125), 0.155, 0.145, 0.02, segments=48, mat_idx=0, bevel_cap=0.005)
     # Primary high-res shader sphere
     bm_add_sphere(bm, (x, y, z + 0.285), (0.175, 0.175, 0.175), u_segments=64, v_segments=40, mat_idx=1)
     # Sculpted chamfered collar ring & top crown groove for grazing specular & AO read
     bm_add_cylinder(bm, (x, y, z + 0.285), 0.184, 0.184, 0.026, segments=64, mat_idx=1, bevel_cap=0.007)
-    bm_add_cylinder(bm, (x, y, z + 0.445), 0.072, 0.062, 0.022, segments=48, mat_idx=0, bevel_cap=0.004)
+    bm_add_cylinder(bm, (x, y, z + 0.445), 0.072, 0.062, 0.022, segments=48, mat_idx=2, bevel_cap=0.004)
     base_mat = get_cc0_material("pedestal_dark")
-    obj = finalize_bmesh(bm, name, col, materials=[base_mat, mat], smooth=True, auto_uv=True)
+    bolt_mat = get_cc0_material("brushed_steel")
+    obj = finalize_bmesh(bm, name, col, materials=[base_mat, mat, bolt_mat], smooth=True, auto_uv=True)
     return obj
 
 
@@ -228,15 +232,15 @@ def main() -> None:
         out_dir / "art12_tiled_seam_test.png",
         center=(0.0, 0.0, 0.0),
         size=(5.1, 2.5, 0.2),
-        azimuth_deg=-12.0,
-        elevation_deg=52.0,
+        azimuth_deg=-18.0,
+        elevation_deg=34.0,
         lens_mm=48.0,
         width=1280,
         height=720,
-        samples=28,
+        samples=32,
         look="cold_dawn",
         distance_mult=1.08,
-        exposure=-0.25,
+        exposure=-0.15,
         add_floor=False,
         clean_camera_bg=True,
     )

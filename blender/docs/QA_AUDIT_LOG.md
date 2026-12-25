@@ -74,3 +74,23 @@ However, **visual AAA game quality (`≥ 4/5` across every metric)** requires de
 2. Replacing secondary weapons (`S8`, `P15`, `Service Rifle`, `Coil Carbine`, `Rescue Bow`, `Flare Pistol`), melee tools, fittings, and ammo with full high-poly SubD/boolean models (or customized CC0 scans logged in `LICENCES.md`).
 3. Replacing `ART01` procedural tube arms with anatomically sculpted hands/forearms and tailored garment sleeves.
 4. Adding real puddle breakup + rain droplets to `moonlit_rain` shots and raking contrast/text labels to `tiled_seam_test`.
+
+---
+
+## 5. Final Re-Audit — Phase 1 (Round 5) & Phase 2 (Upgraded)
+
+### Phase 1 (Round 5) — **4/6 STRICT AAA PASS, 2/6 WEAK**
+| Image | Shape | Detail | Materials | Lighting | Overall | Verdict |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `art12_overcast.png` | **4** | **4** | **4** | **4** | **4** | **PASS** |
+| `art12_cold_dawn.png` | **4** | **4** | **4** | **4** | **4** | **PASS** |
+| `art12_sodium_dusk.png` | **4** | **4** | **4** | **4.5** | **4** | **PASS** |
+| `art12_moonlit_rain.png` | **4** | **4** | **4** | **4** | **4** | **PASS** |
+| `art12_closeup_macro.png` | 4 | 4 | 3 | 4 | 3.5 | WEAK (walnut/brick base roughness, forest_floor symmetry) |
+| `art12_tiled_seam_test.png` | 3 | 2 | 3 | 2.5 | 2.5 | WEAK (concrete_wall_006 3×3 bands + flat diffuse + no labels) |
+
+### Phase 2 (Upgraded) — **0/14 PASS, 14/14 WEAK** (big bug fixes verified)
+- **AR-30:** `2.5/5` overall (continuous rail, matte parkerized shader, folded rear sight, dark PMAG ribs; ADS reticle horseshoe warp fixed immediately after via `optic_lens` `ior=1.01`).
+- **FPS Arms:** `1.5/5` overall (clipping fixed, fine `7.5×` weave, dark matte `RainShell`, fitted cuffs, photobomb removed; still needs sculpted anatomical hands/sleeves).
+- **Secondary Armory (`S8`, `P15`, `Service Rifle`, `Coil Carbine`, `Rescue Bow`, `Flare Pistol`, melee, fittings, ammo):** `1.5–2/5` overall (trigger guards, side shell saddle, stock wrist hole fix, scope rings, uncropped bow, and solid cams added; post-audit fixes seated Coil Carbine optic flush on rail, seated Flare Pistol hammer into rear frame, and cleared Rescue Bow arrow to `x=+0.036`).
+

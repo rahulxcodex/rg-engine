@@ -1,6 +1,6 @@
 {
   "file": "/home/antigravity/rg-engine/blender/masters/phase01_materials_studio.blend",
-  "total_tris": 207116,
+  "total_tris": 214460,
   "mesh_count": 28,
   "error_count": 0,
   "errors": [],
@@ -8,7 +8,7 @@
   "meshes": [
     {
       "name": "ART12_Asphalt_Dry",
-      "tris": 7660,
+      "tris": 7932,
       "dims_m": [
         0.46,
         0.46,
@@ -29,7 +29,7 @@
     },
     {
       "name": "ART12_Asphalt_Wet",
-      "tris": 7660,
+      "tris": 7932,
       "dims_m": [
         0.46,
         0.46,
@@ -50,7 +50,7 @@
     },
     {
       "name": "ART12_Brick_Dry",
-      "tris": 7660,
+      "tris": 7932,
       "dims_m": [
         0.46,
         0.46,
@@ -71,7 +71,7 @@
     },
     {
       "name": "ART12_Brick_Wet",
-      "tris": 7660,
+      "tris": 7932,
       "dims_m": [
         0.46,
         0.46,
@@ -92,7 +92,7 @@
     },
     {
       "name": "ART12_Concrete_Damaged",
-      "tris": 7660,
+      "tris": 7932,
       "dims_m": [
         0.46,
         0.46,
@@ -113,7 +113,7 @@
     },
     {
       "name": "ART12_Concrete_Dry",
-      "tris": 7660,
+      "tris": 7932,
       "dims_m": [
         0.46,
         0.46,
@@ -134,7 +134,7 @@
     },
     {
       "name": "ART12_Fabric_Dry",
-      "tris": 7660,
+      "tris": 7932,
       "dims_m": [
         0.46,
         0.46,
@@ -155,7 +155,7 @@
     },
     {
       "name": "ART12_Foliage_Dry",
-      "tris": 7660,
+      "tris": 7932,
       "dims_m": [
         0.46,
         0.46,
@@ -176,7 +176,7 @@
     },
     {
       "name": "ART12_Glass_Dry",
-      "tris": 7660,
+      "tris": 7932,
       "dims_m": [
         0.46,
         0.46,
@@ -197,7 +197,7 @@
     },
     {
       "name": "ART12_Glass_Rain",
-      "tris": 7660,
+      "tris": 7932,
       "dims_m": [
         0.46,
         0.46,
@@ -218,7 +218,7 @@
     },
     {
       "name": "ART12_Leather_Dry",
-      "tris": 7660,
+      "tris": 7932,
       "dims_m": [
         0.46,
         0.46,
@@ -239,7 +239,7 @@
     },
     {
       "name": "ART12_MetalPlate_Dry",
-      "tris": 7660,
+      "tris": 7932,
       "dims_m": [
         0.46,
         0.46,
@@ -260,7 +260,7 @@
     },
     {
       "name": "ART12_MetalPlate_Wet",
-      "tris": 7660,
+      "tris": 7932,
       "dims_m": [
         0.46,
         0.46,
@@ -281,7 +281,7 @@
     },
     {
       "name": "ART12_Mud_Dry",
-      "tris": 7660,
+      "tris": 7932,
       "dims_m": [
         0.46,
         0.46,
@@ -302,7 +302,7 @@
     },
     {
       "name": "ART12_Mud_Wet",
-      "tris": 7660,
+      "tris": 7932,
       "dims_m": [
         0.46,
         0.46,
@@ -323,7 +323,7 @@
     },
     {
       "name": "ART12_PaintedMetal_Dry",
-      "tris": 7660,
+      "tris": 7932,
       "dims_m": [
         0.46,
         0.46,
@@ -344,7 +344,7 @@
     },
     {
       "name": "ART12_PaintedMetal_Wet",
-      "tris": 7660,
+      "tris": 7932,
       "dims_m": [
         0.46,
         0.46,
@@ -365,7 +365,7 @@
     },
     {
       "name": "ART12_Plaster_Damaged",
-      "tris": 7660,
+      "tris": 7932,
       "dims_m": [
         0.46,
         0.46,
@@ -386,7 +386,7 @@
     },
     {
       "name": "ART12_Plaster_Dry",
-      "tris": 7660,
+      "tris": 7932,
       "dims_m": [
         0.46,
         0.46,
@@ -407,7 +407,7 @@
     },
     {
       "name": "ART12_Plastic_Dry",
-      "tris": 7660,
+      "tris": 7932,
       "dims_m": [
         0.46,
         0.46,
@@ -428,7 +428,7 @@
     },
     {
       "name": "ART12_Rubber_Dry",
-      "tris": 7660,
+      "tris": 7932,
       "dims_m": [
         0.46,
         0.46,
@@ -449,7 +449,7 @@
     },
     {
       "name": "ART12_RustyMetal",
-      "tris": 7660,
+      "tris": 7932,
       "dims_m": [
         0.46,
         0.46,
@@ -470,7 +470,7 @@
     },
     {
       "name": "ART12_Skin_Dry",
-      "tris": 7660,
+      "tris": 7932,
       "dims_m": [
         0.46,
         0.46,
@@ -491,7 +491,7 @@
     },
     {
       "name": "ART12_Soil_Dry",
-      "tris": 7660,
+      "tris": 7932,
       "dims_m": [
         0.46,
         0.46,
@@ -533,7 +533,7 @@
     },
     {
       "name": "ART12_Walnut_Dry",
-      "tris": 7660,
+      "tris": 7932,
       "dims_m": [
         0.46,
         0.46,
@@ -554,7 +554,7 @@
     },
     {
       "name": "ART12_Water",
-      "tris": 7660,
+      "tris": 7932,
       "dims_m": [
         0.46,
         0.46,
@@ -575,7 +575,7 @@
     },
     {
       "name": "ART12_WoodWeath_Wet",
-      "tris": 7660,
+      "tris": 7932,
       "dims_m": [
         0.46,
         0.46,

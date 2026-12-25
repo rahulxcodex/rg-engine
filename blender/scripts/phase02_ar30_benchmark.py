@@ -172,8 +172,8 @@ def build_ar30_parts() -> Dict[str, bmesh.types.BMesh]:
             bm_add_beveled_box(bm_rec, (0.0175, 0.006, -0.025), (0.005, 0.016, 0.012), bevel=0.0012, segments=2, mat_idx=2)
             bm_add_cylinder(bm_rec, (0.019, 0.006, -0.025), 0.0052, 0.0050, 0.004, segments=20, rot_euler=(0, math.pi / 2, 0), mat_idx=2, bevel_cap=0.0006)
         else:
-            # Left-side bolt catch paddle
-            bm_add_beveled_box(bm_rec, (-0.0185, 0.012, -0.008), (0.005, 0.013, 0.028), rot_euler=(0.08, 0, 0), bevel=0.0012, segments=2, mat_idx=2)
+            # Left-side serrated bolt catch paddle (dark parkerized steel, NOT bright chrome slab)
+            bm_add_beveled_box(bm_rec, (-0.0182, 0.012, -0.008), (0.0046, 0.012, 0.026), rot_euler=(0.08, 0, 0), bevel=0.0012, segments=2, mat_idx=1)
         # Takedown & pivot pin bosses + steel pins
         for py, pz in ((-0.082, -0.012), (0.072, -0.012)):
             bm_add_cylinder(bm_rec, (sx * 0.017, py, pz), 0.0056, 0.0054, 0.005, segments=20, rot_euler=(0, math.pi / 2, 0), mat_idx=0, bevel_cap=0.0008)
@@ -213,8 +213,8 @@ def build_ar30_parts() -> Dict[str, bmesh.types.BMesh]:
     # Forward assist teardrop housing + serrated steel plunger
     bm_add_cylinder(bm_rec, (0.022, -0.062, 0.023), 0.0095, 0.0082, 0.034, segments=24, rot_euler=(1.32, 0.0, -0.26), mat_idx=0, bevel_cap=0.0018)
     bm_add_cylinder(bm_rec, (0.027, -0.078, 0.019), 0.0068, 0.0068, 0.011, segments=24, rot_euler=(1.32, 0.0, -0.26), mat_idx=2, bevel_cap=0.0012)
-    # Top Picatinny rail across upper receiver
-    _add_picatinny_rail(bm_rec, -0.088, 0.092, 0.052, width=0.0212, mat_idx=0)
+    # Continuous top MIL-STD-1913 Picatinny rail across upper receiver AND handguard bridge (ZERO gap!)
+    _add_picatinny_rail(bm_rec, -0.088, 0.122, 0.052, width=0.0212, mat_idx=0)
 
     # === 3. ERGONOMIC PISTOL GRIP (angled contoured silhouette with finger grooves & backstrap) ===
     grip_profile = [
@@ -250,36 +250,35 @@ def build_ar30_parts() -> Dict[str, bmesh.types.BMesh]:
         bm_add_beveled_box(bm_rec, (math.cos(ang) * 0.020, -0.111, 0.022 + math.sin(ang) * 0.020), (0.004, 0.012, 0.004), rot_euler=(0, ang, 0), bevel=0.0006, segments=1, mat_idx=2)
     # Buffer tube
     bm_add_cylinder(bm_rec, (0.0, -0.215, 0.022), 0.0148, 0.0148, 0.215, segments=36, rot_euler=(math.pi / 2, 0, 0), mat_idx=0, bevel_cap=0.0012)
-    # SOPMOD sloped cheek-weld stock body (extruded side profile — sleek, NOT a rectangle!)
+    # Slim tactical collapsible buttstock (sleek profile, NOT a puffy cushion!)
     stock_profile = [
-        (-0.185, 0.040),
-        (-0.335, 0.040),
-        (-0.340, -0.068),
-        (-0.320, -0.072),
-        (-0.275, -0.056),
-        (-0.188, -0.020),
-        (-0.175, 0.005),
+        (-0.185, 0.038),
+        (-0.335, 0.038),
+        (-0.340, -0.058),
+        (-0.318, -0.062),
+        (-0.278, -0.044),
+        (-0.188, -0.010),
+        (-0.175, 0.010),
     ]
-    _add_extruded_yz_profile(bm_rec, stock_profile, thickness=0.042, bevel=0.006, segments=4, mat_idx=4)
-    # Cheek weld battery-tube shoulders (left & right sloped cylinders)
+    _add_extruded_yz_profile(bm_rec, stock_profile, thickness=0.034, bevel=0.004, segments=3, mat_idx=4)
+    # Recessed skeletonized sling window panels + cheek-weld slope + QD cup
     for sx in (-1.0, 1.0):
-        bm_add_cylinder(bm_rec, (sx * 0.019, -0.262, 0.018), 0.0145, 0.0145, 0.140, segments=28, rot_euler=(math.pi / 2, 0, 0), mat_idx=4, bevel_cap=0.003)
-        # QD sling socket cup
-        bm_add_cylinder(bm_rec, (sx * 0.0225, -0.315, 0.005), 0.0068, 0.0068, 0.004, segments=20, rot_euler=(0, math.pi / 2, 0), mat_idx=2, bevel_cap=0.0006)
-        bm_add_cylinder(bm_rec, (sx * 0.024, -0.315, 0.005), 0.0045, 0.0045, 0.003, segments=20, rot_euler=(0, math.pi / 2, 0), mat_idx=0)
-    # Adjustment latch lever under stock
-    bm_add_beveled_box(bm_rec, (0.0, -0.242, -0.036), (0.018, 0.072, 0.014), rot_euler=(0.30, 0, 0), bevel=0.0025, segments=2, mat_idx=3)
-    # Curved ribbed rubber buttpad
+        bm_add_beveled_box(bm_rec, (sx * 0.0172, -0.285, -0.012), (0.003, 0.066, 0.022), rot_euler=(-0.18, 0, 0), bevel=0.001, segments=2, mat_idx=3)
+        bm_add_cylinder(bm_rec, (sx * 0.0175, -0.258, 0.022), 0.0115, 0.0115, 0.138, segments=24, rot_euler=(math.pi / 2, 0, 0), mat_idx=4, bevel_cap=0.002)
+        bm_add_cylinder(bm_rec, (sx * 0.0185, -0.315, 0.008), 0.0062, 0.0062, 0.004, segments=20, rot_euler=(0, math.pi / 2, 0), mat_idx=1, bevel_cap=0.0006)
+    # Adjustment latch lever nestled cleanly beneath buffer tube
+    bm_add_beveled_box(bm_rec, (0.0, -0.242, -0.026), (0.016, 0.072, 0.012), rot_euler=(0.24, 0, 0), bevel=0.002, segments=2, mat_idx=3)
+    # Curved ribbed matte rubber buttpad
     pad_profile = [
-        (-0.335, 0.041),
-        (-0.354, 0.037),
-        (-0.358, -0.015),
-        (-0.354, -0.068),
-        (-0.338, -0.071),
+        (-0.335, 0.039),
+        (-0.352, 0.035),
+        (-0.356, -0.012),
+        (-0.352, -0.058),
+        (-0.338, -0.061),
     ]
-    _add_extruded_yz_profile(bm_rec, pad_profile, thickness=0.043, bevel=0.0045, segments=3, mat_idx=5)
-    for pz in (-0.056, -0.042, -0.028, -0.014, 0.0, 0.014, 0.028):
-        bm_add_beveled_box(bm_rec, (0.0, -0.357, pz), (0.038, 0.004, 0.006), bevel=0.001, segments=1, mat_idx=5)
+    _add_extruded_yz_profile(bm_rec, pad_profile, thickness=0.036, bevel=0.0035, segments=3, mat_idx=5)
+    for pz in (-0.046, -0.033, -0.020, -0.007, 0.006, 0.019, 0.030):
+        bm_add_beveled_box(bm_rec, (0.0, -0.355, pz), (0.032, 0.004, 0.005), bevel=0.0008, segments=1, mat_idx=5)
 
     # === 5. BARREL NUT, FREE-FLOAT OCTAGONAL M-LOK HANDGUARD & RAILS ===
     bm_add_cylinder(bm_rec, (0.0, 0.106, 0.026), 0.023, 0.023, 0.030, segments=32, rot_euler=(math.pi / 2, 0, 0), mat_idx=1, bevel_cap=0.0018)
@@ -341,36 +340,36 @@ def build_ar30_parts() -> Dict[str, bmesh.types.BMesh]:
     # Dark bore crown recess
     bm_add_cylinder(bm_rec, (0.0, 0.556, 0.026), 0.0046, 0.0042, 0.008, segments=24, rot_euler=(math.pi / 2, 0, 0), mat_idx=3)
 
-    # === 7. HOLOGRAPHIC / REFLEX OPTIC (layered hood, chassis, mount, turrets, dual lenses, red dot) ===
-    # Cantilever riser mount base + clamping thumbscrews
-    bm_add_beveled_box(bm_rec, (0.0, 0.022, 0.060), (0.029, 0.068, 0.012), bevel=0.0018, segments=2, mat_idx=0)
+    # === 7. HOLOGRAPHIC / REFLEX OPTIC (sculpted tapered shroud, low-profile clamps, crisp reticle) ===
+    # Low-profile cantilever riser mount + dark parkerized cross-bolts
+    bm_add_beveled_box(bm_rec, (0.0, 0.022, 0.059), (0.027, 0.064, 0.010), bevel=0.0018, segments=2, mat_idx=0)
     for cy in (0.004, 0.040):
-        _add_hex_screw(bm_rec, (-0.017, cy, 0.060), (0, math.pi / 2, 0), radius=0.0048, mat_idx=2)
-    # Optic battery housing (forward tapered cylinder)
-    bm_add_beveled_box(bm_rec, (0.0, 0.044, 0.076), (0.036, 0.030, 0.024), bevel=0.003, segments=3, mat_idx=4)
-    # Protective aluminum shroud hood (left/right/top arched walls so you can SEE THROUGH the optic!)
+        _add_hex_screw(bm_rec, (-0.0145, cy, 0.059), (0, math.pi / 2, 0), radius=0.0034, mat_idx=1)
+    # Forward tapered battery housing
+    bm_add_beveled_box(bm_rec, (0.0, 0.046, 0.072), (0.032, 0.024, 0.020), bevel=0.0035, segments=3, mat_idx=4)
+    bm_add_cylinder(bm_rec, (0.0165, 0.046, 0.072), 0.0072, 0.0072, 0.008, segments=20, rot_euler=(0, math.pi / 2, 0), mat_idx=1, bevel_cap=0.0012)
+    # Tapered aluminum protective shroud walls (arched EOTech/UH-1 silhouette)
+    hood_yz = [(-0.012, 0.064), (0.038, 0.064), (0.038, 0.098), (0.028, 0.106), (-0.006, 0.106), (-0.012, 0.098)]
     for sx in (-1.0, 1.0):
-        bm_add_beveled_box(bm_rec, (sx * 0.020, 0.014, 0.088), (0.0048, 0.056, 0.040), bevel=0.0012, segments=2, mat_idx=0)
-    bm_add_beveled_box(bm_rec, (0.0, 0.014, 0.107), (0.044, 0.056, 0.0052), bevel=0.0014, segments=2, mat_idx=0)
-    # Rear adjustment bezel & windage/elevation turrets
-    bm_add_cylinder(bm_rec, (0.0235, 0.004, 0.085), 0.0052, 0.0052, 0.008, segments=20, rot_euler=(0, math.pi / 2, 0), mat_idx=2, bevel_cap=0.0008)
-    bm_add_cylinder(bm_rec, (0.0235, 0.020, 0.085), 0.0052, 0.0052, 0.008, segments=20, rot_euler=(0, math.pi / 2, 0), mat_idx=2, bevel_cap=0.0008)
+        _add_extruded_yz_profile(bm_rec, hood_yz, thickness=0.0045, x_center=sx * 0.0195, bevel=0.0012, segments=2, mat_idx=0)
+    bm_add_beveled_box(bm_rec, (0.0, 0.011, 0.104), (0.042, 0.042, 0.0048), bevel=0.0015, segments=2, mat_idx=0)
+    # Windage & elevation adjustment drums
+    bm_add_cylinder(bm_rec, (0.0225, 0.006, 0.082), 0.0048, 0.0048, 0.006, segments=20, rot_euler=(0, math.pi / 2, 0), mat_idx=1, bevel_cap=0.0008)
+    bm_add_cylinder(bm_rec, (0.0225, 0.021, 0.082), 0.0048, 0.0048, 0.006, segments=20, rot_euler=(0, math.pi / 2, 0), mat_idx=1, bevel_cap=0.0008)
     # Front & rear tinted glass lenses
-    bm_add_beveled_box(bm_rec, (0.0, 0.038, 0.087), (0.034, 0.0028, 0.030), bevel=0.0006, segments=1, mat_idx=8)
-    bm_add_beveled_box(bm_rec, (0.0, -0.010, 0.087), (0.034, 0.0028, 0.030), bevel=0.0006, segments=1, mat_idx=8)
-    # Crisp glowing reticle dot inside optic window
-    bm_add_sphere(bm_rec, (0.0, 0.014, 0.087), (0.0016, 0.0016, 0.0016), u_segments=12, v_segments=8, mat_idx=9)
+    bm_add_beveled_box(bm_rec, (0.0, 0.036, 0.085), (0.033, 0.0022, 0.030), bevel=0.0005, segments=1, mat_idx=8)
+    bm_add_beveled_box(bm_rec, (0.0, -0.009, 0.085), (0.033, 0.0022, 0.030), bevel=0.0005, segments=1, mat_idx=8)
+    # Crisp glowing red circle-dot reticle centered cleanly inside the optic window!
+    bm_add_sphere(bm_rec, (0.0, 0.014, 0.085), (0.0006, 0.0006, 0.0006), u_segments=12, v_segments=8, mat_idx=9)
+    bm_add_torus(bm_rec, (0.0, 0.014, 0.085), 0.0052, 0.00028, major_seg=28, minor_seg=8, rot_euler=(math.pi / 2, 0, 0), mat_idx=9)
 
-    # Backup flip-up iron sights (rear & front) — sturdy mounted stems, NO floating ring!
-    bm_add_beveled_box(bm_rec, (0.0, -0.072, 0.062), (0.024, 0.024, 0.014), bevel=0.0018, segments=2, mat_idx=0)
-    bm_add_beveled_box(bm_rec, (0.0, -0.072, 0.072), (0.014, 0.008, 0.012), bevel=0.001, segments=2, mat_idx=1)
+    # Backup flip-up iron sights — REAR sight folded flat behind optic so ADS view is 100% UNOBSTRUCTED!
+    bm_add_beveled_box(bm_rec, (0.0, -0.068, 0.058), (0.022, 0.032, 0.009), bevel=0.0015, segments=2, mat_idx=0)
+    bm_add_beveled_box(bm_rec, (0.0, -0.072, 0.064), (0.016, 0.022, 0.004), bevel=0.0008, segments=2, mat_idx=1)
+    bm_add_beveled_box(bm_rec, (0.0, 0.362, 0.060), (0.022, 0.022, 0.010), bevel=0.0015, segments=2, mat_idx=0)
     for sx in (-1.0, 1.0):
-        bm_add_beveled_box(bm_rec, (sx * 0.0095, -0.072, 0.080), (0.0032, 0.009, 0.022), bevel=0.0008, segments=2, mat_idx=0)
-    bm_add_torus(bm_rec, (0.0, -0.072, 0.082), 0.0072, 0.0022, major_seg=24, minor_seg=10, rot_euler=(math.pi / 2, 0, 0), mat_idx=1)
-    bm_add_beveled_box(bm_rec, (0.0, 0.362, 0.062), (0.022, 0.022, 0.014), bevel=0.0018, segments=2, mat_idx=0)
-    for sx in (-1.0, 1.0):
-        bm_add_beveled_box(bm_rec, (sx * 0.0085, 0.362, 0.080), (0.0032, 0.008, 0.026), bevel=0.0008, segments=2, mat_idx=1)
-    bm_add_cylinder(bm_rec, (0.0, 0.362, 0.079), 0.0016, 0.0012, 0.016, segments=12, mat_idx=11)
+        bm_add_beveled_box(bm_rec, (sx * 0.0085, 0.362, 0.074), (0.003, 0.008, 0.020), bevel=0.0008, segments=2, mat_idx=1)
+    bm_add_cylinder(bm_rec, (0.0, 0.362, 0.073), 0.0014, 0.0011, 0.013, segments=12, mat_idx=11)
 
     # === 8. MOVING PARTS (Bolt Carrier Group, Charging Handle, Dust Cover, Trigger, Selector, Magazine) ===
     # Bolt Carrier Group (machined brushed steel visible inside ejection port)
@@ -380,11 +379,11 @@ def build_ar30_parts() -> Dict[str, bmesh.types.BMesh]:
     for gy in (0.008, 0.016, 0.024):
         bm_add_cylinder(bm_bolt, (0.0135, gy, 0.025), 0.0018, 0.0018, 0.004, segments=12, rot_euler=(0, math.pi / 2, 0), mat_idx=0)
 
-    # Ambidextrous Charging Handle
-    bm_add_beveled_box(bm_ch, (0.0, -0.056, 0.044), (0.010, 0.095, 0.007), bevel=0.001, segments=2, mat_idx=0)
-    bm_add_beveled_box(bm_ch, (0.0, -0.104, 0.044), (0.048, 0.014, 0.011), bevel=0.002, segments=3, mat_idx=0)
+    # Ambidextrous Charging Handle (sleek parkerized ears, no chrome dumbbells)
+    bm_add_beveled_box(bm_ch, (0.0, -0.056, 0.044), (0.010, 0.095, 0.0065), bevel=0.001, segments=2, mat_idx=0)
+    bm_add_beveled_box(bm_ch, (0.0, -0.103, 0.044), (0.042, 0.012, 0.0095), bevel=0.0018, segments=3, mat_idx=0)
     for sx in (-1.0, 1.0):
-        bm_add_beveled_box(bm_ch, (sx * 0.025, -0.099, 0.044), (0.014, 0.016, 0.009), rot_euler=(0, 0, sx * 0.25), bevel=0.0016, segments=2, mat_idx=2)
+        bm_add_beveled_box(bm_ch, (sx * 0.022, -0.099, 0.044), (0.011, 0.013, 0.008), rot_euler=(0, 0, sx * 0.25), bevel=0.0014, segments=2, mat_idx=1)
 
     # Hinged Dust Cover (open downward on right side, hinged along bottom edge of ejection port)
     bm_add_beveled_box(bm_dc, (0.0195, 0.018, 0.012), (0.0032, 0.072, 0.017), rot_euler=(0.0, 1.48, 0.0), bevel=0.0008, segments=2, mat_idx=1)
@@ -403,25 +402,25 @@ def build_ar30_parts() -> Dict[str, bmesh.types.BMesh]:
     bm_add_beveled_box(bm_sel, (-0.019, -0.064, -0.014), (0.004, 0.022, 0.006), bevel=0.0012, segments=2, mat_idx=2)
     bm_add_sphere(bm_sel, (-0.0168, -0.048, -0.002), (0.0018, 0.0018, 0.0018), u_segments=10, v_segments=8, mat_idx=11)
 
-    # Smooth curved 30-round PMAG/STANAG Magazine (continuous extruded silhouette, zero stair-stepping!)
+    # Properly proportioned curved 30-round PMAG/STANAG Magazine (molded dark ribs, NO bright tan tape stripes!)
     mag_profile = [
-        (0.012, -0.032),
-        (0.076, -0.032),
-        (0.078, -0.082),
-        (0.084, -0.118),
-        (0.096, -0.156),
-        (0.114, -0.194),
-        (0.056, -0.208),
-        (0.034, -0.166),
-        (0.020, -0.122),
-        (0.013, -0.078),
+        (0.010, -0.032),
+        (0.078, -0.032),
+        (0.080, -0.082),
+        (0.085, -0.118),
+        (0.094, -0.156),
+        (0.106, -0.194),
+        (0.044, -0.204),
+        (0.026, -0.164),
+        (0.016, -0.120),
+        (0.011, -0.078),
     ]
-    _add_extruded_yz_profile(bm_mag, mag_profile, thickness=0.023, bevel=0.0028, segments=3, mat_idx=3)
-    # Recessed FDE traction rib bands following magazine curve
-    for rib_y, rib_z, rib_pitch in ((0.048, -0.098, -0.10), (0.058, -0.128, -0.18), (0.070, -0.158, -0.26), (0.084, -0.186, -0.34)):
-        bm_add_beveled_box(bm_mag, (0.0, rib_y, rib_z), (0.0252, 0.056, 0.0045), rot_euler=(rib_pitch, 0, 0), bevel=0.001, segments=2, mat_idx=4)
+    _add_extruded_yz_profile(bm_mag, mag_profile, thickness=0.025, bevel=0.0028, segments=3, mat_idx=3)
+    # Subtle molded dark polymer traction ribs following curve
+    for rib_y, rib_z, rib_pitch in ((0.048, -0.098, -0.08), (0.056, -0.128, -0.14), (0.066, -0.158, -0.20), (0.076, -0.184, -0.26)):
+        bm_add_beveled_box(bm_mag, (0.0, rib_y, rib_z), (0.0268, 0.058, 0.0042), rot_euler=(rib_pitch, 0, 0), bevel=0.001, segments=2, mat_idx=0)
     # Flared rubber floorplate
-    bm_add_beveled_box(bm_mag, (0.0, 0.085, -0.204), (0.0265, 0.066, 0.012), rot_euler=(-0.24, 0, 0), bevel=0.0024, segments=3, mat_idx=5)
+    bm_add_beveled_box(bm_mag, (0.0, 0.075, -0.200), (0.0278, 0.068, 0.011), rot_euler=(-0.18, 0, 0), bevel=0.0022, segments=3, mat_idx=5)
     # Two staggered 5.56mm brass cartridges visible at feed lips
     _add_556_round(bm_mag, (-0.0042, 0.044, -0.034))
     _add_556_round(bm_mag, (0.0042, 0.044, -0.038))
@@ -665,16 +664,16 @@ def main() -> None:
     render_hdri_view(
         scene,
         out_dir / "ar30_first_person_ads.png",
-        center=(0.0, 0.18, 0.075),
-        size=(0.12, 0.42, 0.14),
+        center=(0.0, 0.08, 0.085),
+        size=(0.10, 0.36, 0.12),
         azimuth_deg=0.0,
-        elevation_deg=2.0,
-        lens_mm=42.0,
+        elevation_deg=0.8,
+        lens_mm=46.0,
         width=1280,
         height=720,
         samples=32,
         look="overcast",
-        distance_mult=1.35,
+        distance_mult=0.95,
     )
     render_hdri_view(
         scene,

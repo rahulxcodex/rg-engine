@@ -8,9 +8,9 @@
   "balls_stats": {
     "collection": "ART12_ShaderBalls",
     "mesh_objects": 28,
-    "triangles": 207116,
-    "vertices": 103886,
-    "materials": 30,
+    "triangles": 214460,
+    "vertices": 107774,
+    "materials": 31,
     "armatures": 0,
     "bones": 0,
     "sockets": 0,
