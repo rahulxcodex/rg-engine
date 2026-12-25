@@ -1,0 +1,61 @@
+Stable ID,Family,Object,Render job,Master or baseline,Source preview,Status,Story mass per unit kg,Base cap,Unit or slot
+IC01,Inventory,ammo carton,ART07,ammo-v1.glb to refine,512 px RGBA + matte,planned,0.015,150,Reserve round
+IC02,Inventory,medkit,ART07,medkit-v1.glb to refine,512 px RGBA + matte,planned,0.45,3,Inventory
+IC03,Inventory,plate,ART07,new Blender master,512 px RGBA + matte,planned,0.75,3,Inventory
+IC04,Inventory,boost,ART07,new Blender master,512 px RGBA + matte,planned,0.2,2,Inventory
+IC05,Inventory,frag,ART07,new Blender master,512 px RGBA + matte,planned,0.35,3,Inventory
+IC06,Inventory,smoke,ART07,smoke-v1.glb to refine,512 px RGBA + matte,planned,0.32,2,Inventory
+IC07,Inventory,stun,ART07,new Blender master,512 px RGBA + matte,planned,0.28,2,Inventory
+IC08,Inventory,olive pack,ART07,pack-v1.glb to refine,512 px RGBA + matte,planned,0.6,1,Inventory
+IC09,Inventory,weapon case,ART07,new Blender master,512 px RGBA + matte,planned,0,1,Opened in world
+IC10,Armory,AR-30,ART19,ar30-v1.glb to refine,512 px RGBA + matte,planned,3.3,1,Long slot
+IC11,Armory,S8,ART19,breacher.glb to refine,512 px RGBA + matte,planned,3.7,1,Long slot
+IC12,Armory,P15,ART19,sidearm.glb to refine,512 px RGBA + matte,planned,0.9,1,Pistol
+IC13,Armory,service rifle,ART19,new Blender master,512 px RGBA + matte,planned,4.1,1,Long slot
+IC14,Armory,coil carbine,ART19,new Blender master,512 px RGBA + matte,planned,2.8,1,Long slot
+IC15,Armory,rescue bow,ART19,new Blender master,512 px RGBA + matte,planned,1.8,1,Long slot
+IC16,Armory,flare pistol,ART19,new Blender master,512 px RGBA + matte,planned,0.7,1,Long slot
+IC17,Armory,pry bar,ART19,new Blender master,512 px RGBA + matte,planned,1.4,1,Melee
+IC18,Armory,hatchet,ART19,new Blender master,512 px RGBA + matte,planned,0.85,1,Melee
+IC19,Armory,dock hook,ART19,new Blender master,512 px RGBA + matte,planned,1.2,1,Melee
+IC20,Components,scrap,ART19,new Blender master,512 px RGBA + matte,planned,0.15,12,Components
+IC21,Components,cloth,ART19,new Blender master,512 px RGBA + matte,planned,0.05,12,Components
+IC22,Components,resin,ART19,new Blender master,512 px RGBA + matte,planned,0.08,12,Components
+IC23,Components,wire,ART19,new Blender master,512 px RGBA + matte,planned,0.05,12,Components
+IC24,Components,cell,ART19,new Blender master,512 px RGBA + matte,planned,0.35,12,Components
+IC25,Components,ration,ART19,new Blender master,512 px RGBA + matte,planned,0.3,3,Components
+IC26,Components,water flask,ART19,new Blender master,512 px RGBA + matte,planned,0.55,2,Components
+IC27,Components,filter,ART19,new Blender master,512 px RGBA + matte,planned,0.1,3,Components
+IC28,Field gear,patch lead,ART19,new Blender master,512 px RGBA + matte,planned,0,1,Protected gear
+IC29,Field gear,striker,ART19,new Blender master,512 px RGBA + matte,planned,0,1,Protected gear
+IC30,Field gear,line launcher,ART19,new Blender master,512 px RGBA + matte,planned,0,1,Protected gear
+IC31,Field gear,survey lens,ART19,new Blender master,512 px RGBA + matte,planned,0,1,Protected gear
+IC32,Field gear,descent kit,ART19,new Blender master,512 px RGBA + matte,planned,0,1,Protected gear
+IC33,Field gear,hooded lamp,ART19,new Blender master,512 px RGBA + matte,planned,0,1,Protected gear
+IC34,Field gear,tin decoy,ART19,new Blender master,512 px RGBA + matte,planned,0.28,3,Field gear
+IC35,Field gear,wrap,ART19,new Blender master,512 px RGBA + matte,planned,0.06,3,Field gear
+IC36,Field gear,brace,ART19,new Blender master,512 px RGBA + matte,planned,0.4,3,Field gear
+IC37,Field gear,bolt bundle,ART19,new Blender master,512 px RGBA + matte,planned,0.045,12,Bolt
+IC38,Field gear,flare refill,ART19,new Blender master,512 px RGBA + matte,planned,0.09,6,Flare
+IC39,Field gear,shift token,ART19,new Blender master,512 px RGBA + matte,planned,0,1,Protected gear
+IC40,Fittings,low optic,ART19,new Blender master,512 px RGBA + matte,planned,0.25,1,Fittings
+IC41,Fittings,reflector,ART19,new Blender master,512 px RGBA + matte,planned,0.15,1,Fittings
+IC42,Fittings,muzzle brake,ART19,new Blender master,512 px RGBA + matte,planned,0.12,1,Fittings
+IC43,Fittings,sling,ART19,new Blender master,512 px RGBA + matte,planned,0.1,1,Fittings
+IC44,Fittings,rubber grip,ART19,new Blender master,512 px RGBA + matte,planned,0.08,1,Fittings
+IC45,Fittings,padded stock,ART19,new Blender master,512 px RGBA + matte,planned,0.25,1,Fittings
+IC46,Clothing,rain shell,ART19,new Blender master,512 px RGBA + matte,planned,0.5,1,Clothing
+IC47,Clothing,quilted jacket,ART19,new Blender master,512 px RGBA + matte,planned,1.5,1,Clothing
+IC48,Clothing,quiet soles,ART19,new Blender master,512 px RGBA + matte,planned,0.5,1,Clothing
+IC49,Clothing,wading boots,ART19,new Blender master,512 px RGBA + matte,planned,1,1,Clothing
+IC50,Clothing,mechanic gloves,ART19,new Blender master,512 px RGBA + matte,planned,0.18,1,Clothing
+IC51,Clothing,climber gloves,ART19,new Blender master,512 px RGBA + matte,planned,0.2,1,Clothing
+IC52,Utilities,bottle,ART19,new Blender master,512 px RGBA + matte,planned,0.18,3,Utilities
+IC53,Utilities,chalk pouch,ART19,new Blender master,512 px RGBA + matte,planned,0.15,3,Utilities
+IC54,Utilities,cold flare stick,ART19,new Blender master,512 px RGBA + matte,planned,0.1,3,Utilities
+IC55,Utilities,paint pot,ART19,new Blender master,512 px RGBA + matte,planned,0.3,3,Utilities
+IC56,Utilities,antiseptic,ART19,new Blender master,512 px RGBA + matte,planned,0.12,3,Utilities
+IC57,Utilities,heating sachet,ART19,new Blender master,512 px RGBA + matte,planned,0.08,3,Utilities
+IC58,Utilities,coffee,ART19,new Blender master,512 px RGBA + matte,planned,0.18,3,Utilities
+IC59,Utilities,trauma pad,ART19,new Blender master,512 px RGBA + matte,planned,0.22,3,Utilities
+IC60,Utilities,fuel can,ART19,new Blender master,512 px RGBA + matte,planned,1,4,Fuel unit in one can
