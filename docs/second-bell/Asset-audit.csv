@@ -1,0 +1,41 @@
+Path at b564959,Bytes,Catalog status,Reviewer,Recorded or inferred source,Rights per inventory,Catalog LOD count,Mesh definitions,Skins,Animation clips,Images,Textures,Materials,Triangles across unique mesh definitions,Generator
+web/outbreak/assets/aerial_asphalt_01_diff_1k.jpg,635143,candidate,unassigned,https://polyhaven.com/a/aerial_asphalt_01,"CC0, redistribution allowed",,,,,,,,,
+web/outbreak/assets/aerial_asphalt_01_nor_gl_1k.jpg,560227,candidate,unassigned,https://polyhaven.com/a/aerial_asphalt_01,"CC0, redistribution allowed",,,,,,,,,
+web/outbreak/assets/ammo-v1.glb,65496,candidate,unassigned,scripts/outbreak/clinic.py,"project asset, confirm release terms",1,11,0,0,0,0,4,1012,Khronos glTF Blender I/O v4.3.47
+web/outbreak/assets/ar30-v1.glb,410456,candidate,unassigned,scripts/outbreak/models.py,"project asset, confirm release terms",1,6,1,0,0,0,7,12160,Khronos glTF Blender I/O v4.3.47
+web/outbreak/assets/asphalt.ogg,31142,candidate,unassigned,art/deadzone/asphalt.wav,"generated for this project, confirm release terms",,,,,,,,,
+web/outbreak/assets/blast.ogg,22534,candidate,unassigned,art/deadzone/blast.wav,"generated for this project, confirm release terms",,,,,,,,,
+web/outbreak/assets/breacher.glb,375876,candidate,unassigned,scripts/outbreak/models.py,"project asset, confirm release terms",1,2,0,0,0,0,7,13836,Khronos glTF Blender I/O v4.3.47
+web/outbreak/assets/carbine.glb,318612,outside catalog,,scripts/outbreak/models.py,check separately,,2,0,0,0,0,7,11976,Khronos glTF Blender I/O v4.3.47
+web/outbreak/assets/concrete_wall_007_diff_1k.jpg,654485,candidate,unassigned,https://polyhaven.com/a/concrete_wall_007,"CC0, redistribution allowed",,,,,,,,,
+web/outbreak/assets/concrete_wall_007_nor_gl_1k.jpg,602349,candidate,unassigned,https://polyhaven.com/a/concrete_wall_007,"CC0, redistribution allowed",,,,,,,,,
+web/outbreak/assets/door-v1.glb,230348,candidate,unassigned,scripts/outbreak/clinic.py,"project asset, confirm release terms",1,22,0,0,0,0,2,4136,Khronos glTF Blender I/O v4.3.47
+web/outbreak/assets/gravel.ogg,29965,candidate,unassigned,art/deadzone/gravel.wav,"generated for this project, confirm release terms",,,,,,,,,
+web/outbreak/assets/grit.ogg,10411,candidate,unassigned,art/deadzone/grit.wav,"generated for this project, confirm release terms",,,,,,,,,
+web/outbreak/assets/growl.ogg,24871,candidate,unassigned,art/deadzone/growl.wav,"generated for this project, confirm release terms",,,,,,,,,
+web/outbreak/assets/hiss.ogg,68028,candidate,unassigned,art/deadzone/hiss.wav,"generated for this project, confirm release terms",,,,,,,,,
+web/outbreak/assets/infected.glb,219656,candidate,unassigned,scripts/outbreak/models.py,"project asset, confirm release terms",1,4,0,0,0,0,11,8128,Khronos glTF Blender I/O v4.3.47
+web/outbreak/assets/medkit-v1.glb,135300,candidate,unassigned,scripts/outbreak/clinic.py,"project asset, confirm release terms",1,12,0,0,0,0,5,2256,Khronos glTF Blender I/O v4.3.47
+web/outbreak/assets/metal.ogg,30485,candidate,unassigned,art/deadzone/metal.wav,"generated for this project, confirm release terms",,,,,,,,,
+web/outbreak/assets/pack-v1.glb,261720,candidate,unassigned,scripts/outbreak/clinic.py,"project asset, confirm release terms",1,36,0,0,0,0,4,4304,Khronos glTF Blender I/O v4.3.47
+web/outbreak/assets/pack.ogg,12470,candidate,unassigned,art/deadzone/pack.wav,"generated for this project, confirm release terms",,,,,,,,,
+web/outbreak/assets/plastered_wall_02_diff_1k.jpg,436395,candidate,unassigned,https://polyhaven.com/a/plastered_wall_02,"CC0, redistribution allowed",,,,,,,,,
+web/outbreak/assets/plastered_wall_02_nor_gl_1k.jpg,960241,candidate,unassigned,https://polyhaven.com/a/plastered_wall_02,"CC0, redistribution allowed",,,,,,,,,
+web/outbreak/assets/rain-v1.glb,34668,candidate,unassigned,scripts/outbreak/clinic.py,"project asset, confirm release terms",1,1,0,0,0,0,1,448,Khronos glTF Blender I/O v4.3.47
+web/outbreak/assets/red_brick_03_diff_1k.jpg,694500,candidate,unassigned,https://polyhaven.com/a/red_brick_03,"CC0, redistribution allowed",,,,,,,,,
+web/outbreak/assets/red_brick_03_nor_gl_1k.jpg,955430,candidate,unassigned,https://polyhaven.com/a/red_brick_03,"CC0, redistribution allowed",,,,,,,,,
+web/outbreak/assets/reload.ogg,16621,candidate,unassigned,art/deadzone/reload.wav,"generated for this project, confirm release terms",,,,,,,,,
+web/outbreak/assets/ring.ogg,10519,candidate,unassigned,art/deadzone/ring.wav,"generated for this project, confirm release terms",,,,,,,,,
+web/outbreak/assets/rocky_terrain_02_diff_1k.jpg,843188,candidate,unassigned,https://polyhaven.com/a/rocky_terrain_02,"CC0, redistribution allowed",,,,,,,,,
+web/outbreak/assets/rocky_terrain_02_nor_gl_1k.jpg,993692,candidate,unassigned,https://polyhaven.com/a/rocky_terrain_02,"CC0, redistribution allowed",,,,,,,,,
+web/outbreak/assets/room.ogg,156482,candidate,unassigned,art/deadzone/room.wav,"generated for this project, confirm release terms",,,,,,,,,
+web/outbreak/assets/rusty_metal_02_diff_1k.jpg,564932,candidate,unassigned,https://polyhaven.com/a/rusty_metal_02,"CC0, redistribution allowed",,,,,,,,,
+web/outbreak/assets/rusty_metal_02_nor_gl_1k.jpg,403156,candidate,unassigned,https://polyhaven.com/a/rusty_metal_02,"CC0, redistribution allowed",,,,,,,,,
+web/outbreak/assets/shot.ogg,15645,candidate,unassigned,art/deadzone/shot.wav,"generated for this project, confirm release terms",,,,,,,,,
+web/outbreak/assets/sidearm.glb,236184,candidate,unassigned,scripts/outbreak/models.py,"project asset, confirm release terms",1,2,0,0,0,0,8,10348,Khronos glTF Blender I/O v4.3.47
+web/outbreak/assets/smoke-v1.glb,66188,candidate,unassigned,scripts/outbreak/clinic.py,"project asset, confirm release terms",1,8,0,0,0,0,4,1076,Khronos glTF Blender I/O v4.3.47
+web/outbreak/assets/the_sky_is_on_fire.hdr,1526564,candidate,unassigned,https://polyhaven.com/a/the_sky_is_on_fire,"CC0, redistribution allowed",,,,,,,,,
+web/outbreak/assets/tile.ogg,28104,candidate,unassigned,art/deadzone/tile.wav,"generated for this project, confirm release terms",,,,,,,,,
+web/outbreak/assets/valley.png,2286174,candidate,unassigned,generated menu key art,"generated for this project, confirm release terms",,,,,,,,,
+web/outbreak/assets/walker-v1.glb,360312,candidate,unassigned,scripts/outbreak/models.py,"project asset, confirm release terms",1,5,1,0,0,0,11,8872,Khronos glTF Blender I/O v4.3.47
+web/outbreak/assets/wind.ogg,183108,candidate,unassigned,art/deadzone/wind.wav,"generated for this project, confirm release terms",,,,,,,,,
