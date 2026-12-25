@@ -1,0 +1,15 @@
+{
+  "file": "/home/antigravity/rg-engine/blender/masters/phase02_ar30_benchmark.blend",
+  "meshes_checked": 7,
+  "meshes_no_uv": [],
+  "materials_total": 12,
+  "materials_with_image": 10,
+  "materials_procedural_only": [
+    "DZ_CC0_emissive_red",
+    "DZ_CC0_optic_lens"
+  ],
+  "missing_images": [],
+  "warnings": [],
+  "errors": [],
+  "passed": true
+}

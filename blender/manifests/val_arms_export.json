@@ -1,0 +1,16 @@
+{
+  "glb": "/home/antigravity/rg-engine/blender/exports/art01_fps_arms_rigged.glb",
+  "size_kb": 10268.9,
+  "images": 15,
+  "textures": 15,
+  "materials": 5,
+  "meshes": 2,
+  "skins": 1,
+  "animations_count": 1,
+  "animations": [
+    "ART01_Idle_Breathe"
+  ],
+  "reimport_tris": 11224,
+  "errors": [],
+  "passed": true
+}

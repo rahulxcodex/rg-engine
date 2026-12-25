@@ -1,0 +1,26 @@
+{
+  "glb": "/home/antigravity/rg-engine/blender/exports/art02_ar30_rigged.glb",
+  "size_kb": 8418.9,
+  "images": 27,
+  "textures": 30,
+  "materials": 12,
+  "meshes": 7,
+  "skins": 1,
+  "animations_count": 11,
+  "animations": [
+    "ART02_AR30_ADS_In",
+    "ART02_AR30_Draw",
+    "ART02_AR30_DryFire",
+    "ART02_AR30_Fire",
+    "ART02_AR30_Holster",
+    "ART02_AR30_Idle",
+    "ART02_AR30_Inspect",
+    "ART02_AR30_JamClear",
+    "ART02_AR30_LowReady",
+    "ART02_AR30_Reload_Empty",
+    "ART02_AR30_Reload_Tactical"
+  ],
+  "reimport_tris": 33196,
+  "errors": [],
+  "passed": true
+}

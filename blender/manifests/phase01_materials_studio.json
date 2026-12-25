@@ -4,37 +4,67 @@
     "ART12"
   ],
   "blend": "blender/masters/phase01_materials_studio.blend",
-  "stats": {
-    "collection": "ART12_Materials_Pairs",
-    "mesh_objects": 13,
-    "triangles": 50424,
-    "vertices": 25320,
-    "materials": 16,
+  "glb": "blender/exports/art12_materials_pairs.glb",
+  "balls_stats": {
+    "collection": "ART12_ShaderBalls",
+    "mesh_objects": 28,
+    "triangles": 207116,
+    "vertices": 103886,
+    "materials": 30,
     "armatures": 0,
     "bones": 0,
     "sockets": 0,
     "actions": 0,
     "action_names": [],
     "dimensions_m": [
-      5.6,
-      2.2,
-      0.64
+      6.35,
+      2.6,
+      0.533
     ],
     "bbox_min": [
-      -2.8,
-      -1.1,
-      -0.05
+      -3.175,
+      -1.3,
+      -0.073
     ],
     "bbox_max": [
-      2.8,
-      1.1,
-      0.59
+      3.175,
+      1.3,
+      0.46
+    ]
+  },
+  "tiles_stats": {
+    "collection": "ART12_TiledPlanes",
+    "mesh_objects": 8,
+    "triangles": 16,
+    "vertices": 32,
+    "materials": 8,
+    "armatures": 0,
+    "bones": 0,
+    "sockets": 0,
+    "actions": 0,
+    "action_names": [],
+    "dimensions_m": [
+      5.18,
+      2.54,
+      0.0
+    ],
+    "bbox_min": [
+      -2.59,
+      -1.27,
+      0.0
+    ],
+    "bbox_max": [
+      2.59,
+      1.27,
+      0.0
     ]
   },
   "looks_rendered": [
     "overcast",
     "cold_dawn",
     "sodium_dusk",
-    "moonlit_rain"
+    "moonlit_rain",
+    "closeup_macro",
+    "tiled_seam_test"
   ]
 }

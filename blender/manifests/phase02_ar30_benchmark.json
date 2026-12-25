@@ -1,0 +1,65 @@
+{
+  "phase": 2,
+  "job": "ART02",
+  "blend": "blender/masters/phase02_ar30_benchmark.blend",
+  "glb": "blender/exports/art02_ar30_rigged.glb",
+  "lod0_stats": {
+    "collection": "ART02_AR30_LOD0",
+    "mesh_objects": 7,
+    "triangles": 33196,
+    "vertices": 17090,
+    "materials": 12,
+    "armatures": 1,
+    "bones": 7,
+    "sockets": 10,
+    "actions": 11,
+    "action_names": [
+      "ART02_AR30_ADS_In",
+      "ART02_AR30_Draw",
+      "ART02_AR30_DryFire",
+      "ART02_AR30_Fire",
+      "ART02_AR30_Holster",
+      "ART02_AR30_Idle",
+      "ART02_AR30_Inspect",
+      "ART02_AR30_JamClear",
+      "ART02_AR30_LowReady",
+      "ART02_AR30_Reload_Empty",
+      "ART02_AR30_Reload_Tactical"
+    ],
+    "dimensions_m": [
+      0.068,
+      0.919,
+      0.327
+    ],
+    "bbox_min": [
+      -0.034,
+      -0.359,
+      -0.217
+    ],
+    "bbox_max": [
+      0.035,
+      0.56,
+      0.11
+    ]
+  },
+  "lods": {
+    "LOD0": 33196,
+    "LOD1": 14930,
+    "LOD2": 6634,
+    "LOD3": 2502
+  },
+  "actions_count": 11,
+  "actions": [
+    "ART02_AR30_ADS_In",
+    "ART02_AR30_Draw",
+    "ART02_AR30_DryFire",
+    "ART02_AR30_Fire",
+    "ART02_AR30_Holster",
+    "ART02_AR30_Idle",
+    "ART02_AR30_Inspect",
+    "ART02_AR30_JamClear",
+    "ART02_AR30_LowReady",
+    "ART02_AR30_Reload_Empty",
+    "ART02_AR30_Reload_Tactical"
+  ]
+}

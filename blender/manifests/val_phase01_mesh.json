@@ -1,0 +1,598 @@
+{
+  "file": "/home/antigravity/rg-engine/blender/masters/phase01_materials_studio.blend",
+  "total_tris": 207116,
+  "mesh_count": 28,
+  "error_count": 0,
+  "errors": [],
+  "passed": true,
+  "meshes": [
+    {
+      "name": "ART12_Asphalt_Dry",
+      "tris": 7660,
+      "dims_m": [
+        0.46,
+        0.46,
+        0.46
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART12_Asphalt_Wet",
+      "tris": 7660,
+      "dims_m": [
+        0.46,
+        0.46,
+        0.46
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART12_Brick_Dry",
+      "tris": 7660,
+      "dims_m": [
+        0.46,
+        0.46,
+        0.46
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART12_Brick_Wet",
+      "tris": 7660,
+      "dims_m": [
+        0.46,
+        0.46,
+        0.46
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART12_Concrete_Damaged",
+      "tris": 7660,
+      "dims_m": [
+        0.46,
+        0.46,
+        0.46
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART12_Concrete_Dry",
+      "tris": 7660,
+      "dims_m": [
+        0.46,
+        0.46,
+        0.46
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART12_Fabric_Dry",
+      "tris": 7660,
+      "dims_m": [
+        0.46,
+        0.46,
+        0.46
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART12_Foliage_Dry",
+      "tris": 7660,
+      "dims_m": [
+        0.46,
+        0.46,
+        0.46
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART12_Glass_Dry",
+      "tris": 7660,
+      "dims_m": [
+        0.46,
+        0.46,
+        0.46
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART12_Glass_Rain",
+      "tris": 7660,
+      "dims_m": [
+        0.46,
+        0.46,
+        0.46
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART12_Leather_Dry",
+      "tris": 7660,
+      "dims_m": [
+        0.46,
+        0.46,
+        0.46
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART12_MetalPlate_Dry",
+      "tris": 7660,
+      "dims_m": [
+        0.46,
+        0.46,
+        0.46
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART12_MetalPlate_Wet",
+      "tris": 7660,
+      "dims_m": [
+        0.46,
+        0.46,
+        0.46
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART12_Mud_Dry",
+      "tris": 7660,
+      "dims_m": [
+        0.46,
+        0.46,
+        0.46
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART12_Mud_Wet",
+      "tris": 7660,
+      "dims_m": [
+        0.46,
+        0.46,
+        0.46
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART12_PaintedMetal_Dry",
+      "tris": 7660,
+      "dims_m": [
+        0.46,
+        0.46,
+        0.46
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART12_PaintedMetal_Wet",
+      "tris": 7660,
+      "dims_m": [
+        0.46,
+        0.46,
+        0.46
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART12_Plaster_Damaged",
+      "tris": 7660,
+      "dims_m": [
+        0.46,
+        0.46,
+        0.46
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART12_Plaster_Dry",
+      "tris": 7660,
+      "dims_m": [
+        0.46,
+        0.46,
+        0.46
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART12_Plastic_Dry",
+      "tris": 7660,
+      "dims_m": [
+        0.46,
+        0.46,
+        0.46
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART12_Rubber_Dry",
+      "tris": 7660,
+      "dims_m": [
+        0.46,
+        0.46,
+        0.46
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART12_RustyMetal",
+      "tris": 7660,
+      "dims_m": [
+        0.46,
+        0.46,
+        0.46
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART12_Skin_Dry",
+      "tris": 7660,
+      "dims_m": [
+        0.46,
+        0.46,
+        0.46
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART12_Soil_Dry",
+      "tris": 7660,
+      "dims_m": [
+        0.46,
+        0.46,
+        0.46
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART12_Studio_Plinth",
+      "tris": 296,
+      "dims_m": [
+        6.35,
+        2.6,
+        0.073
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART12_Walnut_Dry",
+      "tris": 7660,
+      "dims_m": [
+        0.46,
+        0.46,
+        0.46
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART12_Water",
+      "tris": 7660,
+      "dims_m": [
+        0.46,
+        0.46,
+        0.46
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART12_WoodWeath_Wet",
+      "tris": 7660,
+      "dims_m": [
+        0.46,
+        0.46,
+        0.46
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    }
+  ]
+}
