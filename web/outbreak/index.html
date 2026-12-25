@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Deadzone · RG Engine</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./main.css" />
+  </head>
+  <body>
+    <canvas id="view" aria-label="Karst Valley first-person view"></canvas>
+    <div id="home">
+      <div id="embers"></div>
+      <header>
+        <div class="brand"><b></b>RG ENGINE</div>
+        <button id="audio" aria-label="Toggle audio" title="Toggle audio">
+          <i data-lucide="volume-2"></i>
+        </button>
+        <button id="full" aria-label="Fullscreen" title="Fullscreen">
+          <i data-lucide="maximize"></i>
+        </button>
+      </header>
+      <main>
+        <h1>DEAD<span>ZONE</span></h1>
+        <div class="subtitle">
+          <i data-lucide="biohazard"></i>ZOMBIE SURVIVAL
+        </div>
+        <nav>
+          <button class="primary" id="deploy">
+            <i data-lucide="play"></i>Start survival<i
+              data-lucide="chevrons-right"
+            ></i>
+          </button>
+          <button id="kit"><i data-lucide="backpack"></i>Loadout</button>
+          <button id="manual">
+            <i data-lucide="book-open"></i>Field manual
+          </button>
+          <button id="settings"><i data-lucide="settings"></i>Settings</button>
+        </nav>
+      </main>
+      <footer>
+        <div>
+          <i data-lucide="trophy"></i>BEST RUN <strong id="best">—</strong>
+        </div>
+        <div class="location">
+          <i data-lucide="map-pin"></i>KARST VALLEY <em>SECTOR 07</em>
+        </div>
+      </footer>
+    </div>
+    <div id="hud" hidden>
+      <div id="blood"></div>
+      <div id="wave">
+        <i data-lucide="biohazard"></i> <b id="waveText"></b
+        ><small id="goal"></small>
+      </div>
+      <div id="stats">
+        <i data-lucide="skull"></i><span id="kills"></span
+        ><i data-lucide="timer"></i><span id="timer"></span
+        ><button id="pause" aria-label="Pause">
+          <i data-lucide="pause"></i>
+        </button>
+      </div>
+      <canvas id="radar" width="240" height="240"></canvas>
+      <div id="cross"></div>
+      <div id="hit">×</div>
+      <div id="notice"></div>
+      <button id="pickup" hidden></button>
+      <div id="vitals">
+        <div>
+          <i data-lucide="shield"></i><b id="shield"></b
+          ><meter max="100" id="armor"></meter>
+        </div>
+        <div>
+          <i data-lucide="plus"></i><b id="health"></b
+          ><meter max="100" id="hp"></meter>
+        </div>
+        <meter id="stamina" max="360"></meter>
+      </div>
+      <div id="belt"></div>
+      <div id="weapon">
+        <label id="gun"></label><b id="ammo"></b><span id="reserve"></span>
+      </div>
+      <div id="touch">
+        <div id="stick"><b></b></div>
+        <button id="shoot">FIRE</button><button id="aim">ADS</button
+        ><button id="reload">R</button><button id="swap">⇄</button
+        ><button id="jump">↑</button>
+      </div>
+    </div>
+    <dialog>
+      <button id="close" aria-label="Close"><i data-lucide="x"></i></button>
+      <article></article>
+    </dialog>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

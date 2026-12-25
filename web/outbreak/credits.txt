@@ -1,0 +1,14 @@
+Deadzone | Karst Valley
+Original game code and Blender-generated models in RG Engine.
+Model source in scripts/outbreak/models.py, rigs.py and clinic.py.
+Original Sound effects and ambience. Masters in art/deadzone.
+Generated menu illustration. No commercial shooter assets included.
+Poly Haven textures and HDR lighting are CC0, freely redistributable.
+https://polyhaven.com/license
+https://polyhaven.com/a/aerial_asphalt_01 — Rob Tuytel
+https://polyhaven.com/a/rocky_terrain_02 — Amal Kumar
+https://polyhaven.com/a/red_brick_03 — Rob Tuytel
+https://polyhaven.com/a/concrete_wall_007 — Dario Barresi, Rico Cilliers, Charlotte Baglioni
+https://polyhaven.com/a/rusty_metal_02 — Rob Tuytel
+https://polyhaven.com/a/plastered_wall_02 — Charlotte Baglioni
+https://polyhaven.com/a/the_sky_is_on_fire — Greg Zaal, Rico Cilliers

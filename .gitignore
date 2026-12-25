@@ -3,3 +3,6 @@
 **/*.rs.bk
 *.swp
 .DS_Store
+/web/outbreak/node_modules/
+/web/outbreak/dist/
+/scripts/outbreak/__pycache__/
