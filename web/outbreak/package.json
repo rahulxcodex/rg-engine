@@ -1,10 +1,12 @@
 {
   "name": "outbreak",
   "version": "1.0.0",
+  "main": "electron-main.cjs",
   "scripts": {
     "build": "cargo build --locked --release -p rg-modes --example outbreak --target wasm32-unknown-unknown && node build.mjs",
     "test": "node --test *.test.mjs ../resolution.test.mjs",
-    "portable": "npm run build && node portable.mjs"
+    "portable": "npm run build && node portable.mjs",
+    "windows": "npm run portable && electron-builder --win portable"
   },
   "license": "MIT OR Apache-2.0",
   "type": "module",
@@ -16,9 +18,19 @@
     "three": "0.180.0"
   },
   "devDependencies": {
+    "electron": "^35.1.5",
+    "electron-builder": "^26.0.12",
     "esbuild": "0.28.2",
     "gltf-validator": "2.0.0-dev.3.10",
     "prettier": "3.10.3"
   },
-  "private": true
+  "private": true,
+  "build": {
+    "appId": "com.rgengine.deadzone",
+    "productName": "Deadzone",
+    "files": ["electron-main.cjs", "../../target/Deadzone.html"],
+    "win": { "target": [{ "target": "portable", "arch": ["x64"] }] },
+    "portable": { "artifactName": "Deadzone-Windows-${version}.exe" },
+    "directories": { "output": "../../target/windows" }
+  }
 }
