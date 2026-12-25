@@ -6,7 +6,7 @@ The main snapshot has 232 tracked paths, engine libraries, a reference room and 
 
 ## Current production handoff
 
-The following audit is historical. The current game folder also contains [Blender masters](../../blender/masters/). Check those and work in progress before commissioning replacements. See [Resonance production requests](10-Resonance.md#what-to-prove-at-the-clinic) for the proposed chip, cuff, audio cues and interface work. They are separate from the original 60 inventory icons. Defer global and game-only classification until the [asset review](../../../README.md#asset-ownership).
+The following audit is historical. The current game folder also contains [Blender masters](../../../blender/masters/). Check those and work in progress before commissioning replacements. See [Resonance production requests](10-Resonance.md#what-to-prove-at-the-clinic) for the proposed chip, cuff, audio cues and interface work. They are separate from the original 60 inventory icons. Defer global and game-only classification until the [asset review](../../../../README.md#asset-ownership).
 
 ## Results from the production tree
 

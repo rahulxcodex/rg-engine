@@ -1,6 +1,6 @@
 """Phase 5 (ART09, ART11, ART22, ART23, ART28, ART29, ART30) — 66 Distinct Buildings & Full Building Interactions.
 
-Reads docs/second-bell/Locations.csv (48 unique landmark buildings A1..L4) and generates
+Reads story-mode/plan/master/Locations.csv (48 unique landmark buildings A1..L4) and generates
 all 48 story landmark buildings + 18 modular home archetypes (6 home families x 3 conditions:
 Authored, Adapted, Damaged = 66 total distinct buildings, exceeding the 50+ target!).
 
@@ -249,7 +249,7 @@ def build_interaction_rig_demo(root_col, mats) -> Dict:
 def build_landmark_and_home_catalog(root_col, mats) -> Dict:
     """Build ALL 48 unique landmark buildings (Locations.csv) + 18 Home Archetypes = 66 buildings!"""
     col = get_or_create_collection("ART22_ART30_66_Buildings_Catalog", root_col)
-    loc_csv = REPO_ROOT / "docs/second-bell/Locations.csv"
+    loc_csv = REPO_ROOT / "story-mode/plan/master/Locations.csv"
     with loc_csv.open(encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
 

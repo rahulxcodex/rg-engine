@@ -3,7 +3,7 @@
 Produces AAA-detail hero Blender masters (30k-65k tris per weapon+rig assembly, real bevels,
 chamfered rails, optics glass, moving bolts/slides/pumps/mags/triggers/hammers/strings,
 brass cartridges, articulated 5-digit gloved hands) plus 60 fps Slotted Actions matching exact
-tick timings from docs/second-bell/06-Survival-and-combat.md.
+tick timings from story-mode/plan/master/06-Survival-and-combat.md.
 """
 
 from __future__ import annotations

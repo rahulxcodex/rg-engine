@@ -1,12 +1,14 @@
 # DEADZONE / Second Bell
 
+[All Story Mode plans](../) · [Map](../map/) · [Mode](../story-mode.md) · [Main quests](../main-quests.md) · [Side quests](../side-quests.md)
+
 A preproduction design for a solo first-person campaign in the existing Deadzone setting. The book contains spoilers. No gameplay implementation, new Blender models, new icon renders or new sound assets are included.
 
 [Open the 80-page design book](Second-Bell.pdf). Its index, chapter bookmarks, atlas markers and left footers are interactive. The 8 × 6 km boundary, 42 km² traversal goal and five eight-hour acts are planning targets. Actual timings, reachable area and hardware performance need a build and playtests.
 
 ## The meteorite revision
 
-Start with the [story truth](01-Field-guide.md#what-really-happened), then [the eight-page Resonance chapter](10-Resonance.md) and [the proposed engine system](../../../../engine/docs/powers-and-skills.md). The strike gives Lev a personal reason to search the valley. Nine unique pieces unlock three powers. The twelve existing skill marks and all three departures keep their original conditions.
+Start with the [story truth](01-Field-guide.md#what-really-happened), then [the eight-page Resonance chapter](10-Resonance.md) and [the proposed engine system](../../../../../engine/docs/powers-and-skills.md). The strike gives Lev a personal reason to search the valley. Nine unique pieces unlock three powers. The twelve existing skill marks and all three departures keep their original conditions.
 
 ## Reading order
 
@@ -32,7 +34,7 @@ Read pages 7–12 before creating new districts. Reproduce the mouse-button issu
 
 M is a main mission, S is a side story, B is a boss encounter, IC is an equipment icon and ART is a production job. A1 through L4 are landmarks. Three-character household codes such as A01 describe homes near those landmarks. Home offsets are blockout starting points subject to terrain and road fit. CSV files use UTF-8 with header rows. Import ID and route fields as text. Render-icons counts base stack capacity before pack or skill bonuses. Protected gear is weightless. The planned values remain open for tuning.
 
-The map and HUD in the book are design diagrams. The cover is the existing menu image and page 71 uses the production branch’s four existing evidence captures. The game’s owners should confirm redistribution rights before public release. The original art audit covers two Git snapshots. Later Blender work lives [in the game folder](../../blender/). Local artist libraries and unrelated branches are outside this inventory.
+The map and HUD in the book are design diagrams. The cover is the existing menu image and page 71 uses the production branch’s four existing evidence captures. The game’s owners should confirm redistribution rights before public release. The original art audit covers two Git snapshots. Later Blender work lives [in the game folder](../../../blender/). Local artist libraries and unrelated branches are outside this inventory.
 
 ## Source snapshots and map benchmark
 
