@@ -301,4 +301,55 @@ mod tests {
         assert_eq!(r.rounds[0], 30);
         assert_eq!(r.bag[0], 119);
     }
+
+    #[test]
+    fn magazine_changes_only_on_the_final_tick() {
+        for (gun, duration) in [87, 114, 65].into_iter().enumerate() {
+            let mut r = Run::new(gun);
+            if gun == 2 {
+                assert!(r.select(2));
+                for _ in 0..15 {
+                    r.tick(false, false);
+                }
+            }
+            assert!(r.fire());
+            assert!(r.start_reload());
+            for elapsed in 1..duration {
+                r.tick(false, false);
+                assert_eq!(r.reload, duration - elapsed);
+                assert_eq!(r.rounds[gun], MAG[gun] - 1);
+                assert_eq!(r.bag[0], 90);
+                assert!(!r.fire());
+            }
+            r.tick(false, false);
+            assert_eq!(r.rounds[gun], MAG[gun]);
+            assert_eq!(r.bag[0], if gun == 2 { 90 } else { 89 });
+        }
+    }
+
+    #[test]
+    fn staying_after_wave_five_keeps_evac_open_and_caps_the_crowd() {
+        let mut r = Run::new(0);
+        while r.wave < 6 {
+            assert!(r.ticks < 20000);
+            if r.spawn() {
+                r.kill();
+            }
+            r.tick(false, false);
+        }
+        assert!(r.evac());
+        for _ in 0..2000 {
+            r.spawn();
+            r.tick(false, false);
+        }
+        assert_eq!((r.live, r.pending), (18, 3));
+        assert!(!r.spawn());
+        for _ in 0..300 {
+            r.tick(false, true);
+        }
+        assert!(r.over());
+        let ticks = r.ticks;
+        r.tick(true, false);
+        assert_eq!(r.ticks, ticks);
+    }
 }

@@ -75,14 +75,26 @@ test("AR-30 cues occur once per mark, the magazine clears and a swap restores th
     assert.equal(parts.get(name).position.length(), 0);
 });
 
-test("Shots and grenades resolve the closest surface and outward normal",()=>{
- const n=new Navigation();
- n.add(5,0,1,6,3);
- n.add(2,0,1,6,2,0,"metal");
- const p={x:0,y:1,z:0},v={x:1,y:0,z:0};
- assert.deepEqual(n.contact(p,v,9),{surface:"metal",normal:{x:-1,y:0,z:0},point:{x:1.5,y:1,z:0},t:1.5});
- assert.equal(n.contact(p,v,9,.125).t,1.375);
- assert.equal(n.contact(p,v,1),null);
- assert.equal(n.contact({x:-54,y:2,z:28},{x:0,y:-1,z:0},8).surface,"wet");
- assert.equal(n.contact({x:-41,y:2,z:41},{x:0,y:-1,z:0},8).surface,"tile");
+test("Shots and grenades resolve the closest surface and outward normal", () => {
+  const n = new Navigation();
+  n.add(5, 0, 1, 6, 3);
+  n.add(2, 0, 1, 6, 2, 0, "metal");
+  const p = { x: 0, y: 1, z: 0 },
+    v = { x: 1, y: 0, z: 0 };
+  assert.deepEqual(n.contact(p, v, 9), {
+    surface: "metal",
+    normal: { x: -1, y: 0, z: 0 },
+    point: { x: 1.5, y: 1, z: 0 },
+    t: 1.5,
+  });
+  assert.equal(n.contact(p, v, 9, 0.125).t, 1.375);
+  assert.equal(n.contact(p, v, 1), null);
+  assert.equal(
+    n.contact({ x: -54, y: 2, z: 28 }, { x: 0, y: -1, z: 0 }, 8).surface,
+    "wet",
+  );
+  assert.equal(
+    n.contact({ x: -41, y: 2, z: 41 }, { x: 0, y: -1, z: 0 }, 8).surface,
+    "tile",
+  );
 });

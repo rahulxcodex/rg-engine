@@ -1,3 +1,4 @@
+import { files } from "./inventory.mjs";
 import { build } from "esbuild";
 import { cp, mkdir } from "node:fs/promises";
 await mkdir("dist", { recursive: true });
@@ -16,7 +17,10 @@ await cp(
   "../../target/wasm32-unknown-unknown/release/examples/outbreak.wasm",
   "dist/outbreak.wasm",
 );
-await cp("assets", "dist/assets", { recursive: true });
+await Promise.all(
+  files.map((name) => cp("assets/" + name, "dist/assets/" + name)),
+);
+await cp("credits.txt", "dist/licenses/deadzone.txt");
 for (const name of [
   "three",
   "lucide",

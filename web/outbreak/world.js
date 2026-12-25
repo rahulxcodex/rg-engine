@@ -135,29 +135,36 @@ export function world(scene, loader) {
   function post(c, x, y, z, r, h, m = solid, rx = 0, rz = 0) {
     batch(new T.CylinderGeometry(r, r * 1.06, h, 16), m, c, x, y, z, rx, 0, rz);
   }
+  const signs = new Map();
   function sign(text, x, y, z, w, h, color = "#81351d", flip = false) {
-    const map = canvasMap(512, 112, (c) => {
-      c.fillStyle = color;
-      c.fillRect(0, 0, 512, 112);
-      c.strokeStyle = "#f6ecd0";
-      c.lineWidth = 3;
-      c.strokeRect(6, 6, 500, 100);
-      c.fillStyle = "#f6ecd0";
-      c.textAlign = "center";
-      c.font = "bold 80px sans-serif";
-      c.fillText(text, 256, 85, 474);
-      for (let i = 0; i < 3500; i++) {
-        c.fillStyle = "rgba(12,12,10," + rand() * 0.6 + ")";
-        c.fillRect(rand() * 512, rand() * 112, rand() * 5, rand() * 4);
-      }
-    });
-    const mesh = new T.Mesh(
-      new T.PlaneGeometry(w, h),
-      new T.MeshStandardMaterial({ map }),
-    );
+    // Local wear cannot perturb the seeded street and tree layout.
+    let wear = 313;
+    const rand = () =>
+      (wear = (Math.imul(1664525, wear) + 1013904223) >>> 0) / 4294967296;
+    const key = text + ":" + color;
+    if (!signs.has(key)) {
+      const map = canvasMap(512, 112, (c) => {
+        c.fillStyle = color;
+        c.fillRect(0, 0, 512, 112);
+        c.strokeStyle = "#f6ecd0";
+        c.lineWidth = 3;
+        c.strokeRect(6, 6, 500, 100);
+        c.fillStyle = "#f6ecd0";
+        c.textAlign = "center";
+        c.font = "bold 80px sans-serif";
+        c.fillText(text, 256, 85, 474);
+        for (let i = 0; i < 1300; i++) {
+          c.fillStyle = "rgba(12,12,10," + rand() * 0.6 + ")";
+          c.fillRect(rand() * 512, rand() * 112, rand() * 5, rand() * 4);
+        }
+      });
+      signs.set(key, new T.MeshStandardMaterial({ map }));
+    }
+    const mesh = new T.Mesh(new T.PlaneGeometry(w, h), signs.get(key));
     mesh.position.set(x, y, z);
     if (flip) mesh.rotation.y = Math.PI;
     scene.add(mesh);
+    return mesh;
   }
   box(ground, 0xc5ba9d, 0, -0.25, 0, 230, 0.48, 230);
   for (const offset of [-56, 0, 56]) {
@@ -332,7 +339,7 @@ export function world(scene, loader) {
       0.046,
       true,
     );
-  box(solid, 0xc9c2a6, -44.5, 0.9, 38, 3.12, 0.11, 1.41);
+  box(solid, 0xc9c2a6, -44.5, 0.9, 38, 3.12, 0.11, 1.41, true);
   box(solid, 0x477263, -44.5, 0.63, 38.67, 2.94, 0.21, 0.04);
   box(solid, 0x467366, -44.45, 0.46, 39.64, 0.58, 0.095, 0.56, true);
   box(solid, 0x487163, -44.45, 0.74, 39.9, 0.59, 0.49, 0.065, true);
@@ -367,6 +374,20 @@ export function world(scene, loader) {
       0.06,
       0.63,
     );
+  for (const side of [-1, 1]) {
+    sign(
+      "EXIT  " + (side < 0 ? "01" : "02"),
+      -41,
+      2.99,
+      41 + side * 4.79,
+      1.64,
+      0.34,
+      "#9c542c",
+      side > 0,
+    );
+  }
+  sign("+ CLINIC", -47.22, 2.91, 41, 3.5, 0.74, "#316555").rotation.y =
+    -Math.PI / 2;
   const lamp = new T.PointLight(0xffe0aa, 9, 6);
   lamp.position.set(-42, 2.72, 40);
   scene.add(lamp);
@@ -584,6 +605,8 @@ export function world(scene, loader) {
     box(rust, 0x39362f, x, 3.75, -5.8, 0.8, 7.5, 0.55, true);
   }
   box(rust, 0x423a32, 0, 6.5, -5.8, 13, 1.9, 0.6, true);
+  // Preserve the restored PRNG state formerly consumed by the two evac signs.
+  seed = 2866667914;
   sign("SECTOR   07", 0, 6.51, -5.47, 8.4, 1.57);
   sign("EVAC   ↓", 0, 6.51, -6.13, 8.4, 1.57, "#304437", true);
   for (const x of [-56, 0, 56])
@@ -593,6 +616,7 @@ export function world(scene, loader) {
       [x + 2.4, 29, 8],
       [x - 3, 25, 0],
     );
+  // Preserve vegetation placement regardless of sign wear or extra street labels.
   // Distant ridges, tree line, scattered scrub and road debris.
   for (let i = 0; i < 68; i++) {
     const a = (TAU * i) / 68,

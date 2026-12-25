@@ -1,21 +1,6 @@
+import { effects as names } from "./inventory.mjs";
 import { shelter, floor } from "./route.mjs";
 import { asset } from "./resources.js";
-const names = [
-  "shot",
-  "reload",
-  "blast",
-  "growl",
-  "asphalt",
-  "tile",
-  "metal",
-  "gravel",
-  "pack",
-  "grit",
-  "ring",
-  "hiss",
-  "wind",
-  "room",
-];
 export class Mix {
   constructor(game) {
     this.game = game;
@@ -57,6 +42,7 @@ export class Mix {
         this.voices.delete(v);
       }
     if (!tag) {
+      this.takes = {};
       this.loops = [];
       this.duck = 0;
     }

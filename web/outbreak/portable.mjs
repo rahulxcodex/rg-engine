@@ -1,3 +1,4 @@
+import { files } from "./inventory.mjs";
 // Package the built game for file:// play without a server or network access.
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { extname } from "node:path";
@@ -22,7 +23,7 @@ const css = read("main.css").replace(
   (_, name) => 'url("' + url(name) + '")',
 );
 const assets = { "outbreak.wasm": url("outbreak.wasm") };
-for (const name of readdirSync("assets")) {
+for (const name of files) {
   if (name !== "valley.png") assets["assets/" + name] = url("assets/" + name);
 }
 const licenses = readdirSync("dist/licenses")

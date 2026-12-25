@@ -1,3 +1,5 @@
+import { models as modelFiles } from "./inventory.mjs";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { Contacts } from "./contacts.js";
 import { shelter } from "./route.mjs";
 import { clone as cloneRig } from "three/addons/utils/SkeletonUtils.js";
@@ -46,6 +48,25 @@ const up = new V(0, 1, 0);
 const touch = matchMedia("(pointer:coarse)").matches;
 const step = 1 / 60;
 const origin = new V();
+// Bake static local transforms once. Repeated kit instances share geometry and materials.
+function batchModel(model) {
+  const groups = new Map();
+  model.updateMatrixWorld(true);
+  model.traverse((m) => {
+    if (!m.isMesh) return;
+    const list = groups.get(m.material) ?? [];
+    list.push(m.geometry.clone().applyMatrix4(m.matrixWorld));
+    groups.set(m.material, list);
+  });
+  const root = new T.Group();
+  for (const [material, list] of groups) {
+    const mesh = new T.Mesh(mergeGeometries(list), material);
+    mesh.receiveShadow = true;
+    root.add(mesh);
+  }
+  return root;
+}
+
 export class Game {
   constructor(options, pause, finish) {
     Object.assign(this, { options, pause, finish });
@@ -83,6 +104,7 @@ export class Game {
     this.renderer.toneMapping = T.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.12;
     this.renderer.autoClear = false;
+    this.renderer.info.autoReset = false;
     this.renderer.shadowMap.type = T.PCFShadowMap;
     const loader = new GLTFLoader();
     const textures = new T.LoadingManager();
@@ -90,16 +112,9 @@ export class Game {
       textures.onLoad = resolve;
       textures.onError = (url) => reject(new Error(url));
     });
-    const files = [
-      "infected",
-      "ar30-v1",
-      "breacher",
-      "sidearm",
-      "door-v1",
-      "medkit-v1",
-      "rain-v1",
-      "walker-v1",
-    ].map((n) => loader.loadAsync(asset("assets/" + n + ".glb")));
+    const files = modelFiles.map((n) =>
+      loader.loadAsync(asset("assets/" + n + ".glb")),
+    );
     const hdr = new HDRLoader().loadAsync(
       asset("assets/the_sky_is_on_fire.hdr"),
     );
@@ -138,7 +153,8 @@ export class Game {
     vec3 d=normalize(v);
     float u=fract(atan(d.z,d.x)/6.283185+.966);
     float t=asin(d.y)/3.14159;
-    vec3 light=texture2D(sky,vec2(u,.5+max(.0,t-.024))).rgb*vec3(1.1,.68,.48)*day;
+    vec3 light=texture2D(sky,vec2(u,.5+max(.0,t-.024))).rgb*vec3(.92,.84,.78)*day;
+    light=mix(light,vec3(dot(light,vec3(.3,.59,.11))),.64);
     gl_FragColor=vec4(mix(mist,light,smoothstep(.008,.10,t)),1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -150,7 +166,7 @@ export class Game {
     this.scene.environmentIntensity = 0.58;
     this.scene.environmentRotation.y = 2.96;
     this.scene.fog = new T.FogExp2(0xceb299, 0.0155);
-    this.sun = new T.DirectionalLight(0xffbd76, 3.4);
+    this.sun = new T.DirectionalLight(0xffdeb7, 3.4);
     this.sun.castShadow = true;
     Object.assign(this.sun.shadow.camera, {
       left: -32,
@@ -188,12 +204,18 @@ export class Game {
     this.walker.traverse((m) => {
       if (m.isMesh) m.castShadow = true;
     });
+    const frame = batchModel(models[4].scene);
     for (const z of clinic.doors) {
-      const doorway = models[4].scene.clone();
+      const doorway = frame.clone();
       doorway.position.set(clinic.x, 0, z);
       this.scene.add(doorway);
     }
-    this.medkit = models[5].scene;
+    this.kit = {
+      1: batchModel(models[5].scene),
+      7: batchModel(models[8].scene),
+      0: batchModel(models[9].scene),
+      5: batchModel(models[10].scene),
+    };
     const rain = models[6].scene;
     rain.position.set(puddle.x, 0.004, puddle.z);
     this.scene.add(rain);
@@ -215,8 +237,8 @@ export class Game {
         group.add(mesh);
       };
       const c = colors[id];
-      if (id === 1) {
-        group.add(this.medkit);
+      if (this.kit[id]) {
+        group.add(this.kit[id]);
       } else if (id >= 4 && id < 7) {
         add(new T.CylinderGeometry(0.105, 0.105, 0.24, 16), c, 0, 0, 0);
         add(
@@ -229,14 +251,8 @@ export class Game {
         add(new T.TorusGeometry(0.046, 0.009, 6, 16), 0xccccc0, 0.06, 0.19, 0);
       } else {
         const w = id === 8 ? 0.84 : 0.44,
-          h = id === 7 ? 0.52 : 0.26;
-        add(
-          new T.BoxGeometry(w, h, 0.3),
-          id === 7 ? 0x53593c : id === 0 ? 0x745638 : c,
-          0,
-          0,
-          0,
-        );
+          h = 0.26;
+        add(new T.BoxGeometry(w, h, 0.3), c, 0, 0, 0);
         for (const s of [-1, 1])
           add(
             new T.BoxGeometry(0.04, h + 0.02, 0.32),
@@ -246,16 +262,6 @@ export class Game {
             0,
           );
       }
-      if (id === 7) {
-        add(new T.BoxGeometry(0.34, 0.24, 0.084), 0x686844, 0, -0.09, 0.177);
-        for (const x of [-0.14, 0.14])
-          add(new T.BoxGeometry(0.04, 0.53, 0.015), 0x373924, x, 0, 0.222);
-        add(new T.BoxGeometry(0.36, 0.014, 0.02), 0xc6ae83, 0, 0.035, 0.212);
-      }
-      if (id === 0) {
-        add(new T.BoxGeometry(0.45, 0.067, 0.31), 0xa28557, 0, 0.094, 0);
-        add(new T.BoxGeometry(0.22, 0.08, 0.01), 0xe3dec1, 0, -0.01, 0.152);
-      }
       add(new T.CylinderGeometry(0.012, 0.012, 0.68, 6), c, 0, 0.55, 0, true);
       const ring = new T.Mesh(
         new T.RingGeometry(0.35, 0.37, 32),
@@ -263,7 +269,7 @@ export class Game {
       );
       ring.rotation.x = -Math.PI / 2;
       group.userData.base =
-        id === 1 ? 0 : id === 7 ? 0.27 : id >= 4 && id < 7 ? 0.12 : 0.14;
+        id === 5 ? 0.096 : this.kit[id] ? 0 : id >= 4 && id < 7 ? 0.12 : 0.14;
       ring.position.y = 0.012 - group.userData.base;
       group.add(ring);
       return group;
@@ -277,6 +283,27 @@ export class Game {
       c.fillRect(0, 0, 128, 128);
     });
     this.puff = puff;
+    this.contactShadow = new T.Mesh(
+      new T.PlaneGeometry(1, 1),
+      new T.MeshBasicMaterial({
+        map: puff,
+        color: 0x101512,
+        transparent: true,
+        opacity: 0.76,
+        depthWrite: false,
+      }),
+    );
+    this.contactShadow.rotation.x = -Math.PI / 2;
+    for (const [x, z, w, d] of [
+      [-59.5, 21, 3.2, 6],
+      [-44.5, 38, 4, 2.3],
+      [-44.45, 39.64, 1.1, 1.1],
+    ]) {
+      const shadow = this.contactShadow.clone();
+      shadow.scale.set(w, d, 1);
+      shadow.position.set(x, room({ x, z }) ? 0.04 : 0.015, z);
+      this.scene.add(shadow);
+    }
     this.flare = new T.Sprite(
       new T.SpriteMaterial({
         map: puff,
@@ -342,7 +369,6 @@ export class Game {
   }
   reset() {
     this.mix.stop();
-    this.falls = [];
     this.throwTime = 0;
     this.swapTime = 0;
     this.run.reset(this.options.primary);
@@ -354,6 +380,9 @@ export class Game {
           );
       });
     for (const e of this.effects || []) this.spritePool.push(e.obj);
+    for (const e of [...(this.enemies ?? []), ...(this.falls ?? [])])
+      this.releaseRig(e.obj);
+    this.falls = [];
     this.dynamic.clear();
     Object.assign(this, {
       yaw: 0,
@@ -380,6 +409,7 @@ export class Game {
     this.eye.position.set(this.player.x, 1.62, 36);
     this.contacts.reset();
     this.nav.update(this.player);
+    this.stickX = this.stickZ = 0;
     this.caches.forEach((a) => this.drop(...a));
     this.notify("Survive 5 waves  ·  E to collect", 240);
   }
@@ -612,9 +642,22 @@ export class Game {
       obj.userData.base + (room({ x, z }) ? 0.031 : 0.003),
       z,
     );
+    const shadow = this.contactShadow.clone();
+    shadow.position.y = 0.003 - obj.userData.base;
+    shadow.scale.setScalar(id === 5 ? 0.32 : id === 7 ? 0.94 : 0.77);
+    obj.add(shadow);
+    const high = obj.children.slice(0, -3);
+    const markers = obj.children.slice(-3, -1);
     this.dynamic.add(obj);
-    this.drops.push({ obj, id });
+    this.drops.push({ obj, id, shadow, high, markers });
     if (this.drops.length > 155) this.dynamic.remove(this.drops.shift().obj);
+  }
+  releaseRig(obj) {
+    const skeletons = new Set();
+    obj.traverse((m) => {
+      if (m.isSkinnedMesh) skeletons.add(m.skeleton);
+    });
+    for (const skeleton of skeletons) skeleton.dispose();
   }
   spawn() {
     const r = this.run,
@@ -683,8 +726,12 @@ export class Game {
     const size = [1, 0.94, 1.25][type];
     obj.position.set(x, 0, z);
     obj.scale.setScalar(size);
+    const shadow = this.contactShadow.clone();
+    shadow.scale.setScalar(1.24);
+    obj.add(shadow);
     this.dynamic.add(obj);
     this.enemies.push({
+      shadow,
       obj,
       torso,
       arms,
@@ -727,6 +774,7 @@ export class Game {
           ? 0
           : 1 + Math.floor(Math.random() * 6),
     );
+    e.shadow.visible = false;
     this.falls.push({ obj: e.obj, life: 29 });
     this.enemies.splice(this.enemies.indexOf(e), 1);
     this.burst(p, 0x9c6945, 1, 15);
@@ -960,6 +1008,7 @@ export class Game {
       const walk = Math.sin(e.phase) * e.pace;
       animate(e, walk, Math.max(0, e.attack - 49) / 20);
       a.y = 0.045 * Math.abs(walk);
+      e.shadow.position.y = ((room(a) ? 0.037 : 0.012) - a.y) / e.size;
       if (e.type)
         for (let i = 0; i < 2; i++) {
           const s = i ? 1 : -1;
@@ -992,7 +1041,10 @@ export class Game {
     this.throwTime = Math.max(0, this.throwTime - 1);
     for (const f of this.falls) {
       f.obj.rotation.x = -1.48 * (1 - f.life / 29) ** 2;
-      if (!--f.life) this.dynamic.remove(f.obj);
+      if (!--f.life) {
+        this.releaseRig(f.obj);
+        this.dynamic.remove(f.obj);
+      }
     }
     this.falls = this.falls.filter((f) => f.life);
     const oldX = p.x,
@@ -1032,9 +1084,9 @@ export class Game {
       d.obj.visible = dist < 38;
 
       if (d.obj.visible) {
-        const children = d.obj.children;
-        children.at(-1).visible = children.at(-2).visible =
-          this.options.markers;
+        d.shadow.visible = dist < 14;
+        for (const m of d.markers) m.visible = this.options.markers;
+        for (const m of d.high) m.visible = dist < 24 || !this.options.markers;
       }
       if (dist < best && this.nav.clear(p, a)) {
         this.nearest = d;
@@ -1081,7 +1133,20 @@ export class Game {
           : "R · Reload"
         : guns[r.gun()];
     $("pickup").hidden = !d;
-    if (d) $("pickup").textContent = (touch ? "Take " : "[E]  ") + items[d.id];
+    if (d) {
+      const prompt = $("pickup");
+      prompt.textContent = (touch ? "Take " : "[E]  ") + items[d.id];
+      const screen = d.obj.position.clone();
+      screen.y += 0.44;
+      screen.project(this.eye);
+      const near =
+        screen.z < 1 &&
+        screen.z > 0 &&
+        Math.abs(screen.x) < 0.86 &&
+        Math.abs(screen.y) < 0.92;
+      prompt.style.left = (near ? clamp(50 + screen.x * 50, 18, 82) : 50) + "%";
+      prompt.style.top = (near ? clamp(50 - screen.y * 50, 30, 68) : 65) + "%";
+    }
     $("blood").style.opacity = this.damage;
     $("hit").style.opacity = this.marker / 9;
     for (let i = 1; i <= 6; i++) {
@@ -1225,6 +1290,7 @@ export class Game {
     this.flare.scale.setScalar(0.09 * this.kick);
     this.contacts.update(r.ticks());
     const gl = this.renderer;
+    gl.info.reset();
     gl.clear();
     gl.render(this.scene, this.eye);
     gl.clearDepth();
