@@ -1,0 +1,144 @@
+{
+  "asset": "ART09_I1_WestRoad_Clinic",
+  "blend": "blender/masters/phase07_buildings/ART09_I1_WestRoad_Clinic.blend",
+  "glb": "blender/exports/phase07_buildings/ART09_I1_WestRoad_Clinic.glb",
+  "lod0_tris": 30788,
+  "validation_mesh": {
+    "check": "validate_mesh",
+    "pass": true,
+    "mesh_count": 7,
+    "total_lod0_tris": 30788,
+    "issues": [],
+    "details": [
+      {
+        "name": "ART09_Clinic_Shell_Exterior",
+        "eval_tris": 16620,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "ART09_Clinic_Signage_Plaques",
+        "eval_tris": 140,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "ART09_Clinic_Interior_Furnishings",
+        "eval_tris": 8788,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "ART09_Door_South_L",
+        "eval_tris": 1332,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "ART09_Door_South_R",
+        "eval_tris": 1288,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "ART09_Door_North_L",
+        "eval_tris": 1332,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "ART09_Door_North_R",
+        "eval_tris": 1288,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      }
+    ]
+  },
+  "validation_textures": {
+    "check": "validate_textures",
+    "pass": true,
+    "meshes_without_uv": [],
+    "image_backed_materials": 24,
+    "procedural_only_materials": [],
+    "missing_images": [],
+    "issues": []
+  },
+  "validation_rig": {
+    "check": "validate_rig",
+    "pass": true,
+    "armature_count": 1,
+    "rigs": [
+      {
+        "name": "ART09_Clinic_Doors_Rig",
+        "bones": 5,
+        "unweighted": 0,
+        "over_4_weights": 0,
+        "actions": [
+          {
+            "name": "ART09_Door_Quiet_Open",
+            "fcurves": 6,
+            "frames": [
+              1.0,
+              84.0
+            ]
+          },
+          {
+            "name": "ART09_Door_Slam",
+            "fcurves": 6,
+            "frames": [
+              1.0,
+              12.0
+            ]
+          },
+          {
+            "name": "ART09_North_Exit_Open",
+            "fcurves": 6,
+            "frames": [
+              1.0,
+              45.0
+            ]
+          }
+        ]
+      }
+    ],
+    "issues": []
+  },
+  "validation_export": {
+    "check": "validate_export",
+    "pass": true,
+    "file": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/phase07_buildings/ART09_I1_WestRoad_Clinic.glb",
+    "size_kb": 29104.8,
+    "mesh_objects": 8,
+    "triangles": 30932,
+    "armatures": 1,
+    "images_embedded": 34,
+    "actions_count": 3,
+    "actions": [
+      "ART09_Door_Quiet_Open",
+      "ART09_Door_Slam",
+      "ART09_North_Exit_Open"
+    ],
+    "issues": []
+  }
+}

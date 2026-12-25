@@ -1,0 +1,378 @@
+{
+  "asset": "P8_Valley_Animals",
+  "source": "CC0 1.0 Mint Free 3D Models + custom rigs/animations/rescue harness",
+  "total_lod0_tris": 98218,
+  "video_ok": true,
+  "validation_mesh": {
+    "check": "validate_mesh",
+    "pass": true,
+    "mesh_count": 6,
+    "total_lod0_tris": 98218,
+    "issues": [],
+    "details": [
+      {
+        "name": "ANIM_RescueDog_E1",
+        "eval_tris": 19356,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "ANIM_RescueDog_Harness",
+        "eval_tris": 832,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "ANIM_ValleyDeer_B04",
+        "eval_tris": 19650,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "ANIM_CrowBody",
+        "eval_tris": 19598,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "ANIM_RiverEel_L4",
+        "eval_tris": 18872,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "ANIM_RiverTrout",
+        "eval_tris": 19910,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      }
+    ]
+  },
+  "validation_textures": {
+    "check": "validate_textures",
+    "pass": true,
+    "meshes_without_uv": [],
+    "image_backed_materials": 7,
+    "procedural_only_materials": [],
+    "missing_images": [],
+    "issues": []
+  },
+  "validation_rig": {
+    "check": "validate_rig",
+    "pass": true,
+    "armature_count": 5,
+    "rigs": [
+      {
+        "name": "ANIM_RescueDog_Rig",
+        "bones": 16,
+        "unweighted": 0,
+        "over_4_weights": 0,
+        "actions": [
+          {
+            "name": "Dog_Death",
+            "fcurves": 21,
+            "frames": [
+              1.0,
+              30.0
+            ]
+          },
+          {
+            "name": "Dog_Idle_Breathe",
+            "fcurves": 9,
+            "frames": [
+              1.0,
+              48.0
+            ]
+          },
+          {
+            "name": "Dog_Move_Trot",
+            "fcurves": 24,
+            "frames": [
+              1.0,
+              24.0
+            ]
+          },
+          {
+            "name": "Dog_React_Bark",
+            "fcurves": 18,
+            "frames": [
+              1.0,
+              22.0
+            ]
+          }
+        ]
+      },
+      {
+        "name": "ANIM_ValleyDeer_Rig",
+        "bones": 16,
+        "unweighted": 0,
+        "over_4_weights": 0,
+        "actions": [
+          {
+            "name": "Deer_Death",
+            "fcurves": 21,
+            "frames": [
+              1.0,
+              30.0
+            ]
+          },
+          {
+            "name": "Deer_Idle_Look",
+            "fcurves": 9,
+            "frames": [
+              1.0,
+              48.0
+            ]
+          },
+          {
+            "name": "Deer_Move_Walk",
+            "fcurves": 24,
+            "frames": [
+              1.0,
+              24.0
+            ]
+          },
+          {
+            "name": "Deer_React_Startle",
+            "fcurves": 18,
+            "frames": [
+              1.0,
+              22.0
+            ]
+          }
+        ]
+      },
+      {
+        "name": "ANIM_Crow_Rig",
+        "bones": 9,
+        "unweighted": 0,
+        "over_4_weights": 0,
+        "actions": [
+          {
+            "name": "Crow_Death",
+            "fcurves": 9,
+            "frames": [
+              1.0,
+              20.0
+            ]
+          },
+          {
+            "name": "Crow_Idle_Perch",
+            "fcurves": 6,
+            "frames": [
+              1.0,
+              48.0
+            ]
+          },
+          {
+            "name": "Crow_Move_Flap",
+            "fcurves": 18,
+            "frames": [
+              1.0,
+              16.0
+            ]
+          },
+          {
+            "name": "Crow_React_Takeoff",
+            "fcurves": 12,
+            "frames": [
+              1.0,
+              20.0
+            ]
+          }
+        ]
+      },
+      {
+        "name": "ANIM_RiverEel_Rig",
+        "bones": 8,
+        "unweighted": 0,
+        "over_4_weights": 0,
+        "actions": [
+          {
+            "name": "Eel_Death",
+            "fcurves": 6,
+            "frames": [
+              1.0,
+              20.0
+            ]
+          },
+          {
+            "name": "Eel_Idle_Drift",
+            "fcurves": 24,
+            "frames": [
+              1.0,
+              48.0
+            ]
+          },
+          {
+            "name": "Eel_Move_Swim",
+            "fcurves": 24,
+            "frames": [
+              1.0,
+              30.0
+            ]
+          },
+          {
+            "name": "Eel_React_Dart",
+            "fcurves": 24,
+            "frames": [
+              1.0,
+              18.0
+            ]
+          }
+        ]
+      },
+      {
+        "name": "ANIM_RiverTrout_Rig",
+        "bones": 3,
+        "unweighted": 0,
+        "over_4_weights": 0,
+        "actions": [
+          {
+            "name": "Trout_Death",
+            "fcurves": 6,
+            "frames": [
+              1.0,
+              20.0
+            ]
+          },
+          {
+            "name": "Trout_Idle_Hover",
+            "fcurves": 6,
+            "frames": [
+              1.0,
+              48.0
+            ]
+          },
+          {
+            "name": "Trout_Move_Swim",
+            "fcurves": 6,
+            "frames": [
+              1.0,
+              16.0
+            ]
+          },
+          {
+            "name": "Trout_React_Dart",
+            "fcurves": 6,
+            "frames": [
+              1.0,
+              14.0
+            ]
+          }
+        ]
+      }
+    ],
+    "issues": []
+  },
+  "validation_exports": {
+    "ANIM_RescueDog_E1.glb": {
+      "check": "validate_export",
+      "pass": true,
+      "file": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/phase08_nature/ANIM_RescueDog_E1.glb",
+      "size_kb": 6209.3,
+      "mesh_objects": 2,
+      "triangles": 20188,
+      "armatures": 1,
+      "images_embedded": 9,
+      "actions_count": 4,
+      "actions": [
+        "Dog_Death",
+        "Dog_Idle_Breathe",
+        "Dog_Move_Trot",
+        "Dog_React_Bark"
+      ],
+      "issues": []
+    },
+    "ANIM_ValleyDeer_B04.glb": {
+      "check": "validate_export",
+      "pass": true,
+      "file": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/phase08_nature/ANIM_ValleyDeer_B04.glb",
+      "size_kb": 2221.7,
+      "mesh_objects": 1,
+      "triangles": 19650,
+      "armatures": 1,
+      "images_embedded": 3,
+      "actions_count": 4,
+      "actions": [
+        "Deer_Death",
+        "Deer_Idle_Look",
+        "Deer_Move_Walk",
+        "Deer_React_Startle"
+      ],
+      "issues": []
+    },
+    "ANIM_CarrionCrow.glb": {
+      "check": "validate_export",
+      "pass": true,
+      "file": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/phase08_nature/ANIM_CarrionCrow.glb",
+      "size_kb": 2406.4,
+      "mesh_objects": 1,
+      "triangles": 19598,
+      "armatures": 1,
+      "images_embedded": 3,
+      "actions_count": 4,
+      "actions": [
+        "Crow_Death",
+        "Crow_Idle_Perch",
+        "Crow_Move_Flap",
+        "Crow_React_Takeoff"
+      ],
+      "issues": []
+    },
+    "ANIM_RiverEel_L4.glb": {
+      "check": "validate_export",
+      "pass": true,
+      "file": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/phase08_nature/ANIM_RiverEel_L4.glb",
+      "size_kb": 1739.2,
+      "mesh_objects": 1,
+      "triangles": 18872,
+      "armatures": 1,
+      "images_embedded": 3,
+      "actions_count": 4,
+      "actions": [
+        "Eel_Death",
+        "Eel_Idle_Drift",
+        "Eel_Move_Swim",
+        "Eel_React_Dart"
+      ],
+      "issues": []
+    },
+    "ANIM_RiverTrout.glb": {
+      "check": "validate_export",
+      "pass": true,
+      "file": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/phase08_nature/ANIM_RiverTrout.glb",
+      "size_kb": 2783.9,
+      "mesh_objects": 1,
+      "triangles": 19910,
+      "armatures": 1,
+      "images_embedded": 3,
+      "actions_count": 4,
+      "actions": [
+        "Trout_Death",
+        "Trout_Idle_Hover",
+        "Trout_Move_Swim",
+        "Trout_React_Dart"
+      ],
+      "issues": []
+    }
+  }
+}

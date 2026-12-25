@@ -1,0 +1,254 @@
+{
+  "asset": "P8_Terrain_Trees_Grass",
+  "blend": "blender/masters/phase08_nature/P8_Terrain_Trees_Grass.blend",
+  "total_lod0_tris": 91908,
+  "grass_types_scattered": [
+    "meadow_alpha_card",
+    "wet_sedge_alpha_card",
+    "dry_fescue_alpha_card"
+  ],
+  "background_tree_instances": 9,
+  "videos_ok": {
+    "walk_through_grass": true,
+    "landscape_flythrough": true
+  },
+  "validation_mesh": {
+    "check": "validate_mesh",
+    "pass": true,
+    "mesh_count": 20,
+    "total_lod0_tris": 91908,
+    "issues": [],
+    "details": [
+      {
+        "name": "P8_Terrain_KarstValley",
+        "eval_tris": 10902,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "P8_Road_Curbs_Puddles",
+        "eval_tris": 10236,
+        "non_manifold_edges": 56,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "P8_Rail_Track_And_Ballast",
+        "eval_tris": 15324,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "P8_Road_Obstacles_Lamps_Wires",
+        "eval_tris": 5588,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "P8_Karst_Limestone_Rocks_Cliff",
+        "eval_tris": 8320,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "P8_Road_ChevronCards",
+        "eval_tris": 10,
+        "non_manifold_edges": 20,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "P8_Tree_ScotsPine_Hero_Trunk",
+        "eval_tris": 1650,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "P8_Tree_ScotsPine_Hero_Needles",
+        "eval_tris": 4144,
+        "non_manifold_edges": 4144,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "P8_Tree_ForkedPine_B3_Trunk",
+        "eval_tris": 1370,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "P8_Tree_ForkedPine_B3_Needles",
+        "eval_tris": 2064,
+        "non_manifold_edges": 2064,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "P8_Tree_Birch_Trunk",
+        "eval_tris": 872,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "P8_Tree_Birch_Leaves",
+        "eval_tris": 2160,
+        "non_manifold_edges": 2160,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "P8_Tree_DeadSnag",
+        "eval_tris": 560,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "P8_Shrub_Cluster_Cards",
+        "eval_tris": 128,
+        "non_manifold_edges": 128,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "P8_Fern_Cluster_Cards",
+        "eval_tris": 96,
+        "non_manifold_edges": 96,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "P8_Wetland_Reeds_Cattails",
+        "eval_tris": 1584,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "P8_Interactive_Grass_Field",
+        "eval_tris": 16608,
+        "non_manifold_edges": 100,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "P8_Grass_WalkerFoot_Collider",
+        "eval_tris": 252,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "P8_Wet_Sedge_Grass_Patch",
+        "eval_tris": 5688,
+        "non_manifold_edges": 56,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "P8_Dry_Fescue_Grass_Patch",
+        "eval_tris": 4352,
+        "non_manifold_edges": 96,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      }
+    ]
+  },
+  "validation_textures": {
+    "check": "validate_textures",
+    "pass": true,
+    "meshes_without_uv": [],
+    "image_backed_materials": 25,
+    "procedural_only_materials": [],
+    "missing_images": [],
+    "issues": []
+  },
+  "validation_exports": {
+    "P8_Tree_ScotsPine_Hero.glb": {
+      "check": "validate_export",
+      "pass": true,
+      "file": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/phase08_nature/P8_Tree_ScotsPine_Hero.glb",
+      "size_kb": 5562.0,
+      "mesh_objects": 2,
+      "triangles": 5794,
+      "armatures": 0,
+      "images_embedded": 4,
+      "actions_count": 0,
+      "actions": [],
+      "issues": []
+    },
+    "P8_Tree_Birch.glb": {
+      "check": "validate_export",
+      "pass": true,
+      "file": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/phase08_nature/P8_Tree_Birch.glb",
+      "size_kb": 389.9,
+      "mesh_objects": 2,
+      "triangles": 3032,
+      "armatures": 0,
+      "images_embedded": 3,
+      "actions_count": 0,
+      "actions": [],
+      "issues": []
+    },
+    "P8_Karst_Rocks.glb": {
+      "check": "validate_export",
+      "pass": true,
+      "file": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/phase08_nature/P8_Karst_Rocks.glb",
+      "size_kb": 5241.5,
+      "mesh_objects": 2,
+      "triangles": 8392,
+      "armatures": 0,
+      "images_embedded": 3,
+      "actions_count": 0,
+      "actions": [],
+      "issues": []
+    }
+  }
+}
