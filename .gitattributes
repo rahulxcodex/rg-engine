@@ -1,2 +1,9 @@
 *.ppm binary
 *.pdf binary
+blender/masters/p5_*.blend filter=lfs diff=lfs merge=lfs -text
+blender/masters/p6_*.blend filter=lfs diff=lfs merge=lfs -text
+blender/exports/p5_*.glb filter=lfs diff=lfs merge=lfs -text
+blender/exports/p6_*.glb filter=lfs diff=lfs merge=lfs -text
+blender/renders/phase5_zombies/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+blender/renders/phase5_bosses/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+blender/renders/phase6_vehicles/**/*.mp4 filter=lfs diff=lfs merge=lfs -text

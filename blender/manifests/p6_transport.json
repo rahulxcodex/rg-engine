@@ -1,0 +1,46 @@
+{
+  "assets": [
+    {
+      "id": "ART21_rail_coach",
+      "tris": 3292,
+      "tex_pass": true,
+      "exp_pass": true,
+      "glb": "p6_art21_rail_coach.glb"
+    },
+    {
+      "id": "ART21_rail_service_cart",
+      "tris": 692,
+      "tex_pass": true,
+      "exp_pass": true,
+      "glb": "p6_art21_rail_service_cart.glb"
+    },
+    {
+      "id": "ART21_rail_crossing_signals",
+      "tris": 1208,
+      "tex_pass": true,
+      "exp_pass": true,
+      "glb": "p6_art21_rail_crossing_signals.glb"
+    },
+    {
+      "id": "ART21_rowable_skiff",
+      "tris": 860,
+      "tex_pass": true,
+      "exp_pass": true,
+      "glb": "p6_art21_rowable_skiff.glb"
+    },
+    {
+      "id": "ART21_pontoon_mooring",
+      "tris": 1764,
+      "tex_pass": true,
+      "exp_pass": true,
+      "glb": "p6_art21_pontoon_mooring.glb"
+    },
+    {
+      "id": "ART21_grounded_tug",
+      "tris": 1664,
+      "tex_pass": true,
+      "exp_pass": true,
+      "glb": "p6_art21_grounded_tug.glb"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "bosses": [
+    {
+      "id": "BOSS_B08_Choir",
+      "tris": 91572,
+      "height_m": 4.82,
+      "tex_pass": true,
+      "exp_pass": true,
+      "arena_props": 8,
+      "glb": "p5_boss_b08_choir.glb"
+    }
+  ]
+}
