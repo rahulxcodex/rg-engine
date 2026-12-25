@@ -1,0 +1,67 @@
+{
+  "assets": [
+    {
+      "id": "ART20_ambulance",
+      "tris": 13176,
+      "tex_pass": true,
+      "exp_pass": true,
+      "glb": "p6_art20_ambulance.glb"
+    },
+    {
+      "id": "ART20_utility_van",
+      "tris": 12916,
+      "tex_pass": true,
+      "exp_pass": true,
+      "glb": "p6_art20_utility_van.glb"
+    },
+    {
+      "id": "ART20_delivery_van",
+      "tris": 12364,
+      "tex_pass": true,
+      "exp_pass": true,
+      "glb": "p6_art20_delivery_van.glb"
+    },
+    {
+      "id": "ART20_service_pickup",
+      "tris": 12572,
+      "tex_pass": true,
+      "exp_pass": true,
+      "glb": "p6_art20_service_pickup.glb"
+    },
+    {
+      "id": "ART20_taxi",
+      "tris": 12696,
+      "tex_pass": true,
+      "exp_pass": true,
+      "glb": "p6_art20_taxi.glb"
+    },
+    {
+      "id": "ART20_flatbed_truck",
+      "tris": 14728,
+      "tex_pass": true,
+      "exp_pass": true,
+      "glb": "p6_art20_flatbed_truck.glb"
+    },
+    {
+      "id": "ART20_salvage_truck",
+      "tris": 14068,
+      "tex_pass": true,
+      "exp_pass": true,
+      "glb": "p6_art20_salvage_truck.glb"
+    },
+    {
+      "id": "ART20_maintenance_jeep",
+      "tris": 11992,
+      "tex_pass": true,
+      "exp_pass": true,
+      "glb": "p6_art20_maintenance_jeep.glb"
+    },
+    {
+      "id": "ART20_stripped_wreck",
+      "tris": 908,
+      "tex_pass": true,
+      "exp_pass": true,
+      "glb": "p6_art20_stripped_wreck.glb"
+    }
+  ]
+}

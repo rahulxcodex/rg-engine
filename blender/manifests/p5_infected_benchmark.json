@@ -1,0 +1,2784 @@
+{
+  "infected": [
+    {
+      "id": "INF06_Listener",
+      "label": "Listener",
+      "mesh_validation": {
+        "pass": true,
+        "total_tris": 39128,
+        "mesh_count": 8,
+        "issues": [],
+        "warnings": [
+          "INF06_Listener_Eyes_LOD0: 80 boundary/open edges (allowed open shell)",
+          "INF06_Listener_Eyebrows_LOD0: 52 boundary/open edges (allowed open shell)",
+          "INF06_Listener_Eyelashes_LOD0: 124 boundary/open edges (allowed open shell)",
+          "INF06_Listener_Teeth_LOD0: 552 boundary/open edges (allowed open shell)",
+          "INF06_Listener_Hair_LOD0: 164 boundary/open edges (allowed open shell)"
+        ],
+        "details": [
+          {
+            "name": "INF06_Listener_Body_LOD0",
+            "tris": 21380,
+            "dims_m": [
+              0.866,
+              0.449,
+              1.373
+            ],
+            "non_manifold": 122,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF06_Listener_Eyes_LOD0",
+            "tris": 2040,
+            "dims_m": [
+              0.073,
+              0.024,
+              0.055
+            ],
+            "non_manifold": 80,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF06_Listener_Eyebrows_LOD0",
+            "tris": 192,
+            "dims_m": [
+              0.085,
+              0.024,
+              0.053
+            ],
+            "non_manifold": 52,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF06_Listener_Eyelashes_LOD0",
+            "tris": 368,
+            "dims_m": [
+              0.073,
+              0.016,
+              0.048
+            ],
+            "non_manifold": 124,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF06_Listener_Teeth_LOD0",
+            "tris": 7120,
+            "dims_m": [
+              0.057,
+              0.068,
+              0.053
+            ],
+            "non_manifold": 552,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF06_Listener_Tongue_LOD0",
+            "tris": 448,
+            "dims_m": [
+              0.037,
+              0.059,
+              0.031
+            ],
+            "non_manifold": 0,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF06_Listener_Hair_LOD0",
+            "tris": 3344,
+            "dims_m": [
+              0.164,
+              0.183,
+              0.166
+            ],
+            "non_manifold": 164,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF06_Listener_Garment0_female_casualsuit01_LOD0",
+            "tris": 4236,
+            "dims_m": [
+              0.435,
+              0.292,
+              1.11
+            ],
+            "non_manifold": 164,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      },
+      "tex_validation": {
+        "pass": true,
+        "material_count": 14,
+        "issues": [],
+        "warnings": [],
+        "materials": [
+          {
+            "name": "INF06_Listener_Body_LOD0.body",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 9.53
+          },
+          {
+            "name": "INF06_Listener_Body_LOD0.nipple",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 9.53
+          },
+          {
+            "name": "INF06_Listener_Body_LOD0.lips",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 9.53
+          },
+          {
+            "name": "INF06_Listener_Body_LOD0.fingernails",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 9.53
+          },
+          {
+            "name": "INF06_Listener_Body_LOD0.toenails",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 9.53
+          },
+          {
+            "name": "INF06_Listener_Body_LOD0.ears",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 9.53
+          },
+          {
+            "name": "INF06_Listener_Body_LOD0.genitals",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 9.53
+          },
+          {
+            "name": "INF06_Listener_Body_LOD0.high-poly",
+            "image_count": 1,
+            "max_res": 256,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": false,
+              "Metallic": false,
+              "Normal": false,
+              "Emission Color": false
+            },
+            "approx_px_cm": 23.08
+          },
+          {
+            "name": "INF06_Listener_Body_LOD0.eyebrow002",
+            "image_count": 2,
+            "max_res": 512,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": false,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 88.32
+          },
+          {
+            "name": "INF06_Listener_Body_LOD0.eyelashes01",
+            "image_count": 1,
+            "max_res": 512,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": false,
+              "Metallic": false,
+              "Normal": false,
+              "Emission Color": false
+            },
+            "approx_px_cm": 113.04
+          },
+          {
+            "name": "INF06_Listener_Body_LOD0.teeth_base",
+            "image_count": 1,
+            "max_res": 2048,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": false,
+              "Metallic": false,
+              "Normal": false,
+              "Emission Color": false
+            },
+            "approx_px_cm": 109.59
+          },
+          {
+            "name": "INF06_Listener_Body_LOD0.tongue01",
+            "image_count": 1,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": false,
+              "Metallic": false,
+              "Normal": false,
+              "Emission Color": false
+            },
+            "approx_px_cm": 91.63
+          },
+          {
+            "name": "INF06_Listener_Body_LOD0.short02",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 25.96
+          },
+          {
+            "name": "INF06_Listener_Body_LOD0.female_casualsuit01",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 8.72
+          }
+        ]
+      },
+      "rig_validation": {
+        "pass": true,
+        "bone_count": 53,
+        "unweighted_verts": 0,
+        "over_4_influences": 0,
+        "actions": [
+          {
+            "name": "INF06_Listener_Alert",
+            "has_motion": true,
+            "keyframes": 153,
+            "max_delta": 0.578
+          },
+          {
+            "name": "INF06_Listener_Attack",
+            "has_motion": true,
+            "keyframes": 165,
+            "max_delta": 1.5716
+          },
+          {
+            "name": "INF06_Listener_Death",
+            "has_motion": true,
+            "keyframes": 105,
+            "max_delta": 1.4922
+          },
+          {
+            "name": "INF06_Listener_GetUp",
+            "has_motion": true,
+            "keyframes": 87,
+            "max_delta": 1.4922
+          },
+          {
+            "name": "INF06_Listener_Hit_Front",
+            "has_motion": true,
+            "keyframes": 129,
+            "max_delta": 0.5334
+          },
+          {
+            "name": "INF06_Listener_Hit_Left",
+            "has_motion": true,
+            "keyframes": 129,
+            "max_delta": 0.4906
+          },
+          {
+            "name": "INF06_Listener_Hit_Right",
+            "has_motion": true,
+            "keyframes": 129,
+            "max_delta": 0.6363
+          },
+          {
+            "name": "INF06_Listener_Idle",
+            "has_motion": true,
+            "keyframes": 423,
+            "max_delta": 0.0948
+          },
+          {
+            "name": "INF06_Listener_Run",
+            "has_motion": true,
+            "keyframes": 99,
+            "max_delta": 0.9292
+          },
+          {
+            "name": "INF06_Listener_Stagger",
+            "has_motion": true,
+            "keyframes": 138,
+            "max_delta": 0.5373
+          },
+          {
+            "name": "INF06_Listener_Walk",
+            "has_motion": true,
+            "keyframes": 153,
+            "max_delta": 0.632
+          }
+        ],
+        "foot_slide_m": {},
+        "issues": [],
+        "warnings": []
+      },
+      "export_validation": {
+        "pass": true,
+        "file": "p5_inf06_listener.glb",
+        "size_bytes": 11839836,
+        "meshes": 8,
+        "materials": 12,
+        "embedded_images": 14,
+        "skins": 1,
+        "animations": [
+          "INF06_Listener_Alert",
+          "INF06_Listener_Attack",
+          "INF06_Listener_Death",
+          "INF06_Listener_GetUp",
+          "INF06_Listener_Hit_Front",
+          "INF06_Listener_Hit_Left",
+          "INF06_Listener_Hit_Right",
+          "INF06_Listener_Idle",
+          "INF06_Listener_Run",
+          "INF06_Listener_Stagger",
+          "INF06_Listener_Walk"
+        ],
+        "reimport_ok": true,
+        "reimport_objs": 10,
+        "issues": [],
+        "warnings": []
+      },
+      "clips": [
+        "INF06_Listener_Idle",
+        "INF06_Listener_Alert",
+        "INF06_Listener_Walk",
+        "INF06_Listener_Run",
+        "INF06_Listener_Attack",
+        "INF06_Listener_Stagger",
+        "INF06_Listener_Hit_Front",
+        "INF06_Listener_Hit_Left",
+        "INF06_Listener_Hit_Right",
+        "INF06_Listener_Death",
+        "INF06_Listener_GetUp"
+      ],
+      "glb": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/p5_inf06_listener.glb"
+    },
+    {
+      "id": "INF07_Sleeper",
+      "label": "Sleeper",
+      "mesh_validation": {
+        "pass": true,
+        "total_tris": 49722,
+        "mesh_count": 10,
+        "issues": [],
+        "warnings": [
+          "INF07_Sleeper_Eyes_LOD0: 80 boundary/open edges (allowed open shell)",
+          "INF07_Sleeper_Eyebrows_LOD0: 52 boundary/open edges (allowed open shell)",
+          "INF07_Sleeper_Eyelashes_LOD0: 124 boundary/open edges (allowed open shell)",
+          "INF07_Sleeper_Teeth_LOD0: 552 boundary/open edges (allowed open shell)",
+          "INF07_Sleeper_Hair_LOD0: 1890 boundary/open edges (allowed open shell)"
+        ],
+        "details": [
+          {
+            "name": "INF07_Sleeper_Body_LOD0",
+            "tris": 15500,
+            "dims_m": [
+              0.898,
+              0.655,
+              1.188
+            ],
+            "non_manifold": 134,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF07_Sleeper_Eyes_LOD0",
+            "tris": 2040,
+            "dims_m": [
+              0.088,
+              0.03,
+              0.033
+            ],
+            "non_manifold": 80,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF07_Sleeper_Eyebrows_LOD0",
+            "tris": 192,
+            "dims_m": [
+              0.108,
+              0.018,
+              0.029
+            ],
+            "non_manifold": 52,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF07_Sleeper_Eyelashes_LOD0",
+            "tris": 368,
+            "dims_m": [
+              0.09,
+              0.015,
+              0.018
+            ],
+            "non_manifold": 124,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF07_Sleeper_Teeth_LOD0",
+            "tris": 7120,
+            "dims_m": [
+              0.062,
+              0.077,
+              0.063
+            ],
+            "non_manifold": 552,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF07_Sleeper_Tongue_LOD0",
+            "tris": 448,
+            "dims_m": [
+              0.045,
+              0.036,
+              0.068
+            ],
+            "non_manifold": 0,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF07_Sleeper_Hair_LOD0",
+            "tris": 3678,
+            "dims_m": [
+              0.153,
+              0.237,
+              0.185
+            ],
+            "non_manifold": 1890,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF07_Sleeper_Garment0_male_casualsuit01_LOD0",
+            "tris": 16672,
+            "dims_m": [
+              0.856,
+              0.492,
+              1.16
+            ],
+            "non_manifold": 186,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF07_Sleeper_Boots_LOD0",
+            "tris": 3320,
+            "dims_m": [
+              0.466,
+              0.265,
+              0.214
+            ],
+            "non_manifold": 120,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF07_Sleeper_BreathingCollar",
+            "tris": 384,
+            "dims_m": [
+              0.28,
+              0.215,
+              0.206
+            ],
+            "non_manifold": 0,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      },
+      "tex_validation": {
+        "pass": true,
+        "material_count": 16,
+        "issues": [],
+        "warnings": [
+          "INF07_Sleeper_BreathingCollar: 64 degenerate UV faces"
+        ],
+        "materials": [
+          {
+            "name": "INF07_Sleeper_Body_LOD0.body",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 9.95
+          },
+          {
+            "name": "INF07_Sleeper_Body_LOD0.nipple",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 9.95
+          },
+          {
+            "name": "INF07_Sleeper_Body_LOD0.lips",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 9.95
+          },
+          {
+            "name": "INF07_Sleeper_Body_LOD0.fingernails",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 9.95
+          },
+          {
+            "name": "INF07_Sleeper_Body_LOD0.toenails",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 9.95
+          },
+          {
+            "name": "INF07_Sleeper_Body_LOD0.ears",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 9.95
+          },
+          {
+            "name": "INF07_Sleeper_Body_LOD0.genitals",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 9.95
+          },
+          {
+            "name": "INF07_Sleeper_Body_LOD0.high-poly",
+            "image_count": 1,
+            "max_res": 256,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": false,
+              "Metallic": false,
+              "Normal": false,
+              "Emission Color": false
+            },
+            "approx_px_cm": 20.22
+          },
+          {
+            "name": "INF07_Sleeper_Body_LOD0.eyebrow002",
+            "image_count": 2,
+            "max_res": 512,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": false,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 76.59
+          },
+          {
+            "name": "INF07_Sleeper_Body_LOD0.eyelashes01",
+            "image_count": 1,
+            "max_res": 512,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": false,
+              "Metallic": false,
+              "Normal": false,
+              "Emission Color": false
+            },
+            "approx_px_cm": 104.53
+          },
+          {
+            "name": "INF07_Sleeper_Body_LOD0.teeth_base",
+            "image_count": 1,
+            "max_res": 2048,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": false,
+              "Metallic": false,
+              "Normal": false,
+              "Emission Color": false
+            },
+            "approx_px_cm": 95.16
+          },
+          {
+            "name": "INF07_Sleeper_Body_LOD0.tongue01",
+            "image_count": 1,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": false,
+              "Metallic": false,
+              "Normal": false,
+              "Emission Color": false
+            },
+            "approx_px_cm": 79.91
+          },
+          {
+            "name": "INF07_Sleeper_Body_LOD0.short01",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 21.12
+          },
+          {
+            "name": "INF07_Sleeper_Body_LOD0.male_casualsuit01",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 5.06
+          },
+          {
+            "name": "INF07_Sleeper_Body_LOD0.shoes04",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 26.9
+          },
+          {
+            "name": "MAT_BreathingCollar",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 19.05
+          }
+        ]
+      },
+      "rig_validation": {
+        "pass": true,
+        "bone_count": 53,
+        "unweighted_verts": 0,
+        "over_4_influences": 0,
+        "actions": [
+          {
+            "name": "INF07_Sleeper_Alert",
+            "has_motion": true,
+            "keyframes": 153,
+            "max_delta": 0.573
+          },
+          {
+            "name": "INF07_Sleeper_Attack",
+            "has_motion": true,
+            "keyframes": 165,
+            "max_delta": 1.9412
+          },
+          {
+            "name": "INF07_Sleeper_Death",
+            "has_motion": true,
+            "keyframes": 105,
+            "max_delta": 1.3583
+          },
+          {
+            "name": "INF07_Sleeper_GetUp",
+            "has_motion": true,
+            "keyframes": 87,
+            "max_delta": 1.3583
+          },
+          {
+            "name": "INF07_Sleeper_Hit_Front",
+            "has_motion": true,
+            "keyframes": 129,
+            "max_delta": 0.7328
+          },
+          {
+            "name": "INF07_Sleeper_Hit_Left",
+            "has_motion": true,
+            "keyframes": 129,
+            "max_delta": 0.6469
+          },
+          {
+            "name": "INF07_Sleeper_Hit_Right",
+            "has_motion": true,
+            "keyframes": 129,
+            "max_delta": 0.6469
+          },
+          {
+            "name": "INF07_Sleeper_Idle",
+            "has_motion": true,
+            "keyframes": 423,
+            "max_delta": 0.0659
+          },
+          {
+            "name": "INF07_Sleeper_Run",
+            "has_motion": true,
+            "keyframes": 99,
+            "max_delta": 0.9295
+          },
+          {
+            "name": "INF07_Sleeper_Stagger",
+            "has_motion": true,
+            "keyframes": 138,
+            "max_delta": 0.7155
+          },
+          {
+            "name": "INF07_Sleeper_Walk",
+            "has_motion": true,
+            "keyframes": 153,
+            "max_delta": 0.6322
+          }
+        ],
+        "foot_slide_m": {},
+        "issues": [],
+        "warnings": []
+      },
+      "export_validation": {
+        "pass": true,
+        "file": "p5_inf07_sleeper.glb",
+        "size_bytes": 15381132,
+        "meshes": 10,
+        "materials": 13,
+        "embedded_images": 20,
+        "skins": 1,
+        "animations": [
+          "INF07_Sleeper_Alert",
+          "INF07_Sleeper_Attack",
+          "INF07_Sleeper_Death",
+          "INF07_Sleeper_GetUp",
+          "INF07_Sleeper_Hit_Front",
+          "INF07_Sleeper_Hit_Left",
+          "INF07_Sleeper_Hit_Right",
+          "INF07_Sleeper_Idle",
+          "INF07_Sleeper_Run",
+          "INF07_Sleeper_Stagger",
+          "INF07_Sleeper_Walk"
+        ],
+        "reimport_ok": true,
+        "reimport_objs": 11,
+        "issues": [],
+        "warnings": []
+      },
+      "clips": [
+        "INF07_Sleeper_Idle",
+        "INF07_Sleeper_Alert",
+        "INF07_Sleeper_Walk",
+        "INF07_Sleeper_Run",
+        "INF07_Sleeper_Attack",
+        "INF07_Sleeper_Stagger",
+        "INF07_Sleeper_Hit_Front",
+        "INF07_Sleeper_Hit_Left",
+        "INF07_Sleeper_Hit_Right",
+        "INF07_Sleeper_Death",
+        "INF07_Sleeper_GetUp"
+      ],
+      "glb": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/p5_inf07_sleeper.glb"
+    },
+    {
+      "id": "INF08_Clinger",
+      "label": "Clinger",
+      "mesh_validation": {
+        "pass": true,
+        "total_tris": 42506,
+        "mesh_count": 11,
+        "issues": [],
+        "warnings": [
+          "INF08_Clinger_Eyes_LOD0: 80 boundary/open edges (allowed open shell)",
+          "INF08_Clinger_Eyebrows_LOD0: 52 boundary/open edges (allowed open shell)",
+          "INF08_Clinger_Eyelashes_LOD0: 124 boundary/open edges (allowed open shell)",
+          "INF08_Clinger_Teeth_LOD0: 552 boundary/open edges (allowed open shell)",
+          "INF08_Clinger_Hair_LOD0: 1516 boundary/open edges (allowed open shell)"
+        ],
+        "details": [
+          {
+            "name": "INF08_Clinger_Body_LOD0",
+            "tris": 16768,
+            "dims_m": [
+              1.102,
+              0.429,
+              0.471
+            ],
+            "non_manifold": 82,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF08_Clinger_Eyes_LOD0",
+            "tris": 2040,
+            "dims_m": [
+              0.088,
+              0.034,
+              0.031
+            ],
+            "non_manifold": 80,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF08_Clinger_Eyebrows_LOD0",
+            "tris": 192,
+            "dims_m": [
+              0.114,
+              0.04,
+              0.014
+            ],
+            "non_manifold": 52,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF08_Clinger_Eyelashes_LOD0",
+            "tris": 368,
+            "dims_m": [
+              0.096,
+              0.023,
+              0.014
+            ],
+            "non_manifold": 124,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF08_Clinger_Teeth_LOD0",
+            "tris": 7120,
+            "dims_m": [
+              0.053,
+              0.076,
+              0.037
+            ],
+            "non_manifold": 552,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF08_Clinger_Tongue_LOD0",
+            "tris": 448,
+            "dims_m": [
+              0.042,
+              0.063,
+              0.022
+            ],
+            "non_manifold": 0,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF08_Clinger_Hair_LOD0",
+            "tris": 2192,
+            "dims_m": [
+              0.197,
+              0.239,
+              0.184
+            ],
+            "non_manifold": 1516,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF08_Clinger_Garment0_male_worksuit01_LOD0",
+            "tris": 6986,
+            "dims_m": [
+              0.556,
+              0.629,
+              1.061
+            ],
+            "non_manifold": 554,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF08_Clinger_Boots_LOD0",
+            "tris": 3064,
+            "dims_m": [
+              0.58,
+              0.285,
+              0.266
+            ],
+            "non_manifold": 120,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF08_Clinger_HarnessBelt",
+            "tris": 2380,
+            "dims_m": [
+              0.472,
+              0.395,
+              0.26
+            ],
+            "non_manifold": 0,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF08_Clinger_ChestHarness",
+            "tris": 948,
+            "dims_m": [
+              0.25,
+              0.413,
+              0.404
+            ],
+            "non_manifold": 0,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      },
+      "tex_validation": {
+        "pass": true,
+        "material_count": 19,
+        "issues": [],
+        "warnings": [],
+        "materials": [
+          {
+            "name": "INF08_Clinger_Body_LOD0.body",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 8.51
+          },
+          {
+            "name": "INF08_Clinger_Body_LOD0.nipple",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 8.51
+          },
+          {
+            "name": "INF08_Clinger_Body_LOD0.lips",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 8.51
+          },
+          {
+            "name": "INF08_Clinger_Body_LOD0.fingernails",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 8.51
+          },
+          {
+            "name": "INF08_Clinger_Body_LOD0.toenails",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 8.51
+          },
+          {
+            "name": "INF08_Clinger_Body_LOD0.ears",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 8.51
+          },
+          {
+            "name": "INF08_Clinger_Body_LOD0.genitals",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 8.51
+          },
+          {
+            "name": "INF08_Clinger_Body_LOD0.high-poly",
+            "image_count": 1,
+            "max_res": 256,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": false,
+              "Metallic": false,
+              "Normal": false,
+              "Emission Color": false
+            },
+            "approx_px_cm": 19.67
+          },
+          {
+            "name": "INF08_Clinger_Body_LOD0.eyebrow002",
+            "image_count": 2,
+            "max_res": 512,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": false,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 65.02
+          },
+          {
+            "name": "INF08_Clinger_Body_LOD0.eyelashes01",
+            "image_count": 1,
+            "max_res": 512,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": false,
+              "Metallic": false,
+              "Normal": false,
+              "Emission Color": false
+            },
+            "approx_px_cm": 101.98
+          },
+          {
+            "name": "INF08_Clinger_Body_LOD0.teeth_base",
+            "image_count": 1,
+            "max_res": 2048,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": false,
+              "Metallic": false,
+              "Normal": false,
+              "Emission Color": false
+            },
+            "approx_px_cm": 110.04
+          },
+          {
+            "name": "INF08_Clinger_Body_LOD0.tongue01",
+            "image_count": 1,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": false,
+              "Metallic": false,
+              "Normal": false,
+              "Emission Color": false
+            },
+            "approx_px_cm": 87.35
+          },
+          {
+            "name": "INF08_Clinger_Body_LOD0.afro01",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 163.97
+          },
+          {
+            "name": "INF08_Clinger_Body_LOD0.male_worksuit01",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 6.32
+          },
+          {
+            "name": "INF08_Clinger_Body_LOD0.shoes05",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 23.04
+          },
+          {
+            "name": "MAT_HarnessWebbing",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 19.12
+          },
+          {
+            "name": "MAT_RescueStrap",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 19.12
+          },
+          {
+            "name": "MAT_WeatheredBrass",
+            "image_count": 4,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": true,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 19.12
+          },
+          {
+            "name": "MAT_ClimbRope",
+            "image_count": 4,
+            "max_res": 2048,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": true,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 38.25
+          }
+        ]
+      },
+      "rig_validation": {
+        "pass": true,
+        "bone_count": 53,
+        "unweighted_verts": 0,
+        "over_4_influences": 0,
+        "actions": [
+          {
+            "name": "INF08_Clinger_Alert",
+            "has_motion": true,
+            "keyframes": 153,
+            "max_delta": 0.8458
+          },
+          {
+            "name": "INF08_Clinger_Attack",
+            "has_motion": true,
+            "keyframes": 165,
+            "max_delta": 1.4158
+          },
+          {
+            "name": "INF08_Clinger_Death",
+            "has_motion": true,
+            "keyframes": 105,
+            "max_delta": 1.2186
+          },
+          {
+            "name": "INF08_Clinger_GetUp",
+            "has_motion": true,
+            "keyframes": 87,
+            "max_delta": 1.2186
+          },
+          {
+            "name": "INF08_Clinger_Hit_Front",
+            "has_motion": true,
+            "keyframes": 129,
+            "max_delta": 0.7679
+          },
+          {
+            "name": "INF08_Clinger_Hit_Left",
+            "has_motion": true,
+            "keyframes": 129,
+            "max_delta": 0.6816
+          },
+          {
+            "name": "INF08_Clinger_Hit_Right",
+            "has_motion": true,
+            "keyframes": 129,
+            "max_delta": 0.6816
+          },
+          {
+            "name": "INF08_Clinger_Idle",
+            "has_motion": true,
+            "keyframes": 423,
+            "max_delta": 0.0894
+          },
+          {
+            "name": "INF08_Clinger_Run",
+            "has_motion": true,
+            "keyframes": 99,
+            "max_delta": 0.9262
+          },
+          {
+            "name": "INF08_Clinger_Stagger",
+            "has_motion": true,
+            "keyframes": 138,
+            "max_delta": 0.7511
+          },
+          {
+            "name": "INF08_Clinger_Walk",
+            "has_motion": true,
+            "keyframes": 153,
+            "max_delta": 0.6302
+          }
+        ],
+        "foot_slide_m": {},
+        "issues": [],
+        "warnings": []
+      },
+      "export_validation": {
+        "pass": true,
+        "file": "p5_inf08_clinger.glb",
+        "size_bytes": 31720324,
+        "meshes": 11,
+        "materials": 16,
+        "embedded_images": 29,
+        "skins": 1,
+        "animations": [
+          "INF08_Clinger_Alert",
+          "INF08_Clinger_Attack",
+          "INF08_Clinger_Death",
+          "INF08_Clinger_GetUp",
+          "INF08_Clinger_Hit_Front",
+          "INF08_Clinger_Hit_Left",
+          "INF08_Clinger_Hit_Right",
+          "INF08_Clinger_Idle",
+          "INF08_Clinger_Run",
+          "INF08_Clinger_Stagger",
+          "INF08_Clinger_Walk"
+        ],
+        "reimport_ok": true,
+        "reimport_objs": 12,
+        "issues": [],
+        "warnings": []
+      },
+      "clips": [
+        "INF08_Clinger_Idle",
+        "INF08_Clinger_Alert",
+        "INF08_Clinger_Walk",
+        "INF08_Clinger_Run",
+        "INF08_Clinger_Attack",
+        "INF08_Clinger_Stagger",
+        "INF08_Clinger_Hit_Front",
+        "INF08_Clinger_Hit_Left",
+        "INF08_Clinger_Hit_Right",
+        "INF08_Clinger_Death",
+        "INF08_Clinger_GetUp"
+      ],
+      "glb": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/p5_inf08_clinger.glb"
+    },
+    {
+      "id": "INF09_BellCarrier",
+      "label": "BellCarrier",
+      "mesh_validation": {
+        "pass": true,
+        "total_tris": 52840,
+        "mesh_count": 10,
+        "issues": [],
+        "warnings": [
+          "INF09_BellCarrier_Eyes_LOD0: 80 boundary/open edges (allowed open shell)",
+          "INF09_BellCarrier_Eyebrows_LOD0: 52 boundary/open edges (allowed open shell)",
+          "INF09_BellCarrier_Eyelashes_LOD0: 124 boundary/open edges (allowed open shell)",
+          "INF09_BellCarrier_Teeth_LOD0: 552 boundary/open edges (allowed open shell)",
+          "INF09_BellCarrier_Hair_LOD0: 1888 boundary/open edges (allowed open shell)"
+        ],
+        "details": [
+          {
+            "name": "INF09_BellCarrier_Body_LOD0",
+            "tris": 17218,
+            "dims_m": [
+              0.898,
+              0.663,
+              1.436
+            ],
+            "non_manifold": 186,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF09_BellCarrier_Eyes_LOD0",
+            "tris": 2040,
+            "dims_m": [
+              0.089,
+              0.033,
+              0.035
+            ],
+            "non_manifold": 80,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF09_BellCarrier_Eyebrows_LOD0",
+            "tris": 192,
+            "dims_m": [
+              0.112,
+              0.045,
+              0.018
+            ],
+            "non_manifold": 52,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF09_BellCarrier_Eyelashes_LOD0",
+            "tris": 368,
+            "dims_m": [
+              0.096,
+              0.022,
+              0.02
+            ],
+            "non_manifold": 124,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF09_BellCarrier_Teeth_LOD0",
+            "tris": 7120,
+            "dims_m": [
+              0.059,
+              0.08,
+              0.044
+            ],
+            "non_manifold": 552,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF09_BellCarrier_Tongue_LOD0",
+            "tris": 448,
+            "dims_m": [
+              0.048,
+              0.071,
+              0.027
+            ],
+            "non_manifold": 0,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF09_BellCarrier_Hair_LOD0",
+            "tris": 8474,
+            "dims_m": [
+              0.207,
+              0.247,
+              0.222
+            ],
+            "non_manifold": 1888,
+            "dup_verts": 240,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF09_BellCarrier_Garment0_female_elegantsuit01_LOD0",
+            "tris": 4192,
+            "dims_m": [
+              0.834,
+              0.518,
+              0.868
+            ],
+            "non_manifold": 220,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF09_BellCarrier_Boots_LOD0",
+            "tris": 4128,
+            "dims_m": [
+              0.475,
+              0.449,
+              0.283
+            ],
+            "non_manifold": 296,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF09_BellCarrier_BellChains",
+            "tris": 8660,
+            "dims_m": [
+              0.38,
+              0.218,
+              0.349
+            ],
+            "non_manifold": 0,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      },
+      "tex_validation": {
+        "pass": true,
+        "material_count": 18,
+        "issues": [],
+        "warnings": [],
+        "materials": [
+          {
+            "name": "INF09_BellCarrier_Body_LOD0.body",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 7.28
+          },
+          {
+            "name": "INF09_BellCarrier_Body_LOD0.nipple",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 7.28
+          },
+          {
+            "name": "INF09_BellCarrier_Body_LOD0.lips",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 7.28
+          },
+          {
+            "name": "INF09_BellCarrier_Body_LOD0.fingernails",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 7.28
+          },
+          {
+            "name": "INF09_BellCarrier_Body_LOD0.toenails",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 7.28
+          },
+          {
+            "name": "INF09_BellCarrier_Body_LOD0.ears",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 7.28
+          },
+          {
+            "name": "INF09_BellCarrier_Body_LOD0.genitals",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 7.28
+          },
+          {
+            "name": "INF09_BellCarrier_Body_LOD0.high-poly",
+            "image_count": 1,
+            "max_res": 256,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": false,
+              "Metallic": false,
+              "Normal": false,
+              "Emission Color": false
+            },
+            "approx_px_cm": 19.26
+          },
+          {
+            "name": "INF09_BellCarrier_Body_LOD0.eyebrow002",
+            "image_count": 2,
+            "max_res": 512,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": false,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 62.82
+          },
+          {
+            "name": "INF09_BellCarrier_Body_LOD0.eyelashes01",
+            "image_count": 1,
+            "max_res": 512,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": false,
+              "Metallic": false,
+              "Normal": false,
+              "Emission Color": false
+            },
+            "approx_px_cm": 100.33
+          },
+          {
+            "name": "INF09_BellCarrier_Body_LOD0.teeth_base",
+            "image_count": 1,
+            "max_res": 2048,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": false,
+              "Metallic": false,
+              "Normal": false,
+              "Emission Color": false
+            },
+            "approx_px_cm": 100.1
+          },
+          {
+            "name": "INF09_BellCarrier_Body_LOD0.tongue01",
+            "image_count": 1,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": false,
+              "Metallic": false,
+              "Normal": false,
+              "Emission Color": false
+            },
+            "approx_px_cm": 78.8
+          },
+          {
+            "name": "INF09_BellCarrier_Body_LOD0.bob01",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 17.8
+          },
+          {
+            "name": "INF09_BellCarrier_Body_LOD0.female_elegantsuit01",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 6.92
+          },
+          {
+            "name": "INF09_BellCarrier_Body_LOD0.shoes03",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 17.78
+          },
+          {
+            "name": "MAT_ChimeBrass",
+            "image_count": 4,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": true,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 21.08
+          },
+          {
+            "name": "MAT_BellChain",
+            "image_count": 3,
+            "max_res": 2048,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 42.16
+          },
+          {
+            "name": "MAT_BellStrap",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 21.08
+          }
+        ]
+      },
+      "rig_validation": {
+        "pass": true,
+        "bone_count": 53,
+        "unweighted_verts": 0,
+        "over_4_influences": 0,
+        "actions": [
+          {
+            "name": "INF09_BellCarrier_Alert",
+            "has_motion": true,
+            "keyframes": 153,
+            "max_delta": 0.5722
+          },
+          {
+            "name": "INF09_BellCarrier_Attack",
+            "has_motion": true,
+            "keyframes": 165,
+            "max_delta": 1.9274
+          },
+          {
+            "name": "INF09_BellCarrier_Death",
+            "has_motion": true,
+            "keyframes": 105,
+            "max_delta": 1.4592
+          },
+          {
+            "name": "INF09_BellCarrier_GetUp",
+            "has_motion": true,
+            "keyframes": 87,
+            "max_delta": 1.4592
+          },
+          {
+            "name": "INF09_BellCarrier_Hit_Front",
+            "has_motion": true,
+            "keyframes": 129,
+            "max_delta": 0.5629
+          },
+          {
+            "name": "INF09_BellCarrier_Hit_Left",
+            "has_motion": true,
+            "keyframes": 129,
+            "max_delta": 0.4694
+          },
+          {
+            "name": "INF09_BellCarrier_Hit_Right",
+            "has_motion": true,
+            "keyframes": 129,
+            "max_delta": 0.4694
+          },
+          {
+            "name": "INF09_BellCarrier_Idle",
+            "has_motion": true,
+            "keyframes": 423,
+            "max_delta": 0.0762
+          },
+          {
+            "name": "INF09_BellCarrier_Run",
+            "has_motion": true,
+            "keyframes": 99,
+            "max_delta": 0.9274
+          },
+          {
+            "name": "INF09_BellCarrier_Stagger",
+            "has_motion": true,
+            "keyframes": 138,
+            "max_delta": 0.5493
+          },
+          {
+            "name": "INF09_BellCarrier_Walk",
+            "has_motion": true,
+            "keyframes": 153,
+            "max_delta": 0.6308
+          }
+        ],
+        "foot_slide_m": {},
+        "issues": [],
+        "warnings": []
+      },
+      "export_validation": {
+        "pass": true,
+        "file": "p5_inf09_bellcarrier.glb",
+        "size_bytes": 20450924,
+        "meshes": 10,
+        "materials": 15,
+        "embedded_images": 26,
+        "skins": 1,
+        "animations": [
+          "INF09_BellCarrier_Alert",
+          "INF09_BellCarrier_Attack",
+          "INF09_BellCarrier_Death",
+          "INF09_BellCarrier_GetUp",
+          "INF09_BellCarrier_Hit_Front",
+          "INF09_BellCarrier_Hit_Left",
+          "INF09_BellCarrier_Hit_Right",
+          "INF09_BellCarrier_Idle",
+          "INF09_BellCarrier_Run",
+          "INF09_BellCarrier_Stagger",
+          "INF09_BellCarrier_Walk"
+        ],
+        "reimport_ok": true,
+        "reimport_objs": 11,
+        "issues": [],
+        "warnings": []
+      },
+      "clips": [
+        "INF09_BellCarrier_Idle",
+        "INF09_BellCarrier_Alert",
+        "INF09_BellCarrier_Walk",
+        "INF09_BellCarrier_Run",
+        "INF09_BellCarrier_Attack",
+        "INF09_BellCarrier_Stagger",
+        "INF09_BellCarrier_Hit_Front",
+        "INF09_BellCarrier_Hit_Left",
+        "INF09_BellCarrier_Hit_Right",
+        "INF09_BellCarrier_Death",
+        "INF09_BellCarrier_GetUp"
+      ],
+      "glb": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/p5_inf09_bellcarrier.glb"
+    },
+    {
+      "id": "INF10_Shadow",
+      "label": "Shadow",
+      "mesh_validation": {
+        "pass": true,
+        "total_tris": 48172,
+        "mesh_count": 10,
+        "issues": [],
+        "warnings": [
+          "INF10_Shadow_Eyes_LOD0: 80 boundary/open edges (allowed open shell)",
+          "INF10_Shadow_Eyebrows_LOD0: 52 boundary/open edges (allowed open shell)",
+          "INF10_Shadow_Eyelashes_LOD0: 124 boundary/open edges (allowed open shell)",
+          "INF10_Shadow_Teeth_LOD0: 552 boundary/open edges (allowed open shell)",
+          "INF10_Shadow_Hair_LOD0: 2334 boundary/open edges (allowed open shell)"
+        ],
+        "details": [
+          {
+            "name": "INF10_Shadow_Body_LOD0",
+            "tris": 15480,
+            "dims_m": [
+              1.049,
+              1.072,
+              1.296
+            ],
+            "non_manifold": 162,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF10_Shadow_Eyes_LOD0",
+            "tris": 2040,
+            "dims_m": [
+              0.092,
+              0.042,
+              0.032
+            ],
+            "non_manifold": 80,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF10_Shadow_Eyebrows_LOD0",
+            "tris": 192,
+            "dims_m": [
+              0.113,
+              0.045,
+              0.015
+            ],
+            "non_manifold": 52,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF10_Shadow_Eyelashes_LOD0",
+            "tris": 368,
+            "dims_m": [
+              0.097,
+              0.032,
+              0.015
+            ],
+            "non_manifold": 124,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF10_Shadow_Teeth_LOD0",
+            "tris": 7120,
+            "dims_m": [
+              0.065,
+              0.085,
+              0.046
+            ],
+            "non_manifold": 552,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF10_Shadow_Tongue_LOD0",
+            "tris": 448,
+            "dims_m": [
+              0.052,
+              0.072,
+              0.028
+            ],
+            "non_manifold": 0,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF10_Shadow_Hair_LOD0",
+            "tris": 4108,
+            "dims_m": [
+              0.274,
+              0.678,
+              0.499
+            ],
+            "non_manifold": 2334,
+            "dup_verts": 1,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF10_Shadow_Garment0_male_elegantsuit01_LOD0",
+            "tris": 14956,
+            "dims_m": [
+              0.986,
+              1.015,
+              1.241
+            ],
+            "non_manifold": 276,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF10_Shadow_Boots_LOD0",
+            "tris": 3064,
+            "dims_m": [
+              0.543,
+              0.834,
+              0.386
+            ],
+            "non_manifold": 120,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "INF10_Shadow_EyePatch",
+            "tris": 396,
+            "dims_m": [
+              0.186,
+              0.197,
+              0.072
+            ],
+            "non_manifold": 0,
+            "dup_verts": 0,
+            "zero_area": 0,
+            "neg_volume": false,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      },
+      "tex_validation": {
+        "pass": true,
+        "material_count": 17,
+        "issues": [],
+        "warnings": [],
+        "materials": [
+          {
+            "name": "INF10_Shadow_Body_LOD0.body",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 9.1
+          },
+          {
+            "name": "INF10_Shadow_Body_LOD0.nipple",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 9.1
+          },
+          {
+            "name": "INF10_Shadow_Body_LOD0.lips",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 9.1
+          },
+          {
+            "name": "INF10_Shadow_Body_LOD0.fingernails",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 9.1
+          },
+          {
+            "name": "INF10_Shadow_Body_LOD0.toenails",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 9.1
+          },
+          {
+            "name": "INF10_Shadow_Body_LOD0.ears",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 9.1
+          },
+          {
+            "name": "INF10_Shadow_Body_LOD0.genitals",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 9.1
+          },
+          {
+            "name": "INF10_Shadow_Body_LOD0.high-poly",
+            "image_count": 1,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": false,
+              "Metallic": false,
+              "Normal": false,
+              "Emission Color": false
+            },
+            "approx_px_cm": 76.55
+          },
+          {
+            "name": "INF10_Shadow_Body_LOD0.eyebrow002",
+            "image_count": 2,
+            "max_res": 512,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": false,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 71.63
+          },
+          {
+            "name": "INF10_Shadow_Body_LOD0.eyelashes01",
+            "image_count": 1,
+            "max_res": 512,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": false,
+              "Metallic": false,
+              "Normal": false,
+              "Emission Color": false
+            },
+            "approx_px_cm": 95.97
+          },
+          {
+            "name": "INF10_Shadow_Body_LOD0.teeth_base",
+            "image_count": 1,
+            "max_res": 2048,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": false,
+              "Metallic": false,
+              "Normal": false,
+              "Emission Color": false
+            },
+            "approx_px_cm": 92.46
+          },
+          {
+            "name": "INF10_Shadow_Body_LOD0.tongue01",
+            "image_count": 1,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": false,
+              "Metallic": false,
+              "Normal": false,
+              "Emission Color": false
+            },
+            "approx_px_cm": 78.28
+          },
+          {
+            "name": "INF10_Shadow_Body_LOD0.long01",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 9.7
+          },
+          {
+            "name": "INF10_Shadow_Body_LOD0.male_elegantsuit01",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 5.31
+          },
+          {
+            "name": "INF10_Shadow_Body_LOD0.shoes06",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 22.17
+          },
+          {
+            "name": "MAT_ReflectivePatch",
+            "image_count": 4,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": true,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 28.65
+          },
+          {
+            "name": "MAT_BlackStrap",
+            "image_count": 3,
+            "max_res": 1024,
+            "missing": [],
+            "linked": {
+              "Base Color": true,
+              "Roughness": true,
+              "Metallic": false,
+              "Normal": true,
+              "Emission Color": false
+            },
+            "approx_px_cm": 28.65
+          }
+        ]
+      },
+      "rig_validation": {
+        "pass": true,
+        "bone_count": 53,
+        "unweighted_verts": 0,
+        "over_4_influences": 0,
+        "actions": [
+          {
+            "name": "INF10_Shadow_Alert",
+            "has_motion": true,
+            "keyframes": 153,
+            "max_delta": 0.8611
+          },
+          {
+            "name": "INF10_Shadow_Attack",
+            "has_motion": true,
+            "keyframes": 165,
+            "max_delta": 2.2553
+          },
+          {
+            "name": "INF10_Shadow_Death",
+            "has_motion": true,
+            "keyframes": 105,
+            "max_delta": 1.2876
+          },
+          {
+            "name": "INF10_Shadow_GetUp",
+            "has_motion": true,
+            "keyframes": 87,
+            "max_delta": 1.2876
+          },
+          {
+            "name": "INF10_Shadow_Hit_Front",
+            "has_motion": true,
+            "keyframes": 129,
+            "max_delta": 0.7318
+          },
+          {
+            "name": "INF10_Shadow_Hit_Left",
+            "has_motion": true,
+            "keyframes": 129,
+            "max_delta": 0.6456
+          },
+          {
+            "name": "INF10_Shadow_Hit_Right",
+            "has_motion": true,
+            "keyframes": 129,
+            "max_delta": 0.6456
+          },
+          {
+            "name": "INF10_Shadow_Idle",
+            "has_motion": true,
+            "keyframes": 423,
+            "max_delta": 0.0797
+          },
+          {
+            "name": "INF10_Shadow_Run",
+            "has_motion": true,
+            "keyframes": 99,
+            "max_delta": 0.9224
+          },
+          {
+            "name": "INF10_Shadow_Stagger",
+            "has_motion": true,
+            "keyframes": 138,
+            "max_delta": 0.7149
+          },
+          {
+            "name": "INF10_Shadow_Walk",
+            "has_motion": true,
+            "keyframes": 153,
+            "max_delta": 0.6277
+          }
+        ],
+        "foot_slide_m": {},
+        "issues": [],
+        "warnings": []
+      },
+      "export_validation": {
+        "pass": true,
+        "file": "p5_inf10_shadow.glb",
+        "size_bytes": 14859100,
+        "meshes": 10,
+        "materials": 14,
+        "embedded_images": 23,
+        "skins": 1,
+        "animations": [
+          "INF10_Shadow_Alert",
+          "INF10_Shadow_Attack",
+          "INF10_Shadow_Death",
+          "INF10_Shadow_GetUp",
+          "INF10_Shadow_Hit_Front",
+          "INF10_Shadow_Hit_Left",
+          "INF10_Shadow_Hit_Right",
+          "INF10_Shadow_Idle",
+          "INF10_Shadow_Run",
+          "INF10_Shadow_Stagger",
+          "INF10_Shadow_Walk"
+        ],
+        "reimport_ok": true,
+        "reimport_objs": 11,
+        "issues": [],
+        "warnings": []
+      },
+      "clips": [
+        "INF10_Shadow_Idle",
+        "INF10_Shadow_Alert",
+        "INF10_Shadow_Walk",
+        "INF10_Shadow_Run",
+        "INF10_Shadow_Attack",
+        "INF10_Shadow_Stagger",
+        "INF10_Shadow_Hit_Front",
+        "INF10_Shadow_Hit_Left",
+        "INF10_Shadow_Hit_Right",
+        "INF10_Shadow_Death",
+        "INF10_Shadow_GetUp"
+      ],
+      "glb": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/p5_inf10_shadow.glb"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "assets": [
+    {
+      "id": "ART20_ambulance",
+      "tris": 13176,
+      "tex_pass": true,
+      "exp_pass": true,
+      "glb": "p6_art20_ambulance.glb"
+    },
+    {
+      "id": "ART20_service_pickup",
+      "tris": 12812,
+      "tex_pass": true,
+      "exp_pass": true,
+      "glb": "p6_art20_service_pickup.glb"
+    },
+    {
+      "id": "ART20_flatbed_truck",
+      "tris": 14968,
+      "tex_pass": true,
+      "exp_pass": true,
+      "glb": "p6_art20_flatbed_truck.glb"
+    },
+    {
+      "id": "ART20_salvage_truck",
+      "tris": 14308,
+      "tex_pass": true,
+      "exp_pass": true,
+      "glb": "p6_art20_salvage_truck.glb"
+    }
+  ]
+}

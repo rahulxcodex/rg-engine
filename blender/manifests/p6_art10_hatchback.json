@@ -1,0 +1,827 @@
+{
+  "id": "ART10_Hatchback",
+  "mesh_validation": {
+    "pass": false,
+    "total_tris": 94246,
+    "mesh_count": 21,
+    "issues": [
+      "Total LOD0 tris 94246 < min target 120000"
+    ],
+    "warnings": [],
+    "details": [
+      {
+        "name": "ART10_Body_Chassis_LOD0",
+        "tris": 20088,
+        "dims_m": [
+          1.86,
+          4.348,
+          1.679
+        ],
+        "non_manifold": 1648,
+        "dup_verts": 684,
+        "zero_area": 0,
+        "neg_volume": false,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "ART10_Hood_LOD0",
+        "tris": 1136,
+        "dims_m": [
+          1.593,
+          1.085,
+          0.252
+        ],
+        "non_manifold": 0,
+        "dup_verts": 0,
+        "zero_area": 0,
+        "neg_volume": false,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "ART10_Hatch_LOD0",
+        "tris": 1664,
+        "dims_m": [
+          1.406,
+          0.508,
+          0.881
+        ],
+        "non_manifold": 0,
+        "dup_verts": 0,
+        "zero_area": 0,
+        "neg_volume": false,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "ART10_Door_FL_LOD0",
+        "tris": 2320,
+        "dims_m": [
+          0.382,
+          0.9,
+          1.139
+        ],
+        "non_manifold": 96,
+        "dup_verts": 0,
+        "zero_area": 0,
+        "neg_volume": false,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "ART10_Door_FR_LOD0",
+        "tris": 2368,
+        "dims_m": [
+          0.382,
+          0.9,
+          1.139
+        ],
+        "non_manifold": 96,
+        "dup_verts": 0,
+        "zero_area": 0,
+        "neg_volume": false,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "ART10_Door_RL_LOD0",
+        "tris": 1504,
+        "dims_m": [
+          0.266,
+          0.74,
+          1.139
+        ],
+        "non_manifold": 96,
+        "dup_verts": 0,
+        "zero_area": 0,
+        "neg_volume": false,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "ART10_Door_RR_LOD0",
+        "tris": 1504,
+        "dims_m": [
+          0.266,
+          0.74,
+          1.139
+        ],
+        "non_manifold": 96,
+        "dup_verts": 0,
+        "zero_area": 0,
+        "neg_volume": false,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "ART10_EngineBay_LOD0",
+        "tris": 1496,
+        "dims_m": [
+          1.48,
+          0.743,
+          0.515
+        ],
+        "non_manifold": 144,
+        "dup_verts": 0,
+        "zero_area": 0,
+        "neg_volume": false,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "ART10_Interior_LOD0",
+        "tris": 2428,
+        "dims_m": [
+          1.42,
+          2.645,
+          1.14
+        ],
+        "non_manifold": 0,
+        "dup_verts": 0,
+        "zero_area": 0,
+        "neg_volume": false,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "ART10_SteeringWheel_LOD0",
+        "tris": 1120,
+        "dims_m": [
+          0.408,
+          0.236,
+          0.404
+        ],
+        "non_manifold": 0,
+        "dup_verts": 0,
+        "zero_area": 0,
+        "neg_volume": false,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "ART10_GaugeCluster_LOD0",
+        "tris": 2,
+        "dims_m": [
+          0.34,
+          0.024,
+          0.138
+        ],
+        "non_manifold": 4,
+        "dup_verts": 0,
+        "zero_area": 0,
+        "neg_volume": false,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "ART10_Wiper_L_LOD0",
+        "tris": 60,
+        "dims_m": [
+          0.44,
+          0.046,
+          0.016
+        ],
+        "non_manifold": 0,
+        "dup_verts": 0,
+        "zero_area": 0,
+        "neg_volume": false,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "ART10_Wiper_R_LOD0",
+        "tris": 60,
+        "dims_m": [
+          0.44,
+          0.046,
+          0.016
+        ],
+        "non_manifold": 0,
+        "dup_verts": 0,
+        "zero_area": 0,
+        "neg_volume": false,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "ART10_Wheel_FL_LOD0",
+        "tris": 12600,
+        "dims_m": [
+          0.209,
+          0.633,
+          0.633
+        ],
+        "non_manifold": 0,
+        "dup_verts": 0,
+        "zero_area": 0,
+        "neg_volume": false,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "ART10_Wheel_FR_LOD0",
+        "tris": 12600,
+        "dims_m": [
+          0.209,
+          0.633,
+          0.633
+        ],
+        "non_manifold": 0,
+        "dup_verts": 0,
+        "zero_area": 0,
+        "neg_volume": false,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "ART10_Wheel_RL_LOD0",
+        "tris": 12600,
+        "dims_m": [
+          0.209,
+          0.633,
+          0.633
+        ],
+        "non_manifold": 0,
+        "dup_verts": 0,
+        "zero_area": 0,
+        "neg_volume": false,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "ART10_Wheel_RR_LOD0",
+        "tris": 12600,
+        "dims_m": [
+          0.209,
+          0.633,
+          0.633
+        ],
+        "non_manifold": 0,
+        "dup_verts": 0,
+        "zero_area": 0,
+        "neg_volume": false,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "ART10_Susp_FL_LOD0",
+        "tris": 2024,
+        "dims_m": [
+          0.444,
+          0.323,
+          0.557
+        ],
+        "non_manifold": 16,
+        "dup_verts": 0,
+        "zero_area": 0,
+        "neg_volume": false,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "ART10_Susp_FR_LOD0",
+        "tris": 2024,
+        "dims_m": [
+          0.444,
+          0.323,
+          0.557
+        ],
+        "non_manifold": 16,
+        "dup_verts": 0,
+        "zero_area": 0,
+        "neg_volume": false,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "ART10_Susp_RL_LOD0",
+        "tris": 2024,
+        "dims_m": [
+          0.444,
+          0.323,
+          0.557
+        ],
+        "non_manifold": 16,
+        "dup_verts": 0,
+        "zero_area": 0,
+        "neg_volume": false,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "ART10_Susp_RR_LOD0",
+        "tris": 2024,
+        "dims_m": [
+          0.444,
+          0.323,
+          0.557
+        ],
+        "non_manifold": 16,
+        "dup_verts": 0,
+        "zero_area": 0,
+        "neg_volume": false,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "tex_validation": {
+    "pass": true,
+    "material_count": 25,
+    "issues": [],
+    "warnings": [],
+    "materials": [
+      {
+        "name": "MAT_CarPaint_Slate",
+        "image_count": 4,
+        "max_res": 1024,
+        "missing": [],
+        "linked": {
+          "Base Color": true,
+          "Roughness": true,
+          "Metallic": true,
+          "Normal": true,
+          "Emission Color": false
+        },
+        "approx_px_cm": 8.52
+      },
+      {
+        "name": "MAT_CarTrimBlack",
+        "image_count": 4,
+        "max_res": 1024,
+        "missing": [],
+        "linked": {
+          "Base Color": true,
+          "Roughness": true,
+          "Metallic": true,
+          "Normal": true,
+          "Emission Color": false
+        },
+        "approx_px_cm": 8.52
+      },
+      {
+        "name": "MAT_CarUndercarriage",
+        "image_count": 3,
+        "max_res": 2048,
+        "missing": [],
+        "linked": {
+          "Base Color": true,
+          "Roughness": true,
+          "Metallic": false,
+          "Normal": true,
+          "Emission Color": false
+        },
+        "approx_px_cm": 17.03
+      },
+      {
+        "name": "MAT_CarAlloyRim",
+        "image_count": 4,
+        "max_res": 1024,
+        "missing": [],
+        "linked": {
+          "Base Color": true,
+          "Roughness": true,
+          "Metallic": true,
+          "Normal": true,
+          "Emission Color": false
+        },
+        "approx_px_cm": 8.52
+      },
+      {
+        "name": "MAT_CarChrome",
+        "image_count": 4,
+        "max_res": 1024,
+        "missing": [],
+        "linked": {
+          "Base Color": true,
+          "Roughness": true,
+          "Metallic": true,
+          "Normal": true,
+          "Emission Color": false
+        },
+        "approx_px_cm": 8.52
+      },
+      {
+        "name": "MAT_CarEngineAlu",
+        "image_count": 4,
+        "max_res": 1024,
+        "missing": [],
+        "linked": {
+          "Base Color": true,
+          "Roughness": true,
+          "Metallic": true,
+          "Normal": true,
+          "Emission Color": false
+        },
+        "approx_px_cm": 8.52
+      },
+      {
+        "name": "MAT_CarExhaust",
+        "image_count": 3,
+        "max_res": 2048,
+        "missing": [],
+        "linked": {
+          "Base Color": true,
+          "Roughness": true,
+          "Metallic": false,
+          "Normal": true,
+          "Emission Color": false
+        },
+        "approx_px_cm": 17.03
+      },
+      {
+        "name": "MAT_CarHeadlight",
+        "image_count": 3,
+        "max_res": 1024,
+        "missing": [],
+        "linked": {
+          "Base Color": true,
+          "Roughness": true,
+          "Metallic": false,
+          "Normal": true,
+          "Emission Color": false
+        },
+        "approx_px_cm": 8.52
+      },
+      {
+        "name": "MAT_CarTaillight",
+        "image_count": 3,
+        "max_res": 1024,
+        "missing": [],
+        "linked": {
+          "Base Color": true,
+          "Roughness": true,
+          "Metallic": false,
+          "Normal": true,
+          "Emission Color": false
+        },
+        "approx_px_cm": 8.52
+      },
+      {
+        "name": "MAT_CarAmber",
+        "image_count": 3,
+        "max_res": 1024,
+        "missing": [],
+        "linked": {
+          "Base Color": true,
+          "Roughness": true,
+          "Metallic": false,
+          "Normal": true,
+          "Emission Color": false
+        },
+        "approx_px_cm": 8.52
+      },
+      {
+        "name": "MAT_CarGlass",
+        "image_count": 3,
+        "max_res": 1024,
+        "missing": [],
+        "linked": {
+          "Base Color": true,
+          "Roughness": true,
+          "Metallic": false,
+          "Normal": true,
+          "Emission Color": false
+        },
+        "approx_px_cm": 8.52
+      },
+      {
+        "name": "MAT_CarDashPolymer",
+        "image_count": 3,
+        "max_res": 1024,
+        "missing": [],
+        "linked": {
+          "Base Color": true,
+          "Roughness": true,
+          "Metallic": false,
+          "Normal": true,
+          "Emission Color": false
+        },
+        "approx_px_cm": 9.14
+      },
+      {
+        "name": "MAT_CarGlassCracked",
+        "image_count": 4,
+        "max_res": 1024,
+        "missing": [],
+        "linked": {
+          "Base Color": true,
+          "Roughness": true,
+          "Metallic": true,
+          "Normal": true,
+          "Emission Color": false
+        },
+        "approx_px_cm": 9.14
+      },
+      {
+        "name": "MAT_CarBatteryCell",
+        "image_count": 3,
+        "max_res": 1024,
+        "missing": [],
+        "linked": {
+          "Base Color": true,
+          "Roughness": true,
+          "Metallic": false,
+          "Normal": true,
+          "Emission Color": false
+        },
+        "approx_px_cm": 20.2
+      },
+      {
+        "name": "MAT_CarCopper",
+        "image_count": 4,
+        "max_res": 1024,
+        "missing": [],
+        "linked": {
+          "Base Color": true,
+          "Roughness": true,
+          "Metallic": true,
+          "Normal": true,
+          "Emission Color": false
+        },
+        "approx_px_cm": 20.2
+      },
+      {
+        "name": "MAT_CarPaperNote",
+        "image_count": 3,
+        "max_res": 1024,
+        "missing": [],
+        "linked": {
+          "Base Color": true,
+          "Roughness": true,
+          "Metallic": false,
+          "Normal": true,
+          "Emission Color": false
+        },
+        "approx_px_cm": 20.2
+      },
+      {
+        "name": "MAT_CarCaliper",
+        "image_count": 4,
+        "max_res": 1024,
+        "missing": [],
+        "linked": {
+          "Base Color": true,
+          "Roughness": true,
+          "Metallic": true,
+          "Normal": true,
+          "Emission Color": false
+        },
+        "approx_px_cm": 20.2
+      },
+      {
+        "name": "MAT_CarSeatLeather",
+        "image_count": 3,
+        "max_res": 2048,
+        "missing": [],
+        "linked": {
+          "Base Color": true,
+          "Roughness": true,
+          "Metallic": false,
+          "Normal": true,
+          "Emission Color": false
+        },
+        "approx_px_cm": 32.45
+      },
+      {
+        "name": "MAT_CarSeatCoat",
+        "image_count": 4,
+        "max_res": 2048,
+        "missing": [],
+        "linked": {
+          "Base Color": true,
+          "Roughness": true,
+          "Metallic": true,
+          "Normal": true,
+          "Emission Color": false
+        },
+        "approx_px_cm": 32.45
+      },
+      {
+        "name": "MAT_CarCarpet",
+        "image_count": 3,
+        "max_res": 2048,
+        "missing": [],
+        "linked": {
+          "Base Color": true,
+          "Roughness": true,
+          "Metallic": false,
+          "Normal": true,
+          "Emission Color": false
+        },
+        "approx_px_cm": 32.45
+      },
+      {
+        "name": "MAT_CarGaugeCluster",
+        "image_count": 1,
+        "max_res": 1024,
+        "missing": [],
+        "linked": {
+          "Base Color": true,
+          "Roughness": false,
+          "Metallic": false,
+          "Normal": false,
+          "Emission Color": true
+        },
+        "approx_px_cm": 46.93
+      },
+      {
+        "name": "MAT_CarTireTread",
+        "image_count": 3,
+        "max_res": 1024,
+        "missing": [],
+        "linked": {
+          "Base Color": true,
+          "Roughness": true,
+          "Metallic": false,
+          "Normal": true,
+          "Emission Color": false
+        },
+        "approx_px_cm": 19.5
+      },
+      {
+        "name": "MAT_CarTireMuddy",
+        "image_count": 3,
+        "max_res": 1024,
+        "missing": [],
+        "linked": {
+          "Base Color": true,
+          "Roughness": true,
+          "Metallic": false,
+          "Normal": true,
+          "Emission Color": false
+        },
+        "approx_px_cm": 19.5
+      },
+      {
+        "name": "MAT_CarBrakeDisc",
+        "image_count": 4,
+        "max_res": 1024,
+        "missing": [],
+        "linked": {
+          "Base Color": true,
+          "Roughness": true,
+          "Metallic": true,
+          "Normal": true,
+          "Emission Color": false
+        },
+        "approx_px_cm": 21.94
+      },
+      {
+        "name": "MAT_CarCoilSpring",
+        "image_count": 4,
+        "max_res": 1024,
+        "missing": [],
+        "linked": {
+          "Base Color": true,
+          "Roughness": true,
+          "Metallic": true,
+          "Normal": true,
+          "Emission Color": false
+        },
+        "approx_px_cm": 21.94
+      }
+    ]
+  },
+  "rig_validation": {
+    "pass": true,
+    "bone_count": 19,
+    "unweighted_verts": 0,
+    "over_4_influences": 0,
+    "actions": [
+      {
+        "name": "ART10_Hatchback_Accel_Squat",
+        "has_motion": true,
+        "keyframes": 18,
+        "max_delta": 0.0559
+      },
+      {
+        "name": "ART10_Hatchback_Brake_Dive",
+        "has_motion": true,
+        "keyframes": 18,
+        "max_delta": 0.0628
+      },
+      {
+        "name": "ART10_Hatchback_Bump_Track",
+        "has_motion": true,
+        "keyframes": 90,
+        "max_delta": 12.5664
+      },
+      {
+        "name": "ART10_Hatchback_Idle",
+        "has_motion": true,
+        "keyframes": 36,
+        "max_delta": 0.004
+      },
+      {
+        "name": "ART10_Hatchback_Open_All_Mechanics",
+        "has_motion": true,
+        "keyframes": 66,
+        "max_delta": 1.1868
+      },
+      {
+        "name": "ART10_Hatchback_Steer_Sweep",
+        "has_motion": true,
+        "keyframes": 45,
+        "max_delta": 4.1888
+      }
+    ],
+    "foot_slide_m": {},
+    "issues": [],
+    "warnings": []
+  },
+  "export_validation": {
+    "pass": true,
+    "file": "p6_art10_west_road_hatchback.glb",
+    "size_bytes": 61019848,
+    "meshes": 21,
+    "materials": 25,
+    "embedded_images": 70,
+    "skins": 1,
+    "animations": [
+      "ART10_Hatchback_Accel_Squat",
+      "ART10_Hatchback_Brake_Dive",
+      "ART10_Hatchback_Bump_Track",
+      "ART10_Hatchback_Idle",
+      "ART10_Hatchback_Open_All_Mechanics",
+      "ART10_Hatchback_Steer_Sweep"
+    ],
+    "reimport_ok": true,
+    "reimport_objs": 23,
+    "issues": [],
+    "warnings": []
+  },
+  "clips": [
+    "ART10_Hatchback_Idle",
+    "ART10_Hatchback_Bump_Track",
+    "ART10_Hatchback_Open_All_Mechanics",
+    "ART10_Hatchback_Brake_Dive",
+    "ART10_Hatchback_Accel_Squat",
+    "ART10_Hatchback_Steer_Sweep"
+  ],
+  "glb": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/p6_art10_west_road_hatchback.glb"
+}
