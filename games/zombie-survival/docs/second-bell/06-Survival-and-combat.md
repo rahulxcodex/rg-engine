@@ -9,7 +9,7 @@ Wake at a cot. Read the forecast and roster. Carry two long weapons, the P15, on
 | Resource | Behavior and feedback | Escape from scarcity |
 |---|---|---|
 | Health and plate | 100 health. Begin at 25 shield. A hit deducts up to 75% of its value from shield first, rounding down. No passive healing above 25. | Quiet breath restores to 25 after ten safe seconds. A cot restores health after one ration. A medic clears a serious wound once per visit. |
-| Wounds | A grapple or severe fall can cause one bleeding wound. Lose 1 HP per 4 s to a floor of 20. Holding pressure for 6 s stops the drain. | Wraps take 2 s. A bite leaves a visible bandage and a stamina penalty until treated. No irreversible infection timer. |
+| Wounds | A grapple or severe fall can cause one bleeding wound. Lose 1 HP per 4 s to a floor of 20. Holding pressure for 6 s stops the drain. | Wraps take 2 s. A bite leaves a visible bandage and a stamina penalty until treated. Lev is immune to turning. Treat the wound and its stamina penalty. |
 | Stamina | 360 ticks, drain 1 per sprint tick, recover 2 per ordinary tick. At zero keep walking. A shove costs 60. | Boost lasts 900 ticks. Stamina doesn’t drain on sprint while active. Winded breathing is captioned. |
 | Food and water | Start at 100 each. Per ten active minutes lose 6 food and 9 water. Below 25 lose 15% recovery speed per depleted bar. | At zero retain basic combat. Ration +45, safe water +55. Free meal and refill at every staffed refuge once per visit. |
 | Wet and cold | Exposure rises 1 per 10 s in cold rain, drops 2 per 10 s under cover. At 70/100 hands sway 20% more. | Dry by a stove for one minute or use a heating sachet. Show visible breath, a sleeve shake and a muted meter. |
@@ -121,7 +121,7 @@ Use depot tickets. One salvage bundle earns 4, a side story 12. Buy a ration for
 
 ## Skills learned by doing
 
-Award one training mark on each even-numbered mission through M24, for twelve total. Spend one per step in order within a discipline. A rested refit at any workbench returns all marks without cost. Optional stories grant people, routes and tools. No levels on weapons or districts.
+Award one training mark on each even-numbered mission through M24, for twelve total. Spend one per step in order within a discipline. Refit free at a rested bench. Optional jobs still grant people, routes and tools. Weapons and districts have no levels. Spend fragment facets separately on Resonance (pages 73-80).
 
 | Track | First and second marks | Third and fourth marks |
 |---|---|---|

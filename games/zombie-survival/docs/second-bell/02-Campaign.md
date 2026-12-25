@@ -4,13 +4,13 @@
 
 ## M01   /   Take a number    ·    I1–I2    ·    45 min
 
-10 · Play the opening on West Road. 10 · Search intake by wristband number and free Inez through the linen hatch. 15 · Cross to the helipad through the parked cars or the drainage dip. Use a horn to split a group as Inez carries the case. 10 · Wind the field phone and compare its voice with Lev’s badge. The same message is running on three lines.
+10 · Play the opening on West Road. 10 · Search intake by wristband number and free Inez through the linen hatch. Lift the wristband. R01 jumps into Lev’s palm and a distant tray buckles. Grant Knock. 15 · Cross to the helipad through the parked cars or the drainage dip. Use a horn to split a group as Inez carries the case. 10 · Wind the field phone and compare its voice with Lev’s badge. The same message is running on three lines.
 
 Inez gives the pocket receiver and marks a dry cot. A blocked hatch opens from the pharmacy. A lost case turns up under the intake desk. Preserve the horn’s last crowd position.
 
 ## M02   /   Dead air    ·    I2–I4    ·    55 min
 
-10 · Read the chalk weather board with line worker Deni. 15 · Follow a grounded cable through gardens, raising it or crawling under three blind windows. 20 · Test two speakers while salvaging their route plates. Steer walkers away from a man on a ladder. 10 · Isolate the loop locally. The voice restarts from the ration hall.
+10 · Read the chalk weather board with line worker Deni. The line is dead but Lev feels it ring. Deni marks the meteorite’s path. 15 · Follow a grounded cable through gardens, raising it or crawling under three blind windows. 20 · Test two speakers while salvaging their route plates. Steer walkers away from a man on a ladder. 10 · Isolate the loop locally. The voice restarts from the ration hall.
 
 Issue the two-channel patch lead. A failed diversion strands Deni on the roof until the player opens the adjoining attic. His repair lesson comes over radio either way.
 
@@ -30,7 +30,7 @@ Record POWER. Inez or Nara gives the first workshop key. A missed roof crossing 
 
 ## M05   /   A bell with no rope    ·    I3–J2–K1    ·    55 min
 
-10 · Track two metallic taps from the laundry. 15 · Silence loose gutters to hear the real reply. 20 · Descend a coal chute, crossing an occupied service tunnel by timing blows on a pipe. 10 · Find a brass second-shift token wired onto the other end. Lev knows the stamped initials.
+10 · Track two metallic taps from the laundry. 15 · Silence loose gutters to hear the real reply. The last gutter hides R02. Its scrape differs from Ana’s taps. 20 · Descend a coal chute, crossing an occupied service tunnel by timing blows on a pipe. 10 · Find a brass second-shift token wired onto the other end. Lev knows the stamped initials.
 
 Grant the pipe striker. A hearing-independent vibration line shows both beats. If the tunnel fills, climb a fixed ladder to the ticket office. The first tap on return is now answered.
 
@@ -62,7 +62,7 @@ Earn fixed mooring crossings. Beaching the boat returns the player to the neares
 
 ## M10   /   In the hold    ·    L2–L3    ·    60 min
 
-10 · Talk a dock guard into opening the salvage cage or reach its skylight. 20 · Traverse the grounded boat from cabin to bilge, lifting a hatch for light. 20 · Identify the first waders by bubbles and salvage the sealed transfer book. 10 · Press its clean pages against the glass.
+10 · Talk a dock guard into opening the salvage cage or reach its skylight. 20 · Traverse the grounded boat from cabin to bilge, lifting a hatch for light. 20 · Identify the first waders by bubbles and salvage the sealed transfer book. Inez reads the first fever log. Only Lev stayed human on his intake sheet. A compass points to R03. 10 · Press its clean pages against the glass.
 
 Reveal the boat never moved. Ota gives a line launcher for marked crossings. Being pulled under washes Lev into the dry engine room with a wound and a ladder back.
 
@@ -82,7 +82,7 @@ Save after the first mooring. If the chain snaps use the pontoon’s inspection 
 
 ## M13   /   Paper mill    ·    H1–H2    ·    50 min
 
-10 · Locate the convoy by lamp socket. 15 · Follow a roll of spoiled passenger forms across a shuttered floor. 15 · Stop and restart press rollers to separate listeners from their flock. 10 · Feed a clean strip into the impression drum. The order originated at the civic hall.
+10 · Locate the convoy by lamp socket. 15 · Follow a roll of spoiled passenger forms across a shuttered floor. 15 · Stop and restart press rollers to separate listeners from their flock. A crescent dent leads to R04 in the inspection drum. 10 · Feed a clean strip into the impression drum. The order originated at the civic hall.
 
 Unlock carbon copies for evidence. A jammed press yields a readable negative on its pad. Supervisor Bela recognizes Ana’s countermark.
 
@@ -100,7 +100,7 @@ Unlock the public seat board. If stopped at the dining room, surrender the crate
 
 ## M16   /   Public hearing    ·    F2–F4    ·    70 min
 
-15 · Set chairs to break long sight lines before the meeting. 15 · Read both manifests in a hall with a live induction loop. 25 · Contain B03, the Usher, when the loop calls the dead through the stalls. 15 · Hear Ana’s full roll of 24 over the restored wire. Choose to publish the names or seal them for now.
+15 · Set chairs to break long sight lines before the meeting. 15 · Read both manifests in a hall with a live induction loop. 25 · Contain B03, the Usher, when the loop calls the dead through the stalls. 15 · Hear Ana’s full roll of 24 over the restored wire. Choose to publish the names or seal them for now. Show the dented tray or put it away before the roll call.
 
 Record NAMES. Secure a gallery access plan and the service rifle. Restart the hearing from the last witness, preserving every statement. The crowd responds with either handwritten signs or suspicious silence.
 
@@ -108,7 +108,7 @@ Record NAMES. Secure a gallery access plan and the service rifle. Restart the he
 
 ## M17   /   Chalk country    ·    F4–E1–E2    ·    50 min
 
-10 · Meet quarry surveyor Kim beneath the spoil heaps. 15 · Walk a sight line through a pine stand and set a mirror. 15 · Use the reflected beam to spot the old gallery trail past a field of sleepers. 10 · Trace boot chalk on the survey table. The trail ends high above a recent slide.
+10 · Meet quarry surveyor Kim beneath the spoil heaps. 15 · Walk a sight line through a pine stand and set a mirror. Kim aligns the fall scars. A stray glint marks R05. 15 · Use the reflected beam to spot the old gallery trail past a field of sleepers. 10 · Trace boot chalk on the survey table. The trail ends high above a recent slide.
 
 Gain the survey lens and a route to the quarry rim. If the sleepers wake, retreat up the scree using the anchored handrail. Rain reveals the same chalk beneath the ledge.
 
@@ -120,7 +120,7 @@ Unlock a lift shortcut. A tipped cradle leaves a usable escape ladder. Ana instr
 
 ## M19   /   Leave it here    ·    E4–A1–A2    ·    60 min
 
-10 · Hand the radio to Kim. 20 · Pick a way up the service galleries by airflow, touch and stripes. 15 · Move between two pairs of deafening extractor fans without stirring the ceiling roost. 15 · Stand at the grille with Ana, match the token halves and feed a dry line through.
+10 · Hand the radio to Kim. The vibration stays with Lev. Ana still wants the token. 20 · Pick a way up the service galleries by airflow, touch and stripes. 15 · Move between two pairs of deafening extractor fans without stirring the ceiling roost. 15 · Stand at the grille with Ana, match the token halves and feed a dry line through.
 
 Establish the first secure supply hatch. Losing the stripes reveals a trail of soup tins. The player sees all 24 at dinner as one group for the first time.
 
@@ -134,13 +134,13 @@ Move the workers to shelter under Ana’s care and restore the receiver. A misse
 
 ## M21   /   Lunch for a ghost    ·    A3–A4–B1    ·    50 min
 
-10 · Carry a meal tray to Ana’s former listening post. 10 · Rebuild its view of the valley with the survey lens. 20 · Follow an answering call through a cable station, using a toolbox on the empty chair to reveal a recorder. 10 · Listen to the lead-in of Lev’s original message.
+10 · Carry a meal tray to Ana’s former listening post. A scrape under the empty chair marks R06. 10 · Rebuild its view of the valley with the survey lens. 20 · Follow an answering call through a cable station, using a toolbox on the empty chair to reveal a recorder. 10 · Listen to the lead-in of Lev’s original message.
 
 Obtain the master spool. A dropped box can be replaced with a fixed sandbag. Ana asks why Lev stopped speaking after the word “clear.”
 
 ## M22   /   Room tone    ·    B1–B3    ·    70 min
 
-15 · Escort archivist Sal to a soundproofed forest studio. 20 · Find three pieces of a cut tape in the trash carousel by date and grease pencil. 20 · Reassemble the phrase while watching a crowd through the double glass. 15 · Play it for Ana. Admit making the cut publicly or send only her a copy.
+15 · Escort archivist Sal to a soundproofed forest studio. 20 · Find three pieces of a cut tape in the trash carousel by date and grease pencil. 20 · Reassemble the phrase while watching a crowd through the double glass. 15 · Play it for Ana. Admit making the cut publicly or send only her a copy. Lev opens his scarred hand. He cannot take the words back.
 
 Record VOICE. Give Sal a duplicate for preservation. If the glass breaks, finish at the remote editing booth with captions. The complete instruction is now visible on every route card.
 
@@ -160,7 +160,7 @@ Issue descent gear for marked drops. The model has a relief duplicate on the wal
 
 ## M25   /   Thin blue line    ·    C4–D1–D2    ·    60 min
 
-15 · Walk the crest with engineer Rafi and count pressure flags. 15 · Get below a line of swinging counterweights by moving on the slack stroke. 20 · Seal the bypass through a noisy local wheel or two remote gates. 10 · Test how long the backup bus can feed the railway.
+15 · Walk the crest with engineer Rafi and count pressure flags. 15 · Get below a line of swinging counterweights by moving on the slack stroke. A contrary flag marks R07. Lev cannot hold the cable up. 20 · Seal the bypass through a noisy local wheel or two remote gates. 10 · Test how long the backup bus can feed the railway.
 
 Unlock crest travel. The sealed bypass protects the yard but draws sleepers out of the valve hall. A failed wheel breaks free and opens the lower controls.
 
@@ -186,7 +186,7 @@ The hot shop becomes traversable and the coil carbine case opens. A dropped coup
 
 ## M29   /   Party line    ·    H1–G4–G3    ·    55 min
 
-10 · Pick out a second voice on a supervised call. 20 · Cross occupied balconies to find a spare receiver without breaking the line. 15 · Play the intercepted order to a family offered the same seat as another. 10 · Decide whether to give them the original tag or leave it as evidence.
+10 · Pick out a second voice on a supervised call. 20 · Cross occupied balconies to find a spare receiver without breaking the line. A loose insulator hides R08. Resonance cannot recover speech. 15 · Play the intercepted order to a family offered the same seat as another. 10 · Decide whether to give them the original tag or leave it as evidence.
 
 The family sends a delegate either way. Giving the tag earns a guide through M30. Keeping it puts a document on the hearing table. A cut line leaves a carbon order in the receiver.
 
@@ -225,7 +225,7 @@ Grant the ridge store. An exposed shelter gets a second perimeter of noise traps
 
 ## M35   /   A sound check    ·    A4–B2–B4    ·    60 min
 
-10 · Test the lookout’s echo. 20 · Traverse the telephone forest following the gap between two false signals. 20 · Point three horns at the empty limestone bowl and watch the dead move out of the rail corridor. 10 · Discover the original all-clear is overriding every remote switch.
+10 · Test the lookout’s echo. 20 · Traverse the telephone forest following the gap between two false signals. 20 · Point three horns at the empty limestone bowl and watch the dead move out of the rail corridor. A broken shadow points to R09 in a burned pine. 10 · Discover the original all-clear is overriding every remote switch.
 
 Earn one coordinated district diversion for M39. A misplaced horn can be turned from below. Mark the safe edge of the bowl for the next group.
 
@@ -245,18 +245,18 @@ Open transfers between the rail, ridge and cable staging points. The empty test 
 
 ## M38   /   Last requests    ·    D1–D3–D4    ·    60 min
 
-10 · Meet the elected authority. 15 · Walk the valve hall to isolate public and service lines. 20 · Play a final answer from each group and set the speaker order using the completed map. 15 · Print the muster plan, inspect the consequences and choose when to proceed.
+10 · Meet the elected authority. 15 · Walk the valve hall to isolate public and service lines. 20 · Play a final answer from each group and set the speaker order using the completed map. 15 · Print the muster plan, inspect the consequences and choose when to proceed. List missed fragments and preview the final loadout before confirming.
 
 Write a permanent return save only after confirmation. Allow indefinite free travel before it. At commitment freeze side outcomes, issue a minimum field kit and put both escorts on standby. No departure has yet been chosen.
 
 ## M39   /   The voice of Karst    ·    D4–D2–D1    ·    75 min
 
-15 · Enter the relay under the crest and find the master playing on a mechanical loop. 15 · Interrupt it at a pause, drawing the crowd into the empty bowl. 30 · Fight B08, the Choir, from the gantries to the bell platform. 15 · Disconnect Lev’s voice by hand. Ana rings from the far end. The train signal finally clears.
+15 · Enter the relay under the crest and find the master playing on a mechanical loop. 15 · Interrupt it at a pause, drawing the crowd into the empty bowl. 30 · Fight B08, the Choir, from the gantries to the bell platform. Use powers on loose pursuers or take the high walkway. Only the team can signal. 15 · Disconnect Lev’s voice by hand. Ana rings from the far end. The train signal finally clears.
 
 Commit the quiet valley and start escorted travel back to the platforms. If the bell line is lost use the visible semaphore. Restore boss phase, prior commitments and the party’s actual stock together.
 
 ## M40   /   Count them out    ·    D1–K2–I1    ·    55 min
 
-10 · Travel with the escort and read the chalkboard. 15 · Confirm a departure, then route the two groups to train and ridge or operate the cable in three loads by radio. 15 · Carry out the selected departure’s personal errand. 15 · Return to the clinic for the final playable minute, its changed rooms and acknowledgements.
+10 · Travel with the escort and read the chalkboard. 15 · Confirm a departure, then route the two groups to train and ridge or operate the cable in three loads by radio. 15 · Carry out the selected departure’s personal errand. 15 · Return to the clinic for the final playable minute, its changed rooms and acknowledgements. Leave the sliver quiet. Tap the cup by hand and wait for a living reply.
 
 No surprise attack after confirmation. An accessible hold or a single press seals the doors. Resume from the chosen branch if interrupted. Save the ending separately from M38.

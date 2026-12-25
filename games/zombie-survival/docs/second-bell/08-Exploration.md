@@ -2,7 +2,7 @@
 
 ## A trail for players who look twice
 
-The twelve named secrets and twelve small jokes are the complete authored district set. The atlas gives each trigger, location and result. The first completed secret reveals the outline of a hand punch in the journal. Each subsequent secret punches its own district letter. At twelve, place the journal against the backlit seat board in K2. Light through the holes outlines the route from I1 to A2. Trace it in either direction to open Bo’s top drawer.
+Keep the twelve named secrets and twelve small jokes on their own register. The [fragment trail](Fragments.csv) has separate clues and grants. It neither consumes nor awards journal punches. The atlas gives each trigger, location and result. The first completed secret reveals the outline of a hand punch in the journal. Each subsequent secret punches its own district letter. At twelve, place the journal against the backlit seat board in K2. Light through the holes outlines the route from I1 to A2. Trace it in either direction to open Bo’s top drawer.
 
 Inside is a table recording who first answered the bell in each district. Let the player read all twelve names aloud over a silent PA as a closing dedication. Award a cosmetic brass receiver grille and the title “Present.” The names are those of the twelve staff at the district desks, in order from A to L. Tavi, Sal, Eda, Rafi, Kim, Pavel, Min, Bela, Inez, Nara, Bo and Ota. This discovery never changes seating eligibility.
 

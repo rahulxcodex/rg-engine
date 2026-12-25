@@ -2,9 +2,9 @@
 
 > DEADZONE   /   SECOND BELL     ·     A solo first-person survival campaign in Karst Valley
 
-Six days after the dead rose, an all-clear sends a crowd of them straight through a clinic door. Behind the shutter, someone pulls a cord connected to an old tin cup. Two taps. The dead pause. A second cup answers across the street.
+Six days after a meteorite struck Karst Valley and the dead rose, an all-clear sends a crowd of them straight through a clinic door. Behind the shutter, someone pulls a cord connected to an old tin cup. Two taps. The dead pause. A second cup answers across the street.
 
-You are Lev Orra, the dispatcher who recorded the all-clear. You know how to make a valley listen. For the next forty hours you have to learn when to shut up.
+You are Lev Orra, the dispatcher who recorded the all-clear. You survived the fever. Now the sliver under your cuff can make metal ring across a room. You still have to learn when to shut up.
 
 ## The decision that carries the game
 
@@ -47,7 +47,7 @@ Playtest the five acts separately with returning and new players. Log active sec
 
 ## The fixed history
 
-On day zero, patients who died during the storm got back up. Every subsequent death risks a return. A bite is a serious wound. Nobody knows why the dead walk. They do not speak or recognize family. They repeat learned movements and pursue vibration and sound. Any apparent answer from a zombie has a physical explanation. The two taps always come from living people or from something the player can inspect.
+On day zero, a meteorite broke apart over the quarry during the storm. It brought fall fever, a virus that turned the first victims into zombies. Later deaths still risk a return. Lev is immune to turning. A sliver lodged in his arm gave him Resonance, the power to redirect vibration. Other fragments strengthen it. Bites still wound him. The dead follow noise and repeat familiar motions. Only the living can answer two taps on purpose.
 
 On day one, civil controller Oren Saye reserved one sealed rail coach and its 48 places for the registered shelter. Twenty-four night workers in the spill galleries were marked transferred on paper. They never boarded. A second coach sits beyond a broken bridge. The emergency brake car cannot carry passengers. The outside rail authority will accept just one departure before the flood. The cable runs over the divide to a maintenance camp beyond the flood zone.
 
@@ -65,7 +65,7 @@ Use the mundane against the horrific. A cup scraping in an empty ward. A conduct
 
 # The last departure
 
-At M38 show the actual seat board, available power paths and any missing cable conditions. Allow a return to unfinished jobs through the M38 departure prompt. M39 commits the state. M40 offers all valid routes with plain consequences and a separate confirmation. The following scenes are playable.
+At M38 show the actual seat board, available electrical feeds and any missing cable conditions. Allow a return to unfinished jobs through the M38 departure prompt. M39 commits the state. M40 offers all valid routes with plain consequences and a separate confirmation. The following scenes are playable.
 
 ## The list  /  always available
 
@@ -81,4 +81,8 @@ Requires a working return line, a certified load brake and an independent witnes
 
 ## The last minute in every ending
 
-Return the opening cup to its hook. If Lev admitted his edit, his uncut statement plays at the memorial. If he hid it, Ana’s copy plays with the edit circled in chalk. Saye is heard answering questions under council oversight or dictating the official record. The last interaction is optional. Tap twice. Someone on the other side taps back. Hold on the empty doorway for three seconds. Cut to credits, then offer the protected pre-departure save.
+Leave the meteorite quiet. Return the opening cup to its hook. If Lev admitted his edit, his uncut statement plays at the memorial. If he hid it, Ana’s copy plays with the edit circled in chalk. Saye is heard answering questions under council oversight or dictating the official record. The last interaction is optional. Tap twice. Someone on the other side taps back. Hold on the empty doorway for three seconds. Cut to credits, then offer the protected pre-departure save.
+
+## Story companion
+
+[Resonance](10-Resonance.md) follows Lev from the night of the strike to the last reply. [Nine fragment sites](Fragments.csv) fit inside existing landmarks. Casting and all eight later searches are optional.

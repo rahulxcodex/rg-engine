@@ -13,6 +13,10 @@
 | Bell carrier · M26 | 126 · 1.8 · 12 | A walking chain of shop chimes. Shakes for 2 s before alerting a 45 m area. Sever the dangling strap or lure it away. |
 | Shadow · M26 | 138 · 2.6 · 21 | Reflective eye patch. Hides on lit edges and leaps between bright pools. Side lighting reveals its silhouette for a 1 s windup. |
 
+## Resonance in Story
+
+[Knock, Hush and Recoil](10-Resonance.md#three-ways-to-move-a-crowd) use ordinary hearing, cover and crowd rules. Recoil can interrupt only exposed walkers, runners and listeners. Scripted groups and boss mechanisms ignore powers. Practice, Last shift, Survival and Endless never read campaign progress. Quiet valley uses the restored M38 build.
+
 ## The crowd can be understood
 
 Idle → investigate → confirm → pursue → attack → search → return. Common day vision reaches 32 m within 100°, falling to 18 m at night. A crouched silhouette halves detection distance in deep shade. A lamp reveals the holder at 35 m. Sprint noise 18 m, walk 7, crouch 3, glass 22, horn 80, PA 150. Halve effective hearing per solid wall, reduce by a quarter in heavy rain. Prioritize direct contact, sight, then strongest recent sound. After 12 s without a cue search the last position and disperse. No tracking through smoke without fresh noise.

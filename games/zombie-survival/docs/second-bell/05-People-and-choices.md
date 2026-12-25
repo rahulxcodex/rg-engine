@@ -4,7 +4,7 @@
 
 | Person | Recognize them, then listen | Need, limit and payoff |
 |---|---|---|
-| Lev Orra · player | Radio dispatcher, 36. Faded green overshirt, split cuff, same measured voice as the PA. Counts in pairs when frightened. | Came to stop the recording before anyone recognized him. M22 lets him own the edit. His last act is to wait for someone else to speak. |
+| Lev Orra · player | Radio dispatcher, 36. Faded green overshirt, split cuff, same measured voice as the PA. Counts in pairs when frightened. Hides a meteorite sliver under the cuff. | Came to stop the recording before anyone recognized him. M22 lets him own the edit. His last act is to wait for someone else to speak. |
 | Ana Orra · shift lead | Older sister, 41. Orange ear defenders on one hip. Usually answers a question by asking a better one. | Knows what Lev did. Wants 24 people counted as individuals. Will refuse a solo place. Entrusts him with her token at M36. |
 | Inez Tal · nurse | A sleeve held with a paper clip. Uses surnames until someone has helped her. | Wants a lit clinic at any cost. Opposes using its generator for the cable. Her closing errand forces Lev to feel that cost. |
 | Oren Saye · controller | An old tie over a thermal shirt. Says “we” when assigning blame and “I” when promising protection. | Once saved a bus by limiting places. Fears an unregistered passenger will turn away the train. Can lose his seal but never becomes a shooting target. |
@@ -86,6 +86,8 @@ Rafi · “I can sign a test sheet for sandbags. People take three signatures.�
 If a brake is missing he lays a broken governor beside the seat board. If only the witness is missing he slides an empty chair forward. With all three he looks to Inez, who turns off the clinic lamp. “There. That’s what it costs. Now do you still want it?”
 
 ## Social rules
+
+Inez documents Lev’s immunity in M10. Ana insists he prove his identity with the token in M19. If he shows the tray at M16, the hall falls silent. If he hides it, Inez covers the dent with the roster. Both versions resume with Ana’s roll call.
 
 The clinic wants care, rail crews want order, ridge workers want recognition and the dock wants independent control. Record one Favor with the giver’s district for each settled job. At one Favor reveal its alternate approach. At two give one free workbench service per act. Taking a marked private item freezes that perk until returned or repaid. Never sell a story signature. Shelter residents call out theft before responding. An alarm starts negotiation or an exit escort. Combat inside occupied refuges is disabled.
 

@@ -75,7 +75,7 @@ Rust owns the 60 Hz reload and the single transfer at completion. The browser re
 | Low reserve | Take only what fits. Only conventional primaries use common reserve. | S8 with 3/2 becomes 5/0 after 114 ticks. AR with 0/0 stays dry. |
 | Aim and fire | Lower sights for manipulation. Keep intent if held. Fire cannot break an accepted transfer. Re-enter sights during recovery. | Continuous automatic fire resumes on the first ready tick. Released trigger stays silent. A semi-auto requires a fresh press. |
 | Switch | A legal change before transfer cancels the action, accessory objects and audio. Invalid switch leaves it running. | At 86 ticks switch from AR and return. Expect 11/40. After completed tick 87 expect 30/21. Identical via touch. |
-| Conflict | On each tick first resolve loss of control, then accepted swap, active action completion, new reload, new throw and fire. Reject throw during an active reload. | An accepted swap on the update that would finish reload cancels before transfer. A later swap keeps the rounds. |
+| Conflict | On each tick first resolve loss of control, then accepted swap, active action completion, new reload, new throw, Story power and fire. Reject throw during an active reload. | An accepted swap on the update that would finish reload cancels before transfer. A later swap keeps the rounds. |
 | Pause and save | Pause freezes the pose and remaining ticks. Restore actor, hand props, rounds and event cursor together. | Pause at 42. Resume at 42 without a second release cue. A restored game clears held buttons. |
 
 ## Close the report only after measuring
@@ -131,7 +131,7 @@ Check nine core pickups first in world, belt, pickup card and loadout on light a
 
 ## A field kit you can read under pressure
 
-Upper left shows the current objective and the next person at risk. Top middle is clear for navigation. Upper right holds a small north-up map, with discovered speakers, last-heard bearings and the safe route. Distinguish hearing a threat from seeing it. Hide unobserved enemy positions in Story. The old wave radar remains in Survival. Lower left shows health, armor and stamina. Six belt slots sit at bottom center. At right show the rendered weapon, magazine, reserve and reload phase. A hand slot appears for bulky cargo.
+Story adds a charge strip and one selected power beside stamina. See [Resonance controls](10-Resonance.md#the-hand-and-the-receiver). Upper left shows the current objective and the next person at risk. Top middle is clear for navigation. Upper right holds a small north-up map, with discovered speakers, last-heard bearings and the safe route. Distinguish hearing a threat from seeing it. Hide unobserved enemy positions in Story. The old wave radar remains in Survival. Lower left shows health, armor and stamina. Six belt slots sit at bottom center. At right show the rendered weapon, magazine, reserve and reload phase. A hand slot appears for bulky cargo.
 
 | Screen | Decision and action | Exit or recovery |
 |---|---|---|

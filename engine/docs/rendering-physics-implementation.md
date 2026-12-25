@@ -23,7 +23,7 @@ The headless demo defaults to the Parry query scene and RG character motor. The 
 
 ## Build and inspect
 
-Run the GPU-free replay and the native room from the repository root.
+Run the GPU-free replay and the native room from the `engine/` directory.
 
 ```sh
 cargo run --locked -p rg-demo --bin rg-headless
