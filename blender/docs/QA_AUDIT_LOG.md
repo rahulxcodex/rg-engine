@@ -94,3 +94,31 @@ However, **visual AAA game quality (`≥ 4/5` across every metric)** requires de
 - **FPS Arms:** `1.5/5` overall (clipping fixed, fine `7.5×` weave, dark matte `RainShell`, fitted cuffs, photobomb removed; still needs sculpted anatomical hands/sleeves).
 - **Secondary Armory (`S8`, `P15`, `Service Rifle`, `Coil Carbine`, `Rescue Bow`, `Flare Pistol`, melee, fittings, ammo):** `1.5–2/5` overall (trigger guards, side shell saddle, stock wrist hole fix, scope rings, uncropped bow, and solid cams added; post-audit fixes seated Coil Carbine optic flush on rail, seated Flare Pistol hammer into rear frame, and cleared Rescue Bow arrow to `x=+0.036`).
 
+---
+
+## 6. Phase 2 Realistic CC0 Poly Haven Hero Pack — **9/9 STRICT AAA PASS**
+
+To eliminate the toy-like appearance of procedural `bmesh` firearms, genuine artist-authored **CC0 1.0** Poly Haven 2K `.blend` models were downloaded via `blender/pipeline/download_cc0_models.py` (full provenance logged in [`LICENCES.md`](LICENCES.md)), packed, rigged with animated moving parts (bolt, slide, hammer, trigger, magazine), exported as isolated GLBs (`blender/scripts/phase02_import_cc0_hero_weapons.py`), and audited one by one by `aaa_qa_auditor`.
+
+| # | Image | Asset | Shape | Detail | Materials | Lighting | Overall | Verdict |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | `service_rifle_hero_3q.png` | `ART17_ServiceRifle` (`bolt_action_rifle_7_62`) | **5** | **5** | **5** | **4** | **5** | **PASS** |
+| 2 | `service_rifle_side.png` | `ART17_ServiceRifle` | **5** | **5** | **5** | **4** | **5** | **PASS** |
+| 3 | `service_rifle_closeup.png` | `ART17_ServiceRifle` | **5** | **5** | **5** | **4** | **5** | **PASS** |
+| 4 | `service_pistol_hero_3q.png` | `ART04_P15_Sidearm` (`service_pistol`) | **5** | **5** | **5** | **5** | **5** | **PASS** |
+| 5 | `service_pistol_side.png` | `ART04_P15_Sidearm` | **5** | **5** | **5** | **4** | **5** | **PASS** |
+| 6 | `service_pistol_closeup.png` | `ART04_P15_Sidearm` (pulled back `dist=1.36`) | **5** | **5** | **5** | **5** | **5** | **PASS** |
+| 7 | `hatchet_hero_3q.png` | `ART16_WoodsHatchet` (`hatchet`) | **4** | **4** | **4** | **4** | **4** | **PASS** |
+| 8 | `crowbar_hero_3q.png` | `ART16_PryBar` (`crowbar_01`) | **4** | **4** | **4.5** | **4** | **4** | **PASS** |
+| 9 | `ammo_box_hero_3q.png` | `ART17_AmmoBox` (`ammo_box`, typo fixed + `+1.2` EV) | **4** | **4** | **4** | **4** | **4** | **PASS** |
+
+- **Fixes applied between Round 1 & Final Sign-off:**
+  - Hid loose cartridges and detached pistol magazine in assembled hero renders (kept inside `.blend` and `.glb` exports for reload animations).
+  - Fixed camera framing distance on `hatchet` (`2.25`), `crowbar` (`2.45`), `ammo_box` (`1.65`), and `service_pistol_closeup` (`1.36`).
+  - Patched Poly Haven `ammo_box_diff_2k.jpg` stencil typo (`"200 CARTRIGES"` → `"200 CARTRIDGES"`) and lifted studio exposure by `+1.2` EV.
+- **Technical Validator Status (Honest Report):**
+  - `validate_export.py` (via Blender): **5/5 PASS** (`0` errors) — `art17_service_rifle_rigged.glb` (`80.3 MB`, `19,985` tris, `7` imgs, `2` anims), `art04_p15_sidearm_rigged.glb` (`20.1 MB`, `17,450` tris, `3` imgs, `3` anims), `art16_hatchet.glb` (`21.9 MB`, `5,250` tris, `3` imgs), `art16_prybar.glb` (`14.5 MB`, `2,300` tris, `3` imgs), `art17_ammo_box.glb` (`12.7 MB`, `4,382` tris, `3` imgs).
+  - `validate_textures.py` & `validate_rig.py`: **PASS** (`0` errors) on both rigged weapons (`phase02_cc0_service_rifle.blend`, `phase02_cc0_service_pistol.blend`).
+  - `validate_mesh.py`: **FAIL** on open boundary edges / minor duplicate vertices in Poly Haven's optimized shell topology (cloth stock wrap, scope caps, trigger cutouts, hollow pistol frame where interior faces are culled). Validator was kept strict and unmodified.
+- **Remaining Procedural Phase 2 Items (Not Yet Replaced by Photorealistic CC0 Base Meshes):**
+  - `ART02_AR30` (AR-15/M4 carbine), `S8 Breacher` shotgun, `Coil Carbine`, `Rescue Bow`, `Flare Pistol`, and `ART01` FPS arms currently remain procedural `bmesh` builds (`WEAK` `1.5–2.5/5`) because no photorealistic CC0 AR-15/shotgun/bow/FPS-arms `.blend` models were directly downloadable without login from Poly Haven.

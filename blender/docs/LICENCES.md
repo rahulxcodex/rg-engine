@@ -28,3 +28,13 @@ All 3D models, rigs, animations, procedural wear layers, and shaders authored un
 | PBR Texture Set | `blender/assets_cc0/textures/mud/` | https://polyhaven.com/a/brown_mud_02 | Rob Tuytel | CC0 1.0 (Public Domain) | 1k (diff(515K), rough(412K), nor_gl(1364K), ao(447K)) |
 | PBR Texture Set | `blender/assets_cc0/textures/soil/` | https://polyhaven.com/a/brown_mud_rocks_01 | Rob Tuytel | CC0 1.0 (Public Domain) | 1k (diff(866K), rough(702K), nor_gl(1367K), ao(367K)) |
 | PBR Texture Set | `blender/assets_cc0/textures/foliage/` | https://polyhaven.com/a/leafy_grass | Charlotte Baglioni | CC0 1.0 (Public Domain) | 1k (diff(1167K), rough(499K), nor_gl(1431K), ao(1031K)) |
+
+## CC0 3D Weapon & Tool Base Meshes (Poly Haven)
+
+| Type | Local Path | Source URL | Author(s) | Licence | Notes |
+| --- | --- | --- | --- | --- | --- |
+| 3D Model (ART17_ServiceRifle) | `blender/assets_cc0/models/bolt_action_rifle_7_62/` | https://polyhaven.com/a/bolt_action_rifle_7_62 | Mateusz Sadek | CC0 1.0 (Public Domain) | 2k .blend + 9 PBR textures |
+| 3D Model (ART04_P15_Sidearm) | `blender/assets_cc0/models/service_pistol/` | https://polyhaven.com/a/service_pistol | Mateusz Sadek | CC0 1.0 (Public Domain) | 2k .blend + 4 PBR textures |
+| 3D Model (ART16_WoodsHatchet) | `blender/assets_cc0/models/hatchet/` | https://polyhaven.com/a/hatchet | James Ray Cock, Ulan Cabanilla | CC0 1.0 (Public Domain) | 2k .blend + 4 PBR textures |
+| 3D Model (ART16_PryBar) | `blender/assets_cc0/models/crowbar_01/` | https://polyhaven.com/a/crowbar_01 | Alexander Otterbeck | CC0 1.0 (Public Domain) | 2k .blend + 4 PBR textures |
+| 3D Model (ART17_AmmoBox) | `blender/assets_cc0/models/ammo_box/` | https://polyhaven.com/a/ammo_box | DanKit | CC0 1.0 (Public Domain) | 2k .blend + 4 PBR textures |
