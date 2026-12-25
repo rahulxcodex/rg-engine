@@ -2,6 +2,8 @@
 
 [Logic index](README.md) · [Blueprint §§12 and 14](../RG-Engine.md) · [Equipment](14-equipment.md) · [Mode rules](16-modes.md)
 
+See the [power and skill integration plan](../powers-and-skills.md) for progression, actor state, the Story host, worked traces and rollout gates.
+
 **Optional gameplay systems.** An effect proposal identifies its cause, current target generation, source, tick, tags, magnitude, duration, stack policy and allowed feedback. The authority owns the ledger. The six role names below exercise combinations of reusable capabilities.
 
 ## 15.1 Resolve one batch of effects
