@@ -1,0 +1,234 @@
+{
+  "blender_version": [
+    5,
+    2,
+    6
+  ],
+  "blend_masters_count": 9,
+  "total_triangles_across_masters": 681164,
+  "total_vertices_across_masters": 350717,
+  "total_mesh_objects": 305,
+  "total_armatures": 43,
+  "total_bones": 513,
+  "total_sockets": 29,
+  "total_actions": 118,
+  "glb_exports_count": 10,
+  "total_renders_png": 88,
+  "masters": [
+    {
+      "file": "blender/masters/phase01_materials_studio.blend",
+      "size_kb": 593.3,
+      "mesh_objects": 13,
+      "vertices": 25320,
+      "triangles": 50424,
+      "armatures": 0,
+      "bones": 0,
+      "sockets": 0,
+      "materials": 16,
+      "actions_count": 0,
+      "sample_actions": []
+    },
+    {
+      "file": "blender/masters/phase02_weapons_and_rigs.blend",
+      "size_kb": 1061.0,
+      "mesh_objects": 47,
+      "vertices": 40100,
+      "triangles": 78404,
+      "armatures": 9,
+      "bones": 64,
+      "sockets": 24,
+      "materials": 16,
+      "actions_count": 51,
+      "sample_actions": [
+        "ART01_Idle_Breathe",
+        "ART02_AR30_ADS_In",
+        "ART02_AR30_Draw",
+        "ART02_AR30_DryFire",
+        "ART02_AR30_Fire",
+        "ART02_AR30_Idle",
+        "ART02_AR30_Inspect",
+        "ART02_AR30_LowReady",
+        "ART02_AR30_Reload_Empty",
+        "ART02_AR30_Reload_Tactical",
+        "ART03_S8_Breacher_ADS_In",
+        "ART03_S8_Breacher_Draw"
+      ]
+    },
+    {
+      "file": "blender/masters/phase03_consumables_throwables.blend",
+      "size_kb": 447.1,
+      "mesh_objects": 49,
+      "vertices": 11742,
+      "triangles": 22972,
+      "armatures": 5,
+      "bones": 13,
+      "sockets": 0,
+      "materials": 26,
+      "actions_count": 13,
+      "sample_actions": [
+        "ART05_Medkit_Use_Open",
+        "ART05_Smoke_Throw_Mechanics",
+        "ART06_Frag_Throw_Mechanics",
+        "ART06_Stun_Throw_Mechanics",
+        "ART06_WeaponCase_Open",
+        "ART18_Shard_0_Burst",
+        "ART18_Shard_1_Burst",
+        "ART18_Shard_2_Burst",
+        "ART18_Shard_3_Burst",
+        "ART18_Shard_4_Burst",
+        "ART18_Shard_5_Burst",
+        "ART18_Shard_6_Burst"
+      ]
+    },
+    {
+      "file": "blender/masters/phase04_vehicles_driving.blend",
+      "size_kb": 1055.2,
+      "mesh_objects": 31,
+      "vertices": 38218,
+      "triangles": 73894,
+      "armatures": 2,
+      "bones": 20,
+      "sockets": 5,
+      "materials": 27,
+      "actions_count": 5,
+      "sample_actions": [
+        "ART10_Drive_Steer_And_Spin",
+        "ART10_Open_All_Access_Points",
+        "ART10_Suspension_Dive_Squat",
+        "ART10_Wipers_Sweep",
+        "ART21_Skiff_Row"
+      ]
+    },
+    {
+      "file": "blender/masters/phase05_buildings_interactive.blend",
+      "size_kb": 1202.2,
+      "mesh_objects": 76,
+      "vertices": 86404,
+      "triangles": 164134,
+      "armatures": 2,
+      "bones": 9,
+      "sockets": 0,
+      "materials": 27,
+      "actions_count": 2,
+      "sample_actions": [
+        "ART09_Door_Quiet_And_Slam",
+        "Building_All_Interactions_Demo"
+      ]
+    },
+    {
+      "file": "blender/masters/phase06_characters_zombies_bosses.blend",
+      "size_kb": 2599.2,
+      "mesh_objects": 41,
+      "vertices": 116630,
+      "triangles": 227386,
+      "armatures": 22,
+      "bones": 396,
+      "sockets": 0,
+      "materials": 30,
+      "actions_count": 41,
+      "sample_actions": [
+        "BOSS_B01_Conductor_Attack_Lunge",
+        "BOSS_B01_Conductor_Walk_Gait",
+        "BOSS_B02_NetMother_Attack_Lunge",
+        "BOSS_B02_NetMother_Walk_Gait",
+        "BOSS_B03_Usher_Attack_Lunge",
+        "BOSS_B03_Usher_Walk_Gait",
+        "BOSS_B04_Rigger_Attack_Lunge",
+        "BOSS_B04_Rigger_Walk_Gait",
+        "BOSS_B05_Bathers_Attack_Lunge",
+        "BOSS_B05_Bathers_Walk_Gait",
+        "BOSS_B06_Apron_Attack_Lunge",
+        "BOSS_B06_Apron_Walk_Gait"
+      ]
+    },
+    {
+      "file": "blender/masters/phase07_terrain_trees_grass_animals.blend",
+      "size_kb": 916.8,
+      "mesh_objects": 15,
+      "vertices": 21479,
+      "triangles": 40196,
+      "armatures": 2,
+      "bones": 4,
+      "sockets": 0,
+      "materials": 22,
+      "actions_count": 3,
+      "sample_actions": [
+        "Crow_WingFlap",
+        "Grass_Foot_WalkThrough",
+        "RescueDog_Trot"
+      ]
+    },
+    {
+      "file": "blender/masters/phase08_fluids_swimming.blend",
+      "size_kb": 296.0,
+      "mesh_objects": 14,
+      "vertices": 5554,
+      "triangles": 13518,
+      "armatures": 1,
+      "bones": 7,
+      "sockets": 0,
+      "materials": 11,
+      "actions_count": 3,
+      "sample_actions": [
+        "Pool_Drain_Sequence",
+        "SWIM_Freestyle_Cycle",
+        "SWIM_Tread_Water"
+      ]
+    },
+    {
+      "file": "blender/masters/phase09_pa_secrets_easter_eggs.blend",
+      "size_kb": 296.5,
+      "mesh_objects": 19,
+      "vertices": 5270,
+      "triangles": 10236,
+      "armatures": 0,
+      "bones": 0,
+      "sockets": 0,
+      "materials": 22,
+      "actions_count": 0,
+      "sample_actions": []
+    }
+  ],
+  "glb_exports": [
+    {
+      "file": "blender/exports/art02_ar30_rigged.glb",
+      "size_kb": 677.1
+    },
+    {
+      "file": "blender/exports/art03_s8_breacher_rigged.glb",
+      "size_kb": 435.0
+    },
+    {
+      "file": "blender/exports/art04_p15_sidearm_rigged.glb",
+      "size_kb": 280.7
+    },
+    {
+      "file": "blender/exports/art08_walker_rigged.glb",
+      "size_kb": 530.0
+    },
+    {
+      "file": "blender/exports/art09_west_road_clinic.glb",
+      "size_kb": 178.0
+    },
+    {
+      "file": "blender/exports/art10_west_road_hatchback.glb",
+      "size_kb": 1719.0
+    },
+    {
+      "file": "blender/exports/art11_deni_cottage_i4.glb",
+      "size_kb": 173.5
+    },
+    {
+      "file": "blender/exports/art12_materials_pairs.glb",
+      "size_kb": 1411.6
+    },
+    {
+      "file": "blender/exports/art14_pa_system.glb",
+      "size_kb": 68.2
+    },
+    {
+      "file": "blender/exports/phase03_core_pickups.glb",
+      "size_kb": 518.0
+    }
+  ]
+}

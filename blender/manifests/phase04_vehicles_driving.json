@@ -1,0 +1,74 @@
+{
+  "phase": 4,
+  "jobs": [
+    "ART10",
+    "ART20",
+    "ART21"
+  ],
+  "hero_hatchback": {
+    "collection": "ART10_WestRoad_Hatchback",
+    "mesh_objects": 14,
+    "triangles": 46982,
+    "vertices": 24374,
+    "materials": 25,
+    "armatures": 1,
+    "bones": 17,
+    "sockets": 5,
+    "actions": 4,
+    "action_names": [
+      "ART10_Drive_Steer_And_Spin",
+      "ART10_Open_All_Access_Points",
+      "ART10_Suspension_Dive_Squat",
+      "ART10_Wipers_Sweep"
+    ],
+    "dimensions_m": [
+      2.0,
+      4.205,
+      1.834
+    ],
+    "bbox_min": [
+      -1.0,
+      -2.085,
+      -0.095
+    ],
+    "bbox_max": [
+      1.0,
+      2.12,
+      1.739
+    ]
+  },
+  "fleet_and_transport": {
+    "collection": "ART20_ART21_Fleet_And_Transport",
+    "mesh_objects": 16,
+    "triangles": 26910,
+    "vertices": 13840,
+    "materials": 25,
+    "armatures": 1,
+    "bones": 3,
+    "sockets": 0,
+    "actions": 5,
+    "action_names": [
+      "ART10_Drive_Steer_And_Spin",
+      "ART10_Open_All_Access_Points",
+      "ART10_Suspension_Dive_Squat",
+      "ART10_Wipers_Sweep",
+      "ART21_Skiff_Row"
+    ],
+    "dimensions_m": [
+      22.11,
+      29.124,
+      5.17
+    ],
+    "bbox_min": [
+      -11.1,
+      -26.804,
+      -0.17
+    ],
+    "bbox_max": [
+      11.01,
+      2.32,
+      5.0
+    ]
+  },
+  "total_triangles": 73892
+}

@@ -1,0 +1,37 @@
+{
+  "phase": 7,
+  "jobs": [
+    "ART31"
+  ],
+  "stats": {
+    "collection": "Phase07_Terrain_Trees_Grass_Animals",
+    "mesh_objects": 15,
+    "triangles": 40196,
+    "vertices": 21479,
+    "materials": 22,
+    "armatures": 2,
+    "bones": 4,
+    "sockets": 0,
+    "actions": 3,
+    "action_names": [
+      "Crow_WingFlap",
+      "Grass_Foot_WalkThrough",
+      "RescueDog_Trot"
+    ],
+    "dimensions_m": [
+      26.0,
+      26.0,
+      16.35
+    ],
+    "bbox_min": [
+      -13.0,
+      -13.0,
+      -5.0
+    ],
+    "bbox_max": [
+      13.0,
+      13.0,
+      11.35
+    ]
+  }
+}

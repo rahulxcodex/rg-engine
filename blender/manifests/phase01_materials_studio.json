@@ -1,0 +1,40 @@
+{
+  "phase": 1,
+  "jobs": [
+    "ART12"
+  ],
+  "blend": "blender/masters/phase01_materials_studio.blend",
+  "stats": {
+    "collection": "ART12_Materials_Pairs",
+    "mesh_objects": 13,
+    "triangles": 50424,
+    "vertices": 25320,
+    "materials": 16,
+    "armatures": 0,
+    "bones": 0,
+    "sockets": 0,
+    "actions": 0,
+    "action_names": [],
+    "dimensions_m": [
+      5.6,
+      2.2,
+      0.64
+    ],
+    "bbox_min": [
+      -2.8,
+      -1.1,
+      -0.05
+    ],
+    "bbox_max": [
+      2.8,
+      1.1,
+      0.59
+    ]
+  },
+  "looks_rendered": [
+    "overcast",
+    "cold_dawn",
+    "sodium_dusk",
+    "moonlit_rain"
+  ]
+}

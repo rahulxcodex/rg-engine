@@ -6,3 +6,6 @@
 /web/outbreak/node_modules/
 /web/outbreak/dist/
 /scripts/outbreak/__pycache__/
+/blender/**/__pycache__/
+**/*.blend1
+**/*.blend2

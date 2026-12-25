@@ -1,0 +1,132 @@
+{
+  "phase": 5,
+  "jobs": [
+    "ART09",
+    "ART11",
+    "ART22",
+    "ART23",
+    "ART28",
+    "ART29",
+    "ART30"
+  ],
+  "distinct_buildings_count": 68,
+  "hero_clinic": {
+    "collection": "ART09_I1_WestRoad_Clinic",
+    "mesh_objects": 2,
+    "triangles": 4596,
+    "vertices": 2400,
+    "materials": 25,
+    "armatures": 1,
+    "bones": 2,
+    "sockets": 0,
+    "actions": 1,
+    "action_names": [
+      "ART09_Door_Quiet_And_Slam"
+    ],
+    "dimensions_m": [
+      14.4,
+      12.49,
+      5.1
+    ],
+    "bbox_min": [
+      -7.2,
+      -6.29,
+      0.0
+    ],
+    "bbox_max": [
+      7.2,
+      6.2,
+      5.1
+    ]
+  },
+  "hero_cottage": {
+    "collection": "ART11_I4_Deni_Cottage",
+    "mesh_objects": 1,
+    "triangles": 4588,
+    "vertices": 2420,
+    "materials": 25,
+    "armatures": 0,
+    "bones": 0,
+    "sockets": 0,
+    "actions": 1,
+    "action_names": [
+      "ART09_Door_Quiet_And_Slam"
+    ],
+    "dimensions_m": [
+      13.2,
+      14.046,
+      8.9
+    ],
+    "bbox_min": [
+      16.1,
+      -7.645,
+      0.0
+    ],
+    "bbox_max": [
+      29.3,
+      6.401,
+      8.9
+    ]
+  },
+  "interaction_kit": {
+    "collection": "ART09_Building_Interactions_Kit",
+    "mesh_objects": 6,
+    "triangles": 1032,
+    "vertices": 528,
+    "materials": 25,
+    "armatures": 1,
+    "bones": 7,
+    "sockets": 0,
+    "actions": 2,
+    "action_names": [
+      "ART09_Door_Quiet_And_Slam",
+      "Building_All_Interactions_Demo"
+    ],
+    "dimensions_m": [
+      6.64,
+      0.45,
+      2.1
+    ],
+    "bbox_min": [
+      -1.5,
+      -0.225,
+      0.0
+    ],
+    "bbox_max": [
+      5.14,
+      0.225,
+      2.1
+    ]
+  },
+  "catalog_stats": {
+    "collection": "ART22_ART30_66_Buildings_Catalog",
+    "mesh_objects": 66,
+    "triangles": 153916,
+    "vertices": 81052,
+    "materials": 25,
+    "armatures": 0,
+    "bones": 0,
+    "sockets": 0,
+    "actions": 2,
+    "action_names": [
+      "ART09_Door_Quiet_And_Slam",
+      "Building_All_Interactions_Demo"
+    ],
+    "dimensions_m": [
+      139.12,
+      146.56,
+      16.75
+    ],
+    "bbox_min": [
+      -68.67,
+      -162.81,
+      0.0
+    ],
+    "bbox_max": [
+      70.45,
+      -16.25,
+      16.75
+    ]
+  },
+  "total_triangles": 164132
+}

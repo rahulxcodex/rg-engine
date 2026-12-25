@@ -1,0 +1,49 @@
+{
+  "phase": 3,
+  "jobs": [
+    "ART05",
+    "ART06",
+    "ART18"
+  ],
+  "stats": {
+    "collection": "Phase03_Consumables_Throwables",
+    "mesh_objects": 49,
+    "triangles": 22972,
+    "vertices": 11742,
+    "materials": 26,
+    "armatures": 5,
+    "bones": 13,
+    "sockets": 0,
+    "actions": 13,
+    "action_names": [
+      "ART05_Medkit_Use_Open",
+      "ART05_Smoke_Throw_Mechanics",
+      "ART06_Frag_Throw_Mechanics",
+      "ART06_Stun_Throw_Mechanics",
+      "ART06_WeaponCase_Open",
+      "ART18_Shard_0_Burst",
+      "ART18_Shard_1_Burst",
+      "ART18_Shard_2_Burst",
+      "ART18_Shard_3_Burst",
+      "ART18_Shard_4_Burst",
+      "ART18_Shard_5_Burst",
+      "ART18_Shard_6_Burst",
+      "ART18_Shard_7_Burst"
+    ],
+    "dimensions_m": [
+      3.128,
+      2.432,
+      0.576
+    ],
+    "bbox_min": [
+      -1.487,
+      -1.599,
+      -0.003
+    ],
+    "bbox_max": [
+      1.641,
+      0.832,
+      0.573
+    ]
+  }
+}

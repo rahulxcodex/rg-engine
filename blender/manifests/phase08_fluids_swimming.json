@@ -1,0 +1,39 @@
+{
+  "phase": 8,
+  "jobs": [
+    "ART12_EXT",
+    "SWIMMING",
+    "MANTAFLOW"
+  ],
+  "stats": {
+    "collection": "Phase08_Fluids_And_Swimming",
+    "mesh_objects": 13,
+    "triangles": 13516,
+    "vertices": 5550,
+    "materials": 10,
+    "armatures": 1,
+    "bones": 7,
+    "sockets": 0,
+    "actions": 3,
+    "action_names": [
+      "Pool_Drain_Sequence",
+      "SWIM_Freestyle_Cycle",
+      "SWIM_Tread_Water"
+    ],
+    "dimensions_m": [
+      15.17,
+      6.68,
+      3.42
+    ],
+    "bbox_min": [
+      -5.95,
+      -3.34,
+      -0.12
+    ],
+    "bbox_max": [
+      9.22,
+      3.34,
+      3.3
+    ]
+  }
+}
