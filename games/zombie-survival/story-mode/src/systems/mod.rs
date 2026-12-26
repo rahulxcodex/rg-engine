@@ -19,7 +19,7 @@ use water_weather::WaterWeatherState;
 use wildlife::WildlifeState;
 
 /// Combined persistent snapshot for all Phase 2 & Phase 3 valley systems.
-/// Serializes deterministically via serde without touching Phase 1's `Snapshot`.
+/// Embedded in Room checkpoints and available as standalone JSON.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct ValleyWorldState {
     pub schema: u32,
@@ -56,9 +56,35 @@ impl ValleyWorldState {
     /// Restores from JSON bytes, validating schema version.
     pub fn from_bytes(bytes: &[u8]) -> Result<Self, &'static str> {
         let s: Self = serde_json::from_slice(bytes).map_err(|_| "invalid valley state JSON")?;
-        if s.schema != Self::CURRENT_SCHEMA {
+        s.validate()?;
+        Ok(s)
+    }
+
+    pub(crate) fn validate(&self) -> Result<(), &'static str> {
+        if self.schema != Self::CURRENT_SCHEMA {
             return Err("unsupported valley state schema");
         }
-        Ok(s)
+        let mut hunt = FragmentHuntState::default();
+        for &id in &self.fragments.collected {
+            hunt.collect(id);
+        }
+        if hunt != self.fragments {
+            return Err("invalid fragment rewards");
+        }
+        let window = &self.streaming;
+        if !window.live.is_disjoint(&window.preview)
+            || !window
+                .live
+                .iter()
+                .chain(&window.preview)
+                .all(|sector| sector.is_valid())
+            || window
+                .pinned
+                .iter()
+                .any(|(sector, _)| !window.live.contains(sector))
+        {
+            return Err("invalid streaming sectors");
+        }
+        Ok(())
     }
 }

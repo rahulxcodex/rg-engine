@@ -289,7 +289,11 @@ pub fn request_transfer(
             if ctx.completed_missions < 32 {
                 return TransferResult::Blocked("scheduled transfers unlock after M32");
             }
-            if !ctx.origin_visited || !ctx.dest_visited {
+            if !ctx.origin_visited
+                || !ctx.dest_visited
+                || super::atlas::district(from.district).refuge != from
+                || super::atlas::district(to.district).refuge != to
+            {
                 return TransferResult::Blocked("both refuges must be visited");
             }
         }
@@ -326,9 +330,7 @@ pub fn test_car_evacuation_ready(safety_conditions: [bool; 3]) -> bool {
 
 /// Returns an iterator over all 18 cross-district route edges (Groups 1..6).
 pub fn all_cross_district_edges() -> impl Iterator<Item = RouteEdge> {
-    CROSS_DISTRICT_EDGES
-        .into_iter()
-        .chain(GROUP_6_EXTRA_EDGES)
+    CROSS_DISTRICT_EDGES.into_iter().chain(GROUP_6_EXTRA_EDGES)
 }
 
 /// Checks whether a district-to-district edge is unlocked given completed missions.

@@ -143,6 +143,7 @@ pub struct Progress {
 pub enum Failure {
     Build(progression::Error),
     Chest(u8),
+    Inventory(atlas::InventoryError),
     Unsafe,
     Invalid,
     Storage,
@@ -158,6 +159,15 @@ impl Progress {
             .filter_map(|(i, n)| (self.sites.len() >= *n).then_some(i as Id + 1))
             .collect()
     }
+    /// Rebuild mission-gated routes from saved completions, including non-linear play.
+    pub fn valley_navigation(&self) -> Result<rg_world::ai::Navigation, rg_world::ai::NavError> {
+        let mut nav = valley_bridge::build_valley_navigation()?;
+        for &mission in &self.missions {
+            valley_bridge::unlock_mission_links(&mut nav, mission as u8)?;
+        }
+        Ok(nav)
+    }
+
     pub fn learned(&self) -> &Build {
         self.ledger.learned()
     }
@@ -180,18 +190,20 @@ impl Room {
             actor: Actor::new(1, &catalog),
             slot,
             catalog,
+            loadout: loadout::Loadout::new(),
             progress: Progress {
                 sites: Build::new(),
                 missions: Build::new(),
                 ledger: Ledger::default(),
                 selected: None,
                 frozen: false,
-                kits: 0,
+                kits: 2,
                 pack: false,
                 chest: 0,
                 chest_cap: 8,
             },
             world: World::default(),
+            valley: systems::ValleyWorldState::new(),
             skills: Skills::default(),
         }
     }
@@ -207,6 +219,12 @@ impl Room {
         if kits > p.capacity() || chest > cap {
             return Err(Failure::Invalid);
         }
+        let mut next = self.loadout.clone();
+        next.apply_bench(&p);
+        if !next.valid(&p) {
+            return Err(Failure::Invalid);
+        }
+        self.loadout = next;
         self.progress = p;
         Ok(())
     }
@@ -220,6 +238,7 @@ impl Room {
         {
             return false;
         }
+        self.valley.fragments.collect(id as u8);
         p.ledger.grant(id, FACET, u32::from(id != 1));
         for key in p.access() {
             self.actor.grant(key, 1);
@@ -231,8 +250,21 @@ impl Room {
         if !(1..=40).contains(&id) || !self.progress.missions.insert(id) {
             return false;
         }
-        if id == 1 {
-            self.discover(1);
+        let water = &mut self.valley.water_weather;
+        match id {
+            1 => {
+                self.discover(1);
+            }
+            11 => water.complete_m11_lock(),
+            18 => water.complete_m18_pump(),
+            24 => {
+                water.trigger_m24_spill_warning();
+                if self.progress.missions.contains(&39) {
+                    water.complete_m39_still_lamps();
+                }
+            }
+            39 => water.complete_m39_still_lamps(),
+            _ => {}
         }
         if id <= 24 && id.is_multiple_of(2) {
             self.progress.ledger.grant(100 + id, MARK, 1);
@@ -271,6 +303,7 @@ impl Room {
     }
     pub fn refit(&mut self, next: Build, rested: bool) -> Result<(), Failure> {
         self.progress = self.preview(next, rested)?;
+        self.loadout.apply_bench(&self.progress);
         self.catalog = catalog(self.progress.learned());
         Ok(())
     }
@@ -288,7 +321,10 @@ impl Room {
         r.refit(learned, true)?;
         Ok(r)
     }
-    pub(crate) fn rebuild(slot: Id, p: &Progress) -> Result<Catalog, Failure> {
+    pub(crate) fn rebuild(
+        slot: Id,
+        p: &Progress,
+    ) -> Result<(Catalog, systems::ValleyWorldState), Failure> {
         let mut r = Self::new(slot);
         for &id in &p.sites {
             if !r.discover(id) {
@@ -309,6 +345,6 @@ impl Room {
         {
             return Err(Failure::Invalid);
         }
-        Ok(r.catalog)
+        Ok((r.catalog, r.valley))
     }
 }

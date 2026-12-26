@@ -31,6 +31,39 @@ RENDERS_ROOT = GAME_BLENDER / "renders" / "second_bell_phase1"
 SUMMARY_OUT = GAME_BLENDER / "manifests" / "second_bell_phase1_blender_batch_report.json"
 
 
+# Local metres, +Y down the barrel. Ferryman uses the centre of the twin ports.
+SOCKETS = {
+    "ic61_tram_clerk_t6": {
+        "SupportSocket": (-0.020, 0.070, 0.010),
+        "ADSAnchor": (0, -0.042, 0.086),
+        "Muzzle": (0, 0.210, 0.055),
+        "Eject": (0.020, 0.055, 0.052),
+        "MagazineSocket": (-0.028, 0.055, 0.032),
+    },
+    "ic63_kiln_bell_k4": {
+        "SupportSocket": (0, 0.300, -0.037),
+        "ADSAnchor": (0, -0.040, 0.135),
+        "Muzzle": (0, 0.510, 0.062),
+        "Eject": (0.053, 0.130, 0.062),
+        "MagazineSocket": (0, 0.130, -0.044),
+    },
+    "ic64_snowglass_s3": {
+        "SupportSocket": (0, 0.420, 0.032),
+        "ADSAnchor": (0, 0.149, 0.112),
+        "Muzzle": (0, 0.930, 0.056),
+        "Eject": (0.026, 0.090, 0.052),
+        "MagazineSocket": (-0.012, 0.090, 0.032),
+    },
+    "ic65_ferryman_f2": {
+        "SupportSocket": (0, 0.190, 0),
+        "ADSAnchor": (0, -0.042, 0.096),
+        "Muzzle": (0, 0.386, 0.052),
+        "Eject": (0, 0.085, 0.052),
+        "MagazineSocket": (0, 0.230, 0.052),
+    },
+}
+
+
 def build_ic61(pal):
     """IC61 · Tram Clerk T6 — 29 × 6 × 17 cm."""
     mats = [pal["steel"], pal["steel_dark"], pal["enamel"], pal["ochre"], pal["brass"], pal["rubber"], pal["ceramic_blue"]]
@@ -183,14 +216,9 @@ def run_asset(asset_id: str, builder_fn) -> dict:
     bpy.ops.object.mode_set(mode="OBJECT")
     bpy.context.view_layer.update()
 
-    body.parent = arm
-    body.matrix_parent_inverse = arm.matrix_world.inverted()
-    wm = feed.matrix_world.copy()
-    feed.parent = arm
-    feed.parent_type = "BONE"
-    feed.parent_bone = "feed_prop"
-    bpy.context.view_layer.update()
-    feed.matrix_world = wm
+    rlb.bind_rigid_parts(arm, [(body, "root"), (feed, "feed_prop")])
+    if asset_id in SOCKETS:
+        rlb.add_sockets(body, col_fp, {"GripSocket": (0, 0, 0), **SOCKETS[asset_id]})
 
     # Quick fire animation
     arm.animation_data_create()
@@ -215,7 +243,7 @@ def run_asset(asset_id: str, builder_fn) -> dict:
     bpy.ops.wm.save_as_mainfile(filepath=str(blend_path))
     glb_path = EXPORTS_DIR / f"{asset_id}.glb"
     bpy.ops.object.select_all(action="DESELECT")
-    for o in [arm] + hero_objs:
+    for o in [arm] + hero_objs + list(body.children):
         o.select_set(True)
     bpy.context.view_layer.objects.active = arm
     bpy.ops.export_scene.gltf(filepath=str(glb_path), export_format="GLB", use_selection=True, export_yup=True, export_animations=True)

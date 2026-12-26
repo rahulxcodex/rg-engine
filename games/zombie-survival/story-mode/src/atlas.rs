@@ -38,76 +38,610 @@ pub struct PickupEntry {
 
 /// All 65 Phase 1 subjects (`IC01`–`IC60` original icon register + `IC61`–`IC65` new guns).
 pub const PICKUP_REGISTER: [PickupEntry; 65] = [
-    PickupEntry { ic_id: "IC01", name: "ammo carton", mass_kg: 0.015, base_cap: 150, slot: "Reserve round", source_kind: SourceKind::Take, doubled_by_pack: true },
-    PickupEntry { ic_id: "IC02", name: "medkit", mass_kg: 0.45, base_cap: 3, slot: "Inventory", source_kind: SourceKind::Take, doubled_by_pack: true },
-    PickupEntry { ic_id: "IC03", name: "plate", mass_kg: 0.75, base_cap: 3, slot: "Inventory", source_kind: SourceKind::Adapt, doubled_by_pack: true },
-    PickupEntry { ic_id: "IC04", name: "boost", mass_kg: 0.2, base_cap: 2, slot: "Inventory", source_kind: SourceKind::Adapt, doubled_by_pack: true },
-    PickupEntry { ic_id: "IC05", name: "frag", mass_kg: 0.35, base_cap: 3, slot: "Inventory", source_kind: SourceKind::Adapt, doubled_by_pack: true },
-    PickupEntry { ic_id: "IC06", name: "smoke", mass_kg: 0.32, base_cap: 2, slot: "Inventory", source_kind: SourceKind::Adapt, doubled_by_pack: true },
-    PickupEntry { ic_id: "IC07", name: "stun", mass_kg: 0.28, base_cap: 2, slot: "Inventory", source_kind: SourceKind::Adapt, doubled_by_pack: true },
-    PickupEntry { ic_id: "IC08", name: "olive pack", mass_kg: 0.6, base_cap: 1, slot: "Inventory", source_kind: SourceKind::Take, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC09", name: "weapon case", mass_kg: 0.0, base_cap: 1, slot: "Opened in world", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC10", name: "AR-30", mass_kg: 3.3, base_cap: 1, slot: "Long slot", source_kind: SourceKind::Take, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC11", name: "S8", mass_kg: 3.7, base_cap: 1, slot: "Long slot", source_kind: SourceKind::Take, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC12", name: "P15", mass_kg: 0.9, base_cap: 1, slot: "Pistol", source_kind: SourceKind::Take, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC13", name: "service rifle", mass_kg: 4.1, base_cap: 1, slot: "Long slot", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC14", name: "coil carbine", mass_kg: 2.8, base_cap: 1, slot: "Long slot", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC15", name: "rescue bow", mass_kg: 1.8, base_cap: 1, slot: "Long slot", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC16", name: "flare pistol", mass_kg: 0.7, base_cap: 1, slot: "Long slot", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC17", name: "pry bar", mass_kg: 1.4, base_cap: 1, slot: "Melee", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC18", name: "hatchet", mass_kg: 0.85, base_cap: 1, slot: "Melee", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC19", name: "dock hook", mass_kg: 1.2, base_cap: 1, slot: "Melee", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC20", name: "scrap", mass_kg: 0.15, base_cap: 12, slot: "Components", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC21", name: "cloth", mass_kg: 0.05, base_cap: 12, slot: "Components", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC22", name: "resin", mass_kg: 0.08, base_cap: 12, slot: "Components", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC23", name: "wire", mass_kg: 0.05, base_cap: 12, slot: "Components", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC24", name: "cell", mass_kg: 0.35, base_cap: 12, slot: "Components", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC25", name: "ration", mass_kg: 0.3, base_cap: 3, slot: "Components", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC26", name: "water flask", mass_kg: 0.55, base_cap: 2, slot: "Components", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC27", name: "filter", mass_kg: 0.1, base_cap: 3, slot: "Components", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC28", name: "patch lead", mass_kg: 0.0, base_cap: 1, slot: "Protected gear", source_kind: SourceKind::New, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC29", name: "striker", mass_kg: 0.0, base_cap: 1, slot: "Protected gear", source_kind: SourceKind::New, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC30", name: "line launcher", mass_kg: 0.0, base_cap: 1, slot: "Protected gear", source_kind: SourceKind::New, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC31", name: "survey lens", mass_kg: 0.0, base_cap: 1, slot: "Protected gear", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC32", name: "descent kit", mass_kg: 0.0, base_cap: 1, slot: "Protected gear", source_kind: SourceKind::New, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC33", name: "hooded lamp", mass_kg: 0.0, base_cap: 1, slot: "Protected gear", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC34", name: "tin decoy", mass_kg: 0.28, base_cap: 3, slot: "Field gear", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC35", name: "wrap", mass_kg: 0.06, base_cap: 3, slot: "Field gear", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC36", name: "brace", mass_kg: 0.4, base_cap: 3, slot: "Field gear", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC37", name: "bolt bundle", mass_kg: 0.045, base_cap: 12, slot: "Bolt", source_kind: SourceKind::New, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC38", name: "flare refill", mass_kg: 0.09, base_cap: 6, slot: "Flare", source_kind: SourceKind::New, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC39", name: "shift token", mass_kg: 0.0, base_cap: 1, slot: "Protected gear", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC40", name: "low optic", mass_kg: 0.25, base_cap: 1, slot: "Fittings", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC41", name: "reflector", mass_kg: 0.15, base_cap: 1, slot: "Fittings", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC42", name: "muzzle brake", mass_kg: 0.12, base_cap: 1, slot: "Fittings", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC43", name: "sling", mass_kg: 0.1, base_cap: 1, slot: "Fittings", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC44", name: "rubber grip", mass_kg: 0.08, base_cap: 1, slot: "Fittings", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC45", name: "padded stock", mass_kg: 0.25, base_cap: 1, slot: "Fittings", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC46", name: "rain shell", mass_kg: 0.5, base_cap: 1, slot: "Clothing", source_kind: SourceKind::New, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC47", name: "quilted jacket", mass_kg: 1.5, base_cap: 1, slot: "Clothing", source_kind: SourceKind::New, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC48", name: "quiet soles", mass_kg: 0.5, base_cap: 1, slot: "Clothing", source_kind: SourceKind::New, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC49", name: "wading boots", mass_kg: 1.0, base_cap: 1, slot: "Clothing", source_kind: SourceKind::New, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC50", name: "mechanic gloves", mass_kg: 0.18, base_cap: 1, slot: "Clothing", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC51", name: "climber gloves", mass_kg: 0.2, base_cap: 1, slot: "Clothing", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC52", name: "bottle", mass_kg: 0.18, base_cap: 3, slot: "Utilities", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC53", name: "chalk pouch", mass_kg: 0.15, base_cap: 3, slot: "Utilities", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC54", name: "cold flare stick", mass_kg: 0.1, base_cap: 3, slot: "Utilities", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC55", name: "paint pot", mass_kg: 0.3, base_cap: 3, slot: "Utilities", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC56", name: "antiseptic", mass_kg: 0.12, base_cap: 3, slot: "Utilities", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC57", name: "heating sachet", mass_kg: 0.08, base_cap: 3, slot: "Utilities", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC58", name: "coffee", mass_kg: 0.18, base_cap: 3, slot: "Utilities", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC59", name: "trauma pad", mass_kg: 0.22, base_cap: 3, slot: "Utilities", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC60", name: "fuel can", mass_kg: 1.0, base_cap: 4, slot: "Fuel unit in one can", source_kind: SourceKind::Adapt, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC61", name: "Tram Clerk T6", mass_kg: 1.25, base_cap: 1, slot: "Long slot", source_kind: SourceKind::New, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC62", name: "Rainline R18", mass_kg: 2.65, base_cap: 1, slot: "Long slot", source_kind: SourceKind::New, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC63", name: "Kiln Bell K4", mass_kg: 3.35, base_cap: 1, slot: "Long slot", source_kind: SourceKind::New, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC64", name: "Snowglass S3", mass_kg: 4.35, base_cap: 1, slot: "Long slot", source_kind: SourceKind::New, doubled_by_pack: false },
-    PickupEntry { ic_id: "IC65", name: "Ferryman F2", mass_kg: 1.6, base_cap: 1, slot: "Long slot", source_kind: SourceKind::New, doubled_by_pack: false },
+    PickupEntry {
+        ic_id: "IC01",
+        name: "ammo carton",
+        mass_kg: 0.015,
+        base_cap: 150,
+        slot: "Reserve round",
+        source_kind: SourceKind::Take,
+        doubled_by_pack: true,
+    },
+    PickupEntry {
+        ic_id: "IC02",
+        name: "medkit",
+        mass_kg: 0.45,
+        base_cap: 3,
+        slot: "Inventory",
+        source_kind: SourceKind::Take,
+        doubled_by_pack: true,
+    },
+    PickupEntry {
+        ic_id: "IC03",
+        name: "plate",
+        mass_kg: 0.75,
+        base_cap: 3,
+        slot: "Inventory",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: true,
+    },
+    PickupEntry {
+        ic_id: "IC04",
+        name: "boost",
+        mass_kg: 0.2,
+        base_cap: 2,
+        slot: "Inventory",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: true,
+    },
+    PickupEntry {
+        ic_id: "IC05",
+        name: "frag",
+        mass_kg: 0.35,
+        base_cap: 3,
+        slot: "Inventory",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: true,
+    },
+    PickupEntry {
+        ic_id: "IC06",
+        name: "smoke",
+        mass_kg: 0.32,
+        base_cap: 2,
+        slot: "Inventory",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: true,
+    },
+    PickupEntry {
+        ic_id: "IC07",
+        name: "stun",
+        mass_kg: 0.28,
+        base_cap: 2,
+        slot: "Inventory",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: true,
+    },
+    PickupEntry {
+        ic_id: "IC08",
+        name: "olive pack",
+        mass_kg: 0.6,
+        base_cap: 1,
+        slot: "Inventory",
+        source_kind: SourceKind::Take,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC09",
+        name: "weapon case",
+        mass_kg: 0.0,
+        base_cap: 1,
+        slot: "Opened in world",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC10",
+        name: "AR-30",
+        mass_kg: 3.3,
+        base_cap: 1,
+        slot: "Long slot",
+        source_kind: SourceKind::Take,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC11",
+        name: "S8",
+        mass_kg: 3.7,
+        base_cap: 1,
+        slot: "Long slot",
+        source_kind: SourceKind::Take,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC12",
+        name: "P15",
+        mass_kg: 0.9,
+        base_cap: 1,
+        slot: "Pistol",
+        source_kind: SourceKind::Take,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC13",
+        name: "service rifle",
+        mass_kg: 4.1,
+        base_cap: 1,
+        slot: "Long slot",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC14",
+        name: "coil carbine",
+        mass_kg: 2.8,
+        base_cap: 1,
+        slot: "Long slot",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC15",
+        name: "rescue bow",
+        mass_kg: 1.8,
+        base_cap: 1,
+        slot: "Long slot",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC16",
+        name: "flare pistol",
+        mass_kg: 0.7,
+        base_cap: 1,
+        slot: "Long slot",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC17",
+        name: "pry bar",
+        mass_kg: 1.4,
+        base_cap: 1,
+        slot: "Melee",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC18",
+        name: "hatchet",
+        mass_kg: 0.85,
+        base_cap: 1,
+        slot: "Melee",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC19",
+        name: "dock hook",
+        mass_kg: 1.2,
+        base_cap: 1,
+        slot: "Melee",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC20",
+        name: "scrap",
+        mass_kg: 0.15,
+        base_cap: 12,
+        slot: "Components",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC21",
+        name: "cloth",
+        mass_kg: 0.05,
+        base_cap: 12,
+        slot: "Components",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC22",
+        name: "resin",
+        mass_kg: 0.08,
+        base_cap: 12,
+        slot: "Components",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC23",
+        name: "wire",
+        mass_kg: 0.05,
+        base_cap: 12,
+        slot: "Components",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC24",
+        name: "cell",
+        mass_kg: 0.35,
+        base_cap: 12,
+        slot: "Components",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC25",
+        name: "ration",
+        mass_kg: 0.3,
+        base_cap: 3,
+        slot: "Components",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC26",
+        name: "water flask",
+        mass_kg: 0.55,
+        base_cap: 2,
+        slot: "Components",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC27",
+        name: "filter",
+        mass_kg: 0.1,
+        base_cap: 3,
+        slot: "Components",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC28",
+        name: "patch lead",
+        mass_kg: 0.0,
+        base_cap: 1,
+        slot: "Protected gear",
+        source_kind: SourceKind::New,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC29",
+        name: "striker",
+        mass_kg: 0.0,
+        base_cap: 1,
+        slot: "Protected gear",
+        source_kind: SourceKind::New,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC30",
+        name: "line launcher",
+        mass_kg: 0.0,
+        base_cap: 1,
+        slot: "Protected gear",
+        source_kind: SourceKind::New,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC31",
+        name: "survey lens",
+        mass_kg: 0.0,
+        base_cap: 1,
+        slot: "Protected gear",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC32",
+        name: "descent kit",
+        mass_kg: 0.0,
+        base_cap: 1,
+        slot: "Protected gear",
+        source_kind: SourceKind::New,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC33",
+        name: "hooded lamp",
+        mass_kg: 0.0,
+        base_cap: 1,
+        slot: "Protected gear",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC34",
+        name: "tin decoy",
+        mass_kg: 0.28,
+        base_cap: 3,
+        slot: "Field gear",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC35",
+        name: "wrap",
+        mass_kg: 0.06,
+        base_cap: 3,
+        slot: "Field gear",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC36",
+        name: "brace",
+        mass_kg: 0.4,
+        base_cap: 3,
+        slot: "Field gear",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC37",
+        name: "bolt bundle",
+        mass_kg: 0.045,
+        base_cap: 12,
+        slot: "Bolt",
+        source_kind: SourceKind::New,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC38",
+        name: "flare refill",
+        mass_kg: 0.09,
+        base_cap: 6,
+        slot: "Flare",
+        source_kind: SourceKind::New,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC39",
+        name: "shift token",
+        mass_kg: 0.0,
+        base_cap: 1,
+        slot: "Protected gear",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC40",
+        name: "low optic",
+        mass_kg: 0.25,
+        base_cap: 1,
+        slot: "Fittings",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC41",
+        name: "reflector",
+        mass_kg: 0.15,
+        base_cap: 1,
+        slot: "Fittings",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC42",
+        name: "muzzle brake",
+        mass_kg: 0.12,
+        base_cap: 1,
+        slot: "Fittings",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC43",
+        name: "sling",
+        mass_kg: 0.1,
+        base_cap: 1,
+        slot: "Fittings",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC44",
+        name: "rubber grip",
+        mass_kg: 0.08,
+        base_cap: 1,
+        slot: "Fittings",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC45",
+        name: "padded stock",
+        mass_kg: 0.25,
+        base_cap: 1,
+        slot: "Fittings",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC46",
+        name: "rain shell",
+        mass_kg: 0.5,
+        base_cap: 1,
+        slot: "Clothing",
+        source_kind: SourceKind::New,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC47",
+        name: "quilted jacket",
+        mass_kg: 1.5,
+        base_cap: 1,
+        slot: "Clothing",
+        source_kind: SourceKind::New,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC48",
+        name: "quiet soles",
+        mass_kg: 0.5,
+        base_cap: 1,
+        slot: "Clothing",
+        source_kind: SourceKind::New,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC49",
+        name: "wading boots",
+        mass_kg: 1.0,
+        base_cap: 1,
+        slot: "Clothing",
+        source_kind: SourceKind::New,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC50",
+        name: "mechanic gloves",
+        mass_kg: 0.18,
+        base_cap: 1,
+        slot: "Clothing",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC51",
+        name: "climber gloves",
+        mass_kg: 0.2,
+        base_cap: 1,
+        slot: "Clothing",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC52",
+        name: "bottle",
+        mass_kg: 0.18,
+        base_cap: 3,
+        slot: "Utilities",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC53",
+        name: "chalk pouch",
+        mass_kg: 0.15,
+        base_cap: 3,
+        slot: "Utilities",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC54",
+        name: "cold flare stick",
+        mass_kg: 0.1,
+        base_cap: 3,
+        slot: "Utilities",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC55",
+        name: "paint pot",
+        mass_kg: 0.3,
+        base_cap: 3,
+        slot: "Utilities",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC56",
+        name: "antiseptic",
+        mass_kg: 0.12,
+        base_cap: 3,
+        slot: "Utilities",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC57",
+        name: "heating sachet",
+        mass_kg: 0.08,
+        base_cap: 3,
+        slot: "Utilities",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC58",
+        name: "coffee",
+        mass_kg: 0.18,
+        base_cap: 3,
+        slot: "Utilities",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC59",
+        name: "trauma pad",
+        mass_kg: 0.22,
+        base_cap: 3,
+        slot: "Utilities",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC60",
+        name: "fuel can",
+        mass_kg: 1.0,
+        base_cap: 4,
+        slot: "Fuel unit in one can",
+        source_kind: SourceKind::Adapt,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC61",
+        name: "Tram Clerk T6",
+        mass_kg: 1.25,
+        base_cap: 1,
+        slot: "Long slot",
+        source_kind: SourceKind::New,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC62",
+        name: "Rainline R18",
+        mass_kg: 2.65,
+        base_cap: 1,
+        slot: "Long slot",
+        source_kind: SourceKind::New,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC63",
+        name: "Kiln Bell K4",
+        mass_kg: 3.35,
+        base_cap: 1,
+        slot: "Long slot",
+        source_kind: SourceKind::New,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC64",
+        name: "Snowglass S3",
+        mass_kg: 4.35,
+        base_cap: 1,
+        slot: "Long slot",
+        source_kind: SourceKind::New,
+        doubled_by_pack: false,
+    },
+    PickupEntry {
+        ic_id: "IC65",
+        name: "Ferryman F2",
+        mass_kg: 1.6,
+        base_cap: 1,
+        slot: "Long slot",
+        source_kind: SourceKind::New,
+        doubled_by_pack: false,
+    },
 ];
 
-/// Looks up a pickup register entry by icon ID (`IC01`–`IC65`).
+/// Workshop vouchers are credit, separate from the 65 physical icon subjects.
+const FITTING_VOUCHER: PickupEntry = PickupEntry {
+    ic_id: "VOUCHER",
+    name: "fitting voucher",
+    mass_kg: 0.0,
+    base_cap: u16::MAX,
+    slot: "Depot",
+    source_kind: SourceKind::New,
+    doubled_by_pack: false,
+};
+
+/// Looks up a pickup or workshop credit by its loot ID.
 pub fn find_pickup(ic_id: &str) -> Option<&'static PickupEntry> {
-    PICKUP_REGISTER.iter().find(|p| p.ic_id == ic_id)
+    PICKUP_REGISTER
+        .iter()
+        .chain([&FITTING_VOUCHER])
+        .find(|p| p.ic_id == ic_id)
 }
 
 /// Consumable / throwable action outcome.
@@ -142,6 +676,8 @@ pub enum InventoryError {
     UnknownItem,
     /// Not enough stock to spend or store.
     InsufficientStock,
+    /// Removing a pack would leave carried stock over capacity.
+    PackRequired,
     /// No free long slot available.
     LongSlotsFull,
 }
@@ -217,11 +753,19 @@ impl Inventory {
 
     /// Current carried quantity of an item.
     pub fn count(&self, ic_id: &str) -> u16 {
+        if ic_id == "IC08" {
+            return u16::from(self.olive_pack);
+        }
         self.items.get(ic_id).copied().unwrap_or(0)
     }
 
     /// Picks up `qty` units without exceeding cap.
-    pub fn pickup(&mut self, ic_id: &str, qty: u16, field_care_rank3: bool) -> Result<(), InventoryError> {
+    pub fn pickup(
+        &mut self,
+        ic_id: &str,
+        qty: u16,
+        field_care_rank3: bool,
+    ) -> Result<(), InventoryError> {
         let cap = self.cap_for(ic_id, field_care_rank3);
         if cap == 0 {
             return Err(InventoryError::UnknownItem);
@@ -231,7 +775,11 @@ impl Inventory {
         if qty > remaining {
             return Err(InventoryError::AtCap { remaining });
         }
-        self.items.insert(ic_id.to_string(), cur + qty);
+        if ic_id == "IC08" {
+            self.olive_pack = cur + qty == 1;
+        } else {
+            self.items.insert(ic_id.to_string(), cur + qty);
+        }
         Ok(())
     }
 
@@ -241,8 +789,23 @@ impl Inventory {
         if cur < qty {
             return Err(InventoryError::InsufficientStock);
         }
-        self.items.insert(ic_id.to_string(), cur - qty);
-        *self.chest.entry(ic_id.to_string()).or_insert(0) += qty;
+        let stored = self.chest.get(ic_id).copied().unwrap_or(0);
+        let new_count = stored.checked_add(qty).ok_or(InventoryError::AtCap {
+            remaining: u16::MAX - stored,
+        })?;
+        if ic_id == "IC08" {
+            if qty != 0
+                && PICKUP_REGISTER
+                    .iter()
+                    .any(|entry| entry.doubled_by_pack && self.count(entry.ic_id) > entry.base_cap)
+            {
+                return Err(InventoryError::PackRequired);
+            }
+            self.olive_pack = cur != qty;
+        } else {
+            self.items.insert(ic_id.to_string(), cur - qty);
+        }
+        self.chest.insert(ic_id.to_string(), new_count);
         Ok(())
     }
 
@@ -263,7 +826,11 @@ impl Inventory {
     }
 
     /// Equips a long-slot weapon (including IC61–IC65). Preserves loaded magazine on existing guns.
-    pub fn equip_long_weapon(&mut self, slot: usize, weapon: WeaponInstance) -> Result<Option<WeaponInstance>, InventoryError> {
+    pub fn equip_long_weapon(
+        &mut self,
+        slot: usize,
+        weapon: WeaponInstance,
+    ) -> Result<Option<WeaponInstance>, InventoryError> {
         if slot >= 2 || !weapon.def().occupies_long_slot {
             return Err(InventoryError::LongSlotsFull);
         }
@@ -272,7 +839,11 @@ impl Inventory {
 
     /// Uses a consumable (`IC02`–`IC04`, `IC35`, `IC56`–`IC59`). Hurt interrupts before completion without consuming.
     pub fn use_consumable(&mut self, ic_id: &str, interrupted_by_hurt: bool) -> UseOutcome {
-        if self.count(ic_id) == 0 {
+        if !matches!(
+            ic_id,
+            "IC02" | "IC03" | "IC04" | "IC35" | "IC56" | "IC57" | "IC58" | "IC59"
+        ) || self.count(ic_id) == 0
+        {
             return UseOutcome::Unavailable;
         }
         if interrupted_by_hurt {
@@ -285,7 +856,11 @@ impl Inventory {
 
     /// Throws a grenade or utility. Cancel before release or wall near hand never consumes stock.
     pub fn throw_item(&mut self, ic_id: &str, canceled: bool, wall_near_hand: bool) -> UseOutcome {
-        if self.count(ic_id) == 0 {
+        if !matches!(
+            ic_id,
+            "IC05" | "IC06" | "IC07" | "IC34" | "IC52" | "IC53" | "IC54" | "IC55"
+        ) || self.count(ic_id) == 0
+        {
             return UseOutcome::Unavailable;
         }
         if canceled {
@@ -316,10 +891,18 @@ impl Inventory {
     pub fn total_mass_kg(&self) -> f32 {
         let weapon_mass = |w: &WeaponInstance| -> f32 {
             let mut m = w.def().mass_kg;
-            if let Some(id) = w.sight_fitting.as_deref().and_then(crate::gear::FittingId::from_ic_id) {
+            if let Some(id) = w
+                .sight_fitting
+                .as_deref()
+                .and_then(crate::gear::FittingId::from_ic_id)
+            {
                 m += id.mass_kg();
             }
-            if let Some(id) = w.handling_fitting.as_deref().and_then(crate::gear::FittingId::from_ic_id) {
+            if let Some(id) = w
+                .handling_fitting
+                .as_deref()
+                .and_then(crate::gear::FittingId::from_ic_id)
+            {
                 m += id.mass_kg();
             }
             m
@@ -349,7 +932,11 @@ impl Inventory {
 
     /// Applies one crafting recipe if ingredients are present.
     /// Honors `MechanicGloves` (`IC50`) scrap discount (minimum 1) on bench tool repair.
-    pub fn craft(&mut self, recipe: RecipeId, field_care_rank3: bool) -> Result<(), InventoryError> {
+    pub fn craft(
+        &mut self,
+        recipe: RecipeId,
+        field_care_rank3: bool,
+    ) -> Result<(), InventoryError> {
         let def = recipe_def(recipe);
         let effective_need = |ic_id: &str, need: u16| -> u16 {
             if recipe == RecipeId::RepairTool && ic_id == "IC20" {
@@ -365,7 +952,8 @@ impl Inventory {
         }
         // Check cap before deducting inputs (all-or-nothing).
         if def.output_qty > 0
-            && self.count(def.output_ic) + def.output_qty > self.cap_for(def.output_ic, field_care_rank3)
+            && self.count(def.output_ic) + def.output_qty
+                > self.cap_for(def.output_ic, field_care_rank3)
         {
             let remaining = self
                 .cap_for(def.output_ic, field_care_rank3)
@@ -389,7 +977,11 @@ impl Inventory {
     }
 
     /// Buys a depot item using depot tickets.
-    pub fn buy_from_depot(&mut self, item: TradeItem, field_care_rank3: bool) -> Result<(), InventoryError> {
+    pub fn buy_from_depot(
+        &mut self,
+        item: TradeItem,
+        field_care_rank3: bool,
+    ) -> Result<(), InventoryError> {
         let price = item.buy_price();
         if self.depot_tickets < price {
             return Err(InventoryError::InsufficientStock);
@@ -400,7 +992,11 @@ impl Inventory {
     }
 
     /// Sells a depot item for half buy price rounded down (buyback excepted).
-    pub fn sell_to_depot(&mut self, item: TradeItem, is_buyback: bool) -> Result<u32, InventoryError> {
+    pub fn sell_to_depot(
+        &mut self,
+        item: TradeItem,
+        is_buyback: bool,
+    ) -> Result<u32, InventoryError> {
         let qty = item.qty();
         if self.count(item.ic_id()) < qty {
             return Err(InventoryError::InsufficientStock);
@@ -457,47 +1053,125 @@ pub struct LootDrop {
 pub fn roll_container(seed: u64, family: ContainerFamily) -> LootDrop {
     let r = deterministic_d100(seed);
     match (family, r) {
-        (ContainerFamily::Clinic, 1..=45) => LootDrop { ic_id: "IC35", qty: 1 }, // Wrap
-        (ContainerFamily::Clinic, 46..=75) => LootDrop { ic_id: "IC56", qty: 1 }, // Antiseptic
-        (ContainerFamily::Clinic, 76..=95) => LootDrop { ic_id: "IC02", qty: 1 }, // Medkit
-        (ContainerFamily::Clinic, _) => LootDrop { ic_id: "IC59", qty: 1 }, // Trauma pad
+        (ContainerFamily::Clinic, 1..=45) => LootDrop {
+            ic_id: "IC35",
+            qty: 1,
+        }, // Wrap
+        (ContainerFamily::Clinic, 46..=75) => LootDrop {
+            ic_id: "IC56",
+            qty: 1,
+        }, // Antiseptic
+        (ContainerFamily::Clinic, 76..=95) => LootDrop {
+            ic_id: "IC02",
+            qty: 1,
+        }, // Medkit
+        (ContainerFamily::Clinic, _) => LootDrop {
+            ic_id: "IC59",
+            qty: 1,
+        }, // Trauma pad
 
-        (ContainerFamily::Kitchen, 1..=45) => LootDrop { ic_id: "IC25", qty: 1 }, // Ration
-        (ContainerFamily::Kitchen, 46..=75) => LootDrop { ic_id: "IC52", qty: 1 }, // Bottle
-        (ContainerFamily::Kitchen, 76..=95) => LootDrop { ic_id: "IC58", qty: 1 }, // Coffee
-        (ContainerFamily::Kitchen, _) => LootDrop { ic_id: "IC04", qty: 1 }, // Boost
+        (ContainerFamily::Kitchen, 1..=45) => LootDrop {
+            ic_id: "IC25",
+            qty: 1,
+        }, // Ration
+        (ContainerFamily::Kitchen, 46..=75) => LootDrop {
+            ic_id: "IC52",
+            qty: 1,
+        }, // Bottle
+        (ContainerFamily::Kitchen, 76..=95) => LootDrop {
+            ic_id: "IC58",
+            qty: 1,
+        }, // Coffee
+        (ContainerFamily::Kitchen, _) => LootDrop {
+            ic_id: "IC04",
+            qty: 1,
+        }, // Boost
 
-        (ContainerFamily::Vehicle, 1..=45) => LootDrop { ic_id: "IC20", qty: 2 }, // 2 scrap
-        (ContainerFamily::Vehicle, 46..=75) => LootDrop { ic_id: "IC60", qty: 1 }, // 1 fuel
-        (ContainerFamily::Vehicle, 76..=95) => LootDrop { ic_id: "IC24", qty: 1 }, // Cell
-        (ContainerFamily::Vehicle, _) => LootDrop { ic_id: "IC03", qty: 1 }, // Plate
+        (ContainerFamily::Vehicle, 1..=45) => LootDrop {
+            ic_id: "IC20",
+            qty: 2,
+        }, // 2 scrap
+        (ContainerFamily::Vehicle, 46..=75) => LootDrop {
+            ic_id: "IC60",
+            qty: 1,
+        }, // 1 fuel
+        (ContainerFamily::Vehicle, 76..=95) => LootDrop {
+            ic_id: "IC24",
+            qty: 1,
+        }, // Cell
+        (ContainerFamily::Vehicle, _) => LootDrop {
+            ic_id: "IC03",
+            qty: 1,
+        }, // Plate
 
-        (ContainerFamily::RailOrGuard, 1..=45) => LootDrop { ic_id: "IC01", qty: 30 }, // 30 ammo
-        (ContainerFamily::RailOrGuard, 46..=75) => LootDrop { ic_id: "IC03", qty: 1 }, // Plate
+        (ContainerFamily::RailOrGuard, 1..=45) => LootDrop {
+            ic_id: "IC01",
+            qty: 30,
+        }, // 30 ammo
+        (ContainerFamily::RailOrGuard, 46..=75) => LootDrop {
+            ic_id: "IC03",
+            qty: 1,
+        }, // Plate
         (ContainerFamily::RailOrGuard, 76..=95) => LootDrop {
-            ic_id: if r % 2 == 0 { "IC06" } else { "IC07" }, // Smoke or stun
+            ic_id: if r.is_multiple_of(2) { "IC06" } else { "IC07" }, // Smoke or stun
             qty: 1,
         },
-        (ContainerFamily::RailOrGuard, _) => LootDrop { ic_id: "IC05", qty: 1 }, // Frag
+        (ContainerFamily::RailOrGuard, _) => LootDrop {
+            ic_id: "IC05",
+            qty: 1,
+        }, // Frag
 
-        (ContainerFamily::Workshop, 1..=45) => LootDrop { ic_id: "IC20", qty: 2 }, // 2 scrap
-        (ContainerFamily::Workshop, 46..=75) => LootDrop { ic_id: "IC23", qty: 1 }, // Wire
-        (ContainerFamily::Workshop, 76..=95) => LootDrop { ic_id: "IC22", qty: 1 }, // Resin
-        (ContainerFamily::Workshop, _) => LootDrop { ic_id: "VOUCHER", qty: 1 }, // Fitting voucher
+        (ContainerFamily::Workshop, 1..=45) => LootDrop {
+            ic_id: "IC20",
+            qty: 2,
+        }, // 2 scrap
+        (ContainerFamily::Workshop, 46..=75) => LootDrop {
+            ic_id: "IC23",
+            qty: 1,
+        }, // Wire
+        (ContainerFamily::Workshop, 76..=95) => LootDrop {
+            ic_id: "IC22",
+            qty: 1,
+        }, // Resin
+        (ContainerFamily::Workshop, _) => LootDrop {
+            ic_id: "VOUCHER",
+            qty: 1,
+        }, // Fitting voucher
 
-        (ContainerFamily::TrailOrFerry, 1..=45) => LootDrop { ic_id: "IC26", qty: 1 }, // Flask fill
-        (ContainerFamily::TrailOrFerry, 46..=75) => LootDrop { ic_id: "IC37", qty: 2 }, // 2 bolts
-        (ContainerFamily::TrailOrFerry, 76..=95) => LootDrop { ic_id: "IC54", qty: 1 }, // Cold flare stick
-        (ContainerFamily::TrailOrFerry, _) => LootDrop { ic_id: "IC27", qty: 1 }, // Filter
+        (ContainerFamily::TrailOrFerry, 1..=45) => LootDrop {
+            ic_id: "IC26",
+            qty: 1,
+        }, // Flask fill
+        (ContainerFamily::TrailOrFerry, 46..=75) => LootDrop {
+            ic_id: "IC37",
+            qty: 2,
+        }, // 2 bolts
+        (ContainerFamily::TrailOrFerry, 76..=95) => LootDrop {
+            ic_id: "IC54",
+            qty: 1,
+        }, // Cold flare stick
+        (ContainerFamily::TrailOrFerry, _) => LootDrop {
+            ic_id: "IC27",
+            qty: 1,
+        }, // Filter
     }
 }
 
 /// Guaranteed opening expedition cache: 1 field heal, 30 compatible rounds, 1 utility.
 pub fn opening_cache() -> [LootDrop; 3] {
     [
-        LootDrop { ic_id: "IC35", qty: 1 }, // field wrap
-        LootDrop { ic_id: "IC01", qty: 30 }, // 30 rounds
-        LootDrop { ic_id: "IC52", qty: 1 }, // utility (bottle)
+        LootDrop {
+            ic_id: "IC35",
+            qty: 1,
+        }, // field wrap
+        LootDrop {
+            ic_id: "IC01",
+            qty: 30,
+        }, // 30 rounds
+        LootDrop {
+            ic_id: "IC52",
+            qty: 1,
+        }, // utility (bottle)
     ]
 }
 
@@ -586,14 +1260,46 @@ pub struct RecipeDef {
 /// Returns the static recipe definition.
 pub fn recipe_def(id: RecipeId) -> RecipeDef {
     match id {
-        RecipeId::FieldWrap => RecipeDef { inputs: &[("IC21", 2)], output_ic: "IC35", output_qty: 1 },
-        RecipeId::TinDecoy => RecipeDef { inputs: &[("IC20", 1), ("IC23", 1)], output_ic: "IC34", output_qty: 1 },
-        RecipeId::StoveCoffee => RecipeDef { inputs: &[("IC26", 1), ("IC25", 1)], output_ic: "IC58", output_qty: 2 },
-        RecipeId::Filter => RecipeDef { inputs: &[("IC21", 2), ("IC22", 1)], output_ic: "IC27", output_qty: 1 },
-        RecipeId::RepairTool => RecipeDef { inputs: &[("IC20", 2), ("IC22", 1)], output_ic: "IC20", output_qty: 0 },
-        RecipeId::Brace => RecipeDef { inputs: &[("IC20", 2), ("IC23", 1)], output_ic: "IC36", output_qty: 1 },
-        RecipeId::Bolts => RecipeDef { inputs: &[("IC20", 1), ("IC21", 1)], output_ic: "IC37", output_qty: 2 },
-        RecipeId::HeatingSachet => RecipeDef { inputs: &[("IC22", 1), ("IC21", 1)], output_ic: "IC57", output_qty: 1 },
+        RecipeId::FieldWrap => RecipeDef {
+            inputs: &[("IC21", 2)],
+            output_ic: "IC35",
+            output_qty: 1,
+        },
+        RecipeId::TinDecoy => RecipeDef {
+            inputs: &[("IC20", 1), ("IC23", 1)],
+            output_ic: "IC34",
+            output_qty: 1,
+        },
+        RecipeId::StoveCoffee => RecipeDef {
+            inputs: &[("IC26", 1), ("IC25", 1)],
+            output_ic: "IC58",
+            output_qty: 2,
+        },
+        RecipeId::Filter => RecipeDef {
+            inputs: &[("IC21", 2), ("IC22", 1)],
+            output_ic: "IC27",
+            output_qty: 1,
+        },
+        RecipeId::RepairTool => RecipeDef {
+            inputs: &[("IC20", 2), ("IC22", 1)],
+            output_ic: "IC20",
+            output_qty: 0,
+        },
+        RecipeId::Brace => RecipeDef {
+            inputs: &[("IC20", 2), ("IC23", 1)],
+            output_ic: "IC36",
+            output_qty: 1,
+        },
+        RecipeId::Bolts => RecipeDef {
+            inputs: &[("IC20", 1), ("IC21", 1)],
+            output_ic: "IC37",
+            output_qty: 2,
+        },
+        RecipeId::HeatingSachet => RecipeDef {
+            inputs: &[("IC22", 1), ("IC21", 1)],
+            output_ic: "IC57",
+            output_qty: 1,
+        },
     }
 }
 

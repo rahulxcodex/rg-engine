@@ -63,9 +63,21 @@ impl Clinic {
                     r.select(KNOCK);
                 }
             }
+            "fire" => {
+                f.input.fire = Some(1);
+                cue = "Weapon not ready";
+            }
+            "reload" => {
+                f.input.reload = Some(1);
+                cue = "Cannot reload";
+            }
+            "swap" => f.input.swap = Some(12),
             "horn" => {
                 f.horn = true;
-                cue = "Car horn"
+                cue = match r.valley.west_road_car.press_horn() {
+                    systems::fleet::HornOutcome::FlatClick => "Battery disconnected",
+                    _ => "Car horn",
+                }
             }
             "door" => r.world.door_closed = !r.world.door_closed,
             "gutter" => {
@@ -83,6 +95,9 @@ impl Clinic {
                 Event::Commit { id: KNOCK, .. } => "~ Metal struck",
                 Event::Commit { id: HUSH, .. } => "Quiet steps",
                 Event::Commit { .. } => "Recoil",
+                Event::Gear(Gear::Fire) => "Shot fired",
+                Event::Gear(Gear::Reload) => "Reload started",
+                Event::Gear(Gear::Swap) => "Weapon changed",
                 Event::Cancel(_) => "Cast cancelled",
                 Event::Reject(_) => "Unavailable",
                 _ => cue,
@@ -124,7 +139,12 @@ impl Clinic {
                 meters, degrees, ..
             } => format!("Cone · {meters} m reach · {} degrees", 2. * degrees),
         };
+        let weapon = r.equipped();
+        let (ammo, reserve) = r.loadout.reserve();
         serde_json::json!({
+            "weapon":atlas::find_pickup(weapon.def().ic_id).map(|entry|entry.name),
+            "magazine":weapon.mag,"reserve":ammo.map(|_|reserve),
+            "reloading":weapon.reload != weapons::ReloadState::Idle,
             "name":(["Knock","Hush","Recoil"][id as usize-1]),"cost":a.costs[&CHARGE],"charge":current-held,
             "held":held,"cooldown":personal.max(group),"hush":r.actor.active(HUSH),
             "reason":r.actor.check(&r.catalog,id,&Input::default()).err().map(|e|format!("{e:?}")),

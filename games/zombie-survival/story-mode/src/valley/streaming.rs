@@ -27,10 +27,10 @@ impl SectorCoord {
         if !coord.in_bounds() {
             return None;
         }
-        let col = ((coord.east * 1000.0 / SECTOR_SIZE_M).floor() as usize)
-            .min(SECTOR_COLS - 1) as u8;
-        let row = ((coord.north * 1000.0 / SECTOR_SIZE_M).floor() as usize)
-            .min(SECTOR_ROWS - 1) as u8;
+        let col =
+            ((coord.east * 1000.0 / SECTOR_SIZE_M).floor() as usize).min(SECTOR_COLS - 1) as u8;
+        let row =
+            ((coord.north * 1000.0 / SECTOR_SIZE_M).floor() as usize).min(SECTOR_ROWS - 1) as u8;
         Some(Self { col, row })
     }
 
@@ -94,7 +94,10 @@ pub struct StreamingWindow {
 impl StreamingWindow {
     /// Computes the 3 × 3 neighborhood centered on `center` plus up to 2 preview sectors
     /// along the normalized velocity vector `(vx, vy)`.
-    pub fn compute_window(center: KmCoord, velocity_mps: (f64, f64)) -> (BTreeSet<SectorCoord>, BTreeSet<SectorCoord>) {
+    pub fn compute_window(
+        center: KmCoord,
+        velocity_mps: (f64, f64),
+    ) -> (BTreeSet<SectorCoord>, BTreeSet<SectorCoord>) {
         let mut live = BTreeSet::new();
         let mut preview = BTreeSet::new();
         let Some(c) = SectorCoord::from_km(center) else {
@@ -138,6 +141,8 @@ impl StreamingWindow {
     pub fn pin(&mut self, sector: SectorCoord, reason: SectorPinReason) {
         if sector.is_valid() {
             self.pinned.insert((sector, reason));
+            self.live.insert(sector);
+            self.preview.remove(&sector);
         }
     }
 
@@ -153,9 +158,10 @@ impl StreamingWindow {
 
     /// Updates the streaming window, retaining any pinned sectors even outside the 3 × 3 ring.
     pub fn update(&mut self, center: KmCoord, velocity_mps: (f64, f64)) {
-        let (mut live, preview) = Self::compute_window(center, velocity_mps);
+        let (mut live, mut preview) = Self::compute_window(center, velocity_mps);
         for &(sec, _) in &self.pinned {
             live.insert(sec);
+            preview.remove(&sec);
         }
         self.live = live;
         self.preview = preview;

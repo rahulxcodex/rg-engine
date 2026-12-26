@@ -27,7 +27,7 @@ impl TwoTapsGame {
 
     /// Submits an attempt matching `target` against `input`.
     pub fn submit_round(&mut self, target: &[TapSymbol], input: &[TapSymbol]) -> bool {
-        if !Self::is_valid_sequence(target) {
+        if self.outcome().is_some() || !Self::is_valid_sequence(target) {
             return false;
         }
         if target == input {
@@ -119,7 +119,7 @@ impl ShortLineGame {
 
     /// Rotates tile `(row, col)` by 90° clockwise and stamps practice card on player win.
     pub fn rotate_tile(&mut self, row: usize, col: usize) -> bool {
-        if row >= 3 || col >= 3 || self.moves >= Self::MAX_MOVES {
+        if row >= 3 || col >= 3 || self.outcome().is_some() {
             return false;
         }
         self.board[row][col] = self.board[row][col].rotate_90();
@@ -130,7 +130,14 @@ impl ShortLineGame {
         true
     }
 
-    fn connected(&self, starts: [(usize, usize); 3], start_side: usize, goal_col_or_row: usize, goal_side: usize, match_col: bool) -> bool {
+    fn connected(
+        &self,
+        starts: [(usize, usize); 3],
+        start_side: usize,
+        goal_col_or_row: usize,
+        goal_side: usize,
+        match_col: bool,
+    ) -> bool {
         let mut seen = [[false; 3]; 3];
         let mut stack = Vec::new();
         for (r, c) in starts {
@@ -140,14 +147,14 @@ impl ShortLineGame {
             }
         }
         // Directions: N(-1,0, opp=S), E(0,1, opp=W), S(1,0, opp=N), W(0,-1, opp=E)
-        const DIRS: [(i32, i32, usize, usize); 4] = [
-            (-1, 0, 0, 2),
-            (0, 1, 1, 3),
-            (1, 0, 2, 0),
-            (0, -1, 3, 1),
-        ];
+        const DIRS: [(i32, i32, usize, usize); 4] =
+            [(-1, 0, 0, 2), (0, 1, 1, 3), (1, 0, 2, 0), (0, -1, 3, 1)];
         while let Some((r, c)) = stack.pop() {
-            let at_goal = if match_col { c == goal_col_or_row } else { r == goal_col_or_row };
+            let at_goal = if match_col {
+                c == goal_col_or_row
+            } else {
+                r == goal_col_or_row
+            };
             if at_goal && self.board[r][c].sides()[goal_side] {
                 return true;
             }
@@ -186,7 +193,7 @@ impl ShortLineGame {
             Some(ShortLineOutcome::PlayerWestEast)
         } else if self.has_north_south_path() {
             Some(ShortLineOutcome::BoNorthSouth)
-        } else if self.is_draw() {
+        } else if self.moves >= Self::MAX_MOVES {
             Some(ShortLineOutcome::Draw)
         } else {
             None
@@ -194,7 +201,7 @@ impl ShortLineGame {
     }
 
     pub fn is_draw(&self) -> bool {
-        self.moves >= Self::MAX_MOVES
+        self.outcome() == Some(ShortLineOutcome::Draw)
     }
 
     /// On draw, player goes first on the rematch.
@@ -233,11 +240,7 @@ impl FloatTestGame {
 
     /// Routes all 3 floats deterministically through `self.gates` and counts matches.
     pub fn routed_matches(&self) -> u8 {
-        let slips = [
-            self.gates[0],
-            self.gates[0] ^ self.gates[1],
-            self.gates[1],
-        ];
+        let slips = [self.gates[0], self.gates[0] ^ self.gates[1], self.gates[1]];
         slips
             .iter()
             .zip(Self::TARGET_SLIPS.iter())
