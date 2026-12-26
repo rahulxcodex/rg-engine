@@ -1,0 +1,64 @@
+//! Phase 3 — Terrain, water/weather, wildlife, fleet dispatch, fragments, PA/secrets, and minigames.
+
+pub mod fleet;
+pub mod fragments;
+pub mod minigames;
+pub mod secrets;
+pub mod terrain;
+pub mod water_weather;
+pub mod wildlife;
+
+use crate::valley::cottage::CottageState;
+use crate::valley::streaming::StreamingWindow;
+use fleet::VehicleState;
+use fragments::FragmentHuntState;
+use minigames::{FloatTestGame, ShortLineGame, TwoTapsGame};
+use secrets::SecretsState;
+use serde::{Deserialize, Serialize};
+use water_weather::WaterWeatherState;
+use wildlife::WildlifeState;
+
+/// Combined persistent snapshot for all Phase 2 & Phase 3 valley systems.
+/// Serializes deterministically via serde without touching Phase 1's `Snapshot`.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct ValleyWorldState {
+    pub schema: u32,
+    pub streaming: StreamingWindow,
+    pub cottage_i4: CottageState,
+    pub water_weather: WaterWeatherState,
+    pub wildlife: WildlifeState,
+    pub west_road_car: VehicleState,
+    pub fragments: FragmentHuntState,
+    pub secrets: SecretsState,
+    pub two_taps: TwoTapsGame,
+    pub short_line: ShortLineGame,
+    pub float_test: FloatTestGame,
+}
+
+impl ValleyWorldState {
+    pub const CURRENT_SCHEMA: u32 = 1;
+
+    /// Constructs a fresh initialized Phase 2/3 world state with I1–I4 PA pair wired.
+    pub fn new() -> Self {
+        let mut s = Self {
+            schema: Self::CURRENT_SCHEMA,
+            ..Self::default()
+        };
+        s.secrets.init_west_road_pa();
+        s
+    }
+
+    /// Serializes to deterministic JSON bytes.
+    pub fn to_bytes(&self) -> Result<Vec<u8>, serde_json::Error> {
+        serde_json::to_vec(self)
+    }
+
+    /// Restores from JSON bytes, validating schema version.
+    pub fn from_bytes(bytes: &[u8]) -> Result<Self, &'static str> {
+        let s: Self = serde_json::from_slice(bytes).map_err(|_| "invalid valley state JSON")?;
+        if s.schema != Self::CURRENT_SCHEMA {
+            return Err("unsupported valley state schema");
+        }
+        Ok(s)
+    }
+}

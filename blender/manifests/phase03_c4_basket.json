@@ -1,0 +1,27 @@
+{
+  "asset": "C4_Suspended_Basket",
+  "phase": "phase03",
+  "round": 2,
+  "blender_version": "4.0.2",
+  "tris": 2808,
+  "exports": {
+    "blend": "blender/masters/phase03/C4_Suspended_Basket.blend",
+    "glb": "blender/exports/phase03/C4_Suspended_Basket.glb",
+    "glb_bytes": 151892
+  },
+  "renders": [
+    "back.png",
+    "closeup.png",
+    "front.png",
+    "gameplay_distance.png",
+    "inspect_anim.mp4",
+    "lighting_cold_dawn.png",
+    "lighting_overcast.png",
+    "lighting_sodium_dusk.png",
+    "reference_side_by_side.png",
+    "side.png",
+    "three_quarter.png",
+    "uv_layout.png",
+    "wireframe.png"
+  ]
+}
