@@ -1,4 +1,4 @@
-import { encounter, restoreEncounter, combat, tick, sound, clear } from './encounter.js';
+import { inspectLine, encounter, restoreEncounter, combat, tick, sound, clear } from './encounter.js';
 import { soundscape } from './soundscape.js';
 import { dispatch } from './dispatch.js';
 // Metres, +X east, +Z north. Sample the same diagonal as the rendered mesh.
@@ -544,13 +544,23 @@ export async function openWalk(canvas, data, report, host) {
     if (q.id === 'slide' && alt && !fight.walkers.slice(0, 3).every((w) => w.hp <= 0 || w.z > 970))
       return 'Draw the walkers north to the parking bay';
     if (q.id === 'band' && alt) return 'Wrong number · Check the cancellation slip';
+    // Let players listen to each return and remove the plate while the speaker draws a crowd.
+    const prompt = inspectLine(fight, q.id, alt);
+    if (prompt) {
+      if (q.id === 'west' || q.id === 'east') sound(fight, q, 18);
+      audio.play('ring');
+      return prompt;
+    }
     if (q.id === 'loop') flush();
     const failed = fight.danger > 360;
     if (!room.opening_action(q.id, alt, failed)) return 'Check your position';
     if ((q.id === 'car' && !alt) || q.id === 'horn' || (q.id === 'garden' && !alt)) sound(fight, q, 27);
     if (q.id === 'slide' && !alt) fight.smoke = 420;
     if (q.id.startsWith('window') && alt) fight.crawl = 105;
-    if (q.id === 'west' || q.id === 'east') audio.play('ring');
+    if (q.id === 'west' || q.id === 'east') {
+      fight.speaker = '';
+      if (q.id === 'west') for (const w of fight.walkers.slice(7)) w.memory = 0;
+    }
     if (q.id === 'band') fight.charge = 100;
     if (q.id === 'pad') fight.escort = { x: 985, z: 994 };
     audio.play(
@@ -640,6 +650,19 @@ export async function openWalk(canvas, data, report, host) {
     }
     drawMap(el('walk-map'), world, p, state, q, fight);
     if (distance(q) <= 1.85 && clear(p, q, solid)) {
+      if (q.id === 'badge' && fight.lines !== 3) {
+        button((fight.lines & 1 ? 'Replay' : 'Listen to') + ' line 2 [E]', () =>
+          interact(room, q, false),
+        );
+        button((fight.lines & 2 ? 'Replay' : 'Listen to') + ' line 3 [Q]', () =>
+          interact(room, q, true),
+        );
+        return;
+      }
+      if ((q.id === 'west' || q.id === 'east') && fight.speaker === q.id) {
+        button('Unbolt ' + q.id + ' route plate [E]', () => interact(room, q, false));
+        return;
+      }
       button(q.label + ' [E]', () => interact(room, q, false));
       if (q.alt && !q.pharmacy) button(q.alt + ' [Q]', () => interact(room, q, true));
     }
@@ -803,7 +826,7 @@ export async function openWalk(canvas, data, report, host) {
         if (keys.size || speed) step();
       }
       if (dirty) {
-        if (campaign) state = read();
+        if (campaign && !active()) state = read();
         el('field').hidden = !active();
         el('walk-map').hidden = dispatching();
         const near = nearest(world.sites);
@@ -834,7 +857,7 @@ export async function openWalk(canvas, data, report, host) {
         ]
           .filter(Boolean)
           .join(' · ');
-        if (!active() || oldX !== p.x || oldZ !== p.z) report(p.x, p.z, p.x - oldX, p.z - oldZ);
+        if (!active()) report(p.x, p.z, p.x - oldX, p.z - oldZ);
         controls(near);
         dirty = false;
       }

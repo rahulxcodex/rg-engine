@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { encounter, tick, combat, restoreEncounter, sound } from './encounter.js';
+import { inspectLine, encounter, tick, combat, restoreEncounter, sound } from './encounter.js';
 const street = {
   move(w, dx, dz) {
     w.x += dx;
@@ -57,4 +57,16 @@ test('charge, reload and save replay are deterministic', () => {
   assert.equal(s.reserve, 89);
   assert.deepEqual(s, copy);
   assert.deepEqual(restoreEncounter({ ...s, walkers: [null] }), encounter());
+});
+
+test('phone needs two different returns and speaker tests survive a reload', () => {
+  const s = encounter();
+  assert.match(inspectLine(s, 'badge', false), /Line 2/);
+  assert.match(inspectLine(s, 'badge', false), /Line 2/);
+  assert.match(inspectLine(s, 'badge', true), /Line 3/);
+  assert.equal(inspectLine(s, 'badge', false), '');
+  assert.ok(inspectLine(s, 'west', false));
+  const restored = restoreEncounter(JSON.parse(JSON.stringify(s)));
+  assert.equal(inspectLine(restored, 'west', false), '');
+  assert.ok(inspectLine(restored, 'east', false));
 });

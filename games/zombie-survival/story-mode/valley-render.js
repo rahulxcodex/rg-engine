@@ -4,7 +4,7 @@ import { stage } from './staging.js';
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-function terrain(scene, world, textures) {
+function terrain(scene, world, textures, low) {
   const { ground, lanes } = world;
   const tiles = new Map();
   const grass = new T.MeshStandardMaterial({
@@ -19,30 +19,51 @@ function terrain(scene, world, textures) {
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -4,
   });
-  const geometry = new T.BufferGeometry(),
-    points = [],
-    indices = [],
-    uv = [];
-  for (const l of lanes) {
-    const steps = Math.ceil(l.len / 3);
+  // Stream road strips with the terrain. Keep the same end samples on both
+  // sides of a tile boundary to avoid seams when a neighbour unloads.
+  const roadTiles = new Map();
+  for (const lane of lanes) {
+    const steps = Math.ceil(lane.len / 3);
+    let start = 0,
+      key;
     for (let i = 0; i <= steps; i++) {
-      const k = points.length / 3;
-      for (const side of [-3, 3]) {
-        const x = l.x + (l.dx * i) / steps + (side * l.dz) / l.len,
-          z = l.z + (l.dz * i) / steps - (side * l.dx) / l.len;
-        uv.push(x / 6, z / 6);
-        points.push(x, ground(x, z) + 0.06, -z);
+      const x = lane.x + (lane.dx * i) / steps,
+        z = lane.z + (lane.dz * i) / steps;
+      const next = Math.floor(x / 160) + 100 * Math.floor(z / 160);
+      if (i && (next !== key || i === steps)) {
+        if (!roadTiles.has(key)) roadTiles.set(key, []);
+        roadTiles.get(key).push({ lane, start, end: i, steps });
+        start = i;
       }
-      if (i) indices.push(k - 2, k - 1, k, k, k - 1, k + 1);
+      key = next;
     }
   }
-  geometry.setAttribute('position', new T.Float32BufferAttribute(points, 3));
-  geometry.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
-  geometry.setIndex(indices);
-  geometry.computeVertexNormals();
-  const roads = new T.Mesh(geometry, road);
-  roads.receiveShadow = true;
-  scene.add(roads);
+  function roadMesh(key) {
+    const geometry = new T.BufferGeometry(),
+      points = [],
+      indices = [],
+      uv = [];
+    for (const { lane: l, start, end, steps } of roadTiles.get(key)) {
+      for (let i = start; i <= end; i++) {
+        const k = points.length / 3;
+        for (const side of [-3, 3]) {
+          const x = l.x + (l.dx * i) / steps + (side * l.dz) / l.len,
+            z = l.z + (l.dz * i) / steps - (side * l.dx) / l.len;
+          uv.push(x / 6, z / 6);
+          points.push(x, ground(x, z) + 0.06, -z);
+        }
+        if (i > start) indices.push(k - 2, k - 1, k, k, k - 1, k + 1);
+      }
+    }
+    geometry.setAttribute('position', new T.Float32BufferAttribute(points, 3));
+    geometry.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+    const mesh = new T.Mesh(geometry, road);
+    mesh.receiveShadow = true;
+    return mesh;
+  }
+  const liveRoads = new Map();
   const gravel = new T.MeshStandardMaterial({
     map: textures.gravel,
     color: 0xa09477,
@@ -94,10 +115,16 @@ function terrain(scene, world, textures) {
     if (last === a + b * 100) return;
     last = a + b * 100;
     const live = new Set();
-    for (let i = a - 2; i <= a + 2; i++)
-      for (let j = b - 2; j <= b + 2; j++) {
+    const span = low ? 1 : 2;
+    for (let i = a - span; i <= a + span; i++)
+      for (let j = b - span; j <= b + span; j++) {
         const key = i + 100 * j;
         live.add(key);
+        if (roadTiles.has(key) && !liveRoads.has(key)) {
+          const mesh = roadMesh(key);
+          scene.add(mesh);
+          liveRoads.set(key, mesh);
+        }
         if (!tiles.has(key)) tiles.set(key, tile(i * 160 + 80, j * 160 + 80));
       }
     for (const [key, m] of tiles)
@@ -105,6 +132,12 @@ function terrain(scene, world, textures) {
         scene.remove(m);
         m.geometry.dispose();
         tiles.delete(key);
+        const strip = liveRoads.get(key);
+        if (strip) {
+          scene.remove(strip);
+          strip.geometry.dispose();
+          liveRoads.delete(key);
+        }
       }
   };
 }
@@ -200,7 +233,7 @@ export async function renderer(canvas, world) {
       textures[name] = map;
     }),
   );
-  const updateTerrain = terrain(scene, world, textures);
+  const updateTerrain = terrain(scene, world, textures, low);
   const buildings = [];
   for (const s of world.sites) {
     let model;

@@ -35,7 +35,7 @@ const assert = require('node:assert/strict');
     const runs = await page.evaluate(async () => {
       const { Clinic } = await import('./pkg/second_bell.js');
       const { landscape } = await import('./valley.js');
-      const { clear, encounter, tick, sound, distance } = await import('./encounter.js');
+      const { clear, encounter, tick, sound, distance, inspectLine } = await import('./encounter.js');
       const stops = await (await fetch('./opening.json')).json();
       const runs = [];
       for (const alt of [false, true]) {
@@ -99,6 +99,14 @@ const assert = require('node:assert/strict');
             }
           }
           check(!room.confirm_beat(''), 'journal bypass');
+          if (q.id === 'badge') {
+            check(inspectLine(fight, q.id, false) && inspectLine(fight, q.id, true), 'line comparison');
+          }
+          if (q.id === 'west' || q.id === 'east') {
+            check(inspectLine(fight, q.id, false), 'speaker test');
+            sound(fight, q, 18);
+          }
+          check(!inspectLine(fight, q.id, false), 'return or plate missing');
           if (q.id === 'band')
             check(!room.opening_action('band', true, false), 'wrong wristband accepted');
           check(

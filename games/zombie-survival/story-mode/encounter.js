@@ -16,6 +16,8 @@ export const ladder = { x: 1677, z: 1396 };
 export function encounter() {
   return {
     ticks: 0,
+    lines: 0,
+    speaker: '',
     hp: 100,
     rounds: 30,
     reserve: 90,
@@ -185,4 +187,18 @@ export function tick(s, p, world, solid, step) {
         ),
     );
   }
+}
+
+// A nonempty response keeps the current objective active. A second press
+// removes a tested speaker's plate, or compares both returns to the badge.
+export function inspectLine(s, id, alternate) {
+  if (id === 'badge' && s.lines !== 3) {
+    s.lines |= alternate ? 2 : 1;
+    return 'Line ' + (alternate ? 3 : 2) + ' · PA, Lev · Clear the square. Proceed to the marked doors.';
+  }
+  if ((id === 'west' || id === 'east') && s.speaker !== id) {
+    s.speaker = id;
+    return 'Speaker live · Remove the plate before moving on.';
+  }
+  return '';
 }
