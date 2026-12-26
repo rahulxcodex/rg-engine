@@ -152,4 +152,54 @@ impl Clinic {
             "levels":(1..=7).map(|track|r.progress.learned().iter().filter(|&&n|n/10==track).count()).collect::<Vec<_>>()
         }).to_string()
     }
+    /// Walkable gray-box Karst Valley sector view around `(east_km, north_km)`.
+    pub fn valley_view(&self, east_km: f64, north_km: f64, vx: f64, vy: f64) -> String {
+        let coord = valley::KmCoord {
+            east: east_km.clamp(0.0, valley::VALLEY_WIDTH_KM),
+            north: north_km.clamp(0.0, valley::VALLEY_HEIGHT_KM),
+        };
+        let district_id = coord.district().unwrap_or(valley::DistrictId::I);
+        let d_spec = valley::atlas::district(district_id);
+        let (live, preview) = valley::streaming::StreamingWindow::compute_window(coord, (vx, vy));
+        let sector = valley::streaming::SectorCoord::from_km(coord);
+        let landmarks: Vec<_> = valley::atlas::LANDMARKS
+            .iter()
+            .filter(|lm| lm.id.district == district_id)
+            .map(|lm| {
+                serde_json::json!({
+                    "id": format!("{}{}", lm.id.district.code(), lm.id.number),
+                    "source": lm.p7_source,
+                    "east": lm.coord.east,
+                    "north": lm.coord.north,
+                    "distance_m": coord.distance_m(lm.coord).round(),
+                    "refuge": lm.is_refuge,
+                })
+            })
+            .collect();
+        let homes: Vec<_> = valley::homes::homes_in_district(district_id)
+            .map(|h| {
+                serde_json::json!({
+                    "id": h.id,
+                    "household": h.household,
+                    "condition": format!("{:?}", h.condition),
+                    "distance_m": coord.distance_m(h.coord()).round(),
+                })
+            })
+            .collect();
+        serde_json::json!({
+            "east_km": coord.east,
+            "north_km": coord.north,
+            "district": d_spec.id.code(),
+            "district_name": d_spec.name,
+            "sector": sector.map(|s| [s.col, s.row]),
+            "live_sectors": live.iter().map(|s| [s.col, s.row]).collect::<Vec<_>>(),
+            "preview_sectors": preview.iter().map(|s| [s.col, s.row]).collect::<Vec<_>>(),
+            "landmarks": landmarks,
+            "homes": homes,
+            "cottage_rooms": valley::cottage::CottageRoom::ALL.len(),
+            "live_area_km2": live.len() as f64 * 0.0625,
+            "total_area_km2": valley::VALLEY_TOTAL_AREA_KM2,
+        })
+        .to_string()
+    }
 }

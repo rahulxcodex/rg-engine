@@ -130,6 +130,37 @@ function gamepad() {
   }
   held = down;
 }
+let vEast = 0.944, vNorth = 0.964, vVx = 3.0, vVy = 0.0;
+function renderValley() {
+  if (!el('valley-grid')) return;
+  const v = JSON.parse(room.valley_view(vEast, vNorth, vVx, vVy));
+  const liveSet = new Set(v.live_sectors.map(([c, r]) => c + ',' + r));
+  const prevSet = new Set(v.preview_sectors.map(([c, r]) => c + ',' + r));
+  const lines = ['District ' + v.district + ' · ' + v.district_name + ' · (' + v.east_km.toFixed(3) + ' E, ' + v.north_km.toFixed(3) + ' N) km · Live ' + v.live_sectors.length + ' (' + v.live_area_km2.toFixed(3) + ' km²) + Preview ' + v.preview_sectors.length];
+  if (v.sector) {
+    const [sc, sr] = v.sector;
+    for (let r = sr + 2; r >= sr - 2; r--) {
+      let row = '';
+      for (let c = sc - 2; c <= sc + 2; c++) {
+        const key = c + ',' + r;
+        row += (c === sc && r === sr) ? '[L]' : liveSet.has(key) ? '[#]' : prevSet.has(key) ? '[+]' : ' . ';
+      }
+      lines.push(row);
+    }
+  }
+  el('valley-grid').textContent = lines.join('\n');
+  el('valley-details').textContent = 'Landmarks: ' + v.landmarks.map(l => l.id + ' (' + l.distance_m + ' m' + (l.refuge ? ', refuge' : '') + ')').join(', ') +
+    ' | Homes: ' + v.homes.map(h => h.id + ' ' + h.household + ' (' + h.condition + ', ' + h.distance_m + ' m)').join(', ');
+}
+if (el('valley-controls')) {
+  for (const [label, de, dn] of [['North +250m',0,0.25],['South -250m',0,-0.25],['East +250m',0.25,0],['West -250m',-0.25,0]]) {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.onclick = () => { vEast = Math.min(8, Math.max(0, vEast + de)); vNorth = Math.min(6, Math.max(0, vNorth + dn)); vVx = de * 12; vVy = dn * 12; renderValley(); };
+    el('valley-controls').append(b, ' ');
+  }
+  renderValley();
+}
 let last = performance.now(), credit = 0;
 function frame(now) {
   gamepad();
