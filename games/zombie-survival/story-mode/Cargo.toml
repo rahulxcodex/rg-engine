@@ -7,7 +7,11 @@ license.workspace = true
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 rg-abilities = { path = "../../../engine/crates/abilities" }
+rg-equipment.workspace = true
 rg-infra.workspace = true
+rg-physics.workspace = true
+rg-world.workspace = true
+glam.workspace = true
 serde_json = "1"
 
 [lib]
