@@ -1,8 +1,10 @@
 // glTF uses +Y up and -Z north. All simulation positions use metres north.
+import { booth } from './booth.js';
+import { stage } from './staging.js';
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-function terrain(scene, world, textures) {
+function terrain(scene, world, textures, low) {
   const { ground, lanes } = world;
   const tiles = new Map();
   const grass = new T.MeshStandardMaterial({
@@ -17,30 +19,51 @@ function terrain(scene, world, textures) {
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -4,
   });
-  const geometry = new T.BufferGeometry(),
-    points = [],
-    indices = [],
-    uv = [];
-  for (const l of lanes) {
-    const steps = Math.ceil(l.len / 3);
+  // Stream road strips with the terrain. Keep the same end samples on both
+  // sides of a tile boundary to avoid seams when a neighbour unloads.
+  const roadTiles = new Map();
+  for (const lane of lanes) {
+    const steps = Math.ceil(lane.len / 3);
+    let start = 0,
+      key;
     for (let i = 0; i <= steps; i++) {
-      const k = points.length / 3;
-      for (const side of [-3, 3]) {
-        const x = l.x + (l.dx * i) / steps + (side * l.dz) / l.len,
-          z = l.z + (l.dz * i) / steps - (side * l.dx) / l.len;
-        uv.push(x / 6, z / 6);
-        points.push(x, ground(x, z) + 0.06, -z);
+      const x = lane.x + (lane.dx * i) / steps,
+        z = lane.z + (lane.dz * i) / steps;
+      const next = Math.floor(x / 160) + 100 * Math.floor(z / 160);
+      if (i && (next !== key || i === steps)) {
+        if (!roadTiles.has(key)) roadTiles.set(key, []);
+        roadTiles.get(key).push({ lane, start, end: i, steps });
+        start = i;
       }
-      if (i) indices.push(k - 2, k - 1, k, k, k - 1, k + 1);
+      key = next;
     }
   }
-  geometry.setAttribute('position', new T.Float32BufferAttribute(points, 3));
-  geometry.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
-  geometry.setIndex(indices);
-  geometry.computeVertexNormals();
-  const roads = new T.Mesh(geometry, road);
-  roads.receiveShadow = true;
-  scene.add(roads);
+  function roadMesh(key) {
+    const geometry = new T.BufferGeometry(),
+      points = [],
+      indices = [],
+      uv = [];
+    for (const { lane: l, start, end, steps } of roadTiles.get(key)) {
+      for (let i = start; i <= end; i++) {
+        const k = points.length / 3;
+        for (const side of [-3, 3]) {
+          const x = l.x + (l.dx * i) / steps + (side * l.dz) / l.len,
+            z = l.z + (l.dz * i) / steps - (side * l.dx) / l.len;
+          uv.push(x / 6, z / 6);
+          points.push(x, ground(x, z) + 0.06, -z);
+        }
+        if (i > start) indices.push(k - 2, k - 1, k, k, k - 1, k + 1);
+      }
+    }
+    geometry.setAttribute('position', new T.Float32BufferAttribute(points, 3));
+    geometry.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+    const mesh = new T.Mesh(geometry, road);
+    mesh.receiveShadow = true;
+    return mesh;
+  }
+  const liveRoads = new Map();
   const gravel = new T.MeshStandardMaterial({
     map: textures.gravel,
     color: 0xa09477,
@@ -92,10 +115,16 @@ function terrain(scene, world, textures) {
     if (last === a + b * 100) return;
     last = a + b * 100;
     const live = new Set();
-    for (let i = a - 2; i <= a + 2; i++)
-      for (let j = b - 2; j <= b + 2; j++) {
+    const span = low ? 1 : 2;
+    for (let i = a - span; i <= a + span; i++)
+      for (let j = b - span; j <= b + span; j++) {
         const key = i + 100 * j;
         live.add(key);
+        if (roadTiles.has(key) && !liveRoads.has(key)) {
+          const mesh = roadMesh(key);
+          scene.add(mesh);
+          liveRoads.set(key, mesh);
+        }
         if (!tiles.has(key)) tiles.set(key, tile(i * 160 + 80, j * 160 + 80));
       }
     for (const [key, m] of tiles)
@@ -103,6 +132,12 @@ function terrain(scene, world, textures) {
         scene.remove(m);
         m.geometry.dispose();
         tiles.delete(key);
+        const strip = liveRoads.get(key);
+        if (strip) {
+          scene.remove(strip);
+          strip.geometry.dispose();
+          liveRoads.delete(key);
+        }
       }
   };
 }
@@ -113,14 +148,16 @@ export async function renderer(canvas, world) {
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   const low = info && /swiftshader|llvmpipe/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
   if (low) {
-    canvas.width = 600;
-    canvas.height = 300;
+    canvas.width = 720;
+    canvas.height = 360;
     gl.viewport(0, 0, canvas.width, canvas.height);
   }
   const loader = new GLTFLoader(),
     art = {};
+  let clips;
   const load = async (name) => {
-    const { scene } = await loader.loadAsync(new URL(name + '.glb', import.meta.url).href);
+    const { scene, animations } = await loader.loadAsync(new URL(name + '.glb', import.meta.url).href);
+    if (name === 'walker') clips = animations;
     scene.traverse((o) => {
       if (o.name.startsWith('COL_') || /^ART(09|11)_Door/.test(o.name)) o.visible = false;
       if (o.isMesh) {
@@ -143,6 +180,11 @@ export async function renderer(canvas, world) {
   };
   await Promise.all(
     [
+      'walker',
+      'rifle',
+      'inez',
+      'deni',
+      'worker',
       'catalog',
       'clinic',
       'cottage',
@@ -161,8 +203,20 @@ export async function renderer(canvas, world) {
   renderer.shadowMap.type = T.PCFShadowMap;
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(64, canvas.width / canvas.height, 0.06, 480);
-  scene.background = new T.Color(0xc4d5d8);
-  scene.fog = new T.FogExp2(0xc4d5d8, 0.006);
+  const horizon = document.createElement('canvas');
+  horizon.width = 4;
+  horizon.height = 512;
+  const ctx = horizon.getContext('2d'),
+    sky = ctx.createLinearGradient(0, 0, 0, 512);
+  sky.addColorStop(0, '#426278');
+  sky.addColorStop(0.31, '#94abb1');
+  sky.addColorStop(0.5, '#ebd9bb');
+  sky.addColorStop(1, '#aabcb5');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, 4, 512);
+  scene.background = new T.CanvasTexture(horizon);
+  scene.background.colorSpace = T.SRGBColorSpace;
+  scene.fog = new T.FogExp2(0xcbd4cf, 0.011);
   const sun = new T.DirectionalLight(0xffe6bf, 2.3);
   sun.castShadow = true;
   Object.assign(sun.shadow.camera, { left: -33, right: 33, bottom: -33, top: 33, near: 1, far: 145 });
@@ -179,7 +233,7 @@ export async function renderer(canvas, world) {
       textures[name] = map;
     }),
   );
-  const updateTerrain = terrain(scene, world, textures);
+  const updateTerrain = terrain(scene, world, textures, low);
   const buildings = [];
   for (const s of world.sites) {
     let model;
@@ -229,7 +283,19 @@ export async function renderer(canvas, world) {
     scene.add(gem);
     return gem;
   });
-  return (p, height, state) => {
+  const dispatch = booth();
+  // The master stages the rig in a lineup, 3.3 metres left of its gameplay origin.
+  art.walker.getObjectByName('INF01_Walker_Rig').position.x = 0;
+  const weaponScene = new T.Scene();
+  const gun = art.rifle;
+  const weaponCamera = new T.PerspectiveCamera(58, camera.aspect, 0.025, 3);
+  const key = new T.DirectionalLight(0xffecd2, 2.1);
+  key.position.set(-1, 3, -2);
+  weaponScene.add(gun, key, new T.HemisphereLight(0xe7f2ff, 0xb1b1ab, 1.8));
+  const updateStage = stage(scene, world, art, clips);
+  return (p, height, state, encounter, intro) => {
+    if (encounter && !state.travel.opening.dispatch_seen) return dispatch(renderer, intro);
+    updateStage(p, encounter, state.travel.opening);
     const { occupied, parked } = state.travel;
     updateTerrain(p);
     for (const model of buildings)
@@ -254,7 +320,10 @@ export async function renderer(canvas, world) {
       bone.quaternion.copy(rest);
       bone.rotateY((state.vehicles[0].km * 1000) / 0.315);
     }
-    pieces.forEach((m, i) => (m.visible = !state.fragments.includes(world.fragments[i].index)));
+    pieces.forEach(
+      (m, i) =>
+        (m.visible = !(encounter && i === 0) && !state.fragments.includes(world.fragments[i].index)),
+    );
     const back = occupied === null ? 0 : 6.8;
     camera.position.set(
       p.x - back * Math.sin(p.yaw),
@@ -265,5 +334,19 @@ export async function renderer(canvas, world) {
     sun.target.position.set(p.x, height, -p.z);
     sun.position.copy(sun.target.position).add(new T.Vector3(-36, 57, 26));
     renderer.render(scene, camera);
+    if (encounter && state.travel.opening.step > 0) {
+      const recoil = encounter.shot / 6;
+      const reload = Math.sin((encounter.reload * Math.PI) / 96);
+      gun.position.set(
+        0.204,
+        -0.21 - reload * 0.12 + Math.sin(encounter.ticks * 0.04) * 0.003,
+        -0.33 + recoil * 0.05,
+      );
+      gun.rotation.set(0.095 + recoil * 0.095, 0.18, -reload * 0.7);
+      renderer.autoClear = false;
+      renderer.clearDepth();
+      renderer.render(weaponScene, weaponCamera);
+      renderer.autoClear = true;
+    }
   };
 }

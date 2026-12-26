@@ -268,7 +268,13 @@ fn fixtures_support_all_prior_phases_zero_through_nine() {
 
 #[test]
 fn headless_mission_runner_is_deterministic_and_runs_phase_stubs() {
-    assert!(phase1::missions().is_empty());
+    assert_eq!(
+        phase1::missions()
+            .iter()
+            .map(|m| m.id.number())
+            .collect::<Vec<_>>(),
+        [1, 2]
+    );
     assert!(phase2::missions().is_empty());
     assert!(phase3::missions().is_empty());
 

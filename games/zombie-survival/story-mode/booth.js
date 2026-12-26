@@ -1,0 +1,134 @@
+import * as T from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+// Dispatch has its own local coordinates and lighting, independent of the valley clock.
+export function booth() {
+  const scene = new T.Scene(),
+    camera = new T.PerspectiveCamera(64, 2, 0.03, 60);
+  scene.background = new T.Color(0x738a91);
+  const sun = new T.DirectionalLight(0xffd8a4, 2.2),
+    fill = new T.HemisphereLight(0xcbe0ef, 0x695245, 1.6);
+  sun.position.set(-4, 4, 1);
+  scene.add(sun, fill);
+  const deskLamp = new T.PointLight(0xffbf6a, 1.1, 2);
+  deskLamp.position.set(-0.85, 1.38, -0.56);
+  scene.add(deskLamp);
+  function box(x, y, z, w, h, d, c, parent = scene) {
+    const o = new T.Mesh(
+      new RoundedBoxGeometry(w, h, d, 2, Math.min(0.04, w * 0.28, h * 0.28, d * 0.28)),
+      new T.MeshStandardMaterial({ color: c, roughness: 0.46, metalness: c === 0xbb8847 ? 0.38 : 0.12 }),
+    );
+    o.position.set(x, y, z);
+    parent.add(o);
+    return o;
+  }
+  const wall = 0x406263,
+    iron = 0x1d3032,
+    brass = 0xbb8847,
+    cream = 0xeadfbd;
+  box(0, -0.05, 0, 5, 0.1, 4, iron);
+  box(0, 1.45, -2, 5, 2.9, 0.12, wall);
+  box(2.5, 1.45, 0, 0.1, 2.9, 4, wall);
+  box(-2.5, 0.48, 0, 0.12, 0.96, 4, wall);
+  for (let j = -10; j <= 10; j++) box(-2.5, 1.9, j * 0.2, 0.035, 2, 0.012, iron);
+  for (let j = 0; j < 11; j++) box(-2.5, 1 + j * 0.19, 0, 0.035, 0.012, 4, iron);
+  const roof = box(0, 2.9, 0, 5, 0.12, 4, 0x7b7964);
+  box(0, 0.735, -0.92, 3.8, 0.09, 1.28, brass);
+  box(0, 1.04, -1.38, 3.6, 0.5, 0.23, iron);
+  const jack = box(0.74, 1, -1.2, 0.06, 0.06, 0.24, brass);
+  for (let j = -8; j <= 8; j++)
+    for (let k = 0; k < 3; k++)
+      box(j * 0.19, 0.9 + k * 0.13, -1.251, 0.055, 0.05, 0.015, k === 0 ? brass : 0x667266);
+  const phones = [];
+  for (let j = -1; j <= 1; j++) {
+    const x = j * 0.97;
+    box(x, 0.86, -0.94, 0.54, 0.16, 0.43, iron);
+    const receiver = box(x, 1.02, -0.93, 0.52, 0.09, 0.095, cream);
+    for (const end of [-1, 1]) box(0.21 * end, -0.03, 0, 0.13, 0.12, 0.14, cream, receiver);
+    const dial = new T.Mesh(
+      new T.TorusGeometry(0.076, 0.009, 8, 32),
+      new T.MeshStandardMaterial({ color: brass }),
+    );
+    dial.position.set(x, 0.947, -0.815);
+    dial.rotation.x = Math.PI / 2;
+    scene.add(dial);
+    for (let i = 0; i < 10; i++)
+      box(
+        x + 0.053 * Math.cos(i * 0.628),
+        0.949,
+        -0.815 + 0.053 * Math.sin(i * 0.628),
+        0.016,
+        0.008,
+        0.016,
+        cream,
+      );
+    phones.push(receiver);
+    const points = [];
+    for (let k = 0; k <= 100; k++)
+      points.push(
+        new T.Vector3(x - 0.24 + 0.035 * Math.sin(k), 0.83 + 0.035 * Math.cos(k), -0.94 + k * 0.004),
+      );
+    scene.add(
+      new T.Mesh(
+        new T.TubeGeometry(new T.CatmullRomCurve3(points), 100, 0.009, 5, false),
+        new T.MeshStandardMaterial({ color: iron }),
+      ),
+    );
+  }
+  box(-0.55, 0.79, -0.54, 0.47, 0.012, 0.36, cream);
+  for (let j = 0; j < 8; j++) box(-0.71 + j * 0.042, 0.8, -0.52, 0.009, 0.01, 0.1, iron);
+  const pencil = box(-0.41, 0.88, -0.48, 0.016, 0.21, 0.016, 0xffc464);
+  pencil.rotation.z = 0.4;
+  const clock = new T.Mesh(
+    new T.CylinderGeometry(0.32, 0.32, 0.06, 40),
+    new T.MeshStandardMaterial({ color: cream }),
+  );
+  clock.rotation.x = Math.PI / 2;
+  clock.position.set(0.55, 2.07, -1.89);
+  scene.add(clock);
+  for (let i = 0; i < 12; i++)
+    box(
+      0.55 + 0.266 * Math.sin((i * Math.PI) / 6),
+      2.07 + 0.266 * Math.cos((i * Math.PI) / 6),
+      -1.85,
+      0.015,
+      0.048,
+      0.01,
+      iron,
+    ).rotation.z = (-i * Math.PI) / 6;
+  const hand = box(0.55, 2.17, -1.84, 0.018, 0.24, 0.02, iron);
+  box(0.48, 2.07, -1.84, 0.16, 0.03, 0.02, iron);
+  const arm = box(-0.38, 1.12, -0.45, 0.16, 0.14, 0.7, 0x465743, camera);
+  arm.rotation.x = 0.14;
+  arm.position.set(-0.34, -0.27, -0.51);
+  box(0, 0.02, -0.39, 0.13, 0.12, 0.2, 0xaa7351, arm);
+  const chip = box(0, 0.081, -0.36, 0.035, 0.012, 0.04, iron, arm);
+  scene.add(camera);
+  return (renderer, ticks) => {
+    const t = ticks / 60;
+    const motion = (start, duration) => Math.min(1, Math.max(0, (t - start) / duration));
+    const fold = motion(24, 1);
+    roof.rotation.z = -fold * 0.22;
+    roof.position.y = 2.9 - fold * 0.34;
+    sun.intensity = 2.2 + motion(12, 4) * 4 - fold * 5;
+    pencil.position.y = 0.88 + motion(5, 1) * 0.07;
+    hand.position.y = 2.17 - motion(18, 0.6) * 1.36;
+    hand.position.z = -1.84 + motion(18, 0.6) * 1.2;
+    hand.rotation.x = motion(18, 0.6) * 1.55;
+    chip.visible = t >= 32;
+    jack.position.z = -1.2 + motion(39, 0.35) * 0.62;
+    phones.forEach(
+      (o, i) =>
+        (o.position.y =
+          1.02 + (t > 53 ? 0.012 * Math.sin(t * 38 + i) : 0) + (i === 1 ? motion(58, 2) * 0.33 : 0)),
+    );
+    const look = motion(10, 5) - motion(27, 4);
+    camera.position.set(-0.32 + motion(30, 5) * 0.32, 1.51, 0.25);
+    camera.lookAt(
+      -0.52 + motion(6, 5) * 0.6,
+      0.87 + look * 1.6 + motion(32, 3) * 0.22,
+      -0.6 - motion(6, 4) * 0.6,
+    );
+    renderer.render(scene, camera);
+  };
+}

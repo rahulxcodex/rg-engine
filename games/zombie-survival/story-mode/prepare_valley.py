@@ -46,7 +46,12 @@ def stage(source, target):
     target.write_bytes(struct.pack('<4sII', b'glTF', 2, len(body)+12) + body)
 
 
+rifle = here.parent/'blender/exports/art02_ar30_rigged.glb'
+if not (out/'rifle.glb').exists() or (out/'rifle.glb').stat().st_mtime < max(rifle.stat().st_mtime, Path(__file__).stat().st_mtime):
+    stage(rifle, out/'rifle.glb')
+
 for name, path in {
+    'walker': 'p5_inf01_walker',
     'clinic': 'phase07_buildings/ART09_I1_WestRoad_Clinic',
     'cottage': 'phase07_buildings/ART11_I4_Deni_Cottage',
     'relay': 'phase07_buildings/BLDG_D4_Master_relay',
@@ -69,3 +74,6 @@ assert len(routes) == 40
 for surface in ('forest_floor', 'asphalt', 'gravel'):
     path = assets.parent/'textures/cc0'/surface/'color.jpg'
     (out/(surface+'.jpg')).write_bytes(path.read_bytes())
+
+for name in ('pack', 'ring', 'shot', 'metal', 'reload', 'growl', 'grit'):
+    (out / (name+'.wav')).write_bytes((here.parent/'art/deadzone'/(name+'.wav')).read_bytes())

@@ -37,6 +37,8 @@ impl Pose {
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Travel {
+    #[serde(default)]
+    pub opening: super::opening::Opening,
     pub player: Pose,
     pub parked: [Pose; 3],
     pub occupied: Option<usize>,
@@ -55,6 +57,7 @@ impl Default for Travel {
         });
         parked[0] = Pose::at(KmCoord::from_sector_07_local(-59.5, 21.));
         Self {
+            opening: Default::default(),
             player: Pose::at(WEST_ROAD_SPAWN_KM),
             parked,
             occupied: None,
@@ -67,7 +70,8 @@ impl Default for Travel {
 
 impl Travel {
     pub fn valid(&self) -> bool {
-        self.player.valid()
+        self.opening.step <= super::opening::stops().len()
+            && self.player.valid()
             && self.parked.iter().all(|p| p.valid())
             && self.occupied.is_none_or(|i| {
                 self.parked

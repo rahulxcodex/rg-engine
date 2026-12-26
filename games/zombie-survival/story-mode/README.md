@@ -1,16 +1,22 @@
-# West Road reference host
+# Second Bell · West Road
+
+Choose **Play Second Bell** on the start page or open `/?story` on the local server. Follow the gold marker from West Road through the clinic to the helipad, then follow Deni’s line to the cottages. The journal switches to M03 after the local loop is isolated. See the [opening quality checklist](audits/opening.md) for tested paths and remaining production work.
+
+Walk with WASD, turn with the arrow keys or drag, and hold Shift to run. E uses the primary interaction and Q uses the alternate. Use F to fire, R to reload, Space to shove and V for Knock after R01. P pauses and M mutes the opening. Select **Restore journey** to resume an existing story slot. Beat transitions save automatically. The clinic practice slot remains separate.
+
+## Build and verification
 
 Run `cargo test --locked -p rg-abilities -p second-bell` at the workspace root. The room tests use the same 60 Hz host as the browser. Each call to `tick` consumes one post-motion input and publishes committed events. Frame rate and audio output have no simulation authority.
 
-For a browser build, install the wasm32-unknown-unknown Rust target, wasm-bindgen-cli 0.2.130, Node with npm, Python 3 with Pillow, Blender (tested on 4.3.2) and Git LFS. Include the repository’s blender/scripts, blender/pipeline, blender/textures, blender/exports/phase07_buildings and blender/exports/phase08_nature in a sparse checkout. Retrieve the three drivable models from the repository root.
+For a browser build, install the wasm32-unknown-unknown Rust target, wasm-bindgen-cli 0.2.130, Node with npm, Python 3 with Pillow, Blender (tested on 4.3.2) and Git LFS. Include the repository’s blender/scripts, blender/pipeline, blender/textures, blender/exports/phase07_buildings and blender/exports/phase08_nature in a sparse checkout. Also include the game’s art/deadzone, blender/scripts and blender/pipeline directories. Retrieve the three drivable models, AR-30 and walker from the repository root.
 
 ```sh
-git lfs pull -I 'blender/exports/p6_art10_west_road_hatchback.glb,blender/exports/p6_art20_utility_van.glb,blender/exports/p6_art20_service_pickup.glb'
+git lfs pull -I 'blender/exports/p5_inf01_walker.glb,games/zombie-survival/blender/exports/art02_ar30_rigged.glb,blender/exports/p6_art10_west_road_hatchback.glb,blender/exports/p6_art20_utility_van.glb,blender/exports/p6_art20_service_pickup.glb'
 ```
 
-Run `sh build.sh` here and serve this directory on a local HTTP server. The generated pkg directory stays local. With Playwright installed and Chromium available, serve on port 3100 and run `node clinic.cjs`. Set CHROMIUM to override the executable path.
+Run `sh build.sh` here and serve this directory on a local HTTP server. The generated pkg directory stays local. With Playwright installed and Chromium available, serve on port 3100 and run `node opening.cjs`, `node clinic.cjs` and `node valley.cjs`. Run `node --test encounter.test.mjs` for the isolated combat checks. Set CHROMIUM to override the executable path.
 
-The clinic starts after intake and M02. Try Activate, then compare the horn. The closed door hides the street and blocks a pending strike. Inspect the gutter for R02, cycle to Hush and compare a rank at the bench. The browser persists one Story slot in IndexedDB. Restore before overwriting an existing slot. The native adapter accepts an engine slot store and write lease.
+The clinic practice room starts after intake and M02. Try Activate, then compare the horn. The closed door hides the street and blocks a pending strike. Inspect the gutter for R02, cycle to Hush and compare a rank at the bench. The browser persists one Story slot in IndexedDB. Restore before overwriting an existing slot. The native adapter accepts an engine slot store and write lease.
 
 ## Host contract
 
