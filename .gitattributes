@@ -7,3 +7,8 @@ blender/exports/p6_*.glb filter=lfs diff=lfs merge=lfs -text
 blender/renders/phase5_zombies/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
 blender/renders/phase5_bosses/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
 blender/renders/phase6_vehicles/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+blender/masters/phase01_materials/*.blend filter=lfs diff=lfs merge=lfs -text
+blender/masters/phase02_hands/*.blend filter=lfs diff=lfs merge=lfs -text
+blender/exports/phase01_materials/*.glb filter=lfs diff=lfs merge=lfs -text
+blender/exports/phase02_hands/*.glb filter=lfs diff=lfs merge=lfs -text
+blender/renders/phase02_hands/**/*.mp4 filter=lfs diff=lfs merge=lfs -text

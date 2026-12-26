@@ -1,0 +1,791 @@
+{
+  "phase": "Phase 1 \u2014 Materials and Lighting",
+  "blend": "blender/masters/phase01_materials/P1_Materials_And_Lighting.blend",
+  "glb": "blender/exports/phase01_materials/P1_Materials_Library.glb",
+  "material_count": 32,
+  "materials": [
+    "M_Asphalt_Dry",
+    "M_Asphalt_Wet",
+    "M_Brick_Dry",
+    "M_Brick_Wet",
+    "M_Concrete_Damaged",
+    "M_Concrete_Dry",
+    "M_Concrete_Wet",
+    "M_Fabric_Olive_Dry",
+    "M_Fabric_Olive_Wet",
+    "M_Foliage_Moss",
+    "M_Glass_Clear_Dry",
+    "M_Glass_Rain_Wet",
+    "M_Leather_Dark_Dry",
+    "M_Leather_Tan_Worn",
+    "M_Metal_Brushed_Dry",
+    "M_Metal_Brushed_Wet",
+    "M_Metal_Rusty",
+    "M_Mud_Wet",
+    "M_PaintedMetal_Enamel_Damaged",
+    "M_PaintedMetal_Enamel_Dry",
+    "M_PaintedMetal_Enamel_Wet",
+    "M_Plaster_Damaged",
+    "M_Plaster_Dry",
+    "M_Plastic_Matte",
+    "M_Plastic_Scuffed",
+    "M_Rubber_Dry",
+    "M_Rubber_Wet",
+    "M_Skin_Human",
+    "M_Soil_Dry",
+    "M_Water_Rippled",
+    "M_Wood_Planks_Dry",
+    "M_Wood_Planks_Wet"
+  ],
+  "looks": [
+    "overcast",
+    "cold_dawn",
+    "sodium_dusk",
+    "moonlit_rain"
+  ],
+  "validation": {
+    "mesh": {
+      "check": "validate_mesh",
+      "pass": true,
+      "mesh_count": 70,
+      "total_lod0_tris": 49548,
+      "issues": [],
+      "details": [
+        {
+          "name": "P1_Ball_M_Metal_Brushed_Dry",
+          "eval_tris": 972,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ring_M_Metal_Brushed_Dry",
+          "eval_tris": 576,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ball_M_Metal_Brushed_Wet",
+          "eval_tris": 972,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ring_M_Metal_Brushed_Wet",
+          "eval_tris": 576,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ball_M_Metal_Rusty",
+          "eval_tris": 972,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ring_M_Metal_Rusty",
+          "eval_tris": 576,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ball_M_PaintedMetal_Enamel_Dry",
+          "eval_tris": 972,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ring_M_PaintedMetal_Enamel_Dry",
+          "eval_tris": 576,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ball_M_PaintedMetal_Enamel_Damaged",
+          "eval_tris": 972,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ring_M_PaintedMetal_Enamel_Damaged",
+          "eval_tris": 576,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ball_M_PaintedMetal_Enamel_Wet",
+          "eval_tris": 972,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ring_M_PaintedMetal_Enamel_Wet",
+          "eval_tris": 576,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ball_M_Wood_Planks_Dry",
+          "eval_tris": 972,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ring_M_Wood_Planks_Dry",
+          "eval_tris": 576,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ball_M_Wood_Planks_Wet",
+          "eval_tris": 972,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ring_M_Wood_Planks_Wet",
+          "eval_tris": 576,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ball_M_Concrete_Dry",
+          "eval_tris": 972,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ring_M_Concrete_Dry",
+          "eval_tris": 576,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ball_M_Concrete_Wet",
+          "eval_tris": 972,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ring_M_Concrete_Wet",
+          "eval_tris": 576,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ball_M_Concrete_Damaged",
+          "eval_tris": 972,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ring_M_Concrete_Damaged",
+          "eval_tris": 576,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ball_M_Asphalt_Dry",
+          "eval_tris": 972,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ring_M_Asphalt_Dry",
+          "eval_tris": 576,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ball_M_Asphalt_Wet",
+          "eval_tris": 972,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ring_M_Asphalt_Wet",
+          "eval_tris": 576,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ball_M_Plaster_Dry",
+          "eval_tris": 972,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ring_M_Plaster_Dry",
+          "eval_tris": 576,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ball_M_Plaster_Damaged",
+          "eval_tris": 972,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ring_M_Plaster_Damaged",
+          "eval_tris": 576,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ball_M_Brick_Dry",
+          "eval_tris": 972,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ring_M_Brick_Dry",
+          "eval_tris": 576,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ball_M_Brick_Wet",
+          "eval_tris": 972,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ring_M_Brick_Wet",
+          "eval_tris": 576,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ball_M_Glass_Clear_Dry",
+          "eval_tris": 972,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ring_M_Glass_Clear_Dry",
+          "eval_tris": 576,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ball_M_Glass_Rain_Wet",
+          "eval_tris": 972,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ring_M_Glass_Rain_Wet",
+          "eval_tris": 576,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ball_M_Rubber_Dry",
+          "eval_tris": 972,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ring_M_Rubber_Dry",
+          "eval_tris": 576,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ball_M_Rubber_Wet",
+          "eval_tris": 972,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ring_M_Rubber_Wet",
+          "eval_tris": 576,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ball_M_Plastic_Matte",
+          "eval_tris": 972,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ring_M_Plastic_Matte",
+          "eval_tris": 576,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ball_M_Plastic_Scuffed",
+          "eval_tris": 972,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ring_M_Plastic_Scuffed",
+          "eval_tris": 576,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ball_M_Fabric_Olive_Dry",
+          "eval_tris": 972,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ring_M_Fabric_Olive_Dry",
+          "eval_tris": 576,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ball_M_Fabric_Olive_Wet",
+          "eval_tris": 972,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ring_M_Fabric_Olive_Wet",
+          "eval_tris": 576,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ball_M_Leather_Dark_Dry",
+          "eval_tris": 972,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ring_M_Leather_Dark_Dry",
+          "eval_tris": 576,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ball_M_Leather_Tan_Worn",
+          "eval_tris": 972,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ring_M_Leather_Tan_Worn",
+          "eval_tris": 576,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ball_M_Skin_Human",
+          "eval_tris": 972,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ring_M_Skin_Human",
+          "eval_tris": 576,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ball_M_Foliage_Moss",
+          "eval_tris": 972,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ring_M_Foliage_Moss",
+          "eval_tris": 576,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ball_M_Soil_Dry",
+          "eval_tris": 972,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ring_M_Soil_Dry",
+          "eval_tris": 576,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ball_M_Mud_Wet",
+          "eval_tris": 972,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ring_M_Mud_Wet",
+          "eval_tris": 576,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ball_M_Water_Rippled",
+          "eval_tris": 972,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_Ring_M_Water_Rippled",
+          "eval_tris": 576,
+          "non_manifold_edges": 0,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_TiledPlane_M_Asphalt_Dry",
+          "eval_tris": 2,
+          "non_manifold_edges": 4,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_TiledPlane_M_Asphalt_Wet",
+          "eval_tris": 2,
+          "non_manifold_edges": 4,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_TiledPlane_M_Concrete_Dry",
+          "eval_tris": 2,
+          "non_manifold_edges": 4,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_TiledPlane_M_Brick_Dry",
+          "eval_tris": 2,
+          "non_manifold_edges": 4,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_TiledPlane_M_Wood_Planks_Dry",
+          "eval_tris": 2,
+          "non_manifold_edges": 4,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        },
+        {
+          "name": "P1_TiledPlane_M_Mud_Wet",
+          "eval_tris": 2,
+          "non_manifold_edges": 4,
+          "dup_verts": 0,
+          "zero_area_faces": 0,
+          "unapplied_scale": false,
+          "flipped_normals": false
+        }
+      ]
+    },
+    "textures": {
+      "check": "validate_textures",
+      "pass": true,
+      "materials_checked": 33,
+      "materials_image_backed": 33,
+      "materials_procedural_only": 0,
+      "texel_density_uv_per_m": {
+        "P1_Ball_M_Metal_Brushed_Dry": 1.692,
+        "P1_Ring_M_Metal_Brushed_Dry": 1.893,
+        "P1_Ball_M_Metal_Brushed_Wet": 1.692,
+        "P1_Ring_M_Metal_Brushed_Wet": 1.893,
+        "P1_Ball_M_Metal_Rusty": 1.692,
+        "P1_Ring_M_Metal_Rusty": 1.893,
+        "P1_Ball_M_PaintedMetal_Enamel_Dry": 1.692,
+        "P1_Ring_M_PaintedMetal_Enamel_Dry": 1.893,
+        "P1_Ball_M_PaintedMetal_Enamel_Damaged": 1.692,
+        "P1_Ring_M_PaintedMetal_Enamel_Damaged": 1.893,
+        "P1_Ball_M_PaintedMetal_Enamel_Wet": 1.692,
+        "P1_Ring_M_PaintedMetal_Enamel_Wet": 1.893,
+        "P1_Ball_M_Wood_Planks_Dry": 1.692,
+        "P1_Ring_M_Wood_Planks_Dry": 1.893,
+        "P1_Ball_M_Wood_Planks_Wet": 1.692,
+        "P1_Ring_M_Wood_Planks_Wet": 1.893,
+        "P1_Ball_M_Concrete_Dry": 1.692,
+        "P1_Ring_M_Concrete_Dry": 1.893,
+        "P1_Ball_M_Concrete_Wet": 1.692,
+        "P1_Ring_M_Concrete_Wet": 1.893,
+        "P1_Ball_M_Concrete_Damaged": 1.692,
+        "P1_Ring_M_Concrete_Damaged": 1.893,
+        "P1_Ball_M_Asphalt_Dry": 1.692,
+        "P1_Ring_M_Asphalt_Dry": 1.893,
+        "P1_Ball_M_Asphalt_Wet": 1.692,
+        "P1_Ring_M_Asphalt_Wet": 1.893,
+        "P1_Ball_M_Plaster_Dry": 1.692,
+        "P1_Ring_M_Plaster_Dry": 1.893,
+        "P1_Ball_M_Plaster_Damaged": 1.692,
+        "P1_Ring_M_Plaster_Damaged": 1.893,
+        "P1_Ball_M_Brick_Dry": 1.692,
+        "P1_Ring_M_Brick_Dry": 1.893,
+        "P1_Ball_M_Brick_Wet": 1.692,
+        "P1_Ring_M_Brick_Wet": 1.893,
+        "P1_Ball_M_Glass_Clear_Dry": 1.692,
+        "P1_Ring_M_Glass_Clear_Dry": 1.893,
+        "P1_Ball_M_Glass_Rain_Wet": 1.692,
+        "P1_Ring_M_Glass_Rain_Wet": 1.893,
+        "P1_Ball_M_Rubber_Dry": 1.692,
+        "P1_Ring_M_Rubber_Dry": 1.893,
+        "P1_Ball_M_Rubber_Wet": 1.692,
+        "P1_Ring_M_Rubber_Wet": 1.893,
+        "P1_Ball_M_Plastic_Matte": 1.692,
+        "P1_Ring_M_Plastic_Matte": 1.893,
+        "P1_Ball_M_Plastic_Scuffed": 1.692,
+        "P1_Ring_M_Plastic_Scuffed": 1.893,
+        "P1_Ball_M_Fabric_Olive_Dry": 1.692,
+        "P1_Ring_M_Fabric_Olive_Dry": 1.893,
+        "P1_Ball_M_Fabric_Olive_Wet": 1.692,
+        "P1_Ring_M_Fabric_Olive_Wet": 1.893,
+        "P1_Ball_M_Leather_Dark_Dry": 1.692,
+        "P1_Ring_M_Leather_Dark_Dry": 1.893,
+        "P1_Ball_M_Leather_Tan_Worn": 1.692,
+        "P1_Ring_M_Leather_Tan_Worn": 1.893,
+        "P1_Ball_M_Skin_Human": 1.692,
+        "P1_Ring_M_Skin_Human": 1.893,
+        "P1_Ball_M_Foliage_Moss": 1.692,
+        "P1_Ring_M_Foliage_Moss": 1.893,
+        "P1_Ball_M_Soil_Dry": 1.692,
+        "P1_Ring_M_Soil_Dry": 1.893,
+        "P1_Ball_M_Mud_Wet": 1.692,
+        "P1_Ring_M_Mud_Wet": 1.893,
+        "P1_Ball_M_Water_Rippled": 1.692,
+        "P1_Ring_M_Water_Rippled": 1.893,
+        "P1_TiledPlane_M_Asphalt_Dry": 0.912,
+        "P1_TiledPlane_M_Asphalt_Wet": 0.912,
+        "P1_TiledPlane_M_Concrete_Dry": 0.912,
+        "P1_TiledPlane_M_Brick_Dry": 0.912,
+        "P1_TiledPlane_M_Wood_Planks_Dry": 0.912,
+        "P1_TiledPlane_M_Mud_Wet": 0.912
+      },
+      "issues": []
+    },
+    "export": {
+      "check": "validate_export",
+      "pass": true,
+      "glb": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/phase01_materials/P1_Materials_Library.glb",
+      "size_bytes": 75389524,
+      "meshes": 70,
+      "embedded_images": 63,
+      "actions": [],
+      "issues": []
+    },
+    "all_pass": true
+  },
+  "renders": [
+    "blender/renders/phase01/P1_Materials_And_Lighting/closeup_glass_pair.png",
+    "blender/renders/phase01/P1_Materials_And_Lighting/closeup_metals_painted.png",
+    "blender/renders/phase01/P1_Materials_And_Lighting/closeup_organic_glass_water.png",
+    "blender/renders/phase01/P1_Materials_And_Lighting/contact_sheet_4_looks.png",
+    "blender/renders/phase01/P1_Materials_And_Lighting/glb_reimport_verify.png",
+    "blender/renders/phase01/P1_Materials_And_Lighting/materials_gallery_cold_dawn.png",
+    "blender/renders/phase01/P1_Materials_And_Lighting/materials_gallery_moonlit_rain.png",
+    "blender/renders/phase01/P1_Materials_And_Lighting/materials_gallery_overcast.png",
+    "blender/renders/phase01/P1_Materials_And_Lighting/materials_gallery_sodium_dusk.png",
+    "blender/renders/phase01/P1_Materials_And_Lighting/tiled_seams_overcast.png",
+    "blender/renders/phase01/P1_Materials_And_Lighting/tiled_seams_sodium_dusk.png"
+  ]
+}

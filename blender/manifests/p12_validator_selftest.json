@@ -1,0 +1,65 @@
+{
+  "selftest_all_validators_caught_broken_assets": true,
+  "broken_mesh": {
+    "check": "validate_mesh",
+    "pass": false,
+    "mesh_count": 1,
+    "total_lod0_tris": 12,
+    "issues": [
+      "BrokenCube: unapplied scale [2.0, 1.0, 0.5]",
+      "BrokenCube: wire_edges=0, loose_verts=1",
+      "BrokenCube: flipped normals (negative signed volume -1.00000)"
+    ],
+    "details": [
+      {
+        "name": "BrokenCube",
+        "eval_tris": 12,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": true,
+        "flipped_normals": true
+      }
+    ]
+  },
+  "broken_textures": {
+    "check": "validate_textures",
+    "pass": false,
+    "materials_checked": 0,
+    "materials_image_backed": 0,
+    "materials_procedural_only": 0,
+    "texel_density_uv_per_m": {},
+    "issues": [
+      "BrokenCube: missing UVMap",
+      "BrokenCube: no material assigned"
+    ]
+  },
+  "broken_rig": {
+    "check": "validate_rig",
+    "pass": false,
+    "bones": 1,
+    "unweighted_verts": 0,
+    "over_limit_verts": 0,
+    "actions_found": [
+      "StaticClip"
+    ],
+    "issues": [
+      "BrokenCube: no vertex groups matching armature bones",
+      "Action 'StaticClip': no animated bone movement detected",
+      "Missing required action 'MissingClip'"
+    ]
+  },
+  "broken_export": {
+    "check": "validate_export",
+    "pass": false,
+    "glb": "/tmp/tmp1ygihn3n/broken.glb",
+    "size_bytes": 1432,
+    "meshes": 1,
+    "embedded_images": 0,
+    "actions": [],
+    "issues": [
+      "GLB re-import contains 0 embedded images",
+      "Missing expected GLB actions: ['MustExistClip']"
+    ]
+  }
+}
