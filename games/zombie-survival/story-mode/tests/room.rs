@@ -291,14 +291,19 @@ fn hush_final_tick_and_independent_sound() {
         r.world.walkers[1].goal(r.actor().now()),
         Goal::Investigate([10., 1.])
     );
-    r.tick(Frame {
+    let fire = |seq| Frame {
         input: Input {
-            seq: 42,
+            seq,
             fire: Some(1),
             ..Input::default()
         },
         ..Frame::default()
-    });
+    };
+    assert_eq!(r.tick(fire(42)), [Event::Reject(Reason::Busy)]);
+    assert!(r.actor().active(HUSH) > 0);
+    let remaining = r.actor().recovery();
+    wait(&mut r, remaining as usize);
+    assert_eq!(r.tick(fire(43)), [Event::Gear(Gear::Fire)]);
     assert_eq!(r.actor().active(HUSH), 0);
 }
 
