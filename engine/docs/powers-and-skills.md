@@ -1,6 +1,6 @@
 # Powers and skills in RG Engine
 
-**Implementation status** · [Optional runtime](../crates/abilities/src/lib.rs) and [West Road reference host](../../games/zombie-survival/story/README.md). The delivery and playtest gates below remain the design targets.
+**Implementation status** · [Optional runtime](../crates/abilities/src/lib.rs) and [West Road reference host](../../games/zombie-survival/story-mode/README.md). The delivery and playtest gates below remain the design targets.
 
 [Engine](../README.md) · [Campaign design](../../games/zombie-survival/story-mode/plan/master/10-Resonance.md) · [Game tuning](../../games/zombie-survival/story-mode/plan/master/Tuning.csv) · [Research](#12-research-and-decisions)
 

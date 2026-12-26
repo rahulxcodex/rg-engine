@@ -12,7 +12,7 @@ See the [release review and test instructions](docs/release-review.md) for a che
 
 Run the instructions below from `engine/`. Cargo finds the workspace one directory above. Use the [games directory](../games/) for project-specific clients, production files and stories. [Deadzone](../games/zombie-survival/) uses the existing `rg-modes` example.
 
-The [power and skill system plan](docs/powers-and-skills.md) extends the existing effect and story designs. The first proposed consumer is [Second Bell](../games/zombie-survival/story-mode/plan/master/). No campaign powers are implemented yet.
+The [power and skill system](docs/powers-and-skills.md) has an [optional runtime](crates/abilities/src/lib.rs) and a [Second Bell reference room](../games/zombie-survival/story-mode/README.md). See the [engine integration review](docs/ability-integration-review.md) for equipment, status and save recovery tests.
 
 ## Run the reference room
 
