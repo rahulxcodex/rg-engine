@@ -351,3 +351,76 @@ fn no_cast_and_branch_independence() {
     assert_eq!(r.checkpoint(false).unwrap(), ending);
     assert_eq!(r.actor().pool(CHARGE), Some((100, 0, None)));
 }
+
+#[test]
+fn room_gear_checkpoint_and_vehicle_hearing() {
+    use valley::streaming::{KmCoordKey, SavedCrowd};
+    let mut r = Room::new(7);
+    r.update_loadout(|inv, care| inv.pickup("IC08", 1, care))
+        .unwrap();
+    assert_eq!(r.progress().capacity(), 6);
+    assert!(r.valley.west_road_car.move_battery_to_pa());
+    r.tick(Frame {
+        horn: true,
+        ..Default::default()
+    });
+    assert_eq!(r.world.walkers[1].goal(1), Goal::Idle);
+    let mut f = Frame::default();
+    f.input.seq = 1;
+    f.input.fire = Some(1);
+    assert_eq!(r.tick(f), [Event::Gear(Gear::Fire)]);
+    assert_eq!(r.equipped().mag, 29);
+    assert_eq!(r.world.walkers[1].goal(2), Goal::Investigate([0.; 2]));
+    wait(&mut r, 6);
+    let mut f = Frame::default();
+    f.input.seq = 2;
+    f.input.reload = Some(1);
+    assert_eq!(r.tick(f), [Event::Gear(Gear::Reload)]);
+    r.valley.streaming.record_crowd(SavedCrowd {
+        count: 4,
+        kind: "walkers".into(),
+        destination: KmCoordKey::from(valley::WEST_ROAD_CLINIC_KM),
+        last_crossing_tick: r.actor().now(),
+    });
+    let mut restored = Room::restore(7, &r.checkpoint(false).unwrap()).unwrap();
+    assert_eq!(
+        restored.valley.streaming.saved_crowds,
+        r.valley.streaming.saved_crowds
+    );
+    assert_eq!(restored.valley.west_road_car, r.valley.west_road_car);
+    assert_eq!(restored.loadout(), r.loadout());
+    wait(&mut restored, 90);
+    assert_eq!(
+        (restored.equipped().mag, restored.loadout().count("IC01")),
+        (30, 89)
+    );
+    let mut f = Frame::default();
+    f.input.seq = 3;
+    f.input.swap = Some(12);
+    restored.tick(f);
+    assert_eq!(restored.equipped().def_id, "p15");
+}
+
+#[test]
+fn legacy_bench_migrates_and_bad_loadouts_fail_closed() {
+    let mut r = Room::new(7);
+    r.complete(1);
+    r.discover(4);
+    r.complete(18);
+    r.inventory(5, true, 2, 8).unwrap();
+    let mut data: serde_json::Value =
+        serde_json::from_slice(&r.checkpoint(false).unwrap()).unwrap();
+    data["loadout"]["inventory"]["p15"]["def_id"] = "missing".into();
+    assert!(Room::restore(7, &serde_json::to_vec(&data).unwrap()).is_err());
+    data.as_object_mut().unwrap().remove("loadout");
+    assert!(Room::restore(7, &serde_json::to_vec(&data).unwrap()).is_err());
+    data["schema"] = 1.into();
+    data.as_object_mut().unwrap().remove("valley");
+    let old = Room::restore(7, &serde_json::to_vec(&data).unwrap()).unwrap();
+    assert_eq!(old.loadout().count("IC02"), 5);
+    assert_eq!(old.loadout().chest["IC02"], 2);
+    assert!(old.loadout().olive_pack);
+    assert_eq!(old.valley.water_weather.e4_pump_stage, 3);
+    assert!(old.valley.fragments.is_empty_recess(4));
+    assert_eq!(old.valley.fragments.facets_earned, 1);
+}

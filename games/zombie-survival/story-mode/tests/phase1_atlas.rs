@@ -471,6 +471,9 @@ fn containers_crafting_trading_and_manifest_validation() {
     for (family, allowed) in families {
         for seed in 0..50u64 {
             let drop = roll_container(seed, family);
+            Inventory::standard_m01_start()
+                .pickup(drop.ic_id, drop.qty, false)
+                .unwrap();
             assert!(
                 allowed.contains(&drop.ic_id),
                 "unexpected {drop:?} for {family:?}"
@@ -564,4 +567,30 @@ fn containers_crafting_trading_and_manifest_validation() {
         v["shared_weapon_brief"]["palette_hex"]["dark_blue_steel"],
         "#303B42"
     );
+}
+
+#[test]
+fn pack_effects_follow_possession_and_invalid_actions_preserve_stock() {
+    let mut inv = Inventory::standard_m01_start();
+    let initial = inv.total_mass_kg();
+    inv.pickup("IC08", 1, false).unwrap();
+    assert_eq!(inv.cap_for("IC01", false), 300);
+    assert!((inv.total_mass_kg() - initial - 0.6).abs() < 1e-5);
+    inv.pickup("IC01", 61, false).unwrap();
+    assert_eq!(
+        inv.store_in_chest("IC08", 1),
+        Err(InventoryError::PackRequired)
+    );
+    inv.store_in_chest("IC01", 1).unwrap();
+    inv.store_in_chest("IC08", 1).unwrap();
+    assert_eq!(inv.cap_for("IC01", false), 150);
+    inv.withdraw_from_chest("IC08", 1, false).unwrap();
+    inv.pickup("IC30", 1, false).unwrap();
+    let before = inv.clone();
+    assert_eq!(
+        inv.throw_item("IC30", false, false),
+        UseOutcome::Unavailable
+    );
+    assert_eq!(inv.use_consumable("IC05", false), UseOutcome::Unavailable);
+    assert_eq!(inv, before);
 }

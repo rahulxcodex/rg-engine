@@ -7,6 +7,7 @@ pub mod dialogue;
 pub mod engine_bridge;
 pub mod fixtures;
 pub mod gear;
+mod loadout;
 pub mod mission;
 pub mod phase1;
 pub mod phase2;
@@ -161,7 +162,9 @@ pub struct Room {
     actor: Actor,
     catalog: Catalog,
     progress: Progress,
+    loadout: loadout::Loadout,
     pub world: World,
+    pub valley: systems::ValleyWorldState,
     skills: Skills,
 }
 #[derive(Default)]
@@ -185,12 +188,21 @@ impl Room {
         }
         let t = self.actor.now();
         f.input.disabled |= self.world.hp == 0;
+        self.valley.secrets.cool_all_pa(1);
+        self.loadout.prepare(t, &mut f.input);
         let mut events = self
             .actor
             .step(&self.catalog, f.input, &View(&self.world, t));
         for event in &events {
             match event {
-                Event::Gear(Gear::Fire) => self.actor.end(HUSH),
+                Event::Gear(Gear::Swap) => self.loadout.swap(),
+                Event::Gear(Gear::Reload) => self.loadout.reload(t),
+                Event::Gear(Gear::Fire) => {
+                    if let Some(shot) = self.loadout.fire(t) {
+                        self.actor.end(HUSH);
+                        self.world.sound(t, [0.; 2], shot.noise_m);
+                    }
+                }
                 Event::Commit {
                     id,
                     targets,
@@ -239,8 +251,12 @@ impl Room {
             events.push(Event::Cancel(id));
         }
         self.resolve_skills(t);
-        if f.horn && self.world.hp > 0 {
-            self.world.sound(t, self.world.point, 80.)
+        if f.horn
+            && self.world.hp > 0
+            && let systems::fleet::HornOutcome::Sounded { radius_m } =
+                self.valley.west_road_car.press_horn()
+        {
+            self.world.sound(t, self.world.point, f32::from(radius_m))
         }
         if let Some(m) = f.step_m {
             self.world

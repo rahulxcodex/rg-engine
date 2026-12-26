@@ -213,6 +213,10 @@ pub const DISTRICTS: [DistrictSpec; 12] = [
 ];
 
 /// All 48 numbered landmarks (A1–L4) with exact coordinates and P7 source names.
+#[expect(
+    clippy::approx_constant,
+    reason = "E2 is 3.14 km north on the authored map"
+)]
 pub const LANDMARKS: [LandmarkSpec; 48] = [
     // A · Crown Mine | refuge A3
     LandmarkSpec {
@@ -445,7 +449,7 @@ pub const LANDMARKS: [LandmarkSpec; 48] = [
         p7_source: "BLDG_E2_Survey_rim",
         coord: KmCoord {
             east: 1.41,
-            north: 314.0 / 100.0,
+            north: 3.14,
         },
         access: "Pines or cradle rail",
         action: "Align a mirror",

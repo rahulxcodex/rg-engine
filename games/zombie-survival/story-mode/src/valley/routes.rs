@@ -289,7 +289,11 @@ pub fn request_transfer(
             if ctx.completed_missions < 32 {
                 return TransferResult::Blocked("scheduled transfers unlock after M32");
             }
-            if !ctx.origin_visited || !ctx.dest_visited {
+            if !ctx.origin_visited
+                || !ctx.dest_visited
+                || super::atlas::district(from.district).refuge != from
+                || super::atlas::district(to.district).refuge != to
+            {
                 return TransferResult::Blocked("both refuges must be visited");
             }
         }

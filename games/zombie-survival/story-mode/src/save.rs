@@ -18,7 +18,7 @@ pub const SAVE_SCHEMA_V2: u32 = 2;
 /// Save profile identifier shared across schema versions.
 pub const SAVE_PROFILE: &str = "second-bell.story";
 
-/// Legacy schema 1 snapshot layout (preserved verbatim for backward compatibility).
+/// Legacy schema 1 snapshot layout (preserved verbatim with optional PR #23 fields).
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SnapshotV1 {
@@ -32,6 +32,12 @@ pub struct SnapshotV1 {
     pub actor: Actor,
     /// Story progress and skill ledger.
     pub progress: Progress,
+    /// Optional loadout state added in PR #23.
+    #[serde(default)]
+    pub(crate) loadout: Option<loadout::Loadout>,
+    /// Optional valley state added in PR #23.
+    #[serde(default)]
+    pub valley: Option<ValleyWorldState>,
     /// Reference room world state.
     pub world: World,
     /// Skill hook state.
@@ -71,11 +77,15 @@ pub struct SnapshotV2 {
     pub actor: Actor,
     /// Story progress and skill ledger.
     pub progress: Progress,
+    /// Optional loadout state from PR #23.
+    #[serde(default)]
+    pub(crate) loadout: Option<loadout::Loadout>,
     /// Reference room world state.
     pub world: World,
     /// Skill hook state.
     pub(crate) skills: Skills,
     /// Campaign foundation state added in v2.
+    #[serde(default)]
     pub campaign: CampaignSaveData,
     /// Optional full Phase 2/3 valley world snapshot.
     #[serde(default)]
@@ -88,7 +98,6 @@ pub fn migrate_v1_to_v2(v1: &SnapshotV1) -> Result<SnapshotV2, Failure> {
         return Err(Failure::Invalid);
     }
     let mut campaign = CampaignSaveData::default();
-    // Preserve storm board state if M08 was already completed in legacy progress.
     if v1.progress.missions_contains(8) {
         campaign.flags.storm = crate::registry::StormStage::Rising;
     }
@@ -98,17 +107,18 @@ pub fn migrate_v1_to_v2(v1: &SnapshotV1) -> Result<SnapshotV2, Failure> {
     if v1.progress.frozen {
         campaign.flags.departure_committed = true;
     }
-    let _ = MissionId::MIN; // Ensures registry stays linked into migration invariants.
+    let _ = MissionId::MIN;
     Ok(SnapshotV2 {
         schema: SAVE_SCHEMA_V2,
         profile: v1.profile.clone(),
         slot: v1.slot,
         actor: v1.actor.clone(),
         progress: v1.progress.clone(),
+        loadout: v1.loadout.clone(),
         world: v1.world.clone(),
         skills: v1.skills.clone(),
         campaign,
-        valley: None,
+        valley: v1.valley.clone(),
     })
 }
 
@@ -157,6 +167,8 @@ impl Room {
             slot: self.slot,
             actor: self.actor.clone(),
             progress: self.progress.clone(),
+            loadout: Some(self.loadout.clone()),
+            valley: Some(self.valley.clone()),
             world: self.world.clone(),
             skills: self.skills.clone(),
         })
@@ -182,10 +194,11 @@ impl Room {
             slot: self.slot,
             actor: self.actor.clone(),
             progress: self.progress.clone(),
+            loadout: Some(self.loadout.clone()),
             world: self.world.clone(),
             skills: self.skills.clone(),
             campaign,
-            valley,
+            valley: valley.or_else(|| Some(self.valley.clone())),
         })
         .map_err(|_| Failure::Invalid)
     }
@@ -209,12 +222,34 @@ impl Room {
             slot: key,
             mut actor,
             progress,
+            loadout,
             world,
             skills,
             campaign,
             valley,
         } = snap;
-        let catalog = Self::rebuild(slot, &progress)?;
+        let (catalog, rebuilt_valley) = Self::rebuild(slot, &progress)?;
+        let (loadout, valley) = match (original_schema, loadout, valley) {
+            (SAVE_SCHEMA_V1, None, None) => {
+                let mut initial = loadout::Loadout::new();
+                initial.apply_bench(&progress);
+                (initial, rebuilt_valley)
+            }
+            (_, Some(saved), Some(valley))
+                if saved.valid(&progress)
+                    && valley.validate().is_ok()
+                    && valley.fragments == rebuilt_valley.fragments =>
+            {
+                (saved, valley)
+            }
+            (SAVE_SCHEMA_V2, None, valley_opt) => {
+                let mut initial = loadout::Loadout::new();
+                initial.apply_bench(&progress);
+                let v = valley_opt.unwrap_or(rebuilt_valley);
+                (initial, v)
+            }
+            _ => return Err(Failure::Invalid),
+        };
         let mut seen = std::collections::BTreeSet::new();
         if slot != key
             || schema != SAVE_SCHEMA_V2
@@ -236,17 +271,20 @@ impl Room {
             return Err(Failure::Invalid);
         }
         actor.restore(&catalog).map_err(|_| Failure::Invalid)?;
+        let valley_opt = Some(valley.clone());
         Ok((
             Self {
                 slot,
                 catalog,
                 actor,
                 progress,
+                loadout,
+                valley,
                 world,
                 skills,
             },
             campaign,
-            valley,
+            valley_opt,
             original_schema,
         ))
     }

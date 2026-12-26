@@ -141,7 +141,6 @@ impl CampaignFixture {
             valley_schema: Some(self.valley.schema),
             ..CampaignSaveData::default()
         };
-        self.room
-            .checkpoint_v2(false, data, Some(self.valley.clone()))
+        self.room.checkpoint_v2(false, data, None)
     }
 }

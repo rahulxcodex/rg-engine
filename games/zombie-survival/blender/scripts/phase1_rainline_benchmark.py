@@ -407,6 +407,19 @@ def tri_count(obj: bpy.types.Object) -> int:
     return c
 
 
+def bind_rigid_parts(arm, parts):
+    """Keep rest transforms when attaching rigid meshes to animated bone tails."""
+    bpy.context.view_layer.update()
+    for obj, bone in parts:
+        rest = obj.matrix_world.copy()
+        obj.parent = arm
+        obj.parent_type = "BONE"
+        obj.parent_bone = bone
+        bpy.context.view_layer.update()
+        obj.matrix_world = rest
+    bpy.context.view_layer.update()
+
+
 def build_armature_and_clips(body, mag, reader, cover, col):
     arm_data = bpy.data.armatures.new("IC62_Rig")
     arm = bpy.data.objects.new("IC62_Armature", arm_data)
@@ -429,18 +442,7 @@ def build_armature_and_clips(body, mag, reader, cover, col):
     bpy.ops.object.mode_set(mode="OBJECT")
     bpy.context.view_layer.update()
 
-    # Keep world-space transforms intact when parenting to bones (FIXES floating parts bug!)
-    body.parent = arm
-    body.matrix_parent_inverse = arm.matrix_world.inverted()
-    for child, bname in [(mag, "feed_prop"), (reader, "accessory"), (cover, "moving_cover")]:
-        world_m = child.matrix_world.copy()
-        bone = arm.pose.bones[bname]
-        child.parent = arm
-        child.parent_type = "BONE"
-        child.parent_bone = bname
-        # Blender bone parenting uses tail-translated bone matrix in object space
-        bpy.context.view_layer.update()
-        child.matrix_world = world_m
+    bind_rigid_parts(arm, [(body, "root"), (mag, "feed_prop"), (reader, "accessory"), (cover, "moving_cover")])
 
     clips = {
         "draw": (1, 18, {"root": ((0, 0, -0.09), (0.38, 0, 0))}),
@@ -486,8 +488,8 @@ def build_armature_and_clips(body, mag, reader, cover, col):
     return arm, actions
 
 
-def add_sockets(body, col):
-    specs = {
+def add_sockets(body, col, specs=None):
+    specs = specs or {
         "GripSocket": (0.0, 0.0, 0.0),
         "SupportSocket": (0.0, 0.285, 0.032),
         "ADSAnchor": (0.0, -0.022, 0.114),

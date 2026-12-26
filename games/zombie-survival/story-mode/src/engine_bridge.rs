@@ -3,8 +3,8 @@
 //!
 //! Keeps five-wave and endless balance in `rg_equipment::catalog::reference_catalog()` untouched.
 
-use crate::atlas::{GRENADE_FUSE_TICKS, SMOKE_COVER_TICKS};
-use crate::weapons::{FirePattern, WEAPONS, WeaponDef, WeaponFamily};
+use crate::atlas::GRENADE_FUSE_TICKS;
+use crate::weapons::{AmmoPool, FirePattern, WEAPONS, WeaponDef, WeaponFamily};
 use glam::Vec3;
 use rg_animation::markers::{ClipMarker, FiredMarkerKey, MarkerTracker};
 use rg_assets::importers::parse_glb;
@@ -28,16 +28,8 @@ pub const MARKER_READY: u32 = 5;
 /// Fixed simulation tick rate (60 Hz).
 pub const TICK_HZ: u32 = 60;
 
-/// Converts a Second Bell Phase 1 [`WeaponDef`] into an immutable engine [`EquipmentDef`].
-pub fn to_equipment_def(def: &WeaponDef) -> EquipmentDef {
-    let family = match def.family {
-        WeaponFamily::Patrol => EngineWeaponFamily::AssaultRifle,
-        WeaponFamily::Close => EngineWeaponFamily::Shotgun,
-        WeaponFamily::Sidearm => EngineWeaponFamily::Pistol,
-        WeaponFamily::Precision => EngineWeaponFamily::PrecisionRifle,
-        WeaponFamily::Signal => EngineWeaponFamily::Pistol,
-    };
-    let mode = match def.fire_pattern {
+pub(crate) fn engine_fire_mode(pattern: FirePattern) -> FireMode {
+    match pattern {
         FirePattern::Automatic => FireMode::Automatic,
         FirePattern::Pump
         | FirePattern::SemiAuto
@@ -48,15 +40,30 @@ pub fn to_equipment_def(def: &WeaponDef) -> EquipmentDef {
             reset_ticks: pause_ticks,
         },
         FirePattern::PairedBurst {
-            cycle_pause_ticks, ..
+            cycle_pause_ticks,
+            pair_gap_ticks,
         } => FireMode::Burst {
             count: 2,
-            reset_ticks: cycle_pause_ticks,
+            // RG measures reset from the last shot, Story from the first.
+            reset_ticks: cycle_pause_ticks.saturating_sub(pair_gap_ticks),
         },
         FirePattern::DrawRelease => FireMode::Charge { max_ticks: 45 },
+    }
+}
+
+/// Converts a Second Bell Phase 1 [`WeaponDef`] into an immutable engine [`EquipmentDef`].
+pub fn to_equipment_def(def: &WeaponDef) -> EquipmentDef {
+    let family = match def.family {
+        WeaponFamily::Patrol => EngineWeaponFamily::AssaultRifle,
+        WeaponFamily::Close => EngineWeaponFamily::Shotgun,
+        WeaponFamily::Sidearm => EngineWeaponFamily::Pistol,
+        WeaponFamily::Precision => EngineWeaponFamily::PrecisionRifle,
+        WeaponFamily::Signal => EngineWeaponFamily::Pistol,
     };
-    // Approximate RPM from tick cycle so engine RationalCadence aligns with authored ticks.
-    let rpm = (3600u32 / u32::from(def.cycle_ticks.max(1))).clamp(30, 1200);
+    let mode = engine_fire_mode(def.fire_pattern);
+    // Cycling enforces the exact tick interval. Rounding RPM down would add
+    // a tick whenever the authored interval does not divide 3600.
+    let rpm = (60 * TICK_HZ).div_ceil(u32::from(def.cycle_ticks.max(1)));
     EquipmentDef {
         id: def.id.to_string(),
         family,
@@ -64,7 +71,12 @@ pub fn to_equipment_def(def: &WeaponDef) -> EquipmentDef {
         cost: 0,
         fire_modes: vec![mode],
         mag_capacity: u32::from(def.mag_capacity),
-        max_reserve: if def.id == "p15" { 999 } else { 150 },
+        max_reserve: match def.ammo_pool {
+            AmmoPool::SharedReserve => 150,
+            AmmoPool::Bolts => 12,
+            AmmoPool::Flares => 6,
+            AmmoPool::UnlimitedP15 => u32::MAX,
+        },
         rpm,
         draw_ticks: 12,
         cycle_ticks: def.cycle_ticks,
@@ -209,7 +221,15 @@ pub fn sample_weapon_pellets(
         0.02
     };
     (0..u16::from(def.pellets))
-        .map(|i| sample_pellet_direction(aim_dir, cone, run_seed, actor, shot_occurrence, i))
+        .map(|i| {
+            // The S8 has one guaranteed centre pellet and eight spread samples.
+            let spread = if def.id == "s8_breacher" && i == 0 {
+                0.0
+            } else {
+                cone
+            };
+            sample_pellet_direction(aim_dir, spread, run_seed, actor, shot_occurrence, i)
+        })
         .collect()
 }
 
@@ -222,17 +242,13 @@ pub fn spawn_story_throwable(
     origin: Vec3,
     velocity: Vec3,
 ) -> ActiveThrowable {
-    let fuse = match kind {
-        ThrowableKind::Frag | ThrowableKind::Flash => u64::from(GRENADE_FUSE_TICKS),
-        ThrowableKind::Smoke => u64::from(SMOKE_COVER_TICKS),
-    };
     ActiveThrowable {
         occurrence_id,
         owner,
         kind,
         position: origin,
         velocity,
-        detonate_at_tick: now_tick.saturating_add(fuse),
+        detonate_at_tick: now_tick.saturating_add(u64::from(GRENADE_FUSE_TICKS)),
         detonated: false,
         restitution: 0.35,
         friction: 0.45,

@@ -51,11 +51,9 @@ pub fn build_valley_navigation() -> Result<Navigation, NavError> {
         .map(|lm| {
             let id = anchor_to_waypoint(lm.id);
             let elev = district_elevation(lm.id.district).low_m as f32;
-            let pos = Vec3::new(
-                (lm.coord.east * 1000.0) as f32,
-                elev,
-                (lm.coord.north * 1000.0) as f32,
-            );
+            // Use the same origin and south-positive Z as Sector 07 physics.
+            let (x, z) = lm.coord.to_sector_07_local();
+            let pos = Vec3::new(x as f32, elev, z as f32);
             positions.insert(id, pos);
             (id, pos)
         })
@@ -146,25 +144,30 @@ pub fn valley_motor_settings() -> MotorSettings {
 /// Maps Second Bell weapon IDs (Phase 1 atlas) onto real `rg_equipment::catalog::FireMode`
 /// primitives so the engine's rational fire cadence and state machine drive them directly.
 pub fn second_bell_fire_mode(weapon_id: &str) -> Option<FireMode> {
-    match weapon_id {
-        "AR-30" => Some(FireMode::Automatic),
-        "S8" | "P15" | "ServiceRifle" | "TramClerkT6" | "KilnBellK4" | "SnowglassS3"
-        | "FlarePistol" | "FerrymanF2" => Some(FireMode::SemiAuto),
-        "CoilCarbine" => Some(FireMode::Burst {
-            count: 3,
-            reset_ticks: 16,
-        }),
-        "RainlineR18" => Some(FireMode::Burst {
-            count: 2,
-            reset_ticks: 20,
-        }),
-        "RescueBow" => Some(FireMode::Charge { max_ticks: 45 }),
-        "PryBar" | "WoodsHatchet" | "DockHook" => Some(FireMode::MeleeSwing {
-            windup_ticks: 6,
-            active_ticks: 10,
-        }),
-        _ => None,
-    }
+    // Keep the original UI aliases while accepting the catalog IDs used in saves.
+    let id = match weapon_id {
+        "AR-30" => "ar30",
+        "S8" => "s8_breacher",
+        "P15" => "p15",
+        "ServiceRifle" => "service_rifle",
+        "TramClerkT6" => "tram_clerk_t6",
+        "KilnBellK4" => "kiln_bell_k4",
+        "SnowglassS3" => "snowglass_s3",
+        "FlarePistol" => "flare_pistol",
+        "FerrymanF2" => "ferryman_f2",
+        "CoilCarbine" => "coil_carbine",
+        "RainlineR18" => "rainline_r18",
+        "RescueBow" => "rescue_bow",
+        "PryBar" | "WoodsHatchet" | "DockHook" => {
+            return Some(FireMode::MeleeSwing {
+                windup_ticks: 6,
+                active_ticks: 10,
+            });
+        }
+        id => id,
+    };
+    crate::weapons::find_weapon(id)
+        .map(|def| crate::engine_bridge::engine_fire_mode(def.fire_pattern))
 }
 
 /// Honest capability matrix comparing `rg-engine` existing crates vs remaining work.
