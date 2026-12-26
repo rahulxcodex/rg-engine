@@ -1,0 +1,56 @@
+{
+  "asset": "P9_Swimming_Rig",
+  "clips": [
+    "Swim_Enter",
+    "Swim_Tread",
+    "Swim_Freestyle",
+    "Swim_Breaststroke",
+    "Swim_Dive",
+    "Swim_Surface",
+    "Swim_ClimbOut",
+    "Swim_Wading"
+  ],
+  "master": "blender/masters/phase09_water_vfx/P9_Swimming_Rig.blend",
+  "glb": "blender/exports/phase09_water_vfx/P9_Swimming_Rig.glb",
+  "validate_mesh": {
+    "check": "validate_mesh",
+    "pass": true,
+    "mesh_count": 1,
+    "total_tris": 4564,
+    "issues": []
+  },
+  "validate_textures": {
+    "check": "validate_textures",
+    "pass": true,
+    "material_count": 5,
+    "image_node_count": 0,
+    "issues": []
+  },
+  "validate_rig": {
+    "check": "validate_rig",
+    "pass": true,
+    "armature_count": 1,
+    "action_count": 8,
+    "issues": []
+  },
+  "validate_export": {
+    "check": "validate_export",
+    "pass": true,
+    "glb_bytes": 276524,
+    "mesh_count": 2,
+    "armature_count": 1,
+    "action_count": 8,
+    "actions": [
+      "Swim_Breaststroke",
+      "Swim_ClimbOut",
+      "Swim_Dive",
+      "Swim_Enter",
+      "Swim_Freestyle",
+      "Swim_Surface",
+      "Swim_Tread",
+      "Swim_Wading"
+    ],
+    "image_count": 0,
+    "issues": []
+  }
+}

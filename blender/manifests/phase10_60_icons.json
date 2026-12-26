@@ -1,0 +1,369 @@
+{
+  "asset": "P10_60_Icons_Studio",
+  "total_icons": 60,
+  "unique_sha256_count": 60,
+  "zero_duplicates": true,
+  "master": "blender/masters/phase10_props_icons/P10_60_Icons_Studio.blend",
+  "icons": {
+    "IC01": {
+      "object": "ammo carton",
+      "family": "Inventory",
+      "file": "blender/renders/phase10/icons/IC01_ammo_carton.png",
+      "sha256_16": "56664bc45182ecff"
+    },
+    "IC02": {
+      "object": "medkit",
+      "family": "Inventory",
+      "file": "blender/renders/phase10/icons/IC02_medkit.png",
+      "sha256_16": "503b75fe861b4658"
+    },
+    "IC03": {
+      "object": "plate",
+      "family": "Inventory",
+      "file": "blender/renders/phase10/icons/IC03_plate.png",
+      "sha256_16": "9e714f84c55a973e"
+    },
+    "IC04": {
+      "object": "boost",
+      "family": "Inventory",
+      "file": "blender/renders/phase10/icons/IC04_boost.png",
+      "sha256_16": "7a8908ce720441f0"
+    },
+    "IC05": {
+      "object": "frag",
+      "family": "Inventory",
+      "file": "blender/renders/phase10/icons/IC05_frag.png",
+      "sha256_16": "e68a51acf0bfaf18"
+    },
+    "IC06": {
+      "object": "smoke",
+      "family": "Inventory",
+      "file": "blender/renders/phase10/icons/IC06_smoke.png",
+      "sha256_16": "c71372835bd3aa45"
+    },
+    "IC07": {
+      "object": "stun",
+      "family": "Inventory",
+      "file": "blender/renders/phase10/icons/IC07_stun.png",
+      "sha256_16": "a9a2616e5665113f"
+    },
+    "IC08": {
+      "object": "olive pack",
+      "family": "Inventory",
+      "file": "blender/renders/phase10/icons/IC08_olive_pack.png",
+      "sha256_16": "dad07b9b6112463a"
+    },
+    "IC09": {
+      "object": "weapon case",
+      "family": "Inventory",
+      "file": "blender/renders/phase10/icons/IC09_weapon_case.png",
+      "sha256_16": "6b32379218a04cd1"
+    },
+    "IC10": {
+      "object": "AR-30",
+      "family": "Armory",
+      "file": "blender/renders/phase10/icons/IC10_ar_30.png",
+      "sha256_16": "551875b3ee4a70f6"
+    },
+    "IC11": {
+      "object": "S8",
+      "family": "Armory",
+      "file": "blender/renders/phase10/icons/IC11_s8.png",
+      "sha256_16": "3f96d89f7ca2afeb"
+    },
+    "IC12": {
+      "object": "P15",
+      "family": "Armory",
+      "file": "blender/renders/phase10/icons/IC12_p15.png",
+      "sha256_16": "7293a2aedcfd7a22"
+    },
+    "IC13": {
+      "object": "service rifle",
+      "family": "Armory",
+      "file": "blender/renders/phase10/icons/IC13_service_rifle.png",
+      "sha256_16": "bf6207377072dc7d"
+    },
+    "IC14": {
+      "object": "coil carbine",
+      "family": "Armory",
+      "file": "blender/renders/phase10/icons/IC14_coil_carbine.png",
+      "sha256_16": "b8248457ba27ad58"
+    },
+    "IC15": {
+      "object": "rescue bow",
+      "family": "Armory",
+      "file": "blender/renders/phase10/icons/IC15_rescue_bow.png",
+      "sha256_16": "bcca273731e8e439"
+    },
+    "IC16": {
+      "object": "flare pistol",
+      "family": "Armory",
+      "file": "blender/renders/phase10/icons/IC16_flare_pistol.png",
+      "sha256_16": "f0553239cc330f9f"
+    },
+    "IC17": {
+      "object": "pry bar",
+      "family": "Armory",
+      "file": "blender/renders/phase10/icons/IC17_pry_bar.png",
+      "sha256_16": "043ec2a62e1cc42c"
+    },
+    "IC18": {
+      "object": "hatchet",
+      "family": "Armory",
+      "file": "blender/renders/phase10/icons/IC18_hatchet.png",
+      "sha256_16": "e32e7f04f221e440"
+    },
+    "IC19": {
+      "object": "dock hook",
+      "family": "Armory",
+      "file": "blender/renders/phase10/icons/IC19_dock_hook.png",
+      "sha256_16": "585062d3e364fe7f"
+    },
+    "IC20": {
+      "object": "scrap",
+      "family": "Components",
+      "file": "blender/renders/phase10/icons/IC20_scrap.png",
+      "sha256_16": "84440a8580fae64e"
+    },
+    "IC21": {
+      "object": "cloth",
+      "family": "Components",
+      "file": "blender/renders/phase10/icons/IC21_cloth.png",
+      "sha256_16": "21ff0d69e97af1f1"
+    },
+    "IC22": {
+      "object": "resin",
+      "family": "Components",
+      "file": "blender/renders/phase10/icons/IC22_resin.png",
+      "sha256_16": "bd16d392c3aaff5a"
+    },
+    "IC23": {
+      "object": "wire",
+      "family": "Components",
+      "file": "blender/renders/phase10/icons/IC23_wire.png",
+      "sha256_16": "cbab617fbbe00fef"
+    },
+    "IC24": {
+      "object": "cell",
+      "family": "Components",
+      "file": "blender/renders/phase10/icons/IC24_cell.png",
+      "sha256_16": "35cc7a3eea2a09c2"
+    },
+    "IC25": {
+      "object": "ration",
+      "family": "Components",
+      "file": "blender/renders/phase10/icons/IC25_ration.png",
+      "sha256_16": "18aea02c8f64cb0d"
+    },
+    "IC26": {
+      "object": "water flask",
+      "family": "Components",
+      "file": "blender/renders/phase10/icons/IC26_water_flask.png",
+      "sha256_16": "1bf52ed798971c9d"
+    },
+    "IC27": {
+      "object": "filter",
+      "family": "Components",
+      "file": "blender/renders/phase10/icons/IC27_filter.png",
+      "sha256_16": "de59e77bc67446fc"
+    },
+    "IC28": {
+      "object": "patch lead",
+      "family": "Field gear",
+      "file": "blender/renders/phase10/icons/IC28_patch_lead.png",
+      "sha256_16": "b983085c64b0bf2e"
+    },
+    "IC29": {
+      "object": "striker",
+      "family": "Field gear",
+      "file": "blender/renders/phase10/icons/IC29_striker.png",
+      "sha256_16": "c39103531ade8519"
+    },
+    "IC30": {
+      "object": "line launcher",
+      "family": "Field gear",
+      "file": "blender/renders/phase10/icons/IC30_line_launcher.png",
+      "sha256_16": "fc111db2ababa20b"
+    },
+    "IC31": {
+      "object": "survey lens",
+      "family": "Field gear",
+      "file": "blender/renders/phase10/icons/IC31_survey_lens.png",
+      "sha256_16": "aaeb7876f67fbea8"
+    },
+    "IC32": {
+      "object": "descent kit",
+      "family": "Field gear",
+      "file": "blender/renders/phase10/icons/IC32_descent_kit.png",
+      "sha256_16": "4f72c90dd59c96ce"
+    },
+    "IC33": {
+      "object": "hooded lamp",
+      "family": "Field gear",
+      "file": "blender/renders/phase10/icons/IC33_hooded_lamp.png",
+      "sha256_16": "026686a35334540e"
+    },
+    "IC34": {
+      "object": "tin decoy",
+      "family": "Field gear",
+      "file": "blender/renders/phase10/icons/IC34_tin_decoy.png",
+      "sha256_16": "9c205216e743cca6"
+    },
+    "IC35": {
+      "object": "wrap",
+      "family": "Field gear",
+      "file": "blender/renders/phase10/icons/IC35_wrap.png",
+      "sha256_16": "da38f77c246e495b"
+    },
+    "IC36": {
+      "object": "brace",
+      "family": "Field gear",
+      "file": "blender/renders/phase10/icons/IC36_brace.png",
+      "sha256_16": "95dedd6fd8f884fe"
+    },
+    "IC37": {
+      "object": "bolt bundle",
+      "family": "Field gear",
+      "file": "blender/renders/phase10/icons/IC37_bolt_bundle.png",
+      "sha256_16": "6fd3c38371406507"
+    },
+    "IC38": {
+      "object": "flare refill",
+      "family": "Field gear",
+      "file": "blender/renders/phase10/icons/IC38_flare_refill.png",
+      "sha256_16": "531176d2b870ca29"
+    },
+    "IC39": {
+      "object": "shift token",
+      "family": "Field gear",
+      "file": "blender/renders/phase10/icons/IC39_shift_token.png",
+      "sha256_16": "c2f1a66a89712d9d"
+    },
+    "IC40": {
+      "object": "low optic",
+      "family": "Fittings",
+      "file": "blender/renders/phase10/icons/IC40_low_optic.png",
+      "sha256_16": "ee7dd6085fb8a8c8"
+    },
+    "IC41": {
+      "object": "reflector",
+      "family": "Fittings",
+      "file": "blender/renders/phase10/icons/IC41_reflector.png",
+      "sha256_16": "6701ec13d96c9369"
+    },
+    "IC42": {
+      "object": "muzzle brake",
+      "family": "Fittings",
+      "file": "blender/renders/phase10/icons/IC42_muzzle_brake.png",
+      "sha256_16": "61f9a63de2eb1ec7"
+    },
+    "IC43": {
+      "object": "sling",
+      "family": "Fittings",
+      "file": "blender/renders/phase10/icons/IC43_sling.png",
+      "sha256_16": "5fc7b9a04eef9836"
+    },
+    "IC44": {
+      "object": "rubber grip",
+      "family": "Fittings",
+      "file": "blender/renders/phase10/icons/IC44_rubber_grip.png",
+      "sha256_16": "44af1d97ef2dcd74"
+    },
+    "IC45": {
+      "object": "padded stock",
+      "family": "Fittings",
+      "file": "blender/renders/phase10/icons/IC45_padded_stock.png",
+      "sha256_16": "f17b840d902ee5b4"
+    },
+    "IC46": {
+      "object": "rain shell",
+      "family": "Clothing",
+      "file": "blender/renders/phase10/icons/IC46_rain_shell.png",
+      "sha256_16": "55ceeaaff7cc982d"
+    },
+    "IC47": {
+      "object": "quilted jacket",
+      "family": "Clothing",
+      "file": "blender/renders/phase10/icons/IC47_quilted_jacket.png",
+      "sha256_16": "c734172c1c15c377"
+    },
+    "IC48": {
+      "object": "quiet soles",
+      "family": "Clothing",
+      "file": "blender/renders/phase10/icons/IC48_quiet_soles.png",
+      "sha256_16": "533c730a79e97de9"
+    },
+    "IC49": {
+      "object": "wading boots",
+      "family": "Clothing",
+      "file": "blender/renders/phase10/icons/IC49_wading_boots.png",
+      "sha256_16": "c6855f88e08a1c38"
+    },
+    "IC50": {
+      "object": "mechanic gloves",
+      "family": "Clothing",
+      "file": "blender/renders/phase10/icons/IC50_mechanic_gloves.png",
+      "sha256_16": "20b45d248f184d11"
+    },
+    "IC51": {
+      "object": "climber gloves",
+      "family": "Clothing",
+      "file": "blender/renders/phase10/icons/IC51_climber_gloves.png",
+      "sha256_16": "69bdd1f3d33cb272"
+    },
+    "IC52": {
+      "object": "bottle",
+      "family": "Utilities",
+      "file": "blender/renders/phase10/icons/IC52_bottle.png",
+      "sha256_16": "fa89b6df7cac200e"
+    },
+    "IC53": {
+      "object": "chalk pouch",
+      "family": "Utilities",
+      "file": "blender/renders/phase10/icons/IC53_chalk_pouch.png",
+      "sha256_16": "cf83bde202d2a1fb"
+    },
+    "IC54": {
+      "object": "cold flare stick",
+      "family": "Utilities",
+      "file": "blender/renders/phase10/icons/IC54_cold_flare_stick.png",
+      "sha256_16": "e949ea95db9e6959"
+    },
+    "IC55": {
+      "object": "paint pot",
+      "family": "Utilities",
+      "file": "blender/renders/phase10/icons/IC55_paint_pot.png",
+      "sha256_16": "a24bd16b39548052"
+    },
+    "IC56": {
+      "object": "antiseptic",
+      "family": "Utilities",
+      "file": "blender/renders/phase10/icons/IC56_antiseptic.png",
+      "sha256_16": "802e49c7a3a96292"
+    },
+    "IC57": {
+      "object": "heating sachet",
+      "family": "Utilities",
+      "file": "blender/renders/phase10/icons/IC57_heating_sachet.png",
+      "sha256_16": "b516954414826bd8"
+    },
+    "IC58": {
+      "object": "coffee",
+      "family": "Utilities",
+      "file": "blender/renders/phase10/icons/IC58_coffee.png",
+      "sha256_16": "04c982f93d0847ea"
+    },
+    "IC59": {
+      "object": "trauma pad",
+      "family": "Utilities",
+      "file": "blender/renders/phase10/icons/IC59_trauma_pad.png",
+      "sha256_16": "d06e42abc4871552"
+    },
+    "IC60": {
+      "object": "fuel can",
+      "family": "Utilities",
+      "file": "blender/renders/phase10/icons/IC60_fuel_can.png",
+      "sha256_16": "e03636f740e751be"
+    }
+  }
+}

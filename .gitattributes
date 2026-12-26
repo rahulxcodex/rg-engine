@@ -7,3 +7,9 @@ blender/exports/p6_*.glb filter=lfs diff=lfs merge=lfs -text
 blender/renders/phase5_zombies/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
 blender/renders/phase5_bosses/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
 blender/renders/phase6_vehicles/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+blender/masters/phase09_water_vfx/*.blend filter=lfs diff=lfs merge=lfs -text
+blender/masters/phase10_props_icons/*.blend filter=lfs diff=lfs merge=lfs -text
+blender/exports/phase09_water_vfx/*.glb filter=lfs diff=lfs merge=lfs -text
+blender/exports/phase10_props_icons/*.glb filter=lfs diff=lfs merge=lfs -text
+blender/renders/phase09/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+blender/renders/phase10/**/*.mp4 filter=lfs diff=lfs merge=lfs -text

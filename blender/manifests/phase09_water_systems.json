@@ -1,0 +1,32 @@
+{
+  "asset": "P9_Water_Systems",
+  "master": "blender/masters/phase09_water_vfx/P9_Water_Systems.blend",
+  "glb": "blender/exports/phase09_water_vfx/P9_Water_Systems.glb",
+  "validate_mesh": {
+    "check": "validate_mesh",
+    "pass": true,
+    "mesh_count": 10,
+    "total_tris": 28056,
+    "issues": []
+  },
+  "validate_textures": {
+    "check": "validate_textures",
+    "pass": true,
+    "material_count": 14,
+    "image_node_count": 18,
+    "issues": []
+  },
+  "validate_export": {
+    "check": "validate_export",
+    "pass": true,
+    "glb_bytes": 22384580,
+    "mesh_count": 10,
+    "armature_count": 0,
+    "action_count": 1,
+    "actions": [
+      "P9_Rain_Streaks_CardAction"
+    ],
+    "image_count": 18,
+    "issues": []
+  }
+}

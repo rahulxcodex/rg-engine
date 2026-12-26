@@ -1,0 +1,30 @@
+{
+  "asset": "P10_Discoveries_And_StoryProps",
+  "master": "blender/masters/phase10_props_icons/P10_Discoveries_And_StoryProps.blend",
+  "glb": "blender/exports/phase10_props_icons/P10_Discoveries_And_StoryProps.glb",
+  "validate_mesh": {
+    "check": "validate_mesh",
+    "pass": true,
+    "mesh_count": 14,
+    "total_tris": 9364,
+    "issues": []
+  },
+  "validate_textures": {
+    "check": "validate_textures",
+    "pass": true,
+    "material_count": 15,
+    "image_node_count": 8,
+    "issues": []
+  },
+  "validate_export": {
+    "check": "validate_export",
+    "pass": true,
+    "glb_bytes": 6267048,
+    "mesh_count": 14,
+    "armature_count": 0,
+    "action_count": 0,
+    "actions": [],
+    "image_count": 8,
+    "issues": []
+  }
+}
