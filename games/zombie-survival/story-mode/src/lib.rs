@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 pub mod atlas;
 mod build;
+pub mod engine_bridge;
 pub mod gear;
 mod save;
 mod skills;
