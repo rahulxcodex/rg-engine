@@ -1,5 +1,9 @@
 //! Bounded navigation on authored waypoints and a guard driven by permitted observations.
 
+mod field;
+mod pursuit;
+
+pub use field::FlowField;
 use glam::Vec3;
 use rg_audio::HearingStimulus;
 use rg_core::RegionId;
@@ -45,6 +49,8 @@ pub enum NavError {
 #[derive(Debug)]
 pub struct Navigation {
     positions: BTreeMap<WaypointId, Vec3>,
+    incoming: BTreeMap<WaypointId, Vec<WaypointId>>,
+    field: Option<FlowField>,
     outgoing: BTreeMap<WaypointId, BTreeMap<WaypointId, Link>>,
 }
 
@@ -61,6 +67,7 @@ impl Navigation {
             }
         }
         let mut outgoing = BTreeMap::<_, BTreeMap<_, _>>::new();
+        let mut incoming = BTreeMap::<_, Vec<_>>::new();
         for link in links {
             if !positions.contains_key(&link.from)
                 || !positions.contains_key(&link.to)
@@ -72,8 +79,11 @@ impl Navigation {
             {
                 return Err(NavError::InvalidLink(link.from, link.to));
             }
+            incoming.entry(link.to).or_default().push(link.from);
         }
         Ok(Self {
+            incoming,
+            field: None,
             positions,
             outgoing,
         })
@@ -91,8 +101,18 @@ impl Navigation {
             .get_mut(&from)
             .and_then(|links| links.get_mut(&to))
             .ok_or(NavError::InvalidLink(from, to))?;
-        link.open = open;
+        if link.open != open {
+            link.open = open;
+            self.field = None;
+        }
         Ok(())
+    }
+
+    fn is_open(&self, from: WaypointId, to: WaypointId) -> bool {
+        self.outgoing
+            .get(&from)
+            .and_then(|links| links.get(&to))
+            .is_some_and(|link| link.open)
     }
 
     /// Look up a waypoint's authored position.
@@ -167,7 +187,7 @@ impl Navigation {
 pub enum Goal {
     /// Move to a designated patrol point.
     Patrol(WaypointId),
-    /// Investigate a projected acoustic observation.
+    /// Investigate a sighting, acoustic observation or predicted exit.
     Investigate(WaypointId),
 }
 
@@ -176,6 +196,7 @@ pub enum Goal {
 pub struct Guard {
     patrol: WaypointId,
     memory_ticks: NonZeroU32,
+    pursuit: pursuit::Pursuit,
     hearing: Option<(u64, WaypointId)>,
 }
 
@@ -185,6 +206,7 @@ impl Guard {
         Self {
             patrol,
             memory_ticks,
+            pursuit: pursuit::Pursuit::default(),
             hearing: None,
         }
     }
@@ -221,16 +243,27 @@ impl Guard {
 
     /// Select one objective and expire old memory at its exclusive deadline.
     pub fn goal(&mut self, tick: u64) -> Goal {
-        if let Some((heard, target)) = self.hearing {
-            let Some(age) = tick.checked_sub(heard) else {
-                return Goal::Patrol(self.patrol);
-            };
-            if age < u64::from(self.memory_ticks.get()) {
-                return Goal::Investigate(target);
-            }
+        let lifetime = u64::from(self.memory_ticks.get());
+        if self
+            .hearing
+            .is_some_and(|(heard, _)| tick.saturating_sub(heard) >= lifetime)
+        {
             self.hearing = None;
         }
-        Goal::Patrol(self.patrol)
+        if self
+            .pursuit
+            .last
+            .is_some_and(|(seen, _)| tick.saturating_sub(seen) >= lifetime)
+        {
+            self.clear_sight();
+        }
+        // Prefer direct sight when both sources arrive on the same tick.
+        [self.hearing, self.pursuit.last]
+            .into_iter()
+            .flatten()
+            .filter(|&(when, _)| when <= tick)
+            .max_by_key(|&(when, _)| when)
+            .map_or(Goal::Patrol(self.patrol), |(_, at)| Goal::Investigate(at))
     }
 
     /// Drop the current observation on interruption, revocation, or scene retirement.
@@ -422,6 +455,7 @@ impl NavMesh {
 
         #[derive(Clone, Copy)]
         struct HeapItem {
+            g: f32,
             f: f32,
             h_val: f32,
             poly: usize,
@@ -450,6 +484,7 @@ impl NavMesh {
         let mut open = BinaryHeap::new();
         let h0 = h(start_poly);
         open.push(HeapItem {
+            g: 0.0,
             f: h0,
             h_val: h0,
             poly: start_poly,
@@ -458,10 +493,14 @@ impl NavMesh {
         let mut came_from = vec![None; self.polys.len()];
         g_score[start_poly] = 0.0;
         let mut best_partial = (start_poly, h0);
-        let mut remaining = max_expansions.max(1);
+        let mut remaining = max_expansions;
         let mut complete = false;
 
         while let Some(cur) = open.pop() {
+            // A cheaper arrival may have superseded this queued entry.
+            if cur.g > g_score[cur.poly] {
+                continue;
+            }
             if cur.poly == goal_poly {
                 best_partial = (goal_poly, 0.0);
                 complete = true;
@@ -490,6 +529,7 @@ impl NavMesh {
                     came_from[portal.neighbor] = Some(cur.poly);
                     let hv = h(portal.neighbor);
                     open.push(HeapItem {
+                        g: tent_g,
                         f: tent_g + hv,
                         h_val: hv,
                         poly: portal.neighbor,

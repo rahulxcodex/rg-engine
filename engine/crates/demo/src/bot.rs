@@ -74,9 +74,9 @@ pub fn bot_replay(render_rate: u32) -> Result<Replay, PhysicsError> {
             .nearest(frame.feet)
             .ok_or(PhysicsError::InvalidInput)?;
         let next_waypoint = navigation
-            .route(current, goal, 2)
+            .flow_field(goal, 2)
             .map_err(|_| PhysicsError::InvalidInput)?
-            .and_then(|route| route.get(1).copied())
+            .next_step(current)
             .unwrap_or(current);
         let target = navigation
             .position(next_waypoint)
