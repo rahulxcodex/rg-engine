@@ -1093,11 +1093,14 @@ impl AtomicSlotStore {
         &self,
         storage: &S,
     ) -> Result<(SlotCommitInfo, Vec<u8>, bool), InfraError> {
-        let mut try_gens = Vec::new();
-        if let Ok(ptr) = storage.read(&self.ptr_path())
-            && ptr.len() == 8
-        {
-            try_gens.push(u64::from_le_bytes(ptr.try_into().unwrap()));
+        let pointed = storage
+            .read(&self.ptr_path())
+            .ok()
+            .and_then(|bytes| bytes.try_into().ok())
+            .map(u64::from_le_bytes);
+        let mut try_gens: Vec<_> = pointed.into_iter().collect();
+        if self.current_gen > 0 && pointed != Some(self.current_gen) {
+            try_gens.push(self.current_gen);
         }
         if let Some(prev) = self.previous_gen
             && prev > 0
@@ -1111,12 +1114,12 @@ impl AtomicSlotStore {
                 try_gens.push(g);
             }
         }
-        for (idx, slot_gen) in try_gens.into_iter().enumerate() {
+        for slot_gen in try_gens {
             if let Ok(raw) = storage.read(&self.gen_path(slot_gen))
                 && let Ok((info, payload)) = decode_slot_blob(&raw)
                 && info.generation == slot_gen
             {
-                return Ok((info, payload, idx > 0));
+                return Ok((info, payload, pointed != Some(slot_gen)));
             }
         }
         Err(InfraError::Integrity(
