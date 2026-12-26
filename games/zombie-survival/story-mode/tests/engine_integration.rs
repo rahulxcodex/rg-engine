@@ -51,13 +51,21 @@ fn all_6_blender_exported_glbs_parse_through_rg_assets() {
         assert!(summary.mesh_count >= 1, "{fname} has no meshes");
         assert!(summary.material_count >= 1, "{fname} has no materials");
 
-        // Verify benchmark weapon contains all 6 required sockets & real exported animations
-        if fname == "ic62_rainline_r18.glb" {
-            assert!(summary.animation_count >= 1, "rainline GLB missing animations");
+        if fname.starts_with("ic") {
+            assert!(summary.animation_count >= 1, "{fname} missing animations");
+            let glb = rg_assets::importers::parse_glb(&raw).unwrap();
+            let json: serde_json::Value = serde_json::from_slice(&glb.json_chunk).unwrap();
+            let nodes = json["nodes"].as_array().unwrap();
+            let root = nodes.iter().position(|n| n["name"] == "root").unwrap();
+            let body = nodes.iter().position(|n| n["name"].as_str().is_some_and(|s| s.ends_with("_Body"))).unwrap();
+            assert!(nodes[root]["children"].as_array().unwrap().contains(&body.into()), "{fname} body detached from recoil");
+            let fire = json["animations"].as_array().unwrap().iter()
+                .find(|clip| clip["name"].as_str().is_some_and(|name| name.ends_with("_fire"))).unwrap();
+            assert!(fire["channels"].as_array().unwrap().iter().any(|ch| ch["target"]["node"] == root), "{fname} fire does not animate root");
             for req in REQUIRED_WEAPON_SOCKETS {
                 assert!(
                     summary.node_names.iter().any(|n| n == req),
-                    "rainline GLB missing socket node '{req}', found {:?}",
+                    "{fname} missing socket node '{req}', found {:?}",
                     summary.node_names
                 );
             }
@@ -100,6 +108,8 @@ fn deterministic_pellets_throwable_fuse_and_trajectory_use_rg_equipment() {
     let s8_b = sample_weapon_pellets(s8, Vec3::NEG_Z, true, 42, actor, 1);
     assert_eq!(s8_a.len(), 9);
     assert_eq!(s8_a, s8_b);
+    assert_eq!(s8_a[0], Vec3::NEG_Z);
+    assert!(s8_a[1..].iter().all(|p| *p != Vec3::NEG_Z));
 
     let kiln_p = sample_weapon_pellets(kiln, Vec3::NEG_Z, false, 42, actor, 2);
     assert_eq!(kiln_p.len(), 7);
@@ -120,4 +130,37 @@ fn deterministic_pellets_throwable_fuse_and_trajectory_use_rg_equipment() {
     assert!(!frag.step(87, 1.0 / 60.0, 9.81, None));
     assert!(frag.step(88, 1.0 / 60.0, 9.81, None));
     assert!(!frag.step(89, 1.0 / 60.0, 9.81, None));
+}
+
+#[test]
+fn engine_cycles_and_bursts_match_the_story_clock() {
+    use second_bell::valley_bridge::second_bell_fire_mode;
+    use second_bell::weapons::WEAPONS;
+    for weapon in &WEAPONS {
+        let def = to_equipment_def(weapon);
+        assert_eq!(second_bell_fire_mode(weapon.id), Some(def.fire_modes[0]));
+    }
+    for (id, presses, expected) in [
+        ("rainline_r18", &[0, 19, 20][..], &[0, 7, 20, 27][..]),
+        ("coil_carbine", &[0, 25, 26], &[0, 5, 10, 26, 31, 36]),
+        ("p15", &[0, 13, 26], &[0, 13, 26]),
+        ("s8_breacher", &[0, 44], &[0, 44]),
+    ] {
+        let mut rig = StoryWeaponRig::new(find_weapon(id).unwrap(), 1);
+        let shots: Vec<_> = (0..=50)
+            .filter(|t| {
+                let pressed = presses.contains(t);
+                rig.instance.tick(&rig.def, *t, pressed, pressed, false).is_some()
+            })
+            .collect();
+        assert_eq!(shots, expected, "{id}");
+    }
+}
+
+#[test]
+fn cover_duration_never_delays_smoke_release() {
+    for kind in [ThrowableKind::Smoke, ThrowableKind::Flash, ThrowableKind::Frag] {
+        let grenade = spawn_story_throwable(1, EntityId::new(1, 1), kind, 5, Vec3::ZERO, Vec3::ZERO);
+        assert_eq!(grenade.detonate_at_tick, 83);
+    }
 }

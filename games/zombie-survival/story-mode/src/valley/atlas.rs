@@ -153,6 +153,7 @@ pub const DISTRICTS: [DistrictSpec; 12] = [
 ];
 
 /// All 48 numbered landmarks (A1–L4) with exact coordinates and P7 source names.
+#[expect(clippy::approx_constant, reason = "E2 is 3.14 km north on the authored map")]
 pub const LANDMARKS: [LandmarkSpec; 48] = [
     // A · Crown Mine | refuge A3
     LandmarkSpec { id: AnchorId::new(A, 1), p7_source: "BLDG_A1_Extractor_stairs", coord: KmCoord { east: 0.55, north: 4.31 }, access: "Rock stair or fan duct", action: "Read airflow ribbons", find: "Filter", staging: "Hang three frayed ribbons over fan throat. Pivot grate inward. White dust reveals overhead clinger.", is_refuge: false },

@@ -9,6 +9,7 @@ const paused = () => bench.open || document.hidden || saving;
 const actions = [
   ['activate','Activate','v'], ['next','Next','x'], ['confirm','Confirm','c'],
   ['cancel','Cancel','Escape'], ['horn','Horn','h'], ['door','Toggle door','d'],
+  ['fire','Fire','f'], ['reload','Reload','r'], ['swap','Swap weapon','q'],
   ['knock','Select Knock','1'], ['hush','Select Hush','2'], ['gutter','Inspect gutter','g'], ['sprint','Sprint','s']
 ];
 function command(name) {
@@ -112,6 +113,8 @@ function draw() {
   const v = view();
   el('street').textContent = v.closed ? 'Door closed' :
     'Parked car · ' + v.car[0] + ' m   /   ' + v.walkers.map(([p,g])=>p[0]+' m · '+g).join('   /   ');
+  el('weapon').textContent = v.weapon + ' · ' + v.magazine + ' / ' + (v.reserve ?? '∞') +
+    (v.reloading ? ' · Reloading' : '');
   el('power').textContent = v.name + ' · ' + v.cost + ' charge';
   el('state').textContent = v.charge+' available · '+v.held+' held · '+(v.reason || 'Ready')+
     ' · '+(v.cooldown/60).toFixed(1)+' s cooldown · '+(v.hush/60).toFixed(1)+' s quiet';

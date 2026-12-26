@@ -31,6 +31,16 @@ const assert = require('node:assert/strict');
     await b.getByRole('button',{name:'Activate'}).tap();
     await b.getByText(/Preview ·/).waitFor();
     assert.match(await b.locator('#state').innerText(),/0 held/);
+    await b.keyboard.press('Escape');
+    await b.getByText('AR-30 · 30 / 90').waitFor();
+    await b.keyboard.press('f');
+    await b.getByText('AR-30 · 29 / 90', {exact:true}).waitFor();
+    await b.getByText(/Ready/).first().waitFor();
+    await b.keyboard.press('r');
+    await b.getByText(/Reloading/).waitFor();
+    await b.getByText('AR-30 · 30 / 89', {exact:true}).waitFor();
+    await b.keyboard.press('q');
+    await b.getByText('P15 · 15 / ∞', {exact:true}).waitFor();
     console.log('Clinic checks passed');
   } finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

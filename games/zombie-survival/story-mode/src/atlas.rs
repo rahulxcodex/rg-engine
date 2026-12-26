@@ -105,9 +105,20 @@ pub const PICKUP_REGISTER: [PickupEntry; 65] = [
     PickupEntry { ic_id: "IC65", name: "Ferryman F2", mass_kg: 1.6, base_cap: 1, slot: "Long slot", source_kind: SourceKind::New, doubled_by_pack: false },
 ];
 
-/// Looks up a pickup register entry by icon ID (`IC01`–`IC65`).
+/// Workshop vouchers are credit, separate from the 65 physical icon subjects.
+const FITTING_VOUCHER: PickupEntry = PickupEntry {
+    ic_id: "VOUCHER",
+    name: "fitting voucher",
+    mass_kg: 0.0,
+    base_cap: u16::MAX,
+    slot: "Depot",
+    source_kind: SourceKind::New,
+    doubled_by_pack: false,
+};
+
+/// Looks up a pickup or workshop credit by its loot ID.
 pub fn find_pickup(ic_id: &str) -> Option<&'static PickupEntry> {
-    PICKUP_REGISTER.iter().find(|p| p.ic_id == ic_id)
+    PICKUP_REGISTER.iter().chain([&FITTING_VOUCHER]).find(|p| p.ic_id == ic_id)
 }
 
 /// Consumable / throwable action outcome.
@@ -142,6 +153,8 @@ pub enum InventoryError {
     UnknownItem,
     /// Not enough stock to spend or store.
     InsufficientStock,
+    /// Removing a pack would leave carried stock over capacity.
+    PackRequired,
     /// No free long slot available.
     LongSlotsFull,
 }
@@ -217,6 +230,9 @@ impl Inventory {
 
     /// Current carried quantity of an item.
     pub fn count(&self, ic_id: &str) -> u16 {
+        if ic_id == "IC08" {
+            return u16::from(self.olive_pack);
+        }
         self.items.get(ic_id).copied().unwrap_or(0)
     }
 
@@ -231,7 +247,11 @@ impl Inventory {
         if qty > remaining {
             return Err(InventoryError::AtCap { remaining });
         }
-        self.items.insert(ic_id.to_string(), cur + qty);
+        if ic_id == "IC08" {
+            self.olive_pack = cur + qty == 1;
+        } else {
+            self.items.insert(ic_id.to_string(), cur + qty);
+        }
         Ok(())
     }
 
@@ -241,8 +261,21 @@ impl Inventory {
         if cur < qty {
             return Err(InventoryError::InsufficientStock);
         }
-        self.items.insert(ic_id.to_string(), cur - qty);
-        *self.chest.entry(ic_id.to_string()).or_insert(0) += qty;
+        let stored = self.chest.get(ic_id).copied().unwrap_or(0);
+        let new_count = stored.checked_add(qty).ok_or(InventoryError::AtCap {
+            remaining: u16::MAX - stored,
+        })?;
+        if ic_id == "IC08" {
+            if qty != 0 && PICKUP_REGISTER.iter().any(|entry| {
+                entry.doubled_by_pack && self.count(entry.ic_id) > entry.base_cap
+            }) {
+                return Err(InventoryError::PackRequired);
+            }
+            self.olive_pack = cur != qty;
+        } else {
+            self.items.insert(ic_id.to_string(), cur - qty);
+        }
+        self.chest.insert(ic_id.to_string(), new_count);
         Ok(())
     }
 
@@ -272,7 +305,9 @@ impl Inventory {
 
     /// Uses a consumable (`IC02`–`IC04`, `IC35`, `IC56`–`IC59`). Hurt interrupts before completion without consuming.
     pub fn use_consumable(&mut self, ic_id: &str, interrupted_by_hurt: bool) -> UseOutcome {
-        if self.count(ic_id) == 0 {
+        if !matches!(ic_id, "IC02" | "IC03" | "IC04" | "IC35" | "IC56" | "IC57" | "IC58" | "IC59")
+            || self.count(ic_id) == 0
+        {
             return UseOutcome::Unavailable;
         }
         if interrupted_by_hurt {
@@ -285,7 +320,9 @@ impl Inventory {
 
     /// Throws a grenade or utility. Cancel before release or wall near hand never consumes stock.
     pub fn throw_item(&mut self, ic_id: &str, canceled: bool, wall_near_hand: bool) -> UseOutcome {
-        if self.count(ic_id) == 0 {
+        if !matches!(ic_id, "IC05" | "IC06" | "IC07" | "IC34" | "IC52" | "IC53" | "IC54" | "IC55")
+            || self.count(ic_id) == 0
+        {
             return UseOutcome::Unavailable;
         }
         if canceled {
@@ -475,7 +512,7 @@ pub fn roll_container(seed: u64, family: ContainerFamily) -> LootDrop {
         (ContainerFamily::RailOrGuard, 1..=45) => LootDrop { ic_id: "IC01", qty: 30 }, // 30 ammo
         (ContainerFamily::RailOrGuard, 46..=75) => LootDrop { ic_id: "IC03", qty: 1 }, // Plate
         (ContainerFamily::RailOrGuard, 76..=95) => LootDrop {
-            ic_id: if r % 2 == 0 { "IC06" } else { "IC07" }, // Smoke or stun
+            ic_id: if r.is_multiple_of(2) { "IC06" } else { "IC07" }, // Smoke or stun
             qty: 1,
         },
         (ContainerFamily::RailOrGuard, _) => LootDrop { ic_id: "IC05", qty: 1 }, // Frag

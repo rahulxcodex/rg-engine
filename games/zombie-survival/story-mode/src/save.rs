@@ -9,6 +9,8 @@ struct Snapshot {
     slot: Id,
     actor: Actor,
     progress: Progress,
+    loadout: Option<loadout::Loadout>,
+    valley: Option<systems::ValleyWorldState>,
     world: World,
     skills: Skills,
 }
@@ -21,7 +23,9 @@ impl Room {
             return Err(Failure::Unsafe);
         }
         serde_json::to_vec(&Snapshot {
-            schema: 1,
+            schema: 2,
+            loadout: Some(self.loadout.clone()),
+            valley: Some(self.valley.clone()),
             profile: "second-bell.story".into(),
             slot: self.slot,
             actor: self.actor.clone(),
@@ -34,6 +38,8 @@ impl Room {
     pub fn restore(slot: Id, bytes: &[u8]) -> Result<Self, Failure> {
         let Snapshot {
             schema,
+            loadout,
+            valley,
             profile,
             slot: key,
             mut actor,
@@ -41,10 +47,20 @@ impl Room {
             world,
             skills,
         } = serde_json::from_slice(bytes).map_err(|_| Failure::Invalid)?;
-        let catalog = Self::rebuild(slot, &progress)?;
+        let (catalog, rebuilt) = Self::rebuild(slot, &progress)?;
+        let (loadout, valley) = match (schema, loadout, valley) {
+            (1, None, None) => {
+                let mut initial = loadout::Loadout::new();
+                initial.apply_bench(&progress);
+                (initial, rebuilt)
+            }
+            (2, Some(saved), Some(valley)) if saved.valid(&progress)
+                && valley.validate().is_ok()
+                && valley.fragments == rebuilt.fragments => (saved, valley),
+            _ => return Err(Failure::Invalid),
+        };
         let mut seen = std::collections::BTreeSet::new();
         if slot != key
-            || schema != 1
             || profile != "second-bell.story"
             || actor.identity().0 != 1
             || actor.sources()
@@ -66,6 +82,8 @@ impl Room {
         Ok(Self {
             slot,
             catalog,
+            loadout,
+            valley,
             actor,
             progress,
             world,

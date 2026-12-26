@@ -138,6 +138,8 @@ impl StreamingWindow {
     pub fn pin(&mut self, sector: SectorCoord, reason: SectorPinReason) {
         if sector.is_valid() {
             self.pinned.insert((sector, reason));
+            self.live.insert(sector);
+            self.preview.remove(&sector);
         }
     }
 
@@ -153,9 +155,10 @@ impl StreamingWindow {
 
     /// Updates the streaming window, retaining any pinned sectors even outside the 3 × 3 ring.
     pub fn update(&mut self, center: KmCoord, velocity_mps: (f64, f64)) {
-        let (mut live, preview) = Self::compute_window(center, velocity_mps);
+        let (mut live, mut preview) = Self::compute_window(center, velocity_mps);
         for &(sec, _) in &self.pinned {
             live.insert(sec);
+            preview.remove(&sec);
         }
         self.live = live;
         self.preview = preview;

@@ -94,9 +94,8 @@ fn p2_04_cross_district_routes_and_travel_guards() {
     assert_eq!(RAIL_CART_EXTENDED_STOPS.len(), 5);
     assert_eq!(SKIFF_MOORINGS.len(), 4);
 
-    let mut ctx = TransferContext::default();
+    let mut ctx = TransferContext { active_pursuit: true, ..Default::default() };
     // Pursuit, escort, and pinned block transfer.
-    ctx.active_pursuit = true;
     assert!(matches!(
         request_transfer(TravelMode::Foot, AnchorId::new(DistrictId::I, 1), AnchorId::new(DistrictId::I, 4), 1000.0, &ctx),
         TransferResult::Blocked(_)
@@ -150,6 +149,11 @@ fn p2_04_cross_district_routes_and_travel_guards() {
         TransferResult::Approved { daylight_seconds, .. } if (daylight_seconds - 600.0).abs() < 1e-6
     ));
 
+    assert!(matches!(
+        request_transfer(TravelMode::ScheduledTransfer, AnchorId::new(DistrictId::I, 2), AnchorId::new(DistrictId::D, 1), 6000.0, &ctx),
+        TransferResult::Blocked(_)
+    ));
+
     // Test car evacuation requires all 3 safety conditions.
     assert!(!test_car_evacuation_ready([true, true, false]));
     assert!(test_car_evacuation_ready([true, true, true]));
@@ -166,6 +170,13 @@ fn p2_05_streaming_sectors_and_crowd_persistence() {
     sw.update(center, (4.0, 0.0));
     assert_eq!(sw.live.len(), 9);
     assert_eq!(sw.preview.len(), 2);
+
+    let ahead = *sw.preview.first().unwrap();
+    sw.pin(ahead, SectorPinReason::ActivePursuit);
+    assert!(sw.live.contains(&ahead) && !sw.preview.contains(&ahead));
+    sw.update(center, (4.0, 0.0));
+    assert!(sw.live.is_disjoint(&sw.preview));
+    sw.unpin(ahead, SectorPinReason::ActivePursuit);
 
     let pinned_sec = SectorCoord::from_km(center).unwrap();
     sw.pin(pinned_sec, SectorPinReason::OccupiedVehicle);
@@ -420,6 +431,7 @@ fn p3_09_three_audience_minigames() {
     let mut tt_loss = TwoTapsGame::default();
     assert!(!tt_loss.submit_round(&pat, &[TapSymbol::Long, TapSymbol::Long]));
     assert!(!tt_loss.submit_round(&pat, &[TapSymbol::Long, TapSymbol::Long]));
+    assert!(!tt_loss.submit_round(&pat, &pat));
     assert_eq!(tt_loss.outcome(), Some(false));
 
     // Short line: draw at 12 moves
@@ -435,14 +447,15 @@ fn p3_09_three_audience_minigames() {
 
     // Short line: West-East player win stamps practice card
     // Valid elbow chain: (0,0) W->S, (1,0) N->E, (1,1) W->S, (2,1) N->E, (2,2) W->N, (1,2) S->E
-    let mut sl_win = ShortLineGame::default();
-    sl_win.board = [
+    let mut sl_win = ShortLineGame { moves: 11, board: [
         [ElbowRot::SW, ElbowRot::NE, ElbowRot::NE],
         [ElbowRot::NE, ElbowRot::SW, ElbowRot::NE], // rotate (1,2) from NE to ES to exit E
         [ElbowRot::NE, ElbowRot::NE, ElbowRot::WN],
-    ];
+    ], ..Default::default() };
     assert_eq!(sl_win.outcome(), None);
     assert!(sl_win.rotate_tile(1, 2));
+    assert!(!sl_win.is_draw());
+    assert!(!sl_win.rotate_tile(0, 0));
     assert_eq!(sl_win.outcome(), Some(ShortLineOutcome::PlayerWestEast));
     assert!(sl_win.practice_card_stamped);
 

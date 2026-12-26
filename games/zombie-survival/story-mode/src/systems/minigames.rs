@@ -27,7 +27,7 @@ impl TwoTapsGame {
 
     /// Submits an attempt matching `target` against `input`.
     pub fn submit_round(&mut self, target: &[TapSymbol], input: &[TapSymbol]) -> bool {
-        if !Self::is_valid_sequence(target) {
+        if self.outcome().is_some() || !Self::is_valid_sequence(target) {
             return false;
         }
         if target == input {
@@ -119,7 +119,7 @@ impl ShortLineGame {
 
     /// Rotates tile `(row, col)` by 90° clockwise and stamps practice card on player win.
     pub fn rotate_tile(&mut self, row: usize, col: usize) -> bool {
-        if row >= 3 || col >= 3 || self.moves >= Self::MAX_MOVES {
+        if row >= 3 || col >= 3 || self.outcome().is_some() {
             return false;
         }
         self.board[row][col] = self.board[row][col].rotate_90();
@@ -186,7 +186,7 @@ impl ShortLineGame {
             Some(ShortLineOutcome::PlayerWestEast)
         } else if self.has_north_south_path() {
             Some(ShortLineOutcome::BoNorthSouth)
-        } else if self.is_draw() {
+        } else if self.moves >= Self::MAX_MOVES {
             Some(ShortLineOutcome::Draw)
         } else {
             None
@@ -194,7 +194,7 @@ impl ShortLineGame {
     }
 
     pub fn is_draw(&self) -> bool {
-        self.moves >= Self::MAX_MOVES
+        self.outcome() == Some(ShortLineOutcome::Draw)
     }
 
     /// On draw, player goes first on the rematch.

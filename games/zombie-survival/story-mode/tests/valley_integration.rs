@@ -55,11 +55,36 @@ fn motor_settings_and_fire_modes_match_engine_primitives() {
     );
     assert_eq!(
         second_bell_fire_mode("RainlineR18"),
-        Some(FireMode::Burst { count: 2, reset_ticks: 20 })
+        Some(FireMode::Burst { count: 2, reset_ticks: 13 })
     );
     assert_eq!(
         second_bell_fire_mode("RescueBow"),
         Some(FireMode::Charge { max_ticks: 45 })
     );
     assert!(ENGINE_CAPABILITY_STATUS.len() >= 10);
+}
+
+#[test]
+fn saved_missions_open_both_directions_and_preserve_sector_axes() {
+    use second_bell::Room;
+    use second_bell::valley::routes::all_cross_district_edges;
+    let mut room = Room::new(3);
+    let closed = room.progress().valley_navigation().unwrap();
+    let clinic = anchor_to_waypoint(AnchorId::new(DistrictId::I, 1));
+    let position = closed.position(clinic).unwrap();
+    assert!((position.x + 41.).abs() < 0.001 && (position.z - 41.).abs() < 0.001);
+    for edge in all_cross_district_edges() {
+        let a = anchor_to_waypoint(edge.from);
+        let b = anchor_to_waypoint(edge.to);
+        assert!(closed.route(a, b, 128).unwrap().is_none());
+        room.complete(edge.unlock_mission.into());
+    }
+    let restored = Room::restore(3, &room.checkpoint(false).unwrap()).unwrap();
+    let open = restored.progress().valley_navigation().unwrap();
+    for edge in all_cross_district_edges() {
+        let a = anchor_to_waypoint(edge.from);
+        let b = anchor_to_waypoint(edge.to);
+        assert_eq!(open.route(a, b, 128).unwrap(), Some(vec![a, b]));
+        assert_eq!(open.route(b, a, 128).unwrap(), Some(vec![b, a]));
+    }
 }

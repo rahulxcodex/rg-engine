@@ -11,3 +11,25 @@ The clinic starts after intake and M02. Try Activate, then compare the horn. The
 The Rust catalog owns tuning. Rank keys are track × 10 + rank. Use the seven levels in Knock, Hush, Recoil, Dispatch, Field care, Workshop and Footwork order. Mission completion, discovery, rescue, dismantle and brace hooks accept confirmed facts from the owning gameplay system. The host supplies accessible props, live handles including generation, permitted observations, control tags and legal gear durations. Use a separate room for every slot. Archive the returned pre-departure bytes separately before persisting the locked branch.
 
 The room uses fixed two-dimensional proxies, a binary shutter, an aim direction and a single marked car contact. Hearing memory records a goal, with sight and contact taking priority. It does not simulate the full campaign, vehicles, physical walker movement or the final missions. Only R01 and R02 have browser interactions. Other site combinations and all ranks are exercised through Rust. The dry landing factor of 0.75 is provisional. No browser audio or generated assets are required.
+
+## Equipment and valley integration
+
+The room opens with AR-30 30/90, the P15 and the standard M01 supplies. Fire (F) makes a sound at the player, Reload (R) transfers rounds at the seat marker, and Swap weapon (Q) cycles occupied long slots and the permanent P15. These controls exercise ammunition, hearing and hand timing in the reference room. The room has no projectile damage, first-person renderer or drivable valley.
+
+Use `Room::update_loadout` for inventory changes. It supplies the current Field Care bonus and commits the bench counters with the inventory. Send site discoveries through `Room::discover` so the progression ledger and empty recesses agree. Call `progress().valley_navigation()` after loading or completing a mission to rebuild the 48-anchor graph in Sector 07 coordinates. District shortcuts still require the host to apply local unlocks.
+
+Checkpoint schema 2 stores the loadout, selected slot and valley state. Schema 1 imports retain their recorded kits, chest, pack, abilities and mission progress. Missing equipment starts at M01 stock. Mission and site facts reconstruct water milestones and fragment rewards. Older clients cannot read schema 2.
+
+## Asset audit
+
+The five weapon GLBs now attach the body to the animated root and expose all six weapon sockets. The integration test parses the actual exports, checks the hierarchy and verifies that the fire animation targets the root. The standalone ceramic reader is a separate accessory. The updated scripts and GLBs supersede the historical export sizes in the Blender batch reports. The original Blender masters and rendered previews remain unchanged.
+
+| Export | Triangles | Clips |
+| --- | ---: | ---: |
+| Tram Clerk | 3,436 | 1 |
+| Rainline | 21,196 | 13 |
+| Kiln Bell | 4,264 | 1 |
+| Snowglass | 3,648 | 1 |
+| Ferryman | 2,328 | 1 |
+
+Only Rainline reaches the proposed first-person triangle range and clip count. The other four have a fire clip only. Retargeting, grip alignment in first person, wet lighting, collision, LOD transitions and the full valley release walk still require production review.
