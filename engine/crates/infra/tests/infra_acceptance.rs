@@ -341,3 +341,28 @@ fn audit_regressions_unicode_redaction_and_restart_slot_recovery() {
     assert_eq!(info.generation, 1);
     assert_eq!(data, b"v1");
 }
+
+#[test]
+fn damaged_pointer_reports_recovery_without_losing_the_latest_commit() {
+    let mut storage = MemoryStorageBackend::new(4096);
+    let mut store = AtomicSlotStore::new("clinic").unwrap();
+    for payload in [b"v1", b"v2"] {
+        let lease = store.acquire_lease();
+        store.commit(&mut storage, lease, payload).unwrap();
+    }
+    assert!(!store.load_verified(&storage).unwrap().2);
+    let path = MountPath::new(MountKind::Saves, "clinic/active.ptr", 4).unwrap();
+    storage.remove(&path).unwrap();
+    for truncated in [false, true] {
+        if truncated {
+            storage.write(&path, &[1]).unwrap();
+        }
+        let fresh = AtomicSlotStore::open("clinic", &storage).unwrap();
+        for reader in [&store, &fresh] {
+            let (info, data, recovered) = reader.load_verified(&storage).unwrap();
+            assert!(recovered);
+            assert_eq!(info.generation, 2);
+            assert_eq!(data, b"v2");
+        }
+    }
+}

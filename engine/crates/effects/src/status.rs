@@ -49,6 +49,9 @@ impl StatusSet {
         if !effect.flat_add.is_finite() || !effect.mult.is_finite() {
             return false;
         }
+        if matches!(effect.policy, StackPolicy::Stack { max_stacks: 0 }) {
+            return false;
+        }
         let list = self.active.entry(effect.def_id).or_default();
         match effect.policy {
             StackPolicy::Unique => {
@@ -67,10 +70,19 @@ impl StatusSet {
                 true
             }
             StackPolicy::Stack { max_stacks } => {
-                if max_stacks == 0 || list.len() >= max_stacks {
+                if list.len() >= max_stacks {
                     return false;
                 }
                 list.push(effect);
+                list.sort_by_key(|e| {
+                    (
+                        e.source_id,
+                        e.priority,
+                        e.expires_at_tick,
+                        e.flat_add.to_bits(),
+                        e.mult.to_bits(),
+                    )
+                });
                 true
             }
             StackPolicy::Replace => {
@@ -124,9 +136,60 @@ impl StatusSet {
     }
 }
 
+/// Independent status buckets keyed by the host's attribute (including units).
+#[derive(Debug, Default, Clone)]
+pub struct AttributeStatuses(BTreeMap<u32, StatusSet>);
+
+impl AttributeStatuses {
+    /// Admit a status using the stack policy local to this attribute.
+    pub fn apply(&mut self, attribute: u32, effect: StatusEffect) -> bool {
+        let bucket = self.0.entry(attribute).or_default();
+        let accepted = bucket.apply(effect);
+        if bucket.active.is_empty() {
+            self.0.remove(&attribute);
+        }
+        accepted
+    }
+
+    /// Rebuild the requested value without including modifiers of other units.
+    pub fn value(&self, attribute: u32, base: f32, min: f32, max: f32) -> f32 {
+        self.0.get(&attribute).map_or_else(
+            || base.clamp(min, max),
+            |set| set.compute_attribute(base, min, max),
+        )
+    }
+
+    /// Remove expired stacks and return the number removed.
+    pub fn expire_at(&mut self, tick: u64) -> usize {
+        let count = self.0.values_mut().map(|set| set.expire_at(tick)).sum();
+        self.0.retain(|_, set| !set.active.is_empty());
+        count
+    }
+
+    /// End all modifiers owned by a retired source, preserving other grants.
+    pub fn remove_source(&mut self, source: u64) {
+        self.0.retain(|_, set| {
+            set.active.retain(|_, stack| {
+                stack.retain(|effect| effect.source_id != source);
+                !stack.is_empty()
+            });
+            !set.active.is_empty()
+        });
+    }
+}
+
 /// Ordered attribute evaluation stage (`Base -> Add -> Mult -> Override`, GAS-style `15.2`).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum AttrOp {
+    /// Replace the starting value before flat and multiplicative modifiers.
+    Base {
+        /// Higher priorities win.
+        priority: i16,
+        /// Stable tie breaker.
+        source_id: u64,
+        /// Starting value in attribute units.
+        value: f32,
+    },
     /// Additive delta applied to base value.
     Add(f32),
     /// Multiplicative factor applied after additive deltas.
@@ -145,6 +208,7 @@ pub enum AttrOp {
 /// Deterministic attribute modifier pipeline evaluated in canonical `Base -> Add -> Mult -> Override` order.
 #[derive(Debug, Default, Clone)]
 pub struct AttributeAggregator {
+    bases: Vec<(i16, u64, f32)>,
     adds: Vec<f32>,
     mults: Vec<f32>,
     overrides: Vec<(i16, u64, f32)>,
@@ -154,6 +218,11 @@ impl AttributeAggregator {
     /// Adds one modifier operation (non-finite inputs are ignored).
     pub fn push(&mut self, op: AttrOp) {
         match op {
+            AttrOp::Base {
+                priority,
+                source_id,
+                value,
+            } if value.is_finite() => self.bases.push((priority, source_id, value)),
             AttrOp::Add(v) if v.is_finite() => self.adds.push(v),
             AttrOp::Mult(v) if v.is_finite() => self.mults.push(v),
             AttrOp::Override {
@@ -174,6 +243,11 @@ impl AttributeAggregator {
         {
             return ov.clamp(min_bound, max_bound);
         }
+        let base = self
+            .bases
+            .iter()
+            .max_by_key(|&&(priority, id, _)| (priority, id))
+            .map_or(base, |&(_, _, v)| v);
         let add: f64 = self.adds.iter().map(|&v| f64::from(v)).sum();
         let mult: f64 = self.mults.iter().fold(1.0f64, |acc, &v| acc * f64::from(v));
         let val = ((f64::from(base) + add) * mult) as f32;
@@ -262,5 +336,57 @@ mod tests {
         assert!(tags.has("state.stunned"));
         tags.remove("state.stunned");
         assert!(!tags.has("state.stunned"));
+    }
+}
+
+#[cfg(test)]
+mod attribute_tests {
+    use super::*;
+    #[test]
+    fn units_and_sources_are_isolated() {
+        let mut set = AttributeStatuses::default();
+        let e = StatusEffect {
+            def_id: 1,
+            source_id: 1,
+            priority: 0,
+            flat_add: 0.,
+            mult: 0.5,
+            expires_at_tick: 10,
+            policy: StackPolicy::Unique,
+        };
+        assert!(set.apply(1, e));
+        assert!(set.apply(
+            2,
+            StatusEffect {
+                source_id: 2,
+                mult: 0.25,
+                ..e
+            }
+        ));
+        assert!(!set.apply(1, e));
+        assert_eq!(set.value(1, 8., 0., 10.), 4.);
+        assert_eq!(set.value(2, 8., 0., 10.), 2.);
+        set.remove_source(1);
+        assert_eq!(set.value(1, 8., 0., 10.), 8.);
+        assert_eq!(set.expire_at(9), 0);
+        assert_eq!(set.expire_at(10), 1);
+        assert_eq!(set.value(2, 8., 0., 10.), 8.);
+    }
+    #[test]
+    fn base_selection_precedes_modifiers() {
+        for ids in [[1, 2], [2, 1]] {
+            let mut agg = AttributeAggregator::default();
+            for id in ids {
+                agg.push(AttrOp::Base {
+                    priority: 1,
+                    source_id: id,
+                    value: id as f32,
+                });
+            }
+            agg.push(AttrOp::Add(1.));
+            agg.push(AttrOp::Mult(3.));
+            assert_eq!(agg.evaluate(0., 0., 10.), 9.);
+            assert_eq!(agg.evaluate(0., 0., 8.), 8.);
+        }
     }
 }

@@ -1,5 +1,7 @@
 [workspace]
 members = [
+    "engine/crates/abilities",
+    "games/zombie-survival/story-mode",
     "engine/crates/core",
     "engine/crates/physics",
     "engine/crates/render",

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Second Bell · West Road</title>
+<style>
+body{background:#132225;color:#f6f5ed;font:17px/1.5 system-ui;margin:4vh auto;padding:0 18px;max-width:800px}
+h1,h2{margin:.2em 0}small,output{color:#ffd783}button,input,select{background:#244145;color:inherit;font:inherit;border:1px solid #85a199;padding:.5em;border-radius:5px;touch-action:manipulation}
+button{cursor:pointer;margin:4px 0}button:hover,:focus-visible{outline:2px solid #ffd783}button:first-child{background:#ffd783;color:#132225}
+section{border-top:1px solid #54716e;padding:1em 0;margin-top:1em}
+label{display:inline-block;margin:4px}output{display:block;min-height:1.6em}#street{background:#1d3436;padding:1em}
+</style>
+<main>
+<small>SECOND BELL / STORY ROOM</small>
+<h1>West Road</h1>
+<p>Draw the walkers toward the parked car. A walker who sees you keeps coming. Compare a metal strike with the horn.</p>
+<div id="street"></div>
+<section>
+<h2 id="power"></h2>
+<div id="state"></div>
+<output id="cue" aria-live="polite">Ready</output>
+<div id="controls"></div>
+<label><input type="checkbox" id="preview"> Preview before casting</label>
+<details><summary>Remap keys</summary><div id="keys"></div></details>
+</section>
+<section>
+<button id="save">Save room</button> <button id="load">Restore</button>
+<details id="bench"><summary>Rested bench · pause and refit</summary>
+<p>One mark for each training rank. Power upgrades cost one facet, then two. Inspect the gutter to learn Hush.</p>
+<div id="levels"></div>
+<button id="compare">Compare</button> <button id="apply">Apply</button>
+<output id="balance"></output>
+</details>
+</section>
+</main>
+<script type="module" src="room.js"></script>
+</html>

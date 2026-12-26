@@ -120,7 +120,9 @@ impl EquippedInstance {
     pub fn begin_draw(&mut self, def: &EquipmentDef, tick: u64) {
         self.cool_to_tick(def, tick);
         let cycle_floor = match self.stage {
-            WeaponStage::Cycling { ready_at_tick } => ready_at_tick,
+            WeaponStage::Drawing { ready_at_tick } | WeaponStage::Cycling { ready_at_tick } => {
+                ready_at_tick
+            }
             _ => tick,
         };
         let draw_ready = tick
@@ -355,5 +357,24 @@ impl EquippedInstance {
             };
         }
         Some(self.shot_occurrence)
+    }
+}
+
+#[cfg(test)]
+mod recovery_tests {
+    use super::*;
+
+    #[test]
+    fn drawing_twice_preserves_cycle_floor() {
+        let mut def = crate::catalog::reference_catalog().remove(0);
+        def.draw_ticks = 2;
+        let mut weapon = EquippedInstance::new(&def, 1, 60);
+        weapon.stage = WeaponStage::Cycling { ready_at_tick: 100 };
+        weapon.begin_draw(&def, 5);
+        weapon.begin_draw(&def, 6);
+        weapon.tick(&def, 99, false, false, false);
+        assert_eq!(weapon.stage, WeaponStage::Drawing { ready_at_tick: 100 });
+        weapon.tick(&def, 100, false, false, false);
+        assert_eq!(weapon.stage, WeaponStage::Ready);
     }
 }
