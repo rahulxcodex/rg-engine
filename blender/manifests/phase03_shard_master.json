@@ -1,0 +1,36 @@
+{
+  "asset": "R00_Shard_Master",
+  "phase": "phase03",
+  "round": 3,
+  "blender_version": "4.0.2",
+  "tris": {
+    "LOD0": 1280,
+    "LOD1": 320,
+    "LOD2": 80,
+    "wrist_splinter_4mm": 20,
+    "journal_replica": 320,
+    "empty_socket": 92,
+    "rubbing_card_15x10cm": 12
+  },
+  "exports": {
+    "blend": "blender/masters/phase03/R00_Shard_Master.blend",
+    "glb": "blender/exports/phase03/R00_Shard_Master.glb",
+    "glb_bytes": 161352
+  },
+  "renders": [
+    "back.png",
+    "closeup.png",
+    "front.png",
+    "gameplay_distance.png",
+    "inspect_anim.mp4",
+    "lighting_cold_dawn.png",
+    "lighting_overcast.png",
+    "lighting_sodium_dusk.png",
+    "lod_comparison.png",
+    "reference_side_by_side.png",
+    "side.png",
+    "three_quarter.png",
+    "uv_layout.png",
+    "wireframe.png"
+  ]
+}
