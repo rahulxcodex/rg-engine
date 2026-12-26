@@ -1,4 +1,4 @@
-import init, {Clinic} from './pkg/second_bell.js';
+import init, {Clinic, MissionHost} from './pkg/second_bell.js';
 await init();
 let room = Clinic.start(), generation = 0, pending = '', aiming = false, saving = false;
 const el = id => document.getElementById(id);
@@ -146,3 +146,25 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+let activeMission = null;
+function showMission(host) {
+  if (activeMission) activeMission.free();
+  activeMission = host;
+  const v = JSON.parse(host.view());
+  el('mission-status').textContent = `Loaded ${v.mission} · ${v.title} (beat ${v.beat_index})`;
+}
+el('load-code').onclick = () => {
+  try {
+    showMission(MissionHost.load_registered(el('mission-code').value.trim()));
+  } catch (e) {
+    el('mission-status').textContent = String(e);
+  }
+};
+el('load-json').onclick = () => {
+  try {
+    showMission(MissionHost.load(el('mission-json').value, ''));
+  } catch (e) {
+    el('mission-status').textContent = String(e);
+  }
+};
