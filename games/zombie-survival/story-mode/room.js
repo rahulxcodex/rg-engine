@@ -130,6 +130,36 @@ function gamepad() {
   }
   held = down;
 }
+const invActions = [
+  ['pickup:IC08','Pick up Pack (IC08)'],['pickup:IC21','+Cloth'],['pickup:IC20','+Scrap'],['pickup:IC22','+Resin'],
+  ['store:IC02','Store Medkit'],['withdraw:IC02','Withdraw Medkit'],
+  ['use_interrupt:IC02','Medkit (Hurt Interrupt)'],['throw_cancel:IC05','Frag (Cancel)'],['throw_wall:IC05','Frag (Wall Block)'],
+  ['craft:wrap','Craft Wrap'],['craft:repair','Repair Tool'],
+  ['tickets:12','+12 Side-Story Tickets'],['buy:plate','Buy Plate (10)'],['sell:plate','Sell Plate (5)'],
+  ['fit:IC40','Fit Low Optic'],['fit:IC43','Fit Sling'],['wear:IC46','Wear Rain Shell'],['wear:IC50','Wear Mechanic Gloves'],
+  ['equip:rainline_r18','Equip Rainline R18'],['tool:swing','Tool Swing'],['tool:charge','Tool Charge'],['tool:miss','Tool Miss']
+];
+function refreshInventory() {
+  if (!el('inv-summary')) return;
+  const inv = JSON.parse(room.inv_view());
+  el('inv-summary').textContent = inv.subject_count + ' subjects · ' + inv.total_mass_kg.toFixed(2) + ' kg · ' +
+    inv.depot_tickets + ' tickets · Pack: ' + (inv.olive_pack ? 'On' : 'Off') +
+    ' · Tool: ' + inv.tool + ' (' + inv.tool_condition + '%)';
+  const rows = inv.register.map(r => r.ic_id + ' ' + r.name + ' [' + r.carried + '/' + r.cap + (r.chest ? ', chest ' + r.chest : '') + '] · ' + r.mass_kg + ' kg · ' + r.slot);
+  el('register-list').textContent = rows.join('  |  ');
+}
+if (el('inv-actions')) {
+  for (const [cmd, label] of invActions) {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.onclick = () => {
+      el('inv-cue').textContent = room.inv_action(cmd);
+      refreshInventory();
+    };
+    el('inv-actions').append(b, ' ');
+  }
+  refreshInventory();
+}
 let last = performance.now(), credit = 0;
 function frame(now) {
   gamepad();
