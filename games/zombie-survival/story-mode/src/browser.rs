@@ -37,7 +37,7 @@ impl Clinic {
         }
         Ok(format!(
             "{} marks and {} facets left",
-            left[&MARK],
+            left.get(&MARK).unwrap_or(&0),
             left.get(&FACET).unwrap_or(&0)
         ))
     }
@@ -49,6 +49,14 @@ impl Clinic {
         match command {
             "activate" => f.input.cast = r.progress.selected(),
             "cancel" => f.input.cancel = true,
+            "knock" => {
+                r.select(KNOCK);
+            }
+            "hush" => {
+                if !r.select(HUSH) {
+                    cue = "Discover a second fragment first"
+                }
+            }
             "next" => {
                 let next = r.progress.selected().unwrap_or_default() + 1;
                 if !r.select(next) {
@@ -107,11 +115,20 @@ impl Clinic {
                 (w.position, label)
             })
             .collect();
+        let shape = match a.shape {
+            Shape::Owner => "Self · 7 m steps become 2.8 m".to_owned(),
+            Shape::Surface { meters } => {
+                format!("Metal surface · {meters} m reach · 18 m hearing radius")
+            }
+            Shape::Cone {
+                meters, degrees, ..
+            } => format!("Cone · {meters} m reach · {} degrees", 2. * degrees),
+        };
         serde_json::json!({
             "name":(["Knock","Hush","Recoil"][id as usize-1]),"cost":a.costs[&CHARGE],"charge":current-held,
             "held":held,"cooldown":personal.max(group),"hush":r.actor.active(HUSH),
             "reason":r.actor.check(&r.catalog,id,&Input::default()).err().map(|e|format!("{e:?}")),
-            "shape":format!("{:?}",a.shape),"walkers":visible,"car":r.world.point,"closed":r.world.door_closed,
+            "shape":shape,"walkers":visible,"car":r.world.point,"closed":r.world.door_closed,
             "levels":(1..=7).map(|track|r.progress.learned().iter().filter(|&&n|n/10==track).count()).collect::<Vec<_>>()
         }).to_string()
     }

@@ -402,37 +402,57 @@ impl Actor {
         if self.cooldown(c, id) != Some((0, 0)) || self.active(id) > 0 {
             return Err(Reason::Cooldown);
         }
-        if a.costs.iter().any(|(k, v)| self.stock[k].current < *v) {
+        if a.costs
+            .iter()
+            .any(|(k, v)| self.stock.get(k).is_none_or(|pool| pool.current < *v))
+        {
             return Err(Reason::Stock);
         }
         Ok(())
     }
+    /// Validate a phase-six snapshot before exposing it to any commands.
     pub fn restore(&mut self, c: &Catalog) -> Result<(), Reason> {
         if self.revision != c.revision
-            || self.now > u64::MAX/2
+            || self.now > u64::MAX / 2
             || self.cast.is_some()
-            || self.sources.values().any(BTreeSet::is_empty)
             || self.stock.len() != c.pools.len()
-            || self.stock.iter().any(|(k, s)| {
-                !c.pools.get(k).is_some_and(|p| {
-                    s.current <= p.cap
-                        && s.next.is_none_or(|t| {
-                            t >= self.now && p.cadence.is_some_and(|d| t-self.now<=p.delay.saturating_add(d)) && s.current < p.cap
-                        })
-                })
-            })
+            || self.sources.values().any(BTreeSet::is_empty)
             || self
                 .sources
                 .keys()
                 .chain(self.personal.keys())
-                .any(|id| !c.actions.contains_key(id))
-            || self.active.iter().any(|(id,until)| !self.sources.contains_key(id) || !c.actions[id].effects.iter().any(|e|matches!(e,Effect::Modifier{duration,..} if *until>=self.now && *until-self.now<=*duration)))
+                .any(|id| c.action(*id).is_none())
             || self
                 .groups
                 .keys()
-                .any(|g| !c.actions.values().any(|a| a.group == *g))
+                .any(|group| !c.actions.values().any(|a| a.group == *group))
         {
             return Err(Reason::Unknown);
+        }
+        for (id, stock) in &self.stock {
+            let pool = c.pools.get(id).ok_or(Reason::Unknown)?;
+            if stock.current > pool.cap {
+                return Err(Reason::Stock);
+            }
+            if let Some(due) = stock.next {
+                let cadence = pool.cadence.ok_or(Reason::Stock)?;
+                let remaining = due.checked_sub(self.now).ok_or(Reason::Stock)?;
+                if stock.current == pool.cap || remaining > pool.delay.saturating_add(cadence) {
+                    return Err(Reason::Stock);
+                }
+            } else if pool.cadence.is_some() && stock.current < pool.initial {
+                return Err(Reason::Stock);
+            }
+        }
+        for (&id, &until) in &self.active {
+            let action = c.action(id).ok_or(Reason::Unknown)?;
+            let remaining = until.checked_sub(self.now).ok_or(Reason::Unknown)?;
+            let valid = action.effects.iter().any(
+                |effect| matches!(effect,Effect::Modifier{duration,..} if remaining<=*duration),
+            );
+            if !self.sources.contains_key(&id) || !valid {
+                return Err(Reason::Unknown);
+            }
         }
         self.epoch = self.epoch.checked_add(1).ok_or(Reason::Unknown)?;
         self.last = None;

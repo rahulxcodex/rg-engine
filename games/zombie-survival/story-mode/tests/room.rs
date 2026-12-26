@@ -261,3 +261,88 @@ fn empty_cone_refunds_and_fatal_commit_survives() {
     assert_eq!(r.world.hp, 0);
     assert_eq!(r.actor().pool(1).unwrap().0, 80);
 }
+
+#[test]
+fn hush_final_tick_and_independent_sound() {
+    let mut r = room();
+    r.world.walkers[1].position = [3., 0.];
+    press(&mut r, HUSH);
+    wait(&mut r, 12 + 298);
+    assert_eq!(r.actor().active(HUSH), 1);
+    r.tick(Frame {
+        step_m: Some(7.),
+        ..Frame::default()
+    });
+    assert_eq!(r.world.walkers[1].goal(r.actor().now()), Goal::Idle);
+    r.tick(Frame {
+        step_m: Some(7.),
+        ..Frame::default()
+    });
+    assert_eq!(
+        r.world.walkers[1].goal(r.actor().now()),
+        Goal::Investigate([0.; 2])
+    );
+    let mut r = room();
+    press(&mut r, HUSH);
+    wait(&mut r, 30);
+    r.world.sound(r.actor().now(), [10., 1.], 10.);
+    wait(&mut r, 1);
+    assert_eq!(
+        r.world.walkers[1].goal(r.actor().now()),
+        Goal::Investigate([10., 1.])
+    );
+    r.tick(Frame {
+        input: Input {
+            seq: 42,
+            fire: Some(1),
+            ..Input::default()
+        },
+        ..Frame::default()
+    });
+    assert_eq!(r.actor().active(HUSH), 0);
+}
+
+#[test]
+fn tie_break_and_recheck_forward_at_commit() {
+    let mut r = room();
+    for a in &mut r.world.walkers {
+        a.position = [3., 0.];
+        a.walls = 0;
+    }
+    r.world.walkers.reverse();
+    press(&mut r, RECOIL);
+    wait(&mut r, 17);
+    let out = r.tick(Frame::default());
+    let [Event::Commit { targets, .. }] = out.as_slice() else {
+        panic!("expected cone")
+    };
+    assert_eq!(
+        targets.iter().map(|c| c.entity).collect::<Vec<_>>(),
+        [20, 21, 22]
+    );
+    let mut r = room();
+    press(&mut r, RECOIL);
+    r.world.aim = [-1., 0.];
+    wait(&mut r, 18);
+    assert_eq!(r.actor().pool(CHARGE).unwrap().0, 100);
+}
+
+#[test]
+fn no_cast_and_branch_independence() {
+    let mut r = Room::new(3);
+    for m in 1..=38 {
+        r.complete(m);
+    }
+    let before = r.departure().unwrap();
+    assert!(!r.discover(9));
+    for m in 39..=40 {
+        r.complete(m);
+    }
+    let ending = r.checkpoint(false).unwrap();
+    let mut branch = Room::restore(3, &before).unwrap();
+    assert!(branch.discover(9));
+    assert!(branch.select(HUSH));
+    assert_eq!(branch.progress().balances().unwrap()[&FACET], 1);
+    assert_eq!(r.checkpoint(false).unwrap(), ending);
+    assert_eq!(r.actor().pool(CHARGE), Some((100, 0, None)));
+}

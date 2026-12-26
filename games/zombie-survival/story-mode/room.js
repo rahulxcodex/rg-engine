@@ -9,7 +9,7 @@ const paused = () => bench.open || document.hidden || saving;
 const actions = [
   ['activate','Activate','v'], ['next','Next','x'], ['confirm','Confirm','c'],
   ['cancel','Cancel','Escape'], ['horn','Horn','h'], ['door','Toggle door','d'],
-  ['gutter','Inspect gutter','g'], ['sprint','Sprint','s']
+  ['knock','Select Knock','1'], ['hush','Select Hush','2'], ['gutter','Inspect gutter','g'], ['sprint','Sprint','s']
 ];
 function command(name) {
   if (paused()) return;
@@ -92,17 +92,17 @@ async function checkpoint(write) {
   try {
     const data = await storage(write ? room.save() : null);
     if (!data.current) throw 'No checkpoint yet';
-    let restored;
+    let restored, recovered = false;
     try { restored = Clinic.load(data.current); }
     catch(e) {
       if (write || !data.previous) throw e;
-      restored = Clinic.load(data.previous);
+      restored = Clinic.load(data.previous); recovered = true;
     }
     if (!write) {
       room.free(); room = restored; pending = ''; aiming = false; bench.open = false;
     } else restored.free();
     generation = data.generation;
-    cue(write ? 'Saved' : 'Restored');
+    cue(write ? 'Saved' : recovered ? 'Recovered previous checkpoint' : 'Restored');
   } catch(e) { cue((write?'Unsaved · ':'') + String(e)); }
   finally { saving = false; }
 }
@@ -116,8 +116,20 @@ function draw() {
   el('state').textContent = v.charge+' available · '+v.held+' held · '+(v.reason || 'Ready')+
     ' · '+(v.cooldown/60).toFixed(1)+' s cooldown · '+(v.hush/60).toFixed(1)+' s quiet';
 }
+let held = new Set();
+function gamepad() {
+  const pad = navigator.getGamepads?.()[0];
+  const down = new Set();
+  for (const [button, name] of [[5,'activate'],[15,'next'],[0,'confirm'],[1,'cancel']]) {
+    if (!pad?.buttons[button]?.pressed) continue;
+    down.add(button);
+    if (!held.has(button)) command(name);
+  }
+  held = down;
+}
 let last = performance.now(), credit = 0;
 function frame(now) {
+  gamepad();
   if (!paused()) {
     credit += (now-last)*60;
     while (credit>=1000) {
