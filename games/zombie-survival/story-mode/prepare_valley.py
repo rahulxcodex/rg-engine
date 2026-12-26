@@ -1,0 +1,71 @@
+"""Stage local web GLBs. Limit decoded texture memory without touching source models."""
+import csv
+import io
+import json
+import struct
+from pathlib import Path
+
+from PIL import Image
+
+here = Path(__file__).resolve().parent
+assets = here.parents[2] / "blender/exports"
+out = here / "pkg"
+out.mkdir(exist_ok=True)
+
+
+def chunk(tag, data, pad):
+    data += pad * (-len(data) % 4)
+    return struct.pack("<I", len(data)) + tag + data
+
+
+def stage(source, target):
+    raw = source.read_bytes()
+    if raw[:4] != b'glTF':
+        raise ValueError(f"Run git lfs pull for {source}")
+    size, = struct.unpack_from("<I", raw, 12)
+    model = json.loads(raw[20:20+size])
+    buf = memoryview(raw)[28+size:]
+    images = {image["bufferView"]: image for image in model.get("images", [])}
+    binary = bytearray()
+    for i, view in enumerate(model["bufferViews"]):
+        start = view.get("byteOffset", 0)
+        data = buf[start:start+view["byteLength"]]
+        if i in images:
+            im = Image.open(io.BytesIO(data))
+            if max(im.size) > 512:
+                im.thumbnail((512, 512), Image.Resampling.LANCZOS)
+                stream = io.BytesIO()
+                im.save(stream, format="PNG")
+                images[i]["mimeType"] = "image/png"
+                data = stream.getvalue()
+        binary.extend(bytes(-len(binary) % 4))
+        view.update(byteOffset=len(binary), byteLength=len(data))
+        binary.extend(data)
+    model['buffers'][0]['byteLength'] = len(binary)
+    body = chunk(b'JSON', json.dumps(model).encode(), b' ') + chunk(b'BIN\0', binary, b'\0')
+    target.write_bytes(struct.pack('<4sII', b'glTF', 2, len(body)+12) + body)
+
+
+for name, path in {
+    'clinic': 'phase07_buildings/ART09_I1_WestRoad_Clinic',
+    'cottage': 'phase07_buildings/ART11_I4_Deni_Cottage',
+    'relay': 'phase07_buildings/BLDG_D4_Master_relay',
+    'pine': 'phase08_nature/P8_Tree_ScotsPine_Hero',
+    'birch': 'phase08_nature/P8_Tree_Birch',
+    'rocks': 'phase08_nature/P8_Karst_Rocks',
+    'hatchback': 'p6_art10_west_road_hatchback',
+    'van': 'p6_art20_utility_van',
+    'pickup': 'p6_art20_service_pickup',
+}.items():
+    src, dst = assets/(path+'.glb'), out/(name+'.glb')
+    if not dst.exists() or dst.stat().st_mtime < max(src.stat().st_mtime, Path(__file__).stat().st_mtime):
+        stage(src, dst)
+
+with (here/'plan/master/Critical-path.csv').open(encoding='utf8') as source:
+    routes = list(csv.DictReader(source))
+assert len(routes) == 40
+(out/'routes.json').write_text(json.dumps(routes), encoding='utf8')
+
+for surface in ('forest_floor', 'asphalt', 'gravel'):
+    path = assets.parent/'textures/cc0'/surface/'color.jpg'
+    (out/(surface+'.jpg')).write_bytes(path.read_bytes())

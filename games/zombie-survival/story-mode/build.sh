@@ -3,3 +3,14 @@ set -eu
 cd "$(dirname "$0")"
 cargo build --target-dir ../target --locked --target wasm32-unknown-unknown -p second-bell
 wasm-bindgen ../target/wasm32-unknown-unknown/debug/second_bell.wasm --target web --out-dir pkg
+
+# Compile the local renderer and stage the repository art for the same-origin server.
+if [ ! -x node_modules/.bin/esbuild ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then
+    npm ci --no-audit --no-fund
+fi
+node_modules/.bin/esbuild valley-render.js --bundle --format=esm --minify --outfile=pkg/valley-render.js
+catalog=../../../blender/scripts/phase07_buildings/build_50plus_buildings_catalog.py
+if [ ! -s pkg/catalog.glb ] || [ "$catalog" -nt pkg/catalog.glb ] || [ export_valley.py -nt pkg/catalog.glb ] || [ plan/master/Locations.csv -nt pkg/catalog.glb ]; then
+    PYTHONDONTWRITEBYTECODE=1 blender -b --factory-startup --python-exit-code 1 -P export_valley.py
+fi
+python3 prepare_valley.py

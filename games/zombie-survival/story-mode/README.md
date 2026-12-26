@@ -2,7 +2,13 @@
 
 Run `cargo test --locked -p rg-abilities -p second-bell` at the workspace root. The room tests use the same 60 Hz host as the browser. Each call to `tick` consumes one post-motion input and publishes committed events. Frame rate and audio output have no simulation authority.
 
-For a browser build, install the wasm32-unknown-unknown Rust target and wasm-bindgen-cli 0.2.130. Run `sh build.sh` here and serve this directory on a local HTTP server. The generated pkg directory stays local. With Playwright installed and Chromium available, serve on port 3100 and run `node clinic.cjs`. Set CHROMIUM to override the executable path.
+For a browser build, install the wasm32-unknown-unknown Rust target, wasm-bindgen-cli 0.2.130, Node with npm, Python 3 with Pillow, Blender (tested on 4.3.2) and Git LFS. Include the repository’s blender/scripts, blender/pipeline, blender/textures, blender/exports/phase07_buildings and blender/exports/phase08_nature in a sparse checkout. Retrieve the three drivable models from the repository root.
+
+```sh
+git lfs pull -I 'blender/exports/p6_art10_west_road_hatchback.glb,blender/exports/p6_art20_utility_van.glb,blender/exports/p6_art20_service_pickup.glb'
+```
+
+Run `sh build.sh` here and serve this directory on a local HTTP server. The generated pkg directory stays local. With Playwright installed and Chromium available, serve on port 3100 and run `node clinic.cjs`. Set CHROMIUM to override the executable path.
 
 The clinic starts after intake and M02. Try Activate, then compare the horn. The closed door hides the street and blocks a pending strike. Inspect the gutter for R02, cycle to Hush and compare a rank at the bench. The browser persists one Story slot in IndexedDB. Restore before overwriting an existing slot. The native adapter accepts an engine slot store and write lease.
 
@@ -10,19 +16,23 @@ The clinic starts after intake and M02. Try Activate, then compare the horn. The
 
 The Rust catalog owns tuning. Rank keys are track × 10 + rank. Use the seven levels in Knock, Hush, Recoil, Dispatch, Field care, Workshop and Footwork order. Mission completion, discovery, rescue, dismantle and brace hooks accept confirmed facts from the owning gameplay system. The host supplies accessible props, live handles including generation, permitted observations, control tags and legal gear durations. Use a separate room for every slot. Archive the returned pre-departure bytes separately before persisting the locked branch.
 
-The room uses fixed two-dimensional proxies, a binary shutter, an aim direction and a single marked car contact. Hearing memory records a goal, with sight and contact taking priority. It does not simulate the full campaign, vehicles, physical walker movement or the final missions. Only R01 and R02 have browser interactions. Other site combinations and all ranks are exercised through Rust. The dry landing factor of 0.75 is provisional. No browser audio or generated assets are required.
+The room uses fixed two-dimensional proxies, a binary shutter, an aim direction and a single marked car contact. Hearing memory records a goal, with sight and contact taking priority. Its street encounter runs separately from the 3D valley. Both share inventory, progress and the West Road hatchback. The dry landing factor of 0.75 is provisional. The clinic controls work without WebGL.
 
 ## Equipment and valley integration
 
-The room opens with AR-30 30/90, the P15 and the standard M01 supplies. Fire (F) makes a sound at the player, Reload (R) transfers rounds at the seat marker, and Swap weapon (Q) cycles occupied long slots and the permanent P15. These controls exercise ammunition, hearing and hand timing in the reference room. The room has no projectile damage or drivable valley.
+The room opens with AR-30 30/90, the P15 and the standard M01 supplies. Fire (F) makes a sound at the player, Reload (R) transfers rounds at the seat marker, and Swap weapon (Q) cycles occupied long slots and the permanent P15. These controls exercise ammunition, hearing and hand timing in the reference room. The room has no projectile damage.
 
-### Karst Valley 3D survey
+### Karst Valley
 
-Choose **Enter valley** in the story room. The WebGL 2 view starts south of I01. Walk with WASD, turn with the arrow keys, drag to look and hold Shift to run. Select a site to jump to its approach. Enter a cottage through the south door to read its household evidence. The sector controls still work without WebGL.
+Choose **Enter valley** for a read-only survey starting at I01. Use WASD or arrows, drag to look and hold Shift to run. The selector visits 72 homes, 48 landmarks and 12 outposts. **Resume campaign** switches to the saved player. The default West Road checkpoint starts after M02, a short walk southeast of the hatchback. The map shows nearby roads, sites and vehicles. The arrow in the journal points toward the next objective relative to your heading.
 
-The survey samples the Rust elevation field every 50 m across 8 × 6 km. All 72 homes use a provisional single-room shell with wall collision. Amber markers represent 48 landmarks and teal markers represent 12 outposts. Trees, furnishings and markers are decorative. The survey camera is independent of campaign movement, unlocks and saves.
+- Approach a parked vehicle within 3.5 m. Use E or the displayed buttons to collect the key and start. W and S accelerate and reverse. A and D steer. Brake with Space and use E at rest to exit. Three vehicles share the fleet rules for fuel, keys, ignition, heat, odometer and impacts. An occupied vehicle pins its sector. **Save journey** and **Restore journey** use the same checkpoint as the clinic. Restores begin at rest.
+- Enter homes through the front or rear door. Inspect the evidence near the centre. At I01 the porch, kitchen, sitting room, stairs and upstairs meter have persistent decisions. Fragment markers sit 12 m south of their anchor centres. Enter the 1.8 m inspection radius and use the interaction to collect through the shared discovery ledger.
+- The field journal reads the four beats of each mission from `plan/master/Critical-path.csv`. Each beat maps to the nearest stop in route order by proportional index. Approach within 26 m on foot to confirm an objective. Eight decisions require explicit choices. Journal confirmation represents the authored action. Dedicated combat, dialogue, puzzle and finale sequences remain separate work. Roads are illustrative connections, with upcoming mission links dimmed on the map. Driving across open ground is unrestricted.
 
-After building Wasm, serve this directory on localhost port 3100 and run `node valley.cjs` with Playwright and Chromium installed. The test checks all cottage entrances and side walls, then walks into I01 and changes districts in Chromium.
+The build exports a playable version of the P7 catalog into the ignored pkg directory, bundles Three.js and stages the repository GLBs with reduced texture resolution. The first export takes several minutes. Rebuild the catalog after palette or pipeline changes by touching `export_valley.py`. The clinic and I01 use furnished hero interiors. Other homes adapt the six catalog archetypes in three conditions, with a furnished ground floor and two exits. Outposts reuse adapted cabins. Other landmarks use exterior geometry and approximate footprints. The 50 m elevation grid, roads, trees and rocks are assembled at runtime. Rendering requires WebGL 2 and the initial load transfers substantial model data.
+
+Run `node valley.cjs` against the same server as `clinic.cjs`. It checks the doors and side walls, walks into I01, starts and drives the hatchback, and restores an occupied vehicle. A separate checkpoint fixture visits each journal stop, tests the cottage latch and collects the fragments.
 
 Use `Room::update_loadout` for inventory changes. It supplies the current Field Care bonus and commits the bench counters with the inventory. Send site discoveries through `Room::discover` so the progression ledger and empty recesses agree. Call `progress().valley_navigation()` after loading or completing a mission to rebuild the 48-anchor graph in Sector 07 coordinates. District shortcuts still require the host to apply local unlocks.
 

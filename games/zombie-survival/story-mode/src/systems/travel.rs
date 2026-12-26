@@ -1,0 +1,187 @@
+//! Shared checkpoint and vehicle rules for the playable valley.
+use super::ValleyWorldState;
+use super::fleet::{DRIVABLE_STATS, RoadSurface, VehicleState};
+use crate::valley::streaming::{SectorCoord, SectorPinReason};
+use crate::valley::{KmCoord, WEST_ROAD_SPAWN_KM, atlas::landmark};
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeSet;
+
+#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
+pub struct Pose {
+    pub x: f64,
+    pub z: f64,
+    pub yaw: f64,
+}
+
+impl Pose {
+    pub fn at(c: KmCoord) -> Self {
+        Self {
+            x: c.east * 1000.,
+            z: c.north * 1000.,
+            yaw: 0.,
+        }
+    }
+    fn coord(self) -> KmCoord {
+        KmCoord {
+            east: self.x / 1000.,
+            north: self.z / 1000.,
+        }
+    }
+    fn distance(self, other: Self) -> f64 {
+        (self.x - other.x).hypot(self.z - other.z)
+    }
+    fn valid(self) -> bool {
+        self.coord().in_bounds() && self.yaw.is_finite()
+    }
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Travel {
+    pub player: Pose,
+    pub parked: [Pose; 3],
+    pub occupied: Option<usize>,
+    pub upstairs: bool,
+    pub inspected: BTreeSet<String>,
+    pub decisions: [Option<bool>; 5],
+}
+
+impl Default for Travel {
+    fn default() -> Self {
+        let mut parked = DRIVABLE_STATS.map(|stats| {
+            let mut p =
+                Pose::at(landmark(stats.home_anchor).map_or(WEST_ROAD_SPAWN_KM, |l| l.coord));
+            p.z -= 18.;
+            p
+        });
+        parked[0] = Pose::at(KmCoord::from_sector_07_local(-59.5, 21.));
+        Self {
+            player: Pose::at(WEST_ROAD_SPAWN_KM),
+            parked,
+            occupied: None,
+            upstairs: false,
+            inspected: BTreeSet::new(),
+            decisions: [None; 5],
+        }
+    }
+}
+
+impl Travel {
+    pub fn valid(&self) -> bool {
+        self.player.valid()
+            && self.parked.iter().all(|p| p.valid())
+            && self.occupied.is_none_or(|i| {
+                self.parked
+                    .get(i)
+                    .is_some_and(|p| p.distance(self.player) < 0.001 && !self.upstairs)
+            })
+    }
+}
+
+const IDS: [&str; 3] = ["I1_hatchback", "H1_utility_van", "E1_service_pickup"];
+impl ValleyWorldState {
+    pub fn road_vehicle(&mut self, i: usize) -> Option<&mut VehicleState> {
+        if i == 0 {
+            return Some(&mut self.west_road_car);
+        }
+        let id = IDS.get(i)?;
+        Some(
+            self.fleet
+                .vehicles
+                .entry((*id).into())
+                .or_insert_with(|| VehicleState::from_kind(DRIVABLE_STATS[i].kind)),
+        )
+    }
+
+    pub fn board(&mut self, i: usize) -> Result<&'static str, String> {
+        if self.travel.occupied.is_some()
+            || self.travel.upstairs
+            || !self
+                .travel
+                .parked
+                .get(i)
+                .is_some_and(|p| p.distance(self.travel.player) <= 3.5)
+        {
+            return Err("Approach the vehicle on foot".into());
+        }
+        let car = self.road_vehicle(i).ok_or("No vehicle")?;
+        if !car.has_key {
+            car.has_key = true;
+            return Ok("Key collected");
+        }
+        car.try_start().map_err(|e| format!("{e:?}"))?;
+        self.travel.occupied = Some(i);
+        self.set_pose(self.travel.parked[i], false);
+        Ok("Engine started")
+    }
+
+    pub fn leave_car(&mut self, p: Pose) -> bool {
+        if self.travel.occupied.is_none()
+            || !p.valid()
+            || !(1.2..=3.5).contains(&self.travel.player.distance(p))
+        {
+            return false;
+        }
+        if let Some(i) = self.travel.occupied
+            && let Some(car) = self.road_vehicle(i)
+        {
+            car.set_reverse(false);
+        }
+        self.travel.occupied = None;
+        self.set_pose(p, false);
+        true
+    }
+
+    fn set_pose(&mut self, p: Pose, upstairs: bool) {
+        let old = self.travel.player;
+        let center = p.coord();
+        self.travel.player = p;
+        self.travel.upstairs = upstairs;
+        let reason = SectorPinReason::OccupiedVehicle;
+        if let Some(sector) = SectorCoord::from_km(old.coord()) {
+            self.streaming.unpin(sector, reason);
+        }
+        if let Some(i) = self.travel.occupied {
+            self.travel.parked[i] = p;
+            if let Some(sector) = SectorCoord::from_km(center) {
+                self.streaming.pin(sector, reason);
+            }
+        }
+        self.streaming
+            .update(center, ((p.x - old.x) * 60., (p.z - old.z) * 60.));
+    }
+
+    /// One collision-resolved 60 Hz step. Reject motion beyond the vehicle's speed or fuel budget.
+    pub fn travel_step(
+        &mut self,
+        p: Pose,
+        upstairs: bool,
+        reverse: bool,
+        impact: f64,
+    ) -> Result<(), String> {
+        let distance = self.travel.player.distance(p);
+        if !p.valid() || !impact.is_finite() {
+            return Err("Invalid position".into());
+        }
+        if let Some(i) = self.travel.occupied {
+            let limit = DRIVABLE_STATS[i].max_speed_kmh;
+            let car = self.road_vehicle(i).ok_or("No vehicle")?;
+            if upstairs || distance > limit / 216. + 1e-6 {
+                return Err("Invalid drive step".into());
+            }
+
+            if distance * car.burn_per_km > car.fuel_units * 1000. {
+                return Err("EmptyTank".into());
+            }
+            car.drive_km(distance / 1000., RoadSurface::DryAsphalt)
+                .map_err(|e| format!("{e:?}"))?;
+            if impact > 0. {
+                car.apply_collision(impact.min(limit));
+            }
+            car.set_reverse(reverse);
+        } else if distance > 10. / 60. + 1e-6 {
+            return Err("Invalid footstep".into());
+        }
+        self.set_pose(p, upstairs);
+        Ok(())
+    }
+}

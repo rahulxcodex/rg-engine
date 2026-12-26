@@ -53,14 +53,20 @@ summary{cursor:pointer;color:#ffd783;font-weight:600}
 <details><summary>65-subject register (IC01–IC65)</summary><div id="register-list" style="max-height:240px;overflow:auto;font-size:13px"></div></details>
 </section>
 <section id="valley-panel">
-<h2>Karst Valley · 3D survey</h2>
+<h2>Karst Valley</h2>
 <button id="walk-open">Enter valley</button>
 <div id="walk" hidden>
-<label>Survey site <select id="walk-site" style="max-width:100%"></select></label>
-<button id="walk-reset">Return to approach</button>
-<canvas id="walk-view" width="960" height="480" tabindex="0" aria-label="First-person valley survey" aria-describedby="walk-help" style="width:100%;display:block;touch-action:none"></canvas>
+<button id="walk-mode">Resume campaign</button>
+<span id="walk-survey"><label>Survey site <select id="walk-site" style="max-width:100%"></select></label>
+<button id="walk-reset">Return to approach</button></span>
+<span id="walk-checkpoint" hidden><button id="walk-save">Save journey</button><button id="walk-load">Restore journey</button></span>
+<div id="walk-route"></div>
+<div style="position:relative"><canvas id="walk-view" width="960" height="480" tabindex="0" aria-label="Karst Valley" aria-describedby="walk-help" style="width:100%;display:block;touch-action:none"></canvas>
+<canvas id="walk-map" width="180" height="180" style="position:absolute;right:10px;top:10px;width:min(26%,160px);border:1px solid #7e9288;pointer-events:none" aria-label="North-up road map"></canvas></div>
 <div id="walk-status" class="mono"></div>
-<small id="walk-help">Focus the view to walk with WASD or arrows. Drag to look. Hold Shift to run. Survey travel leaves campaign progress unchanged.</small>
+<div id="walk-actions"></div>
+<output id="walk-message" aria-live="polite"></output>
+<small id="walk-help">Focus the view to walk with WASD or arrows. Drag to look. Hold Shift to run. In campaign mode use E to interact. Drive with W/S and A/D, brake with Space and exit with E when stopped. Survey jumps leave your campaign untouched.</small>
 </div>
 <div id="valley-controls"></div>
 <div id="valley-grid" style="font-family:monospace;font-size:13px;background:#1d3436;padding:.75em;margin:.5em 0;white-space:pre-wrap"></div>

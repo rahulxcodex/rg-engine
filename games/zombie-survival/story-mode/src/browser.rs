@@ -11,23 +11,33 @@ fn parse_district(code: &str) -> Option<DistrictId> {
 }
 
 #[wasm_bindgen]
-pub struct Clinic(Room);
+pub struct Clinic(Room, crate::save::CampaignSaveData);
 #[wasm_bindgen]
 impl Clinic {
     pub fn start() -> Self {
         let mut r = Room::new(1);
         r.complete(1);
         r.complete(2);
-        Self(r)
+        Self(r, Default::default())
     }
     pub fn load(bytes: &[u8]) -> Result<Clinic, JsValue> {
-        Room::restore(1, bytes)
-            .map(Self)
+        Room::restore_v2(1, bytes)
+            .and_then(|(room, campaign, _, _)| {
+                if !room.valley.travel.valid()
+                    || campaign
+                        .active_mission
+                        .as_ref()
+                        .is_some_and(|m| m.beat_index >= 4)
+                {
+                    return Err(Failure::Invalid);
+                }
+                Ok(Self(room, campaign))
+            })
             .map_err(|_| JsValue::from_str("Incompatible checkpoint"))
     }
     pub fn save(&mut self) -> Result<Vec<u8>, JsValue> {
         self.0
-            .checkpoint(false)
+            .checkpoint_v2(false, self.1.clone(), None)
             .map_err(|_| JsValue::from_str("Wait for the cast or cancel it"))
     }
     pub fn bench(&mut self, levels: &[u8], confirm: bool) -> Result<String, JsValue> {
@@ -581,6 +591,209 @@ impl Clinic {
         .to_string()
     }
 
+    /// Field journal confirmations are explicit and require arrival at the authored route.
+    pub fn confirm_beat(&mut self, branch: &str) -> bool {
+        use crate::registry::{DecisionBranch, DecisionFlag, MissionId};
+        let Some(number) = (1..=40).find(|&id| !self.0.progress().missions_contains(id)) else {
+            return false;
+        };
+        let Some(mission_id) = MissionId::new(number as u8) else {
+            return false;
+        };
+        let beat = self.1.active_mission.as_ref().map_or(0, |m| m.beat_index);
+        if beat >= 4
+            || self.0.valley.travel.occupied.is_some()
+            || self
+                .1
+                .active_mission
+                .as_ref()
+                .is_some_and(|m| m.mission_id != mission_id)
+        {
+            return false;
+        }
+        let Some(route) = include_str!("../plan/master/Critical-path.csv")
+            .lines()
+            .nth(number as usize)
+            .and_then(|row| row.split(',').nth(3))
+        else {
+            return false;
+        };
+        let stops: Vec<_> = route.split('–').collect();
+        let target = stops[(beat * (stops.len() - 1) + 1) / 3];
+        let p = self.0.valley.travel.player;
+        if !valley::atlas::LANDMARKS.iter().any(|l| {
+            format!("{}{}", l.id.district.code(), l.id.number) == target
+                && (p.x - 1000. * l.coord.east).hypot(p.z - 1000. * l.coord.north) <= 26.
+        }) {
+            return false;
+        }
+        if beat == 3 {
+            if let Some(flag) = DecisionFlag::ALL
+                .into_iter()
+                .find(|f| f.mission() == mission_id)
+            {
+                let decision = match branch {
+                    "A" => DecisionBranch::A,
+                    "B" => DecisionBranch::B,
+                    _ => return false,
+                };
+                self.1.flags.set_decision(flag, decision);
+            }
+            self.1.active_mission = None;
+            return self.0.complete(number);
+        }
+        let state =
+            self.1
+                .active_mission
+                .get_or_insert_with(|| crate::mission::ActiveMissionState {
+                    mission_id,
+                    beat_index: 0,
+                    completed_beats: Default::default(),
+                    objective_counts: Default::default(),
+                    choices_made: Default::default(),
+                    last_checkpoint: None,
+                    recovery_count: 0,
+                });
+        let key = format!("{}{}", mission_id.code(), ['A', 'B', 'C', 'D'][beat]);
+        state.completed_beats.insert(key.clone());
+        state.last_checkpoint = Some(key);
+        state.beat_index += 1;
+        true
+    }
+
+    pub fn travel_state(&mut self) -> String {
+        let mission = (1..=40).find(|&id| !self.0.progress().missions_contains(id));
+        let v = &mut self.0.valley;
+        let vehicles: Vec<_> = (0..3)
+            .filter_map(|i| {
+                let car = v.road_vehicle(i)?;
+                Some(serde_json::json!({
+                    "id": car.vehicle_id,
+                    "key": car.has_key,
+                    "fuel": car.fuel_units,
+                    "damage": car.chassis_damage,
+                    "heat": car.engine_heat,
+                    "km": car.odometer_km,
+                    "max": systems::fleet::DRIVABLE_STATS[i].max_speed_kmh,
+                }))
+            })
+            .collect();
+        serde_json::json!({
+            "beat": self.1.active_mission.as_ref().map_or(0, |m| m.beat_index),
+            "choices": self.1.flags.decisions,
+            "travel": v.travel,
+            "vehicles": vehicles,
+            "fragments": v.fragments.collected,
+            "mission": mission,
+            "cottage": v.cottage_i4,
+        })
+        .to_string()
+    }
+
+    pub fn travel_move(
+        &mut self,
+        x: f64,
+        z: f64,
+        yaw: f64,
+        upstairs: bool,
+        reverse: bool,
+        impact: f64,
+    ) -> Result<(), JsValue> {
+        self.0
+            .valley
+            .travel_step(
+                systems::travel::Pose { x, z, yaw },
+                upstairs,
+                reverse,
+                impact,
+            )
+            .map_err(|e| JsValue::from_str(&e))
+    }
+
+    pub fn board(&mut self, i: usize) -> String {
+        self.0.valley.board(i).map_or_else(|e| e, String::from)
+    }
+
+    pub fn leave_car(&mut self, x: f64, z: f64, yaw: f64) -> bool {
+        self.0.valley.leave_car(systems::travel::Pose { x, z, yaw })
+    }
+
+    pub fn inspect_site(&mut self, id: &str) -> String {
+        use systems::fragments::{FRAGMENT_SITES, INSPECT_REACH_M};
+        let v = &mut self.0.valley;
+        let p = v.travel.player;
+        let distance = |c: valley::KmCoord| (p.x - c.east * 1000.).hypot(p.z - c.north * 1000.);
+        if v.travel.occupied.is_some() {
+            return "Park and exit first".into();
+        }
+        if let Some(h) = valley::homes::home(id) {
+            if distance(h.coord()) <= 3. {
+                v.travel.inspected.insert(id.into());
+                return format!("{} · {}", h.evidence, h.interaction);
+            }
+        }
+        for f in FRAGMENT_SITES {
+            if f.id != id {
+                continue;
+            }
+            if let Some(l) = valley::atlas::landmark(f.anchor) {
+                let mut c = l.coord;
+                c.north -= 0.012;
+                if distance(c) <= INSPECT_REACH_M {
+                    return if self.0.discover(u32::from(f.index)) {
+                        format!("{} recovered", f.id)
+                    } else {
+                        "Empty recess".into()
+                    };
+                }
+            }
+        }
+        "Move closer".into()
+    }
+
+    pub fn cottage_action(&mut self, i: usize, quiet: bool) -> bool {
+        use valley::cottage::CottageChoice::*;
+        let v = &mut self.0.valley;
+        let Some(home) = valley::homes::home("I01") else {
+            return false;
+        };
+        let p = v.travel.player;
+        let x = p.x - home.coord().east * 1000.;
+        let z = p.z - home.coord().north * 1000.;
+        let here = match i {
+            0 => x.abs() < 1.8 && (-8.0..-5.0).contains(&z),
+            1 => x < -0.3 && z < 2.2 && z > -3.1,
+            2 => x > -0.3 && z > -3.1,
+            3 => (x - 2.15).abs() < 1. && (z + 1.35).abs() < 1.6,
+            4 => v.travel.upstairs,
+            _ => false,
+        };
+        if !here
+            || x.abs() > 5.
+            || z > 6.
+            || v.travel.occupied.is_some()
+            || v.travel.upstairs != (i == 4)
+            || v.travel.decisions[i].is_some()
+        {
+            return false;
+        }
+        v.travel.decisions[i] = Some(quiet);
+        v.cottage_i4.apply_choice(
+            [
+                Porch { quiet_knock: quiet },
+                Kitchen { quiet_ladle: quiet },
+                SittingRoom {
+                    quiet_volume: quiet,
+                },
+                Stair { quiet_step: quiet },
+                Bedroom {
+                    return_meter: quiet,
+                },
+            ][i],
+        );
+        true
+    }
+
     /// Static survey data, sampled once when the 3D walk opens. All units are metres.
     pub fn valley_scene(&self) -> String {
         use valley::{KmCoord, VALLEY_HEIGHT_KM, VALLEY_WIDTH_KM};
@@ -612,7 +825,16 @@ impl Clinic {
         for h in valley::homes::HOMES {
             site(h.id.into(), "home", h.household, h.coord(), h.evidence);
         }
+        let homes: std::collections::BTreeMap<_, _> = valley::homes::HOMES
+            .iter()
+            .map(|h| (h.id, h.catalog_name()))
+            .collect();
+        let fragments:Vec<_>=systems::fragments::FRAGMENT_SITES.iter().map(|f|serde_json::json!({"anchor":code(f.anchor),"id":f.id,"site":f.site,"action":f.action,"index":f.index})).collect();
+        let roads: Vec<_> = valley::routes::all_cross_district_edges()
+            .map(|e| serde_json::json!([code(e.from), code(e.to), e.unlock_mission]))
+            .collect();
         serde_json::json!({
+            "homes": homes,"fragments":fragments,"roads":roads,
             "step": step, "cols": cols, "rows": rows, "heights": heights, "sites": sites
         })
         .to_string()

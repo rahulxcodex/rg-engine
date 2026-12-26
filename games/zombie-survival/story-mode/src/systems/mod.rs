@@ -5,6 +5,7 @@ pub mod fragments;
 pub mod minigames;
 pub mod secrets;
 pub mod terrain;
+pub mod travel;
 pub mod water_weather;
 pub mod wildlife;
 
@@ -22,6 +23,8 @@ use wildlife::WildlifeState;
 /// Embedded in Room checkpoints and available as standalone JSON.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct ValleyWorldState {
+    #[serde(default)]
+    pub travel: travel::Travel,
     pub schema: u32,
     pub streaming: StreamingWindow,
     pub cottage_i4: CottageState,
@@ -67,6 +70,9 @@ impl ValleyWorldState {
     pub(crate) fn validate(&self) -> Result<(), &'static str> {
         if self.schema != Self::CURRENT_SCHEMA {
             return Err("unsupported valley state schema");
+        }
+        if !self.travel.valid() {
+            return Err("invalid valley travel state");
         }
         let mut hunt = FragmentHuntState::default();
         for &id in &self.fragments.collected {

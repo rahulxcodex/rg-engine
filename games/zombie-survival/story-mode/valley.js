@@ -1,9 +1,9 @@
 // Metres, +X east, +Z north. Sample the same diagonal as the rendered mesh.
 const clamp = (x, max) => Math.max(0, Math.min(max, x));
-export function landscape({ cols, rows, step, heights, sites }) {
+export function landscape({ cols, rows, step, heights, sites, homes, roads, fragments }) {
   const width = (cols - 1) * step,
     depth = (rows - 1) * step;
-  function ground(x, z) {
+  function elevation(x, z) {
     const u = clamp(x, width) / step,
       v = clamp(z, depth) / step;
     const i = Math.min(Math.floor(u), cols - 2),
@@ -19,330 +19,589 @@ export function landscape({ cols, rows, step, heights, sites }) {
       ? sw + (se - sw) * a + (nw - sw) * b
       : ne + (nw - ne) * (1 - a) + (se - ne) * (1 - b);
   }
-  // Shared wall footprints for the renderer and the player's 30 cm radius.
-  const walls = [];
-  for (const site of sites) {
-    const { x, z, kind } = site;
-    site.y = ground(x, z);
-    if (kind !== 'home') continue;
-    const wall = (dx, dz, w, d) => walls.push({ x: x + dx, z: z + dz, w, d, y: site.y });
-    wall(-5, 0, 0.3, 8);
-    wall(5, 0, 0.3, 8);
-    wall(0, 4, 10.3, 0.3);
-    wall(-3, -4, 4.3, 0.3);
-    wall(3, -4, 4.3, 0.3);
-  }
-  const blocked = (x, z) =>
-    walls.some((w) => Math.abs(x - w.x) < w.w / 2 + 0.3 && Math.abs(z - w.z) < w.d / 2 + 0.3);
-  function move(p, dx, dz) {
-    const x = clamp(p.x + dx, width),
-      z = clamp(p.z + dz, depth);
-    if (!blocked(x, p.z)) p.x = x;
-    if (!blocked(p.x, z)) p.z = z;
-  }
-  return { ground, walls, move, sites };
-}
-
-function geometry(data, world) {
-  const vertices = [];
-  function tri(a, b, c, color, light = 1) {
-    const rgb = color.map((v) => (v * light) / 255);
-    for (const p of [a, b, c]) vertices.push(...p, ...rgb);
-  }
-  function quad(a, b, c, d, color, light) {
-    tri(a, b, c, color, light);
-    tri(a, c, d, color, light);
-  }
-  function box(x, y, z, w, h, d, color) {
-    const corners = [
-      [-1, -1],
-      [1, -1],
-      [1, 1],
-      [-1, 1],
-    ].map(([i, j]) => [x + (i * w) / 2, y, z + (j * d) / 2]);
-    const top = corners.map(([x, y, z]) => [x, y + h, z]);
-    quad(...top, color, 1.12);
-    for (let i = 0; i < 4; i++) {
-      const j = (i + 1) % 4;
-      quad(corners[i], corners[j], top[j], top[i], color, [1, 0.72, 0.63, 0.9][i]);
+  const walls = [],
+    trees = [],
+    lanes = [];
+  const byId = new Map(sites.map((s) => [s.id, s]));
+  const sizes = {
+    TwoUp: [8.8, 7.6],
+    Rail: [11.4, 7],
+    Flood: [8.4, 8.2],
+    WalkUp: [10.6, 8.8],
+    Quarry: [9.6, 7.2],
+    Keeper: [7.8, 6.8],
+  };
+  for (const s of sites) {
+    const { id, x, z, kind } = s;
+    s.y = elevation(x, z);
+    const clinic = id === 'I1',
+      deni = id === 'I01';
+    s.model = homes[id] ?? (kind === 'outpost' ? 'HOME_Keeper_Cabin_Adapted' : s.name);
+    s.room = kind !== 'anchor' || clinic;
+    s.floor = clinic ? 0.24 : deni ? 0.32 : 0.5;
+    const wall = (dx, dz, w, d, level) => walls.push({ x: x + dx, z: z + dz, w, d, level });
+    if (!s.room) continue;
+    s.size = sizes[s.model.split('_')[1]];
+    s.w = clinic ? 16 : 10;
+    s.d = clinic ? 12.5 : deni ? 12 : 8;
+    const hx = s.w / 2,
+      hz = s.d / 2;
+    function across(at, left, right, gaps, level) {
+      for (const [center, gap] of gaps) {
+        const end = center - gap / 2;
+        wall((left + end) / 2, at, end - left, 0.18, level);
+        left = center + gap / 2;
+      }
+      wall((left + right) / 2, at, right - left, 0.18, level);
     }
-  }
-  const { cols, rows, step, heights } = data;
-  const { ground, walls, sites } = world;
-  const grid = heights.map((h, k) => [(k % cols) * step, h, Math.floor(k / cols) * step]);
-  for (let j = 0; j < rows - 1; j++)
-    for (let i = 0; i < cols - 1; i++) {
-      const k = j * cols + i;
-      const a = grid[k],
-        b = grid[k + 1],
-        c = grid[k + cols],
-        d = grid[k + cols + 1];
-      const color = a[1] > 150 ? [130, 139, 111] : [125, 146, 91];
-      tri(a, b, c, color, 1 + (b[1] - c[1]) / step);
-      tri(d, b, c, color, 1 + (b[1] - c[1]) / step);
-    }
-  const timber = [87, 62, 44],
-    plaster = [224, 203, 156],
-    slate = [54, 73, 78],
-    amber = [255, 174, 57];
-  for (const { x, y, z, w, d } of walls) box(x, y - 0.6, z, w, 4, d, plaster);
-  for (const { x, y, z, kind, id } of sites) {
-    if (kind !== 'home') {
-      // Survey masts distinguish anchors from satellite outposts.
-      box(x, y - 1, z, 0.45, 17, 0.45, slate);
-      box(x, y + 13, z, 4, 2, 4, kind === 'anchor' ? amber : [96, 211, 199]);
-      continue;
-    }
-    // Follow the terrain down the approach, with a broad step at the door.
-    const path = (side, i) => [
-      x + side * (0.9 + i * 0.022),
-      ground(x + side * (0.9 + i * 0.022), z - 4 - i) + 0.025,
-      z - 4 - i,
-    ];
-    for (let i = 0; i < 20; i++) {
-      quad(path(-1, i), path(1, i), path(1, i + 1), path(-1, i + 1), [178, 152, 110]);
-    }
-    box(x, y - 0.8, z, 10, 0.99, 8, timber);
-    box(x, y - 0.45, z - 4.4, 2.5, 0.56, 0.9, timber);
-    const roof = Number(id.slice(-1)) % 2 ? [157, 70, 46] : slate;
     for (const sign of [-1, 1]) {
-      const edge = x + sign * 5.6;
-      quad(
-        [edge, y + 3.2, z - 4.6],
-        [edge, y + 3.2, z + 4.6],
-        [x, y + 5.7, z + 4.6],
-        [x, y + 5.7, z - 4.6],
-        roof,
-        sign === 1 ? 0.7 : 1,
-      );
-      const end = z + sign * 4;
-      tri([x - 5, y + 3.4, end], [x + 5, y + 3.4, end], [x, y + 5.7, end], plaster, 0.93);
-      box(x + sign * 3, y + 1.2, z - 4.17, 1.6, 1.35, 0.1, slate);
-      box(x + sign * 3, y + 1.2, z - 4.24, 0.09, 1.35, 0.06, plaster);
-      box(x + sign * 3, y + 1.8, z - 4.24, 1.6, 0.09, 0.06, plaster);
-      box(x + sign * 0.93, y, z - 4.16, 0.16, 2.65, 0.25, timber);
+      wall(sign * (hx - 0.1), 0, 0.2, s.d);
+      across(sign * (hz - 0.1), -hx, hx, [[deni && sign > 0 ? 1.2 : 0, clinic ? 2 : 1.06]]);
     }
-    box(x, y + 2.6, z - 4, 2.1, 0.81, 0.4, timber);
-    box(x + 3, y + 3, z + 2, 0.85, 2.8, 0.85, timber);
-    box(x, y + 0.2, z + 2, 2, 0.85, 0.9, timber);
-    box(x, y + 1.05, z + 2, 0.45, 0.32, 0.35, amber);
+    if (deni) {
+      across(-3.1, -hx, hx, [[0, 1.15]], false);
+      wall(-0.3, -1.11, 0.14, 3.98, false);
+      wall(-0.3, 3.96, 0.14, 4.06, false);
+      across(2.2, -4.72, -0.3, [[-2.52, 0.95]], false);
+      wall(0, -5.9, 10, 0.2, true);
+      wall(0, 5.9, 10, 0.2, true);
+    } else if (clinic) {
+      across(-0.2, -hx, hx, [
+        [-4.46, 1.15],
+        [-0.06, 2.2],
+        [4.74, 1.15],
+      ]);
+      wall(-1.8, 3, 0.16, 6.4);
+      wall(2.2, 3, 0.16, 6.4);
+    } else {
+      const [w, d] = s.size;
+      wall(-5 + 10 / w, 8 / d, 11 / w, 16 / d);
+      wall(5 - 12 / w, 8 / d, 12 / w, 5.6 / d);
+      wall(-5 + 3.9 / w, -14.4 / d, 4.3 / w, 12.8 / d);
+    }
   }
-  // Stable groves, leaving the immediate approaches clear.
+  const links = roads.slice();
+  // Level each building pad, blending back into the surveyed heightfield.
+  function ground(x, z) {
+    const h = elevation(x, z);
+    for (const s of sites) {
+      if (Math.abs(s.x - x) > 24 || Math.abs(s.z - z) > 24) continue;
+      const r = Math.hypot(s.x - x, s.z - z);
+      if (r < 24) return s.y + (h - s.y) * clamp((r - 14) / 10, 1);
+    }
+    return h;
+  }
+  for (const s of sites) {
+    if (s.kind !== 'anchor') continue;
+    links.push([s.id, s.id[0] + ((Number(s.id[1]) % 4) + 1), 0]);
+  }
+  for (const [a, b, mission] of links) {
+    const start = byId.get(a),
+      end = byId.get(b);
+    const dx = end.x - start.x,
+      dz = end.z - start.z;
+    lanes.push({ a, b, mission, x: start.x, z: start.z - 23, dx, dz, len: Math.hypot(dx, dz) });
+  }
+  const onRoad = (x, z) =>
+    lanes.some((l) => {
+      const t = clamp(((x - l.x) * l.dx + (z - l.z) * l.dz) / (l.len * l.len), 1);
+      return Math.hypot(x - l.x - l.dx * t, z - l.z - l.dz * t) < 4;
+    });
   let seed = 71;
-  const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-  for (const site of sites)
-    for (let i = 0; i < 30; i++) {
-      const angle = random() * Math.PI * 2,
-        r = 12 + random() * 85;
-      const x = site.x + r * Math.cos(angle),
-        z = site.z + r * Math.sin(angle);
+  const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  for (const s of sites)
+    for (let i = 0; i < 28; i++) {
+      const a = rand() * Math.PI * 2,
+        r = 15 + rand() * 90;
+      const x = s.x + r * Math.cos(a),
+        z = s.z + r * Math.sin(a);
       if (
         x < 0 ||
         z < 0 ||
-        x > (cols - 1) * step ||
-        z > (rows - 1) * step ||
-        sites.some((s) => Math.hypot(s.x - x, s.z - z) < 11)
+        x > width ||
+        z > depth ||
+        onRoad(x, z) ||
+        sites.some((q) => Math.hypot(q.x - x, q.z - z) < 14) ||
+        Math.hypot(x - 940.5, z - 979) < 9 ||
+        Math.abs(x - s.x) < 5
       )
         continue;
-      const y = ground(x, z),
-        h = 5 + random() * 10;
-      const shade = (dx, dz) => [x + dx, ground(x + dx, z + dz) + 0.035, z + dz];
-      quad(
-        shade(-0.4, -0.2),
-        shade(0.6, 0.5),
-        shade(h * 0.45, h * 0.36),
-        shade(h * 0.27, h * 0.4),
-        [87, 108, 71],
-      );
-      box(x, y - 0.4, z, 0.48, h * 0.48, 0.48, timber);
-      const ring = Array.from({ length: 6 }, (_, j) => [
-        x + h * 0.21 * Math.cos((j * Math.PI) / 3),
-        y + h * 0.27,
-        z + h * 0.21 * Math.sin((j * Math.PI) / 3),
-      ]);
-      for (let j = 0; j < 6; j++)
-        tri(ring[j], ring[(j + 1) % 6], [x, y + h, z], [47, 92, 71], 0.74 + j * 0.08);
+      const rock = i === 0;
+      trees.push({
+        x,
+        z,
+        y: ground(x, z),
+        type: rock ? 'rocks' : rand() < 0.6 ? 'pine' : 'birch',
+        size: rock ? 0.42 : 0.6 + rand() * 0.55,
+        angle: a,
+      });
+      walls.push({ x, z, w: rock ? 3 : 0.44, d: rock ? 3 : 0.44 });
     }
-  return new Float32Array(vertices);
+  const buckets = new Map();
+  for (const w of walls) {
+    const key = Math.floor(w.x / 32) + 256 * Math.floor(w.z / 32);
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push(w);
+  }
+  function blocked(x, z, r = 0.26, upstairs = false) {
+    if (x < 0 || x > width || z < 0 || z > depth) return true;
+    const key = Math.floor(x / 32) + 256 * Math.floor(z / 32);
+    for (let j = -1; j <= 1; j++)
+      for (let i = -1; i <= 1; i++) {
+        if (
+          buckets
+            .get(key + i + j * 256)
+            ?.some(
+              (w) =>
+                (w.level === undefined || w.level === upstairs) &&
+                Math.abs(x - w.x) < w.w / 2 + r &&
+                Math.abs(z - w.z) < w.d / 2 + r,
+            )
+        )
+          return true;
+      }
+    return sites.some(
+      (s) => !s.room && Math.abs(x - s.x) < (s.hx ?? 6) + r && Math.abs(z - s.z) < (s.hz ?? 5) + r,
+    );
+  }
+  function move(p, dx, dz, extra = () => false) {
+    const deni = byId.get('I01');
+    const free = (x, z) => {
+      // Enter and leave the stair flight at the landings, never through a side rail.
+      if (z > deni.z - 1.35 && z < deni.z + 2.7 && (p.upstairs || p.stairs)) {
+        const centre = deni.x + 2.15;
+        if (Math.abs(centre - x) < 0.59 !== Math.abs(centre - p.x) < 0.59) return false;
+        if (p.upstairs && p.z <= deni.z - 1.35 && Math.abs(centre - x) < 0.59) return false;
+      }
+      return !blocked(x, z, 0.22, p.upstairs) && !extra(x, z);
+    };
+    if (free(p.x + dx, p.z)) p.x += dx;
+    if (free(p.x, p.z + dz)) p.z += dz;
+  }
+  for (const f of fragments) {
+    const s = byId.get(f.anchor);
+    Object.assign(f, { x: s.x, z: s.z - 12, y: s.y });
+  }
+  return { sites, byId, ground, blocked, move, trees, lanes, onRoad, fragments };
 }
 
-function renderer(gl, vertices) {
-  const program = gl.createProgram();
-  function shader(type, source) {
-    const s = gl.createShader(type);
-    gl.shaderSource(s, source);
-    gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
-    gl.attachShader(program, s);
+// North-up local road map. Show nearby fragments only inside the atlas hint radius.
+function drawMap(canvas, world, p, state, target) {
+  const ctx = canvas.getContext('2d');
+  const zoom = state.travel.occupied === null ? 1.2 : 0.62;
+  const x = (q) => 90 + (q.x - p.x) * zoom,
+    y = (q) => 90 - (q.z - p.z) * zoom;
+  ctx.fillStyle = '#102328e3';
+  ctx.clearRect(0, 0, 180, 180);
+  ctx.fillRect(0, 0, 180, 180);
+  ctx.lineWidth = 3;
+  for (const l of world.lanes) {
+    ctx.strokeStyle = l.mission && state.mission && l.mission >= state.mission ? '#594c43' : '#829897';
+    ctx.beginPath();
+    ctx.moveTo(x(l), y(l));
+    ctx.lineTo(x(l) + l.dx * zoom, y(l) - l.dz * zoom);
+    ctx.stroke();
   }
-  shader(
-    gl.VERTEX_SHADER,
-    `#version 300 es
-    layout(location=0) in vec3 point;
-    layout(location=1) in vec3 color;
-    uniform vec3 eye;
-    uniform vec2 turn;
-    uniform vec2 tilt;
-    uniform float aspect;
-    out vec3 tint;
-    out vec3 pos;
-    void main(){
-      vec3 p = point-eye;
-      float forward = dot(p.xz,turn);
-      float right = dot(p.xz,vec2(turn.y,-turn.x));
-      float depth = dot(vec2(p.y,forward),tilt);
-      float up = dot(vec2(p.y,forward),vec2(tilt.y,-tilt.x));
-      gl_Position=vec4(1.65*right/aspect,1.65*up,1.00008*depth-.2,depth);
-      tint=color;
-      pos=point;
-    }`,
-  );
-  shader(
-    gl.FRAGMENT_SHADER,
-    `#version 300 es
-    precision highp float;
-    in vec3 tint;
-    in vec3 pos;
-    uniform vec3 eye;
-    out vec4 pixel;
-    void main(){
-      float dist=distance(pos,eye);
-      float grain=fract(sin(dot(floor(pos.xz*6.),vec2(12.9898,78.233)))*43758.5453);
-      vec3 surface=tint*(1.+(grain-.5)*.11*(1.-smoothstep(8.,60.,dist)));
-      pixel=vec4(mix(surface,vec3(.78,.86,.87),smoothstep(15.,1600.,dist)),1.);
-    }`,
-  );
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
-  gl.useProgram(program);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
-  for (let i = 0; i < 2; i++) {
-    gl.enableVertexAttribArray(i);
-    gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 24, i * 12);
+  ctx.font = 'bold 12px system-ui';
+  for (const s of world.sites) {
+    if (Math.abs(x(s) - 90) > 92 || Math.abs(y(s) - 90) > 92) continue;
+    ctx.fillStyle = s === target ? '#ffd783' : s.room ? '#afcaba' : '#e8e2cb';
+    ctx.fillRect(x(s) - 4, y(s) - 4, 8, 8);
+    ctx.fillText(s.id, x(s) + 6, y(s) + 4);
   }
-  const loc = (name) => gl.getUniformLocation(program, name);
-  const eye = loc('eye'),
-    turn = loc('turn'),
-    tilt = loc('tilt');
-  gl.uniform1f(loc('aspect'), gl.canvas.width / gl.canvas.height);
-  gl.enable(gl.DEPTH_TEST);
-  gl.clearColor(0.78, 0.86, 0.87, 1);
-  return (p, height) => {
-    gl.uniform3f(eye, p.x, height, p.z);
-    gl.uniform2f(turn, Math.sin(p.yaw), Math.cos(p.yaw));
-    gl.uniform2f(tilt, Math.sin(p.pitch), Math.cos(p.pitch));
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.drawArrays(gl.TRIANGLES, 0, vertices.length / 6);
-  };
+  ctx.fillStyle = '#f8ae5c';
+  for (const q of state.travel.parked) ctx.fillRect(x(q) - 3, y(q) - 5, 6, 10);
+  for (const f of world.fragments) {
+    if (!state.fragments.includes(f.index) && Math.hypot(f.x - p.x, f.z - p.z) <= 8)
+      ctx.fillText(f.id, x(f), y(f) - 7);
+  }
+  ctx.fillStyle = 'white';
+  ctx.fillText('N', 85, 14);
+  ctx.save();
+  ctx.translate(90, 90);
+  ctx.rotate(p.yaw);
+  ctx.beginPath();
+  ctx.moveTo(0, -9);
+  ctx.lineTo(6, 6);
+  ctx.lineTo(0, 3);
+  ctx.lineTo(-6, 6);
+  ctx.fill();
+  ctx.restore();
 }
 
-export function openWalk(canvas, data, report) {
-  const gl = canvas.getContext('webgl2');
-  if (!gl) throw Error('WebGL 2 unavailable');
+const decisions = {
+  M04: ['Clinic lights', 'Market refrigeration'],
+  M16: ['Publish names', 'Seal names'],
+  M22: ['Admit the cut', 'Private copy with Saye'],
+  M27: ['Hand brake', 'Powered switch'],
+  M29: ['Give the tag', 'Keep as evidence'],
+  M30: ['Keep Saye under observation', 'Hand seal to council'],
+  M34: ['Nara', 'Inez'],
+  M36: ['Experienced scouts lead', 'Healthy volunteers rear'],
+};
+const cottage = [
+  ['Knock twice', 'Force door'],
+  ['Lift ladle', 'Pull drawer'],
+  ['Turn radio down', 'Leave radio high'],
+  ['Avoid loose tread', 'Let it creak'],
+  ['Return meter', 'Borrow meter'],
+];
+
+export async function openWalk(canvas, data, report, host) {
   const world = landscape(data);
-  const draw = renderer(gl, geometry(data, world));
-  const status = document.getElementById('walk-status');
-  const select = document.getElementById('walk-site');
-  const p = { x: 0, z: 0, yaw: 0, pitch: 0 };
-  const keys = new Set();
-  let relocated = true,
+  const { renderer } = await import('./pkg/valley-render.js');
+  const [draw, routes] = await Promise.all([
+    renderer(canvas, world),
+    fetch('./pkg/routes.json').then((r) => r.json()),
+  ]);
+  const el = (id) => document.getElementById(id);
+  const select = el('walk-site'),
+    message = el('walk-message'),
+    actions = el('walk-actions');
+  const p = { x: 0, z: 0, yaw: 0, pitch: 0, upstairs: false };
+  const distance = (s) => Math.hypot(s.x - p.x, s.z - p.z);
+  const nearest = (list) => list.reduce((a, b) => (distance(a) < distance(b) ? a : b));
+  const keys = new Set(),
+    held = (key) => Number(keys.has(key));
+  const read = () => JSON.parse(host.room().travel_state());
+  let state = read(),
+    campaign = false,
     dirty = true,
+    speed = 0,
     last = 0,
     credit = 0;
+  const driving = () => campaign && state.travel.occupied !== null;
+  function restore() {
+    keys.clear();
+    speed = 0;
+    state = read();
+    if (campaign)
+      Object.assign(p, state.travel.player, {
+        upstairs: state.travel.upstairs,
+        pitch: 0,
+        stairs: false,
+      });
+    dirty = true;
+  }
   function visit() {
-    const site = data.sites[select.selectedIndex];
-    Object.assign(p, { x: site.x, z: site.z - 16, yaw: 0, pitch: 0.045 });
-    relocated = dirty = true;
+    const site = world.byId.get(select.value);
+    Object.assign(p, { x: site.x, z: site.z - 16, upstairs: false, stairs: false, yaw: 0, pitch: 0.09 });
+    dirty = true;
     canvas.focus({ preventScroll: true });
   }
-  for (const s of data.sites) select.add(new Option(s.id + ' · ' + s.name, s.id));
+  for (const site of world.sites) select.add(new Option(site.id + ' · ' + site.name, site.id));
   select.value = 'I01';
   select.onchange = visit;
-  document.getElementById('walk-reset').onclick = visit;
+  el('walk-reset').onclick = visit;
+  el('walk-mode').onclick = () => {
+    if (driving() && Math.abs(speed) > 0.05) {
+      message.textContent = 'Stop the vehicle first';
+      return;
+    }
+    campaign = !campaign;
+    el('walk-mode').textContent = campaign ? 'Survey valley' : 'Resume campaign';
+    el('walk-checkpoint').hidden = !campaign;
+    el('walk-survey').hidden = campaign;
+    el('valley-controls').hidden = campaign;
+    message.textContent = '';
+    restore();
+    if (!campaign) visit();
+    canvas.focus({ preventScroll: true });
+  };
+  function button(label, fn) {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.onclick = () => {
+      if (host.paused()) return;
+      message.textContent = fn();
+      restore();
+      host.changed();
+      canvas.focus({ preventScroll: true });
+    };
+    actions.append(b);
+  }
+  function bearing(q) {
+    const angle = Math.atan2(q.x - p.x, q.z - p.z) - p.yaw;
+    return (
+      ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'][((Math.round((angle * 4) / Math.PI) % 8) + 8) % 8] +
+      ' ' +
+      Math.round(distance(q)) +
+      ' m'
+    );
+  }
+  function parkedAt(x, z, except, r = 0.28) {
+    return state.travel.parked.some((q, i) => {
+      if (i === except) return false;
+      const a = x - q.x,
+        b = z - q.z,
+        c = Math.cos(q.yaw),
+        s = Math.sin(q.yaw);
+      return Math.abs(a * c - b * s) < 1.12 + r && Math.abs(a * s + b * c) < 2.4 + r;
+    });
+  }
+  function exitCar() {
+    for (const offset of [Math.PI / 2, -Math.PI / 2, Math.PI]) {
+      const d = offset === Math.PI ? 3.2 : 2;
+      const x = p.x + d * Math.sin(p.yaw + offset),
+        z = p.z + d * Math.cos(p.yaw + offset);
+      if (
+        !world.blocked(x, z) &&
+        !parkedAt(x, z, state.travel.occupied) &&
+        host.room().leave_car(x, z, p.yaw)
+      )
+        return 'Parked';
+    }
+    return 'Exit obstructed';
+  }
+  function controls(near) {
+    actions.replaceChildren();
+    const journal = el('walk-route');
+    journal.textContent = '';
+    if (!campaign) {
+      drawMap(el('walk-map'), world, p, { ...state, travel: { ...state.travel, occupied: null } });
+      return;
+    }
+    const room = host.room(),
+      cars = state.travel.parked;
+    const car = nearest(cars),
+      i = cars.indexOf(car);
+    const row = routes[state.mission - 1],
+      beat = state.beat;
+    let target;
+    if (row) {
+      const stops = row.Route.split('–');
+      target = world.byId.get(stops[Math.round(((stops.length - 1) * beat) / 3)]);
+      journal.textContent =
+        row.ID +
+        ' · ' +
+        row.Mission +
+        ' · ' +
+        target.id +
+        ' ' +
+        bearing(target) +
+        ' · ' +
+        row['Beat ' + 'ABCD'[beat]];
+    }
+    drawMap(el('walk-map'), world, p, state, target);
+    if (driving()) {
+      const v = state.vehicles[state.travel.occupied];
+      journal.textContent +=
+        ' | ' +
+        v.id +
+        ' · ' +
+        Math.round(speed * 3.6) +
+        ' km/h · Fuel ' +
+        v.fuel.toFixed(3) +
+        ' · Damage ' +
+        v.damage.toFixed(0) +
+        '% · Heat ' +
+        v.heat.toFixed(0) +
+        '%';
+      if (Math.abs(speed) < 0.05) button('Exit vehicle [E]', exitCar);
+      return;
+    }
+    journal.textContent += ' | ' + state.vehicles[i].id + ' ' + bearing(car);
+    if (distance(car) <= 3.5)
+      button(state.vehicles[i].key ? 'Start vehicle [E]' : 'Take key [E]', () => room.board(i));
+    const fragment = nearest(world.fragments);
+    if (distance(fragment) <= 1.8 && !state.fragments.includes(fragment.index))
+      button(fragment.id + ' · ' + fragment.action, () => room.inspect_site(fragment.id));
+    if (near.id === 'I01') {
+      const x = p.x - near.x,
+        z = p.z - near.z;
+      const index = p.upstairs
+        ? 4
+        : Math.abs(x) < 1.8 && z >= -8 && z < -5
+          ? 0
+          : Math.abs(x - 2.15) < 1 && Math.abs(z + 1.35) < 1.6
+            ? 3
+            : Math.abs(x) < 5 && z > -3.1 && z < 6
+              ? x > -0.3
+                ? 2
+                : z < 2.2
+                  ? 1
+                  : -1
+              : -1;
+      if (index >= 0 && state.travel.decisions[index] === null) {
+        cottage[index].forEach((label, j) =>
+          button(label, () => (room.cottage_action(index, j === 0) ? label : 'Move closer')),
+        );
+      }
+    }
+    if (near.kind === 'home' && distance(near) <= 3)
+      button(state.travel.inspected.includes(near.id) ? 'Review evidence' : 'Inspect household', () =>
+        room.inspect_site(near.id),
+      );
+    if (target && distance(target) <= 26) {
+      const choices = beat === 3 && decisions[row.ID];
+      (choices || ['Confirm journal objective']).forEach((label, j) =>
+        button(label, () =>
+          room.confirm_beat(choices ? 'AB'[j] : '')
+            ? row.ID + ' · ' + (beat === 3 ? row['Outcome or recovery'] : 'Objective recorded')
+            : 'Objective unavailable',
+        ),
+      );
+    }
+  }
   canvas.onkeydown = (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    e.stopPropagation();
+    if (e.code === 'KeyE') {
+      if (!e.repeat && actions.childElementCount === 1) actions.firstChild.click();
+      return;
+    }
     if (
-      e.ctrlKey ||
-      e.metaKey ||
-      e.altKey ||
       ![
         'KeyW',
-        'KeyS',
         'KeyA',
+        'KeyS',
         'KeyD',
-        'ArrowLeft',
-        'ArrowRight',
         'ArrowUp',
         'ArrowDown',
+        'ArrowLeft',
+        'ArrowRight',
         'ShiftLeft',
         'ShiftRight',
+        'Space',
       ].includes(e.code)
     )
       return;
     e.preventDefault();
-    e.stopPropagation();
     keys.add(e.code);
   };
   canvas.onkeyup = (e) => keys.delete(e.code);
-  canvas.onblur = () => keys.clear();
+  function stop() {
+    keys.clear();
+    speed = 0;
+    dirty = true;
+  }
+  canvas.onblur = stop;
+  window.addEventListener('blur', stop);
   canvas.onpointerdown = (e) => {
     canvas.focus();
     canvas.setPointerCapture(e.pointerId);
   };
   canvas.onpointermove = (e) => {
-    if (!canvas.hasPointerCapture(e.pointerId)) return;
+    if (!canvas.hasPointerCapture(e.pointerId) || driving()) return;
     p.yaw += e.movementX * 0.005;
     p.pitch = Math.max(-1.3, Math.min(1.3, p.pitch - e.movementY * 0.005));
+    if (campaign) host.room().travel_move(p.x, p.z, p.yaw, p.upstairs, false, 0);
     dirty = true;
   };
-  const held = (code) => Number(keys.has(code));
-  function frame(now) {
-    credit += Math.min(100, now - last) * 0.06;
-    last = now;
-    const x = p.x,
-      z = p.z;
-    while (credit >= 1) {
-      credit--;
-      if (!keys.size) continue;
-      p.yaw += (held('ArrowRight') - held('ArrowLeft')) * 0.035;
-      const forward = held('KeyW') + held('ArrowUp') - held('KeyS') - held('ArrowDown');
-      const side = held('KeyD') - held('KeyA');
+  const deni = world.byId.get('I01');
+  function step() {
+    const forward = Math.sign(held('KeyW') + held('ArrowUp') - held('KeyS') - held('ArrowDown'));
+    const side = held('KeyD') - held('KeyA'),
+      turn = held('ArrowRight') - held('ArrowLeft');
+    let impact = 0;
+    if (driving()) {
+      const i = state.travel.occupied,
+        limit = state.vehicles[i].max / 3.6;
+      const paved = world.onRoad(p.x, p.z);
+      const brake = held('Space') || forward * speed < 0;
+      const desired = brake ? 0 : forward * (forward < 0 ? 4 : limit) * (paved ? 1 : 0.72);
+      const rate = brake ? (paved ? 9 : 6) : forward ? 3.8 : 2.5;
+      speed += Math.sign(desired - speed) * Math.min(rate / 60, Math.abs(desired - speed));
+      const yaw = p.yaw + (Math.sign(side + turn) * Math.max(-1.3, Math.min(1.3, speed * 0.21))) / 60;
+      const sin = Math.sin(yaw),
+        cos = Math.cos(yaw);
+      const x = p.x + (sin * speed) / 60,
+        z = p.z + (cos * speed) / 60;
+      const hit = [-1.32, 0, 1.32].some((offset) => {
+        const a = x + offset * sin,
+          b = z + offset * cos;
+        return world.blocked(a, b, 1.1) || parkedAt(a, b, i, 1.1);
+      });
+      if (hit) {
+        impact = Math.abs(speed) * 3.6;
+        speed = 0;
+      } else Object.assign(p, { x, z, yaw });
+    } else {
+      p.yaw += turn * 0.035;
       const stride =
         (held('ShiftLeft') || held('ShiftRight') ? 10 : 3) / 60 / Math.max(1, Math.hypot(forward, side));
       const sin = Math.sin(p.yaw),
         cos = Math.cos(p.yaw);
-      world.move(p, (forward * sin + side * cos) * stride, (forward * cos - side * sin) * stride);
-      dirty = true;
+      const previousZ = p.z - deni.z;
+      world.move(
+        p,
+        (forward * sin + side * cos) * stride,
+        (forward * cos - side * sin) * stride,
+        (x, z) => parkedAt(x, z),
+      );
+      const dx = Math.abs(p.x - deni.x - 2.15),
+        dz = p.z - deni.z;
+      if (dx < 0.59 && dz >= 2.7 && dz < 3 && previousZ < 2.7) p.upstairs = true;
+      if (dx >= 0.59 || dz < -1.35 || dz >= 2.7) p.stairs = false;
+      else if (previousZ < -1.35 || previousZ >= 2.7 || p.stairs) {
+        p.stairs = true;
+        p.upstairs = false;
+      }
     }
-    if (dirty) {
-      const distance = (s) => Math.hypot(p.x - s.x, p.z - s.z);
-      const near = data.sites.reduce((a, b) => (distance(a) < distance(b) ? a : b));
-      const inside = near.kind === 'home' && Math.abs(p.x - near.x) < 5 && Math.abs(p.z - near.z) < 4;
-      const y = inside ? near.y + 0.19 : world.ground(p.x, p.z);
-      draw(p, y + 1.65);
-      status.textContent =
-        near.id +
-        ' · ' +
-        near.name +
-        ' · ' +
-        Math.round(distance(near)) +
-        ' m · ' +
-        Math.round(y) +
-        ' m ASL · ' +
-        Math.round(((((p.yaw * 180) / Math.PI) % 360) + 360) % 360) +
-        '°' +
-        (inside ? ' — ' + near.detail : '');
-      if (x !== p.x || z !== p.z || relocated) report(p.x, p.z, p.x - x, p.z - z);
-      relocated = false;
-      dirty = false;
+    if (campaign) {
+      try {
+        host.room().travel_move(p.x, p.z, p.yaw, p.upstairs, speed < 0, impact);
+      } catch (error) {
+        message.textContent = String(error);
+        restore();
+      }
+    }
+    dirty = true;
+  }
+  function frame(now) {
+    const elapsed = Math.min(100, now - last);
+    last = now;
+    if (!host.paused()) {
+      credit += elapsed * 0.06;
+      const oldX = p.x,
+        oldZ = p.z;
+      while (credit >= 1) {
+        credit--;
+        if (keys.size || speed) step();
+      }
+      if (dirty) {
+        if (campaign) state = read();
+        const near = nearest(world.sites);
+        const x = p.x - near.x,
+          z = p.z - near.z;
+        const inside = near.room && Math.abs(x) < near.w / 2 && Math.abs(z) < near.d / 2;
+        let ground = inside ? near.y + near.floor : world.ground(p.x, p.z);
+        if (near === deni && inside) {
+          if (p.upstairs) ground = near.y + 3.05;
+          else if (p.stairs && Math.abs(x - 2.15) < 0.59 && z >= -1.35 && z <= 2.7)
+            ground += (2.73 * (z + 1.35)) / 4.05;
+        }
+        draw(
+          p,
+          ground + 1.65,
+          campaign ? state : { ...state, travel: { ...state.travel, occupied: null } },
+        );
+        el('walk-status').textContent = [
+          near.id,
+          near.name,
+          Math.round(distance(near)) + ' m',
+          Math.round(ground) + ' m ASL',
+          Math.round(((((p.yaw * 180) / Math.PI) % 360) + 360) % 360) + '°',
+          inside && near.detail,
+        ]
+          .filter(Boolean)
+          .join(' · ');
+        report(p.x, p.z, p.x - oldX, p.z - oldZ);
+        controls(near);
+        dirty = false;
+      }
     }
     requestAnimationFrame(frame);
   }
   visit();
   requestAnimationFrame(frame);
-  return (x, z) => {
-    p.x = x;
-    p.z = z;
-    relocated = dirty = true;
+  return {
+    restore,
+    reposition(x, z) {
+      if (!campaign) {
+        Object.assign(p, { x, z, upstairs: false });
+        dirty = true;
+      }
+    },
   };
 }

@@ -107,14 +107,15 @@ def _add_all_4_windows(bm, w, d, z_start, floors, fh, mat_frame, mat_sill, mat_g
                                mullions_x=2, mullions_y=2)
 
 
-def _add_doorway(bm, x, y, z0, w, h, mat_frame, mat_leaf, mat_stone, mat_orange, mat_metal, stripe=True, awning=True):
+def _add_doorway(bm, x, y, z0, w, h, mat_frame, mat_leaf, mat_stone, mat_orange, mat_metal, stripe=True, awning=True, opened=False):
     # Concrete stoop + step + side jambs + lintel + recessed leaf + knob + optional awning!
     bm_box(bm, (x, y - 0.58, z0 * 0.5), (w + 0.72, 1.12, max(0.24, z0)), bevel=0.015, segments=1, mat_idx=mat_stone)
     bm_box(bm, (x - w * 0.5 - 0.04, y - 0.04, z0 + h * 0.5), (0.12, 0.22, h + 0.06), bevel=0.006, segments=1, mat_idx=mat_frame)
     bm_box(bm, (x + w * 0.5 + 0.04, y - 0.04, z0 + h * 0.5), (0.12, 0.22, h + 0.06), bevel=0.006, segments=1, mat_idx=mat_frame)
     bm_box(bm, (x, y - 0.06, z0 + h + 0.09), (w + 0.34, 0.26, 0.16), bevel=0.008, segments=1, mat_idx=mat_stone)
-    bm_box(bm, (x, y - 0.02, z0 + h * 0.5), (w - 0.04, 0.10, h - 0.04), bevel=0.005, segments=1, mat_idx=mat_leaf)
-    bm_cyl(bm, (x + w * 0.32, y - 0.10, z0 + 0.96), 0.032, 0.032, 0.05, segments=10, rot=(math.pi / 2, 0, 0), mat_idx=mat_metal)
+    if not opened:
+        bm_box(bm, (x, y - 0.02, z0 + h * 0.5), (w - 0.04, 0.10, h - 0.04), bevel=0.005, segments=1, mat_idx=mat_leaf)
+        bm_cyl(bm, (x + w * 0.32, y - 0.10, z0 + 0.96), 0.032, 0.032, 0.05, segments=10, rot=(math.pi / 2, 0, 0), mat_idx=mat_metal)
     if awning:
         bm_box(bm, (x, y - 0.56, z0 + h + 0.34), (w + 0.92, 1.12, 0.09), rot=(0.24, 0, 0), bevel=0.008, segments=1, mat_idx=mat_frame)
         for sx in (-1, 1):
@@ -570,11 +571,35 @@ def _add_landmark_mesh(lid: str, lname: str, mats, col, idx: int) -> bpy.types.O
     return finalize_bm(bm, f"BLDG_{lid}_{lname}", col, mats, uv_scale=0.45, apply_auto_smooth_angle_deg=35.0)
 
 
-def _add_home_archetype(fname: str, wmat: int, rmat: int, w: float, d: float, h: float, cond: str, mats, col, idx: int) -> bpy.types.Object:
+def _add_home_archetype(fname: str, wmat: int, rmat: int, w: float, d: float, h: float, cond: str, mats, col, idx: int, walkable=False) -> bpy.types.Object:
     bm = bmesh.new()
     eff_wmat = 23 if cond == "Damaged" else wmat
     bm_box(bm, (0, 0, 0.25), (w + 0.48, d + 0.48, 0.50), bevel=0.03, segments=1, mat_idx=5)
-    bm_box(bm, (0, 0, 0.50 + h * 0.5), (w, d, h), bevel=0.04, segments=1, mat_idx=eff_wmat)
+    if walkable:
+        # The overview model is solid. Give the playable ground floor two clear exits.
+        from blender.pipeline.p78_geom import bm_wall_with_openings
+        for side in (-1, 1):
+            y = side * (d / 2 - 0.09)
+            bm_wall_with_openings(bm, (-w/2, y), (w/2, y), 0.5, 0.5+h, 0.18,
+                                  [(w/2, 1.15, 0.5, 2.62)], mat_idx=eff_wmat)
+            bm_box(bm, (side*(w/2-0.09), 0, 0.5+h/2), (0.18, d, h), mat_idx=eff_wmat)
+        bm_box(bm, (0, 0, 3.4), (w, d, 0.18), mat_idx=26)
+        # Bed, pillow, table, evidence tray and shelving leave a clear central aisle.
+        for pos, size, material in [
+            ((-w/2+1, 1, .72), (1.1, 2, .44), 10),
+            ((-w/2+1, 1, 1), (1.1, 2, .16), 0),
+            ((-w/2+1, 1.72, 1.14), (.8, .4, .12), 2),
+            ((w/2-1.2, 1, 1.25), (1.2, .7, .09), 26),
+            ((w/2-1.2, 1, 1.34), (.45, .32, .08), 17),
+        ]:
+            bm_box(bm, pos, size, bevel=.035, segments=2, mat_idx=material)
+        for x in (-.5,.5):
+            for y in (-.26,.26):
+                bm_box(bm, (w/2-1.2+x, 1+y, .86), (.07,.07,.72), mat_idx=10)
+        for level in range(5):
+            bm_box(bm, (-w/2+.39,-1.8,.86+level*.35), (.43,1.6,.06), mat_idx=26)
+    else:
+        bm_box(bm, (0, 0, 0.50 + h * 0.5), (w, d, h), bevel=0.04, segments=1, mat_idx=eff_wmat)
     for sx in (-w * 0.5, w * 0.5):
         for sy in (-d * 0.5, d * 0.5):
             bm_box(bm, (sx, sy, 0.50 + h * 0.5), (0.30, 0.30, h - 0.06), bevel=0.01, segments=1, mat_idx=6)
@@ -599,7 +624,7 @@ def _add_home_archetype(fname: str, wmat: int, rmat: int, w: float, d: float, h:
 
     # Full doorways + ALL 4 facades windowed!
     boarded = (cond == "Damaged")
-    _add_doorway(bm, 0, -d * 0.5 - 0.02, 0.50, 1.15, 2.12, 10, 15 if cond == "Authored" else 11, 4, 17, 12, stripe=(cond == "Adapted"), awning=(cond != "Damaged"))
+    _add_doorway(bm, 0, -d * 0.5 - 0.02, 0.50, 1.15, 2.12, 10, 15 if cond == "Authored" else 11, 4, 17, 12, stripe=(cond == "Adapted"), awning=(cond != "Damaged"), opened=walkable)
     _add_all_4_windows(bm, w, d, 0.50, max(1, int(h / 3.0)), 3.0, 10, 4, 19, 19, cols=2, side_cols=2, seed=idx)
     if boarded:
         for wx in (-w * 0.34, w * 0.34):
@@ -629,7 +654,7 @@ def _add_home_archetype(fname: str, wmat: int, rmat: int, w: float, d: float, h:
     return finalize_bm(bm, f"HOME_{fname}_{cond}", col, mats, uv_scale=0.45, apply_auto_smooth_angle_deg=35.0)
 
 
-def build_catalog(scene: bpy.types.Scene):
+def build_catalog(scene: bpy.types.Scene, *, playable_csv=None):
     p = build_p7_material_palette()
     timber_vert = p.get("wood_post_vert", p["wood_dark"])
     mats = [
@@ -644,7 +669,7 @@ def build_catalog(scene: bpy.types.Scene):
     col_lm = get_col("Landmarks_48_A1_L4", col_root)
     col_hm = get_col("Home_Archetypes_18", col_root)
 
-    loc_csv = ROOT / "docs" / "second-bell" / "Locations.csv"
+    loc_csv = playable_csv or ROOT / "docs" / "second-bell" / "Locations.csv"
     with loc_csv.open(encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
 
@@ -669,12 +694,15 @@ def build_catalog(scene: bpy.types.Scene):
     h_idx = 0
     for fi, (fname, wmat, rmat, w, d, h) in enumerate(families):
         for ci, cond in enumerate(("Authored", "Adapted", "Damaged")):
-            o = _add_home_archetype(fname, wmat, rmat, w, d, h, cond, mats, col_hm, h_idx)
+            o = _add_home_archetype(fname, wmat, rmat, w, d, h, cond, mats, col_hm, h_idx, walkable=bool(playable_csv))
             gx = (h_idx % 9) * 22.0 - 88.0
             gy = -98.0 - (h_idx // 9) * 22.0
             o.location = Vector((gx, gy, 0.0))
             objs.append(o)
             h_idx += 1
+
+    if playable_csv:
+        return objs
 
     # Generate LODs & UCX box collision hull + export sample hero GLB (D4 Master Relay + B2 Lookout!)
     d4_obj = bpy.data.objects["BLDG_D4_Master_relay"]
