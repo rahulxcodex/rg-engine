@@ -1,0 +1,118 @@
+//! Browser adapter. Only public observations cross this boundary.
+use super::*;
+use wasm_bindgen::prelude::*;
+#[wasm_bindgen]
+pub struct Clinic(Room);
+#[wasm_bindgen]
+impl Clinic {
+    pub fn start() -> Self {
+        let mut r = Room::new(1);
+        r.complete(1);
+        r.complete(2);
+        Self(r)
+    }
+    pub fn load(bytes: &[u8]) -> Result<Clinic, JsValue> {
+        Room::restore(1, bytes)
+            .map(Self)
+            .map_err(|_| JsValue::from_str("Incompatible checkpoint"))
+    }
+    pub fn save(&mut self) -> Result<Vec<u8>, JsValue> {
+        self.0
+            .checkpoint(false)
+            .map_err(|_| JsValue::from_str("Wait for the cast or cancel it"))
+    }
+    pub fn bench(&mut self, levels: &[u8], confirm: bool) -> Result<String, JsValue> {
+        let next = ranks(
+            levels
+                .try_into()
+                .map_err(|_| JsValue::from_str("Expected seven ranks"))?,
+        );
+        let p = self
+            .0
+            .preview(next.clone(), true)
+            .map_err(|e| JsValue::from_str(&format!("{e:?}")))?;
+        let left = p.balances().unwrap();
+        if confirm {
+            self.0.refit(next, true).unwrap()
+        }
+        Ok(format!(
+            "{} marks and {} facets left",
+            left[&MARK],
+            left.get(&FACET).unwrap_or(&0)
+        ))
+    }
+    pub fn step(&mut self, command: &str) -> String {
+        let r = &mut self.0;
+        let mut f = Frame::default();
+        f.input.seq = r.actor.now();
+        let mut cue = "";
+        match command {
+            "activate" => f.input.cast = r.progress.selected(),
+            "cancel" => f.input.cancel = true,
+            "next" => {
+                let next = r.progress.selected().unwrap_or_default() + 1;
+                if !r.select(next) {
+                    r.select(KNOCK);
+                }
+            }
+            "horn" => {
+                f.horn = true;
+                cue = "Car horn"
+            }
+            "door" => r.world.door_closed = !r.world.door_closed,
+            "gutter" => {
+                cue = if r.discover(2) {
+                    "Gutter fragment · Hush learned"
+                } else {
+                    "Already collected"
+                }
+            }
+            "sprint" => f.sprint = true,
+            _ => {}
+        }
+        for e in r.tick(f) {
+            cue = match e {
+                Event::Commit { id: KNOCK, .. } => "~ Metal struck",
+                Event::Commit { id: HUSH, .. } => "Quiet steps",
+                Event::Commit { .. } => "Recoil",
+                Event::Cancel(_) => "Cast cancelled",
+                Event::Reject(_) => "Unavailable",
+                _ => cue,
+            }
+        }
+        cue.to_owned()
+    }
+    pub fn view(&self) -> String {
+        let r = &self.0;
+        let id = r.progress.selected().unwrap_or(KNOCK);
+        let a = r.catalog.action(id).unwrap();
+        let (current, held, _) = r.actor.pool(CHARGE).unwrap();
+        let (personal, group) = r.actor.cooldown(&r.catalog, id).unwrap();
+        let now = r.actor.now();
+        let visible: Vec<_> = r
+            .world
+            .walkers
+            .iter()
+            .filter(|w| w.walls == 0 && !r.world.smoke && !r.world.door_closed)
+            .map(|w| {
+                let label = if w.stagger > now {
+                    "Staggered"
+                } else {
+                    match w.goal(now) {
+                        Goal::Pursue => "Pursuing",
+                        Goal::Investigate(_) => "Investigating",
+                        Goal::Idle => "Idle",
+                    }
+                };
+                (w.position, label)
+            })
+            .collect();
+        serde_json::json!({
+            "name":(["Knock","Hush","Recoil"][id as usize-1]),"cost":a.costs[&CHARGE],"charge":current-held,
+            "held":held,"cooldown":personal.max(group),"hush":r.actor.active(HUSH),
+            "reason":r.actor.check(&r.catalog,id,&Input::default()).err().map(|e|format!("{e:?}")),
+            "shape":format!("{:?}",a.shape),"walkers":visible,"car":r.world.point,"closed":r.world.door_closed,
+            "levels":(1..=7).map(|track|r.progress.learned().iter().filter(|&&n|n/10==track).count()).collect::<Vec<_>>()
+        }).to_string()
+    }
+}
