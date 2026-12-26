@@ -73,8 +73,15 @@ impl ValleyWorldState {
         }
         let window = &self.streaming;
         if !window.live.is_disjoint(&window.preview)
-            || !window.live.iter().chain(&window.preview).all(|sector| sector.is_valid())
-            || window.pinned.iter().any(|(sector, _)| !window.live.contains(sector))
+            || !window
+                .live
+                .iter()
+                .chain(&window.preview)
+                .all(|sector| sector.is_valid())
+            || window
+                .pinned
+                .iter()
+                .any(|(sector, _)| !window.live.contains(sector))
         {
             return Err("invalid streaming sectors");
         }

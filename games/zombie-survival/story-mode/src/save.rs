@@ -54,9 +54,13 @@ impl Room {
                 initial.apply_bench(&progress);
                 (initial, rebuilt)
             }
-            (2, Some(saved), Some(valley)) if saved.valid(&progress)
-                && valley.validate().is_ok()
-                && valley.fragments == rebuilt.fragments => (saved, valley),
+            (2, Some(saved), Some(valley))
+                if saved.valid(&progress)
+                    && valley.validate().is_ok()
+                    && valley.fragments == rebuilt.fragments =>
+            {
+                (saved, valley)
+            }
             _ => return Err(Failure::Invalid),
         };
         let mut seen = std::collections::BTreeSet::new();

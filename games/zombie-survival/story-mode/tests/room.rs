@@ -356,10 +356,14 @@ fn no_cast_and_branch_independence() {
 fn room_gear_checkpoint_and_vehicle_hearing() {
     use valley::streaming::{KmCoordKey, SavedCrowd};
     let mut r = Room::new(7);
-    r.update_loadout(|inv, care| inv.pickup("IC08", 1, care)).unwrap();
+    r.update_loadout(|inv, care| inv.pickup("IC08", 1, care))
+        .unwrap();
     assert_eq!(r.progress().capacity(), 6);
     assert!(r.valley.west_road_car.move_battery_to_pa());
-    r.tick(Frame { horn: true, ..Default::default() });
+    r.tick(Frame {
+        horn: true,
+        ..Default::default()
+    });
     assert_eq!(r.world.walkers[1].goal(1), Goal::Idle);
     let mut f = Frame::default();
     f.input.seq = 1;
@@ -379,11 +383,17 @@ fn room_gear_checkpoint_and_vehicle_hearing() {
         last_crossing_tick: r.actor().now(),
     });
     let mut restored = Room::restore(7, &r.checkpoint(false).unwrap()).unwrap();
-    assert_eq!(restored.valley.streaming.saved_crowds, r.valley.streaming.saved_crowds);
+    assert_eq!(
+        restored.valley.streaming.saved_crowds,
+        r.valley.streaming.saved_crowds
+    );
     assert_eq!(restored.valley.west_road_car, r.valley.west_road_car);
     assert_eq!(restored.loadout(), r.loadout());
     wait(&mut restored, 90);
-    assert_eq!((restored.equipped().mag, restored.loadout().count("IC01")), (30, 89));
+    assert_eq!(
+        (restored.equipped().mag, restored.loadout().count("IC01")),
+        (30, 89)
+    );
     let mut f = Frame::default();
     f.input.seq = 3;
     f.input.swap = Some(12);
@@ -398,7 +408,8 @@ fn legacy_bench_migrates_and_bad_loadouts_fail_closed() {
     r.discover(4);
     r.complete(18);
     r.inventory(5, true, 2, 8).unwrap();
-    let mut data: serde_json::Value = serde_json::from_slice(&r.checkpoint(false).unwrap()).unwrap();
+    let mut data: serde_json::Value =
+        serde_json::from_slice(&r.checkpoint(false).unwrap()).unwrap();
     data["loadout"]["inventory"]["p15"]["def_id"] = "missing".into();
     assert!(Room::restore(7, &serde_json::to_vec(&data).unwrap()).is_err());
     data.as_object_mut().unwrap().remove("loadout");

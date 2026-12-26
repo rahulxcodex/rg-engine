@@ -29,7 +29,9 @@ pub fn waypoint_to_anchor(wp: WaypointId) -> Option<AnchorId> {
     let idx = (wp.0 / 10) as usize;
     let num = (wp.0 % 10) as u8;
     let district = *DistrictId::ALL.get(idx)?;
-    (1..=5).contains(&num).then_some(AnchorId::new(district, num))
+    (1..=5)
+        .contains(&num)
+        .then_some(AnchorId::new(district, num))
 }
 
 fn meter_cost(a: Vec3, b: Vec3) -> NonZeroU32 {
@@ -64,10 +66,20 @@ pub fn build_valley_navigation() -> Result<Navigation, NavError> {
         let wb = anchor_to_waypoint(b);
         let cost = meter_cost(positions[&wa], positions[&wb]);
         if seen.insert((wa, wb)) {
-            links.push(Link { from: wa, to: wb, cost, open });
+            links.push(Link {
+                from: wa,
+                to: wb,
+                cost,
+                open,
+            });
         }
         if seen.insert((wb, wa)) {
-            links.push(Link { from: wb, to: wa, cost, open });
+            links.push(Link {
+                from: wb,
+                to: wa,
+                cost,
+                open,
+            });
         }
     };
 
@@ -106,7 +118,10 @@ pub fn unlock_mission_links(nav: &mut Navigation, mission_id: u8) -> Result<usiz
 }
 
 /// Opens a district's `1–3` shortcut link bidirectionally.
-pub fn unlock_district_shortcut(nav: &mut Navigation, district: DistrictId) -> Result<(), NavError> {
+pub fn unlock_district_shortcut(
+    nav: &mut Navigation,
+    district: DistrictId,
+) -> Result<(), NavError> {
     let d = &DISTRICTS[DistrictId::ALL.iter().position(|&x| x == district).unwrap()];
     let wa = anchor_to_waypoint(d.shortcut.0);
     let wb = anchor_to_waypoint(d.shortcut.1);
@@ -143,26 +158,62 @@ pub fn second_bell_fire_mode(weapon_id: &str) -> Option<FireMode> {
         "CoilCarbine" => "coil_carbine",
         "RainlineR18" => "rainline_r18",
         "RescueBow" => "rescue_bow",
-        "PryBar" | "WoodsHatchet" | "DockHook" => return Some(FireMode::MeleeSwing {
-            windup_ticks: 6,
-            active_ticks: 10,
-        }),
+        "PryBar" | "WoodsHatchet" | "DockHook" => {
+            return Some(FireMode::MeleeSwing {
+                windup_ticks: 6,
+                active_ticks: 10,
+            });
+        }
         id => id,
     };
-    crate::weapons::find_weapon(id).map(|def| crate::engine_bridge::engine_fire_mode(def.fire_pattern))
+    crate::weapons::find_weapon(id)
+        .map(|def| crate::engine_bridge::engine_fire_mode(def.fire_pattern))
 }
 
 /// Honest capability matrix comparing `rg-engine` existing crates vs remaining work.
 pub const ENGINE_CAPABILITY_STATUS: &[(&str, &str)] = &[
-    ("AI crowd / waypoint navigation", "AVAILABLE (rg_world::ai::Navigation) — WIRED"),
-    ("Character movement motor", "AVAILABLE (rg_physics::character::MotorSettings) — WIRED"),
-    ("Weapon cadence / fire modes / melee / throwables", "AVAILABLE (rg_equipment) — WIRED"),
-    ("Rigid-body dynamics & contacts", "AVAILABLE (rg_physics::Dynamics via Rapier3D)"),
-    ("Room-portal acoustic hearing", "AVAILABLE (rg_audio::hearing::PortalGraph)"),
-    ("Campaign state / checkpoints / co-op voting", "AVAILABLE (rg_story)"),
-    ("Optical-depth smoke / obscuration", "AVAILABLE (rg_effects)"),
-    ("Wheeled vehicle suspension / tire driving physics", "NOT IN ENGINE — needs vehicle controller on rg_physics::Dynamics"),
-    ("Buoyancy / swimming water physics", "NOT IN ENGINE — needs water volume solver"),
-    ("Live bending grass field shader", "NOT IN ENGINE — needs foliage pass in rg_render"),
-    ("Magnetic shard dust particle VFX", "NOT IN ENGINE — needs particle emitter in rg_render"),
+    (
+        "AI crowd / waypoint navigation",
+        "AVAILABLE (rg_world::ai::Navigation) — WIRED",
+    ),
+    (
+        "Character movement motor",
+        "AVAILABLE (rg_physics::character::MotorSettings) — WIRED",
+    ),
+    (
+        "Weapon cadence / fire modes / melee / throwables",
+        "AVAILABLE (rg_equipment) — WIRED",
+    ),
+    (
+        "Rigid-body dynamics & contacts",
+        "AVAILABLE (rg_physics::Dynamics via Rapier3D)",
+    ),
+    (
+        "Room-portal acoustic hearing",
+        "AVAILABLE (rg_audio::hearing::PortalGraph)",
+    ),
+    (
+        "Campaign state / checkpoints / co-op voting",
+        "AVAILABLE (rg_story)",
+    ),
+    (
+        "Optical-depth smoke / obscuration",
+        "AVAILABLE (rg_effects)",
+    ),
+    (
+        "Wheeled vehicle suspension / tire driving physics",
+        "NOT IN ENGINE — needs vehicle controller on rg_physics::Dynamics",
+    ),
+    (
+        "Buoyancy / swimming water physics",
+        "NOT IN ENGINE — needs water volume solver",
+    ),
+    (
+        "Live bending grass field shader",
+        "NOT IN ENGINE — needs foliage pass in rg_render",
+    ),
+    (
+        "Magnetic shard dust particle VFX",
+        "NOT IN ENGINE — needs particle emitter in rg_render",
+    ),
 ];

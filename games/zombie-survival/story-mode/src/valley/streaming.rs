@@ -27,10 +27,10 @@ impl SectorCoord {
         if !coord.in_bounds() {
             return None;
         }
-        let col = ((coord.east * 1000.0 / SECTOR_SIZE_M).floor() as usize)
-            .min(SECTOR_COLS - 1) as u8;
-        let row = ((coord.north * 1000.0 / SECTOR_SIZE_M).floor() as usize)
-            .min(SECTOR_ROWS - 1) as u8;
+        let col =
+            ((coord.east * 1000.0 / SECTOR_SIZE_M).floor() as usize).min(SECTOR_COLS - 1) as u8;
+        let row =
+            ((coord.north * 1000.0 / SECTOR_SIZE_M).floor() as usize).min(SECTOR_ROWS - 1) as u8;
         Some(Self { col, row })
     }
 
@@ -94,7 +94,10 @@ pub struct StreamingWindow {
 impl StreamingWindow {
     /// Computes the 3 × 3 neighborhood centered on `center` plus up to 2 preview sectors
     /// along the normalized velocity vector `(vx, vy)`.
-    pub fn compute_window(center: KmCoord, velocity_mps: (f64, f64)) -> (BTreeSet<SectorCoord>, BTreeSet<SectorCoord>) {
+    pub fn compute_window(
+        center: KmCoord,
+        velocity_mps: (f64, f64),
+    ) -> (BTreeSet<SectorCoord>, BTreeSet<SectorCoord>) {
         let mut live = BTreeSet::new();
         let mut preview = BTreeSet::new();
         let Some(c) = SectorCoord::from_km(center) else {

@@ -45,7 +45,8 @@ fn all_6_blender_exported_glbs_parse_through_rg_assets() {
     ] {
         let path = format!("{glb_dir}/{fname}");
         let raw = std::fs::read(&path).unwrap_or_else(|e| panic!("failed reading {path}: {e}"));
-        let summary = load_phase1_glb(&raw).unwrap_or_else(|e| panic!("parse_glb failed for {fname}: {e}"));
+        let summary =
+            load_phase1_glb(&raw).unwrap_or_else(|e| panic!("parse_glb failed for {fname}: {e}"));
         assert_eq!(summary.version, 2);
         assert!(summary.has_bin_chunk, "{fname} missing BIN chunk");
         assert!(summary.mesh_count >= 1, "{fname} has no meshes");
@@ -57,11 +58,35 @@ fn all_6_blender_exported_glbs_parse_through_rg_assets() {
             let json: serde_json::Value = serde_json::from_slice(&glb.json_chunk).unwrap();
             let nodes = json["nodes"].as_array().unwrap();
             let root = nodes.iter().position(|n| n["name"] == "root").unwrap();
-            let body = nodes.iter().position(|n| n["name"].as_str().is_some_and(|s| s.ends_with("_Body"))).unwrap();
-            assert!(nodes[root]["children"].as_array().unwrap().contains(&body.into()), "{fname} body detached from recoil");
-            let fire = json["animations"].as_array().unwrap().iter()
-                .find(|clip| clip["name"].as_str().is_some_and(|name| name.ends_with("_fire"))).unwrap();
-            assert!(fire["channels"].as_array().unwrap().iter().any(|ch| ch["target"]["node"] == root), "{fname} fire does not animate root");
+            let body = nodes
+                .iter()
+                .position(|n| n["name"].as_str().is_some_and(|s| s.ends_with("_Body")))
+                .unwrap();
+            assert!(
+                nodes[root]["children"]
+                    .as_array()
+                    .unwrap()
+                    .contains(&body.into()),
+                "{fname} body detached from recoil"
+            );
+            let fire = json["animations"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|clip| {
+                    clip["name"]
+                        .as_str()
+                        .is_some_and(|name| name.ends_with("_fire"))
+                })
+                .unwrap();
+            assert!(
+                fire["channels"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|ch| ch["target"]["node"] == root),
+                "{fname} fire does not animate root"
+            );
             for req in REQUIRED_WEAPON_SOCKETS {
                 assert!(
                     summary.node_names.iter().any(|n| n == req),
@@ -150,7 +175,9 @@ fn engine_cycles_and_bursts_match_the_story_clock() {
         let shots: Vec<_> = (0..=50)
             .filter(|t| {
                 let pressed = presses.contains(t);
-                rig.instance.tick(&rig.def, *t, pressed, pressed, false).is_some()
+                rig.instance
+                    .tick(&rig.def, *t, pressed, pressed, false)
+                    .is_some()
             })
             .collect();
         assert_eq!(shots, expected, "{id}");
@@ -159,8 +186,13 @@ fn engine_cycles_and_bursts_match_the_story_clock() {
 
 #[test]
 fn cover_duration_never_delays_smoke_release() {
-    for kind in [ThrowableKind::Smoke, ThrowableKind::Flash, ThrowableKind::Frag] {
-        let grenade = spawn_story_throwable(1, EntityId::new(1, 1), kind, 5, Vec3::ZERO, Vec3::ZERO);
+    for kind in [
+        ThrowableKind::Smoke,
+        ThrowableKind::Flash,
+        ThrowableKind::Frag,
+    ] {
+        let grenade =
+            spawn_story_throwable(1, EntityId::new(1, 1), kind, 5, Vec3::ZERO, Vec3::ZERO);
         assert_eq!(grenade.detonate_at_tick, 83);
     }
 }

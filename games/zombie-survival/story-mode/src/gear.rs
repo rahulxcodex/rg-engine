@@ -83,14 +83,25 @@ pub struct ResonanceReaderState {
 
 impl ResonanceReaderState {
     /// Records an eligible metal surface inspected while aiming with Rainline R18.
-    pub fn mark_knock_surface(&mut self, now: u64, point: [f32; 2], eligible_metal: bool, visible: bool) {
+    pub fn mark_knock_surface(
+        &mut self,
+        now: u64,
+        point: [f32; 2],
+        eligible_metal: bool,
+        visible: bool,
+    ) {
         if eligible_metal && visible {
             self.knock_mark = Some((point, now.saturating_add(READER_WINDOW_TICKS)));
         }
     }
 
     /// Returns the retained Rainline/Knock mark if still visible, in range, and not lost through a door.
-    pub fn active_knock_mark(&mut self, now: u64, visible: bool, through_door: bool) -> Option<[f32; 2]> {
+    pub fn active_knock_mark(
+        &mut self,
+        now: u64,
+        visible: bool,
+        through_door: bool,
+    ) -> Option<[f32; 2]> {
         if through_door || !visible {
             self.knock_mark = None;
             return None;
@@ -106,7 +117,13 @@ impl ResonanceReaderState {
 
     /// Computes effective walking aim bob multiplier for Snowglass S3.
     /// Halves ordinary walking aim bob while Hush holds; shot/sprint/damage unfolds the leaf.
-    pub fn update_snowglass_leaf(&mut self, hush_active: bool, shot: bool, sprint: bool, damaged: bool) -> f32 {
+    pub fn update_snowglass_leaf(
+        &mut self,
+        hush_active: bool,
+        shot: bool,
+        sprint: bool,
+        damaged: bool,
+    ) -> f32 {
         if shot || sprint || damaged || !hush_active {
             self.snowglass_leaf_folded = false;
             return 1.0;
@@ -132,11 +149,7 @@ impl ResonanceReaderState {
             }
             return 0.8;
         }
-        if has_padded_stock {
-            0.8
-        } else {
-            1.0
-        }
+        if has_padded_stock { 0.8 } else { 1.0 }
     }
 
     /// Clears Kiln Bell window on weapon swap.
@@ -447,7 +460,10 @@ pub fn fit_weapon_part(weapon: &mut WeaponInstance, fitting: FittingId) -> bool 
             true
         }
         FittingSlot::Handling => {
-            if !def.has_handling_socket || weapon.resonance_reader_fitted || weapon.handling_fitting.is_some() {
+            if !def.has_handling_socket
+                || weapon.resonance_reader_fitted
+                || weapon.handling_fitting.is_some()
+            {
                 return false;
             }
             weapon.handling_fitting = Some(fitting.ic_id().to_string());

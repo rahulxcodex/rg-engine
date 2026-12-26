@@ -242,8 +242,10 @@ impl Room {
             events.push(Event::Cancel(id));
         }
         self.resolve_skills(t);
-        if f.horn && self.world.hp > 0
-            && let systems::fleet::HornOutcome::Sounded { radius_m } = self.valley.west_road_car.press_horn()
+        if f.horn
+            && self.world.hp > 0
+            && let systems::fleet::HornOutcome::Sounded { radius_m } =
+                self.valley.west_road_car.press_horn()
         {
             self.world.sound(t, self.world.point, f32::from(radius_m))
         }

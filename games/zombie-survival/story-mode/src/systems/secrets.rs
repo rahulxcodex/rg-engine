@@ -1,6 +1,9 @@
 //! PA speaker network rules, all 12 district secrets, and all 12 easter eggs.
 
-use crate::valley::{AnchorId, DistrictId::{self, *}};
+use crate::valley::{
+    AnchorId,
+    DistrictId::{self, *},
+};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -34,34 +37,166 @@ pub struct EasterEggSpec {
 
 /// All 12 district secrets (A–L).
 pub const SECRETS: [SecretSpec; 12] = [
-    SecretSpec { district: A, anchor: AnchorId::new(A, 2), title: "Thirteenth locker", clue: "Twelve hooks cast thirteen shadows.", solution_and_reward: "Swing the loose hook into the beam and open the wall panel. Find a hand-stitched glove finish." },
-    SecretSpec { district: B, anchor: AnchorId::new(B, 3), title: "Clean room", clue: "A reel label shows a tree with two trunks.", solution_and_reward: "Line up the studio mirrors with the forked pine. Slide out the hidden reel for Ana’s first weather report." },
-    SecretSpec { district: C, anchor: AnchorId::new(C, 2), title: "No room 6", clue: "A guest register skips a number.", solution_and_reward: "Read the floor relief upside down and pull the room 9 trolley. Enter a dry linen cache with a trauma pad." },
-    SecretSpec { district: D, anchor: AnchorId::new(D, 3), title: "A dry note", clue: "One stair rings hollow underfoot.", solution_and_reward: "Read the underside plate from the basket and open its matching inspection door. Unlock the old dam model for the journal." },
-    SecretSpec { district: E, anchor: AnchorId::new(E, 2), title: "Long noon", clue: "Two survey stakes have arrows pointing away from the pit.", solution_and_reward: "Align their sight line at any hour using the lens projection. Lift a stone under the bent pine for a brass sight finish." },
-    SecretSpec { district: F, anchor: AnchorId::new(F, 4), title: "Balcony B", clue: "The usher’s map shows one extra seat.", solution_and_reward: "Fold seat B12 and inspect the ticket underneath. Open the projection booth to view the town before the storm." },
-    SecretSpec { district: G, anchor: AnchorId::new(G, 2), title: "Nobody home", clue: "A switch tag lists the same extension twice.", solution_and_reward: "Connect the two ends through G4. A cupboard clicks open on the landing. Find a tenant’s route map." },
-    SecretSpec { district: H, anchor: AnchorId::new(H, 2), title: "Negative space", clue: "A print block has a backwards tree.", solution_and_reward: "Press it onto a clean scrap and follow the arrow to the pulp bin. Recover a rare copper grip finish." },
-    SecretSpec { district: I, anchor: AnchorId::new(I, 3), title: "Lost wash", clue: "An embroidered shirt has a numbered hem.", solution_and_reward: "Find the matching drum and turn the wheel to the stitched knot. Recover a family photo and 8 tickets." },
-    SecretSpec { district: J, anchor: AnchorId::new(J, 1), title: "Missing loaf", clue: "The baker’s ledger is one loaf short every Thursday.", solution_and_reward: "Weigh the display loaf against a tin. A hidden bread drawer contains the stove’s coffee mug finish." },
-    SecretSpec { district: K, anchor: AnchorId::new(K, 3), title: "Unclaimed", clue: "A suitcase tag names a platform that never opened.", solution_and_reward: "Set the carousel to the rail plan’s dotted spur. Retrieve an unused ticket and a luggage patch." },
-    SecretSpec { district: L, anchor: AnchorId::new(L, 4), title: "Tide clock", clue: "The lock mural shows a fish under a yellow tooth.", solution_and_reward: "Turn the dial until the tooth meets the fish and follow the exposed plank. Find a waterproof field notebook." },
+    SecretSpec {
+        district: A,
+        anchor: AnchorId::new(A, 2),
+        title: "Thirteenth locker",
+        clue: "Twelve hooks cast thirteen shadows.",
+        solution_and_reward: "Swing the loose hook into the beam and open the wall panel. Find a hand-stitched glove finish.",
+    },
+    SecretSpec {
+        district: B,
+        anchor: AnchorId::new(B, 3),
+        title: "Clean room",
+        clue: "A reel label shows a tree with two trunks.",
+        solution_and_reward: "Line up the studio mirrors with the forked pine. Slide out the hidden reel for Ana’s first weather report.",
+    },
+    SecretSpec {
+        district: C,
+        anchor: AnchorId::new(C, 2),
+        title: "No room 6",
+        clue: "A guest register skips a number.",
+        solution_and_reward: "Read the floor relief upside down and pull the room 9 trolley. Enter a dry linen cache with a trauma pad.",
+    },
+    SecretSpec {
+        district: D,
+        anchor: AnchorId::new(D, 3),
+        title: "A dry note",
+        clue: "One stair rings hollow underfoot.",
+        solution_and_reward: "Read the underside plate from the basket and open its matching inspection door. Unlock the old dam model for the journal.",
+    },
+    SecretSpec {
+        district: E,
+        anchor: AnchorId::new(E, 2),
+        title: "Long noon",
+        clue: "Two survey stakes have arrows pointing away from the pit.",
+        solution_and_reward: "Align their sight line at any hour using the lens projection. Lift a stone under the bent pine for a brass sight finish.",
+    },
+    SecretSpec {
+        district: F,
+        anchor: AnchorId::new(F, 4),
+        title: "Balcony B",
+        clue: "The usher’s map shows one extra seat.",
+        solution_and_reward: "Fold seat B12 and inspect the ticket underneath. Open the projection booth to view the town before the storm.",
+    },
+    SecretSpec {
+        district: G,
+        anchor: AnchorId::new(G, 2),
+        title: "Nobody home",
+        clue: "A switch tag lists the same extension twice.",
+        solution_and_reward: "Connect the two ends through G4. A cupboard clicks open on the landing. Find a tenant’s route map.",
+    },
+    SecretSpec {
+        district: H,
+        anchor: AnchorId::new(H, 2),
+        title: "Negative space",
+        clue: "A print block has a backwards tree.",
+        solution_and_reward: "Press it onto a clean scrap and follow the arrow to the pulp bin. Recover a rare copper grip finish.",
+    },
+    SecretSpec {
+        district: I,
+        anchor: AnchorId::new(I, 3),
+        title: "Lost wash",
+        clue: "An embroidered shirt has a numbered hem.",
+        solution_and_reward: "Find the matching drum and turn the wheel to the stitched knot. Recover a family photo and 8 tickets.",
+    },
+    SecretSpec {
+        district: J,
+        anchor: AnchorId::new(J, 1),
+        title: "Missing loaf",
+        clue: "The baker’s ledger is one loaf short every Thursday.",
+        solution_and_reward: "Weigh the display loaf against a tin. A hidden bread drawer contains the stove’s coffee mug finish.",
+    },
+    SecretSpec {
+        district: K,
+        anchor: AnchorId::new(K, 3),
+        title: "Unclaimed",
+        clue: "A suitcase tag names a platform that never opened.",
+        solution_and_reward: "Set the carousel to the rail plan’s dotted spur. Retrieve an unused ticket and a luggage patch.",
+    },
+    SecretSpec {
+        district: L,
+        anchor: AnchorId::new(L, 4),
+        title: "Tide clock",
+        clue: "The lock mural shows a fish under a yellow tooth.",
+        solution_and_reward: "Turn the dial until the tooth meets the fish and follow the exposed plank. Find a waterproof field notebook.",
+    },
 ];
 
 /// All 12 district easter eggs (A–L).
 pub const EASTER_EGGS: [EasterEggSpec; 12] = [
-    EasterEggSpec { district: A, anchor: AnchorId::new(A, 3), trigger: "Straighten three pairs of muddy boots.", payoff: "Tavi quietly turns one pair backward on the next visit." },
-    EasterEggSpec { district: B, anchor: AnchorId::new(B, 2), trigger: "Aim the survey lens at all three weather vanes in a storm.", payoff: "One points down at a handwritten apology from the roofer." },
-    EasterEggSpec { district: C, anchor: AnchorId::new(C, 3), trigger: "Return a rubber duck to the marked high-water line.", payoff: "It floats past the same window in the last storm." },
-    EasterEggSpec { district: D, anchor: AnchorId::new(D, 1), trigger: "Count eight test drums twice without moving them.", payoff: "Rafi writes “still eight” on the test board." },
-    EasterEggSpec { district: E, anchor: AnchorId::new(E, 4), trigger: "Turn both idle handwheels to point at the painted frog.", payoff: "A second painted frog appears on the drain cover." },
-    EasterEggSpec { district: F, anchor: AnchorId::new(F, 3), trigger: "Leave a damp towel on the reserved chair.", payoff: "The baths return it folded into the shape of a boat." },
-    EasterEggSpec { district: G, anchor: AnchorId::new(G, 3), trigger: "Ring the door marked “bell out of order” twice.", payoff: "A hand changes the card to “intermittent.”" },
-    EasterEggSpec { district: H, anchor: AnchorId::new(H, 1), trigger: "Flash a parked truck’s lights at its reflection.", payoff: "The security mirror reveals a tiny painted driver waving." },
-    EasterEggSpec { district: I, anchor: AnchorId::new(I, 2), trigger: "Stand on the quiet pad for exactly five seconds after M08.", payoff: "The dispatcher says “Too early.” A tiny paper helicopter drops from the board." },
-    EasterEggSpec { district: J, anchor: AnchorId::new(J, 2), trigger: "Throw an empty bottle into the sorted glass bin.", payoff: "A handwritten scorecard updates from zero to one." },
-    EasterEggSpec { district: K, anchor: AnchorId::new(K, 4), trigger: "Stamp an empty practice card five times.", payoff: "Bo asks if the card survived all five waves." },
-    EasterEggSpec { district: L, anchor: AnchorId::new(L, 1), trigger: "Sit in the beached skiff and row in place.", payoff: "Ota calls out the shortest crossing on record." },
+    EasterEggSpec {
+        district: A,
+        anchor: AnchorId::new(A, 3),
+        trigger: "Straighten three pairs of muddy boots.",
+        payoff: "Tavi quietly turns one pair backward on the next visit.",
+    },
+    EasterEggSpec {
+        district: B,
+        anchor: AnchorId::new(B, 2),
+        trigger: "Aim the survey lens at all three weather vanes in a storm.",
+        payoff: "One points down at a handwritten apology from the roofer.",
+    },
+    EasterEggSpec {
+        district: C,
+        anchor: AnchorId::new(C, 3),
+        trigger: "Return a rubber duck to the marked high-water line.",
+        payoff: "It floats past the same window in the last storm.",
+    },
+    EasterEggSpec {
+        district: D,
+        anchor: AnchorId::new(D, 1),
+        trigger: "Count eight test drums twice without moving them.",
+        payoff: "Rafi writes “still eight” on the test board.",
+    },
+    EasterEggSpec {
+        district: E,
+        anchor: AnchorId::new(E, 4),
+        trigger: "Turn both idle handwheels to point at the painted frog.",
+        payoff: "A second painted frog appears on the drain cover.",
+    },
+    EasterEggSpec {
+        district: F,
+        anchor: AnchorId::new(F, 3),
+        trigger: "Leave a damp towel on the reserved chair.",
+        payoff: "The baths return it folded into the shape of a boat.",
+    },
+    EasterEggSpec {
+        district: G,
+        anchor: AnchorId::new(G, 3),
+        trigger: "Ring the door marked “bell out of order” twice.",
+        payoff: "A hand changes the card to “intermittent.”",
+    },
+    EasterEggSpec {
+        district: H,
+        anchor: AnchorId::new(H, 1),
+        trigger: "Flash a parked truck’s lights at its reflection.",
+        payoff: "The security mirror reveals a tiny painted driver waving.",
+    },
+    EasterEggSpec {
+        district: I,
+        anchor: AnchorId::new(I, 2),
+        trigger: "Stand on the quiet pad for exactly five seconds after M08.",
+        payoff: "The dispatcher says “Too early.” A tiny paper helicopter drops from the board.",
+    },
+    EasterEggSpec {
+        district: J,
+        anchor: AnchorId::new(J, 2),
+        trigger: "Throw an empty bottle into the sorted glass bin.",
+        payoff: "A handwritten scorecard updates from zero to one.",
+    },
+    EasterEggSpec {
+        district: K,
+        anchor: AnchorId::new(K, 4),
+        trigger: "Stamp an empty practice card five times.",
+        payoff: "Bo asks if the card survived all five waves.",
+    },
+    EasterEggSpec {
+        district: L,
+        anchor: AnchorId::new(L, 1),
+        trigger: "Sit in the beached skiff and row in place.",
+        payoff: "Ota calls out the shortest crossing on record.",
+    },
 ];
 
 /// PA speaker network node state (warm/falling needle, crowd destination preserved).
@@ -175,7 +310,12 @@ impl SecretsState {
     }
 
     /// Triggers a PA node, warming its needle and preserving the last crowd destination.
-    pub fn trigger_pa(&mut self, anchor: AnchorId, crowd_dest: AnchorId, cooldown_ticks: u32) -> bool {
+    pub fn trigger_pa(
+        &mut self,
+        anchor: AnchorId,
+        crowd_dest: AnchorId,
+        cooldown_ticks: u32,
+    ) -> bool {
         let Some(node) = self.pa_nodes.get_mut(&Self::anchor_key(anchor)) else {
             return false;
         };

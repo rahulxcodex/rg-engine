@@ -32,11 +32,19 @@ impl Loadout {
             let Some(def) = find_weapon(&w.def_id) else {
                 return false;
             };
-            let fits = |id: &str, slot| gear::FittingId::from_ic_id(id).is_some_and(|part| part.slot() == slot);
+            let fits = |id: &str, slot| {
+                gear::FittingId::from_ic_id(id).is_some_and(|part| part.slot() == slot)
+            };
             if w.mag > def.mag_capacity
                 || (w.resonance_reader_fitted && !def.accepts_resonance_reader)
-                || w.sight_fitting.as_deref().is_some_and(|id| !def.has_sight_socket || !fits(id, gear::FittingSlot::Sight))
-                || w.handling_fitting.as_deref().is_some_and(|id| !def.has_handling_socket || w.resonance_reader_fitted || !fits(id, gear::FittingSlot::Handling))
+                || w.sight_fitting
+                    .as_deref()
+                    .is_some_and(|id| !def.has_sight_socket || !fits(id, gear::FittingSlot::Sight))
+                || w.handling_fitting.as_deref().is_some_and(|id| {
+                    !def.has_handling_socket
+                        || w.resonance_reader_fitted
+                        || !fits(id, gear::FittingSlot::Handling)
+                })
             {
                 return false;
             }
@@ -71,9 +79,18 @@ impl Loadout {
             && inv.olive_pack == p.pack
             && inv.count("IC02") == u16::from(p.kits)
             && inv.chest.get("IC02").copied().unwrap_or(0) == u16::from(p.chest)
-            && inv.wearables.coat.is_none_or(|w| w.slot() == gear::WearableSlot::Coat)
-            && inv.wearables.boots.is_none_or(|w| w.slot() == gear::WearableSlot::Boots)
-            && inv.wearables.hands.is_none_or(|w| w.slot() == gear::WearableSlot::Hands)
+            && inv
+                .wearables
+                .coat
+                .is_none_or(|w| w.slot() == gear::WearableSlot::Coat)
+            && inv
+                .wearables
+                .boots
+                .is_none_or(|w| w.slot() == gear::WearableSlot::Boots)
+            && inv
+                .wearables
+                .hands
+                .is_none_or(|w| w.slot() == gear::WearableSlot::Hands)
             && inv.tool.condition <= 100
             && inv.items.iter().all(|(id, &n)| {
                 id != "IC08" && atlas::find_pickup(id).is_some() && n <= inv.cap_for(id, care)

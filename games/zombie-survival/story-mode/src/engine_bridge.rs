@@ -31,14 +31,18 @@ pub const TICK_HZ: u32 = 60;
 pub(crate) fn engine_fire_mode(pattern: FirePattern) -> FireMode {
     match pattern {
         FirePattern::Automatic => FireMode::Automatic,
-        FirePattern::Pump | FirePattern::SemiAuto | FirePattern::ManualCycle | FirePattern::FlareSingle => {
-            FireMode::SemiAuto
-        }
+        FirePattern::Pump
+        | FirePattern::SemiAuto
+        | FirePattern::ManualCycle
+        | FirePattern::FlareSingle => FireMode::SemiAuto,
         FirePattern::Burst { count, pause_ticks } => FireMode::Burst {
             count,
             reset_ticks: pause_ticks,
         },
-        FirePattern::PairedBurst { cycle_pause_ticks, pair_gap_ticks } => FireMode::Burst {
+        FirePattern::PairedBurst {
+            cycle_pause_ticks,
+            pair_gap_ticks,
+        } => FireMode::Burst {
             count: 2,
             // RG measures reset from the last shot, Story from the first.
             reset_ticks: cycle_pause_ticks.saturating_sub(pair_gap_ticks),
@@ -217,9 +221,13 @@ pub fn sample_weapon_pellets(
         0.02
     };
     (0..u16::from(def.pellets))
-                .map(|i| {
+        .map(|i| {
             // The S8 has one guaranteed centre pellet and eight spread samples.
-            let spread = if def.id == "s8_breacher" && i == 0 { 0.0 } else { cone };
+            let spread = if def.id == "s8_breacher" && i == 0 {
+                0.0
+            } else {
+                cone
+            };
             sample_pellet_direction(aim_dir, spread, run_seed, actor, shot_occurrence, i)
         })
         .collect()
@@ -249,7 +257,13 @@ pub fn spawn_story_throwable(
 
 /// Predicts a throw preview arc using `rg_equipment::attack::predict_trajectory`.
 pub fn preview_story_throw(origin: Vec3, velocity: Vec3, steps: usize) -> Vec<Vec3> {
-    predict_trajectory(origin, velocity, 9.81, 1.0 / f32::from(TICK_HZ as u16), steps)
+    predict_trajectory(
+        origin,
+        velocity,
+        9.81,
+        1.0 / f32::from(TICK_HZ as u16),
+        steps,
+    )
 }
 
 /// Parsed summary of a GLB v2 asset loaded through `rg_assets::importers::parse_glb`.

@@ -252,7 +252,9 @@ impl Room {
         }
         let water = &mut self.valley.water_weather;
         match id {
-            1 => { self.discover(1); }
+            1 => {
+                self.discover(1);
+            }
             11 => water.complete_m11_lock(),
             18 => water.complete_m18_pump(),
             24 => {
@@ -319,7 +321,10 @@ impl Room {
         r.refit(learned, true)?;
         Ok(r)
     }
-    pub(crate) fn rebuild(slot: Id, p: &Progress) -> Result<(Catalog, systems::ValleyWorldState), Failure> {
+    pub(crate) fn rebuild(
+        slot: Id,
+        p: &Progress,
+    ) -> Result<(Catalog, systems::ValleyWorldState), Failure> {
         let mut r = Self::new(slot);
         for &id in &p.sites {
             if !r.discover(id) {
