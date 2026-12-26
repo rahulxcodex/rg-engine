@@ -236,11 +236,31 @@ function renderValley() {
   el('valley-details').textContent = 'Landmarks: ' + v.landmarks.map(l => l.id + ' (' + l.distance_m + ' m' + (l.refuge ? ', refuge' : '') + ')').join(', ') +
     ' | Homes: ' + v.homes.map(h => h.id + ' ' + h.household + ' (' + h.condition + ', ' + h.distance_m + ' m)').join(', ');
 }
+let reposition;
+el('walk-open').onclick = async function() {
+  this.disabled = true;
+  try {
+    const {openWalk} = await import('./valley.js');
+    el('walk').hidden = false;
+    reposition = openWalk(el('walk-view'), JSON.parse(room.valley_scene()), (x,z,dx,dz) => {
+      vEast = x/1000;
+      vNorth = z/1000;
+      vVx = Math.sign(dx)*3;
+      vVy = Math.sign(dz)*3;
+      renderValley();
+    });
+    this.hidden = true;
+  } catch (error) {
+    console.error(error);
+    el('walk').hidden = true;
+    this.textContent = '3D unavailable · use sector controls';
+  }
+};
 if (el('valley-controls')) {
   for (const [label, de, dn] of [['North +250m',0,0.25],['South -250m',0,-0.25],['East +250m',0.25,0],['West -250m',-0.25,0]]) {
     const b = document.createElement('button');
     b.textContent = label;
-    b.onclick = () => { vEast = Math.min(8, Math.max(0, vEast + de)); vNorth = Math.min(6, Math.max(0, vNorth + dn)); vVx = de * 12; vVy = dn * 12; renderValley(); };
+    b.onclick = () => { vEast = Math.min(8, Math.max(0, vEast + de)); vNorth = Math.min(6, Math.max(0, vNorth + dn)); vVx = de * 12; vVy = dn * 12; reposition?.(vEast*1000,vNorth*1000); renderValley(); };
     el('valley-controls').append(b, ' ');
   }
   renderValley();

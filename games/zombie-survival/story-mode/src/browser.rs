@@ -581,6 +581,43 @@ impl Clinic {
         .to_string()
     }
 
+    /// Static survey data, sampled once when the 3D walk opens. All units are metres.
+    pub fn valley_scene(&self) -> String {
+        use valley::{KmCoord, VALLEY_HEIGHT_KM, VALLEY_WIDTH_KM};
+        let step = 50;
+        let cols = (VALLEY_WIDTH_KM * 1000.0) as usize / step + 1;
+        let rows = (VALLEY_HEIGHT_KM * 1000.0) as usize / step + 1;
+        let heights: Vec<_> = (0..rows * cols)
+            .map(|i| {
+                systems::terrain::elevation_at(KmCoord {
+                    east: (i % cols * step) as f64 / 1000.0,
+                    north: (i / cols * step) as f64 / 1000.0,
+                }) as f32
+            })
+            .collect();
+        let mut sites = Vec::new();
+        let mut site = |id: String, kind: &str, name: &str, coord: KmCoord, detail: &str| {
+            sites.push(serde_json::json!({
+                "id": id, "kind": kind, "name": name, "detail": detail,
+                "x": coord.east * 1000.0, "z": coord.north * 1000.0
+            }));
+        };
+        let code = |a: AnchorId| format!("{}{}", a.district.code(), a.number);
+        for l in valley::atlas::LANDMARKS {
+            site(code(l.id), "anchor", l.p7_source, l.coord, l.access);
+        }
+        for o in valley::atlas::OUTPOSTS {
+            site(code(o.id), "outpost", o.name, o.coord(), o.feature);
+        }
+        for h in valley::homes::HOMES {
+            site(h.id.into(), "home", h.household, h.coord(), h.evidence);
+        }
+        serde_json::json!({
+            "step": step, "cols": cols, "rows": rows, "heights": heights, "sites": sites
+        })
+        .to_string()
+    }
+
     /// Walkable gray-box Karst Valley sector view around `(east_km, north_km)`.
     pub fn valley_view(&self, east_km: f64, north_km: f64, vx: f64, vy: f64) -> String {
         let coord = valley::KmCoord {

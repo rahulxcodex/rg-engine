@@ -14,7 +14,15 @@ The room uses fixed two-dimensional proxies, a binary shutter, an aim direction 
 
 ## Equipment and valley integration
 
-The room opens with AR-30 30/90, the P15 and the standard M01 supplies. Fire (F) makes a sound at the player, Reload (R) transfers rounds at the seat marker, and Swap weapon (Q) cycles occupied long slots and the permanent P15. These controls exercise ammunition, hearing and hand timing in the reference room. The room has no projectile damage, first-person renderer or drivable valley.
+The room opens with AR-30 30/90, the P15 and the standard M01 supplies. Fire (F) makes a sound at the player, Reload (R) transfers rounds at the seat marker, and Swap weapon (Q) cycles occupied long slots and the permanent P15. These controls exercise ammunition, hearing and hand timing in the reference room. The room has no projectile damage or drivable valley.
+
+### Karst Valley 3D survey
+
+Choose **Enter valley** in the story room. The WebGL 2 view starts south of I01. Walk with WASD, turn with the arrow keys, drag to look and hold Shift to run. Select a site to jump to its approach. Enter a cottage through the south door to read its household evidence. The sector controls still work without WebGL.
+
+The survey samples the Rust elevation field every 50 m across 8 × 6 km. All 72 homes use a provisional single-room shell with wall collision. Amber markers represent 48 landmarks and teal markers represent 12 outposts. Trees, furnishings and markers are decorative. The survey camera is independent of campaign movement, unlocks and saves.
+
+After building Wasm, serve this directory on localhost port 3100 and run `node valley.cjs` with Playwright and Chromium installed. The test checks all cottage entrances and side walls, then walks into I01 and changes districts in Chromium.
 
 Use `Room::update_loadout` for inventory changes. It supplies the current Field Care bonus and commits the bench counters with the inventory. Send site discoveries through `Room::discover` so the progression ledger and empty recesses agree. Call `progress().valley_navigation()` after loading or completing a mission to rebuild the 48-anchor graph in Sector 07 coordinates. District shortcuts still require the host to apply local unlocks.
 
