@@ -9,6 +9,18 @@ pub enum TapSymbol {
     Long,
 }
 
+/// Deterministic target sequences for Inez's `Two taps · I1` rounds (2–5 taps).
+pub const TWO_TAPS_ROUNDS: [&[TapSymbol]; 3] = [
+    &[TapSymbol::Short, TapSymbol::Long],
+    &[TapSymbol::Short, TapSymbol::Short, TapSymbol::Long],
+    &[
+        TapSymbol::Long,
+        TapSymbol::Short,
+        TapSymbol::Long,
+        TapSymbol::Short,
+    ],
+];
+
 /// State machine for `Two taps · I1` (opponent: Inez).
 /// Rules: Repeat a sequence of 2–5 long/short taps (by timing or matching symbols).
 /// Win 3 rounds before 2 misses.
@@ -18,11 +30,19 @@ pub struct TwoTapsGame {
     pub misses: u8,
     pub cup_decorated: bool,
     pub symbol_mode: bool,
+    #[serde(default)]
+    pub total_match_wins: u32,
 }
 
 impl TwoTapsGame {
     pub fn is_valid_sequence(seq: &[TapSymbol]) -> bool {
         (2..=5).contains(&seq.len())
+    }
+
+    /// Returns the deterministic target sequence for the current round.
+    pub fn current_target(&self) -> &'static [TapSymbol] {
+        let idx = usize::from(self.wins).min(TWO_TAPS_ROUNDS.len() - 1);
+        TWO_TAPS_ROUNDS[idx]
     }
 
     /// Submits an attempt matching `target` against `input`.
@@ -34,6 +54,7 @@ impl TwoTapsGame {
             self.wins = self.wins.saturating_add(1);
             if self.wins >= 3 {
                 self.cup_decorated = true;
+                self.total_match_wins = self.total_match_wins.saturating_add(1);
             }
             true
         } else {
@@ -49,6 +70,22 @@ impl TwoTapsGame {
             Some(false)
         } else {
             None
+        }
+    }
+
+    /// Starts a replay match while preserving the decorated cup and onlooker history.
+    pub fn replay(&mut self) {
+        self.wins = 0;
+        self.misses = 0;
+    }
+
+    /// Distinct onlooker reaction string after first vs later wins.
+    pub fn onlooker_reaction(&self) -> &'static str {
+        match self.total_match_wins {
+            0 => "Inez taps the counter and waits.",
+            1 => "First win · the opening cup gets its painted band.",
+            2 => "A neighbor whistles the same two-tap back from the door.",
+            _ => "Deni grins and counts out the beat on his clipboard.",
         }
     }
 }
@@ -128,6 +165,57 @@ impl ShortLineGame {
             self.practice_card_stamped = true;
         }
         true
+    }
+
+    /// Plays one player move followed by Bo's deterministic counter-move (if the game continues).
+    pub fn play_turn(&mut self, row: usize, col: usize) -> bool {
+        if !self.rotate_tile(row, col) {
+            return false;
+        }
+        if self.outcome().is_none() {
+            let _ = self.bo_move();
+        }
+        true
+    }
+
+    /// Deterministic Bo turn favoring North–South progress.
+    pub fn bo_move(&mut self) -> Option<(usize, usize)> {
+        if self.outcome().is_some() {
+            return None;
+        }
+        // Prefer rotating a tile that doesn't give the player an immediate win; otherwise take first.
+        let mut fallback = (0, 0);
+        for r in 0..3 {
+            for c in 0..3 {
+                let mut probe = self.clone();
+                probe.board[r][c] = probe.board[r][c].rotate_90();
+                if probe.has_north_south_path() {
+                    self.rotate_tile(r, c);
+                    return Some((r, c));
+                }
+                if !probe.has_west_east_path() {
+                    fallback = (r, c);
+                }
+            }
+        }
+        self.rotate_tile(fallback.0, fallback.1);
+        Some(fallback)
+    }
+
+    /// Resets the board for a rematch, keeping `practice_card_stamped` and granting
+    /// first move to the player after a draw.
+    pub fn replay(&mut self) {
+        let first = if self.is_draw() {
+            true
+        } else {
+            self.player_goes_first
+        };
+        let stamped = self.practice_card_stamped;
+        *self = Self {
+            player_goes_first: first,
+            practice_card_stamped: stamped,
+            ..Self::default()
+        };
     }
 
     fn connected(
@@ -212,6 +300,9 @@ impl ShortLineGame {
     }
 }
 
+/// Colored and numbered slip descriptors for `Float test · L2`.
+pub const FLOAT_SLIP_LABELS: [&str; 2] = ["Slip 1 · Ochre", "Slip 2 · Blue"];
+
 /// State machine for `Float test · L2` (opponent: Ota).
 /// Rules: 3 sealed floats, 2 directional gates; guide at least 2 to the matching
 /// colored and numbered slip in one tide cycle (untimed option advances one step per input).
@@ -248,6 +339,18 @@ impl FloatTestGame {
             .count() as u8
     }
 
+    /// Current slip assignment label for float `idx` (0..3).
+    pub fn float_slip_label(&self, idx: usize) -> Option<&'static str> {
+        let slips = [self.gates[0], self.gates[0] ^ self.gates[1], self.gates[1]];
+        let slip = *slips.get(idx)?;
+        Some(FLOAT_SLIP_LABELS[usize::from(slip)])
+    }
+
+    /// Returns the painted skiff name once earned.
+    pub fn skiff_name(&self) -> Option<&'static str> {
+        self.skiff_named.then_some("LOW BELL")
+    }
+
     /// Releases the 3 floats through the current gate configuration and updates win state.
     pub fn run_cycle(&mut self) -> bool {
         let matches = self.routed_matches();
@@ -260,5 +363,11 @@ impl FloatTestGame {
             self.skiff_named = true;
         }
         won
+    }
+
+    /// Resets the tide cycle for replay while preserving the painted skiff name.
+    pub fn replay(&mut self) {
+        self.step = 0;
+        self.matched_floats = 0;
     }
 }

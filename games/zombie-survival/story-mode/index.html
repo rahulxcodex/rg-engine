@@ -4,11 +4,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Second Bell · West Road</title>
 <style>
-body{background:#132225;color:#f6f5ed;font:17px/1.5 system-ui;margin:4vh auto;padding:0 18px;max-width:800px}
-h1,h2{margin:.2em 0}small,output{color:#ffd783}button,input,select{background:#244145;color:inherit;font:inherit;border:1px solid #85a199;padding:.5em;border-radius:5px;touch-action:manipulation}
-button{cursor:pointer;margin:4px 0}button:hover,:focus-visible{outline:2px solid #ffd783}button:first-child{background:#ffd783;color:#132225}
+body{background:#132225;color:#f6f5ed;font:17px/1.5 system-ui;margin:4vh auto;padding:0 18px;max-width:860px}
+h1,h2,h3{margin:.3em 0}small,output{color:#ffd783}button,input,select{background:#244145;color:inherit;font:inherit;border:1px solid #85a199;padding:.45em .65em;border-radius:5px;touch-action:manipulation}
+button{cursor:pointer;margin:3px}button:hover,:focus-visible{outline:2px solid #ffd783}button:first-child{background:#ffd783;color:#132225}
 section{border-top:1px solid #54716e;padding:1em 0;margin-top:1em}
 label{display:inline-block;margin:4px}output{display:block;min-height:1.6em}#street{background:#1d3436;padding:1em}
+details{margin:.5em 0;padding:.4em 0;border-bottom:1px solid #2b474a}
+summary{cursor:pointer;color:#ffd783;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(3,56px);gap:6px;margin:8px 0}
+.mono{font-family:ui-monospace,monospace;font-size:.9em}
 </style>
 <main>
 <small>SECOND BELL / STORY ROOM</small>
@@ -31,6 +35,37 @@ label{display:inline-block;margin:4px}output{display:block;min-height:1.6em}#str
 <div id="levels"></div>
 <button id="compare">Compare</button> <button id="apply">Apply</button>
 <output id="balance"></output>
+</details>
+</section>
+<section id="atlas3">
+<h2>Atlas Phase 3 · Valley Systems</h2>
+<output id="sys-cue" aria-live="polite">Ready</output>
+<details id="p3-terrain"><summary>Terrain &amp; elevations (L2 = 0 m)</summary><div id="sys-terrain" class="mono"></div></details>
+<details id="p3-water"><summary>Water &amp; weather</summary>
+<div id="sys-water"></div>
+<div id="water-controls"></div>
+</details>
+<details id="p3-wildlife"><summary>Wildlife (5 actors)</summary>
+<div id="sys-wildlife"></div>
+<div id="wildlife-controls"></div>
+</details>
+<details id="p3-fleet"><summary>Fleet &amp; West Road hatchback</summary>
+<div id="sys-fleet"></div>
+<div id="fleet-controls"></div>
+</details>
+<details id="p3-fragments"><summary>Fragments R01–R09 (max 8 facets)</summary>
+<div id="sys-fragments"></div>
+<div id="fragment-controls"></div>
+</details>
+<details id="p3-secrets"><summary>PA speakers, secrets &amp; easter eggs</summary>
+<div id="sys-secrets"></div>
+<div id="secrets-controls"></div>
+</details>
+<details id="p3-games"><summary>Three small games (Two taps, Short line, Float test)</summary>
+<div id="sys-games"></div>
+<h3>Two taps · I1</h3><div id="tt-controls"></div>
+<h3>Short line · K4</h3><div id="sl-board" class="grid"></div><div id="sl-controls"></div>
+<h3>Float test · L2</h3><div id="ft-controls"></div>
 </details>
 </section>
 </main>

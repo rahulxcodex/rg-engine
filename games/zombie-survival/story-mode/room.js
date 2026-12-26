@@ -3,7 +3,9 @@ await init();
 let room = Clinic.start(), generation = 0, pending = '', aiming = false, saving = false;
 const el = id => document.getElementById(id);
 const cue = text => { el('cue').textContent = text };
+const sysCue = text => { el('sys-cue').textContent = text };
 const view = () => JSON.parse(room.view());
+const sysView = () => JSON.parse(room.systems_view());
 const bench = el('bench');
 const paused = () => bench.open || document.hidden || saving;
 const actions = [
@@ -65,6 +67,86 @@ bench.ontoggle = () => {
 el('compare').onclick = () => refit(false);
 el('apply').onclick = () => refit(true);
 
+function sysBtn(parent, label, action, arg = '') {
+  const b = document.createElement('button');
+  b.textContent = label;
+  b.onclick = () => { sysCue(room.systems_action(action, arg)); drawSystems(); };
+  parent.append(b, ' ');
+}
+
+// Wire Phase 3 interactive controls once.
+for (const [lbl, a, arg] of [
+  ['Overcast', 'weather_look', 'overcast'], ['Dusk', 'weather_look', 'dusk'],
+  ['Blackout', 'weather_look', 'blackout'], ['Cold morning', 'weather_look', 'cold'],
+  ['Toggle rain', 'weather_rain'], ['Vent F3 steam', 'water_vent_f3'],
+  ['M11 lock', 'water_m11'], ['Step E4 pump', 'water_e4_step'],
+  ['Drain C3 pool', 'water_c3_drain'], ['M24 spill warning', 'water_m24'], ['M39 still lamps', 'water_m39']
+]) sysBtn(el('water-controls'), lbl, a, arg || '');
+
+for (const [lbl, a] of [
+  ['Horn (spook deer)', 'wild_horn'], ['Noise (crows)', 'wild_noise'],
+  ['Cup rhythm (ignore)', 'wild_cup_rhythm'], ['S15 dog w/ Kim', 'wild_s15'], ['Toggle skiff', 'wild_skiff']
+]) sysBtn(el('wildlife-controls'), lbl, a);
+
+for (const [lbl, a] of [
+  ['Take key', 'car_key'], ['Visor photo', 'car_visor'], ['Glovebox', 'car_glovebox'],
+  ['Headlights', 'car_headlights'], ['Swap battery', 'car_battery'], ['Start car', 'car_start'],
+  ['Pry hatch', 'car_pry'], ['Break glass', 'car_glass'], ['Drive 1 km mud', 'car_drive'],
+  ['Collide 40 km/h', 'car_collision'], ['Roll downhill', 'car_roll'], ['Recover turnout', 'car_recover']
+]) sysBtn(el('fleet-controls'), lbl, a);
+
+for (let i = 1; i <= 9; i++) sysBtn(el('fragment-controls'), `R0${i}`, 'frag_collect', String(i));
+
+const distSel = document.createElement('select');
+distSel.id = 'sys-district';
+for (const d of ['A','B','C','D','E','F','G','H','I','J','K','L']) distSel.add(new Option(`District ${d}`, d));
+distSel.value = 'I';
+el('secrets-controls').append(distSel, ' ');
+function sysDistBtn(label, action) {
+  const b = document.createElement('button');
+  b.textContent = label;
+  b.onclick = () => { sysCue(room.systems_action(action, distSel.value)); drawSystems(); };
+  el('secrets-controls').append(b, ' ');
+}
+sysDistBtn('Trigger PA', 'pa_trigger');
+sysDistBtn('Solve/collect secret', 'secret_solve');
+sysDistBtn('Inspect reward card', 'reward_card');
+sysDistBtn('Step egg', 'egg_step');
+sysBtn(el('secrets-controls'), 'Next visit', 'next_visit', '');
+sysBtn(el('secrets-controls'), 'Power -> story bell', 'pa_bell_reject', '');
+
+sysBtn(el('tt-controls'), 'Match round', 'tt_match');
+sysBtn(el('tt-controls'), 'Miss round', 'tt_miss');
+sysBtn(el('tt-controls'), 'Replay', 'tt_replay');
+sysBtn(el('sl-controls'), 'Replay', 'sl_replay');
+sysBtn(el('ft-controls'), 'Toggle Gate 0', 'ft_gate', '0');
+sysBtn(el('ft-controls'), 'Toggle Gate 1', 'ft_gate', '1');
+sysBtn(el('ft-controls'), 'Run cycle', 'ft_run');
+sysBtn(el('ft-controls'), 'Replay', 'ft_replay');
+
+function drawSystems() {
+  const s = sysView();
+  el('sys-terrain').textContent = `Datum L2=${s.terrain.datum_m} m · Gauge=${s.terrain.rail_gauge_m} m · Steep links=${s.terrain.steep_links_needing_viaduct} | ` +
+    s.terrain.districts.map(d => `${d.district}:${d.low_m}-${d.high_m}m`).join(' ');
+  el('sys-water').textContent = `${s.water.look} · rain=${s.water.rain} · spill=${s.water.spill_stage} · F3vent=${s.water.f3_vented} · Llow=${s.water.l_tide_low} · E4=${s.water.e4_stage}/3 · C3drain=${s.water.c3_pool_drained} · LakeFilled=${s.water.lake_vela_filled} · Dlamps=${s.water.d_lamps_on}`;
+  el('sys-wildlife').textContent = `Dog=${s.wildlife.dog_stage} · DeerCleared=${s.wildlife.deer_cleared} · Crows=${s.wildlife.crows_airborne}/3 · Eel=${s.wildlife.eel_stage} · TroutLoops=${s.wildlife.trout_loops} darting=${s.wildlife.trout_darting}`;
+  el('sys-fleet').textContent = `Fleet=${s.fleet.count} (${s.fleet.drivables} drivable) · key=${s.fleet.has_key} · batt=${s.fleet.battery} · fuel=${s.fleet.fuel.toFixed(1)} · dmg=${s.fleet.damage.toFixed(0)}% · heat=${s.fleet.heat.toFixed(0)}% · explosion=${s.fleet.explosion}`;
+  el('sys-fragments').textContent = `Facets=${s.fragments.facets}/${s.fragments.max_facets} · Knock=${s.fragments.knock} · ` +
+    s.fragments.sites.map(f => `${f.id}:${f.collected ? 'EMPTY' : 'READY'}`).join(' ');
+  el('sys-secrets').textContent = `PA nodes=${s.secrets.pa_nodes} · I1 warm=${s.secrets.i1_warm} (${s.secrets.i1_cooling_ticks}t, dest=${s.secrets.i1_last_crowd_dest || '-'}) · secrets=${s.secrets.secrets_solved} solved/${s.secrets.secrets_collected} collected · eggs=${s.secrets.eggs_solved}/12 · TaviBoot=${s.secrets.tavi_turned_boot_backward}`;
+  el('sys-games').textContent = `TwoTaps=${s.minigames.two_taps.wins}W/${s.minigames.two_taps.misses}M cup=${s.minigames.two_taps.cup_decorated} (${s.minigames.two_taps.reaction}) | ShortLine=${s.minigames.short_line.moves}m ${s.minigames.short_line.outcome || 'playing'} first=${s.minigames.short_line.player_goes_first} stamped=${s.minigames.short_line.stamped} | FloatTest=${s.minigames.float_test.matched}/3 step=${s.minigames.float_test.step} gates=${JSON.stringify(s.minigames.float_test.gates)} skiff=${s.minigames.float_test.skiff_name || 'unnamed'}`;
+  const board = el('sl-board');
+  board.innerHTML = '';
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 3; c++) {
+      const b = document.createElement('button');
+      b.textContent = s.minigames.short_line.board[r][c];
+      b.onclick = () => { sysCue(room.systems_action('sl_turn', `${r},${c}`)); drawSystems(); };
+      board.append(b);
+    }
+  }
+}
+
 // One transaction compares the reader's generation and replaces both copies.
 function storage(bytes) {
   return new Promise((resolve,reject) => {
@@ -101,6 +183,7 @@ async function checkpoint(write) {
     }
     if (!write) {
       room.free(); room = restored; pending = ''; aiming = false; bench.open = false;
+      drawSystems();
     } else restored.free();
     generation = data.generation;
     cue(write ? 'Saved' : recovered ? 'Recovered previous checkpoint' : 'Restored');
@@ -130,6 +213,7 @@ function gamepad() {
   }
   held = down;
 }
+drawSystems();
 let last = performance.now(), credit = 0;
 function frame(now) {
   gamepad();
