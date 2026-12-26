@@ -17,6 +17,8 @@ import bmesh
 import bpy
 from mathutils import Euler, Matrix, Vector
 
+from blender.pipeline.glb_materials import normalize_roughness
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BLENDER_ROOT = REPO_ROOT / "blender"
 TEX_DIR = BLENDER_ROOT / "textures"
@@ -1021,6 +1023,7 @@ def export_isolated_glb(
     if len(allowed_actions) > 0:
         kwargs["export_animation_mode"] = "NLA_TRACKS"
     bpy.ops.export_scene.gltf(**kwargs)
+    normalize_roughness(filepath, filepath)
 
 
 def save_blend(filepath: Path, pack_images: bool = False) -> None:

@@ -9,7 +9,7 @@ const assert = require('node:assert/strict');
       const page=await context.newPage();
       page.setDefaultTimeout(5000);
       page.on('pageerror',console.error);
-      await page.goto('http://127.0.0.1:3100/');
+      await page.goto(process.env.CLINIC_URL || 'http://127.0.0.1:3100/');
       await page.getByText('Knock · 20 charge').waitFor();
       return page;
     };

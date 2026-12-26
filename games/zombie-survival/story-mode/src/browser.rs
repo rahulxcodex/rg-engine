@@ -40,9 +40,13 @@ impl Clinic {
             .0
             .preview(next.clone(), true)
             .map_err(|e| JsValue::from_str(&format!("{e:?}")))?;
-        let left = p.balances().unwrap();
+        let left = p
+            .balances()
+            .map_err(|e| JsValue::from_str(&format!("{e:?}")))?;
         if confirm {
-            self.0.refit(next, true).unwrap()
+            self.0
+                .refit(next, true)
+                .map_err(|e| JsValue::from_str(&format!("{e:?}")))?
         }
         Ok(format!(
             "{} marks and {} facets left",
@@ -50,12 +54,48 @@ impl Clinic {
             left.get(&FACET).unwrap_or(&0)
         ))
     }
+    pub fn aim(&mut self, x: f32, y: f32) {
+        self.0.world.aim_at([x, y]);
+    }
+
     pub fn step(&mut self, command: &str) -> String {
         let r = &mut self.0;
         let mut f = Frame::default();
         f.input.seq = r.actor.now();
         let mut cue = "";
         match command {
+            "defend" => {
+                if !r.world.defense.started || r.world.hp == 0 || r.world.walkers.is_empty() {
+                    r.world.start_defense();
+                    cue = "Clear the three walkers";
+                }
+            }
+            "medkit" | "plate" | "wrap" => {
+                use defense::Treatment::*;
+                let item = match command {
+                    "medkit" => Medkit,
+                    "plate" => Plate,
+                    _ => Wrap,
+                };
+                cue = if r.treat(item) {
+                    "Applying · stay safe"
+                } else {
+                    "Treatment unavailable"
+                };
+            }
+            "walk" => f.step_m = Some(7.),
+            "inspect" => {
+                cue = if r.inspect_metal() {
+                    "Metal marked for 3 seconds"
+                } else {
+                    "Aim Rainline with a reader at visible metal"
+                };
+            }
+            "recoil" => {
+                if !r.select(RECOIL) {
+                    cue = "Discover four fragments first";
+                }
+            }
             "activate" => f.input.cast = r.progress.selected(),
             "cancel" => f.input.cancel = true,
             "knock" => {
@@ -82,10 +122,10 @@ impl Clinic {
             }
             "swap" => f.input.swap = Some(12),
             "horn" => {
-                f.horn = true;
                 cue = match r.valley.west_road_car.press_horn() {
                     systems::fleet::HornOutcome::FlatClick => "Battery disconnected",
                     _ => {
+                        f.horn = true;
                         r.valley.wildlife.react_to_horn();
                         "Car horn"
                     }
@@ -94,7 +134,11 @@ impl Clinic {
             "door" => r.world.door_closed = !r.world.door_closed,
             "gutter" => {
                 cue = if r.discover(2) {
-                    "Gutter fragment · Hush learned"
+                    if r.valley.fragments.collected.len() == 2 {
+                        "Gutter fragment · Hush learned"
+                    } else {
+                        "Gutter fragment collected"
+                    }
                 } else {
                     "Already collected"
                 }
@@ -128,7 +172,7 @@ impl Clinic {
             .world
             .walkers
             .iter()
-            .filter(|w| w.walls == 0 && !r.world.smoke && !r.world.door_closed)
+            .filter(|w| r.world.exposed(w))
             .map(|w| {
                 let label = if w.stagger > now {
                     "Staggered"
@@ -154,6 +198,15 @@ impl Clinic {
         let weapon = r.equipped();
         let (ammo, reserve) = r.loadout.reserve();
         serde_json::json!({
+            "aim":r.world.sight(now,r.reader_state().snowglass_leaf_folded),"hp":r.world.hp,"defense":r.world.defense.started,
+            "shield":r.world.defense.shield, "bleeding":r.world.defense.bleeding,
+            "treat":r.world.defense.treatment.map(|(item,due)|format!("{item:?} · {} ticks",due.saturating_sub(now))),
+            "remaining":r.world.walkers.len(),"rain":r.world.rain,
+            "recovering":now < r.world.defense.aim_ready,
+            "bob":if now >= r.world.defense.walking_until {0.} else if r.reader_state().snowglass_leaf_folded {0.5} else {1.},
+            "reader":r.loadout.reader_kind().map(|k|format!("{k:?}")),
+            "marked":r.reader_state().knock_mark.is_some_and(|(_,until)|now<until),
+            "notch":now<r.reader_state().kiln_bell_window_until,
             "weapon":atlas::find_pickup(weapon.def().ic_id).map(|entry|entry.name),
             "magazine":weapon.mag,"reserve":ammo.map(|_|reserve),
             "reloading":weapon.reload != weapons::ReloadState::Idle,
@@ -167,6 +220,15 @@ impl Clinic {
 
     /// Dispatches interactive Phase 3 system actions so every atlas group is reachable in browser.
     pub fn systems_action(&mut self, action: &str, arg: &str) -> String {
+        if action == "training" {
+            for mission in 1..=37 {
+                self.0.complete(mission);
+            }
+            let _ = self
+                .0
+                .update_loadout(|inv, care| inv.pickup("IC24", 12, care));
+            return "Practice progression through M37 · 12 total marks".into();
+        }
         let next_rain = !self.0.valley.water_weather.cosmetic_rain;
         if action == "weather_rain" {
             self.0.world.rain = next_rain;
@@ -405,16 +467,37 @@ impl Clinic {
                 }
             }
             // Minigame 1: Two taps (I1)
-            "tt_match" => {
-                let target = v.two_taps.current_target().to_vec();
-                v.two_taps.submit_round(&target, &target);
-                v.two_taps.onlooker_reaction().into()
+            "tt_submit" => {
+                use systems::minigames::TapSymbol::*;
+                if v.two_taps.outcome().is_some() {
+                    return "Replay to start again".into();
+                }
+                if !(2..=5).contains(&arg.len()) || !arg.bytes().all(|b| matches!(b, b'.' | b'-')) {
+                    return "Enter two to five taps".into();
+                }
+                let input: Vec<_> = arg
+                    .bytes()
+                    .map(|b| if b == b'.' { Short } else { Long })
+                    .collect();
+                if v.two_taps.submit_round(v.two_taps.current_target(), &input) {
+                    v.two_taps.onlooker_reaction().into()
+                } else {
+                    format!("Missed · {}/2 misses", v.two_taps.misses)
+                }
             }
-            "tt_miss" => {
-                let target = v.two_taps.current_target().to_vec();
-                v.two_taps
-                    .submit_round(&target, &[systems::minigames::TapSymbol::Short]);
-                format!("Missed · {}/2 misses", v.two_taps.misses)
+            "ft_step" => {
+                let game = &mut v.float_test;
+                if game.step >= 3 {
+                    return "Replay to start again".into();
+                }
+                let i = usize::from(game.step);
+                let label = game.float_slip_label(i).unwrap_or_default();
+                let target = systems::minigames::FloatTestGame::TARGET_SLIPS[i];
+                game.matched_floats +=
+                    u8::from(label == systems::minigames::FLOAT_SLIP_LABELS[usize::from(target)]);
+                game.step += 1;
+                game.skiff_named |= game.step == 3 && game.matched_floats >= 2;
+                format!("Float {} · {label}", game.step)
             }
             "tt_replay" => {
                 v.two_taps.replay();
@@ -557,6 +640,8 @@ impl Clinic {
             },
             "minigames": {
                 "two_taps": {
+                    "target":v.two_taps.current_target().iter().map(|t| if *t==systems::minigames::TapSymbol::Short {'.'} else {'-'}).collect::<String>(),
+                    "outcome":v.two_taps.outcome(),
                     "wins": v.two_taps.wins,
                     "misses": v.two_taps.misses,
                     "cup_decorated": v.two_taps.cup_decorated,
@@ -582,6 +667,150 @@ impl Clinic {
     }
 
     /// Walkable gray-box Karst Valley sector view around `(east_km, north_km)`.
+    pub fn training_drill(&mut self, drill: &str) -> String {
+        let r = &mut self.0;
+        match drill {
+            "dispatch" => {
+                r.speaker(1, [12., 0.], 18., true);
+                r.speaker(2, [8., 3.], 18., true);
+                let points: Vec<_> = r
+                    .world
+                    .walkers
+                    .iter()
+                    .filter(|w| r.world.exposed(w) && !w.sees)
+                    .map(|w| w.position)
+                    .collect();
+                let Some(radius) = r.radius(1) else {
+                    return "Dispatch 1 required".into();
+                };
+                let route = r
+                    .route(1, &points)
+                    .map_or("Dispatch 2 to preview".to_owned(), |p| {
+                        format!("{} listeners in range", p.len())
+                    });
+                format!("{radius} m · {route}")
+            }
+            "pair" | "delay" => {
+                let mut cells = r.loadout().count("IC24").min(255) as u8;
+                let ids: &[Id] = if drill == "pair" { &[1, 2] } else { &[1] };
+                if r.diversion(ids, true, &mut cells) {
+                    r.loadout
+                        .inventory
+                        .items
+                        .insert("IC24".into(), cells.into());
+                    "Diversion scheduled in five seconds".into()
+                } else {
+                    "Inspect horns, check Dispatch rank, cells and cooldown".into()
+                }
+            }
+            "field" => format!(
+                "Walking wrap {} · injured ally {:?} · kit limit {} · rescue heal queued {}",
+                r.walk_wrapping(),
+                r.ally_call(Some([4., 1.])),
+                r.progress.capacity(),
+                r.rescue()
+            ),
+            "workshop" => format!(
+                "5 m inspection {} · extra scrap {} · camp fitting {} · field repair {}",
+                r.inspect_vehicle(5.),
+                r.dismantle_bonus(100),
+                r.can_fit(true, true),
+                r.can_repair(true, true)
+            ),
+            "footwork" => format!(
+                "Climb {:.1}/100 · dry landing {:.1} m · shallow carry {} · brace and shove {}",
+                r.climb(100.),
+                r.landing(8., true),
+                r.retain_cargo(true),
+                r.brace() && r.free_shove(true)
+            ),
+            _ => "Unknown drill".into(),
+        }
+    }
+    pub fn address_view(&self) -> String {
+        let r = &self.0;
+        let walk = &r.valley.walk;
+        let here = walk.at;
+        let code = |id: AnchorId| format!("{}{}", id.district.code(), id.number);
+        let Some(lm) = valley::atlas::landmark(here) else {
+            return "{}".into();
+        };
+        let homes=valley::homes::HOMES.iter().filter(|h|h.near==here).map(|h|serde_json::json!({
+            "id":h.id,"name":h.household,"evidence":h.evidence,"interaction":h.interaction,"empty":walk.searched.contains(h.id)
+        })).collect::<Vec<_>>();
+        let shard=systems::fragments::FRAGMENT_SITES.iter().find(|f|f.anchor==here).map(|f|serde_json::json!({
+            "id":f.index,"clue":f.clue,"action":f.action,"empty":r.valley.fragments.is_empty_recess(f.index),
+            "hint":(r.actor.now().saturating_sub(walk.arrived)>=1800).then_some(f.return_route)
+        }));
+        serde_json::json!({"id":code(here),"name":valley::atlas::district(here.district).name,
+            "action":lm.action,"east":lm.coord.east,"north":lm.coord.north,"homes":homes,"shard":shard,
+            "time":walk.daylight_seconds,"exits":r.routes().into_iter().map(code).collect::<Vec<_>>(),
+            "cottage":r.valley.cottage_i4.final_tableau()}).to_string()
+    }
+
+    pub fn visit(&mut self, action: &str, arg: &str) -> String {
+        let r = &mut self.0;
+        match action {
+            "walk" => {
+                let Some(dest) = r
+                    .routes()
+                    .into_iter()
+                    .find(|a| format!("{}{}", a.district.code(), a.number) == arg)
+                else {
+                    return "Route unavailable".into();
+                };
+                match r.walk_to(dest) {
+                    Ok(()) => format!("Reached {arg}"),
+                    Err(_) => "Finish the encounter or action first".into(),
+                }
+            }
+            "search" => match r.search_home(arg) {
+                Ok(drop) => format!(
+                    "Found {} × {}",
+                    drop.qty,
+                    atlas::find_pickup(drop.ic_id).map_or(drop.ic_id, |p| p.name)
+                ),
+                Err(e) => format!("Nothing taken · {e:?}"),
+            },
+            "inspect" => {
+                let Some(site) = systems::fragments::FRAGMENT_SITES
+                    .iter()
+                    .find(|s| s.anchor == r.valley.walk.at)
+                else {
+                    return "No fragment here".into();
+                };
+                if r.discover(site.index.into()) {
+                    format!("{} collected", site.id)
+                } else {
+                    "Empty recess".into()
+                }
+            }
+            "cottage" if r.valley.walk.at == AnchorId::new(DistrictId::I, 4) => {
+                use valley::cottage::CottageChoice::*;
+                let choice = match arg {
+                    "knock" => Porch { quiet_knock: true },
+                    "force" => Porch { quiet_knock: false },
+                    "lift" => Kitchen { quiet_ladle: true },
+                    "pull" => Kitchen { quiet_ladle: false },
+                    "lower" => SittingRoom { quiet_volume: true },
+                    "decoy" => SittingRoom {
+                        quiet_volume: false,
+                    },
+                    "avoid" => Stair { quiet_step: true },
+                    "creak" => Stair { quiet_step: false },
+                    "return" => Bedroom { return_meter: true },
+                    "borrow" => Bedroom {
+                        return_meter: false,
+                    },
+                    _ => return "Unknown choice".into(),
+                };
+                r.valley.cottage_i4.apply_choice(choice);
+                format!("Cottage · {arg}")
+            }
+            _ => "Unavailable here".into(),
+        }
+    }
+
     pub fn valley_view(&self, east_km: f64, north_km: f64, vx: f64, vy: f64) -> String {
         let coord = valley::KmCoord {
             east: east_km.clamp(0.0, valley::VALLEY_WIDTH_KM),
@@ -636,6 +865,34 @@ impl Clinic {
         let r = &mut self.0;
         let parts: Vec<&str> = action.split(':').collect();
         let res: Result<String, String> = match parts.as_slice() {
+            ["reader", state @ ("on" | "off")] => {
+                let id = r.equipped().def().id;
+                use gear::ResonanceReaderKind::*;
+                let Some(kind) = [RainlineKnock, SnowglassHush, KilnBellRecoil]
+                    .into_iter()
+                    .find(|k| k.weapon_id() == id)
+                else {
+                    return "Hold Rainline, Snowglass or Kiln Bell first".into();
+                };
+                let slot = r.loadout.selected;
+                r.update_loadout(|inv, care| {
+                    let w = inv
+                        .long_slots
+                        .get_mut(slot)
+                        .and_then(Option::as_mut)
+                        .ok_or(atlas::InventoryError::UnknownItem)?;
+                    if *state == "off" {
+                        gear::remove_resonance_reader(w);
+                    } else if let Some(part) = gear::fit_resonance_reader(w, kind, true, false, 0)
+                        .map_err(|_| atlas::InventoryError::UnknownItem)?
+                    {
+                        inv.pickup(&part, 1, care)?;
+                    }
+                    Ok(())
+                })
+                .map(|_| format!("Reader {state}"))
+                .map_err(|e| format!("{e:?}"))
+            }
             ["pickup", id] => r
                 .update_loadout(|inv, care| inv.pickup(id, 1, care))
                 .map(|_| format!("Picked up {id}"))
@@ -795,6 +1052,7 @@ impl Clinic {
         let inv = r.loadout();
         let register = inv.register_snapshot(care);
         serde_json::json!({
+            "weapons":weapons::WEAPONS.iter().filter(|w|w.occupies_long_slot).map(|w| (w.id,atlas::find_pickup(w.ic_id).map(|p|p.name))).collect::<Vec<_>>(),
             "subject_count": register.len(),
             "total_mass_kg": inv.total_mass_kg(),
             "depot_tickets": inv.depot_tickets,

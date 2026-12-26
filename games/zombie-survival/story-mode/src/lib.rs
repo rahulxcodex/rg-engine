@@ -3,8 +3,10 @@
 pub mod atlas;
 mod build;
 pub mod contracts;
+pub mod defense;
 pub mod dialogue;
 pub mod engine_bridge;
+pub mod exploration;
 pub mod fixtures;
 pub mod gear;
 mod loadout;
@@ -69,6 +71,8 @@ pub struct World {
     pub aim: [f32; 2],
     pub walkers: Vec<Walker>,
     pub hp: u8,
+    #[serde(default)]
+    pub defense: defense::Defense,
 }
 impl Default for World {
     fn default() -> Self {
@@ -81,6 +85,7 @@ impl Default for World {
             point: [12., 0.],
             aim: [1., 0.],
             hp: 100,
+            defense: Default::default(),
             walkers: [[3., 0.], [9., 3.], [14., -2.], [18., 0.]]
                 .into_iter()
                 .enumerate()
@@ -187,12 +192,35 @@ impl Room {
             return vec![];
         }
         let t = self.actor.now();
-        f.input.disabled |= self.world.hp == 0;
+        if let Some((item, _)) = self.world.defense.treatment
+            && (f.input.cancel
+                || f.sprint
+                || (f.step_m.is_some()
+                    && !(matches!(item, defense::Treatment::Wrap) && self.walk_wrapping())))
+        {
+            self.world.defense.treatment = None;
+        }
+        f.input.disabled |= self.world.hp == 0 || self.world.defense.treatment.is_some();
         self.valley.secrets.cool_all_pa(1);
         self.loadout.prepare(t, &mut f.input);
+        let reader = self.loadout.reader_kind();
+        use gear::ResonanceReaderKind::*;
+        let visible = self.world.metal && !self.world.smoke && !self.world.door_closed;
+        let mark = self
+            .loadout
+            .reader
+            .active_knock_mark(t, visible, self.world.door_closed);
+        let aim = self.world.aim;
+        if reader == Some(RainlineKnock)
+            && f.input.cast == Some(KNOCK)
+            && mark == Some(self.world.point)
+        {
+            self.world.aim = self.world.point;
+        }
         let mut events = self
             .actor
             .step(&self.catalog, f.input, &View(&self.world, t));
+        self.world.aim = aim;
         for event in &events {
             match event {
                 Event::Gear(Gear::Swap) => self.loadout.swap(),
@@ -201,6 +229,15 @@ impl Room {
                     if let Some(shot) = self.loadout.fire(t) {
                         self.actor.end(HUSH);
                         self.world.sound(t, [0.; 2], shot.noise_m);
+                        self.world
+                            .hit(shot, t, self.loadout.reader.snowglass_leaf_folded);
+                        let padded = self.equipped().handling_fitting.as_deref() == Some("IC45");
+                        let factor = self
+                            .loadout
+                            .reader
+                            .consume_kiln_bell_recovery_factor(t, padded);
+                        // Sight recovery is independent of cycling, hand ownership and cooldowns.
+                        self.world.defense.aim_ready = t.saturating_add((15. * factor) as Tick);
                     }
                 }
                 Event::Commit {
@@ -227,6 +264,12 @@ impl Room {
                                 duration,
                                 resistance,
                             } => {
+                                if *id == RECOIL
+                                    && !targets.is_empty()
+                                    && reader == Some(KilnBellRecoil)
+                                {
+                                    self.loadout.reader.record_kiln_bell_stagger(t, false);
+                                }
                                 for a in &mut self.world.walkers {
                                     if targets.iter().any(|c| c.entity == a.id) {
                                         a.stagger = t + duration;
@@ -241,7 +284,8 @@ impl Room {
                 _ => {}
             }
         }
-        self.world.hp = self.world.hp.saturating_sub(f.injury);
+        f.injury = f.injury.saturating_add(self.world.advance_defense(t));
+        self.resolve_treatment(f.injury);
         if f.sprint || f.injury > 0 {
             self.actor.end(HUSH)
         }
@@ -250,6 +294,12 @@ impl Room {
         {
             events.push(Event::Cancel(id));
         }
+        self.loadout.reader.update_snowglass_leaf(
+            self.loadout.reader_kind() == Some(SnowglassHush) && self.actor.active(HUSH) > 0,
+            false,
+            false,
+            false,
+        );
         self.resolve_skills(t);
         if f.horn
             && self.world.hp > 0
@@ -259,6 +309,7 @@ impl Room {
             self.world.sound(t, self.world.point, f32::from(radius_m))
         }
         if let Some(m) = f.step_m {
+            self.world.defense.walking_until = t.saturating_add(30);
             self.world
                 .sound(t, [0.; 2], m * self.actor.factor_at(&self.catalog, STEP, t))
         }

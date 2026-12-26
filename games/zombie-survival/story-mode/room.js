@@ -1,4 +1,5 @@
 import init, {Clinic, MissionHost} from './pkg/second_bell.js';
+import {aimPoint, street} from './street.js';
 await init();
 let room = Clinic.start(), generation = 0, pending = '', aiming = false, saving = false;
 const el = id => document.getElementById(id);
@@ -12,7 +13,8 @@ const actions = [
   ['activate','Activate','v'], ['next','Next','x'], ['confirm','Confirm','c'],
   ['cancel','Cancel','Escape'], ['horn','Horn','h'], ['door','Toggle door','d'],
   ['fire','Fire','f'], ['reload','Reload','r'], ['swap','Swap weapon','q'],
-  ['knock','Select Knock','1'], ['hush','Select Hush','2'], ['gutter','Inspect gutter','g'], ['sprint','Sprint','s']
+  ['knock','Select Knock','1'], ['hush','Select Hush','2'], ['gutter','Inspect gutter','g'], ['sprint','Sprint','s'], ['recoil','Select Recoil','3'], ['inspect','Inspect metal','i'], ['walk','Walk','w'],
+  ['medkit','Medkit','m'], ['plate','Armor plate','p'], ['wrap','Wrap','b']
 ];
 function command(name) {
   if (paused()) return;
@@ -31,7 +33,7 @@ for (const action of actions) {
   const button = document.createElement('button');
   button.textContent = label;
   button.onclick = () => command(name);
-  el('controls').append(button,' ');
+  el(['fire','reload','activate'].includes(name)?'quick':'controls').append(button,' ');
   const field = document.createElement('label');
   const input = document.createElement('input');
   input.value = key; input.size = 6; input.readOnly = true;
@@ -44,7 +46,7 @@ for (const action of actions) {
   el('keys').append(field);
 }
 window.addEventListener('keydown', e => {
-  if (e.repeat || e.target.matches('input,select') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.repeat || e.target.matches('input,select,textarea,[contenteditable]') || e.ctrlKey || e.metaKey || e.altKey) return;
   const action = actions.find(a => a[2] === e.key);
   if (action) { e.preventDefault(); command(action[0]); }
 });
@@ -55,7 +57,16 @@ const levels = ['Knock','Hush','Recoil','Dispatch','Field care','Workshop','Foot
   label.append(name+' ',select); el('levels').append(label);
   return select;
 });
+const benefits = [
+  ['18 m reach','270 tick cooldown'],['420 ticks quiet','25 charge'],['5 m reach','25 m crack'],
+  ['Speaker radius','Crowd preview','Delay relay 5 s','Pair horns'],
+  ['Walk while wrapping','Ally callouts','Extra kit','Heal 10 on rescue'],
+  ['Inspect at 5 m','Extra scrap','Camp fitting','Field repair'],
+  ['15% less climb drain','Quiet dry landing','Shallow carry','Free shove after brace']
+];
+for (const select of levels) select.onchange = () => refit(false);
 function refit(confirm) {
+  el('benefits').textContent = levels.flatMap((s,i)=>benefits[i].slice(0,Number(s.value))).join(' · ');
   try {
     el('balance').textContent = room.bench(Uint8Array.from(levels,s => Number(s.value)),confirm);
   } catch (e) { el('balance').textContent = String(e); }
@@ -65,12 +76,63 @@ bench.ontoggle = () => {
   if (bench.open) { view().levels.forEach((n,i)=>levels[i].value=n); refit(false); }
 };
 el('compare').onclick = () => refit(false);
-el('apply').onclick = () => refit(true);
+el('apply').onclick = () => { refit(true); refreshInventory(); };
+let original = null;
+for (const [action,label] of Object.entries({
+  dispatch:'Inspect horns',delay:'Delay one horn',pair:'Pair horns',
+  field:'Rescue ally',workshop:'Inspect and dismantle',footwork:'Climb, land and brace'
+})) {
+  const button = document.createElement('button');
+  button.textContent = label;
+  button.onclick = () => {
+    if (!original || paused()) return;
+    el('drill-result').textContent = room.training_drill(action);
+    refreshInventory();
+  };
+  el('drills').append(button);
+}
+el('practice').onclick = () => {
+  if (saving) return;
+  if (original) { room.free(); room = original; original = null; }
+  else {
+    original = room; room = Clinic.start();
+    room.systems_action('training','');
+    if (!el('hunt').checked) {
+      for(let i=2;i<=9;i++) room.systems_action('frag_collect',String(i));
+    }
+  }
+  el('hunt').disabled = Boolean(original);
+  el('training').hidden = !original;
+  el('drill-result').textContent = '';
+  taps='';
+  el('save').disabled = el('load').disabled = Boolean(original);
+  el('practice').textContent = original ? 'Return to your room' : 'Try all ranks in a separate practice room';
+  view().levels.forEach((n,i)=>levels[i].value=n);
+  refit(false); refreshInventory(); drawSystems(); showAddress(true); draw();
+  el('fit-result').textContent = '';
+  cue(original ? 'Practice · saves disabled' : 'Returned');
+};
+const road = el('road');
+road.onclick = e => { if (!paused()) room.aim(...aimPoint(road,e)); };
+el('metal').onclick = () => { if (!paused()) room.aim(...view().car); };
+let target = 0;
+el('target').onclick = () => {
+  const visible = view().walkers;
+  if (!paused() && visible.length) room.aim(...visible[target++ % visible.length][0]);
+};
+el('defend').onclick = () => { target=0; command('defend'); };
+for (const [id,name] of JSON.parse(room.inv_view()).weapons) el('armory').add(new Option(name,id));
+for (const id of ['equip','reader-on','reader-off']) el(id).onclick = () => {
+  if (saving) return;
+  const action = id==='equip' ? 'equip:'+el('armory').value : id.replace('-',':');
+  el('fit-result').textContent = room.inv_action(action);
+  refreshInventory(); draw();
+};
 
 function sysBtn(parent, label, action, arg = '') {
   const b = document.createElement('button');
   b.textContent = label;
-  b.onclick = () => { sysCue(room.systems_action(action, arg)); drawSystems(); };
+  b.onclick = () => { if (paused()) return; if (action==='tt_replay') taps=''; sysCue(room.systems_action(action, arg)); drawSystems(); };
   parent.append(b, ' ');
 }
 
@@ -105,7 +167,7 @@ el('secrets-controls').append(distSel, ' ');
 function sysDistBtn(label, action) {
   const b = document.createElement('button');
   b.textContent = label;
-  b.onclick = () => { sysCue(room.systems_action(action, distSel.value)); drawSystems(); };
+  b.onclick = () => { if (paused()) return; sysCue(room.systems_action(action, distSel.value)); drawSystems(); };
   el('secrets-controls').append(b, ' ');
 }
 sysDistBtn('Trigger PA', 'pa_trigger');
@@ -115,17 +177,29 @@ sysDistBtn('Step egg', 'egg_step');
 sysBtn(el('secrets-controls'), 'Next visit', 'next_visit', '');
 sysBtn(el('secrets-controls'), 'Power -> story bell', 'pa_bell_reject', '');
 
-sysBtn(el('tt-controls'), 'Match round', 'tt_match');
-sysBtn(el('tt-controls'), 'Miss round', 'tt_miss');
+let taps = '';
+for (const [name,symbol] of [['Short','.'],['Long','-'],['Clear',''],['Submit','submit']]) {
+  const b = document.createElement('button');
+  b.textContent = name;
+  b.onclick = () => {
+    if (paused()) return;
+    if (symbol === 'submit') { sysCue(room.systems_action('tt_submit',taps)); taps=''; }
+    else taps = symbol ? (taps+symbol).slice(0,5) : '';
+    drawSystems();
+  };
+  el('tt-controls').append(b);
+}
 sysBtn(el('tt-controls'), 'Replay', 'tt_replay');
 sysBtn(el('sl-controls'), 'Replay', 'sl_replay');
 sysBtn(el('ft-controls'), 'Toggle Gate 0', 'ft_gate', '0');
 sysBtn(el('ft-controls'), 'Toggle Gate 1', 'ft_gate', '1');
-sysBtn(el('ft-controls'), 'Run cycle', 'ft_run');
+sysBtn(el('ft-controls'), 'Advance one float', 'ft_step');
 sysBtn(el('ft-controls'), 'Replay', 'ft_replay');
 
 function drawSystems() {
   const s = sysView();
+  const round = s.minigames.two_taps;
+  el('sequence').textContent = round.outcome == null ? 'Repeat '+round.target+' · Your taps '+taps : (round.outcome?'Cup decorated':'Two misses · replay');
   el('sys-terrain').textContent = `Datum L2=${s.terrain.datum_m} m · Gauge=${s.terrain.rail_gauge_m} m · Steep links=${s.terrain.steep_links_needing_viaduct} | ` +
     s.terrain.districts.map(d => `${d.district}:${d.low_m}-${d.high_m}m`).join(' ');
   el('sys-water').textContent = `${s.water.look} · rain=${s.water.rain} · spill=${s.water.spill_stage} · F3vent=${s.water.f3_vented} · Llow=${s.water.l_tide_low} · E4=${s.water.e4_stage}/3 · C3drain=${s.water.c3_pool_drained} · LakeFilled=${s.water.lake_vela_filled} · Dlamps=${s.water.d_lamps_on}`;
@@ -136,12 +210,16 @@ function drawSystems() {
   el('sys-secrets').textContent = `PA nodes=${s.secrets.pa_nodes} · I1 warm=${s.secrets.i1_warm} (${s.secrets.i1_cooling_ticks}t, dest=${s.secrets.i1_last_crowd_dest || '-'}) · secrets=${s.secrets.secrets_solved} solved/${s.secrets.secrets_collected} collected · eggs=${s.secrets.eggs_solved}/12 · TaviBoot=${s.secrets.tavi_turned_boot_backward}`;
   el('sys-games').textContent = `TwoTaps=${s.minigames.two_taps.wins}W/${s.minigames.two_taps.misses}M cup=${s.minigames.two_taps.cup_decorated} (${s.minigames.two_taps.reaction}) | ShortLine=${s.minigames.short_line.moves}m ${s.minigames.short_line.outcome || 'playing'} first=${s.minigames.short_line.player_goes_first} stamped=${s.minigames.short_line.stamped} | FloatTest=${s.minigames.float_test.matched}/3 step=${s.minigames.float_test.step} gates=${JSON.stringify(s.minigames.float_test.gates)} skiff=${s.minigames.float_test.skiff_name || 'unnamed'}`;
   const board = el('sl-board');
+  if (board.dataset.state === JSON.stringify(s.minigames.short_line.board)) return;
+  board.dataset.state = JSON.stringify(s.minigames.short_line.board);
   board.innerHTML = '';
   for (let r = 0; r < 3; r++) {
     for (let c = 0; c < 3; c++) {
       const b = document.createElement('button');
-      b.textContent = s.minigames.short_line.board[r][c];
-      b.onclick = () => { sysCue(room.systems_action('sl_turn', `${r},${c}`)); drawSystems(); };
+      const tile = s.minigames.short_line.board[r][c];
+      b.textContent = {NE:'└',ES:'┌',SW:'┐',WN:'┘'}[tile];
+      b.setAttribute('aria-label', 'Row '+(r+1)+' column '+(c+1)+' '+tile);
+      b.onclick = () => { if (paused()) return; sysCue(room.systems_action('sl_turn', `${r},${c}`)); drawSystems(); };
       board.append(b);
     }
   }
@@ -170,7 +248,7 @@ function storage(bytes) {
   });
 }
 async function checkpoint(write) {
-  if (saving) return;
+  if (saving || original) return;
   saving = true;
   try {
     const data = await storage(write ? room.save() : null);
@@ -182,8 +260,8 @@ async function checkpoint(write) {
       restored = Clinic.load(data.previous); recovered = true;
     }
     if (!write) {
-      room.free(); room = restored; pending = ''; aiming = false; bench.open = false;
-      drawSystems();
+      room.free(); room = restored; taps=''; pending = ''; aiming = false; bench.open = false;
+      drawSystems(); refreshInventory(); showAddress(true); draw();
     } else restored.free();
     generation = data.generation;
     cue(write ? 'Saved' : recovered ? 'Recovered previous checkpoint' : 'Restored');
@@ -194,13 +272,17 @@ el('save').onclick = () => checkpoint(true);
 el('load').onclick = () => checkpoint(false);
 function draw() {
   const v = view();
-  el('street').textContent = v.closed ? 'Door closed' :
-    'Parked car · ' + v.car[0] + ' m   /   ' + v.walkers.map(([p,g])=>p[0]+' m · '+g).join('   /   ');
+  street(road,v);
+  el('defend').disabled = v.defense && v.hp>0 && v.remaining>0;
+  el('defend').textContent = v.defense ? 'Restart defense' : 'Start defense';
+  el('street').textContent = (v.closed ? 'Door closed · ' :
+    'Parked car · ' + v.car[0] + ' m   /   ') + v.walkers.map(([p,g])=>p[0]+' m · '+g).join('   /   ');
   el('weapon').textContent = v.weapon + ' · ' + v.magazine + ' / ' + (v.reserve ?? '∞') +
     (v.reloading ? ' · Reloading' : '');
   el('power').textContent = v.name + ' · ' + v.cost + ' charge';
-  el('state').textContent = v.charge+' available · '+v.held+' held · '+(v.reason || 'Ready')+
-    ' · '+(v.cooldown/60).toFixed(1)+' s cooldown · '+(v.hush/60).toFixed(1)+' s quiet';
+  el('state').textContent = v.charge+' available · '+v.held+' held · '+(v.treat || v.reason || 'Ready')+
+    ' · '+(v.cooldown/60).toFixed(1)+' s cooldown · '+(v.hush/60).toFixed(1)+' s quiet'+
+    ' · Shield '+v.shield+(v.bleeding?' · Bleeding':'')+(v.marked?' · Metal marked':'')+(v.notch?' · Recovery primed':'')+(v.bob?' · Walk bob ×'+v.bob:'');
 }
 let held = new Set();
 function gamepad() {
@@ -245,6 +327,47 @@ if (el('valley-controls')) {
   }
   renderValley();
 }
+let addressKey = '';
+function showAddress(force=false) {
+  const a = JSON.parse(room.address_view());
+  const key = JSON.stringify(a);
+  if (!force && key === addressKey) return;
+  addressKey = key;
+  const panel = el('local');
+  panel.replaceChildren();
+  const line = text => { const p = document.createElement('p'); p.textContent = text; panel.append(p); };
+  function add(label,action,arg='') {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.onclick = () => {
+      if (paused()) return;
+      el('visit-result').textContent = room.visit(action,arg);
+      showAddress(true); drawSystems(); refreshInventory();
+    };
+    panel.append(b);
+  }
+  vEast = a.east; vNorth = a.north; renderValley();
+  line(a.id+' · '+a.name+' · '+Math.floor(a.time/60)+' min walked · '+a.action);
+  for(const id of a.exits) add('Walk to '+id,'walk',id);
+  if(a.shard) {
+    line('R0'+a.shard.id+' · '+(a.shard.empty?'Empty recess':a.shard.clue));
+    if(!a.shard.empty) {
+      add(a.shard.action,'inspect');
+      if(a.shard.hint) line(a.shard.hint);
+    }
+  }
+  for(const h of a.homes) {
+    line(h.id+' · '+h.name+' — '+h.evidence+' '+h.interaction);
+    if(h.empty) line('Kitchen searched');
+    else add('Search '+h.id,'search',h.id);
+    if(h.id==='I01') {
+      for(const [arg,label] of Object.entries({knock:'Knock twice',force:'Force door',lift:'Lift ladle',pull:'Pull drawer',lower:'Lower radio',decoy:'Leave radio high',avoid:'Avoid tread',creak:'Creak stair',return:'Return meter',borrow:'Borrow meter'})) add(label,'cottage',arg);
+      line((a.cottage.door_needs_repair?'Broken latch':'Latch intact')+' · '+(a.cottage.handwritten_iou?'Meter borrowed':'Meter in case'));
+    }
+  }
+}
+showAddress();
+
 const invActions = [
   ['pickup:IC08','Pick up Pack (IC08)'],['pickup:IC21','+Cloth'],['pickup:IC20','+Scrap'],['pickup:IC22','+Resin'],
   ['store:IC02','Store Medkit'],['withdraw:IC02','Withdraw Medkit'],
@@ -268,6 +391,7 @@ if (el('inv-actions')) {
     const b = document.createElement('button');
     b.textContent = label;
     b.onclick = () => {
+      if (paused()) return;
       el('inv-cue').textContent = room.inv_action(cmd);
       refreshInventory();
     };
@@ -275,17 +399,23 @@ if (el('inv-actions')) {
   }
   refreshInventory();
 }
-let last = performance.now(), credit = 0;
+let systemsTime = 0, last = performance.now(), credit = 0;
 function frame(now) {
   gamepad();
   if (!paused()) {
-    credit += (now-last)*60;
+    credit += Math.min(now-last,250)*60;
     while (credit>=1000) {
       const message = room.step(pending);
+      if (pending === 'horn' || pending === 'gutter') drawSystems();
       pending = ''; credit -= 1000;
       if (message) cue(message);
     }
     draw();
+  }
+  if (!paused() && now - systemsTime >= 500) {
+    systemsTime = now; showAddress();
+    if (document.querySelector('#atlas3 details[open]')) drawSystems();
+    if (el('register-list').parentElement.open) refreshInventory();
   }
   last = now;
   requestAnimationFrame(frame);

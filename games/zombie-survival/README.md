@@ -19,6 +19,10 @@ Open `target/Deadzone.html` or serve `web/outbreak/dist/`. These are browser ins
 
 The [browser client](web/outbreak/) builds the [outbreak WebAssembly example](../../engine/crates/modes/examples/outbreak.rs) from the workspace. It calls the existing [rg-modes survival rules](../../engine/crates/modes/src/survival.rs) for the 60 Hz run. The client still owns the scene, movement, aiming, hit detection, steering and presentation. The two Rust files stay together as the existing engine example until a dedicated game host is introduced. No proposed campaign service is wired into that example.
 
+## Try Second Bell
+
+Build the [West Road prototype](story-mode/README.md) separately for the Atlas controls, training bench and clinic defense. Its progression and checkpoint stay independent of the survival game.
+
 ## Plan the campaign
 
 The [Story Mode planning folder](story-mode/plan/) collects the master book, the map and three five-stage plans covering mode systems, main quests and side quests.

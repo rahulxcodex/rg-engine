@@ -23,6 +23,8 @@ use wildlife::WildlifeState;
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct ValleyWorldState {
     pub schema: u32,
+    #[serde(default)]
+    pub walk: crate::exploration::Exploration,
     pub streaming: StreamingWindow,
     pub cottage_i4: CottageState,
     pub water_weather: WaterWeatherState,
@@ -67,6 +69,15 @@ impl ValleyWorldState {
     pub(crate) fn validate(&self) -> Result<(), &'static str> {
         if self.schema != Self::CURRENT_SCHEMA {
             return Err("unsupported valley state schema");
+        }
+        if crate::valley::atlas::landmark(self.walk.at).is_none()
+            || self
+                .walk
+                .searched
+                .iter()
+                .any(|id| crate::valley::homes::home(id).is_none())
+        {
+            return Err("invalid address");
         }
         let mut hunt = FragmentHuntState::default();
         for &id in &self.fragments.collected {

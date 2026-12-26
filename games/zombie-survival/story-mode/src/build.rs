@@ -285,6 +285,7 @@ impl Room {
     pub fn preview(&self, next: Build, rested: bool) -> Result<Progress, Failure> {
         if !rested
             || self.progress.frozen
+            || self.world.defense.treatment.is_some()
             || self.actor.winding().is_some()
             || self.actor.recovery() > 0
             || self.actor.active(HUSH) > 0

@@ -7,7 +7,9 @@ use weapons::{AmmoPool, ReloadState, WeaponInstance, find_weapon};
 pub(crate) struct Loadout {
     pub inventory: Inventory,
     // Slots 0 and 1 are long guns. Slot 2 is always the P15.
-    selected: usize,
+    pub(super) selected: usize,
+    #[serde(default)]
+    pub reader: gear::ResonanceReaderState,
 }
 
 impl Loadout {
@@ -15,6 +17,7 @@ impl Loadout {
         Self {
             inventory: Inventory::standard_m01_start(),
             selected: 0,
+            reader: Default::default(),
         }
     }
 
@@ -106,7 +109,16 @@ impl Loadout {
             .unwrap_or(&mut self.inventory.p15)
     }
 
+    pub fn reader_kind(&self) -> Option<gear::ResonanceReaderKind> {
+        use gear::ResonanceReaderKind::*;
+        let w = self.weapon();
+        [RainlineKnock, SnowglassHush, KilnBellRecoil]
+            .into_iter()
+            .find(|k| w.resonance_reader_fitted && k.weapon_id() == w.def_id)
+    }
+
     pub fn swap(&mut self) {
+        self.reader = Default::default();
         self.held().cancel_reload();
         loop {
             self.selected = (self.selected + 1) % 3;
@@ -168,6 +180,34 @@ impl Room {
         &self.loadout.inventory
     }
 
+    pub fn reader_state(&self) -> &gear::ResonanceReaderState {
+        &self.loadout.reader
+    }
+
+    pub fn inspect_metal(&mut self) -> bool {
+        if self.loadout.reader_kind() != Some(gear::ResonanceReaderKind::RainlineKnock) {
+            return false;
+        }
+        let w = &self.world;
+        let Some(action) = self.catalog.action(KNOCK) else {
+            return false;
+        };
+        let Shape::Surface { meters } = action.shape else {
+            return false;
+        };
+        if !View(w, self.actor.now())
+            .query(action.shape, None)
+            .iter()
+            .any(|hit| hit.meters <= meters)
+        {
+            return false;
+        }
+        self.loadout
+            .reader
+            .mark_knock_surface(self.actor.now(), w.point, true, true);
+        true
+    }
+
     pub fn equipped(&self) -> &WeaponInstance {
         self.loadout.weapon()
     }
@@ -177,7 +217,10 @@ impl Room {
         &mut self,
         edit: impl FnOnce(&mut Inventory, bool) -> Result<T, atlas::InventoryError>,
     ) -> Result<T, Failure> {
-        if self.actor.winding().is_some() || self.actor.recovery() > 0 {
+        if self.world.defense.treatment.is_some()
+            || self.actor.winding().is_some()
+            || self.actor.recovery() > 0
+        {
             return Err(Failure::Unsafe);
         }
         let mut next = self.loadout.clone();
@@ -195,6 +238,9 @@ impl Room {
             .map_err(|_| Failure::Invalid)?;
         if p.chest > p.chest_cap || !next.valid(&p) {
             return Err(Failure::Invalid);
+        }
+        if self.loadout.reader_kind() != next.reader_kind() {
+            next.reader = Default::default();
         }
         self.loadout = next;
         self.progress = p;

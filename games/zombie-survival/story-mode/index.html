@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
+<link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Second Bell · West Road</title>
 <style>
@@ -13,11 +14,24 @@ details{margin:.5em 0;padding:.4em 0;border-bottom:1px solid #2b474a}
 summary{cursor:pointer;color:#ffd783;font-weight:600}
 .grid{display:grid;grid-template-columns:repeat(3,56px);gap:6px;margin:8px 0}
 .mono{font-family:ui-monospace,monospace;font-size:.9em}
+#road{display:block;margin-bottom:8px}
+#street{padding:.55em;font-size:.9em}
+#weapon{font-weight:600}
+#sl-board button{font:28px monospace;padding:.25em}
+#local p{margin:.5em 0}
+button:disabled{opacity:.65;cursor:default}
+@media(max-width:600px){body{font-size:15px;margin:12px auto;padding:0 12px}button,select{max-width:100%}#valley-grid{overflow-x:auto}#road{width:100%}#street{overflow-wrap:anywhere}}
 </style>
 <main>
 <small>SECOND BELL / STORY ROOM</small>
 <h1>West Road</h1>
-<p>Draw the walkers toward the parked car. A walker who sees you keeps coming. Compare a metal strike with the horn.</p>
+<p>Draw the walkers toward the parked car. A walker who sees you keeps coming.</p>
+<canvas id="road" width="860" height="370" style="width:100%;cursor:crosshair;touch-action:manipulation" aria-label="Street plan. Tap to aim, then use Fire."></canvas>
+<button id="defend">Start defense</button>
+<button id="metal">Aim at car</button>
+<button id="target">Next target</button>
+<span id="quick"></span>
+<details><summary>How to play</summary><p>Tap the road to aim. Fire with F. Clear all three walkers before they reach you. The shutter blocks shots and movement beyond six metres. Reload with R or switch to the P15 with Q. Activate a power with V. Choose a long gun at the bench, close the bench and press Q to hold it. Reopen the bench to fit a reader.</p></details>
 <div id="street"></div>
 <section>
 <h2 id="power"></h2>
@@ -32,10 +46,20 @@ summary{cursor:pointer;color:#ffd783;font-weight:600}
 <button id="save">Save room</button> <button id="load">Restore</button>
 <details id="bench"><summary>Rested bench · pause and refit</summary>
 <p>One mark for each training rank. Power upgrades cost one facet, then two. Inspect the gutter to learn Hush.</p>
+<label><input type="checkbox" id="hunt"> Leave optional fragments in place for the practice hunt</label>
+<button id="practice">Try all ranks in a separate practice room</button>
 <div id="levels"></div>
 <button id="compare">Compare</button> <button id="apply">Apply</button>
-<output id="balance"></output>
+<output id="balance"></output><div id="benefits"></div>
+<label>Second long slot <select id="armory"></select></label>
+<button id="equip">Equip</button>
+<button id="reader-on">Fit reader to held gun</button>
+<button id="reader-off">Remove reader</button>
+<output id="fit-result"></output>
 </details>
+<section id="training" hidden><h2>Practice drills</h2>
+<p>Close the bench after fitting ranks. Inspect the horns before scheduling a diversion. The drills use a simulated ally, vehicle and climbing route.</p>
+<div id="drills"></div><output id="drill-result"></output></section>
 <details id="mission-loader"><summary>Load any mission</summary>
 <p>Load a registered mission code (e.g. M01) or paste a validated MissionDef JSON payload.</p>
 <label>Code <input id="mission-code" value="M01" size="6"></label>
@@ -53,7 +77,10 @@ summary{cursor:pointer;color:#ffd783;font-weight:600}
 <details><summary>65-subject register (IC01–IC65)</summary><div id="register-list" style="max-height:240px;overflow:auto;font-size:13px"></div></details>
 </section>
 <section id="valley-panel">
-<h2>Phase 2 · Karst Valley Gray-Box Walk</h2>
+<h2>Karst Valley · Addresses</h2>
+<p>Follow the walking loops and open crossings. The separate practice room opens every crossing through M37.</p>
+<output id="visit-result"></output><div id="local"></div>
+<h3>Sector preview</h3><p>Pan to inspect nearby sectors without moving.</p>
 <div id="valley-controls"></div>
 <div id="valley-grid" style="font-family:monospace;font-size:13px;background:#1d3436;padding:.75em;margin:.5em 0;white-space:pre"></div>
 <div id="valley-details" style="font-size:13px"></div>
@@ -84,9 +111,9 @@ summary{cursor:pointer;color:#ffd783;font-weight:600}
 </details>
 <details id="p3-games"><summary>Three small games (Two taps, Short line, Float test)</summary>
 <div id="sys-games"></div>
-<h3>Two taps · I1</h3><div id="tt-controls"></div>
-<h3>Short line · K4</h3><div id="sl-board" class="grid"></div><div id="sl-controls"></div>
-<h3>Float test · L2</h3><div id="ft-controls"></div>
+<h3>Two taps · I1</h3><p id="sequence"></p><div id="tt-controls"></div>
+<h3>Short line · K4</h3><p>Connect west to east before Bo connects north to south. Each turn rotates one tile clockwise.</p><div id="sl-board" class="grid"></div><div id="sl-controls"></div>
+<h3>Float test · L2</h3><p>Guide the floats to Blue 2, Ochre 1, Blue 2. Gate 0 steers the first, Gate 1 the last. Opposite gates send the middle float to Blue 2.</p><div id="ft-controls"></div>
 </details>
 </section>
 </main>
