@@ -1,20 +1,159 @@
-//! One phase-six snapshot. Absolute dates share the saved next simulation tick.
+//! Versioned Second Bell save snapshots (`schema: 1` legacy + `schema: 2` foundation).
+//!
+//! Existing schema 1 saves remain loadable unchanged. Migration `v1 -> v2` always
+//! runs on a copy and never mutates caller bytes or drops progress.
+
 use super::*;
+use crate::contracts::{BossContractState, CompanionState, NpcState};
+use crate::dialogue::DialogueState;
+use crate::mission::ActiveMissionState;
+use crate::registry::{CampaignFlags, MissionId};
+use crate::systems::ValleyWorldState;
 use rg_infra::vfs::{AtomicSlotStore, StorageBackend, WriteLease};
-#[derive(Serialize, Deserialize)]
+
+/// Legacy schema version produced before the campaign foundation.
+pub const SAVE_SCHEMA_V1: u32 = 1;
+/// Current schema version including campaign flags, dialogue state, missions, and contracts.
+pub const SAVE_SCHEMA_V2: u32 = 2;
+/// Save profile identifier shared across schema versions.
+pub const SAVE_PROFILE: &str = "second-bell.story";
+
+/// Legacy schema 1 snapshot layout (preserved verbatim with optional PR #23 fields).
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Snapshot {
-    schema: u32,
-    profile: String,
-    slot: Id,
-    actor: Actor,
-    progress: Progress,
-    loadout: Option<loadout::Loadout>,
-    valley: Option<systems::ValleyWorldState>,
-    world: World,
-    skills: Skills,
+pub struct SnapshotV1 {
+    /// Must equal [`SAVE_SCHEMA_V1`].
+    pub schema: u32,
+    /// Must equal [`SAVE_PROFILE`].
+    pub profile: String,
+    /// Save slot ID.
+    pub slot: Id,
+    /// Ability actor state.
+    pub actor: Actor,
+    /// Story progress and skill ledger.
+    pub progress: Progress,
+    /// Optional loadout state added in PR #23.
+    #[serde(default)]
+    pub(crate) loadout: Option<loadout::Loadout>,
+    /// Optional valley state added in PR #23.
+    #[serde(default)]
+    pub valley: Option<ValleyWorldState>,
+    /// Reference room world state.
+    pub world: World,
+    /// Skill hook state.
+    pub(crate) skills: Skills,
 }
+
+/// Extended campaign state introduced in schema 2.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CampaignSaveData {
+    /// Persistent flags, decisions, side-story outcomes, certificates, and Favor.
+    pub flags: CampaignFlags,
+    /// Currently active mission runtime state, if any.
+    pub active_mission: Option<ActiveMissionState>,
+    /// Once-only dialogue history, active line, and danger-interrupted line.
+    pub dialogue: DialogueState,
+    /// Named NPC states.
+    pub npcs: BTreeMap<String, NpcState>,
+    /// Single active companion state, if following or waiting.
+    pub companion: Option<CompanionState>,
+    /// Active boss contract state, if inside a boss encounter.
+    pub active_boss: Option<BossContractState>,
+    /// Optional serialized valley state (`systems::ValleyWorldState`).
+    pub valley_schema: Option<u32>,
+}
+
+/// Versioned schema 2 snapshot.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SnapshotV2 {
+    /// Must equal [`SAVE_SCHEMA_V2`].
+    pub schema: u32,
+    /// Must equal [`SAVE_PROFILE`].
+    pub profile: String,
+    /// Save slot ID.
+    pub slot: Id,
+    /// Ability actor state.
+    pub actor: Actor,
+    /// Story progress and skill ledger.
+    pub progress: Progress,
+    /// Optional loadout state from PR #23.
+    #[serde(default)]
+    pub(crate) loadout: Option<loadout::Loadout>,
+    /// Reference room world state.
+    pub world: World,
+    /// Skill hook state.
+    pub(crate) skills: Skills,
+    /// Campaign foundation state added in v2.
+    #[serde(default)]
+    pub campaign: CampaignSaveData,
+    /// Optional full Phase 2/3 valley world snapshot.
+    #[serde(default)]
+    pub valley: Option<ValleyWorldState>,
+}
+
+/// Migrates a decoded [`SnapshotV1`] into a [`SnapshotV2`] strictly on a copy.
+pub fn migrate_v1_to_v2(v1: &SnapshotV1) -> Result<SnapshotV2, Failure> {
+    if v1.schema != SAVE_SCHEMA_V1 || v1.profile != SAVE_PROFILE {
+        return Err(Failure::Invalid);
+    }
+    let mut campaign = CampaignSaveData::default();
+    if v1.progress.missions_contains(8) {
+        campaign.flags.storm = crate::registry::StormStage::Rising;
+    }
+    if v1.progress.missions_contains(24) {
+        campaign.flags.storm = crate::registry::StormStage::SpillWarning;
+    }
+    if v1.progress.frozen {
+        campaign.flags.departure_committed = true;
+    }
+    let _ = MissionId::MIN;
+    Ok(SnapshotV2 {
+        schema: SAVE_SCHEMA_V2,
+        profile: v1.profile.clone(),
+        slot: v1.slot,
+        actor: v1.actor.clone(),
+        progress: v1.progress.clone(),
+        loadout: v1.loadout.clone(),
+        world: v1.world.clone(),
+        skills: v1.skills.clone(),
+        campaign,
+        valley: v1.valley.clone(),
+    })
+}
+
+/// Decodes raw save bytes of either schema 1 or schema 2, migrating v1 -> v2 on a copy.
+pub fn decode_and_migrate(bytes: &[u8]) -> Result<(SnapshotV2, u32), Failure> {
+    let header: serde_json::Value = serde_json::from_slice(bytes).map_err(|_| Failure::Invalid)?;
+    let schema = header
+        .get("schema")
+        .and_then(serde_json::Value::as_u64)
+        .and_then(|n| u32::try_from(n).ok())
+        .ok_or(Failure::Invalid)?;
+    match schema {
+        SAVE_SCHEMA_V1 => {
+            let v1: SnapshotV1 = serde_json::from_slice(bytes).map_err(|_| Failure::Invalid)?;
+            let v2 = migrate_v1_to_v2(&v1)?;
+            Ok((v2, SAVE_SCHEMA_V1))
+        }
+        SAVE_SCHEMA_V2 => {
+            let v2: SnapshotV2 = serde_json::from_slice(bytes).map_err(|_| Failure::Invalid)?;
+            if v2.profile != SAVE_PROFILE {
+                return Err(Failure::Invalid);
+            }
+            if let Some(valley) = &v2.valley
+                && valley.schema != ValleyWorldState::CURRENT_SCHEMA
+            {
+                return Err(Failure::Invalid);
+            }
+            Ok((v2, SAVE_SCHEMA_V2))
+        }
+        _ => Err(Failure::Invalid),
+    }
+}
+
 impl Room {
+    /// Serializes a legacy schema 1 checkpoint (preserved for existing callers and tests).
     pub fn checkpoint(&mut self, suspend: bool) -> Result<Vec<u8>, Failure> {
         if suspend {
             self.actor.cancel();
@@ -22,50 +161,99 @@ impl Room {
         if self.actor.winding().is_some() {
             return Err(Failure::Unsafe);
         }
-        serde_json::to_vec(&Snapshot {
-            schema: 2,
-            loadout: Some(self.loadout.clone()),
-            valley: Some(self.valley.clone()),
-            profile: "second-bell.story".into(),
+        serde_json::to_vec(&SnapshotV1 {
+            schema: SAVE_SCHEMA_V1,
+            profile: SAVE_PROFILE.into(),
             slot: self.slot,
             actor: self.actor.clone(),
             progress: self.progress.clone(),
+            loadout: Some(self.loadout.clone()),
+            valley: Some(self.valley.clone()),
             world: self.world.clone(),
             skills: self.skills.clone(),
         })
         .map_err(|_| Failure::Invalid)
     }
+
+    /// Serializes a schema 2 checkpoint carrying campaign state and optional valley state.
+    pub fn checkpoint_v2(
+        &mut self,
+        suspend: bool,
+        campaign: CampaignSaveData,
+        valley: Option<ValleyWorldState>,
+    ) -> Result<Vec<u8>, Failure> {
+        if suspend {
+            self.actor.cancel();
+        }
+        if self.actor.winding().is_some() {
+            return Err(Failure::Unsafe);
+        }
+        serde_json::to_vec(&SnapshotV2 {
+            schema: SAVE_SCHEMA_V2,
+            profile: SAVE_PROFILE.into(),
+            slot: self.slot,
+            actor: self.actor.clone(),
+            progress: self.progress.clone(),
+            loadout: Some(self.loadout.clone()),
+            world: self.world.clone(),
+            skills: self.skills.clone(),
+            campaign,
+            valley: valley.or_else(|| Some(self.valley.clone())),
+        })
+        .map_err(|_| Failure::Invalid)
+    }
+
+    /// Restores a `Room` from either schema 1 or schema 2 bytes (migrating v1 -> v2 in memory).
     pub fn restore(slot: Id, bytes: &[u8]) -> Result<Self, Failure> {
-        let Snapshot {
+        let (room, _campaign, _valley, _original_schema) = Self::restore_v2(slot, bytes)?;
+        Ok(room)
+    }
+
+    /// Restores a `Room`, its [`CampaignSaveData`], optional [`ValleyWorldState`], and
+    /// the original schema version from either schema 1 or schema 2 bytes.
+    pub fn restore_v2(
+        slot: Id,
+        bytes: &[u8],
+    ) -> Result<(Self, CampaignSaveData, Option<ValleyWorldState>, u32), Failure> {
+        let (snap, original_schema) = decode_and_migrate(bytes)?;
+        let SnapshotV2 {
             schema,
-            loadout,
-            valley,
             profile,
             slot: key,
             mut actor,
             progress,
+            loadout,
             world,
             skills,
-        } = serde_json::from_slice(bytes).map_err(|_| Failure::Invalid)?;
-        let (catalog, rebuilt) = Self::rebuild(slot, &progress)?;
-        let (loadout, valley) = match (schema, loadout, valley) {
-            (1, None, None) => {
+            campaign,
+            valley,
+        } = snap;
+        let (catalog, rebuilt_valley) = Self::rebuild(slot, &progress)?;
+        let (loadout, valley) = match (original_schema, loadout, valley) {
+            (SAVE_SCHEMA_V1, None, None) => {
                 let mut initial = loadout::Loadout::new();
                 initial.apply_bench(&progress);
-                (initial, rebuilt)
+                (initial, rebuilt_valley)
             }
-            (2, Some(saved), Some(valley))
+            (_, Some(saved), Some(valley))
                 if saved.valid(&progress)
                     && valley.validate().is_ok()
-                    && valley.fragments == rebuilt.fragments =>
+                    && valley.fragments == rebuilt_valley.fragments =>
             {
                 (saved, valley)
+            }
+            (SAVE_SCHEMA_V2, None, valley_opt) => {
+                let mut initial = loadout::Loadout::new();
+                initial.apply_bench(&progress);
+                let v = valley_opt.unwrap_or(rebuilt_valley);
+                (initial, v)
             }
             _ => return Err(Failure::Invalid),
         };
         let mut seen = std::collections::BTreeSet::new();
         if slot != key
-            || profile != "second-bell.story"
+            || schema != SAVE_SCHEMA_V2
+            || profile != SAVE_PROFILE
             || actor.identity().0 != 1
             || actor.sources()
                 != &progress
@@ -83,17 +271,25 @@ impl Room {
             return Err(Failure::Invalid);
         }
         actor.restore(&catalog).map_err(|_| Failure::Invalid)?;
-        Ok(Self {
-            slot,
-            catalog,
-            loadout,
-            valley,
-            actor,
-            progress,
-            world,
-            skills,
-        })
+        let valley_opt = Some(valley.clone());
+        Ok((
+            Self {
+                slot,
+                catalog,
+                actor,
+                progress,
+                loadout,
+                valley,
+                world,
+                skills,
+            },
+            campaign,
+            valley_opt,
+            original_schema,
+        ))
     }
+
+    /// Saves atomically through `rg_infra::vfs::AtomicSlotStore` and verifies readback.
     pub fn save<S: StorageBackend>(
         &mut self,
         store: &mut AtomicSlotStore,
@@ -111,6 +307,7 @@ impl Room {
         }
         Ok(info.generation)
     }
+
     /// Preserve the pre-lock copy separately before committing departure.
     pub fn departure(&mut self) -> Result<Vec<u8>, Failure> {
         if self.progress.frozen || self.skills.pending() {

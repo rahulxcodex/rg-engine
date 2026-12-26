@@ -594,3 +594,94 @@ fn pack_effects_follow_possession_and_invalid_actions_preserve_stock() {
     assert_eq!(inv.use_consumable("IC05", false), UseOutcome::Unavailable);
     assert_eq!(inv, before);
 }
+
+#[test]
+fn phase1_exit_test_all_combat_modifiers_and_register_snapshot() {
+    // AR-30 climbs after 3 rounds; MuzzleBrake cuts rise by 25%.
+    let mut ar = WeaponInstance::loaded("ar30").unwrap();
+    assert_eq!(ar.vertical_climb_factor(1), 1.0);
+    assert_eq!(ar.vertical_climb_factor(2), 1.0);
+    let climb_3 = ar.vertical_climb_factor(3);
+    assert!(climb_3 > 1.0);
+    assert!(fit_weapon_part(&mut ar, FittingId::MuzzleBrake));
+    assert!((ar.vertical_climb_factor(3) - climb_3 * 0.75).abs() < 1e-5);
+
+    // S8 Breacher pushes unarmored attackers at close range only.
+    let s8 = WeaponInstance::loaded("s8_breacher").unwrap();
+    assert!(s8.pushes_unarmored(4.0, false));
+    assert!(!s8.pushes_unarmored(4.0, true));
+    assert!(!s8.pushes_unarmored(10.0, false));
+
+    // Rescue bow: let down without spending, bolt recoverable on clean hit.
+    let mut bow = WeaponInstance::loaded("rescue_bow").unwrap();
+    assert!(bow.let_down_bow());
+    assert_eq!(bow.mag, 1);
+    assert!(bow.bolt_recoverable(true));
+    assert!(!bow.bolt_recoverable(false));
+
+    // Flare diversion: 15 s (900 ticks) flare pistol, 9 s (540 ticks) Ferryman, newest wins.
+    let mut flares = FlareDiversionState::default();
+    let f1 = flares.launch(0, [10.0, 0.0], "flare_pistol").unwrap();
+    assert_eq!(flares.current_diversion(100).unwrap().id, f1);
+    let f2 = flares.launch(100, [20.0, 5.0], "ferryman_f2").unwrap();
+    assert_eq!(flares.current_diversion(200).unwrap().id, f2);
+    // Once f2 expires at 100 + 540 = 640, f1 still burns until 900.
+    assert_eq!(flares.current_diversion(640).unwrap().id, f1);
+    assert!(flares.current_diversion(900).is_none());
+
+    // DockHook miss takes longer to reset; EmptyHands brace never staggers boss.
+    let mut hook = ToolInstance::new(ToolId::DockHook);
+    let hit = hook.swing_with_hit(0, false, true, 0);
+    let miss = hook.swing_with_hit(0, false, false, 0);
+    assert!(miss.recovery_ticks > hit.recovery_ticks);
+    assert!(ToolInstance::brace_blocks_ordinary_lunge(false));
+    assert!(!ToolInstance::brace_blocks_ordinary_lunge(true));
+
+    // Footwork rank 4: free shove after timed brace, 20 s (1200 ticks) cooldown.
+    let mut fw = FootworkBraceState::default();
+    assert!(!fw.on_timed_brace(10, false, false));
+    assert!(fw.on_timed_brace(10, true, false));
+    assert!(fw.consume_free_shove(15));
+    assert!(!fw.on_timed_brace(500, true, false));
+    assert!(fw.on_timed_brace(1215, true, false));
+
+    // Fittings live helpers & QuietSoles deep mud penalty.
+    let mut rifle = WeaponInstance::loaded("snowglass_s3").unwrap();
+    assert!(fit_weapon_part(&mut rifle, FittingId::LowOptic));
+    assert_eq!(ads_raise_ticks_for(&rifle, 12), 19);
+    assert_eq!(ads_zoom_for(&rifle), 2.5);
+    assert!(fit_weapon_part(&mut rifle, FittingId::Sling));
+    assert_eq!(swap_ticks_for(&rifle, 18), 15);
+    let mut grip_gun = WeaponInstance::loaded("rainline_r18").unwrap();
+    assert!(fit_weapon_part(&mut grip_gun, FittingId::RubberGrip));
+    assert_eq!(wet_sway_for(&grip_gun, true), 0.5);
+    assert_eq!(wet_sway_for(&grip_gun, false), 1.0);
+    let mut stock_gun = WeaponInstance::loaded("kiln_bell_k4").unwrap();
+    assert!(fit_weapon_part(&mut stock_gun, FittingId::PaddedStock));
+    assert_eq!(recovery_delay_for(&stock_gun, 20), 16);
+
+    let mut w = Wearables::default();
+    assert_eq!(w.deep_mud_speed_factor(), 1.0);
+    w.equip(WearableId::QuietSoles);
+    assert_eq!(w.deep_mud_speed_factor(), 0.75);
+
+    // Filter durability: 1 IC27 filter cleans 3 fills.
+    let mut inv = Inventory::standard_m01_start();
+    inv.pickup("IC27", 1, false).unwrap();
+    let mut uses_left = 0u8;
+    inv.clean_flask_fill(&mut uses_left).unwrap();
+    assert_eq!((inv.count("IC27"), uses_left), (0, 2));
+    inv.clean_flask_fill(&mut uses_left).unwrap();
+    inv.clean_flask_fill(&mut uses_left).unwrap();
+    assert_eq!(uses_left, 0);
+    assert_eq!(
+        inv.clean_flask_fill(&mut uses_left),
+        Err(InventoryError::InsufficientStock)
+    );
+
+    // Full 65-subject register snapshot for browser host.
+    let snap = inv.register_snapshot(false);
+    assert_eq!(snap.len(), 65);
+    assert_eq!(snap[0].ic_id, "IC01");
+    assert_eq!(snap[64].ic_id, "IC65");
+}

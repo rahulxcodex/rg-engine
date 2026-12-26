@@ -32,6 +32,21 @@ label{display:inline-block;margin:4px}output{display:block;min-height:1.6em}#str
 <button id="compare">Compare</button> <button id="apply">Apply</button>
 <output id="balance"></output>
 </details>
+<details id="mission-loader"><summary>Load any mission</summary>
+<p>Load a registered mission code (e.g. M01) or paste a validated MissionDef JSON payload.</p>
+<label>Code <input id="mission-code" value="M01" size="6"></label>
+<button id="load-code">Load code</button>
+<div><textarea id="mission-json" rows="4" style="width:100%;background:#1d3436;color:inherit;border:1px solid #85a199;border-radius:5px" placeholder='{"id":1,"title":"Take a number",...}'></textarea></div>
+<button id="load-json">Load JSON</button>
+<output id="mission-status" aria-live="polite"></output>
+</details>
+</section>
+<section id="inventory-panel">
+<h2>Phase 1 · Inventory &amp; Workbench</h2>
+<div id="inv-summary"></div>
+<div id="inv-actions"></div>
+<output id="inv-cue" aria-live="polite">Inventory ready</output>
+<details><summary>65-subject register (IC01–IC65)</summary><div id="register-list" style="max-height:240px;overflow:auto;font-size:13px"></div></details>
 </section>
 <section id="valley-panel">
 <h2>Phase 2 · Karst Valley Gray-Box Walk</h2>
