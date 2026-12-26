@@ -39,14 +39,17 @@ pub fn to_equipment_def(def: &WeaponDef) -> EquipmentDef {
     };
     let mode = match def.fire_pattern {
         FirePattern::Automatic => FireMode::Automatic,
-        FirePattern::Pump | FirePattern::SemiAuto | FirePattern::ManualCycle | FirePattern::FlareSingle => {
-            FireMode::SemiAuto
-        }
+        FirePattern::Pump
+        | FirePattern::SemiAuto
+        | FirePattern::ManualCycle
+        | FirePattern::FlareSingle => FireMode::SemiAuto,
         FirePattern::Burst { count, pause_ticks } => FireMode::Burst {
             count,
             reset_ticks: pause_ticks,
         },
-        FirePattern::PairedBurst { cycle_pause_ticks, .. } => FireMode::Burst {
+        FirePattern::PairedBurst {
+            cycle_pause_ticks, ..
+        } => FireMode::Burst {
             count: 2,
             reset_ticks: cycle_pause_ticks,
         },
@@ -238,7 +241,13 @@ pub fn spawn_story_throwable(
 
 /// Predicts a throw preview arc using `rg_equipment::attack::predict_trajectory`.
 pub fn preview_story_throw(origin: Vec3, velocity: Vec3, steps: usize) -> Vec<Vec3> {
-    predict_trajectory(origin, velocity, 9.81, 1.0 / f32::from(TICK_HZ as u16), steps)
+    predict_trajectory(
+        origin,
+        velocity,
+        9.81,
+        1.0 / f32::from(TICK_HZ as u16),
+        steps,
+    )
 }
 
 /// Parsed summary of a GLB v2 asset loaded through `rg_assets::importers::parse_glb`.

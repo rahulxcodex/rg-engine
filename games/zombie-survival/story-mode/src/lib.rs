@@ -2,9 +2,18 @@
 #![forbid(unsafe_code)]
 pub mod atlas;
 mod build;
+pub mod contracts;
+pub mod dialogue;
 pub mod engine_bridge;
+pub mod fixtures;
 pub mod gear;
-mod save;
+pub mod mission;
+pub mod phase1;
+pub mod phase2;
+pub mod phase3;
+pub mod registry;
+pub mod runner;
+pub mod save;
 mod skills;
 pub mod systems;
 pub mod valley;

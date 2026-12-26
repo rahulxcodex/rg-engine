@@ -45,7 +45,8 @@ fn all_6_blender_exported_glbs_parse_through_rg_assets() {
     ] {
         let path = format!("{glb_dir}/{fname}");
         let raw = std::fs::read(&path).unwrap_or_else(|e| panic!("failed reading {path}: {e}"));
-        let summary = load_phase1_glb(&raw).unwrap_or_else(|e| panic!("parse_glb failed for {fname}: {e}"));
+        let summary =
+            load_phase1_glb(&raw).unwrap_or_else(|e| panic!("parse_glb failed for {fname}: {e}"));
         assert_eq!(summary.version, 2);
         assert!(summary.has_bin_chunk, "{fname} missing BIN chunk");
         assert!(summary.mesh_count >= 1, "{fname} has no meshes");
@@ -53,7 +54,10 @@ fn all_6_blender_exported_glbs_parse_through_rg_assets() {
 
         // Verify benchmark weapon contains all 6 required sockets & real exported animations
         if fname == "ic62_rainline_r18.glb" {
-            assert!(summary.animation_count >= 1, "rainline GLB missing animations");
+            assert!(
+                summary.animation_count >= 1,
+                "rainline GLB missing animations"
+            );
             for req in REQUIRED_WEAPON_SOCKETS {
                 assert!(
                     summary.node_names.iter().any(|n| n == req),

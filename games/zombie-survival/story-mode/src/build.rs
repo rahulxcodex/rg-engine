@@ -164,6 +164,10 @@ impl Progress {
     pub fn selected(&self) -> Option<Id> {
         self.selected
     }
+    /// Returns true if mission `id` (1..=40) is recorded as completed.
+    pub fn missions_contains(&self, id: Id) -> bool {
+        self.missions.contains(&id)
+    }
     pub fn capacity(&self) -> u8 {
         (if self.pack { 6 } else { 3 }) + u8::from(self.learned().contains(&53))
     }

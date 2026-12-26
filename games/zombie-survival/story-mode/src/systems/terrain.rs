@@ -29,18 +29,66 @@ pub struct ElevationRange {
 /// Returns the authored elevation range (meters above L2 = 0 m) for each district.
 pub fn district_elevation(d: DistrictId) -> ElevationRange {
     match d {
-        DistrictId::L => ElevationRange { low_m: 0.0, high_m: 0.0, notes: "L2 tide datum at 0 m" },
-        DistrictId::K => ElevationRange { low_m: 9.0, high_m: 9.0, notes: "Rail End yard at +9 m" },
-        DistrictId::J => ElevationRange { low_m: 15.0, high_m: 15.0, notes: "Ration Row at +15 m" },
-        DistrictId::I => ElevationRange { low_m: 18.0, high_m: 18.0, notes: "West Road at +18 m" },
-        DistrictId::H => ElevationRange { low_m: 32.0, high_m: 32.0, notes: "East Works at +32 m" },
-        DistrictId::G => ElevationRange { low_m: 40.0, high_m: 66.0, notes: "Crosswire terraced +40 to +66 m" },
-        DistrictId::F => ElevationRange { low_m: 45.0, high_m: 72.0, notes: "Civic Steps terraced +45 to +72 m" },
-        DistrictId::E => ElevationRange { low_m: 52.0, high_m: 120.0, notes: "Chalk Step pit floor +52 m, rim +120 m" },
-        DistrictId::C => ElevationRange { low_m: 152.0, high_m: 152.0, notes: "Lake Vela surface at +152 m" },
-        DistrictId::D => ElevationRange { low_m: 166.0, high_m: 166.0, notes: "Spill Crown crest at +166 m" },
-        DistrictId::A => ElevationRange { low_m: 160.0, high_m: 225.0, notes: "Crown Mine A1 +160 m, A3 +225 m" },
-        DistrictId::B => ElevationRange { low_m: 210.0, high_m: 210.0, notes: "Pine Line saddle at +210 m" },
+        DistrictId::L => ElevationRange {
+            low_m: 0.0,
+            high_m: 0.0,
+            notes: "L2 tide datum at 0 m",
+        },
+        DistrictId::K => ElevationRange {
+            low_m: 9.0,
+            high_m: 9.0,
+            notes: "Rail End yard at +9 m",
+        },
+        DistrictId::J => ElevationRange {
+            low_m: 15.0,
+            high_m: 15.0,
+            notes: "Ration Row at +15 m",
+        },
+        DistrictId::I => ElevationRange {
+            low_m: 18.0,
+            high_m: 18.0,
+            notes: "West Road at +18 m",
+        },
+        DistrictId::H => ElevationRange {
+            low_m: 32.0,
+            high_m: 32.0,
+            notes: "East Works at +32 m",
+        },
+        DistrictId::G => ElevationRange {
+            low_m: 40.0,
+            high_m: 66.0,
+            notes: "Crosswire terraced +40 to +66 m",
+        },
+        DistrictId::F => ElevationRange {
+            low_m: 45.0,
+            high_m: 72.0,
+            notes: "Civic Steps terraced +45 to +72 m",
+        },
+        DistrictId::E => ElevationRange {
+            low_m: 52.0,
+            high_m: 120.0,
+            notes: "Chalk Step pit floor +52 m, rim +120 m",
+        },
+        DistrictId::C => ElevationRange {
+            low_m: 152.0,
+            high_m: 152.0,
+            notes: "Lake Vela surface at +152 m",
+        },
+        DistrictId::D => ElevationRange {
+            low_m: 166.0,
+            high_m: 166.0,
+            notes: "Spill Crown crest at +166 m",
+        },
+        DistrictId::A => ElevationRange {
+            low_m: 160.0,
+            high_m: 225.0,
+            notes: "Crown Mine A1 +160 m, A3 +225 m",
+        },
+        DistrictId::B => ElevationRange {
+            low_m: 210.0,
+            high_m: 210.0,
+            notes: "Pine Line saddle at +210 m",
+        },
     }
 }
 

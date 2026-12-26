@@ -144,7 +144,11 @@ pub const FRAGMENT_SITES: [FragmentSite; 9] = [
 /// Outcome of inspecting a fragment recess.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CollectOutcome {
-    Collected { knock_unlocked: bool, charge_set: Option<u8>, facets_gained: u8 },
+    Collected {
+        knock_unlocked: bool,
+        charge_set: Option<u8>,
+        facets_gained: u8,
+    },
     EmptyRecess,
     InvalidId,
 }

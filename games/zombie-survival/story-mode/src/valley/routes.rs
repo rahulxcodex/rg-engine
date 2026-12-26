@@ -326,9 +326,7 @@ pub fn test_car_evacuation_ready(safety_conditions: [bool; 3]) -> bool {
 
 /// Returns an iterator over all 18 cross-district route edges (Groups 1..6).
 pub fn all_cross_district_edges() -> impl Iterator<Item = RouteEdge> {
-    CROSS_DISTRICT_EDGES
-        .into_iter()
-        .chain(GROUP_6_EXTRA_EDGES)
+    CROSS_DISTRICT_EDGES.into_iter().chain(GROUP_6_EXTRA_EDGES)
 }
 
 /// Checks whether a district-to-district edge is unlocked given completed missions.

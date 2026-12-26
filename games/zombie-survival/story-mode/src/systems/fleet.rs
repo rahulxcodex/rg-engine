@@ -68,23 +68,108 @@ pub struct FleetAssignment {
 }
 
 pub const FLEET_ASSIGNMENTS: [FleetAssignment; 17] = [
-    FleetAssignment { asset: "p6_art10_west_road_hatchback", anchor: AnchorId::new(I, 1), drivable: true, notes: "Stranded clinic worker hatchback at local (-59.5, 21)" },
-    FleetAssignment { asset: "p6_art20_utility_van", anchor: AnchorId::new(H, 1), drivable: true, notes: "Drivable utility van with portable bench; parked duplicate at I4" },
-    FleetAssignment { asset: "p6_art20_service_pickup", anchor: AnchorId::new(E, 1), drivable: true, notes: "High-clearance service pickup; survey duplicate at E2" },
-    FleetAssignment { asset: "p6_art20_delivery_van", anchor: AnchorId::new(J, 3), drivable: false, notes: "Searchable district vehicle" },
-    FleetAssignment { asset: "p6_art20_taxi", anchor: AnchorId::new(F, 1), drivable: false, notes: "Searchable district vehicle" },
-    FleetAssignment { asset: "p6_art20_ambulance", anchor: AnchorId::new(C, 2), drivable: false, notes: "Searchable district vehicle" },
-    FleetAssignment { asset: "p6_art20_flatbed_truck", anchor: AnchorId::new(H, 3), drivable: false, notes: "Searchable district vehicle" },
-    FleetAssignment { asset: "p6_art20_salvage_truck", anchor: AnchorId::new(H, 1), drivable: false, notes: "Searchable district vehicle" },
-    FleetAssignment { asset: "p6_art20_maintenance_jeep", anchor: AnchorId::new(B, 2), drivable: false, notes: "Searchable district vehicle" },
-    FleetAssignment { asset: "p6_art20_stripped_wreck", anchor: AnchorId::new(K, 1), drivable: false, notes: "Immobile stripped wreck with removed wheels" },
-    FleetAssignment { asset: "p6_art21_rail_coach", anchor: AnchorId::new(K, 2), drivable: false, notes: "Brake-car interior variant uses coach shell" },
-    FleetAssignment { asset: "p6_art21_rail_service_cart", anchor: AnchorId::new(K, 2), drivable: true, notes: "Rail service cart on I-J-K spur" },
-    FleetAssignment { asset: "p6_art21_rail_crossing_signals", anchor: AnchorId::new(K, 4), drivable: false, notes: "Crossing warning signals" },
-    FleetAssignment { asset: "p6_art21_rowable_skiff", anchor: AnchorId::new(L, 1), drivable: true, notes: "Rowable skiff between L1-L4 moorings" },
-    FleetAssignment { asset: "p6_art21_pontoon_mooring", anchor: AnchorId::new(L, 2), drivable: false, notes: "Repeated four times at L2" },
-    FleetAssignment { asset: "p6_art21_grounded_tug", anchor: AnchorId::new(L, 3), drivable: false, notes: "Grounded tug with compass and numbered drawers" },
-    FleetAssignment { asset: "C4_suspended_basket", anchor: AnchorId::new(C, 4), drivable: true, notes: "Suspended 3.6 x 2.4 m basket with waist rail, folding gate, eight foot stencils" },
+    FleetAssignment {
+        asset: "p6_art10_west_road_hatchback",
+        anchor: AnchorId::new(I, 1),
+        drivable: true,
+        notes: "Stranded clinic worker hatchback at local (-59.5, 21)",
+    },
+    FleetAssignment {
+        asset: "p6_art20_utility_van",
+        anchor: AnchorId::new(H, 1),
+        drivable: true,
+        notes: "Drivable utility van with portable bench; parked duplicate at I4",
+    },
+    FleetAssignment {
+        asset: "p6_art20_service_pickup",
+        anchor: AnchorId::new(E, 1),
+        drivable: true,
+        notes: "High-clearance service pickup; survey duplicate at E2",
+    },
+    FleetAssignment {
+        asset: "p6_art20_delivery_van",
+        anchor: AnchorId::new(J, 3),
+        drivable: false,
+        notes: "Searchable district vehicle",
+    },
+    FleetAssignment {
+        asset: "p6_art20_taxi",
+        anchor: AnchorId::new(F, 1),
+        drivable: false,
+        notes: "Searchable district vehicle",
+    },
+    FleetAssignment {
+        asset: "p6_art20_ambulance",
+        anchor: AnchorId::new(C, 2),
+        drivable: false,
+        notes: "Searchable district vehicle",
+    },
+    FleetAssignment {
+        asset: "p6_art20_flatbed_truck",
+        anchor: AnchorId::new(H, 3),
+        drivable: false,
+        notes: "Searchable district vehicle",
+    },
+    FleetAssignment {
+        asset: "p6_art20_salvage_truck",
+        anchor: AnchorId::new(H, 1),
+        drivable: false,
+        notes: "Searchable district vehicle",
+    },
+    FleetAssignment {
+        asset: "p6_art20_maintenance_jeep",
+        anchor: AnchorId::new(B, 2),
+        drivable: false,
+        notes: "Searchable district vehicle",
+    },
+    FleetAssignment {
+        asset: "p6_art20_stripped_wreck",
+        anchor: AnchorId::new(K, 1),
+        drivable: false,
+        notes: "Immobile stripped wreck with removed wheels",
+    },
+    FleetAssignment {
+        asset: "p6_art21_rail_coach",
+        anchor: AnchorId::new(K, 2),
+        drivable: false,
+        notes: "Brake-car interior variant uses coach shell",
+    },
+    FleetAssignment {
+        asset: "p6_art21_rail_service_cart",
+        anchor: AnchorId::new(K, 2),
+        drivable: true,
+        notes: "Rail service cart on I-J-K spur",
+    },
+    FleetAssignment {
+        asset: "p6_art21_rail_crossing_signals",
+        anchor: AnchorId::new(K, 4),
+        drivable: false,
+        notes: "Crossing warning signals",
+    },
+    FleetAssignment {
+        asset: "p6_art21_rowable_skiff",
+        anchor: AnchorId::new(L, 1),
+        drivable: true,
+        notes: "Rowable skiff between L1-L4 moorings",
+    },
+    FleetAssignment {
+        asset: "p6_art21_pontoon_mooring",
+        anchor: AnchorId::new(L, 2),
+        drivable: false,
+        notes: "Repeated four times at L2",
+    },
+    FleetAssignment {
+        asset: "p6_art21_grounded_tug",
+        anchor: AnchorId::new(L, 3),
+        drivable: false,
+        notes: "Grounded tug with compass and numbered drawers",
+    },
+    FleetAssignment {
+        asset: "C4_suspended_basket",
+        anchor: AnchorId::new(C, 4),
+        drivable: true,
+        notes: "Suspended 3.6 x 2.4 m basket with waist rail, folding gate, eight foot stencils",
+    },
 ];
 
 /// Local coordinates (meters) of the West Road clinic worker's hatchback.
@@ -221,10 +306,7 @@ impl VehicleState {
     }
 
     /// Chooses a safe exit seat/hatch when the primary door faces a wall.
-    pub fn safe_exit(
-        primary_blocked: bool,
-        other_front_blocked: bool,
-    ) -> &'static str {
+    pub fn safe_exit(primary_blocked: bool, other_front_blocked: bool) -> &'static str {
         if !primary_blocked {
             "driver_door"
         } else if !other_front_blocked {

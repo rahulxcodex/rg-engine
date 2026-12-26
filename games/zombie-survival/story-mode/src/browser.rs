@@ -133,3 +133,68 @@ impl Clinic {
         }).to_string()
     }
 }
+
+/// Browser host adapter for loading and stepping any data-driven Second Bell mission.
+#[wasm_bindgen]
+pub struct MissionHost(crate::runner::MissionRunner);
+
+#[wasm_bindgen]
+impl MissionHost {
+    /// Parses a validated [`MissionDef`] JSON payload and optional dialogue script JSON array.
+    pub fn load(mission_json: &str, script_json: &str) -> Result<MissionHost, JsValue> {
+        let def = crate::mission::MissionDef::from_json(mission_json)
+            .map_err(|e| JsValue::from_str(&e.to_string()))?;
+        let script: Vec<crate::dialogue::DialogueLine> = if script_json.trim().is_empty() {
+            Vec::new()
+        } else {
+            serde_json::from_str(script_json).map_err(|e| JsValue::from_str(&e.to_string()))?
+        };
+        Ok(Self(crate::runner::MissionRunner::new(
+            def,
+            script,
+            crate::registry::CampaignFlags::default(),
+        )))
+    }
+
+    /// Loads any mission already registered by `phase1`, `phase2`, or `phase3` by ID (e.g. `"M01"`).
+    pub fn load_registered(code: &str) -> Result<MissionHost, JsValue> {
+        let target = crate::registry::MissionId::parse(code)
+            .ok_or_else(|| JsValue::from_str("Invalid mission ID"))?;
+        let def = crate::phase1::missions()
+            .into_iter()
+            .chain(crate::phase2::missions())
+            .chain(crate::phase3::missions())
+            .find(|m| m.id == target)
+            .ok_or_else(|| JsValue::from_str("Mission not yet registered by its phase module"))?;
+        Ok(Self(crate::runner::MissionRunner::new(
+            def,
+            Vec::new(),
+            crate::registry::CampaignFlags::default(),
+        )))
+    }
+
+    /// Steps the loaded mission forward by one 60 Hz tick from a JSON [`RunnerInput`].
+    pub fn step(&mut self, input_json: &str) -> Result<String, JsValue> {
+        let input: crate::runner::RunnerInput = if input_json.trim().is_empty() {
+            crate::runner::RunnerInput::default()
+        } else {
+            serde_json::from_str(input_json).map_err(|e| JsValue::from_str(&e.to_string()))?
+        };
+        let events = self.0.step(input);
+        serde_json::to_string(&events).map_err(|e| JsValue::from_str(&e.to_string()))
+    }
+
+    /// Returns a JSON snapshot of the loaded mission's current state and active subtitle cue.
+    pub fn view(&self) -> String {
+        serde_json::json!({
+            "tick": self.0.tick,
+            "mission": self.0.mission.id.code(),
+            "title": self.0.mission.title,
+            "beat_index": self.0.state.beat_index,
+            "completed": self.0.completed,
+            "last_checkpoint": self.0.state.last_checkpoint,
+            "subtitle": self.0.dialogue.active.as_ref().map(crate::dialogue::DialogueLine::to_subtitle),
+        })
+        .to_string()
+    }
+}
