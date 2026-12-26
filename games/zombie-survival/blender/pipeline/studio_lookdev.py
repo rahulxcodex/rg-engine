@@ -1,6 +1,6 @@
 """Look-dev lighting rigs and Cycles CPU render verification helpers for DEADZONE / Second Bell.
 
-Implements the four review looks from docs/second-bell/09-Art-and-production.md:
+Implements the four review looks from story-mode/plan/master/09-Art-and-production.md:
 - overcast
 - cold_dawn
 - sodium_dusk

@@ -2,7 +2,7 @@
 
 | Project | Playable today | Planned |
 |---|---|---|
-| [Zombie Survival / Deadzone](zombie-survival/) | Solo WebGL 2 survival, five waves and an endless option | [Second Bell](zombie-survival/docs/second-bell/), a solo story in the same setting |
+| [Zombie Survival / Deadzone](zombie-survival/) | Solo WebGL 2 survival, five waves and an endless option | [Second Bell](zombie-survival/story-mode/plan/master/), a solo story in the same setting |
 
 A game selects engine capabilities and supplies its own rules, player characters, progression, world, presentation and production files. Each future game gets a sibling directory. A clean engine build must be possible without loading any game's art, story or tuning. Start a second game with an empty ability catalog and no campaign save dependency.
 
@@ -25,7 +25,8 @@ Once generation is complete, inventory masters, exports, runtime consumers, cred
 |---|---|
 | `crates/`, engine `docs/`, `scripts/browser_smoke.py`, reference `web/` | Same paths under `engine/` |
 | `web/outbreak/`, `scripts/outbreak/`, `art/`, `blender/` | Same paths under `games/zombie-survival/` |
-| `docs/second-bell/`, Deadzone plans, reviews and evidence | Under `games/zombie-survival/docs/` |
+| `docs/second-bell/` | [Master campaign](zombie-survival/story-mode/plan/master/) and [production plans](zombie-survival/story-mode/plan/) |
+| Deadzone realism, reviews and evidence | Under `games/zombie-survival/docs/` |
 | Root Cargo metadata and CI | Still at the top level. Crate paths begin with `engine/crates/`. |
 
 For art branches based on the old tree, apply this map to **new** files too. Check for a second top-level Blender directory after merging. Keep each master, manifest and export together. Compare conflicting binaries with their artist before choosing a version. The Blender scripts resolve the game directory as their local root, with the same relative paths to the planning CSV files.

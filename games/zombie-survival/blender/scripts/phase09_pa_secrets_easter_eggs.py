@@ -1,6 +1,6 @@
 """Phase 9 (ART14, ART32, ART33) — PA System, 12 Secrets, 12 Easter Eggs, 3 Table Games & Endings Props.
 
-Covers docs/second-bell/Discoveries.csv, 08-Exploration.md, and Blender-worklist.csv:
+Covers story-mode/plan/master/Discoveries.csv, 08-Exploration.md, and Blender-worklist.csv:
 - ART14 Full PA System: Horn cone, service box w/ hinged door, cooling thermal needle gauge,
   hand-crank generator, copper tin cup + striker cord, handset receiver, switch internals.
 - 12 Secrets & 12 Easter Eggs/Jokes (rubber duck, 8 test drums, painted frogs, folding seat B12,
