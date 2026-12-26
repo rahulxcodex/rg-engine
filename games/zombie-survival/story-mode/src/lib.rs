@@ -1,8 +1,11 @@
 //! Opt-in offline host for the West Road reference room. No wave state.
 #![forbid(unsafe_code)]
+pub mod atlas;
 mod build;
+pub mod gear;
 mod save;
 mod skills;
+pub mod weapons;
 pub use build::*;
 use rg_abilities::{progression::*, *};
 use serde::{Deserialize, Serialize};

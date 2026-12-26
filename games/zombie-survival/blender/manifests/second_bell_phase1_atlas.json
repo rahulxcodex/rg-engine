@@ -1,0 +1,1393 @@
+{
+  "schema_version": 1,
+  "phase": "phase-1-equipment-atlas",
+  "title": "DEADZONE \u00b7 Second Bell \u2014 Phase 1 Playable Inventory & Equipment Atlas",
+  "environment_status": {
+    "blender_installed": false,
+    "git_lfs_installed": false,
+    "note": "GLB exports under games/zombie-survival/blender/exports (e.g. art02_ar30_rigged.glb) are LFS pointers in this VM. Actual mesh authoring, rigging, and 512px renders must run on a Blender+LFS workstation."
+  },
+  "shared_weapon_brief": {
+    "units": "1 unit = 1 metre, Z up, nose along local +Y, export glTF +Y up",
+    "root_origin": "centered on right palm",
+    "required_sockets": [
+      "GripSocket",
+      "SupportSocket",
+      "ADSAnchor",
+      "Muzzle",
+      "Eject",
+      "MagazineSocket"
+    ],
+    "palette_hex": {
+      "dark_blue_steel": "#303B42",
+      "worn_enamel": "#D4C8A7",
+      "ochre_service_paint": "#CF782E"
+    },
+    "roughness_targets": {
+      "exposed_metal": 0.32,
+      "paint": 0.56,
+      "cloth": 0.8
+    },
+    "budgets": {
+      "first_person_triangles_min": 18000,
+      "first_person_triangles_max": 32000,
+      "texture_set": "1x 2K material set (+ glass if needed)",
+      "pickup_triangles": 6000,
+      "distant_silhouette_triangles": 1500,
+      "pickup_collision": "1 convex proxy"
+    },
+    "animation_fps": 60,
+    "required_clips": [
+      "draw",
+      "idle",
+      "aim_in",
+      "aim_out",
+      "fire",
+      "last_round",
+      "empty_press",
+      "reload_partial",
+      "reload_empty",
+      "interrupt",
+      "sprint",
+      "lower",
+      "inspect"
+    ],
+    "required_markers": [
+      "release",
+      "seat",
+      "ready",
+      "flash",
+      "return"
+    ]
+  },
+  "arms_reference": {
+    "primary": "P2 FPSArms V1 OliveField",
+    "gloves": [
+      "V2 Mechanic",
+      "V3 Climber"
+    ],
+    "cosmetic": "V4 QuarryLeather",
+    "grip_reference": "G02 ART01",
+    "preserve_marks": [
+      "torn left cuff",
+      "dark sliver",
+      "two cream stitches"
+    ]
+  },
+  "resonance_reader": {
+    "dims_mm": [
+      55,
+      32,
+      8
+    ],
+    "material": "black ceramic with chipped cream rim and recessed three-line mark",
+    "compatible_weapons": [
+      "IC62 Rainline R18",
+      "IC63 Kiln Bell K4",
+      "IC64 Snowglass S3"
+    ]
+  },
+  "new_fictional_weapons": [
+    {
+      "ic_id": "IC61",
+      "name": "Tram Clerk T6",
+      "dims_cm": [
+        29,
+        6,
+        17
+      ],
+      "unlock": "K3 lost-property drawer after M07",
+      "reader": null
+    },
+    {
+      "ic_id": "IC62",
+      "name": "Rainline R18",
+      "dims_cm": [
+        71,
+        8,
+        24
+      ],
+      "unlock": "G1 lift cage after M14",
+      "reader": "Knock"
+    },
+    {
+      "ic_id": "IC63",
+      "name": "Kiln Bell K4",
+      "dims_cm": [
+        82,
+        12,
+        27
+      ],
+      "unlock": "H3 cooled bay after M28",
+      "reader": "Recoil"
+    },
+    {
+      "ic_id": "IC64",
+      "name": "Snowglass S3",
+      "dims_cm": [
+        112,
+        7,
+        23
+      ],
+      "unlock": "B2 fire stairs after M21",
+      "reader": "Hush"
+    },
+    {
+      "ic_id": "IC65",
+      "name": "Ferryman F2",
+      "dims_cm": [
+        48,
+        10,
+        19
+      ],
+      "unlock": "L4 dry locker after M12",
+      "reader": null
+    }
+  ],
+  "exit_test_checklist": [
+    "Lay out all 65 subjects at I1 in temporary review scene",
+    "Inspect silhouettes at 48 px on light and dark backgrounds",
+    "Provide 512 px transparent master and matte for new icons",
+    "Prove full inventory, pre-release cancel, interrupted seat, wet sleeves, both aim modes, storage, and reload without duplication",
+    "Keep story gear recoverable at the next service hatch",
+    "Keep fallback route playable with zero optional assets and zero primary reserve"
+  ],
+  "subject_count": 65,
+  "subjects": [
+    {
+      "ic_id": "IC01",
+      "name": "ammo carton",
+      "mass_kg": 0.015,
+      "base_cap": 150,
+      "slot": "Reserve round",
+      "source_kind": "Take",
+      "doubled_by_pack": true,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC02",
+      "name": "medkit",
+      "mass_kg": 0.45,
+      "base_cap": 3,
+      "slot": "Inventory",
+      "source_kind": "Take",
+      "doubled_by_pack": true,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC03",
+      "name": "plate",
+      "mass_kg": 0.75,
+      "base_cap": 3,
+      "slot": "Inventory",
+      "source_kind": "Adapt",
+      "doubled_by_pack": true,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC04",
+      "name": "boost",
+      "mass_kg": 0.2,
+      "base_cap": 2,
+      "slot": "Inventory",
+      "source_kind": "Adapt",
+      "doubled_by_pack": true,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC05",
+      "name": "frag",
+      "mass_kg": 0.35,
+      "base_cap": 3,
+      "slot": "Inventory",
+      "source_kind": "Adapt",
+      "doubled_by_pack": true,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC06",
+      "name": "smoke",
+      "mass_kg": 0.32,
+      "base_cap": 2,
+      "slot": "Inventory",
+      "source_kind": "Adapt",
+      "doubled_by_pack": true,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC07",
+      "name": "stun",
+      "mass_kg": 0.28,
+      "base_cap": 2,
+      "slot": "Inventory",
+      "source_kind": "Adapt",
+      "doubled_by_pack": true,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC08",
+      "name": "olive pack",
+      "mass_kg": 0.6,
+      "base_cap": 1,
+      "slot": "Inventory",
+      "source_kind": "Take",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC09",
+      "name": "weapon case",
+      "mass_kg": 0.0,
+      "base_cap": 1,
+      "slot": "Opened in world",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC10",
+      "name": "AR-30",
+      "mass_kg": 3.3,
+      "base_cap": 1,
+      "slot": "Long slot",
+      "source_kind": "Take",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC11",
+      "name": "S8",
+      "mass_kg": 3.7,
+      "base_cap": 1,
+      "slot": "Long slot",
+      "source_kind": "Take",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC12",
+      "name": "P15",
+      "mass_kg": 0.9,
+      "base_cap": 1,
+      "slot": "Pistol",
+      "source_kind": "Take",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC13",
+      "name": "service rifle",
+      "mass_kg": 4.1,
+      "base_cap": 1,
+      "slot": "Long slot",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC14",
+      "name": "coil carbine",
+      "mass_kg": 2.8,
+      "base_cap": 1,
+      "slot": "Long slot",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC15",
+      "name": "rescue bow",
+      "mass_kg": 1.8,
+      "base_cap": 1,
+      "slot": "Long slot",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC16",
+      "name": "flare pistol",
+      "mass_kg": 0.7,
+      "base_cap": 1,
+      "slot": "Long slot",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC17",
+      "name": "pry bar",
+      "mass_kg": 1.4,
+      "base_cap": 1,
+      "slot": "Melee",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC18",
+      "name": "hatchet",
+      "mass_kg": 0.85,
+      "base_cap": 1,
+      "slot": "Melee",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC19",
+      "name": "dock hook",
+      "mass_kg": 1.2,
+      "base_cap": 1,
+      "slot": "Melee",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC20",
+      "name": "scrap",
+      "mass_kg": 0.15,
+      "base_cap": 12,
+      "slot": "Components",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC21",
+      "name": "cloth",
+      "mass_kg": 0.05,
+      "base_cap": 12,
+      "slot": "Components",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC22",
+      "name": "resin",
+      "mass_kg": 0.08,
+      "base_cap": 12,
+      "slot": "Components",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC23",
+      "name": "wire",
+      "mass_kg": 0.05,
+      "base_cap": 12,
+      "slot": "Components",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC24",
+      "name": "cell",
+      "mass_kg": 0.35,
+      "base_cap": 12,
+      "slot": "Components",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC25",
+      "name": "ration",
+      "mass_kg": 0.3,
+      "base_cap": 3,
+      "slot": "Components",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC26",
+      "name": "water flask",
+      "mass_kg": 0.55,
+      "base_cap": 2,
+      "slot": "Components",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC27",
+      "name": "filter",
+      "mass_kg": 0.1,
+      "base_cap": 3,
+      "slot": "Components",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC28",
+      "name": "patch lead",
+      "mass_kg": 0.0,
+      "base_cap": 1,
+      "slot": "Protected gear",
+      "source_kind": "New",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC29",
+      "name": "striker",
+      "mass_kg": 0.0,
+      "base_cap": 1,
+      "slot": "Protected gear",
+      "source_kind": "New",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC30",
+      "name": "line launcher",
+      "mass_kg": 0.0,
+      "base_cap": 1,
+      "slot": "Protected gear",
+      "source_kind": "New",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC31",
+      "name": "survey lens",
+      "mass_kg": 0.0,
+      "base_cap": 1,
+      "slot": "Protected gear",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC32",
+      "name": "descent kit",
+      "mass_kg": 0.0,
+      "base_cap": 1,
+      "slot": "Protected gear",
+      "source_kind": "New",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC33",
+      "name": "hooded lamp",
+      "mass_kg": 0.0,
+      "base_cap": 1,
+      "slot": "Protected gear",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC34",
+      "name": "tin decoy",
+      "mass_kg": 0.28,
+      "base_cap": 3,
+      "slot": "Field gear",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC35",
+      "name": "wrap",
+      "mass_kg": 0.06,
+      "base_cap": 3,
+      "slot": "Field gear",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC36",
+      "name": "brace",
+      "mass_kg": 0.4,
+      "base_cap": 3,
+      "slot": "Field gear",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC37",
+      "name": "bolt bundle",
+      "mass_kg": 0.045,
+      "base_cap": 12,
+      "slot": "Bolt",
+      "source_kind": "New",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC38",
+      "name": "flare refill",
+      "mass_kg": 0.09,
+      "base_cap": 6,
+      "slot": "Flare",
+      "source_kind": "New",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC39",
+      "name": "shift token",
+      "mass_kg": 0.0,
+      "base_cap": 1,
+      "slot": "Protected gear",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC40",
+      "name": "low optic",
+      "mass_kg": 0.25,
+      "base_cap": 1,
+      "slot": "Fittings",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC41",
+      "name": "reflector",
+      "mass_kg": 0.15,
+      "base_cap": 1,
+      "slot": "Fittings",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC42",
+      "name": "muzzle brake",
+      "mass_kg": 0.12,
+      "base_cap": 1,
+      "slot": "Fittings",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC43",
+      "name": "sling",
+      "mass_kg": 0.1,
+      "base_cap": 1,
+      "slot": "Fittings",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC44",
+      "name": "rubber grip",
+      "mass_kg": 0.08,
+      "base_cap": 1,
+      "slot": "Fittings",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC45",
+      "name": "padded stock",
+      "mass_kg": 0.25,
+      "base_cap": 1,
+      "slot": "Fittings",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC46",
+      "name": "rain shell",
+      "mass_kg": 0.5,
+      "base_cap": 1,
+      "slot": "Clothing",
+      "source_kind": "New",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC47",
+      "name": "quilted jacket",
+      "mass_kg": 1.5,
+      "base_cap": 1,
+      "slot": "Clothing",
+      "source_kind": "New",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC48",
+      "name": "quiet soles",
+      "mass_kg": 0.5,
+      "base_cap": 1,
+      "slot": "Clothing",
+      "source_kind": "New",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC49",
+      "name": "wading boots",
+      "mass_kg": 1.0,
+      "base_cap": 1,
+      "slot": "Clothing",
+      "source_kind": "New",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC50",
+      "name": "mechanic gloves",
+      "mass_kg": 0.18,
+      "base_cap": 1,
+      "slot": "Clothing",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC51",
+      "name": "climber gloves",
+      "mass_kg": 0.2,
+      "base_cap": 1,
+      "slot": "Clothing",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC52",
+      "name": "bottle",
+      "mass_kg": 0.18,
+      "base_cap": 3,
+      "slot": "Utilities",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC53",
+      "name": "chalk pouch",
+      "mass_kg": 0.15,
+      "base_cap": 3,
+      "slot": "Utilities",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC54",
+      "name": "cold flare stick",
+      "mass_kg": 0.1,
+      "base_cap": 3,
+      "slot": "Utilities",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC55",
+      "name": "paint pot",
+      "mass_kg": 0.3,
+      "base_cap": 3,
+      "slot": "Utilities",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC56",
+      "name": "antiseptic",
+      "mass_kg": 0.12,
+      "base_cap": 3,
+      "slot": "Utilities",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC57",
+      "name": "heating sachet",
+      "mass_kg": 0.08,
+      "base_cap": 3,
+      "slot": "Utilities",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC58",
+      "name": "coffee",
+      "mass_kg": 0.18,
+      "base_cap": 3,
+      "slot": "Utilities",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC59",
+      "name": "trauma pad",
+      "mass_kg": 0.22,
+      "base_cap": 3,
+      "slot": "Utilities",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC60",
+      "name": "fuel can",
+      "mass_kg": 1.0,
+      "base_cap": 4,
+      "slot": "Fuel unit in one can",
+      "source_kind": "Adapt",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC61",
+      "name": "Tram Clerk T6",
+      "mass_kg": 1.25,
+      "base_cap": 1,
+      "slot": "Long slot",
+      "source_kind": "New",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC62",
+      "name": "Rainline R18",
+      "mass_kg": 2.65,
+      "base_cap": 1,
+      "slot": "Long slot",
+      "source_kind": "New",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC63",
+      "name": "Kiln Bell K4",
+      "mass_kg": 3.35,
+      "base_cap": 1,
+      "slot": "Long slot",
+      "source_kind": "New",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC64",
+      "name": "Snowglass S3",
+      "mass_kg": 4.35,
+      "base_cap": 1,
+      "slot": "Long slot",
+      "source_kind": "New",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    },
+    {
+      "ic_id": "IC65",
+      "name": "Ferryman F2",
+      "mass_kg": 1.6,
+      "base_cap": 1,
+      "slot": "Long slot",
+      "source_kind": "New",
+      "doubled_by_pack": false,
+      "icon_spec": {
+        "master_px": 512,
+        "transparent_master": true,
+        "matte_variant": true,
+        "silhouette_review_px": 48,
+        "backgrounds": [
+          "light",
+          "dark"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "asset_id": "ic62_rainline_r18",
+  "round": 3,
+  "blender_version": "4.0.2",
+  "blend_file": "/home/antigravity/rahulxcodex/rg-engine/games/zombie-survival/blender/masters/second_bell_phase1/ic62_rainline_r18_r3.blend",
+  "glb_file": "/home/antigravity/rahulxcodex/rg-engine/games/zombie-survival/blender/exports/second_bell_phase1/ic62_rainline_r18.glb",
+  "glb_bytes": 753676,
+  "fp_tris": 21196,
+  "pickup_tris": 6000,
+  "distant_tris": 1500,
+  "measured_dims_cm_lwh": [
+    83.8,
+    8.1,
+    24.3
+  ],
+  "target_dims_cm_lwh": [
+    71.0,
+    8.0,
+    24.0
+  ],
+  "sockets": [
+    "GripSocket",
+    "SupportSocket",
+    "ADSAnchor",
+    "Muzzle",
+    "Eject",
+    "MagazineSocket"
+  ],
+  "clips": [
+    "draw",
+    "idle",
+    "aim_in",
+    "aim_out",
+    "fire",
+    "last_round",
+    "empty_press",
+    "reload_partial",
+    "reload_empty",
+    "interrupt",
+    "sprint",
+    "lower",
+    "inspect"
+  ],
+  "videos": {
+    "fire": "/home/antigravity/rahulxcodex/rg-engine/games/zombie-survival/blender/renders/second_bell_phase1/ic62_rainline_r18/anim_fire.mp4",
+    "reload_empty": "/home/antigravity/rahulxcodex/rg-engine/games/zombie-survival/blender/renders/second_bell_phase1/ic62_rainline_r18/anim_reload_empty.mp4",
+    "inspect": "/home/antigravity/rahulxcodex/rg-engine/games/zombie-survival/blender/renders/second_bell_phase1/ic62_rainline_r18/anim_inspect.mp4"
+  }
+}
