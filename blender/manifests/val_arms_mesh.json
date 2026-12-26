@@ -1,0 +1,178 @@
+{
+  "file": "/home/antigravity/rg-engine/blender/masters/phase02_fps_arms_variants.blend",
+  "total_tris": 54216,
+  "mesh_count": 8,
+  "error_count": 0,
+  "errors": [],
+  "passed": true,
+  "meshes": [
+    {
+      "name": "ART01_BaseSleeve_L_LOD0",
+      "tris": 5612,
+      "dims_m": [
+        0.2901,
+        0.5012,
+        0.3087
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART01_BaseSleeve_R_LOD0",
+      "tris": 5612,
+      "dims_m": [
+        0.2904,
+        0.5012,
+        0.3087
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART01_MechanicGloves_L_LOD0",
+      "tris": 4952,
+      "dims_m": [
+        0.2752,
+        0.4943,
+        0.2844
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART01_MechanicGloves_R_LOD0",
+      "tris": 4952,
+      "dims_m": [
+        0.2755,
+        0.4943,
+        0.2844
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART01_QuiltedJacket_L_LOD0",
+      "tris": 12880,
+      "dims_m": [
+        0.2992,
+        0.5095,
+        0.3248
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART01_QuiltedJacket_R_LOD0",
+      "tris": 12880,
+      "dims_m": [
+        0.2995,
+        0.5095,
+        0.3248
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART01_RainShell_L_LOD0",
+      "tris": 3664,
+      "dims_m": [
+        0.297,
+        0.5042,
+        0.3121
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART01_RainShell_R_LOD0",
+      "tris": 3664,
+      "dims_m": [
+        0.2974,
+        0.5042,
+        0.3121
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    }
+  ]
+}

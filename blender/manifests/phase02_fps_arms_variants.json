@@ -1,0 +1,46 @@
+{
+  "phase": 2,
+  "job": "ART01",
+  "blend": "blender/masters/phase02_fps_arms_variants.blend",
+  "glb": "blender/exports/art01_fps_arms_rigged.glb",
+  "variant_stats": {
+    "BaseSleeve": {
+      "collection": "ART01_Arms_Rig_LOD0",
+      "mesh_objects": 2,
+      "triangles": 9680,
+      "vertices": 4904,
+      "materials": 8,
+      "armatures": 1,
+      "bones": 36,
+      "sockets": 0,
+      "actions": 1,
+      "action_names": [
+        "ART01_Idle_Breathe"
+      ],
+      "dimensions_m": [
+        0.613,
+        0.599,
+        0.257
+      ],
+      "bbox_min": [
+        -0.306,
+        -0.151,
+        -0.335
+      ],
+      "bbox_max": [
+        0.306,
+        0.448,
+        -0.078
+      ]
+    },
+    "RainShell": {
+      "tris": 7328
+    },
+    "QuiltedJacket": {
+      "tris": 6296
+    },
+    "MechanicGloves": {
+      "tris": 8240
+    }
+  }
+}

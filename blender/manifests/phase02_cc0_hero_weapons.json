@@ -1,0 +1,49 @@
+{
+  "phase": 2,
+  "source_pack": "Poly Haven CC0 1.0",
+  "assets": [
+    {
+      "asset": "service_rifle",
+      "source": "Poly Haven bolt_action_rifle_7_62 (CC0 1.0, Mateusz Sadek)",
+      "tris": 19985,
+      "meshes": 7,
+      "blend": "phase02_cc0_service_rifle.blend",
+      "glb": "art17_service_rifle_rigged.glb"
+    },
+    {
+      "asset": "service_pistol",
+      "source": "Poly Haven service_pistol (CC0 1.0, Mateusz Sadek)",
+      "tris": 17450,
+      "meshes": 6,
+      "blend": "phase02_cc0_service_pistol.blend",
+      "glb": "art04_p15_sidearm_rigged.glb"
+    },
+    {
+      "asset": "hatchet",
+      "role": "ART16_WoodsHatchet",
+      "source": "Poly Haven hatchet (CC0 1.0)",
+      "tris": 5250,
+      "meshes": 1,
+      "blend": "phase02_cc0_hatchet.blend",
+      "glb": "art16_hatchet.glb"
+    },
+    {
+      "asset": "crowbar",
+      "role": "ART16_PryBar",
+      "source": "Poly Haven crowbar_01 (CC0 1.0)",
+      "tris": 2300,
+      "meshes": 1,
+      "blend": "phase02_cc0_crowbar.blend",
+      "glb": "art16_prybar.glb"
+    },
+    {
+      "asset": "ammo_box",
+      "role": "ART17_AmmoBox",
+      "source": "Poly Haven ammo_box (CC0 1.0)",
+      "tris": 4382,
+      "meshes": 5,
+      "blend": "phase02_cc0_ammo_box.blend",
+      "glb": "art17_ammo_box.glb"
+    }
+  ]
+}

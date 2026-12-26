@@ -1,0 +1,14 @@
+{
+  "glb": "/home/antigravity/rg-engine/blender/exports/art12_materials_pairs.glb",
+  "size_kb": 70488.8,
+  "images": 86,
+  "textures": 93,
+  "materials": 31,
+  "meshes": 28,
+  "skins": 0,
+  "animations_count": 0,
+  "animations": [],
+  "reimport_tris": 214460,
+  "errors": [],
+  "passed": true
+}

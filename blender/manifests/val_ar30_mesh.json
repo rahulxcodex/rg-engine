@@ -1,0 +1,159 @@
+{
+  "file": "/home/antigravity/rg-engine/blender/masters/phase02_ar30_benchmark.blend",
+  "total_tris": 33392,
+  "mesh_count": 7,
+  "error_count": 1,
+  "errors": [
+    "ART02_AR30_Receiver_LOD0: 4 exact duplicate vertices"
+  ],
+  "passed": false,
+  "meshes": [
+    {
+      "name": "ART02_AR30_Bolt_LOD0",
+      "tris": 572,
+      "dims_m": [
+        0.0267,
+        0.078,
+        0.0224
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART02_AR30_ChargingHandle_LOD0",
+      "tris": 512,
+      "dims_m": [
+        0.0572,
+        0.1005,
+        0.0095
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART02_AR30_DustCover_LOD0",
+      "tris": 108,
+      "dims_m": [
+        0.0171,
+        0.072,
+        0.0046
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART02_AR30_Magazine_LOD0",
+      "tris": 2816,
+      "dims_m": [
+        0.0278,
+        0.099,
+        0.1819
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART02_AR30_Receiver_LOD0",
+      "tris": 28808,
+      "dims_m": [
+        0.0639,
+        0.917,
+        0.2541
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 4,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART02_AR30_Selector_LOD0",
+      "tris": 484,
+      "dims_m": [
+        0.007,
+        0.0288,
+        0.019
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    },
+    {
+      "name": "ART02_AR30_Trigger_LOD0",
+      "tris": 92,
+      "dims_m": [
+        0.0047,
+        0.0152,
+        0.0311
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "non_manifold_strict": 0,
+      "boundary_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "dup_verts": 0,
+      "zero_area_faces": 0,
+      "closed_neg_vol": false
+    }
+  ]
+}
