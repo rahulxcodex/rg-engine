@@ -1,0 +1,135 @@
+[
+  {
+    "id": "pack",
+    "x": 944,
+    "z": 967,
+    "label": "Take pack and voice-service badge",
+    "line": "PA, Lev · Clear the square. Proceed to the marked doors."
+  },
+  {
+    "id": "car",
+    "x": 942,
+    "z": 979,
+    "label": "Lean on the horn",
+    "alt": "Pass the bumper after shooting"
+  },
+  {
+    "id": "case",
+    "x": 957,
+    "z": 955,
+    "label": "Collect the medical case",
+    "line": "Three taps under the shutter."
+  },
+  {
+    "id": "shutter",
+    "x": 954.5,
+    "z": 957.6,
+    "label": "Tap twice for the chalk map",
+    "alt": "Call to Inez",
+    "line": "Inez · Hands where I can see them. Both of you.\nLev · There’s only me.\nInez · Then tell the fellow on the roof to stop speaking with your mouth."
+  },
+  {
+    "id": "slide",
+    "x": 954.5,
+    "z": 957.6,
+    "label": "Cover the shutter with smoke and slide the case",
+    "alt": "Draw them to the bay and slide the case",
+    "end": true,
+    "line": "Intake 09 · Transfer tomorrow · Cancelled yesterday"
+  },
+  {
+    "id": "hatch",
+    "x": 954.5,
+    "z": 960.5,
+    "label": "Release Inez through the linen hatch",
+    "alt": "Use the pharmacy release",
+    "pharmacy": { "x": 963.75, "z": 960.5 }
+  },
+  {
+    "id": "band",
+    "x": 956,
+    "z": 956,
+    "label": "Lift band 09 · R01",
+    "alt": "Lift band 08",
+    "end": true,
+    "line": "Lev · It went uphill.\nInez · Open your hand. Slowly."
+  },
+  {
+    "id": "horn",
+    "x": 978,
+    "z": 977,
+    "label": "Sound the parking horn · split the walkers",
+    "line": "Inez · You hit that tray from here?\nLev · I meant to pick up my number.\nInez · Then aim for something a little farther away."
+  },
+  { "id": "pad", "x": 985, "z": 993, "label": "Meet Inez at the west gap", "end": true },
+  {
+    "id": "phone",
+    "x": 986,
+    "z": 998,
+    "label": "Wind the field phone",
+    "line": "Lev · West Road, identify.\nPA, Lev · Clear the square. Proceed to the marked doors.\nInez · Try the other two."
+  },
+  {
+    "id": "badge",
+    "x": 986,
+    "z": 998,
+    "label": "Compare badge on lines two and three",
+    "end": true,
+    "line": "Lev · All three. That’s my morning voice.\nPocket receiver acquired · Dry cot marked"
+  },
+  {
+    "id": "board",
+    "x": 987,
+    "z": 1005,
+    "label": "Read Deni’s chalk weather board",
+    "end": true,
+    "line": "Deni · Poor little thing. Worked six nights with a nail through its ear.\nLev · It’s ringing.\nDeni · I’ve got both ends in my hand."
+  },
+  {
+    "id": "window1",
+    "x": 1200,
+    "z": 1120,
+    "label": "Raise cable · 1/3",
+    "alt": "Crawl beneath window · 1/3",
+    "line": "Deni · Storm took the glass out of every roof along that pencil line. You feel it again, put a cross down."
+  },
+  {
+    "id": "window2",
+    "x": 1420,
+    "z": 1240,
+    "label": "Raise cable · 2/3",
+    "alt": "Crawl beneath window · 2/3"
+  },
+  {
+    "id": "window3",
+    "x": 1670,
+    "z": 1388,
+    "label": "Raise cable · 3/3",
+    "alt": "Crawl beneath window · 3/3",
+    "end": true
+  },
+  {
+    "id": "west",
+    "x": 1674,
+    "z": 1392,
+    "label": "Test west speaker and salvage plate",
+    "line": "Ladder man · My ladder’s walking!\nDeni · Take their ears to the garden, Lev."
+  },
+  {
+    "id": "garden",
+    "x": 1674,
+    "z": 1406,
+    "label": "Divert walkers to the garden",
+    "alt": "Leave the ladder exposed"
+  },
+  { "id": "east", "x": 1680, "z": 1387, "label": "Test east speaker and salvage plate", "end": true },
+  { "id": "attic", "x": 1686, "z": 1388, "label": "Open adjoining attic · escort Deni off the roof" },
+  {
+    "id": "loop",
+    "x": 1690,
+    "z": 1388,
+    "label": "Isolate the local loop",
+    "end": true,
+    "line": "Lev · Quiet.\nNara, radio · Try standing in my kitchen.\nRepair lesson received · Two-channel patch lead acquired"
+  }
+]

@@ -14,6 +14,80 @@ fn parse_district(code: &str) -> Option<DistrictId> {
 pub struct Clinic(Room, crate::save::CampaignSaveData);
 #[wasm_bindgen]
 impl Clinic {
+    pub fn new_story() -> Self {
+        Self(Room::new(1), Default::default())
+    }
+    pub fn finish_dispatch(&mut self) {
+        self.0.valley.travel.opening.dispatch_seen = true;
+    }
+    pub fn save_encounter(&mut self, json: &str) -> bool {
+        if json.len() > 65536 {
+            return false;
+        }
+        let Ok(value) = serde_json::from_str(json) else {
+            return false;
+        };
+        self.0.valley.travel.opening.encounter = Some(value);
+        true
+    }
+    pub fn opening_action(&mut self, id: &str, alt: bool, failed: bool) -> bool {
+        let travel = &mut self.0.valley.travel;
+        if travel.occupied.is_some() {
+            return false;
+        }
+        let mut next = travel.opening.clone();
+        let Some(end) = next.interact(travel.player, id, alt, failed) else {
+            return false;
+        };
+        if end && !self.advance_beat("", true) {
+            return false;
+        }
+        if id == "band" {
+            self.0.discover(1);
+        }
+        use crate::contracts::{CompanionCommand, CompanionState, NpcAvailability, NpcState};
+        const INEZ: &str = "CAST_Inez_Tal";
+        const DENI: &str = "CAST_Deni_Vale";
+        let field = NpcAvailability::FieldStation;
+        let station = match id {
+            "shutter" => Some((INEZ, 1, field)),
+            "hatch" => {
+                self.1.companion = Some(CompanionState {
+                    id: INEZ.into(),
+                    command: CompanionCommand::Come,
+                    rally_anchor: None,
+                    route_blocked: false,
+                    injured: false,
+                    recovering: false,
+                });
+                None
+            }
+            "pad" => {
+                self.1.companion = None;
+                Some((INEZ, 2, field))
+            }
+            "board" => Some((DENI, 2, field)),
+            "west" => Some(("WITNESS_Ladder", 4, field)),
+            "garden" if next.stranded => Some((DENI, 4, NpcAvailability::RemotePhone)),
+            "garden" | "attic" | "loop" => Some((DENI, 4, field)),
+            _ => None,
+        };
+        if let Some((name, number, availability)) = station {
+            self.1.npcs.insert(
+                name.into(),
+                NpcState {
+                    id: name.into(),
+                    anchor: AnchorId::new(DistrictId::I, number),
+                    availability,
+                    resume_key: next.stranded.then(|| "attic".into()),
+                    injured: false,
+                    helped_when_injured: false,
+                },
+            );
+        }
+        self.0.valley.travel.opening = next;
+        true
+    }
     pub fn start() -> Self {
         let mut r = Room::new(1);
         r.complete(1);
@@ -23,7 +97,22 @@ impl Clinic {
     pub fn load(bytes: &[u8]) -> Result<Clinic, JsValue> {
         Room::restore_v2(1, bytes)
             .and_then(|(room, campaign, _, _)| {
-                if !room.valley.travel.valid()
+                let opening = &room.valley.travel.opening;
+                let completed = systems::opening::stops()
+                    .iter()
+                    .take(opening.step)
+                    .filter(|s| s.end)
+                    .count();
+                let beat = campaign.active_mission.as_ref().map_or(0, |m| m.beat_index);
+                let inconsistent = if !room.progress().missions_contains(1) {
+                    completed != beat
+                } else if !room.progress().missions_contains(2) {
+                    completed != 4 + beat
+                } else {
+                    false
+                };
+                if inconsistent
+                    || !room.valley.travel.valid()
                     || campaign
                         .active_mission
                         .as_ref()
@@ -593,10 +682,19 @@ impl Clinic {
 
     /// Field journal confirmations are explicit and require arrival at the authored route.
     pub fn confirm_beat(&mut self, branch: &str) -> bool {
+        self.advance_beat(branch, false)
+    }
+}
+
+impl Clinic {
+    fn advance_beat(&mut self, branch: &str, opening: bool) -> bool {
         use crate::registry::{DecisionBranch, DecisionFlag, MissionId};
         let Some(number) = (1..=40).find(|&id| !self.0.progress().missions_contains(id)) else {
             return false;
         };
+        if opening != (number <= 2) {
+            return false;
+        }
         let Some(mission_id) = MissionId::new(number as u8) else {
             return false;
         };
@@ -621,10 +719,12 @@ impl Clinic {
         let stops: Vec<_> = route.split('–').collect();
         let target = stops[(beat * (stops.len() - 1) + 1) / 3];
         let p = self.0.valley.travel.player;
-        if !valley::atlas::LANDMARKS.iter().any(|l| {
-            format!("{}{}", l.id.district.code(), l.id.number) == target
-                && (p.x - 1000. * l.coord.east).hypot(p.z - 1000. * l.coord.north) <= 26.
-        }) {
+        if !opening
+            && !valley::atlas::LANDMARKS.iter().any(|l| {
+                format!("{}{}", l.id.district.code(), l.id.number) == target
+                    && (p.x - 1000. * l.coord.east).hypot(p.z - 1000. * l.coord.north) <= 26.
+            })
+        {
             return false;
         }
         if beat == 3 {
@@ -660,7 +760,9 @@ impl Clinic {
         state.beat_index += 1;
         true
     }
-
+}
+#[wasm_bindgen]
+impl Clinic {
     pub fn travel_state(&mut self) -> String {
         let mission = (1..=40).find(|&id| !self.0.progress().missions_contains(id));
         let v = &mut self.0.valley;
@@ -731,6 +833,9 @@ impl Clinic {
                 v.travel.inspected.insert(id.into());
                 return format!("{} · {}", h.evidence, h.interaction);
             }
+        }
+        if !v.fragments.collected.contains(&1) {
+            return "Follow the wristband at intake".into();
         }
         for f in FRAGMENT_SITES {
             if f.id != id {

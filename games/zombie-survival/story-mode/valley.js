@@ -1,3 +1,6 @@
+import { encounter, restoreEncounter, combat, tick, sound, clear } from './encounter.js';
+import { soundscape } from './soundscape.js';
+import { dispatch } from './dispatch.js';
 // Metres, +X east, +Z north. Sample the same diagonal as the rendered mesh.
 const clamp = (x, max) => Math.max(0, Math.min(max, x));
 export function landscape({ cols, rows, step, heights, sites, homes, roads, fragments }) {
@@ -83,7 +86,9 @@ export function landscape({ cols, rows, step, heights, sites, homes, roads, frag
   const links = roads.slice();
   // Level each building pad, blending back into the surveyed heightfield.
   function ground(x, z) {
-    const h = elevation(x, z);
+    // Shallow bypass east of the parking lane, with a gradual return to pad level.
+    const dip = Math.max(0, 1 - Math.abs(x - 983) / 5) * Math.max(0, 1 - Math.abs(z - 975) / 11);
+    const h = elevation(x, z) - dip * 1.3;
     for (const s of sites) {
       if (Math.abs(s.x - x) > 24 || Math.abs(s.z - z) > 24) continue;
       const r = Math.hypot(s.x - x, s.z - z);
@@ -101,6 +106,16 @@ export function landscape({ cols, rows, step, heights, sites, homes, roads, frag
     const dx = end.x - start.x,
       dz = end.z - start.z;
     lanes.push({ a, b, mission, x: start.x, z: start.z - 23, dx, dz, len: Math.hypot(dx, dz) });
+  }
+  // The district ring misses both the spawn and the clinic entrance.
+  for (const [x, z, dx, dz] of [
+    [943, 935, 0, 110],
+    [943, 948, 16, 0],
+    [943, 972, 33, 0],
+    [976, 972, 9, 20],
+    [987, 1013, 680, 372],
+  ]) {
+    lanes.push({ x, z, dx, dz, len: Math.hypot(dx, dz), mission: 0 });
   }
   const onRoad = (x, z) =>
     lanes.some((l) => {
@@ -137,6 +152,15 @@ export function landscape({ cols, rows, step, heights, sites, homes, roads, frag
       });
       walls.push({ x, z, w: rock ? 3 : 0.44, d: rock ? 3 : 0.44 });
     }
+  // Leave both sides of the garden line and the attic access clear.
+  walls.push({ x: 1680, z: 1398, w: 5, d: 4 });
+  for (const [x, z] of [
+    [1200, 1120],
+    [1420, 1240],
+    [1670, 1388],
+  ])
+    walls.push({ x, z: z - 2.6, w: 4, d: 2.5 });
+  walls.push({ x: 976, z: 977, w: 2.2, d: 4.7 });
   const buckets = new Map();
   for (const w of walls) {
     const key = Math.floor(w.x / 32) + 256 * Math.floor(w.z / 32);
@@ -186,7 +210,7 @@ export function landscape({ cols, rows, step, heights, sites, homes, roads, frag
 }
 
 // North-up local road map. Show nearby fragments only inside the atlas hint radius.
-function drawMap(canvas, world, p, state, target) {
+function drawMap(canvas, world, p, state, target, fight) {
   const ctx = canvas.getContext('2d');
   const zoom = state.travel.occupied === null ? 1.2 : 0.62;
   const x = (q) => 90 + (q.x - p.x) * zoom,
@@ -214,6 +238,26 @@ function drawMap(canvas, world, p, state, target) {
   for (const f of world.fragments) {
     if (!state.fragments.includes(f.index) && Math.hypot(f.x - p.x, f.z - p.z) <= 8)
       ctx.fillText(f.id, x(f), y(f) - 7);
+  }
+  if (fight) {
+    for (const w of fight.walkers)
+      if (w.hp > 0) {
+        ctx.fillStyle = w.windup ? 'white' : '#ed7054';
+        ctx.fillRect(x(w) - 2, y(w) - 2, 4, 4);
+      }
+    if (fight.pulse) {
+      ctx.strokeStyle = '#ffda83';
+      ctx.beginPath();
+      ctx.arc(x(fight.noise), y(fight.noise), (180 - fight.pulse) * 0.2, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+  if (target) {
+    ctx.strokeStyle = '#ffd783';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x(target), y(target), 6, 0, Math.PI * 2);
+    ctx.stroke();
   }
   ctx.fillStyle = 'white';
   ctx.fillText('N', 85, 14);
@@ -248,11 +292,13 @@ const cottage = [
 ];
 
 export async function openWalk(canvas, data, report, host) {
+  const audio = soundscape();
   const world = landscape(data);
   const { renderer } = await import('./pkg/valley-render.js');
-  const [draw, routes] = await Promise.all([
+  const [draw, routes, stops] = await Promise.all([
     renderer(canvas, world),
     fetch('./pkg/routes.json').then((r) => r.json()),
+    fetch('./opening.json').then((r) => r.json()),
   ]);
   const el = (id) => document.getElementById(id);
   const select = el('walk-site'),
@@ -271,7 +317,26 @@ export async function openWalk(canvas, data, report, host) {
     last = 0,
     credit = 0;
   const driving = () => campaign && state.travel.occupied !== null;
-  function restore() {
+  let fight = restoreEncounter(state.travel.opening.encounter),
+    paused = false,
+    intro = 0,
+    captionUntil = 0;
+  const active = () => campaign && [1, 2].includes(state.mission);
+  const dispatching = () => active() && !state.travel.opening.dispatch_seen;
+  const fence = (x, z) => active() && Math.abs(x - 1690) < 2.22 && Math.abs(z - 1385) < 0.26;
+  const solid = (x, z) => fence(x, z) || world.blocked(x, z, 0.05) || parkedAt(x, z, undefined, 0.05);
+  function flush() {
+    if (active() && !host.room().save_encounter(JSON.stringify(fight)))
+      throw Error('Encounter save failed');
+  }
+  function restore(loading = false) {
+    if (loading) {
+      fight = restoreEncounter(read().travel.opening.encounter);
+      paused = false;
+      intro = 0;
+      captionUntil = 0;
+      el('caption').textContent = '';
+    }
     keys.clear();
     speed = 0;
     state = read();
@@ -318,6 +383,12 @@ export async function openWalk(canvas, data, report, host) {
       host.changed();
       canvas.focus({ preventScroll: true });
     };
+    if (active())
+      b.onpointerdown = (e) => {
+        e.preventDefault();
+        b.click();
+        b.disabled = true;
+      };
     actions.append(b);
   }
   function bearing(q) {
@@ -365,6 +436,10 @@ export async function openWalk(canvas, data, report, host) {
       cars = state.travel.parked;
     const car = nearest(cars),
       i = cars.indexOf(car);
+    if (active()) {
+      fieldControls(room, journal);
+      return;
+    }
     const row = routes[state.mission - 1],
       beat = state.beat;
     let target;
@@ -443,9 +518,158 @@ export async function openWalk(canvas, data, report, host) {
       );
     }
   }
+  function follow() {
+    const i = state.travel.opening.step;
+    if (i < 6 || i > 10) return;
+    const q = (fight.escort ??= { x: 954.5, z: 960.5 });
+    // Take both centre doors before following Lev across the forecourt.
+    const path = [
+      { x: 954.5, z: 957.5 },
+      { x: 959, z: 957.5 },
+      { x: 959, z: 966 },
+    ];
+    const next = path[fight.waypoint ?? 0] ?? (i >= 8 ? stops[8] : p);
+    const d = Math.hypot(q.x - next.x, q.z - next.z);
+    if (d < 0.25) {
+      fight.waypoint = (fight.waypoint ?? 0) + 1;
+      return;
+    }
+    if (next === p && d < 2) return;
+    world.move(q, ((next.x - q.x) * 0.076) / d, ((next.z - q.z) * 0.076) / d);
+  }
+  function interact(room, q, alt) {
+    if (paused || fight.hp <= 0 || distance(q) > 1.85 || !clear(p, q, solid)) return 'Move closer';
+    if (q.id === 'car' && alt && fight.rounds === 30 && fight.reserve === 90)
+      return 'Fire at the walker first · F';
+    if (q.id === 'slide' && alt && !fight.walkers.slice(0, 3).every((w) => w.hp <= 0 || w.z > 970))
+      return 'Draw the walkers north to the parking bay';
+    if (q.id === 'band' && alt) return 'Wrong number · Check the cancellation slip';
+    if (q.id === 'loop') flush();
+    const failed = fight.danger > 360;
+    if (!room.opening_action(q.id, alt, failed)) return 'Check your position';
+    if ((q.id === 'car' && !alt) || q.id === 'horn' || (q.id === 'garden' && !alt)) sound(fight, q, 27);
+    if (q.id === 'slide' && !alt) fight.smoke = 420;
+    if (q.id.startsWith('window') && alt) fight.crawl = 105;
+    if (q.id === 'west' || q.id === 'east') audio.play('ring');
+    if (q.id === 'band') fight.charge = 100;
+    if (q.id === 'pad') fight.escort = { x: 985, z: 994 };
+    audio.play(
+      ['car', 'horn', 'garden', 'phone', 'board'].includes(q.id)
+        ? 'ring'
+        : q.id === 'band'
+          ? 'metal'
+          : 'pack',
+    );
+    const response =
+      q.id === 'shutter' && alt
+        ? '\nLev · Tal? I have your case.\nInez · Linen hatch. Left of the sink.'
+        : '';
+    const line = (q.line ?? q.label) + response;
+    captionUntil = fight.ticks + Math.max(240, line.length * 4);
+    el('caption').textContent = line;
+    if (q.end) queueMicrotask(() => host.autosave?.());
+    return q.id === 'loop' ? line : '';
+  }
+  function fieldControls(room, journal) {
+    const opening = state.travel.opening,
+      q = stops[opening.step];
+    const cap = el('caption'),
+      hud = el('readout');
+    const field = el('field');
+    field.style.boxShadow = fight.hurt
+      ? 'inset 0 0 75px #bc311ebb'
+      : fight.shot
+        ? 'inset 0 -15px 32px #ffad43aa'
+        : '';
+    if (paused) {
+      journal.textContent = 'Paused · P to resume';
+      return;
+    }
+    if (dispatching()) {
+      const [, label, line] = dispatch.findLast(([sec]) => intro >= sec * 60);
+      cap.textContent = line;
+      hud.textContent = 'DISPATCH   /   ' + Math.floor(intro / 60) + ' s';
+      journal.textContent = label;
+      button('Skip dispatch [E]', () => {
+        room.finish_dispatch();
+        return 'Six days later · West Road';
+      });
+      return;
+    }
+    if (fight.ticks >= captionUntil) cap.textContent = '';
+    if (!fight.hp) {
+      journal.textContent = 'Overrun · Retry this objective or restore journey';
+      button('Regroup [E]', () => {
+        const fresh = encounter();
+        Object.assign(fight, {
+          hp: 100,
+          hurt: 180,
+          walkers: fresh.walkers.map((w, i) => (fight.walkers[i].hp <= 0 ? fight.walkers[i] : w)),
+        });
+        return 'Regrouped';
+      });
+      return;
+    }
+    hud.textContent =
+      'HP ' +
+      fight.hp +
+      '   /   ' +
+      (fight.reload ? 'RELOADING' : fight.rounds + ' · ' + fight.reserve) +
+      (opening.step >= 7 ? '   /   KNOCK ' + fight.charge : '') +
+      (fight.walkers.some((w) => w.windup) ? '   ⚠ REACH · DODGE' : '');
+    const row = routes[state.mission - 1];
+    journal.textContent =
+      row.ID +
+      'ABCD'[state.beat] +
+      '  /  ' +
+      row.Mission +
+      '   ·   ' +
+      bearing(q) +
+      '   ' +
+      q.label +
+      (opening.stranded ? ' · Deni stranded' : '');
+    if (opening.step === 16)
+      journal.textContent +=
+        fight.danger > 360 ? ' · Ladder lost' : ' · Ladder risk ' + Math.round(fight.danger / 3.6) + '%';
+    if (q.pharmacy) {
+      journal.textContent += ' · Pharmacy ' + bearing(q.pharmacy);
+      if (distance(q.pharmacy) <= 1.85 && clear(p, q.pharmacy, solid)) {
+        button(q.alt + ' [E]', () => interact(room, { ...q, ...q.pharmacy }, true));
+        return;
+      }
+    }
+    drawMap(el('walk-map'), world, p, state, q, fight);
+    if (distance(q) <= 1.85 && clear(p, q, solid)) {
+      button(q.label + ' [E]', () => interact(room, q, false));
+      if (q.alt && !q.pharmacy) button(q.alt + ' [Q]', () => interact(room, q, true));
+    }
+  }
+
   canvas.onkeydown = (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     e.stopPropagation();
+    if (active() && ['KeyE', 'KeyQ', 'KeyF', 'KeyV', 'KeyR', 'Space', 'KeyP', 'KeyM'].includes(e.code)) {
+      e.preventDefault();
+      if (e.repeat || host.paused()) return;
+      if (e.code === 'KeyM') {
+        message.textContent = audio.toggle() ? 'Muted' : 'Sound on';
+        return;
+      }
+      if (e.code === 'KeyP') {
+        paused = !paused;
+        stop();
+        return;
+      }
+      if (paused) return;
+      if (e.code === 'KeyE' || e.code === 'KeyQ') actions.children[e.code === 'KeyQ' ? 1 : 0]?.click();
+      else if (!dispatching()) {
+        message.textContent = combat(fight, p, e.code, solid, state.fragments.includes(1)) ?? '';
+        if (fight.shot === 6) audio.play('shot');
+        else if (fight.reload === 96) audio.play('reload');
+        else if (fight.cooldown === 48) audio.play('metal');
+      }
+      return;
+    }
     if (e.code === 'KeyE') {
       if (!e.repeat && actions.childElementCount === 1) actions.firstChild.click();
       return;
@@ -482,6 +706,7 @@ export async function openWalk(canvas, data, report, host) {
     canvas.setPointerCapture(e.pointerId);
   };
   canvas.onpointermove = (e) => {
+    if (paused || dispatching()) return;
     if (!canvas.hasPointerCapture(e.pointerId) || driving()) return;
     p.yaw += e.movementX * 0.005;
     p.pitch = Math.max(-1.3, Math.min(1.3, p.pitch - e.movementY * 0.005));
@@ -519,7 +744,9 @@ export async function openWalk(canvas, data, report, host) {
     } else {
       p.yaw += turn * 0.035;
       const stride =
-        (held('ShiftLeft') || held('ShiftRight') ? 10 : 3) / 60 / Math.max(1, Math.hypot(forward, side));
+        (active() && fight.crawl ? 1.3 : held('ShiftLeft') || held('ShiftRight') ? 10 : 3) /
+        60 /
+        Math.max(1, Math.hypot(forward, side));
       const sin = Math.sin(p.yaw),
         cos = Math.cos(p.yaw);
       const previousZ = p.z - deni.z;
@@ -527,7 +754,7 @@ export async function openWalk(canvas, data, report, host) {
         p,
         (forward * sin + side * cos) * stride,
         (forward * cos - side * sin) * stride,
-        (x, z) => parkedAt(x, z),
+        (x, z) => fence(x, z) || parkedAt(x, z),
       );
       const dx = Math.abs(p.x - deni.x - 2.15),
         dz = p.z - deni.z;
@@ -557,10 +784,28 @@ export async function openWalk(canvas, data, report, host) {
         oldZ = p.z;
       while (credit >= 1) {
         credit--;
+        if (active()) {
+          if (paused) continue;
+          dirty = true;
+          if (fight.hp <= 0) continue;
+          if (dispatching()) {
+            if (++intro >= 4080) {
+              host.room().finish_dispatch();
+              state = read();
+            }
+            continue;
+          }
+          tick(fight, p, world, solid, state.travel.opening.step);
+          if (fight.walkers.some((w) => w.windup === 48)) audio.play('growl');
+          if (fight.hurt === 42) audio.play('grit');
+          follow();
+        }
         if (keys.size || speed) step();
       }
       if (dirty) {
         if (campaign) state = read();
+        el('field').hidden = !active();
+        el('walk-map').hidden = dispatching();
         const near = nearest(world.sites);
         const x = p.x - near.x,
           z = p.z - near.z;
@@ -573,12 +818,15 @@ export async function openWalk(canvas, data, report, host) {
         }
         draw(
           p,
-          ground + 1.65,
+          ground + (active() && fight.crawl ? 0.78 : 1.65),
           campaign ? state : { ...state, travel: { ...state.travel, occupied: null } },
+          active() ? fight : null,
+          intro,
         );
+        el('walk-status').hidden = dispatching();
         el('walk-status').textContent = [
           near.id,
-          near.name,
+          near.name.replace(/^BLDG_[A-Z]\d+_/, '').replaceAll('_', ' '),
           Math.round(distance(near)) + ' m',
           Math.round(ground) + ' m ASL',
           Math.round(((((p.yaw * 180) / Math.PI) % 360) + 360) % 360) + '°',
@@ -586,7 +834,7 @@ export async function openWalk(canvas, data, report, host) {
         ]
           .filter(Boolean)
           .join(' · ');
-        report(p.x, p.z, p.x - oldX, p.z - oldZ);
+        if (!active() || oldX !== p.x || oldZ !== p.z) report(p.x, p.z, p.x - oldX, p.z - oldZ);
         controls(near);
         dirty = false;
       }
@@ -597,6 +845,7 @@ export async function openWalk(canvas, data, report, host) {
   requestAnimationFrame(frame);
   return {
     restore,
+    flush,
     reposition(x, z) {
       if (!campaign) {
         Object.assign(p, { x, z, upstairs: false });

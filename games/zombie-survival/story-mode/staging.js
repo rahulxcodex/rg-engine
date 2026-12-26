@@ -1,0 +1,348 @@
+import * as T from 'three';
+import { clone } from 'three/addons/utils/SkeletonUtils.js';
+import { ladder, distance } from './encounter.js';
+import stops from './opening.json';
+
+export function stage(scene, world, art, clips) {
+  const gate = new T.Group();
+  scene.add(gate);
+  gate.position.set(1688, world.ground(1688, 1385), -1385);
+  for (let j = 0; j <= 12; j++) box(gate, j / 3, 0.75, 0, 0.065, 1.5, 0.065, 0x305749);
+  for (const h of [0.24, 1.23]) box(gate, 2, h, 0, 4, 0.08, 0.07, 0x305749);
+  box(gate, 3.8, 0.95, 0, 0.25, 0.15, 0.12, 0xd5983e);
+  const set = new T.Group();
+  scene.add(set);
+  const at = (model, q, h = 0) => {
+    const floor = Math.abs(q.x - 959) < 8 && Math.abs(q.z - 959) < 6.25 ? 0.24 : 0;
+    model.position.set(q.x, world.ground(q.x, q.z) + floor + h, -q.z);
+  };
+  function box(parent, x, y, z, w, h, d, color) {
+    const mesh = new T.Mesh(
+      new T.BoxGeometry(w, h, d),
+      new T.MeshStandardMaterial({ color, roughness: 0.68 }),
+    );
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    parent.add(mesh);
+    return mesh;
+  }
+  const iron = 0x243239,
+    brass = 0xe4a843,
+    cream = 0xe4ddbf,
+    red = 0xad3927;
+  const fixtures = [];
+  function group(q) {
+    const g = new T.Group();
+    at(g, q);
+    set.add(g);
+    fixtures.push([q, g]);
+    return g;
+  }
+  // Repeat a small set of roadside meshes in batches to keep the verge inexpensive.
+  function batch(geometry, color, transforms) {
+    const mesh = new T.InstancedMesh(geometry, new T.MeshStandardMaterial({ color }), transforms.length);
+    const dummy = new T.Object3D();
+    transforms.forEach(([x, z, h, w, y, d, angle = 0], i) => {
+      dummy.position.set(x, world.ground(x, z) + h, -z);
+      dummy.rotation.y = angle;
+      dummy.scale.set(w, y, d);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+    });
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    set.add(mesh);
+  }
+  const cube = new T.BoxGeometry(),
+    paint = [],
+    posts = [],
+    trunks = [],
+    needles = [],
+    rails = [];
+  for (let z = 940; z < 1034; z += 4) {
+    paint.push([943, z, 0.089, 0.105, 0.01, 2.1]);
+    for (const x of [940.35, 945.65]) paint.push([x, z, 0.088, 0.085, 0.01, 3.99]);
+    if ((z > 952 && z < 969) || (z > 977 && z < 1000)) {
+      posts.push([949, z, 0.54, 0.15, 1.1, 0.15]);
+      rails.push([949, z + 2, 0.86, 0.13, 0.23, 4]);
+    }
+  }
+  for (let i = 0; i < 160; i++) {
+    const x = 900 + ((i * 41) % 105),
+      z = 1009 + ((i * 79) % 45);
+    if (x > 983) continue;
+    const height = 4 + ((i * 13) % 9);
+    trunks.push([x, z, height * 0.28, 0.32, height * 0.56, 0.32]);
+    for (let j = 0; j < 3; j++)
+      needles.push([x, z, height * (0.51 + j * 0.2), 2.6 - j * 0.47, height * 0.56, 2.6 - j * 0.47, i]);
+  }
+  batch(cube, 0xd6c69c, paint);
+  batch(cube, 0x465758, posts);
+  batch(cube, 0xa8b0a6, rails);
+  batch(cube, 0x57483d, trunks);
+  batch(new T.ConeGeometry(1, 1, 8), 0x26443b, needles);
+  for (const z of [957, 981, 1005]) {
+    const g = group({ x: 937, z });
+    box(g, 0, 3.6, 0, 0.2, 7.2, 0.2, 0x5e4b37);
+    for (const h of [6.2, 6.8]) box(g, 0, h, 0, 2.6, 0.12, 0.16, iron);
+    for (const x of [-1, 1]) {
+      const path = new T.QuadraticBezierCurve3(
+        new T.Vector3(x, 6.9, 0),
+        new T.Vector3(x, 5, -12),
+        new T.Vector3(x, 6.9, -24),
+      );
+      g.add(
+        new T.Mesh(
+          new T.TubeGeometry(path, 20, 0.025, 4, false),
+          new T.MeshStandardMaterial({ color: iron }),
+        ),
+      );
+    }
+  }
+  const sign = group({ x: 947, z: 975 });
+  for (const x of [-0.95, 0.95]) box(sign, x, 1.34, 0, 0.095, 2.68, 0.09, iron);
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 192;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#19534b';
+  ctx.fillRect(0, 0, 512, 192);
+  ctx.strokeStyle = ctx.fillStyle = '#f9edc6';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(8, 8, 496, 176);
+  ctx.font = 'bold 66px sans-serif';
+  ctx.fillText('✚  CLINIC  →', 42, 90);
+  ctx.font = 'bold 36px sans-serif';
+  ctx.fillText('WEST ROAD   /   07', 49, 149);
+  const face = new T.CanvasTexture(canvas);
+  face.colorSpace = T.SRGBColorSpace;
+  const panel = box(sign, 0, 2.3, 0, 2.8, 1.05, 0.08, cream);
+  panel.material.map = face;
+  const cable = [];
+  const circuit = stops.filter((q) => /board|window|west|garden|east|loop/.test(q.id));
+  for (let i = 1; i < circuit.length; i++) {
+    const a = circuit[i - 1],
+      b = circuit[i],
+      n = Math.ceil(distance(a, b));
+    for (let j = 0; j < n; j++) {
+      const x = a.x + ((b.x - a.x) * j) / n,
+        z = a.z + ((b.z - a.z) * j) / n;
+      cable.push(new T.Vector3(x, world.ground(x, z) + 0.14, -z));
+    }
+  }
+  const wire = new T.Mesh(
+    new T.TubeGeometry(new T.CatmullRomCurve3(cable), cable.length, 0.052, 6, false),
+    new T.MeshStandardMaterial({ color: brass }),
+  );
+  set.add(wire);
+  const car = art.hatchback.clone();
+  at(car, { x: 976, z: 977 });
+  set.add(car);
+  const windows = [];
+  for (const q of stops) {
+    if (['slide', 'badge', 'pad'].includes(q.id)) continue;
+    const g = group(q);
+    if (q.pharmacy) {
+      const release = group(q.pharmacy);
+      box(release, 0, 0.74, 0, 0.08, 1.48, 0.08, iron);
+      box(release, 0, 1.36, 0, 0.34, 0.44, 0.15, cream);
+      box(release, 0, 1.36, 0.11, 0.18, 0.2, 0.1, red);
+    }
+    if (q.id.startsWith('window')) {
+      box(g, 0, 1.23, 2.62, 4, 2.46, 2.5, 0xa39c7b);
+      box(g, 0, 2.53, 2.56, 4.4, 0.18, 3, 0x384d4c);
+      for (const x of [-3.2, 3.2]) {
+        box(g, x, 0.46, 1, 1.6, 0.07, 0.14, cream);
+        for (let j = -3; j <= 3; j++) box(g, x + j * 0.24, 0.45, 1, 0.16, 0.94, 0.1, 0xb7ae8e);
+      }
+      box(g, 0, 0.47, 1.3, 4, 0.94, 0.2, 0x765941);
+      for (const x of [-1.9, 0, 1.9]) box(g, x, 1.5, 1.3, 0.1, 1.2, 0.12, cream);
+      for (let i = 0; i < 8; i++) box(g, 0, 1 + i * 0.15, 1.3, 4, 0.09, 0.1, 0x5b7367).rotation.x = 0.42;
+      windows.push(box(g, 0, 0.54, 0.3, 3, 0.055, 0.055, brass));
+      continue;
+    }
+    if (['west', 'east', 'garden'].includes(q.id)) {
+      box(g, 0, 1.4, 0, 0.11, 2.8, 0.11, iron);
+      const cone = new T.Mesh(
+        new T.CylinderGeometry(0.36, 0.095, 0.54, 24, 1, true),
+        new T.MeshStandardMaterial({ color: cream, side: T.DoubleSide }),
+      );
+      cone.rotation.x = Math.PI / 2;
+      cone.position.y = 2.6;
+      g.add(cone);
+      box(g, 0, 1.3, 0.12, 0.33, 0.23, 0.09, brass);
+      continue;
+    }
+    if (q.id === 'board') {
+      box(g, 0, 1.4, 0, 1.6, 0.92, 0.12, 0x17453d);
+      for (const x of [-0.69, 0.69]) box(g, x, 0.48, 0, 0.09, 1, 0.09, iron);
+      for (let i = 0; i < 6; i++)
+        box(g, -0.35 + i * 0.14, 1.62 - i * 0.08, 0.07, 0.23, 0.02, 0.02, cream).rotation.z = -0.45;
+      continue;
+    }
+    if (q.id === 'shutter' || q.id === 'hatch') {
+      for (let j = 0; j < 10; j++) box(g, 0, 0.62 + j * 0.105, 0, 1.14, 0.1, 0.12, 0x617472);
+      box(g, 0, 0.53, 0, 0.44, 0.08, 0.18, brass);
+      continue;
+    }
+    if (q.id === 'car' || q.id === 'horn') continue;
+    if (q.id === 'pack') {
+      box(g, 0, 0.36, 0, 0.55, 0.72, 0.34, 0x52624c);
+      box(g, 0, 0.26, 0.2, 0.46, 0.32, 0.11, 0x68775c);
+      for (const x of [-0.18, 0.18]) {
+        box(g, x, 0.42, 0.257, 0.046, 0.45, 0.025, iron);
+        box(g, x, 0.46, 0.28, 0.067, 0.06, 0.015, brass);
+      }
+      box(g, 0, 0.54, 0.21, 0.16, 0.1, 0.025, cream);
+      continue;
+    }
+    if (q.id === 'band') {
+      box(g, 0, 0.8, 0, 0.75, 0.12, 0.42, cream);
+      for (const x of [-0.22, 0.22]) box(g, x, 0.89, 0, 0.09, 0.04, 0.27, brass);
+      continue;
+    }
+    box(g, 0, 0.4, 0, 0.12, 0.8, 0.12, iron);
+    box(g, 0, 0.8, 0, 0.8, 0.06, 0.52, 0x665041);
+    box(g, 0, 0.96, 0, 0.45, 0.26, 0.27, q.id === 'case' ? cream : iron);
+    box(g, 0, 1.12, 0, 0.34, 0.06, 0.1, brass);
+    if (q.id === 'case') {
+      box(g, 0, 0.96, 0.14, 0.14, 0.04, 0.01, red);
+      box(g, 0, 0.96, 0.14, 0.04, 0.14, 0.01, red);
+    }
+    if (q.id === 'phone')
+      for (let i = -1; i <= 1; i++) box(g, i * 0.11, 0.97, 0.15, 0.05, 0.05, 0.05, cream);
+  }
+  // The ladder leans against a low service annex, with a rescue hatch on the roof.
+  const annex = group({ x: 1680, z: 1398 });
+  box(annex, 0, 1.45, 0, 5, 2.9, 4, 0xbbaf90);
+  box(annex, 0, 2.95, 0, 5.45, 0.15, 4.4, iron);
+  box(annex, 1.5, 3.08, 0.6, 1.2, 0.1, 1.2, brass);
+  for (const x of [-1.6, 0, 1.6]) {
+    box(annex, x, 1.65, 2.02, 1.17, 1.15, 0.08, iron);
+    for (const sign of [-1, 1]) box(annex, x + sign * 0.275, 1.65, 2.08, 0.47, 1.01, 0.03, 0x54707a);
+  }
+  const rail = group(ladder);
+  for (const x of [-0.32, 0.32]) box(rail, x, 2, 0, 0.07, 4, 0.07, iron);
+  for (let i = 1; i <= 12; i++) box(rail, 0, i * 0.3, 0, 0.65, 0.05, 0.07, brass);
+  const marker = new T.Mesh(
+    new T.OctahedronGeometry(0.14),
+    new T.MeshBasicMaterial({ color: 0xffcf64 }),
+  );
+  set.add(marker);
+  const people = ['inez', 'deni', 'worker'].map((k) => {
+    const m = art[k];
+    set.add(m);
+    return m;
+  });
+  const joints = people.map((m) => {
+    const bones = {};
+    m.traverse((b) => {
+      if (b.isBone) bones[b.name] = { bone: b, rest: b.quaternion.clone() };
+    });
+    return bones;
+  });
+  const bag = box(people[0], 0.36, 0.76, 0, 0.14, 0.35, 0.43, cream);
+  const crowd = [];
+  const smoke = new T.Mesh(
+    new T.SphereGeometry(4, 20, 12),
+    new T.MeshBasicMaterial({
+      color: 0xb5c4bb,
+      transparent: true,
+      side: T.DoubleSide,
+      depthWrite: false,
+    }),
+  );
+  set.add(smoke);
+  at(smoke, stops[4]);
+  let last = 0;
+  return (p, s, opening) => {
+    gate.visible = distance(p, { x: 1688, z: 1385 }) < 100;
+    gate.rotation.y = opening.step === stops.length ? -Math.PI / 2 : 0;
+    set.visible = !!s || opening.step === stops.length;
+    if (!s && set.visible) s = opening.encounter;
+    if (!s) return;
+    const dt = Math.max(0, s.ticks - last) / 60;
+    last = s.ticks;
+    const i = opening.step;
+    const target = stops[i];
+    marker.visible = !!target;
+    if (target) {
+      at(marker, target, 1.9 + 0.09 * Math.sin(s.ticks * 0.05));
+      marker.rotation.y = s.ticks * 0.025;
+    }
+    smoke.visible = s.smoke > 0;
+    smoke.material.opacity = Math.min(0.6, s.smoke / 180);
+    for (const [q, g] of fixtures)
+      g.visible =
+        distance(p, q) < 100 &&
+        !(
+          (q.id === 'pack' && i > 0) ||
+          (q.id === 'case' && i > 2) ||
+          (q.id === 'hatch' && i > 5) ||
+          (q.id === 'shutter' && i > 4)
+        );
+    windows.forEach(
+      (w, j) =>
+        (w.position.y = i > 12 + j && !opening.choices.includes('window' + (j + 1)) ? 2.25 : 0.54),
+    );
+    const cast = [
+      s.escort ?? { x: 954, z: 961 },
+      i < 15 ? { x: 988, z: 1005 } : opening.stranded ? { x: 1679, z: 1397 } : { x: 1676, z: 1398 },
+      ladder,
+    ];
+    bag.visible = i >= 6;
+    people.forEach((m, j) => {
+      m.visible = distance(p, cast[j]) < 55 && (j !== 2 || i >= 15);
+      if (!m.visible) return;
+      const moving =
+        j === 0 &&
+        i >= 6 &&
+        i <= 8 &&
+        Math.hypot(m.position.x - cast[j].x, m.position.z + cast[j].z) > 0.002;
+      const swing = moving ? Math.sin(s.ticks * 0.22) : 0;
+      const tilt = (name, angle) => {
+        const joint = joints[j][name];
+        if (!joint) return;
+        joint.bone.quaternion.copy(joint.rest);
+        joint.bone.rotateX(angle);
+      };
+      tilt('Head', 0.05 * Math.sin(s.ticks * 0.045 + j));
+      tilt('Chest', 0.02 * Math.cos(s.ticks * 0.037 + j));
+      tilt('Thigh_L', swing * 0.47);
+      tilt('Thigh_R', -swing * 0.47);
+      tilt('Shin_L', Math.max(0, -swing) * 0.42);
+      tilt('Shin_R', Math.max(0, swing) * 0.42);
+      tilt('UpperArm_L', j === 2 ? 1.5 : -swing * 0.26);
+      tilt('UpperArm_R', j === 2 ? 1.3 : j === 1 ? 0.44 : 0.07);
+      at(m, cast[j], j === 2 ? 1.8 : j === 1 && opening.stranded ? 3 : 0);
+      m.rotation.y = Math.atan2(p.x - cast[j].x, cast[j].z - p.z);
+    });
+    s.walkers.forEach((w, j) => {
+      if (!crowd[j]) {
+        const m = clone(art.walker);
+        set.add(m);
+        crowd[j] = { m, mixer: new T.AnimationMixer(m) };
+      }
+      const c = crowd[j];
+      c.m.visible = distance(p, w) < 52;
+      if (!c.m.visible) return;
+      at(c.m, w);
+      c.m.rotation.y = -w.yaw + Math.PI;
+      if (c.pose !== w.pose) {
+        const clip = clips.find((a) => a.name.endsWith('_' + w.pose));
+        if (clip) {
+          c.action?.fadeOut(0.12);
+          c.action = c.mixer.clipAction(clip);
+          c.action.reset().fadeIn(0.12).play();
+          if (w.pose === 'Death') {
+            c.action.setLoop(T.LoopOnce, 1);
+            c.action.clampWhenFinished = true;
+          }
+        }
+        c.pose = w.pose;
+      }
+      c.mixer.update(dt);
+    });
+  };
+}

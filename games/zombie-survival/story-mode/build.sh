@@ -13,4 +13,8 @@ catalog=../../../blender/scripts/phase07_buildings/build_50plus_buildings_catalo
 if [ ! -s pkg/catalog.glb ] || [ "$catalog" -nt pkg/catalog.glb ] || [ export_valley.py -nt pkg/catalog.glb ] || [ plan/master/Locations.csv -nt pkg/catalog.glb ]; then
     PYTHONDONTWRITEBYTECODE=1 blender -b --factory-startup --python-exit-code 1 -P export_valley.py
 fi
+cast=../blender/scripts/phase06_characters_zombies_bosses.py
+if [ ! -s pkg/worker.glb ] || [ "$cast" -nt pkg/worker.glb ] || [ export_cast.py -nt pkg/worker.glb ]; then
+    blender -b --factory-startup --python-exit-code 1 -P export_cast.py
+fi
 python3 prepare_valley.py

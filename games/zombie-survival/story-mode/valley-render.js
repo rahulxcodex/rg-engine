@@ -1,4 +1,6 @@
 // glTF uses +Y up and -Z north. All simulation positions use metres north.
+import { booth } from './booth.js';
+import { stage } from './staging.js';
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
@@ -113,14 +115,16 @@ export async function renderer(canvas, world) {
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   const low = info && /swiftshader|llvmpipe/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
   if (low) {
-    canvas.width = 600;
-    canvas.height = 300;
+    canvas.width = 720;
+    canvas.height = 360;
     gl.viewport(0, 0, canvas.width, canvas.height);
   }
   const loader = new GLTFLoader(),
     art = {};
+  let clips;
   const load = async (name) => {
-    const { scene } = await loader.loadAsync(new URL(name + '.glb', import.meta.url).href);
+    const { scene, animations } = await loader.loadAsync(new URL(name + '.glb', import.meta.url).href);
+    if (name === 'walker') clips = animations;
     scene.traverse((o) => {
       if (o.name.startsWith('COL_') || /^ART(09|11)_Door/.test(o.name)) o.visible = false;
       if (o.isMesh) {
@@ -143,6 +147,11 @@ export async function renderer(canvas, world) {
   };
   await Promise.all(
     [
+      'walker',
+      'rifle',
+      'inez',
+      'deni',
+      'worker',
       'catalog',
       'clinic',
       'cottage',
@@ -161,8 +170,20 @@ export async function renderer(canvas, world) {
   renderer.shadowMap.type = T.PCFShadowMap;
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(64, canvas.width / canvas.height, 0.06, 480);
-  scene.background = new T.Color(0xc4d5d8);
-  scene.fog = new T.FogExp2(0xc4d5d8, 0.006);
+  const horizon = document.createElement('canvas');
+  horizon.width = 4;
+  horizon.height = 512;
+  const ctx = horizon.getContext('2d'),
+    sky = ctx.createLinearGradient(0, 0, 0, 512);
+  sky.addColorStop(0, '#426278');
+  sky.addColorStop(0.31, '#94abb1');
+  sky.addColorStop(0.5, '#ebd9bb');
+  sky.addColorStop(1, '#aabcb5');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, 4, 512);
+  scene.background = new T.CanvasTexture(horizon);
+  scene.background.colorSpace = T.SRGBColorSpace;
+  scene.fog = new T.FogExp2(0xcbd4cf, 0.011);
   const sun = new T.DirectionalLight(0xffe6bf, 2.3);
   sun.castShadow = true;
   Object.assign(sun.shadow.camera, { left: -33, right: 33, bottom: -33, top: 33, near: 1, far: 145 });
@@ -229,7 +250,19 @@ export async function renderer(canvas, world) {
     scene.add(gem);
     return gem;
   });
-  return (p, height, state) => {
+  const dispatch = booth();
+  // The master stages the rig in a lineup, 3.3 metres left of its gameplay origin.
+  art.walker.getObjectByName('INF01_Walker_Rig').position.x = 0;
+  const weaponScene = new T.Scene();
+  const gun = art.rifle;
+  const weaponCamera = new T.PerspectiveCamera(58, camera.aspect, 0.025, 3);
+  const key = new T.DirectionalLight(0xffecd2, 2.1);
+  key.position.set(-1, 3, -2);
+  weaponScene.add(gun, key, new T.HemisphereLight(0xe7f2ff, 0xb1b1ab, 1.8));
+  const updateStage = stage(scene, world, art, clips);
+  return (p, height, state, encounter, intro) => {
+    if (encounter && !state.travel.opening.dispatch_seen) return dispatch(renderer, intro);
+    updateStage(p, encounter, state.travel.opening);
     const { occupied, parked } = state.travel;
     updateTerrain(p);
     for (const model of buildings)
@@ -254,7 +287,10 @@ export async function renderer(canvas, world) {
       bone.quaternion.copy(rest);
       bone.rotateY((state.vehicles[0].km * 1000) / 0.315);
     }
-    pieces.forEach((m, i) => (m.visible = !state.fragments.includes(world.fragments[i].index)));
+    pieces.forEach(
+      (m, i) =>
+        (m.visible = !(encounter && i === 0) && !state.fragments.includes(world.fragments[i].index)),
+    );
     const back = occupied === null ? 0 : 6.8;
     camera.position.set(
       p.x - back * Math.sin(p.yaw),
@@ -265,5 +301,19 @@ export async function renderer(canvas, world) {
     sun.target.position.set(p.x, height, -p.z);
     sun.position.copy(sun.target.position).add(new T.Vector3(-36, 57, 26));
     renderer.render(scene, camera);
+    if (encounter && state.travel.opening.step > 0) {
+      const recoil = encounter.shot / 6;
+      const reload = Math.sin((encounter.reload * Math.PI) / 96);
+      gun.position.set(
+        0.204,
+        -0.21 - reload * 0.12 + Math.sin(encounter.ticks * 0.04) * 0.003,
+        -0.33 + recoil * 0.05,
+      );
+      gun.rotation.set(0.095 + recoil * 0.095, 0.18, -reload * 0.7);
+      renderer.autoClear = false;
+      renderer.clearDepth();
+      renderer.render(weaponScene, weaponCamera);
+      renderer.autoClear = true;
+    }
   };
 }

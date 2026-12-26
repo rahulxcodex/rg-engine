@@ -26,3 +26,4 @@ blender/assets_cc0/textures/**/*.png filter=lfs diff=lfs merge=lfs -text
 blender/assets_cc0/textures_variants/*.png filter=lfs diff=lfs merge=lfs -text
 blender/renders/phase01/*.png filter=lfs diff=lfs merge=lfs -text
 blender/renders/phase02/**/*.png filter=lfs diff=lfs merge=lfs -text
+games/zombie-survival/blender/exports/art02_ar30_rigged.glb filter=lfs diff=lfs merge=lfs -text

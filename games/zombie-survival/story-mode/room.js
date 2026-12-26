@@ -1,6 +1,8 @@
 import init, {Clinic, MissionHost} from './pkg/second_bell.js';
 await init();
-let room = Clinic.start(), generation = 0, pending = '', aiming = false, saving = false;
+const story = new URLSearchParams(location.search).has('story');
+document.body.classList.toggle('story',story);
+let room = story ? Clinic.new_story() : Clinic.start(), generation = 0, pending = '', aiming = false, saving = false;
 const el = id => document.getElementById(id);
 const cue = text => { el('cue').textContent = text };
 const sysCue = text => { el('sys-cue').textContent = text };
@@ -155,14 +157,14 @@ function storage(bytes) {
     open.onerror = () => reject(open.error);
     open.onsuccess = () => {
       const db = open.result, tx = db.transaction('slots',bytes?'readwrite':'readonly');
-      const slots = tx.objectStore('slots'), get = slots.get(1);
+      const slots = tx.objectStore('slots'), get = slots.get(story ? 2 : 1);
       let result;
       get.onsuccess = () => {
         result = get.result ?? {generation:0};
         if (!bytes) return;
         if (generation !== result.generation) { tx.abort(); return; }
         result = {generation:generation+1,current:bytes,previous:result.current};
-        slots.put(result,1);
+        slots.put(result,story ? 2 : 1);
       };
       tx.oncomplete = () => {db.close();resolve(result)};
       tx.onabort = () => {db.close();reject(tx.error ?? 'Another tab saved. Restore before writing.')};
@@ -173,6 +175,7 @@ async function checkpoint(write) {
   if (saving) return;
   saving = true;
   try {
+    if(write)walk?.flush();
     const data = await storage(write ? room.save() : null);
     if (!data.current) throw 'No checkpoint yet';
     let restored, recovered = false;
@@ -184,11 +187,11 @@ async function checkpoint(write) {
     if (!write) {
       room.free(); room = restored; pending = ''; aiming = false; bench.open = false;
       drawSystems();
-      walk?.restore();
+      walk?.restore(true);
     } else restored.free();
     generation = data.generation;
     cue(write ? 'Saved' : recovered ? 'Recovered previous checkpoint' : 'Restored');
-  } catch(e) { cue((write?'Unsaved · ':'') + String(e)); }
+  } catch(e) { cue((write?'Unsaved · ':'') + String(e)); if(story)el('walk-message').textContent=el('cue').textContent; }
   finally { saving = false; }
 }
 el('save').onclick = () => checkpoint(true);
@@ -251,7 +254,7 @@ el('walk-open').onclick = async function() {
       vVx = Math.sign(dx)*3;
       vVy = Math.sign(dz)*3;
       renderValley();
-    }, {room:()=>room, paused:()=>saving || document.hidden || bench.open, changed:drawSystems});
+    }, {room:()=>room, paused:()=>saving || document.hidden || bench.open, changed:drawSystems, autosave:()=>checkpoint(true)});
     for (const [id,write] of [['walk-save',true],['walk-load',false]]) {
       el(id).onclick = async () => {
         await checkpoint(write);
@@ -260,6 +263,7 @@ el('walk-open').onclick = async function() {
     }
     el('walk-message').textContent = '';
     this.hidden = true;
+    if(story) el('walk-mode').click();
   } catch (error) {
     console.error(error);
     el('walk').hidden = true;
@@ -308,6 +312,7 @@ if (el('inv-actions')) {
 }
 let last = performance.now(), credit = 0;
 function frame(now) {
+  if(story)return;
   gamepad();
   if (!paused()) {
     credit += (now-last)*60;
@@ -344,3 +349,5 @@ el('load-json').onclick = () => {
     el('mission-status').textContent = String(e);
   }
 };
+
+if(story) el('walk-open').click();

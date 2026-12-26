@@ -2,8 +2,23 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
 <title>Second Bell · West Road</title>
 <style>
+#play{display:inline-block;color:#132225;background:#ffd783;padding:.6em 1.1em;font-weight:700;text-decoration:none;border-radius:5px}
+body.story{max-width:1200px;margin:1vh auto}
+.story main>:not(#valley-panel):not(#cue),.story #valley-panel>:not(#walk):not(#walk-open),.story #walk-mode{display:none}
+.story #valley-panel{margin:0;border:0;padding:0}
+#field{position:absolute;inset:0;pointer-events:none;color:white;font:bold 15px system-ui;text-shadow:0 1px 4px black}
+#readout,#caption{position:absolute;left:2%;background:#0c191ee0;padding:.5em .85em;border-left:3px solid #ffc770}
+#readout{top:3%;font:600 14px monospace;letter-spacing:.05em}
+#caption{bottom:4%;white-space:pre-line;max-width:81%}
+#caption:empty{display:none}
+#reticle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:22px monospace}
+#walk-route{padding:.5em;color:#ffd783;font-weight:600}
+#walk-actions{min-height:3em}
+#walk-message{white-space:pre-line}
+
 body{background:#132225;color:#f6f5ed;font:17px/1.5 system-ui;margin:4vh auto;padding:0 18px;max-width:860px}
 h1,h2,h3{margin:.3em 0}small,output{color:#ffd783}button,input,select{background:#244145;color:inherit;font:inherit;border:1px solid #85a199;padding:.45em .65em;border-radius:5px;touch-action:manipulation}
 button{cursor:pointer;margin:3px}button:hover,:focus-visible{outline:2px solid #ffd783}button:first-child{background:#ffd783;color:#132225}
@@ -17,6 +32,8 @@ summary{cursor:pointer;color:#ffd783;font-weight:600}
 <main>
 <small>SECOND BELL / STORY ROOM</small>
 <h1>West Road</h1>
+<a id="play" href="?story">Play Second Bell · Take a number</a>
+<h2>Clinic practice · After M02</h2>
 <p>Draw the walkers toward the parked car. A walker who sees you keeps coming. Compare a metal strike with the horn.</p>
 <div id="street"></div>
 <section>
@@ -62,11 +79,12 @@ summary{cursor:pointer;color:#ffd783;font-weight:600}
 <span id="walk-checkpoint" hidden><button id="walk-save">Save journey</button><button id="walk-load">Restore journey</button></span>
 <div id="walk-route"></div>
 <div style="position:relative"><canvas id="walk-view" width="960" height="480" tabindex="0" aria-label="Karst Valley" aria-describedby="walk-help" style="width:100%;display:block;touch-action:none"></canvas>
+<div id="field" hidden><span id="reticle">+</span><span id="readout"></span><span id="caption" aria-live="polite"></span></div>
 <canvas id="walk-map" width="180" height="180" style="position:absolute;right:10px;top:10px;width:min(26%,160px);border:1px solid #7e9288;pointer-events:none" aria-label="North-up road map"></canvas></div>
 <div id="walk-status" class="mono"></div>
 <div id="walk-actions"></div>
 <output id="walk-message" aria-live="polite"></output>
-<small id="walk-help">Focus the view to walk with WASD or arrows. Drag to look. Hold Shift to run. In campaign mode use E to interact. Drive with W/S and A/D, brake with Space and exit with E when stopped. Survey jumps leave your campaign untouched.</small>
+<small id="walk-help">F fire · R reload · Space shove · V Knock · E interact · Q alternate · P pause · M mute. Focus the view to walk with WASD or arrows. Drag to look. Hold Shift to run. In campaign mode use E to interact. Drive with W/S and A/D, brake with Space and exit with E when stopped. Survey jumps leave your campaign untouched.</small>
 </div>
 <div id="valley-controls"></div>
 <div id="valley-grid" style="font-family:monospace;font-size:13px;background:#1d3436;padding:.75em;margin:.5em 0;white-space:pre-wrap"></div>
