@@ -1,0 +1,521 @@
+{
+  "phase": "Phase 2 \u2014 FPS Arms & Hands Only (NO weapons per user plan)",
+  "variants_count": 4,
+  "all_pass": true,
+  "lineup_fp": "blender/renders/phase02_hands/lineup_4_variants_fp.png",
+  "lineup_closeup": "blender/renders/phase02_hands/lineup_4_variants_closeup.png",
+  "variants": [
+    {
+      "variant_id": "V1_OliveField",
+      "blend": "blender/masters/phase02_hands/FPSArms_V1_OliveField.blend",
+      "glb": "blender/exports/phase02_hands/FPSArms_V1_OliveField.glb",
+      "lod0_tris": 14232,
+      "actions": [
+        "Idle",
+        "Fist_Brace",
+        "Shove",
+        "Grip_Pistol",
+        "Grip_Rifle",
+        "Inspect_Hands",
+        "PickUp_Reach",
+        "Open_Door"
+      ],
+      "validation": {
+        "mesh": {
+          "check": "validate_mesh",
+          "pass": true,
+          "mesh_count": 4,
+          "total_lod0_tris": 14232,
+          "issues": [],
+          "details": [
+            {
+              "name": "FPSArms_V1_OliveField_LOD0",
+              "eval_tris": 14232,
+              "non_manifold_edges": 0,
+              "dup_verts": 0,
+              "zero_area_faces": 0,
+              "unapplied_scale": false,
+              "flipped_normals": false
+            },
+            {
+              "name": "FPSArms_V1_OliveField_LOD1",
+              "eval_tris": 7116,
+              "non_manifold_edges": 0,
+              "dup_verts": 0,
+              "zero_area_faces": 0,
+              "unapplied_scale": false,
+              "flipped_normals": false
+            },
+            {
+              "name": "FPSArms_V1_OliveField_LOD2",
+              "eval_tris": 3130,
+              "non_manifold_edges": 0,
+              "dup_verts": 0,
+              "zero_area_faces": 0,
+              "unapplied_scale": false,
+              "flipped_normals": false
+            },
+            {
+              "name": "FPSArms_V1_OliveField_LOD3",
+              "eval_tris": 1422,
+              "non_manifold_edges": 0,
+              "dup_verts": 0,
+              "zero_area_faces": 0,
+              "unapplied_scale": false,
+              "flipped_normals": false
+            }
+          ]
+        },
+        "textures": {
+          "check": "validate_textures",
+          "pass": true,
+          "materials_checked": 11,
+          "materials_image_backed": 11,
+          "materials_procedural_only": 0,
+          "texel_density_uv_per_m": {
+            "FPSArms_V1_OliveField_LOD0": 10.088
+          },
+          "issues": []
+        },
+        "rig": {
+          "check": "validate_rig",
+          "pass": true,
+          "bones": 39,
+          "unweighted_verts": 0,
+          "over_limit_verts": 0,
+          "actions_found": [
+            "Fist_Brace",
+            "Grip_Pistol",
+            "Grip_Rifle",
+            "Idle",
+            "Inspect_Hands",
+            "Open_Door",
+            "PickUp_Reach",
+            "Shove"
+          ],
+          "issues": []
+        },
+        "export": {
+          "check": "validate_export",
+          "pass": true,
+          "glb": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/phase02_hands/FPSArms_V1_OliveField.glb",
+          "size_bytes": 25586468,
+          "meshes": 2,
+          "embedded_images": 21,
+          "actions": [
+            "Fist_Brace_ARM_V1_OliveField",
+            "Grip_Pistol_ARM_V1_OliveField",
+            "Grip_Rifle_ARM_V1_OliveField",
+            "Idle_ARM_V1_OliveField",
+            "Inspect_Hands_ARM_V1_OliveField",
+            "Open_Door_ARM_V1_OliveField",
+            "PickUp_Reach_ARM_V1_OliveField",
+            "Shove_ARM_V1_OliveField"
+          ],
+          "issues": []
+        },
+        "all_pass": true
+      },
+      "renders": {
+        "views": {
+          "first_person": "blender/renders/phase02_hands/FPSArms_V1_OliveField/first_person.png",
+          "front": "blender/renders/phase02_hands/FPSArms_V1_OliveField/front.png",
+          "three_quarter": "blender/renders/phase02_hands/FPSArms_V1_OliveField/three_quarter.png",
+          "side": "blender/renders/phase02_hands/FPSArms_V1_OliveField/side.png",
+          "closeup_hands": "blender/renders/phase02_hands/FPSArms_V1_OliveField/closeup_hands.png"
+        },
+        "looks": [
+          "blender/renders/phase02_hands/FPSArms_V1_OliveField/fp_look_overcast.png",
+          "blender/renders/phase02_hands/FPSArms_V1_OliveField/fp_look_sodium_dusk.png",
+          "blender/renders/phase02_hands/FPSArms_V1_OliveField/fp_look_moonlit_rain.png"
+        ],
+        "review_sheet": "blender/renders/phase02_hands/FPSArms_V1_OliveField/review_sheet.png",
+        "video": "blender/renders/phase02_hands/FPSArms_V1_OliveField/inspect_hands.mp4"
+      }
+    },
+    {
+      "variant_id": "V2_Mechanic",
+      "blend": "blender/masters/phase02_hands/FPSArms_V2_Mechanic.blend",
+      "glb": "blender/exports/phase02_hands/FPSArms_V2_Mechanic.glb",
+      "lod0_tris": 14592,
+      "actions": [
+        "Idle",
+        "Fist_Brace",
+        "Shove",
+        "Grip_Pistol",
+        "Grip_Rifle",
+        "Inspect_Hands",
+        "PickUp_Reach",
+        "Open_Door"
+      ],
+      "validation": {
+        "mesh": {
+          "check": "validate_mesh",
+          "pass": true,
+          "mesh_count": 4,
+          "total_lod0_tris": 14592,
+          "issues": [],
+          "details": [
+            {
+              "name": "FPSArms_V2_Mechanic_LOD0",
+              "eval_tris": 14592,
+              "non_manifold_edges": 0,
+              "dup_verts": 0,
+              "zero_area_faces": 0,
+              "unapplied_scale": false,
+              "flipped_normals": false
+            },
+            {
+              "name": "FPSArms_V2_Mechanic_LOD1",
+              "eval_tris": 7296,
+              "non_manifold_edges": 0,
+              "dup_verts": 0,
+              "zero_area_faces": 0,
+              "unapplied_scale": false,
+              "flipped_normals": false
+            },
+            {
+              "name": "FPSArms_V2_Mechanic_LOD2",
+              "eval_tris": 3210,
+              "non_manifold_edges": 0,
+              "dup_verts": 0,
+              "zero_area_faces": 0,
+              "unapplied_scale": false,
+              "flipped_normals": false
+            },
+            {
+              "name": "FPSArms_V2_Mechanic_LOD3",
+              "eval_tris": 1458,
+              "non_manifold_edges": 0,
+              "dup_verts": 0,
+              "zero_area_faces": 0,
+              "unapplied_scale": false,
+              "flipped_normals": false
+            }
+          ]
+        },
+        "textures": {
+          "check": "validate_textures",
+          "pass": true,
+          "materials_checked": 11,
+          "materials_image_backed": 11,
+          "materials_procedural_only": 0,
+          "texel_density_uv_per_m": {
+            "FPSArms_V2_Mechanic_LOD0": 10.122
+          },
+          "issues": []
+        },
+        "rig": {
+          "check": "validate_rig",
+          "pass": true,
+          "bones": 39,
+          "unweighted_verts": 0,
+          "over_limit_verts": 0,
+          "actions_found": [
+            "Fist_Brace",
+            "Grip_Pistol",
+            "Grip_Rifle",
+            "Idle",
+            "Inspect_Hands",
+            "Open_Door",
+            "PickUp_Reach",
+            "Shove"
+          ],
+          "issues": []
+        },
+        "export": {
+          "check": "validate_export",
+          "pass": true,
+          "glb": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/phase02_hands/FPSArms_V2_Mechanic.glb",
+          "size_bytes": 27520092,
+          "meshes": 2,
+          "embedded_images": 21,
+          "actions": [
+            "Fist_Brace_ARM_V2_Mechanic",
+            "Grip_Pistol_ARM_V2_Mechanic",
+            "Grip_Rifle_ARM_V2_Mechanic",
+            "Idle_ARM_V2_Mechanic",
+            "Inspect_Hands_ARM_V2_Mechanic",
+            "Open_Door_ARM_V2_Mechanic",
+            "PickUp_Reach_ARM_V2_Mechanic",
+            "Shove_ARM_V2_Mechanic"
+          ],
+          "issues": []
+        },
+        "all_pass": true
+      },
+      "renders": {
+        "views": {
+          "first_person": "blender/renders/phase02_hands/FPSArms_V2_Mechanic/first_person.png",
+          "front": "blender/renders/phase02_hands/FPSArms_V2_Mechanic/front.png",
+          "three_quarter": "blender/renders/phase02_hands/FPSArms_V2_Mechanic/three_quarter.png",
+          "side": "blender/renders/phase02_hands/FPSArms_V2_Mechanic/side.png",
+          "closeup_hands": "blender/renders/phase02_hands/FPSArms_V2_Mechanic/closeup_hands.png"
+        },
+        "looks": [
+          "blender/renders/phase02_hands/FPSArms_V2_Mechanic/fp_look_overcast.png",
+          "blender/renders/phase02_hands/FPSArms_V2_Mechanic/fp_look_sodium_dusk.png",
+          "blender/renders/phase02_hands/FPSArms_V2_Mechanic/fp_look_moonlit_rain.png"
+        ],
+        "review_sheet": "blender/renders/phase02_hands/FPSArms_V2_Mechanic/review_sheet.png",
+        "video": "blender/renders/phase02_hands/FPSArms_V2_Mechanic/inspect_hands.mp4"
+      }
+    },
+    {
+      "variant_id": "V3_Climber",
+      "blend": "blender/masters/phase02_hands/FPSArms_V3_Climber.blend",
+      "glb": "blender/exports/phase02_hands/FPSArms_V3_Climber.glb",
+      "lod0_tris": 15256,
+      "actions": [
+        "Idle",
+        "Fist_Brace",
+        "Shove",
+        "Grip_Pistol",
+        "Grip_Rifle",
+        "Inspect_Hands",
+        "PickUp_Reach",
+        "Open_Door"
+      ],
+      "validation": {
+        "mesh": {
+          "check": "validate_mesh",
+          "pass": true,
+          "mesh_count": 4,
+          "total_lod0_tris": 15256,
+          "issues": [],
+          "details": [
+            {
+              "name": "FPSArms_V3_Climber_LOD0",
+              "eval_tris": 15256,
+              "non_manifold_edges": 0,
+              "dup_verts": 0,
+              "zero_area_faces": 0,
+              "unapplied_scale": false,
+              "flipped_normals": false
+            },
+            {
+              "name": "FPSArms_V3_Climber_LOD1",
+              "eval_tris": 7628,
+              "non_manifold_edges": 0,
+              "dup_verts": 0,
+              "zero_area_faces": 0,
+              "unapplied_scale": false,
+              "flipped_normals": false
+            },
+            {
+              "name": "FPSArms_V3_Climber_LOD2",
+              "eval_tris": 3356,
+              "non_manifold_edges": 0,
+              "dup_verts": 0,
+              "zero_area_faces": 0,
+              "unapplied_scale": false,
+              "flipped_normals": false
+            },
+            {
+              "name": "FPSArms_V3_Climber_LOD3",
+              "eval_tris": 1524,
+              "non_manifold_edges": 0,
+              "dup_verts": 0,
+              "zero_area_faces": 0,
+              "unapplied_scale": false,
+              "flipped_normals": false
+            }
+          ]
+        },
+        "textures": {
+          "check": "validate_textures",
+          "pass": true,
+          "materials_checked": 11,
+          "materials_image_backed": 11,
+          "materials_procedural_only": 0,
+          "texel_density_uv_per_m": {
+            "FPSArms_V3_Climber_LOD0": 12.274
+          },
+          "issues": []
+        },
+        "rig": {
+          "check": "validate_rig",
+          "pass": true,
+          "bones": 39,
+          "unweighted_verts": 0,
+          "over_limit_verts": 0,
+          "actions_found": [
+            "Fist_Brace",
+            "Grip_Pistol",
+            "Grip_Rifle",
+            "Idle",
+            "Inspect_Hands",
+            "Open_Door",
+            "PickUp_Reach",
+            "Shove"
+          ],
+          "issues": []
+        },
+        "export": {
+          "check": "validate_export",
+          "pass": true,
+          "glb": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/phase02_hands/FPSArms_V3_Climber.glb",
+          "size_bytes": 26059904,
+          "meshes": 2,
+          "embedded_images": 22,
+          "actions": [
+            "Fist_Brace_ARM_V3_Climber",
+            "Grip_Pistol_ARM_V3_Climber",
+            "Grip_Rifle_ARM_V3_Climber",
+            "Idle_ARM_V3_Climber",
+            "Inspect_Hands_ARM_V3_Climber",
+            "Open_Door_ARM_V3_Climber",
+            "PickUp_Reach_ARM_V3_Climber",
+            "Shove_ARM_V3_Climber"
+          ],
+          "issues": []
+        },
+        "all_pass": true
+      },
+      "renders": {
+        "views": {
+          "first_person": "blender/renders/phase02_hands/FPSArms_V3_Climber/first_person.png",
+          "front": "blender/renders/phase02_hands/FPSArms_V3_Climber/front.png",
+          "three_quarter": "blender/renders/phase02_hands/FPSArms_V3_Climber/three_quarter.png",
+          "side": "blender/renders/phase02_hands/FPSArms_V3_Climber/side.png",
+          "closeup_hands": "blender/renders/phase02_hands/FPSArms_V3_Climber/closeup_hands.png"
+        },
+        "looks": [
+          "blender/renders/phase02_hands/FPSArms_V3_Climber/fp_look_overcast.png",
+          "blender/renders/phase02_hands/FPSArms_V3_Climber/fp_look_sodium_dusk.png",
+          "blender/renders/phase02_hands/FPSArms_V3_Climber/fp_look_moonlit_rain.png"
+        ],
+        "review_sheet": "blender/renders/phase02_hands/FPSArms_V3_Climber/review_sheet.png",
+        "video": "blender/renders/phase02_hands/FPSArms_V3_Climber/inspect_hands.mp4"
+      }
+    },
+    {
+      "variant_id": "V4_QuarryLeather",
+      "blend": "blender/masters/phase02_hands/FPSArms_V4_QuarryLeather.blend",
+      "glb": "blender/exports/phase02_hands/FPSArms_V4_QuarryLeather.glb",
+      "lod0_tris": 12384,
+      "actions": [
+        "Idle",
+        "Fist_Brace",
+        "Shove",
+        "Grip_Pistol",
+        "Grip_Rifle",
+        "Inspect_Hands",
+        "PickUp_Reach",
+        "Open_Door"
+      ],
+      "validation": {
+        "mesh": {
+          "check": "validate_mesh",
+          "pass": true,
+          "mesh_count": 4,
+          "total_lod0_tris": 12384,
+          "issues": [],
+          "details": [
+            {
+              "name": "FPSArms_V4_QuarryLeather_LOD0",
+              "eval_tris": 12384,
+              "non_manifold_edges": 0,
+              "dup_verts": 0,
+              "zero_area_faces": 0,
+              "unapplied_scale": false,
+              "flipped_normals": false
+            },
+            {
+              "name": "FPSArms_V4_QuarryLeather_LOD1",
+              "eval_tris": 6192,
+              "non_manifold_edges": 0,
+              "dup_verts": 0,
+              "zero_area_faces": 0,
+              "unapplied_scale": false,
+              "flipped_normals": false
+            },
+            {
+              "name": "FPSArms_V4_QuarryLeather_LOD2",
+              "eval_tris": 2724,
+              "non_manifold_edges": 0,
+              "dup_verts": 0,
+              "zero_area_faces": 0,
+              "unapplied_scale": false,
+              "flipped_normals": false
+            },
+            {
+              "name": "FPSArms_V4_QuarryLeather_LOD3",
+              "eval_tris": 1238,
+              "non_manifold_edges": 0,
+              "dup_verts": 0,
+              "zero_area_faces": 0,
+              "unapplied_scale": false,
+              "flipped_normals": false
+            }
+          ]
+        },
+        "textures": {
+          "check": "validate_textures",
+          "pass": true,
+          "materials_checked": 11,
+          "materials_image_backed": 11,
+          "materials_procedural_only": 0,
+          "texel_density_uv_per_m": {
+            "FPSArms_V4_QuarryLeather_LOD0": 10.507
+          },
+          "issues": []
+        },
+        "rig": {
+          "check": "validate_rig",
+          "pass": true,
+          "bones": 39,
+          "unweighted_verts": 0,
+          "over_limit_verts": 0,
+          "actions_found": [
+            "Fist_Brace",
+            "Grip_Pistol",
+            "Grip_Rifle",
+            "Idle",
+            "Inspect_Hands",
+            "Open_Door",
+            "PickUp_Reach",
+            "Shove"
+          ],
+          "issues": []
+        },
+        "export": {
+          "check": "validate_export",
+          "pass": true,
+          "glb": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/phase02_hands/FPSArms_V4_QuarryLeather.glb",
+          "size_bytes": 14805844,
+          "meshes": 2,
+          "embedded_images": 15,
+          "actions": [
+            "Fist_Brace_ARM_V4_QuarryLeather",
+            "Grip_Pistol_ARM_V4_QuarryLeather",
+            "Grip_Rifle_ARM_V4_QuarryLeather",
+            "Idle_ARM_V4_QuarryLeather",
+            "Inspect_Hands_ARM_V4_QuarryLeather",
+            "Open_Door_ARM_V4_QuarryLeather",
+            "PickUp_Reach_ARM_V4_QuarryLeather",
+            "Shove_ARM_V4_QuarryLeather"
+          ],
+          "issues": []
+        },
+        "all_pass": true
+      },
+      "renders": {
+        "views": {
+          "first_person": "blender/renders/phase02_hands/FPSArms_V4_QuarryLeather/first_person.png",
+          "front": "blender/renders/phase02_hands/FPSArms_V4_QuarryLeather/front.png",
+          "three_quarter": "blender/renders/phase02_hands/FPSArms_V4_QuarryLeather/three_quarter.png",
+          "side": "blender/renders/phase02_hands/FPSArms_V4_QuarryLeather/side.png",
+          "closeup_hands": "blender/renders/phase02_hands/FPSArms_V4_QuarryLeather/closeup_hands.png"
+        },
+        "looks": [
+          "blender/renders/phase02_hands/FPSArms_V4_QuarryLeather/fp_look_overcast.png",
+          "blender/renders/phase02_hands/FPSArms_V4_QuarryLeather/fp_look_sodium_dusk.png",
+          "blender/renders/phase02_hands/FPSArms_V4_QuarryLeather/fp_look_moonlit_rain.png"
+        ],
+        "review_sheet": "blender/renders/phase02_hands/FPSArms_V4_QuarryLeather/review_sheet.png",
+        "video": "blender/renders/phase02_hands/FPSArms_V4_QuarryLeather/inspect_hands.mp4"
+      }
+    }
+  ]
+}

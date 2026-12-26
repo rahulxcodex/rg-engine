@@ -1,0 +1,170 @@
+{
+  "description": "CC0 1.0 PBR texture sources fetched for Phase 1 & Phase 2 (hands only)",
+  "hdris": [
+    {
+      "file": "blender/hdri/overcast.hdr",
+      "asset_id": "overcast_soil_puresky",
+      "source": "https://polyhaven.com/a/overcast_soil_puresky",
+      "author": "Poly Haven",
+      "licence": "CC0 1.0 Universal"
+    },
+    {
+      "file": "blender/hdri/cold_dawn.hdr",
+      "asset_id": "syferfontein_0d_clear_puresky",
+      "source": "https://polyhaven.com/a/syferfontein_0d_clear_puresky",
+      "author": "Poly Haven",
+      "licence": "CC0 1.0 Universal"
+    },
+    {
+      "file": "blender/hdri/sodium_dusk.hdr",
+      "asset_id": "industrial_sunset_puresky",
+      "source": "https://polyhaven.com/a/industrial_sunset_puresky",
+      "author": "Poly Haven",
+      "licence": "CC0 1.0 Universal"
+    },
+    {
+      "file": "blender/hdri/moonlit_rain.hdr",
+      "asset_id": "moonlit_golf",
+      "source": "https://polyhaven.com/a/moonlit_golf",
+      "author": "Poly Haven",
+      "licence": "CC0 1.0 Universal"
+    }
+  ],
+  "new_textures": [
+    {
+      "slot": "metal_brushed",
+      "asset_id": "Metal009",
+      "resolution": "1K-JPG",
+      "source": "https://ambientcg.com/view?id=Metal009",
+      "author": "Lennart Demes / ambientCG",
+      "licence": "CC0 1.0 Universal",
+      "files": [
+        "color.jpg",
+        "metallic.jpg",
+        "normal.jpg",
+        "roughness.jpg"
+      ]
+    },
+    {
+      "slot": "leather_dark",
+      "asset_id": "Leather026",
+      "resolution": "1K-JPG",
+      "source": "https://ambientcg.com/view?id=Leather026",
+      "author": "Lennart Demes / ambientCG",
+      "licence": "CC0 1.0 Universal",
+      "files": [
+        "color.jpg",
+        "normal.jpg",
+        "roughness.jpg"
+      ]
+    },
+    {
+      "slot": "leather_tan",
+      "asset_id": "Leather030",
+      "resolution": "1K-JPG",
+      "source": "https://ambientcg.com/view?id=Leather030",
+      "author": "Lennart Demes / ambientCG",
+      "licence": "CC0 1.0 Universal",
+      "files": [
+        "color.jpg",
+        "normal.jpg",
+        "roughness.jpg"
+      ]
+    },
+    {
+      "slot": "rubber",
+      "asset_id": "Rubber004",
+      "resolution": "1K-JPG",
+      "source": "https://ambientcg.com/view?id=Rubber004",
+      "author": "Lennart Demes / ambientCG",
+      "licence": "CC0 1.0 Universal",
+      "files": [
+        "color.jpg",
+        "normal.jpg",
+        "roughness.jpg"
+      ]
+    },
+    {
+      "slot": "plastic",
+      "asset_id": "Plastic013A",
+      "resolution": "1K-JPG",
+      "source": "https://ambientcg.com/view?id=Plastic013A",
+      "author": "Lennart Demes / ambientCG",
+      "licence": "CC0 1.0 Universal",
+      "files": [
+        "color.jpg",
+        "normal.jpg",
+        "roughness.jpg"
+      ]
+    },
+    {
+      "slot": "fabric_olive",
+      "asset_id": "Fabric036",
+      "resolution": "1K-JPG",
+      "source": "https://ambientcg.com/view?id=Fabric036",
+      "author": "Lennart Demes / ambientCG",
+      "licence": "CC0 1.0 Universal",
+      "files": [
+        "ao.jpg",
+        "color.jpg",
+        "normal.jpg",
+        "roughness.jpg"
+      ]
+    },
+    {
+      "slot": "fabric_denim",
+      "asset_id": "Fabric061",
+      "resolution": "1K-JPG",
+      "source": "https://ambientcg.com/view?id=Fabric061",
+      "author": "Lennart Demes / ambientCG",
+      "licence": "CC0 1.0 Universal",
+      "files": [
+        "ao.jpg",
+        "color.jpg",
+        "normal.jpg",
+        "roughness.jpg"
+      ]
+    },
+    {
+      "slot": "fabric_knit",
+      "asset_id": "Fabric024",
+      "resolution": "1K-JPG",
+      "source": "https://ambientcg.com/view?id=Fabric024",
+      "author": "Lennart Demes / ambientCG",
+      "licence": "CC0 1.0 Universal",
+      "files": [
+        "color.jpg",
+        "normal.jpg",
+        "roughness.jpg"
+      ]
+    },
+    {
+      "slot": "moss_foliage",
+      "asset_id": "Moss002",
+      "resolution": "1K-JPG",
+      "source": "https://ambientcg.com/view?id=Moss002",
+      "author": "Lennart Demes / ambientCG",
+      "licence": "CC0 1.0 Universal",
+      "files": [
+        "ao.jpg",
+        "color.jpg",
+        "normal.jpg",
+        "roughness.jpg"
+      ]
+    },
+    {
+      "slot": "sand_soil",
+      "asset_id": "Ground054",
+      "resolution": "1K-JPG",
+      "source": "https://ambientcg.com/view?id=Ground054",
+      "author": "Lennart Demes / ambientCG",
+      "licence": "CC0 1.0 Universal",
+      "files": [
+        "ao.jpg",
+        "color.jpg",
+        "normal.jpg",
+        "roughness.jpg"
+      ]
+    }
+  ]
+}
