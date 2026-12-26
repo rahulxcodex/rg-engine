@@ -179,4 +179,67 @@ impl StreamingWindow {
     pub fn record_crowd(&mut self, crowd: SavedCrowd) {
         self.saved_crowds.push(crowd);
     }
+
+    /// Approximate in-memory footprint in bytes of the live window, preview ring, pins, and saved crowds.
+    pub fn estimated_memory_bytes(&self) -> usize {
+        let base = std::mem::size_of::<Self>();
+        let live_b = self.live.len() * (std::mem::size_of::<SectorCoord>() + 24);
+        let preview_b = self.preview.len() * (std::mem::size_of::<SectorCoord>() + 24);
+        let pin_b =
+            self.pinned.len() * (std::mem::size_of::<(SectorCoord, SectorPinReason)>() + 24);
+        let crowd_b: usize = self
+            .saved_crowds
+            .iter()
+            .map(|c| std::mem::size_of::<SavedCrowd>() + c.kind.len())
+            .sum();
+        base + live_b + preview_b + pin_b + crowd_b
+    }
+
+    /// Runs a deterministic benchmark stepping across the first 9 sectors (3×3 neighborhood around Sector 07)
+    /// and returns real measured counts, update time, memory footprint, and covered area in km².
+    pub fn measure_first_nine_sectors(iterations: usize) -> ValleyMetrics {
+        let mut window = Self::default();
+        let center = super::SECTOR_07_CENTER_KM;
+        let iters = iterations.max(1);
+        let start = std::time::Instant::now();
+        for i in 0..iters {
+            let phase = (i % 9) as f64;
+            let dx = ((phase % 3.0) - 1.0) * 0.125;
+            let dn = ((phase / 3.0).floor() - 1.0) * 0.125;
+            window.update(
+                KmCoord {
+                    east: (center.east + dx).clamp(0.0, VALLEY_WIDTH_KM),
+                    north: (center.north + dn).clamp(0.0, VALLEY_HEIGHT_KM),
+                },
+                (3.0, 0.5),
+            );
+        }
+        let elapsed = start.elapsed();
+        let sector_area_km2 = (SECTOR_SIZE_M * SECTOR_SIZE_M) / 1_000_000.0;
+        let live_count = window.live.len();
+        let preview_count = window.preview.len();
+        ValleyMetrics {
+            live_sectors: live_count,
+            preview_sectors: preview_count,
+            total_sectors_in_valley: TOTAL_SECTORS,
+            live_area_km2: live_count as f64 * sector_area_km2,
+            total_planning_area_km2: super::VALLEY_TOTAL_AREA_KM2,
+            target_traversable_km2: super::VALLEY_TARGET_TRAVERSABLE_KM2,
+            avg_update_nanos: elapsed.as_nanos() / (iters as u128),
+            window_memory_bytes: window.estimated_memory_bytes(),
+        }
+    }
+}
+
+/// Measured streaming and footprint telemetry reported by the valley exit test and browser view.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct ValleyMetrics {
+    pub live_sectors: usize,
+    pub preview_sectors: usize,
+    pub total_sectors_in_valley: usize,
+    pub live_area_km2: f64,
+    pub total_planning_area_km2: f64,
+    pub target_traversable_km2: f64,
+    pub avg_update_nanos: u128,
+    pub window_memory_bytes: usize,
 }

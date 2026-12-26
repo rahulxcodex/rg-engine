@@ -1,4 +1,4 @@
-import init, {Clinic} from './pkg/second_bell.js';
+import init, {Clinic, MissionHost} from './pkg/second_bell.js';
 await init();
 let room = Clinic.start(), generation = 0, pending = '', aiming = false, saving = false;
 const el = id => document.getElementById(id);
@@ -214,6 +214,67 @@ function gamepad() {
   held = down;
 }
 drawSystems();
+let vEast = 0.944, vNorth = 0.964, vVx = 3.0, vVy = 0.0;
+function renderValley() {
+  if (!el('valley-grid')) return;
+  const v = JSON.parse(room.valley_view(vEast, vNorth, vVx, vVy));
+  const liveSet = new Set(v.live_sectors.map(([c, r]) => c + ',' + r));
+  const prevSet = new Set(v.preview_sectors.map(([c, r]) => c + ',' + r));
+  const lines = ['District ' + v.district + ' · ' + v.district_name + ' · (' + v.east_km.toFixed(3) + ' E, ' + v.north_km.toFixed(3) + ' N) km · Live ' + v.live_sectors.length + ' (' + v.live_area_km2.toFixed(3) + ' km²) + Preview ' + v.preview_sectors.length];
+  if (v.sector) {
+    const [sc, sr] = v.sector;
+    for (let r = sr + 2; r >= sr - 2; r--) {
+      let row = '';
+      for (let c = sc - 2; c <= sc + 2; c++) {
+        const key = c + ',' + r;
+        row += (c === sc && r === sr) ? '[L]' : liveSet.has(key) ? '[#]' : prevSet.has(key) ? '[+]' : ' . ';
+      }
+      lines.push(row);
+    }
+  }
+  el('valley-grid').textContent = lines.join('\n');
+  el('valley-details').textContent = 'Landmarks: ' + v.landmarks.map(l => l.id + ' (' + l.distance_m + ' m' + (l.refuge ? ', refuge' : '') + ')').join(', ') +
+    ' | Homes: ' + v.homes.map(h => h.id + ' ' + h.household + ' (' + h.condition + ', ' + h.distance_m + ' m)').join(', ');
+}
+if (el('valley-controls')) {
+  for (const [label, de, dn] of [['North +250m',0,0.25],['South -250m',0,-0.25],['East +250m',0.25,0],['West -250m',-0.25,0]]) {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.onclick = () => { vEast = Math.min(8, Math.max(0, vEast + de)); vNorth = Math.min(6, Math.max(0, vNorth + dn)); vVx = de * 12; vVy = dn * 12; renderValley(); };
+    el('valley-controls').append(b, ' ');
+  }
+  renderValley();
+}
+const invActions = [
+  ['pickup:IC08','Pick up Pack (IC08)'],['pickup:IC21','+Cloth'],['pickup:IC20','+Scrap'],['pickup:IC22','+Resin'],
+  ['store:IC02','Store Medkit'],['withdraw:IC02','Withdraw Medkit'],
+  ['use_interrupt:IC02','Medkit (Hurt Interrupt)'],['throw_cancel:IC05','Frag (Cancel)'],['throw_wall:IC05','Frag (Wall Block)'],
+  ['craft:wrap','Craft Wrap'],['craft:repair','Repair Tool'],
+  ['tickets:12','+12 Side-Story Tickets'],['buy:plate','Buy Plate (10)'],['sell:plate','Sell Plate (5)'],
+  ['fit:IC40','Fit Low Optic'],['fit:IC43','Fit Sling'],['wear:IC46','Wear Rain Shell'],['wear:IC50','Wear Mechanic Gloves'],
+  ['equip:rainline_r18','Equip Rainline R18'],['tool:swing','Tool Swing'],['tool:charge','Tool Charge'],['tool:miss','Tool Miss']
+];
+function refreshInventory() {
+  if (!el('inv-summary')) return;
+  const inv = JSON.parse(room.inv_view());
+  el('inv-summary').textContent = inv.subject_count + ' subjects · ' + inv.total_mass_kg.toFixed(2) + ' kg · ' +
+    inv.depot_tickets + ' tickets · Pack: ' + (inv.olive_pack ? 'On' : 'Off') +
+    ' · Tool: ' + inv.tool + ' (' + inv.tool_condition + '%)';
+  const rows = inv.register.map(r => r.ic_id + ' ' + r.name + ' [' + r.carried + '/' + r.cap + (r.chest ? ', chest ' + r.chest : '') + '] · ' + r.mass_kg + ' kg · ' + r.slot);
+  el('register-list').textContent = rows.join('  |  ');
+}
+if (el('inv-actions')) {
+  for (const [cmd, label] of invActions) {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.onclick = () => {
+      el('inv-cue').textContent = room.inv_action(cmd);
+      refreshInventory();
+    };
+    el('inv-actions').append(b, ' ');
+  }
+  refreshInventory();
+}
 let last = performance.now(), credit = 0;
 function frame(now) {
   gamepad();
@@ -230,3 +291,25 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+let activeMission = null;
+function showMission(host) {
+  if (activeMission) activeMission.free();
+  activeMission = host;
+  const v = JSON.parse(host.view());
+  el('mission-status').textContent = `Loaded ${v.mission} · ${v.title} (beat ${v.beat_index})`;
+}
+el('load-code').onclick = () => {
+  try {
+    showMission(MissionHost.load_registered(el('mission-code').value.trim()));
+  } catch (e) {
+    el('mission-status').textContent = String(e);
+  }
+};
+el('load-json').onclick = () => {
+  try {
+    showMission(MissionHost.load(el('mission-json').value, ''));
+  } catch (e) {
+    el('mission-status').textContent = String(e);
+  }
+};
