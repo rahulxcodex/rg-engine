@@ -1,0 +1,41 @@
+{
+  "asset_id": "ic61_tram_clerk_t6",
+  "label": "IC61 \u00b7 TRAM CLERK T6",
+  "blender_version": "4.0.2",
+  "blend": "/home/antigravity/rahulxcodex/rg-engine/games/zombie-survival/blender/masters/second_bell_phase1/ic61_tram_clerk_t6.blend",
+  "glb": "/home/antigravity/rahulxcodex/rg-engine/games/zombie-survival/blender/exports/second_bell_phase1/ic61_tram_clerk_t6.glb",
+  "glb_bytes": 34986644,
+  "fp_tris": 24308,
+  "pickup_tris": 6000,
+  "distant_tris": 1500,
+  "measured_dims_cm_lwh": [
+    29.7,
+    6.4,
+    18.2
+  ],
+  "target_dims_cm_lwh": [
+    29.0,
+    6.0,
+    17.0
+  ],
+  "clips": [
+    "draw",
+    "idle",
+    "aim_in",
+    "aim_out",
+    "fire",
+    "last_round",
+    "empty_press",
+    "reload_partial",
+    "reload_empty",
+    "interrupt",
+    "sprint",
+    "lower",
+    "inspect"
+  ],
+  "videos": {
+    "fire": "/home/antigravity/rahulxcodex/rg-engine/games/zombie-survival/blender/renders/second_bell_phase1/ic61_tram_clerk_t6/anim_fire.mp4",
+    "reload_empty": "/home/antigravity/rahulxcodex/rg-engine/games/zombie-survival/blender/renders/second_bell_phase1/ic61_tram_clerk_t6/anim_reload_empty.mp4",
+    "inspect": "/home/antigravity/rahulxcodex/rg-engine/games/zombie-survival/blender/renders/second_bell_phase1/ic61_tram_clerk_t6/anim_inspect.mp4"
+  }
+}

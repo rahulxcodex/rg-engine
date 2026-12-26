@@ -56,8 +56,10 @@ def run_check(label: str, cmd: list[str], expect_fail: bool) -> bool:
 
 
 def main() -> None:
+    import shutil
+
     build_broken_scene()
-    blender = "/home/antigravity/blender-studio/blender/blender"
+    blender = shutil.which("blender") or "/home/antigravity/blender-studio/blender/blender"
     print("=== Running Validator Negative Tests (must FAIL on broken file) ===")
     checks = [
         run_check(

@@ -1,0 +1,37 @@
+{
+  "asset_id": "resonance_ceramic_reader",
+  "label": "RESONANCE CERAMIC READER",
+  "blender_version": "4.0.2",
+  "blend": "/home/antigravity/rahulxcodex/rg-engine/games/zombie-survival/blender/masters/second_bell_phase1/resonance_ceramic_reader.blend",
+  "glb": "/home/antigravity/rahulxcodex/rg-engine/games/zombie-survival/blender/exports/second_bell_phase1/resonance_ceramic_reader.glb",
+  "glb_bytes": 18994580,
+  "fp_tris": 1640,
+  "pickup_tris": 588,
+  "distant_tris": 588,
+  "measured_dims_cm_lwh": [
+    5.5,
+    0.8,
+    3.3
+  ],
+  "target_dims_cm_lwh": [
+    5.5,
+    0.8,
+    3.2
+  ],
+  "clips": [
+    "draw",
+    "idle",
+    "aim_in",
+    "aim_out",
+    "fire",
+    "last_round",
+    "empty_press",
+    "reload_partial",
+    "reload_empty",
+    "interrupt",
+    "sprint",
+    "lower",
+    "inspect"
+  ],
+  "videos": {}
+}

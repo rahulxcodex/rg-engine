@@ -1,0 +1,37 @@
+{
+  "asset_id": "ic65_ferryman_f2",
+  "label": "IC65 \u00b7 FERRYMAN F2",
+  "blender_version": "4.0.2",
+  "blend": "/home/antigravity/rahulxcodex/rg-engine/games/zombie-survival/blender/masters/second_bell_phase1/ic65_ferryman_f2.blend",
+  "glb": "/home/antigravity/rahulxcodex/rg-engine/games/zombie-survival/blender/exports/second_bell_phase1/ic65_ferryman_f2.glb",
+  "glb_bytes": 34469396,
+  "fp_tris": 10560,
+  "pickup_tris": 2688,
+  "distant_tris": 1500,
+  "measured_dims_cm_lwh": [
+    47.5,
+    11.0,
+    20.0
+  ],
+  "target_dims_cm_lwh": [
+    48.0,
+    10.0,
+    19.0
+  ],
+  "clips": [
+    "draw",
+    "idle",
+    "aim_in",
+    "aim_out",
+    "fire",
+    "last_round",
+    "empty_press",
+    "reload_partial",
+    "reload_empty",
+    "interrupt",
+    "sprint",
+    "lower",
+    "inspect"
+  ],
+  "videos": {}
+}
