@@ -1,5 +1,6 @@
-//! PA speaker network rules, all 12 district secrets, and all 12 easter eggs.
+//! PA speaker network rules, all 12 district secrets, reward cards, and all 12 easter eggs.
 
+use crate::valley::atlas::DISTRICTS;
 use crate::valley::{
     AnchorId,
     DistrictId::{self, *},
@@ -33,6 +34,31 @@ pub struct EasterEggSpec {
     pub anchor: AnchorId,
     pub trigger: &'static str,
     pub payoff: &'static str,
+}
+
+/// Double-sided 15 × 10 cm reward paper card dimensions (centimeters).
+pub const REWARD_CARD_SIZE_CM: (u8, u8) = (15, 10);
+
+/// Inspectable front/back specification for a district reward card.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RewardCardSpec {
+    pub district: DistrictId,
+    pub width_cm: u8,
+    pub height_cm: u8,
+    pub front_title: &'static str,
+    pub inspect_back_note: &'static str,
+}
+
+/// Returns the double-sided 15 × 10 cm reward card descriptor for a district secret.
+pub fn reward_card_for(district: DistrictId) -> Option<RewardCardSpec> {
+    let spec = SECRETS.iter().find(|s| s.district == district)?;
+    Some(RewardCardSpec {
+        district,
+        width_cm: REWARD_CARD_SIZE_CM.0,
+        height_cm: REWARD_CARD_SIZE_CM.1,
+        front_title: spec.title,
+        inspect_back_note: spec.solution_and_reward,
+    })
 }
 
 /// All 12 district secrets (A–L).
@@ -199,6 +225,20 @@ pub const EASTER_EGGS: [EasterEggSpec; 12] = [
     },
 ];
 
+/// Required repetition count for multi-step district easter eggs.
+pub fn egg_required_steps(d: DistrictId) -> u8 {
+    match d {
+        A => 3, // straighten 3 pairs of muddy boots
+        B => 3, // aim survey lens at 3 weather vanes in a storm
+        D => 2, // count 8 test drums twice
+        E => 2, // turn both idle handwheels to frog
+        G => 2, // ring "bell out of order" twice
+        I => 5, // stand on quiet pad for 5 seconds after M08
+        K => 5, // stamp empty practice card 5 times
+        _ => 1,
+    }
+}
+
 /// PA speaker network node state (warm/falling needle, crowd destination preserved).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PaSpeakerNode {
@@ -245,6 +285,10 @@ pub struct SecretsState {
     pub secret_states: BTreeMap<DistrictId, ClueState>,
     pub egg_states: BTreeMap<DistrictId, ClueState>,
     pub pa_nodes: BTreeMap<String, PaSpeakerNode>,
+    #[serde(default)]
+    pub egg_progress: BTreeMap<DistrictId, u8>,
+    #[serde(default)]
+    pub tavi_turned_boot_backward: bool,
 }
 
 impl SecretsState {
@@ -309,6 +353,58 @@ impl SecretsState {
         );
     }
 
+    /// Initializes PA speaker nodes across all 12 districts (48 anchors) from `valley::atlas`:
+    /// - Refuge gets the threshold box.
+    /// - Next anchor clockwise along the district's walking loop gets the horn facing away.
+    /// - Remaining two anchors get isolated horns.
+    /// - I1 ↔ I4 is wired as the first pair.
+    pub fn init_all_district_pa(&mut self) {
+        for d in &DISTRICTS {
+            let lp = d.walking_loop;
+            let ref_idx = lp.iter().position(|&a| a == d.refuge).unwrap_or(0);
+            let cw_idx = (ref_idx + 1) % 4;
+            for (idx, &anchor) in lp.iter().enumerate() {
+                let key = Self::anchor_key(anchor);
+                if self.pa_nodes.contains_key(&key) {
+                    continue;
+                }
+                let is_refuge = idx == ref_idx;
+                let facing_away = idx == cw_idx;
+                let is_isolated = !is_refuge && !facing_away;
+                self.pa_nodes.insert(
+                    key,
+                    PaSpeakerNode {
+                        anchor,
+                        is_refuge_threshold_box: is_refuge,
+                        facing_away_clockwise: facing_away,
+                        is_isolated_horn: is_isolated,
+                        wired_to: None,
+                        needle_warm: false,
+                        cooling_ticks: 0,
+                        last_crowd_destination: None,
+                    },
+                );
+            }
+        }
+        self.wire_pa_pair(AnchorId::new(I, 1), AnchorId::new(I, 4));
+    }
+
+    /// Wires two PA anchors together bidirectionally (overhead or marked conduit).
+    pub fn wire_pa_pair(&mut self, a: AnchorId, b: AnchorId) -> bool {
+        let ka = Self::anchor_key(a);
+        let kb = Self::anchor_key(b);
+        if !self.pa_nodes.contains_key(&ka) || !self.pa_nodes.contains_key(&kb) {
+            return false;
+        }
+        if let Some(na) = self.pa_nodes.get_mut(&ka) {
+            na.wired_to = Some(b);
+        }
+        if let Some(nb) = self.pa_nodes.get_mut(&kb) {
+            nb.wired_to = Some(a);
+        }
+        true
+    }
+
     /// Triggers a PA node, warming its needle and preserving the last crowd destination.
     pub fn trigger_pa(
         &mut self,
@@ -362,14 +458,39 @@ impl SecretsState {
         }
     }
 
+    /// Advances a multi-step easter egg trigger; solves the egg when reaching its required count.
+    pub fn advance_egg_step(&mut self, d: DistrictId) -> ClueState {
+        let cur = self.egg_state(d);
+        if cur != ClueState::Untouched {
+            return cur;
+        }
+        let need = egg_required_steps(d);
+        let prog = self.egg_progress.entry(d).or_default();
+        *prog = prog.saturating_add(1);
+        if *prog >= need {
+            self.egg_states.insert(d, ClueState::Solved);
+            ClueState::Solved
+        } else {
+            ClueState::Untouched
+        }
+    }
+
     /// Triggers an easter egg once (Untouched → Solved).
     pub fn trigger_egg(&mut self, d: DistrictId) -> bool {
         let entry = self.egg_states.entry(d).or_default();
         if *entry == ClueState::Untouched {
             *entry = ClueState::Solved;
+            self.egg_progress.insert(d, egg_required_steps(d));
             true
         } else {
             false
+        }
+    }
+
+    /// Applies next-visit return payoffs (e.g., A3 Tavi quietly turns one pair of boots backward).
+    pub fn on_next_visit(&mut self) {
+        if self.egg_state(A) == ClueState::Solved {
+            self.tavi_turned_boot_backward = true;
         }
     }
 

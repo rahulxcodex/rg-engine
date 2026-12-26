@@ -1,5 +1,6 @@
 //! Impact trail — all 9 meteorite fragments (R01–R09), order-independent collection,
-//! 8 facets maximum, and empty recess state on revisit.
+//! 8 facets maximum, shard master specs, proximity/hint/reduced-motion cues,
+//! and empty recess state on revisit.
 
 use crate::valley::{AnchorId, DistrictId::*};
 use serde::{Deserialize, Serialize};
@@ -13,6 +14,30 @@ pub const PROP_HINT_DELAY_S: u32 = 30;
 pub const INSPECT_REACH_M: f64 = 1.8;
 /// Maximum facets earnable across R02–R09 (R01 unlocks Knock + 100 charge, 0 facets).
 pub const MAX_FACETS: u8 = 8;
+
+/// Shared shard master specification from Phase 3 of the Equipment Atlas.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ShardMasterSpec {
+    pub length_mm: f64,
+    pub wrist_splinter_mm: f64,
+    pub material_look: &'static str,
+    pub has_smooth_bowl_face: bool,
+    pub has_raw_silver_seam: bool,
+    pub journal_numeral_groove_only: bool,
+    pub includes_empty_socket_decal: bool,
+    pub includes_paper_rubbing: bool,
+}
+
+pub const SHARD_MASTER: ShardMasterSpec = ShardMasterSpec {
+    length_mm: SHARD_LENGTH_MM,
+    wrist_splinter_mm: WRIST_SPLINTER_MM,
+    material_look: "Lopsided 35 mm black glass wedge with smooth bowl face and raw silver seam",
+    has_smooth_bowl_face: true,
+    has_raw_silver_seam: true,
+    journal_numeral_groove_only: true,
+    includes_empty_socket_decal: true,
+    includes_paper_rubbing: true,
+};
 
 /// Static definition for one of the 9 impact trail fragment sites.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -153,6 +178,19 @@ pub enum CollectOutcome {
     InvalidId,
 }
 
+/// Proximity, hint, and accessibility cue state for a fragment site.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FragmentCue {
+    pub site_id: &'static str,
+    pub show_direction_cue: bool,
+    pub vibration_optional: bool,
+    pub show_prop_hint: bool,
+    pub can_inspect: bool,
+    pub steady_wedge_reduced_motion: bool,
+    pub empty_recess: bool,
+    pub caption: &'static str,
+}
+
 /// Persistent order-independent fragment hunt state.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FragmentHuntState {
@@ -189,8 +227,37 @@ impl FragmentHuntState {
         }
     }
 
-    /// True if revisiting `index` shows an empty recess.
+    /// True if revisiting `index` shows an empty recess (independent of machine state).
     pub fn is_empty_recess(&self, index: u8) -> bool {
         self.collected.contains(&index)
+    }
+
+    /// Evaluates proximity, hint, inspect reach, and reduced-motion cues for a site.
+    pub fn cue_for(
+        &self,
+        index: u8,
+        distance_m: f64,
+        active_seconds: u32,
+        reduced_motion: bool,
+    ) -> Option<FragmentCue> {
+        let site = FRAGMENT_SITES.iter().find(|s| s.index == index)?;
+        let empty = self.is_empty_recess(index);
+        let in_dir_range = distance_m <= DIRECTION_CUE_RANGE_M;
+        let can_inspect = distance_m <= INSPECT_REACH_M;
+        Some(FragmentCue {
+            site_id: site.id,
+            show_direction_cue: in_dir_range && !empty,
+            vibration_optional: in_dir_range && !empty,
+            show_prop_hint: active_seconds >= PROP_HINT_DELAY_S && !empty,
+            can_inspect,
+            steady_wedge_reduced_motion: reduced_motion,
+            empty_recess: empty,
+            caption: if empty { "Empty recess" } else { site.clue },
+        })
+    }
+
+    /// Even if a holder is damaged, the fixed recess remains exposed and accessible.
+    pub fn damaged_holder_exposes_recess(&self, index: u8) -> bool {
+        (1..=9).contains(&index)
     }
 }

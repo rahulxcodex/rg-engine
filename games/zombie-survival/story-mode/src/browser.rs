@@ -1,6 +1,15 @@
 //! Browser adapter. Only public observations cross this boundary.
 use super::*;
+use crate::valley::{AnchorId, DistrictId};
 use wasm_bindgen::prelude::*;
+
+fn parse_district(code: &str) -> Option<DistrictId> {
+    DistrictId::ALL
+        .iter()
+        .copied()
+        .find(|d| d.code().eq_ignore_ascii_case(code.trim()))
+}
+
 #[wasm_bindgen]
 pub struct Clinic(Room);
 #[wasm_bindgen]
@@ -76,7 +85,10 @@ impl Clinic {
                 f.horn = true;
                 cue = match r.valley.west_road_car.press_horn() {
                     systems::fleet::HornOutcome::FlatClick => "Battery disconnected",
-                    _ => "Car horn",
+                    _ => {
+                        r.valley.wildlife.react_to_horn();
+                        "Car horn"
+                    }
                 }
             }
             "door" => r.world.door_closed = !r.world.door_closed,
@@ -152,6 +164,423 @@ impl Clinic {
             "levels":(1..=7).map(|track|r.progress.learned().iter().filter(|&&n|n/10==track).count()).collect::<Vec<_>>()
         }).to_string()
     }
+
+    /// Dispatches interactive Phase 3 system actions so every atlas group is reachable in browser.
+    pub fn systems_action(&mut self, action: &str, arg: &str) -> String {
+        let next_rain = !self.0.valley.water_weather.cosmetic_rain;
+        if action == "weather_rain" {
+            self.0.world.rain = next_rain;
+            self.0
+                .valley
+                .water_weather
+                .set_cosmetic_weather(self.0.valley.water_weather.look, next_rain);
+            return if next_rain {
+                "Cosmetic rain ON"
+            } else {
+                "Cosmetic rain OFF"
+            }
+            .into();
+        }
+        let v = &mut self.0.valley;
+        match action {
+            // Water & weather
+            "weather_look" => {
+                let look = match arg {
+                    "dusk" => systems::water_weather::WeatherLook::Dusk,
+                    "blackout" => systems::water_weather::WeatherLook::Blackout,
+                    "cold" => systems::water_weather::WeatherLook::ColdMorning,
+                    _ => systems::water_weather::WeatherLook::Overcast,
+                };
+                v.water_weather
+                    .set_cosmetic_weather(look, v.water_weather.cosmetic_rain);
+                format!("Look set to {look:?} (spill stage unchanged)")
+            }
+            "weather_rain" => unreachable!(),
+            "water_vent_f3" => {
+                v.water_weather.vent_f3_steam();
+                "F3 steam vented".into()
+            }
+            "water_m11" => {
+                v.water_weather.complete_m11_lock();
+                v.wildlife.sync_water(&v.water_weather);
+                "M11 lock lowered · L4 eel hides in deep pool".into()
+            }
+            "water_e4_step" => {
+                let s = v.water_weather.step_e4_pump();
+                format!("E4 pump stage {s}/3 · {s} stain bands visible")
+            }
+            "water_c3_drain" => {
+                v.water_weather.drain_c3_hotel_pool();
+                v.wildlife.sync_water(&v.water_weather);
+                "C3 hotel pool drained · Lake Vela stays filled · 0 trout in pool".into()
+            }
+            "water_m24" => {
+                v.water_weather.trigger_m24_spill_warning();
+                "M24 Lake Vela spill warning active".into()
+            }
+            "water_m39" => {
+                v.water_weather.complete_m39_still_lamps();
+                "M39 spillway warning lamps OFF · spill stilled".into()
+            }
+            // Wildlife
+            "wild_horn" => {
+                v.wildlife.react_to_horn();
+                "Horn sounded · B4 deer pair breaks uphill".into()
+            }
+            "wild_noise" => {
+                let n = v.wildlife.react_to_noise(false);
+                format!("Noise startled crows · {n}/3 airborne")
+            }
+            "wild_cup_rhythm" => {
+                let n = v.wildlife.react_to_noise(true);
+                format!("Cup rhythm ignored by crows · {n}/3 airborne")
+            }
+            "wild_s15" => {
+                v.wildlife.s15_completed = true;
+                "S15 done · RescueDog_E1 sits beside Kim".into()
+            }
+            "wild_skiff" => {
+                v.wildlife.react_to_skiff(!v.wildlife.trout_darting);
+                if v.wildlife.trout_darting {
+                    "Trout dart away from skiff at C1"
+                } else {
+                    "Trout settle into 3 loops at C1"
+                }
+                .into()
+            }
+            // Fleet
+            "car_key" => {
+                v.west_road_car.has_key = true;
+                "Duty key taken from coat".into()
+            }
+            "car_battery" => if v.west_road_car.battery == systems::fleet::BatteryLocation::InCar {
+                v.west_road_car.move_battery_to_pa();
+                "Battery moved to PA/shutters · horn now clicks"
+            } else {
+                v.west_road_car.install_battery_in_car();
+                "Battery fitted back in hatchback"
+            }
+            .into(),
+            "car_start" => match v.west_road_car.try_start() {
+                Ok(()) => "Hatchback started".into(),
+                Err(e) => format!("Start failed: {e:?}"),
+            },
+            "car_pry" => {
+                let noise = v.west_road_car.pry_rear_hatch();
+                format!("Rear hatch pried ({noise} m noise · lock broken)")
+            }
+            "car_glass" => if v.west_road_car.break_side_glass("driver_side") {
+                "Driver side glass broken (once)"
+            } else {
+                "Glass already broken (no repeated reward)"
+            }
+            .into(),
+            "car_drive" => {
+                match v
+                    .west_road_car
+                    .drive_km(1.0, systems::fleet::RoadSurface::Mud)
+                {
+                    Ok(factor) => format!(
+                        "Drove 1 km on mud (stop x{factor:.1}, fuel {:.1})",
+                        v.west_road_car.fuel_units
+                    ),
+                    Err(e) => format!("Cannot drive: {e:?}"),
+                }
+            }
+            "car_collision" => {
+                v.west_road_car.apply_collision(40.0);
+                format!(
+                    "Collision absorbed · damage {:.0}%, heat {:.0}% (no explosion)",
+                    v.west_road_car.chassis_damage, v.west_road_car.engine_heat
+                )
+            }
+            "car_roll" => {
+                v.west_road_car.roll_downhill();
+                "Stalled car rolled downhill to marked stop".into()
+            }
+            "car_recover" => {
+                let t = v.west_road_car.recover_to_turnout().to_string();
+                format!("Recovered to turnout {t}")
+            }
+            "car_visor" => if v.west_road_car.take_visor_photo() {
+                "Visor flipped · photograph taken"
+            } else {
+                "Visor photo already taken"
+            }
+            .into(),
+            "car_glovebox" => {
+                v.west_road_car.open_glovebox();
+                "Glovebox opened · duty card read (address in I3)".into()
+            }
+            "car_headlights" => {
+                if v.west_road_car.toggle_headlights() {
+                    format!("Headlights ON (charge {:.0}%)", v.west_road_car.charge_pct)
+                } else if v.west_road_car.battery == systems::fleet::BatteryLocation::InCar {
+                    "Headlights OFF".into()
+                } else {
+                    "Headlights unavailable · battery disconnected".into()
+                }
+            }
+            // Fragments R01-R09: route atomically through Room::discover so valley.fragments,
+            // progress.sites, and progress.ledger can never desync.
+            "frag_collect" => {
+                let Ok(idx) = arg.parse::<u8>() else {
+                    return "Invalid fragment id".into();
+                };
+                if !(1..=9).contains(&idx) {
+                    return "Invalid fragment id".into();
+                }
+                if self.0.valley.fragments.is_empty_recess(idx) {
+                    return format!("R{idx:02} empty recess (already collected)");
+                }
+                if self.0.discover(u32::from(idx)) {
+                    format!(
+                        "R{idx:02} collected · {}/{} facets total",
+                        self.0.valley.fragments.facets_earned,
+                        systems::fragments::MAX_FACETS
+                    )
+                } else {
+                    format!("R{idx:02} unavailable (discover R01 first or frozen)")
+                }
+            }
+            // PA speakers, secrets, easter eggs
+            "pa_trigger" => {
+                let Some(d) = parse_district(arg) else {
+                    return "Unknown district".into();
+                };
+                let src = AnchorId::new(d, 1);
+                let dst = AnchorId::new(d, 2);
+                if v.secrets.trigger_pa(src, dst, 60) {
+                    format!("PA {src:?} fired toward {dst:?} · needle warm")
+                } else {
+                    format!("PA {src:?} unavailable · needle still cooling")
+                }
+            }
+            "pa_bell_reject" => {
+                let allowed = systems::secrets::SecretsState::route_power_to_story_bell(
+                    1,
+                    AnchorId::new(DistrictId::D, 1),
+                );
+                format!("Route player power to story bell allowed: {allowed}")
+            }
+            "secret_solve" => {
+                let Some(d) = parse_district(arg) else {
+                    return "Unknown district".into();
+                };
+                if v.secrets.solve_secret(d) {
+                    format!("Secret {} solved", d.code())
+                } else if v.secrets.collect_secret(d) {
+                    format!("Secret {} collected", d.code())
+                } else {
+                    format!("Secret {} already collected", d.code())
+                }
+            }
+            "egg_step" => {
+                let Some(d) = parse_district(arg) else {
+                    return "Unknown district".into();
+                };
+                let st = v.secrets.advance_egg_step(d);
+                let prog = v.secrets.egg_progress.get(&d).copied().unwrap_or(0);
+                let need = systems::secrets::egg_required_steps(d);
+                format!("Egg {} step {prog}/{need} · {st:?}", d.code())
+            }
+            "reward_card" => {
+                let Some(d) = parse_district(arg) else {
+                    return "Unknown district".into();
+                };
+                match systems::secrets::reward_card_for(d) {
+                    Some(c) => format!(
+                        "{} ({}x{} cm) · {}",
+                        c.front_title, c.width_cm, c.height_cm, c.inspect_back_note
+                    ),
+                    None => "No reward card".into(),
+                }
+            }
+            "next_visit" => {
+                v.secrets.on_next_visit();
+                if v.secrets.tavi_turned_boot_backward {
+                    "Next visit · Tavi quietly turned one pair of boots backward".into()
+                } else {
+                    "Next visit applied".into()
+                }
+            }
+            // Minigame 1: Two taps (I1)
+            "tt_match" => {
+                let target = v.two_taps.current_target().to_vec();
+                v.two_taps.submit_round(&target, &target);
+                v.two_taps.onlooker_reaction().into()
+            }
+            "tt_miss" => {
+                let target = v.two_taps.current_target().to_vec();
+                v.two_taps
+                    .submit_round(&target, &[systems::minigames::TapSymbol::Short]);
+                format!("Missed · {}/2 misses", v.two_taps.misses)
+            }
+            "tt_replay" => {
+                v.two_taps.replay();
+                "Two taps replayed · cup decoration kept".into()
+            }
+            // Minigame 2: Short line (K4)
+            "sl_turn" => {
+                let parts: Vec<usize> = arg.split(',').filter_map(|s| s.parse().ok()).collect();
+                if parts.len() == 2 && v.short_line.play_turn(parts[0], parts[1]) {
+                    format!(
+                        "Turn played · moves {} · outcome {:?}",
+                        v.short_line.moves,
+                        v.short_line.outcome()
+                    )
+                } else {
+                    "Tile unavailable or game over".into()
+                }
+            }
+            "sl_replay" => {
+                v.short_line.replay();
+                "Short line reset".into()
+            }
+            // Minigame 3: Float test (L2)
+            "ft_gate" => {
+                if let Ok(g) = arg.parse::<usize>() {
+                    v.float_test.toggle_gate(g);
+                    format!("Gate {g} toggled · {:?}", v.float_test.gates)
+                } else {
+                    "Invalid gate".into()
+                }
+            }
+            "ft_run" => {
+                v.float_test.untimed_mode = true;
+                let won = v.float_test.run_cycle();
+                if won {
+                    format!(
+                        "Float test WON ({}/3) · skiff named {:?}",
+                        v.float_test.matched_floats,
+                        v.float_test.skiff_name()
+                    )
+                } else {
+                    format!(
+                        "Float test {}/3 matched (need 2)",
+                        v.float_test.matched_floats
+                    )
+                }
+            }
+            "ft_replay" => {
+                v.float_test.replay();
+                "Float test reset · skiff name kept".into()
+            }
+            _ => "Unknown systems action".into(),
+        }
+    }
+
+    /// Returns a JSON snapshot covering all Phase 3 systems for the browser panels.
+    pub fn systems_view(&self) -> String {
+        let v = &self.0.valley;
+        let terrain: Vec<_> = DistrictId::ALL
+            .iter()
+            .map(|&d| {
+                let e = systems::terrain::district_elevation(d);
+                serde_json::json!({
+                    "district": d.code(),
+                    "low_m": e.low_m,
+                    "high_m": e.high_m,
+                    "notes": e.notes,
+                })
+            })
+            .collect();
+        let steep_links = systems::terrain::cross_district_grade_reports()
+            .into_iter()
+            .filter(|r| r.needs_viaduct_or_switchback)
+            .count();
+        let fragments: Vec<_> = systems::fragments::FRAGMENT_SITES
+            .iter()
+            .map(|s| {
+                serde_json::json!({
+                    "id": s.id,
+                    "index": s.index,
+                    "site": s.site,
+                    "collected": v.fragments.is_empty_recess(s.index),
+                    "facets": s.grants_facets,
+                })
+            })
+            .collect();
+        serde_json::json!({
+            "terrain": {
+                "datum_m": systems::terrain::DATUM_L2_TIDE_M,
+                "rail_gauge_m": systems::terrain::RAIL_GAUGE_M,
+                "steep_links_needing_viaduct": steep_links,
+                "districts": terrain,
+            },
+            "water": {
+                "look": format!("{:?}", v.water_weather.look),
+                "rain": v.water_weather.cosmetic_rain,
+                "spill_stage": format!("{:?}", v.water_weather.spill_stage),
+                "f3_vented": v.water_weather.f3_steam_vented,
+                "l_tide_low": v.water_weather.l_tide_low_m11,
+                "e4_stage": v.water_weather.e4_pump_stage,
+                "c3_pool_drained": v.water_weather.c3_pool_drained,
+                "lake_vela_filled": v.water_weather.lake_vela_filled(),
+                "d_lamps_on": v.water_weather.d_warning_lamps_on,
+            },
+            "wildlife": {
+                "dog_stage": format!("{:?}", v.wildlife.rescue_dog_stage()),
+                "deer_cleared": v.wildlife.deer_cleared_route(),
+                "crows_airborne": v.wildlife.crows_airborne,
+                "eel_stage": format!("{:?}", v.wildlife.eel_stage()),
+                "trout_loops": v.wildlife.trout_active_loops(),
+                "trout_darting": v.wildlife.trout_darting,
+            },
+            "fleet": {
+                "count": systems::fleet::FLEET_ASSIGNMENTS.len(),
+                "has_key": v.west_road_car.has_key,
+                "battery": format!("{:?}", v.west_road_car.battery),
+                "fuel": v.west_road_car.fuel_units,
+                "damage": v.west_road_car.chassis_damage,
+                "heat": v.west_road_car.engine_heat,
+                "hatch_broken": v.west_road_car.hatch_latch_broken,
+                "rolled": v.west_road_car.rolled_downhill_to_stop,
+                "explosion": v.west_road_car.destroyed_by_explosion,
+                "drivables": v.fleet.vehicles.len(),
+            },
+            "fragments": {
+                "facets": v.fragments.facets_earned,
+                "max_facets": systems::fragments::MAX_FACETS,
+                "knock": v.fragments.knock_unlocked,
+                "sites": fragments,
+            },
+            "secrets": {
+                "pa_nodes": v.secrets.pa_nodes.len(),
+                "i1_warm": v.secrets.pa_nodes.get("I1").is_some_and(|n| n.needle_warm),
+                "i1_cooling_ticks": v.secrets.pa_nodes.get("I1").map_or(0, |n| n.cooling_ticks),
+                "i1_last_crowd_dest": v.secrets.pa_nodes.get("I1").and_then(|n| n.last_crowd_destination).map(|a| format!("{}{}", a.district.code(), a.number)),
+                "secrets_solved": v.secrets.secret_states.values().filter(|&&s| s == systems::secrets::ClueState::Solved).count(),
+                "secrets_collected": v.secrets.secret_states.values().filter(|&&s| s == systems::secrets::ClueState::Collected).count(),
+                "eggs_solved": v.secrets.egg_states.len(),
+                "tavi_turned_boot_backward": v.secrets.tavi_turned_boot_backward,
+            },
+            "minigames": {
+                "two_taps": {
+                    "wins": v.two_taps.wins,
+                    "misses": v.two_taps.misses,
+                    "cup_decorated": v.two_taps.cup_decorated,
+                    "reaction": v.two_taps.onlooker_reaction(),
+                },
+                "short_line": {
+                    "moves": v.short_line.moves,
+                    "outcome": v.short_line.outcome().map(|o| format!("{o:?}")),
+                    "stamped": v.short_line.practice_card_stamped,
+                    "player_goes_first": v.short_line.player_goes_first,
+                    "board": v.short_line.board.map(|row| row.map(|t| format!("{t:?}"))),
+                },
+                "float_test": {
+                    "gates": v.float_test.gates,
+                    "step": v.float_test.step,
+                    "slip_labels": systems::minigames::FLOAT_SLIP_LABELS,
+                    "matched": v.float_test.matched_floats,
+                    "skiff_name": v.float_test.skiff_name(),
+                },
+            },
+        })
+        .to_string()
+    }
+
     /// Walkable gray-box Karst Valley sector view around `(east_km, north_km)`.
     pub fn valley_view(&self, east_km: f64, north_km: f64, vx: f64, vy: f64) -> String {
         let coord = valley::KmCoord {

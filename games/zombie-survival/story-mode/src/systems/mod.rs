@@ -28,6 +28,8 @@ pub struct ValleyWorldState {
     pub water_weather: WaterWeatherState,
     pub wildlife: WildlifeState,
     pub west_road_car: VehicleState,
+    #[serde(default)]
+    pub fleet: fleet::FleetRegistry,
     pub fragments: FragmentHuntState,
     pub secrets: SecretsState,
     pub two_taps: TwoTapsGame,
@@ -38,13 +40,15 @@ pub struct ValleyWorldState {
 impl ValleyWorldState {
     pub const CURRENT_SCHEMA: u32 = 1;
 
-    /// Constructs a fresh initialized Phase 2/3 world state with I1–I4 PA pair wired.
+    /// Constructs a fresh initialized Phase 2/3 world state with all 12 districts' PA nodes
+    /// (and I1–I4 wired pair) plus the 3 recoverable drivable vehicles.
     pub fn new() -> Self {
         let mut s = Self {
             schema: Self::CURRENT_SCHEMA,
+            fleet: fleet::FleetRegistry::with_drivables(),
             ..Self::default()
         };
-        s.secrets.init_west_road_pa();
+        s.secrets.init_all_district_pa();
         s
     }
 

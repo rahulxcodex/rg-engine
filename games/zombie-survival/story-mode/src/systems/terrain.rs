@@ -1,6 +1,9 @@
-//! Terrain elevation datum (L2 tide = 0 m), road/path/bridge widths, and vehicle grade checks.
+//! Terrain elevation datum (L2 tide = 0 m), continuous heightfield, flora/road specs,
+//! grass interaction config, and cross-district vehicle grade checks.
 
-use crate::valley::DistrictId;
+use crate::valley::atlas::{DISTRICTS, landmark};
+use crate::valley::routes::all_cross_district_edges;
+use crate::valley::{AnchorId, DistrictId, KmCoord};
 use serde::{Deserialize, Serialize};
 
 /// Reference datum: L2 (Reed Port ferry market) tide level = 0 m.
@@ -8,6 +11,9 @@ pub const DATUM_L2_TIDE_M: f64 = 0.0;
 
 /// Maximum recommended vehicle grade percentage (10%).
 pub const MAX_VEHICLE_GRADE_PCT: f64 = 10.0;
+
+/// Standard rail gauge (meters) matched to P6 rail coach wheels.
+pub const RAIL_GAUGE_M: f64 = 1.435;
 
 /// Road and path module widths (meters).
 pub mod widths_m {
@@ -25,6 +31,136 @@ pub struct ElevationRange {
     pub high_m: f64,
     pub notes: &'static str,
 }
+
+/// Flora, rock, and sightline authoring record from the Phase 3 terrain pass.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TerrainAssetSpec {
+    pub asset_id: &'static str,
+    pub districts: &'static str,
+    pub role: &'static str,
+    pub preserves_fire_stair_views: bool,
+}
+
+/// Key terrain flora and rock placement specs from the Equipment Atlas.
+pub const TERRAIN_ASSETS: [TerrainAssetSpec; 11] = [
+    TerrainAssetSpec {
+        asset_id: "P8_Karst_Rocks",
+        districts: "E, A",
+        role: "Pale rock strata defining pit walls and ridge faces",
+        preserves_fire_stair_views: true,
+    },
+    TerrainAssetSpec {
+        asset_id: "ScotsPine_Hero",
+        districts: "B",
+        role: "Dense pines on B's windward face",
+        preserves_fire_stair_views: true,
+    },
+    TerrainAssetSpec {
+        asset_id: "Birch",
+        districts: "I, C",
+        role: "Isolated birch accents at West Road and Lake Vela",
+        preserves_fire_stair_views: true,
+    },
+    TerrainAssetSpec {
+        asset_id: "ForkedPine_B3",
+        districts: "B",
+        role: "Unique mirrored clue landmark for Clean room secret",
+        preserves_fire_stair_views: true,
+    },
+    TerrainAssetSpec {
+        asset_id: "DeadSnag",
+        districts: "B",
+        role: "Dead snag silhouette marker at B4 firebreak",
+        preserves_fire_stair_views: true,
+    },
+    TerrainAssetSpec {
+        asset_id: "ShrubFernCards",
+        districts: "G",
+        role: "Courtyard shrub and fern cards preserving fire stair views",
+        preserves_fire_stair_views: true,
+    },
+    TerrainAssetSpec {
+        asset_id: "ReedsCattails",
+        districts: "L",
+        role: "Shoreline reeds and cattails bound to delta tide level",
+        preserves_fire_stair_views: true,
+    },
+    TerrainAssetSpec {
+        asset_id: "WetSedge",
+        districts: "D",
+        role: "Wet sedge bank band below spillway",
+        preserves_fire_stair_views: true,
+    },
+    TerrainAssetSpec {
+        asset_id: "DryFescue",
+        districts: "E",
+        role: "Dry fescue grass band above quarry rim",
+        preserves_fire_stair_views: true,
+    },
+    TerrainAssetSpec {
+        asset_id: "G07_AltVegetation",
+        districts: "I",
+        role: "Alternate vegetation and ground-contact demonstration",
+        preserves_fire_stair_views: true,
+    },
+    TerrainAssetSpec {
+        asset_id: "P8_RoadModules",
+        districts: "A-L",
+        role: "Snapped straight, bend, grade-change, viaduct/loop, painted trail stones, washout ends",
+        preserves_fire_stair_views: true,
+    },
+];
+
+/// Snapped road module kinds adapting P8 curbs, puddles, ballast, lamps, wires, and chevrons.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RoadModuleKind {
+    TwoWayAsphalt,
+    ServiceLaneWithPassingBay,
+    Footpath,
+    BridgePanel,
+    RailTrack,
+    ViaductOrLoop,
+    PaintedJunctionStone,
+    WashoutTermination,
+}
+
+impl RoadModuleKind {
+    pub fn width_m(self) -> f64 {
+        match self {
+            Self::TwoWayAsphalt => {
+                widths_m::TWO_WAY_ASPHALT + 2.0 * widths_m::ASPHALT_SHOULDER_EACH
+            }
+            Self::ServiceLaneWithPassingBay => widths_m::SERVICE_LANE,
+            Self::Footpath => widths_m::FOOTPATH,
+            Self::BridgePanel | Self::ViaductOrLoop => widths_m::BRIDGE_PANEL,
+            Self::RailTrack => RAIL_GAUGE_M,
+            Self::PaintedJunctionStone => 0.5,
+            Self::WashoutTermination => widths_m::TWO_WAY_ASPHALT,
+        }
+    }
+}
+
+/// Interactive grass field contract from `Interactive_Grass_Field` and `WalkerFoot_Collider`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct GrassInteractionConfig {
+    pub bend_near_feet_only: bool,
+    pub recover_from_base_outward: bool,
+    pub disable_distant_response: bool,
+    pub preserve_chalk_tracks_low_detail: bool,
+    pub preserve_dropped_items_low_detail: bool,
+    pub bend_radius_m: f64,
+    pub foot_collider_ref: &'static str,
+}
+
+pub const GRASS_INTERACTION: GrassInteractionConfig = GrassInteractionConfig {
+    bend_near_feet_only: true,
+    recover_from_base_outward: true,
+    disable_distant_response: true,
+    preserve_chalk_tracks_low_detail: true,
+    preserve_dropped_items_low_detail: true,
+    bend_radius_m: 1.5,
+    foot_collider_ref: "WalkerFoot_Collider",
+};
 
 /// Returns the authored elevation range (meters above L2 = 0 m) for each district.
 pub fn district_elevation(d: DistrictId) -> ElevationRange {
@@ -92,6 +228,58 @@ pub fn district_elevation(d: DistrictId) -> ElevationRange {
     }
 }
 
+/// Returns the authored elevation (meters above L2 = 0 m) for a specific valley anchor.
+pub fn anchor_elevation(anchor: AnchorId) -> f64 {
+    match (anchor.district, anchor.number) {
+        (DistrictId::A, 1) => 160.0,
+        (DistrictId::A, 2) => 190.0,
+        (DistrictId::A, 3) => 225.0,
+        (DistrictId::A, 4) => 205.0,
+        (DistrictId::E, 1) | (DistrictId::E, 2) => 120.0,
+        (DistrictId::E, 3) => 86.0,
+        (DistrictId::E, 4) => 52.0,
+        (DistrictId::F, 1) => 45.0,
+        (DistrictId::F, 2) => 54.0,
+        (DistrictId::F, 3) => 63.0,
+        (DistrictId::F, 4) => 72.0,
+        (DistrictId::G, 1) => 40.0,
+        (DistrictId::G, 2) => 49.0,
+        (DistrictId::G, 3) => 57.0,
+        (DistrictId::G, 4) => 66.0,
+        _ => {
+            let r = district_elevation(anchor.district);
+            (r.low_m + r.high_m) * 0.5
+        }
+    }
+}
+
+/// Continuous deterministic heightfield query (meters above L2 = 0 m) across the 8 × 6 km valley.
+/// Uses inverse-distance weighting across authored landmark elevations so every anchor matches
+/// its exact datum and every point between districts varies smoothly without discontinuities.
+pub fn elevation_at(coord: KmCoord) -> f64 {
+    let mut num = 0.0;
+    let mut den = 0.0;
+    for d in &DISTRICTS {
+        for anchor in d.walking_loop {
+            let Some(lm) = landmark(anchor) else {
+                continue;
+            };
+            let dist = coord.distance_km(lm.coord);
+            if dist < 1e-6 {
+                return anchor_elevation(anchor);
+            }
+            let w = 1.0 / (dist * dist + 0.01);
+            num += w * anchor_elevation(anchor);
+            den += w;
+        }
+    }
+    if den > 0.0 {
+        num / den
+    } else {
+        DATUM_L2_TIDE_M
+    }
+}
+
 /// Computes percent slope grade between two elevations separated by `horizontal_m`.
 pub fn grade_percent(elev_a_m: f64, elev_b_m: f64, horizontal_m: f64) -> f64 {
     if horizontal_m <= 0.0 {
@@ -103,4 +291,37 @@ pub fn grade_percent(elev_a_m: f64, elev_b_m: f64, horizontal_m: f64) -> f64 {
 /// Returns true if a road/ramp segment stays below the 10% vehicle grade limit.
 pub fn is_vehicle_grade_legal(elev_a_m: f64, elev_b_m: f64, horizontal_m: f64) -> bool {
     grade_percent(elev_a_m, elev_b_m, horizontal_m) < MAX_VEHICLE_GRADE_PCT
+}
+
+/// Grade report for one cross-district link from `valley::routes`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RouteGradeReport {
+    pub from: AnchorId,
+    pub to: AnchorId,
+    pub horizontal_m: f64,
+    pub elev_delta_m: f64,
+    pub grade_pct: f64,
+    pub needs_viaduct_or_switchback: bool,
+}
+
+/// Evaluates vehicle slope grades for all 18 cross-district links using `valley::routes`.
+pub fn cross_district_grade_reports() -> Vec<RouteGradeReport> {
+    all_cross_district_edges()
+        .filter_map(|edge| {
+            let a = landmark(edge.from)?;
+            let b = landmark(edge.to)?;
+            let horiz = a.coord.distance_m(b.coord);
+            let ea = anchor_elevation(edge.from);
+            let eb = anchor_elevation(edge.to);
+            let grade = grade_percent(ea, eb, horiz);
+            Some(RouteGradeReport {
+                from: edge.from,
+                to: edge.to,
+                horizontal_m: horiz,
+                elev_delta_m: eb - ea,
+                grade_pct: grade,
+                needs_viaduct_or_switchback: grade >= MAX_VEHICLE_GRADE_PCT,
+            })
+        })
+        .collect()
 }
