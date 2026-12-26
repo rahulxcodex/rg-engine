@@ -5,9 +5,9 @@ RG Engine is a first-person game engine for desktop, browser and mobile projects
 | Start here | What lives here |
 |---|---|
 | [Engine](engine/) | Eighteen Rust crates, the reference room, engine tools, tests and design notes. Start with the [power and skill system plan](engine/docs/powers-and-skills.md). |
-| [Games](games/) | [Zombie Survival](games/zombie-survival/) includes the playable five-wave Deadzone game and the planned solo campaign, [Second Bell](games/zombie-survival/docs/second-bell/Second-Bell.pdf). |
+| [Games](games/) | [Zombie Survival](games/zombie-survival/) includes the playable five-wave Deadzone game and the planned solo campaign, [Second Bell](games/zombie-survival/story-mode/plan/master/Second-Bell.pdf). |
 
-**Planning status.** [Lev's meteorite powers](games/zombie-survival/docs/second-bell/10-Resonance.md) and the reusable ability system are design proposals. Neither is playable yet. The [asset policy](games/README.md#asset-ownership) reserves global and game-only scopes for a later inventory review. Existing art moved with its original working folders.
+**Planning status.** [Lev's meteorite powers](games/zombie-survival/story-mode/plan/master/10-Resonance.md) and the reusable ability system are design proposals. Neither is playable yet. The [asset policy](games/README.md#asset-ownership) reserves global and game-only scopes for a later inventory review. Existing art moved with its original working folders.
 
 ## Working from this checkout
 

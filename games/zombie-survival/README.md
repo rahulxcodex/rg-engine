@@ -1,6 +1,6 @@
 # Zombie Survival / Deadzone
 
-[Games](../) · [RG Engine](../../engine/) · [Story design book](docs/second-bell/Second-Bell.pdf) · [Editable campaign](docs/second-bell/) · [Power and skill system](../../engine/docs/powers-and-skills.md)
+[Games](../) · [RG Engine](../../engine/) · [Story design book](story-mode/plan/master/Second-Bell.pdf) · [Editable campaign](story-mode/plan/master/) · [Power and skill system](../../engine/docs/powers-and-skills.md)
 
 ## Play the existing game
 
@@ -21,7 +21,9 @@ The [browser client](web/outbreak/) builds the [outbreak WebAssembly example](..
 
 ## Plan the campaign
 
-[Second Bell](docs/second-bell/) follows Lev Orra after a meteorite strikes Karst Valley. See the [fragment register](docs/second-bell/Fragments.csv), [forty missions](docs/second-bell/Critical-path.csv) and [Resonance chapter](docs/second-bell/10-Resonance.md). Story and survival use different profiles. The existing run remains the regression baseline.
+The [Story Mode planning folder](story-mode/plan/) collects the master book, the map and three five-stage plans covering mode systems, main quests and side quests.
+
+[Second Bell](story-mode/plan/master/) follows Lev Orra after a meteorite strikes Karst Valley. See the [fragment register](story-mode/plan/master/Fragments.csv), [forty missions](story-mode/plan/master/Critical-path.csv) and [Resonance chapter](story-mode/plan/master/10-Resonance.md). Story and survival use different profiles. The existing run remains the regression baseline.
 
 ## Continue producing art
 
