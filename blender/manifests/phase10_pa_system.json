@@ -1,0 +1,43 @@
+{
+  "asset": "P10_PA_System",
+  "master": "blender/masters/phase10_props_icons/P10_PA_System.blend",
+  "glb": "blender/exports/phase10_props_icons/P10_PA_System.glb",
+  "validate_mesh": {
+    "check": "validate_mesh",
+    "pass": false,
+    "mesh_count": 8,
+    "total_tris": 9116,
+    "issues": [
+      "P10_PA_Cabinet: 128 non-manifold edges"
+    ]
+  },
+  "validate_textures": {
+    "check": "validate_textures",
+    "pass": true,
+    "material_count": 13,
+    "image_node_count": 8,
+    "issues": []
+  },
+  "validate_rig": {
+    "check": "validate_rig",
+    "pass": true,
+    "armature_count": 1,
+    "action_count": 3,
+    "issues": []
+  },
+  "validate_export": {
+    "check": "validate_export",
+    "pass": true,
+    "glb_bytes": 6760468,
+    "mesh_count": 9,
+    "armature_count": 1,
+    "action_count": 3,
+    "actions": [
+      "PA_DoorOpenClose",
+      "PA_Idle",
+      "PA_SignalPulse"
+    ],
+    "image_count": 8,
+    "issues": []
+  }
+}

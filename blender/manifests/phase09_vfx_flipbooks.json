@@ -1,0 +1,31 @@
+{
+  "asset": "P9_VFX_Flipbooks",
+  "flipbooks_dir": "blender/textures/phase09/flipbooks",
+  "master": "blender/masters/phase09_water_vfx/P9_VFX_Flipbooks.blend",
+  "glb": "blender/exports/phase09_water_vfx/P9_VFX_Flipbooks.glb",
+  "validate_mesh": {
+    "check": "validate_mesh",
+    "pass": true,
+    "mesh_count": 9,
+    "total_tris": 124,
+    "issues": []
+  },
+  "validate_textures": {
+    "check": "validate_textures",
+    "pass": true,
+    "material_count": 9,
+    "image_node_count": 11,
+    "issues": []
+  },
+  "validate_export": {
+    "check": "validate_export",
+    "pass": true,
+    "glb_bytes": 9014416,
+    "mesh_count": 9,
+    "armature_count": 0,
+    "action_count": 0,
+    "actions": [],
+    "image_count": 11,
+    "issues": []
+  }
+}

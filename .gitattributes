@@ -12,3 +12,9 @@ blender/masters/phase02_hands/*.blend filter=lfs diff=lfs merge=lfs -text
 blender/exports/phase01_materials/*.glb filter=lfs diff=lfs merge=lfs -text
 blender/exports/phase02_hands/*.glb filter=lfs diff=lfs merge=lfs -text
 blender/renders/phase02_hands/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+blender/masters/phase09_water_vfx/*.blend filter=lfs diff=lfs merge=lfs -text
+blender/masters/phase10_props_icons/*.blend filter=lfs diff=lfs merge=lfs -text
+blender/exports/phase09_water_vfx/*.glb filter=lfs diff=lfs merge=lfs -text
+blender/exports/phase10_props_icons/*.glb filter=lfs diff=lfs merge=lfs -text
+blender/renders/phase09/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+blender/renders/phase10/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
