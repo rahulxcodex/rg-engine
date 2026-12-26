@@ -305,14 +305,67 @@ impl ToolInstance {
         }
     }
 
+    /// Evaluates a swing taking into account whether the swing hit (`DockHook` miss resets slower).
+    pub fn swing_with_hit(
+        &mut self,
+        hold_ticks: u16,
+        friendly_in_arc: bool,
+        hit_landed: bool,
+        wear: u8,
+    ) -> SwingOutcome {
+        let mut out = self.swing(hold_ticks, friendly_in_arc, wear);
+        if self.id == ToolId::DockHook && !hit_landed && !friendly_in_arc {
+            out.recovery_ticks = (u32::from(out.recovery_ticks) * 5 / 4) as u16;
+        }
+        out
+    }
+
     /// Evaluates a timed shove: within 12 ticks (0.2 s) before contact interrupts an ordinary bite.
     pub fn timed_shove(ticks_before_contact: u16, is_boss: bool) -> bool {
         !is_boss && ticks_before_contact <= 12
     }
 
+    /// Hold-brace with empty hands survives a single ordinary lunge; cannot stagger bosses.
+    pub fn brace_blocks_ordinary_lunge(is_boss: bool) -> bool {
+        !is_boss
+    }
+
     /// Restores condition (bench repair restores +40, capped at 100).
     pub fn repair(&mut self, amount: u8) {
         self.condition = self.condition.saturating_add(amount).min(100);
+    }
+}
+
+/// Footwork rank 4: one free shove after a successful timed brace, 20 s (1200 ticks) cooldown.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FootworkBraceState {
+    pub free_shove_ready: bool,
+    pub cooldown_until_tick: u64,
+}
+
+impl FootworkBraceState {
+    /// Duration of Footwork rank 4 free-shove cooldown (20 s at 60 Hz).
+    pub const COOLDOWN_TICKS: u64 = 1200;
+
+    /// Arms a free shove after a successful non-boss timed brace if off cooldown.
+    pub fn on_timed_brace(&mut self, now: u64, footwork_rank4: bool, is_boss: bool) -> bool {
+        if footwork_rank4 && !is_boss && now >= self.cooldown_until_tick {
+            self.free_shove_ready = true;
+            true
+        } else {
+            false
+        }
+    }
+
+    /// Consumes the free shove if armed, starting the 20 s cooldown.
+    pub fn consume_free_shove(&mut self, now: u64) -> bool {
+        if self.free_shove_ready {
+            self.free_shove_ready = false;
+            self.cooldown_until_tick = now.saturating_add(Self::COOLDOWN_TICKS);
+            true
+        } else {
+            false
+        }
     }
 }
 
@@ -636,4 +689,64 @@ impl Wearables {
             0
         }
     }
+
+    /// Deep mud movement speed factor (`IC48 QuietSoles`: slower deep-mud travel).
+    pub fn deep_mud_speed_factor(&self) -> f32 {
+        if self.boots == Some(WearableId::QuietSoles) {
+            0.75
+        } else {
+            1.0
+        }
+    }
+}
+
+/// Effective ADS raise duration in ticks accounting for `LowOptic` (`IC40`: +7 ticks ≈ 0.12 s).
+pub fn ads_raise_ticks_for(weapon: &WeaponInstance, base_ticks: u16) -> u16 {
+    let extra = weapon
+        .sight_fitting
+        .as_deref()
+        .and_then(FittingId::from_ic_id)
+        .map_or(0, FittingId::ads_raise_penalty_ticks);
+    base_ticks.saturating_add(extra)
+}
+
+/// Effective optic zoom factor accounting for `LowOptic` (`IC40`: 2.5×).
+pub fn ads_zoom_for(weapon: &WeaponInstance) -> f32 {
+    weapon
+        .sight_fitting
+        .as_deref()
+        .and_then(FittingId::from_ic_id)
+        .map_or(1.0, FittingId::zoom_factor)
+}
+
+/// Effective swap duration in ticks accounting for `Sling` (`IC43`: −3 ticks).
+pub fn swap_ticks_for(weapon: &WeaponInstance, base_ticks: u16) -> u16 {
+    let cut = weapon
+        .handling_fitting
+        .as_deref()
+        .and_then(FittingId::from_ic_id)
+        .map_or(0, FittingId::swap_tick_reduction);
+    base_ticks.saturating_sub(cut).max(1)
+}
+
+/// Effective wet sway multiplier accounting for `RubberGrip` (`IC44`: halves wet sway).
+pub fn wet_sway_for(weapon: &WeaponInstance, wet: bool) -> f32 {
+    if !wet {
+        return 1.0;
+    }
+    weapon
+        .handling_fitting
+        .as_deref()
+        .and_then(FittingId::from_ic_id)
+        .map_or(1.0, FittingId::wet_sway_factor)
+}
+
+/// Effective recovery delay in ticks accounting for `PaddedStock` (`IC45`: −20%).
+pub fn recovery_delay_for(weapon: &WeaponInstance, base_ticks: u16) -> u16 {
+    let factor = weapon
+        .handling_fitting
+        .as_deref()
+        .and_then(FittingId::from_ic_id)
+        .map_or(1.0, FittingId::recovery_delay_factor);
+    ((f32::from(base_ticks) * factor).round() as u16).max(1)
 }

@@ -681,4 +681,86 @@ impl WeaponInstance {
             next_ready_tick,
         })
     }
+
+    /// Computes vertical recoil climb factor for the shot (`AR-30` climbs after 3 rounds).
+    /// Applies `MuzzleBrake` (`IC42`: −25% vertical rise) when fitted.
+    pub fn vertical_climb_factor(&self, consecutive_shots: u8) -> f32 {
+        let base = if self.def_id == "ar30" && consecutive_shots >= 3 {
+            1.0 + 0.15 * f32::from(consecutive_shots - 2).min(6.0)
+        } else {
+            1.0
+        };
+        if self.handling_fitting.as_deref() == Some("IC42") {
+            base * 0.75
+        } else {
+            base
+        }
+    }
+
+    /// Returns true if a shot at `distance_m` pushes an unarmored attacker (`S8 Breacher` at close range).
+    pub fn pushes_unarmored(&self, distance_m: f32, target_armored: bool) -> bool {
+        self.def_id == "s8_breacher" && !target_armored && distance_m <= 6.0
+    }
+
+    /// Lets down a drawn bow without spending a bolt.
+    pub fn let_down_bow(&mut self) -> bool {
+        if self.def().fire_pattern == FirePattern::DrawRelease {
+            self.ready_at_tick = 0;
+            true
+        } else {
+            false
+        }
+    }
+
+    /// Returns true if a clean hit with this weapon leaves a recoverable marked bolt.
+    pub fn bolt_recoverable(&self, clean_hit: bool) -> bool {
+        clean_hit && self.def().ammo_pool == AmmoPool::Bolts
+    }
+}
+
+/// Active signal flare illumination & crowd diversion state ("only the newest diverts").
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct FlareDiversionState {
+    /// Active flare positions, expiry ticks, and diversion IDs.
+    pub active_flares: Vec<ActiveFlare>,
+    /// Monotonic counter so only the newest active flare diverts unengaged dead.
+    pub next_id: u64,
+}
+
+/// One burning illumination flare in the world.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct ActiveFlare {
+    /// Unique sequence ID (highest active ID wins diversion).
+    pub id: u64,
+    /// Destination position `(east_m, north_m)`.
+    pub position: [f32; 2],
+    /// Tick when illumination expires (15 s = 900 ticks for `flare_pistol`, 9 s = 540 for `ferryman_f2`).
+    pub expires_at_tick: u64,
+    /// Weapon ID that launched this flare.
+    pub source_weapon: String,
+}
+
+impl FlareDiversionState {
+    /// Launches a flare with duration derived from `weapon_def.flare_light_secs` at 60 Hz.
+    pub fn launch(&mut self, now: u64, position: [f32; 2], weapon_id: &str) -> Option<u64> {
+        let def = find_weapon(weapon_id)?;
+        if def.flare_light_secs == 0 {
+            return None;
+        }
+        let id = self.next_id + 1;
+        self.next_id = id;
+        self.active_flares.push(ActiveFlare {
+            id,
+            position,
+            expires_at_tick: now.saturating_add(u64::from(def.flare_light_secs) * 60),
+            source_weapon: def.id.to_string(),
+        });
+        Some(id)
+    }
+
+    /// Removes expired flares and returns the newest still-burning flare that diverts unengaged dead.
+    pub fn current_diversion(&mut self, now: u64) -> Option<&ActiveFlare> {
+        self.active_flares.retain(|f| now < f.expires_at_tick);
+        self.active_flares.iter().max_by_key(|f| f.id)
+    }
 }

@@ -1011,6 +1011,49 @@ impl Inventory {
         self.depot_tickets += payout;
         Ok(payout)
     }
+
+    /// Consumes one water-filter charge (each `IC27` filter cleans 3 flask fills).
+    /// `uses_left` tracks remaining charges (`0..=3`) on the active filter.
+    pub fn clean_flask_fill(&mut self, uses_left: &mut u8) -> Result<(), InventoryError> {
+        if *uses_left == 0 {
+            let filters = self.count("IC27");
+            if filters == 0 {
+                return Err(InventoryError::InsufficientStock);
+            }
+            self.items.insert("IC27".to_string(), filters - 1);
+            *uses_left = 3;
+        }
+        *uses_left -= 1;
+        Ok(())
+    }
+
+    /// Returns all 65 atlas subjects with live carried counts, caps, and chest quantities.
+    pub fn register_snapshot(&self, field_care_rank3: bool) -> Vec<RegisterSnapshotRow> {
+        PICKUP_REGISTER
+            .iter()
+            .map(|entry| RegisterSnapshotRow {
+                ic_id: entry.ic_id,
+                name: entry.name,
+                slot: entry.slot,
+                mass_kg: entry.mass_kg,
+                carried: self.count(entry.ic_id),
+                cap: self.cap_for(entry.ic_id, field_care_rank3),
+                chest: self.chest.get(entry.ic_id).copied().unwrap_or(0),
+            })
+            .collect()
+    }
+}
+
+/// Serializable row for inspecting the 65-subject register in the browser host.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct RegisterSnapshotRow {
+    pub ic_id: &'static str,
+    pub name: &'static str,
+    pub slot: &'static str,
+    pub mass_kg: f32,
+    pub carried: u16,
+    pub cap: u16,
+    pub chest: u16,
 }
 
 /// Container families for deterministic supply generation.
