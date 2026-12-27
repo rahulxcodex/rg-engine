@@ -3,6 +3,7 @@
 pub mod fleet;
 pub mod fragments;
 pub mod minigames;
+pub mod movement_p03;
 pub mod opening;
 pub mod secrets;
 pub mod terrain;
