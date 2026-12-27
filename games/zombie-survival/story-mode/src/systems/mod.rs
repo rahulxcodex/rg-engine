@@ -9,6 +9,7 @@ pub mod terrain;
 pub mod travel;
 pub mod water_weather;
 pub mod wildlife;
+pub mod world_p02;
 
 use crate::valley::cottage::CottageState;
 use crate::valley::streaming::StreamingWindow;
@@ -39,6 +40,8 @@ pub struct ValleyWorldState {
     pub two_taps: TwoTapsGame,
     pub short_line: ShortLineGame,
     pub float_test: FloatTestGame,
+    #[serde(default)]
+    pub world_deltas: world_p02::WorldDeltaLog,
 }
 
 impl ValleyWorldState {
@@ -95,6 +98,9 @@ impl ValleyWorldState {
                 .any(|(sector, _)| !window.live.contains(sector))
         {
             return Err("invalid streaming sectors");
+        }
+        if !self.world_deltas.is_valid() {
+            return Err("invalid world delta log");
         }
         Ok(())
     }

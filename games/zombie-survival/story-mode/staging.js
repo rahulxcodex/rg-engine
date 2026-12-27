@@ -71,7 +71,7 @@ export function stage(scene, world, art, clips) {
   for (let i = 0; i < 160; i++) {
     const x = 900 + ((i * 41) % 105),
       z = 1009 + ((i * 79) % 45);
-    if (x > 983) continue;
+    if (x > 983 || world.onRoad(x, z, 4.6) || Math.hypot(x - 1000, z - 1000) < 12) continue;
     const height = 4 + ((i * 13) % 9);
     trunks.push([x, z, height * 0.28, 0.32, height * 0.56, 0.32]);
     for (let j = 0; j < 3; j++)

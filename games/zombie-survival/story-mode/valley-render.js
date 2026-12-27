@@ -1,6 +1,7 @@
 // glTF uses +Y up and -Z north. All simulation positions use metres north.
 import { booth } from './booth.js';
 import { stage } from './staging.js';
+import { attachWorldP02 } from './world-p02.js';
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
@@ -14,6 +15,7 @@ function terrain(scene, world, textures, low) {
   });
   const road = new T.MeshStandardMaterial({
     map: textures.asphalt,
+    vertexColors: true,
     side: T.DoubleSide,
     polygonOffset: true,
     polygonOffsetFactor: -2,
@@ -38,24 +40,43 @@ function terrain(scene, world, textures, low) {
       key = next;
     }
   }
+  const roadOffsets = [-4, -3, 0, 3, 4];
   function roadMesh(key) {
     const geometry = new T.BufferGeometry(),
       points = [],
+      colors = [],
       indices = [],
       uv = [];
+    const stride = roadOffsets.length;
     for (const { lane: l, start, end, steps } of roadTiles.get(key)) {
       for (let i = start; i <= end; i++) {
         const k = points.length / 3;
-        for (const side of [-3, 3]) {
+        for (let o = 0; o < stride; o++) {
+          const side = roadOffsets[o];
           const x = l.x + (l.dx * i) / steps + (side * l.dz) / l.len,
             z = l.z + (l.dz * i) / steps - (side * l.dx) / l.len;
+          const isShoulder = Math.abs(side) > 3;
+          const crown = Math.abs(side) === 0 ? 0.08 : isShoulder ? 0.005 : 0.025;
           uv.push(x / 6, z / 6);
-          points.push(x, ground(x, z) + 0.06, -z);
+          points.push(x, ground(x, z) + crown, -z);
+          // Wear stripe in center, gravel tint on outer shoulders.
+          if (isShoulder) colors.push(0.72, 0.67, 0.56);
+          else if (Math.abs(side) === 0) colors.push(0.92, 0.9, 0.85);
+          else colors.push(0.78, 0.78, 0.76);
         }
-        if (i > start) indices.push(k - 2, k - 1, k, k, k - 1, k + 1);
+        if (i > start) {
+          for (let o = 0; o < stride - 1; o++) {
+            const a = k - stride + o,
+              b = a + 1,
+              c = k + o,
+              d = c + 1;
+            indices.push(a, b, c, c, b, d);
+          }
+        }
       }
     }
     geometry.setAttribute('position', new T.Float32BufferAttribute(points, 3));
+    geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
     geometry.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
     geometry.setIndex(indices);
     geometry.computeVertexNormals();
@@ -86,7 +107,8 @@ function terrain(scene, world, textures, low) {
     scene.add(m);
   }
   function tile(x, z) {
-    const geo = new T.PlaneGeometry(160, 160, 40, 40);
+    const segs = 40;
+    const geo = new T.PlaneGeometry(160, 160, segs, segs);
     geo.rotateX(-Math.PI / 2);
     const pos = geo.attributes.position,
       colors = [];
@@ -95,11 +117,44 @@ function terrain(scene, world, textures, low) {
         north = z - pos.getZ(i),
         h = ground(east, north);
       pos.setY(i, h);
+      // Sample local slope and moisture to blend soil/mud/gravel/grass coherently.
+      const hx = ground(east + 2, north) - h;
+      const hz = ground(east, north + 2) - h;
+      const slope = Math.min(1, Math.hypot(hx, hz) / 1.4);
+      const moisture = Math.max(0, 1 - Math.abs(east - 983) / 16) * Math.max(0, 1 - Math.abs(north - 975) / 22);
+      const rd = world.roadDist(east, north);
+      const shoulder = rd < 5.5 ? Math.max(0, 1 - Math.max(0, rd - 3.5) / 2.0) : 0;
       const c =
         0.95 + 0.1 * Math.sin(east * 0.13 + north * 0.19) + 0.04 * Math.cos(east * 2 - north * 1.7);
       geo.attributes.uv.setXY(i, east / 5, north / 5);
-      colors.push(1.35 * c, 2.45 * c, 1.25 * c);
+      let r = 1.35 * c,
+        g = 2.45 * c,
+        b = 1.25 * c;
+      // Blend toward karst rock/gravel on steep slopes and road shoulders.
+      const rockMix = Math.min(1, slope * 0.85 + shoulder * 0.55);
+      r = r * (1 - rockMix) + 1.45 * rockMix;
+      g = g * (1 - rockMix) + 1.38 * rockMix;
+      b = b * (1 - rockMix) + 1.18 * rockMix;
+      // Darken damp mud near drainage cuts.
+      const wetMix = Math.min(0.45, moisture * 0.45);
+      r *= 1 - wetMix * 0.55;
+      g *= 1 - wetMix * 0.5;
+      b *= 1 - wetMix * 0.4;
+      colors.push(r, g, b);
     }
+    // Enforce explicit diagonal matching valley.js (SW, SE, NW / NE, NW, SE).
+    const idx = [];
+    const stride = segs + 1;
+    for (let row = 0; row < segs; row++) {
+      for (let col = 0; col < segs; col++) {
+        const nw = row * stride + col;
+        const ne = nw + 1;
+        const sw = nw + stride;
+        const se = sw + 1;
+        idx.push(sw, se, nw, ne, nw, se);
+      }
+    }
+    geo.setIndex(idx);
     geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
     geo.computeVertexNormals();
     const mesh = new T.Mesh(geo, grass);
@@ -108,35 +163,57 @@ function terrain(scene, world, textures, low) {
     scene.add(mesh);
     return mesh;
   }
-  let last;
+  let last,
+    prevX = 944,
+    prevZ = 964,
+    lastDir = '0,0';
   return (p) => {
     const a = Math.floor(p.x / 160),
       b = Math.floor(p.z / 160);
-    if (last === a + b * 100) return;
+    const vx = p.x - prevX,
+      vz = p.z - prevZ;
+    prevX = p.x;
+    prevZ = p.z;
+    const speed = Math.hypot(vx, vz);
+    const dirX = speed > 0.05 ? Math.round(vx / speed) : 0;
+    const dirZ = speed > 0.05 ? Math.round(vz / speed) : 0;
+    const dirKey = `${dirX},${dirZ}`;
+    if (last === a + b * 100 && lastDir === dirKey) return;
     last = a + b * 100;
-    const live = new Set();
+    lastDir = dirKey;
+    const live = new Map();
     const span = low ? 1 : 2;
     for (let i = a - span; i <= a + span; i++)
       for (let j = b - span; j <= b + span; j++) {
-        const key = i + 100 * j;
-        live.add(key);
-        if (roadTiles.has(key) && !liveRoads.has(key)) {
-          const mesh = roadMesh(key);
-          scene.add(mesh);
-          liveRoads.set(key, mesh);
-        }
-        if (!tiles.has(key)) tiles.set(key, tile(i * 160 + 80, j * 160 + 80));
+        live.set(`${i},${j}`, [i, j]);
       }
-    for (const [key, m] of tiles)
-      if (!live.has(key)) {
+    // Preload next 2 cells ahead along travel direction (item 029).
+    if (dirX || dirZ) {
+      for (let step = 1; step <= 2; step++) {
+        const pi = a + dirX * (span + step);
+        const pj = b + dirZ * (span + step);
+        live.set(`${pi},${pj}`, [pi, pj]);
+      }
+    }
+    for (const [strKey, [i, j]] of live) {
+      const roadKey = i + 100 * j;
+      if (roadTiles.has(roadKey) && !liveRoads.has(strKey)) {
+        const mesh = roadMesh(roadKey);
+        scene.add(mesh);
+        liveRoads.set(strKey, mesh);
+      }
+      if (!tiles.has(strKey)) tiles.set(strKey, tile(i * 160 + 80, j * 160 + 80));
+    }
+    for (const [strKey, m] of tiles)
+      if (!live.has(strKey)) {
         scene.remove(m);
         m.geometry.dispose();
-        tiles.delete(key);
-        const strip = liveRoads.get(key);
+        tiles.delete(strKey);
+        const strip = liveRoads.get(strKey);
         if (strip) {
           scene.remove(strip);
           strip.geometry.dispose();
-          liveRoads.delete(key);
+          liveRoads.delete(strKey);
         }
       }
   };
@@ -293,11 +370,13 @@ export async function renderer(canvas, world) {
   key.position.set(-1, 3, -2);
   weaponScene.add(gun, key, new T.HemisphereLight(0xe7f2ff, 0xb1b1ab, 1.8));
   const updateStage = stage(scene, world, art, clips);
+  const p02 = attachWorldP02(scene, world, textures, low);
   return (p, height, state, encounter, intro) => {
     if (encounter && !state.travel.opening.dispatch_seen) return dispatch(renderer, intro);
     updateStage(p, encounter, state.travel.opening);
     const { occupied, parked } = state.travel;
     updateTerrain(p);
+    p02.update(p, height, state, encounter?.ticks ?? 0);
     for (const model of buildings)
       model.visible = Math.hypot(model.position.x - p.x, -model.position.z - p.z) < (low ? 130 : 360);
     for (let i = 0; i < groves.length; i++) {
@@ -313,7 +392,7 @@ export async function renderer(canvas, world) {
     cars.forEach((car, i) => {
       const v = parked[i];
       car.visible = Math.hypot(p.x - v.x, p.z - v.z) < (low ? 65 : 240);
-      car.position.set(v.x, world.ground(v.x, v.z) + (world.onRoad(v.x, v.z) ? 0.065 : 0.01), -v.z);
+      car.position.set(v.x, world.roadHeight(v.x, v.z) + 0.01, -v.z);
       car.rotation.y = Math.PI - v.yaw;
     });
     for (const [bone, rest] of wheels) {

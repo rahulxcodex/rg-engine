@@ -273,11 +273,44 @@ pub fn elevation_at(coord: KmCoord) -> f64 {
             den += w;
         }
     }
-    if den > 0.0 {
+    let base = if den > 0.0 {
         num / den
     } else {
         DATUM_L2_TIDE_M
-    }
+    };
+
+    // Sculpt smooth drainage features between anchors while preserving exact anchor datums.
+    let x_m = coord.east * 1000.0;
+    let z_m = coord.north * 1000.0;
+
+    // 1. Stepped spillway drainage cut running south from D4/D3 basin toward H4 -> L4.
+    let spill = if (1280.0..=4420.0).contains(&z_m) && (7300.0..=7850.0).contains(&x_m) {
+        let t = (z_m - 1280.0) / (4420.0 - 1280.0);
+        let center_x = 7710.0 - t * 100.0;
+        let across = (1.0 - ((x_m - center_x).abs() / 65.0)).clamp(0.0, 1.0);
+        // Zero out cleanly near exact D3/H4/L4 anchors.
+        let near_anchor = [(7610.0, 4420.0), (7660.0, 3740.0), (7710.0, 1280.0)]
+            .iter()
+            .map(|(ax, az)| (x_m - ax).hypot(z_m - az))
+            .fold(f64::INFINITY, f64::min);
+        let anchor_fade = ((near_anchor - 15.0) / 45.0).clamp(0.0, 1.0);
+        across * across * anchor_fade * 3.5
+    } else {
+        0.0
+    };
+
+    // 2. E4 sump shaft drainage cut south-east of E4 (510, 3680) m.
+    let e4_dist = (x_m - 540.0).hypot(z_m - 3640.0);
+    let e4_anchor_dist = (x_m - 510.0).hypot(z_m - 3680.0);
+    let sump = if e4_dist < 42.0 && e4_anchor_dist > 10.0 {
+        let f = (1.0 - e4_dist / 42.0).max(0.0);
+        let fade = ((e4_anchor_dist - 10.0) / 20.0).clamp(0.0, 1.0);
+        f * f * fade * 2.8
+    } else {
+        0.0
+    };
+
+    base - spill - sump
 }
 
 /// Computes percent slope grade between two elevations separated by `horizontal_m`.
