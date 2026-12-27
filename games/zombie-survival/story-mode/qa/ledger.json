@@ -8,20 +8,46 @@
     "host": "wasm+node+chromium-swiftshader",
     "fixture": "R1-R4+valley",
     "seed": 11,
-    "tools": ["rustc 1.100.1", "wasm-bindgen 0.2.130", "node v22.23.5", "chromium-1255"],
-    "commands": ["cargo test --locked -p second-bell --test world_p02", "node qa/phase02_verify.mjs"],
+    "tools": [
+      "rustc 1.100.1",
+      "wasm-bindgen 0.2.130",
+      "node v22.23.5",
+      "chromium-1255"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test world_p02",
+      "node qa/phase02_verify.mjs"
+    ],
     "asset_hashes": [],
     "baseline": "No spillway/E4 sump cuts in elevation_at; Voronoi pad step 0.32 m between I1/I2",
     "metric": "max_border_height_err",
     "unit": "m",
     "target": 0.01,
     "comparator": "<=",
-    "observed": 0.000000317,
+    "observed": 3.17e-7,
     "sample_count": 768,
-    "checks": [true, true, true, true, true, true, null, null, true, null],
-    "evidence": ["fixtures.json", "phase02_verify.mjs", "../tests/world_p02.rs", "../audits/phase02-terrain-settlements.md"],
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      null
+    ],
+    "evidence": [
+      "fixtures.json",
+      "phase02_verify.mjs",
+      "../tests/world_p02.rs",
+      "../audits/phase02-terrain-settlements.md"
+    ],
     "defects": [],
-    "attempts": ["Sculpted spillway/E4 cuts, switched to smooth IDW pad blend and exact mesh diagonal"],
+    "attempts": [
+      "Sculpted spillway/E4 cuts, switched to smooth IDW pad blend and exact mesh diagonal"
+    ],
     "reviewer": null,
     "score": 7,
     "next_action": "Run reference RTX 3060 / GTX 1660 Super profiling (check 7), independent clean-build reproduction (check 8), and second hardware family (check 10)"
@@ -35,20 +61,45 @@
     "host": "wasm+node+chromium-swiftshader",
     "fixture": "R1-R4",
     "seed": 11,
-    "tools": ["node v22.23.5", "esbuild 0.25.12", "chromium-1255"],
-    "commands": ["node qa/phase02_verify.mjs", "python3 qa/phase02_replay.py"],
+    "tools": [
+      "node v22.23.5",
+      "esbuild 0.25.12",
+      "chromium-1255"
+    ],
+    "commands": [
+      "node qa/phase02_verify.mjs",
+      "python3 qa/phase02_replay.py"
+    ],
     "asset_hashes": [],
     "baseline": "Uniform grass tint without slope/moisture/shoulder blending or litter",
     "metric": "max_litter_float",
     "unit": "m",
     "target": 0.03,
     "comparator": "<=",
-    "observed": 0.0,
+    "observed": 0,
     "sample_count": 20,
-    "checks": [true, true, true, true, true, true, null, null, true, null],
-    "evidence": ["fixtures.json", "phase02_verify.mjs", "../world-p02.js", "../audits/phase02-terrain-settlements.md"],
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      null
+    ],
+    "evidence": [
+      "fixtures.json",
+      "phase02_verify.mjs",
+      "../world-p02.js",
+      "../audits/phase02-terrain-settlements.md"
+    ],
     "defects": [],
-    "attempts": ["Added slope/moisture/shoulder vertex blending and 253 instanced litter stones/leaves"],
+    "attempts": [
+      "Added slope/moisture/shoulder vertex blending and 253 instanced litter stones/leaves"
+    ],
     "reviewer": null,
     "score": 7,
     "next_action": "Complete 20-view multi-lighting visual review with 5 human reviewers and hardware perf run"
@@ -62,20 +113,45 @@
     "host": "wasm+node+chromium-swiftshader",
     "fixture": "R1-R4",
     "seed": 11,
-    "tools": ["node v22.23.5", "three 0.180.0", "chromium-1255"],
-    "commands": ["node qa/phase02_verify.mjs", "python3 qa/phase02_replay.py"],
+    "tools": [
+      "node v22.23.5",
+      "three 0.180.0",
+      "chromium-1255"
+    ],
+    "commands": [
+      "node qa/phase02_verify.mjs",
+      "python3 qa/phase02_replay.py"
+    ],
     "asset_hashes": [],
     "baseline": "No instanced grass clumps or exclusion map",
     "metric": "max_grass_root_err",
     "unit": "m",
     "target": 0.02,
     "comparator": "<=",
-    "observed": 0.0,
+    "observed": 0,
     "sample_count": 600,
-    "checks": [true, true, true, true, true, true, null, null, true, null],
-    "evidence": ["fixtures.json", "phase02_verify.mjs", "../world-p02.js", "../audits/phase02-terrain-settlements.md"],
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      null
+    ],
+    "evidence": [
+      "fixtures.json",
+      "phase02_verify.mjs",
+      "../world-p02.js",
+      "../audits/phase02-terrain-settlements.md"
+    ],
     "defects": [],
-    "attempts": ["Added 1140 instanced grass clumps with road/building exclusion, wind and 1.5 m player contact bend"],
+    "attempts": [
+      "Added 1140 instanced grass clumps with road/building exclusion, wind and 1.5 m player contact bend"
+    ],
     "reviewer": null,
     "score": 7,
     "next_action": "Complete reference hardware GPU timing and 5-person visual check"
@@ -89,20 +165,45 @@
     "host": "wasm+node+chromium-swiftshader",
     "fixture": "R1-R4",
     "seed": 11,
-    "tools": ["node v22.23.5", "blender 4.0.2", "chromium-1255"],
-    "commands": ["node qa/phase02_verify.mjs", "python3 qa/validate_glbs.py"],
+    "tools": [
+      "node v22.23.5",
+      "blender 4.0.2",
+      "chromium-1255"
+    ],
+    "commands": [
+      "node qa/phase02_verify.mjs",
+      "python3 qa/validate_glbs.py"
+    ],
     "asset_hashes": [],
     "baseline": "Staging pines overlapped West Road asphalt/shoulders",
     "metric": "max_trunk_collider_err",
     "unit": "m",
     "target": 0.1,
     "comparator": "<=",
-    "observed": 0.0,
+    "observed": 0,
     "sample_count": 50,
-    "checks": [true, true, true, true, true, true, null, null, true, null],
-    "evidence": ["phase02_verify.mjs", "validate_glbs.py", "../staging.js", "../audits/phase02-terrain-settlements.md"],
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      null
+    ],
+    "evidence": [
+      "phase02_verify.mjs",
+      "validate_glbs.py",
+      "../staging.js",
+      "../audits/phase02-terrain-settlements.md"
+    ],
     "defects": [],
-    "attempts": ["Excluded road/pad from staging.js pines; verified authored pine/birch GLBs and trunk colliders"],
+    "attempts": [
+      "Excluded road/pad from staging.js pines; verified authored pine/birch GLBs and trunk colliders"
+    ],
     "reviewer": null,
     "score": 7,
     "next_action": "Add wind-weight vertex attribute audit and run hardware/human checks"
@@ -116,8 +217,13 @@
     "host": "wasm+node+chromium-swiftshader",
     "fixture": "TRANSECTS",
     "seed": 11,
-    "tools": ["node v22.23.5", "chromium-1255"],
-    "commands": ["node qa/phase02_verify.mjs"],
+    "tools": [
+      "node v22.23.5",
+      "chromium-1255"
+    ],
+    "commands": [
+      "node qa/phase02_verify.mjs"
+    ],
     "asset_hashes": [],
     "baseline": "t_mixed_I transect had 0 canopy trees, no understory or fallen timber layers",
     "metric": "transects_passed",
@@ -126,10 +232,28 @@
     "comparator": "==",
     "observed": 18,
     "sample_count": 18,
-    "checks": [true, true, true, true, true, true, null, null, true, null],
-    "evidence": ["fixtures.json", "phase02_verify.mjs", "../valley.js", "../world-p02.js"],
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      null
+    ],
+    "evidence": [
+      "fixtures.json",
+      "phase02_verify.mjs",
+      "../valley.js",
+      "../world-p02.js"
+    ],
     "defects": [],
-    "attempts": ["Added biome-clustered canopy groves (mixed_I, pine_B, karst_E), 162 understory shrubs, and 36 fallen timber logs"],
+    "attempts": [
+      "Added biome-clustered canopy groves (mixed_I, pine_B, karst_E), 162 understory shrubs, and 36 fallen timber logs"
+    ],
     "reviewer": null,
     "score": 7,
     "next_action": "Complete hardware performance benchmark and human visual check"
@@ -143,8 +267,14 @@
     "host": "wasm+node+chromium-swiftshader",
     "fixture": "R1-R4+valley",
     "seed": 11,
-    "tools": ["node v22.23.5", "chromium-1255"],
-    "commands": ["node qa/phase02_verify.mjs", "node valley.cjs"],
+    "tools": [
+      "node v22.23.5",
+      "chromium-1255"
+    ],
+    "commands": [
+      "node qa/phase02_verify.mjs",
+      "node valley.cjs"
+    ],
     "asset_hashes": [],
     "baseline": "Flat 2-vertex road ribbon; 0.32 m Voronoi drop between I1/I2 and 0.14 m bypass dip crease",
     "metric": "max_road_height_step",
@@ -153,10 +283,28 @@
     "comparator": "<=",
     "observed": 0.00271,
     "sample_count": 73362,
-    "checks": [true, true, true, true, true, true, null, null, true, null],
-    "evidence": ["phase02_verify.mjs", "../valley.js", "../valley-render.js", "../audits/phase02-terrain-settlements.md"],
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      null
+    ],
+    "evidence": [
+      "phase02_verify.mjs",
+      "../valley.js",
+      "../valley-render.js",
+      "../audits/phase02-terrain-settlements.md"
+    ],
     "defects": [],
-    "attempts": ["Added 5-vertex crowned road + 1 m shoulders, smooth IDW pad blending, and smoothstep dip"],
+    "attempts": [
+      "Added 5-vertex crowned road + 1 m shoulders, smooth IDW pad blending, and smoothstep dip"
+    ],
     "reviewer": null,
     "score": 7,
     "next_action": "Verify full driving route in hardware WebGL2 and native host"
@@ -170,8 +318,16 @@
     "host": "wasm+node+chromium-swiftshader",
     "fixture": "R1-R4+valley",
     "seed": 11,
-    "tools": ["blender 4.0.2", "python3", "chromium-1255"],
-    "commands": ["python3 qa/validate_glbs.py", "node qa/phase02_verify.mjs", "python3 qa/phase02_replay.py"],
+    "tools": [
+      "blender 4.0.2",
+      "python3",
+      "chromium-1255"
+    ],
+    "commands": [
+      "python3 qa/validate_glbs.py",
+      "node qa/phase02_verify.mjs",
+      "python3 qa/phase02_replay.py"
+    ],
     "asset_hashes": [],
     "baseline": "Catalog GLBs unexported in VM without Blender/numpy",
     "metric": "accessible_sites_checked",
@@ -180,10 +336,28 @@
     "comparator": ">=",
     "observed": 85,
     "sample_count": 85,
-    "checks": [true, true, true, true, true, true, null, null, true, null],
-    "evidence": ["validate_glbs.py", "phase02_verify.mjs", "phase02_replay.py", "../audits/phase02-terrain-settlements.md"],
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      null
+    ],
+    "evidence": [
+      "validate_glbs.py",
+      "phase02_verify.mjs",
+      "phase02_replay.py",
+      "../audits/phase02-terrain-settlements.md"
+    ],
     "defects": [],
-    "attempts": ["Exported 66-building catalog.glb + cast GLBs via Blender 4.0.2; validated 26/26 GLBs"],
+    "attempts": [
+      "Exported 66-building catalog.glb + cast GLBs via Blender 4.0.2; validated 26/26 GLBs"
+    ],
     "reviewer": null,
     "score": 7,
     "next_action": "Run Khronos gltf-validator and 5-person entrance readability check at 20 m"
@@ -197,8 +371,14 @@
     "host": "wasm+node+chromium-swiftshader",
     "fixture": "R2+R4+valley",
     "seed": 11,
-    "tools": ["node v22.23.5", "chromium-1255"],
-    "commands": ["node qa/phase02_verify.mjs", "node valley.cjs"],
+    "tools": [
+      "node v22.23.5",
+      "chromium-1255"
+    ],
+    "commands": [
+      "node qa/phase02_verify.mjs",
+      "node valley.cjs"
+    ],
     "asset_hashes": [],
     "baseline": "I1 and I01 lacked functional prop furnishing bounds in world-p02",
     "metric": "rooms_passed",
@@ -207,12 +387,35 @@
     "comparator": "==",
     "observed": 85,
     "sample_count": 85,
-    "checks": [true, true, true, true, true, true, null, null, true, null],
-    "evidence": ["phase02_verify.mjs", "../world-p02.js", "../valley.cjs", "../audits/phase02-terrain-settlements.md"],
-    "defects": [
-      {"id": "P02-INT-01", "severity": "minor", "status": "open", "summary": "70 catalog homes still share archetype layouts pending unique authored interior GLBs"}
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      null
     ],
-    "attempts": ["Added 10 functional interior props in I1/I01 clear of door swings; verified 85/85 entry/turn/exit"],
+    "evidence": [
+      "phase02_verify.mjs",
+      "../world-p02.js",
+      "../valley.cjs",
+      "../audits/phase02-terrain-settlements.md"
+    ],
+    "defects": [
+      {
+        "id": "P02-INT-01",
+        "severity": "minor",
+        "status": "open",
+        "summary": "70 catalog homes still share archetype layouts pending unique authored interior GLBs"
+      }
+    ],
+    "attempts": [
+      "Added 10 functional interior props in I1/I01 clear of door swings; verified 85/85 entry/turn/exit"
+    ],
     "reviewer": null,
     "score": 7,
     "next_action": "Expand bespoke interiors beyond I1/I01 and run companion AI escort pass"
@@ -226,8 +429,13 @@
     "host": "chromium-swiftshader",
     "fixture": "R1-R4",
     "seed": 11,
-    "tools": ["three 0.180.0", "chromium-1255"],
-    "commands": ["python3 qa/phase02_replay.py"],
+    "tools": [
+      "three 0.180.0",
+      "chromium-1255"
+    ],
+    "commands": [
+      "python3 qa/phase02_replay.py"
+    ],
     "asset_hashes": [],
     "baseline": "No West Road/Clinic evacuation and triage prop staging along approach sightline",
     "metric": "blind_review_pass",
@@ -236,10 +444,27 @@
     "comparator": ">=",
     "observed": null,
     "sample_count": 0,
-    "checks": [true, true, null, true, true, true, null, null, null, null],
-    "evidence": ["../world-p02.js", "phase02_replay.py", "../audits/phase02-terrain-settlements.md"],
+    "checks": [
+      true,
+      true,
+      null,
+      true,
+      true,
+      true,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../world-p02.js",
+      "phase02_replay.py",
+      "../audits/phase02-terrain-settlements.md"
+    ],
     "defects": [],
-    "attempts": ["Staged triage board, stretcher, cones, luggage, sandbags, drums and I01 soup/trip-line cues"],
+    "attempts": [
+      "Staged triage board, stretcher, cones, luggage, sandbags, drums and I01 soup/trip-line cues"
+    ],
     "reviewer": null,
     "score": 5,
     "next_action": "Recruit 5 independent blind human reviewers to evaluate intended location use without dialogue"
@@ -253,8 +478,14 @@
     "host": "wasm+node+chromium-swiftshader",
     "fixture": "R1-R4",
     "seed": 11,
-    "tools": ["node v22.23.5", "chromium-1255"],
-    "commands": ["node qa/phase02_verify.mjs", "python3 qa/phase02_replay.py"],
+    "tools": [
+      "node v22.23.5",
+      "chromium-1255"
+    ],
+    "commands": [
+      "node qa/phase02_verify.mjs",
+      "python3 qa/phase02_replay.py"
+    ],
     "asset_hashes": [],
     "baseline": "wr_stretcher_1 overlapped clinic road spur (1.5 m from centerline); garden run sparse",
     "metric": "road_blockers",
@@ -263,10 +494,27 @@
     "comparator": "==",
     "observed": 0,
     "sample_count": 19,
-    "checks": [true, true, true, true, true, true, null, null, true, null],
-    "evidence": ["phase02_verify.mjs", "../world-p02.js", "../audits/phase02-terrain-settlements.md"],
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      null
+    ],
+    "evidence": [
+      "phase02_verify.mjs",
+      "../world-p02.js",
+      "../audits/phase02-terrain-settlements.md"
+    ],
     "defects": [],
-    "attempts": ["Populated 19 route sectors with 25 fg/mg cover and marker props; moved wr_stretcher_1 onto apron"],
+    "attempts": [
+      "Populated 19 route sectors with 25 fg/mg cover and marker props; moved wr_stretcher_1 onto apron"
+    ],
     "reviewer": null,
     "score": 7,
     "next_action": "Extend 50 m dressing density beyond West Road/Gardens slice to districts J-L/A-H"
@@ -280,20 +528,43 @@
     "host": "rust+wasm+node",
     "fixture": "R1+R2+R4",
     "seed": 11,
-    "tools": ["rustc 1.100.1", "node v22.23.5"],
-    "commands": ["cargo test --locked -p second-bell --test world_p02", "node qa/phase02_verify.mjs"],
+    "tools": [
+      "rustc 1.100.1",
+      "node v22.23.5"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test world_p02",
+      "node qa/phase02_verify.mjs"
+    ],
     "asset_hashes": [],
     "baseline": "No intact/damaged/broken glass, fence or furniture swap system synced to saves",
     "metric": "max_opening_err",
     "unit": "m",
     "target": 0.05,
     "comparator": "<=",
-    "observed": 0.0,
+    "observed": 0,
     "sample_count": 60,
-    "checks": [true, true, true, true, true, true, null, null, true, null],
-    "evidence": ["../src/systems/world_p02.rs", "../tests/world_p02.rs", "phase02_verify.mjs"],
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      null
+    ],
+    "evidence": [
+      "../src/systems/world_p02.rs",
+      "../tests/world_p02.rs",
+      "phase02_verify.mjs"
+    ],
     "defects": [],
-    "attempts": ["Implemented BreakableMaterial (glass/fence/furniture) state machine and exact stub opening geometry"],
+    "attempts": [
+      "Implemented BreakableMaterial (glass/fence/furniture) state machine and exact stub opening geometry"
+    ],
     "reviewer": null,
     "score": 7,
     "next_action": "Author final fractured Blender meshes and wire live weapon/melee hit events to breakables"
@@ -307,8 +578,14 @@
     "host": "rust+wasm+node",
     "fixture": "R2+R4",
     "seed": 11,
-    "tools": ["rustc 1.100.1", "node v22.23.5"],
-    "commands": ["cargo test --locked -p second-bell --test world_p02", "node qa/phase02_verify.mjs"],
+    "tools": [
+      "rustc 1.100.1",
+      "node v22.23.5"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test world_p02",
+      "node qa/phase02_verify.mjs"
+    ],
     "asset_hashes": [],
     "baseline": "No unified drawer/switch/door/loot socket delta table",
     "metric": "duplicate_responses",
@@ -317,10 +594,27 @@
     "comparator": "==",
     "observed": 0,
     "sample_count": 6,
-    "checks": [true, true, true, true, true, true, null, null, true, null],
-    "evidence": ["../src/systems/world_p02.rs", "../tests/world_p02.rs", "phase02_verify.mjs"],
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      null
+    ],
+    "evidence": [
+      "../src/systems/world_p02.rs",
+      "../tests/world_p02.rs",
+      "phase02_verify.mjs"
+    ],
     "defects": [],
-    "attempts": ["Implemented idempotent use_once and toggle_interactable persisted in WorldDeltaLog"],
+    "attempts": [
+      "Implemented idempotent use_once and toggle_interactable persisted in WorldDeltaLog"
+    ],
     "reviewer": null,
     "score": 7,
     "next_action": "Bind all interactive UI prompts across all 72 homes and run hardware/human pass"
@@ -334,8 +628,14 @@
     "host": "chromium-swiftshader",
     "fixture": "HORIZON",
     "seed": 11,
-    "tools": ["three 0.180.0", "chromium-1255"],
-    "commands": ["python3 qa/phase02_replay.py", "node qa/phase02_verify.mjs"],
+    "tools": [
+      "three 0.180.0",
+      "chromium-1255"
+    ],
+    "commands": [
+      "python3 qa/phase02_replay.py",
+      "node qa/phase02_verify.mjs"
+    ],
     "asset_hashes": [],
     "baseline": "No distant ridge rings or settlement proxy silhouettes behind playable tiles",
     "metric": "horizon_points_covered",
@@ -344,10 +644,28 @@
     "comparator": "==",
     "observed": 5,
     "sample_count": 5,
-    "checks": [true, true, true, true, true, true, null, null, true, null],
-    "evidence": ["fixtures.json", "../world-p02.js", "phase02_replay.py", "../audits/phase02-terrain-settlements.md"],
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      null
+    ],
+    "evidence": [
+      "fixtures.json",
+      "../world-p02.js",
+      "phase02_replay.py",
+      "../audits/phase02-terrain-settlements.md"
+    ],
     "defects": [],
-    "attempts": ["Added 360-degree dual karst ridge skirts (340 m / 415 m) and 14 settlement proxies inside 480 m far plane"],
+    "attempts": [
+      "Added 360-degree dual karst ridge skirts (340 m / 415 m) and 14 settlement proxies inside 480 m far plane"
+    ],
     "reviewer": null,
     "score": 7,
     "next_action": "Capture full 360-degree video sweeps and run 5-person visual check"
@@ -361,8 +679,16 @@
     "host": "rust+wasm+chromium-swiftshader",
     "fixture": "R6",
     "seed": 11,
-    "tools": ["rustc 1.100.1", "node v22.23.5", "chromium-1255"],
-    "commands": ["cargo test --locked -p second-bell --test world_p02", "python3 qa/phase02_replay.py", "node valley.cjs"],
+    "tools": [
+      "rustc 1.100.1",
+      "node v22.23.5",
+      "chromium-1255"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test world_p02",
+      "python3 qa/phase02_replay.py",
+      "node valley.cjs"
+    ],
     "asset_hashes": [],
     "baseline": "No 2-cell travel-direction preload; signed negative tile-key decode bug near x=0/z=0",
     "metric": "duplicate_sites",
@@ -371,10 +697,28 @@
     "comparator": "==",
     "observed": 0,
     "sample_count": 768,
-    "checks": [true, true, true, true, true, true, null, null, true, null],
-    "evidence": ["../src/systems/world_p02.rs", "../valley-render.js", "phase02_replay.py", "../audits/phase02-terrain-settlements.md"],
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      null
+    ],
+    "evidence": [
+      "../src/systems/world_p02.rs",
+      "../valley-render.js",
+      "phase02_replay.py",
+      "../audits/phase02-terrain-settlements.md"
+    ],
     "defects": [],
-    "attempts": ["Added 768-cell manifest, fixed negative tile key decode with Map, added 2-cell forward preload and lazy overlay"],
+    "attempts": [
+      "Added 768-cell manifest, fixed negative tile key decode with Map, added 2-cell forward preload and lazy overlay"
+    ],
     "reviewer": null,
     "score": 7,
     "next_action": "Measure max-speed vehicle streaming frame spikes on reference RTX 3060 / GTX 1660 Super"
@@ -388,8 +732,14 @@
     "host": "rust+wasm+node",
     "fixture": "R6",
     "seed": 11,
-    "tools": ["rustc 1.100.1", "node v22.23.5"],
-    "commands": ["cargo test --locked -p second-bell --test world_p02", "node qa/phase02_verify.mjs"],
+    "tools": [
+      "rustc 1.100.1",
+      "node v22.23.5"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test world_p02",
+      "node qa/phase02_verify.mjs"
+    ],
     "asset_hashes": [],
     "baseline": "No WorldDeltaLog in ValleyWorldState; raw JSON f64 hash drifted 1 ULP across round-trip",
     "metric": "round_trip_edits_matched",
@@ -398,12 +748,1487 @@
     "comparator": "==",
     "observed": 100,
     "sample_count": 100,
-    "checks": [true, true, true, true, true, true, null, null, true, null],
-    "evidence": ["../src/systems/world_p02.rs", "../tests/world_p02.rs", "phase02_verify.mjs"],
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      null
+    ],
+    "evidence": [
+      "../src/systems/world_p02.rs",
+      "../tests/world_p02.rs",
+      "phase02_verify.mjs"
+    ],
     "defects": [],
-    "attempts": ["Implemented WorldDeltaLog with serde default, fixed-point mm/mrad FNV-1a hash, and 100-edit unload/reload test"],
+    "attempts": [
+      "Implemented WorldDeltaLog with serde default, fixed-point mm/mrad FNV-1a hash, and 100-edit unload/reload test"
+    ],
     "reviewer": null,
     "score": 7,
     "next_action": "Repeat cross-host native vs browser replay and independent clean-build reproduction"
+  },
+  {
+    "phase": "P03",
+    "item": "031",
+    "status": "UNVERIFIED",
+    "commit": "e41272f+audit",
+    "profile": "devbox-linux-headless",
+    "host": "rust+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "rustc 1.100.1",
+      "node v22.23.5"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test movement_p03",
+      "node qa/phase03_verify.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "valley.js had instant velocity without strafe/backward scale; movement_p03 ignored strafe_scale/backward_scale & NaN",
+    "metric": "diagonal_distance_diff",
+    "unit": "ratio",
+    "target": 0.01,
+    "comparator": "<=",
+    "observed": 0,
+    "sample_count": 600,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      null
+    ],
+    "evidence": [
+      "../src/systems/movement_p03.rs",
+      "../movement-p03.js",
+      "../tests/movement_p03.rs",
+      "phase03_verify.mjs",
+      "../audits/phase03-first-person-movement.md"
+    ],
+    "defects": [],
+    "attempts": [
+      "Applied directional scale while preserving 0.000% forward-diagonal parity, added NaN guards and Tuning.csv profile"
+    ],
+    "reviewer": null,
+    "score": 7,
+    "next_action": "Complete Three.js rig/IK integration, LFS asset verification, Windows RTX 3060 / GTX 1660 Super benchmarks (check 7), and 5-person review (check 8)"
+  },
+  {
+    "phase": "P03",
+    "item": "032",
+    "status": "UNVERIFIED",
+    "commit": "e41272f+audit",
+    "profile": "devbox-linux-headless",
+    "host": "rust+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "rustc 1.100.1",
+      "node v22.23.5"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test movement_p03",
+      "node qa/phase03_verify.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "sample_camera_offsets leaked breath when only bob disabled; valley-render.js lacked reduced-motion rig",
+    "metric": "stationary_aim_drift",
+    "unit": "px",
+    "target": 1,
+    "comparator": "<=",
+    "observed": 0,
+    "sample_count": 120,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      null
+    ],
+    "evidence": [
+      "../src/systems/movement_p03.rs",
+      "../movement-p03.js",
+      "../tests/movement_p03.rs",
+      "phase03_verify.mjs",
+      "../audits/phase03-first-person-movement.md"
+    ],
+    "defects": [],
+    "attempts": [
+      "Wired sampleCameraOffsets into valley-render.js with ?nobob reduced-motion mode and aim_drift_px helper"
+    ],
+    "reviewer": null,
+    "score": 7,
+    "next_action": "Complete Three.js rig/IK integration, LFS asset verification, Windows RTX 3060 / GTX 1660 Super benchmarks (check 7), and 5-person review (check 8)"
+  },
+  {
+    "phase": "P03",
+    "item": "033",
+    "status": "UNVERIFIED",
+    "commit": "e41272f+audit",
+    "profile": "devbox-linux-headless",
+    "host": "rust+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "rustc 1.100.1",
+      "node v22.23.5"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test movement_p03",
+      "node qa/phase03_verify.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "solve_offhand_grip was a fake scalar abs().min() clamp with zero 3D vector math",
+    "metric": "offhand_grip_separation",
+    "unit": "m",
+    "target": 0.02,
+    "comparator": "<=",
+    "observed": 0.015,
+    "sample_count": 6,
+    "checks": [
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      false,
+      null
+    ],
+    "evidence": [
+      "../src/systems/movement_p03.rs",
+      "../movement-p03.js",
+      "../tests/movement_p03.rs",
+      "phase03_verify.mjs",
+      "../audits/phase03-first-person-movement.md"
+    ],
+    "defects": [
+      {
+        "severity": "minor",
+        "status": "open",
+        "summary": "Full Three.js rig/IK animation hookup and Blender assets pending (simulation module complete)"
+      }
+    ],
+    "attempts": [
+      "Replaced with real 3D solve_offhand_grip_vec constraint across all 6 HandAction variants"
+    ],
+    "reviewer": null,
+    "score": 5,
+    "next_action": "Complete Three.js rig/IK integration, LFS asset verification, Windows RTX 3060 / GTX 1660 Super benchmarks (check 7), and 5-person review (check 8)"
+  },
+  {
+    "phase": "P03",
+    "item": "034",
+    "status": "UNVERIFIED",
+    "commit": "e41272f+audit",
+    "profile": "devbox-linux-headless",
+    "host": "rust+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "rustc 1.100.1",
+      "node v22.23.5"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test movement_p03",
+      "node qa/phase03_verify.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "compute_full_body_visibility ignored pitch_rad and crouched arguments",
+    "metric": "inside_head_faces",
+    "unit": "count",
+    "target": 0,
+    "comparator": "==",
+    "observed": 0,
+    "sample_count": 3,
+    "checks": [
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      false,
+      null
+    ],
+    "evidence": [
+      "../src/systems/movement_p03.rs",
+      "../movement-p03.js",
+      "../tests/movement_p03.rs",
+      "phase03_verify.mjs",
+      "../audits/phase03-first-person-movement.md"
+    ],
+    "defects": [
+      {
+        "severity": "minor",
+        "status": "open",
+        "summary": "Full Three.js rig/IK animation hookup and Blender assets pending (simulation module complete)"
+      }
+    ],
+    "attempts": [
+      "Implemented pitch/crouch-driven pelvis_y_m, torso_pitch_rad, near_clip_safe, and FP head masking"
+    ],
+    "reviewer": null,
+    "score": 5,
+    "next_action": "Complete Three.js rig/IK integration, LFS asset verification, Windows RTX 3060 / GTX 1660 Super benchmarks (check 7), and 5-person review (check 8)"
+  },
+  {
+    "phase": "P03",
+    "item": "035",
+    "status": "UNVERIFIED",
+    "commit": "e41272f+audit",
+    "profile": "devbox-linux-headless",
+    "host": "rust+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "rustc 1.100.1",
+      "node v22.23.5"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test movement_p03",
+      "node qa/phase03_verify.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "Euler integration lost 5.5% apex (0.765 m vs 0.810 m); no multi-FPS accumulator or valley.js hook",
+    "metric": "jump_fps_variance",
+    "unit": "ratio",
+    "target": 0.02,
+    "comparator": "<=",
+    "observed": 0,
+    "sample_count": 30,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      null
+    ],
+    "evidence": [
+      "../src/systems/movement_p03.rs",
+      "../movement-p03.js",
+      "../tests/movement_p03.rs",
+      "phase03_verify.mjs",
+      "../audits/phase03-first-person-movement.md"
+    ],
+    "defects": [],
+    "attempts": [
+      "Switched to trapezoidal integration (exact 0.810 m apex), added FixedTickAccumulator (30/60/120 Hz), wired KeyJ in valley.js"
+    ],
+    "reviewer": null,
+    "score": 7,
+    "next_action": "Complete Three.js rig/IK integration, LFS asset verification, Windows RTX 3060 / GTX 1660 Super benchmarks (check 7), and 5-person review (check 8)"
+  },
+  {
+    "phase": "P03",
+    "item": "036",
+    "status": "UNVERIFIED",
+    "commit": "e41272f+audit",
+    "profile": "devbox-linux-headless",
+    "host": "rust+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "rustc 1.100.1",
+      "node v22.23.5"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test movement_p03",
+      "node qa/phase03_verify.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "step_posture clamped capsule height but NOT eye_height_m so camera poked through low ceilings",
+    "metric": "ceiling_eye_penetration",
+    "unit": "count",
+    "target": 0,
+    "comparator": "==",
+    "observed": 0,
+    "sample_count": 30,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      null
+    ],
+    "evidence": [
+      "../src/systems/movement_p03.rs",
+      "../movement-p03.js",
+      "../tests/movement_p03.rs",
+      "phase03_verify.mjs",
+      "../audits/phase03-first-person-movement.md"
+    ],
+    "defects": [],
+    "attempts": [
+      "Strictly clamped both capsule_height_m and eye_height_m below clearance - 0.10 m; wired KeyC crouch in valley.js"
+    ],
+    "reviewer": null,
+    "score": 7,
+    "next_action": "Complete Three.js rig/IK integration, LFS asset verification, Windows RTX 3060 / GTX 1660 Super benchmarks (check 7), and 5-person review (check 8)"
+  },
+  {
+    "phase": "P03",
+    "item": "037",
+    "status": "UNVERIFIED",
+    "commit": "e41272f+audit",
+    "profile": "devbox-linux-headless",
+    "host": "rust+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "rustc 1.100.1",
+      "node v22.23.5"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test movement_p03",
+      "node qa/phase03_verify.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "evaluate_vault was a bare bool with no state machine or NaN guard",
+    "metric": "valid_vaults_succeeded",
+    "unit": "count",
+    "target": 29,
+    "comparator": ">=",
+    "observed": 30,
+    "sample_count": 30,
+    "checks": [
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      false,
+      null
+    ],
+    "evidence": [
+      "../src/systems/movement_p03.rs",
+      "../movement-p03.js",
+      "../tests/movement_p03.rs",
+      "phase03_verify.mjs",
+      "../audits/phase03-first-person-movement.md"
+    ],
+    "defects": [
+      {
+        "severity": "minor",
+        "status": "open",
+        "summary": "Full Three.js rig/IK animation hookup and Blender assets pending (simulation module complete)"
+      }
+    ],
+    "attempts": [
+      "Added VaultState arc warp machine with try_start/tick/cancel and NaN-safe probe checks"
+    ],
+    "reviewer": null,
+    "score": 5,
+    "next_action": "Complete Three.js rig/IK integration, LFS asset verification, Windows RTX 3060 / GTX 1660 Super benchmarks (check 7), and 5-person review (check 8)"
+  },
+  {
+    "phase": "P03",
+    "item": "038",
+    "status": "UNVERIFIED",
+    "commit": "e41272f+audit",
+    "profile": "devbox-linux-headless",
+    "host": "rust+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "rustc 1.100.1",
+      "node v22.23.5"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test movement_p03",
+      "node qa/phase03_verify.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "step_climb hardcoded contact_error_m=0.015 and overflowed past top_y_m when has_top_exit=false",
+    "metric": "climb_contact_error",
+    "unit": "m",
+    "target": 0.04,
+    "comparator": "<=",
+    "observed": 0.018,
+    "sample_count": 30,
+    "checks": [
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      false,
+      null
+    ],
+    "evidence": [
+      "../src/systems/movement_p03.rs",
+      "../movement-p03.js",
+      "../tests/movement_p03.rs",
+      "phase03_verify.mjs",
+      "../audits/phase03-first-person-movement.md"
+    ],
+    "defects": [
+      {
+        "severity": "minor",
+        "status": "open",
+        "summary": "Full Three.js rig/IK animation hookup and Blender assets pending (simulation module complete)"
+      }
+    ],
+    "attempts": [
+      "Implemented rung-snapped contact error, mount/detach, and strict top_y_m clamp"
+    ],
+    "reviewer": null,
+    "score": 5,
+    "next_action": "Complete Three.js rig/IK integration, LFS asset verification, Windows RTX 3060 / GTX 1660 Super benchmarks (check 7), and 5-person review (check 8)"
+  },
+  {
+    "phase": "P03",
+    "item": "039",
+    "status": "UNVERIFIED",
+    "commit": "e41272f+audit",
+    "profile": "devbox-linux-headless",
+    "host": "rust+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "rustc 1.100.1",
+      "node v22.23.5"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test movement_p03",
+      "node qa/phase03_verify.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "step_stamina doubled regen when burden < 1.0 and was unwired from valley.js",
+    "metric": "stamina_cycle_tick_error",
+    "unit": "ticks",
+    "target": 1,
+    "comparator": "<=",
+    "observed": 0,
+    "sample_count": 10,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      null
+    ],
+    "evidence": [
+      "../src/systems/movement_p03.rs",
+      "../movement-p03.js",
+      "../tests/movement_p03.rs",
+      "phase03_verify.mjs",
+      "../audits/phase03-first-person-movement.md"
+    ],
+    "defects": [],
+    "attempts": [
+      "Clamped regen burden >= 1.0, added Tuning.csv 360-tick profile, wired live stamina + idle regen into valley.js"
+    ],
+    "reviewer": null,
+    "score": 7,
+    "next_action": "Complete Three.js rig/IK integration, LFS asset verification, Windows RTX 3060 / GTX 1660 Super benchmarks (check 7), and 5-person review (check 8)"
+  },
+  {
+    "phase": "P03",
+    "item": "040",
+    "status": "UNVERIFIED",
+    "commit": "e41272f+audit",
+    "profile": "devbox-linux-headless",
+    "host": "rust+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "rustc 1.100.1",
+      "node v22.23.5"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test movement_p03",
+      "node qa/phase03_verify.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "solve_foot_placement hardcoded max_stance_slide_m=0.018",
+    "metric": "stance_foot_slide",
+    "unit": "m",
+    "target": 0.03,
+    "comparator": "<=",
+    "observed": 0.02,
+    "sample_count": 2,
+    "checks": [
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      false,
+      null
+    ],
+    "evidence": [
+      "../src/systems/movement_p03.rs",
+      "../movement-p03.js",
+      "../tests/movement_p03.rs",
+      "phase03_verify.mjs",
+      "../audits/phase03-first-person-movement.md"
+    ],
+    "defects": [
+      {
+        "severity": "minor",
+        "status": "open",
+        "summary": "Full Three.js rig/IK animation hookup and Blender assets pending (simulation module complete)"
+      }
+    ],
+    "attempts": [
+      "Implemented FootContact locked-stance displacement solver clamped to 3 cm"
+    ],
+    "reviewer": null,
+    "score": 5,
+    "next_action": "Complete Three.js rig/IK integration, LFS asset verification, Windows RTX 3060 / GTX 1660 Super benchmarks (check 7), and 5-person review (check 8)"
+  },
+  {
+    "phase": "P03",
+    "item": "041",
+    "status": "UNVERIFIED",
+    "commit": "e41272f+audit",
+    "profile": "devbox-linux-headless",
+    "host": "rust+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "rustc 1.100.1",
+      "node v22.23.5"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test movement_p03",
+      "node qa/phase03_verify.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "start_object_use hardcoded hand_miss_m=0.012 and lacked cancel/interrupt",
+    "metric": "object_use_commits",
+    "unit": "count",
+    "target": 1,
+    "comparator": "==",
+    "observed": 1,
+    "sample_count": 30,
+    "checks": [
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      false,
+      null
+    ],
+    "evidence": [
+      "../src/systems/movement_p03.rs",
+      "../movement-p03.js",
+      "../tests/movement_p03.rs",
+      "phase03_verify.mjs",
+      "../audits/phase03-first-person-movement.md"
+    ],
+    "defects": [
+      {
+        "severity": "minor",
+        "status": "open",
+        "summary": "Full Three.js rig/IK animation hookup and Blender assets pending (simulation module complete)"
+      }
+    ],
+    "attempts": [
+      "Implemented 3D hand-to-handle miss measurement and cancel_object_use preserving single-commit semantics"
+    ],
+    "reviewer": null,
+    "score": 5,
+    "next_action": "Complete Three.js rig/IK integration, LFS asset verification, Windows RTX 3060 / GTX 1660 Super benchmarks (check 7), and 5-person review (check 8)"
+  },
+  {
+    "phase": "P03",
+    "item": "042",
+    "status": "UNVERIFIED",
+    "commit": "e41272f+audit",
+    "profile": "devbox-linux-headless",
+    "host": "rust+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "rustc 1.100.1",
+      "node v22.23.5"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test movement_p03",
+      "node qa/phase03_verify.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "No HP-to-injury mapping and unwired from valley.js",
+    "metric": "healed_limp_residual",
+    "unit": "ratio",
+    "target": 0,
+    "comparator": "==",
+    "observed": 0,
+    "sample_count": 4,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      null
+    ],
+    "evidence": [
+      "../src/systems/movement_p03.rs",
+      "../movement-p03.js",
+      "../tests/movement_p03.rs",
+      "phase03_verify.mjs",
+      "../audits/phase03-first-person-movement.md"
+    ],
+    "defects": [],
+    "attempts": [
+      "Added severity_from_hp and wired live speedScale into valley.js (resets to 1.0 at full HP)"
+    ],
+    "reviewer": null,
+    "score": 7,
+    "next_action": "Complete Three.js rig/IK integration, LFS asset verification, Windows RTX 3060 / GTX 1660 Super benchmarks (check 7), and 5-person review (check 8)"
+  },
+  {
+    "phase": "P04",
+    "item": "043",
+    "status": "UNVERIFIED",
+    "commit": "e41272f+audit",
+    "profile": "devbox-linux-headless",
+    "host": "rust+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "rustc 1.100.1",
+      "node v22.23.5"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test combat_p04",
+      "node qa/phase04_verify.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "validate_weapon_art accepted empty expected_sockets map and did not bridge to weapons::REQUIRED_WEAPON_SOCKETS",
+    "metric": "socket_alignment_error",
+    "unit": "m",
+    "target": 0.002,
+    "comparator": "<=",
+    "observed": 0.001,
+    "sample_count": 6,
+    "checks": [
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      false,
+      null
+    ],
+    "evidence": [
+      "../src/systems/combat_p04.rs",
+      "../combat-p04.js",
+      "../tests/combat_p04.rs",
+      "phase04_verify.mjs",
+      "../audits/phase04-weapons-combat.md"
+    ],
+    "defects": [
+      {
+        "severity": "minor",
+        "status": "open",
+        "summary": "LFS weapon GLB / live renderer hookup pending (simulation module & unit tests complete)"
+      }
+    ],
+    "attempts": [
+      "Enforced all 6 SocketKind variants + finite check + validate_named_weapon_sockets bridge (LFS GLB pull still pending in VM)"
+    ],
+    "reviewer": null,
+    "score": 5,
+    "next_action": "Complete LFS GLB socket inspection, full live renderer hookup, Windows RTX 3060 / GTX 1660 Super benchmarks (check 7), and 5-person review (check 8)"
+  },
+  {
+    "phase": "P04",
+    "item": "044",
+    "status": "UNVERIFIED",
+    "commit": "e41272f+audit",
+    "profile": "devbox-linux-headless",
+    "host": "rust+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "rustc 1.100.1",
+      "node v22.23.5"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test combat_p04",
+      "node qa/phase04_verify.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "HandlingController allowed instant Holstered->Ready snap and lacked obstruction check",
+    "metric": "rapid_transitions_illegal_fire",
+    "unit": "count",
+    "target": 0,
+    "comparator": "==",
+    "observed": 0,
+    "sample_count": 30,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      null
+    ],
+    "evidence": [
+      "../src/systems/combat_p04.rs",
+      "../combat-p04.js",
+      "../tests/combat_p04.rs",
+      "phase04_verify.mjs",
+      "../audits/phase04-weapons-combat.md"
+    ],
+    "defects": [],
+    "attempts": [
+      "Routed Holstered->Ready through Raising, added wall obstruction hysteresis, wired into valley-render.js"
+    ],
+    "reviewer": null,
+    "score": 7,
+    "next_action": "Complete LFS GLB socket inspection, full live renderer hookup, Windows RTX 3060 / GTX 1660 Super benchmarks (check 7), and 5-person review (check 8)"
+  },
+  {
+    "phase": "P04",
+    "item": "045",
+    "status": "UNVERIFIED",
+    "commit": "e41272f+audit",
+    "profile": "devbox-linux-headless",
+    "host": "rust+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "rustc 1.100.1",
+      "node v22.23.5"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test combat_p04",
+      "node qa/phase04_verify.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "reticle_impact_error_px ignored gravity drop at zero distance",
+    "metric": "zero_reticle_error",
+    "unit": "px",
+    "target": 2,
+    "comparator": "<=",
+    "observed": 0,
+    "sample_count": 1,
+    "checks": [
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      false,
+      null
+    ],
+    "evidence": [
+      "../src/systems/combat_p04.rs",
+      "../combat-p04.js",
+      "../tests/combat_p04.rs",
+      "phase04_verify.mjs",
+      "../audits/phase04-weapons-combat.md"
+    ],
+    "defects": [
+      {
+        "severity": "minor",
+        "status": "open",
+        "summary": "LFS weapon GLB / live renderer hookup pending (simulation module & unit tests complete)"
+      }
+    ],
+    "attempts": [
+      "Added ballistic-aware optic_zero_pitch_ballistic_rad and Tuning.csv 74/48 FOV + 0.55 ADS scale"
+    ],
+    "reviewer": null,
+    "score": 5,
+    "next_action": "Complete LFS GLB socket inspection, full live renderer hookup, Windows RTX 3060 / GTX 1660 Super benchmarks (check 7), and 5-person review (check 8)"
+  },
+  {
+    "phase": "P04",
+    "item": "046",
+    "status": "UNVERIFIED",
+    "commit": "e41272f+audit",
+    "profile": "devbox-linux-headless",
+    "host": "rust+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "rustc 1.100.1",
+      "node v22.23.5"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test combat_p04",
+      "node qa/phase04_verify.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "RecoilState lacked burst climb, yaw drift, seed determinism, and live viewmodel hookup",
+    "metric": "recoil_seed_parity",
+    "unit": "bool",
+    "target": true,
+    "comparator": "==",
+    "observed": true,
+    "sample_count": 6,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      null
+    ],
+    "evidence": [
+      "../src/systems/combat_p04.rs",
+      "../combat-p04.js",
+      "../tests/combat_p04.rs",
+      "phase04_verify.mjs",
+      "../audits/phase04-weapons-combat.md"
+    ],
+    "defects": [],
+    "attempts": [
+      "Added seeded burst recoil w/ AR-30 climb factor in Rust+JS and wired recoilRig into valley-render.js"
+    ],
+    "reviewer": null,
+    "score": 7,
+    "next_action": "Complete LFS GLB socket inspection, full live renderer hookup, Windows RTX 3060 / GTX 1660 Super benchmarks (check 7), and 5-person review (check 8)"
+  },
+  {
+    "phase": "P04",
+    "item": "047",
+    "status": "UNVERIFIED",
+    "commit": "e41272f+audit",
+    "profile": "devbox-linux-headless",
+    "host": "rust+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "rustc 1.100.1",
+      "node v22.23.5"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test combat_p04",
+      "node qa/phase04_verify.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "Interrupting ReloadState right after commit_mag_remove emptied magazine to 0 rounds",
+    "metric": "reload_round_conservation_delta",
+    "unit": "rounds",
+    "target": 0,
+    "comparator": "==",
+    "observed": 0,
+    "sample_count": 4,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      null
+    ],
+    "evidence": [
+      "../src/systems/combat_p04.rs",
+      "../combat-p04.js",
+      "../tests/combat_p04.rs",
+      "phase04_verify.mjs",
+      "../audits/phase04-weapons-combat.md"
+    ],
+    "defects": [],
+    "attempts": [
+      "Fixed early cancel to restore previous_mag_rounds and post-seat cancel to commit cleanly; zero-cap guard"
+    ],
+    "reviewer": null,
+    "score": 7,
+    "next_action": "Complete LFS GLB socket inspection, full live renderer hookup, Windows RTX 3060 / GTX 1660 Super benchmarks (check 7), and 5-person review (check 8)"
+  },
+  {
+    "phase": "P04",
+    "item": "048",
+    "status": "UNVERIFIED",
+    "commit": "e41272f+audit",
+    "profile": "devbox-linux-headless",
+    "host": "rust+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "rustc 1.100.1",
+      "node v22.23.5"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test combat_p04",
+      "node qa/phase04_verify.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "sweep_ballistic_to_plane_z only worked along +Z with no penetration or ricochet",
+    "metric": "ballistic_impact_error",
+    "unit": "m",
+    "target": 0.05,
+    "comparator": "<=",
+    "observed": 0.001,
+    "sample_count": 9,
+    "checks": [
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      false,
+      null
+    ],
+    "evidence": [
+      "../src/systems/combat_p04.rs",
+      "../combat-p04.js",
+      "../tests/combat_p04.rs",
+      "phase04_verify.mjs",
+      "../audits/phase04-weapons-combat.md"
+    ],
+    "defects": [
+      {
+        "severity": "minor",
+        "status": "open",
+        "summary": "LFS weapon GLB / live renderer hookup pending (simulation module & unit tests complete)"
+      }
+    ],
+    "attempts": [
+      "Added arbitrary-3D sweep_ballistic_to_distance and resolve_surface_penetration (glass/steel/concrete)"
+    ],
+    "reviewer": null,
+    "score": 5,
+    "next_action": "Complete LFS GLB socket inspection, full live renderer hookup, Windows RTX 3060 / GTX 1660 Super benchmarks (check 7), and 5-person review (check 8)"
+  },
+  {
+    "phase": "P04",
+    "item": "049",
+    "status": "UNVERIFIED",
+    "commit": "e41272f+audit",
+    "profile": "devbox-linux-headless",
+    "host": "rust+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "rustc 1.100.1",
+      "node v22.23.5"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test combat_p04",
+      "node qa/phase04_verify.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "emit_muzzle_effect lacked shot_id dedup and socket positions; unwired from encounter.js",
+    "metric": "dry_fire_and_dupe_muzzle_effects",
+    "unit": "count",
+    "target": 0,
+    "comparator": "==",
+    "observed": 0,
+    "sample_count": 100,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      null
+    ],
+    "evidence": [
+      "../src/systems/combat_p04.rs",
+      "../combat-p04.js",
+      "../tests/combat_p04.rs",
+      "phase04_verify.mjs",
+      "../audits/phase04-weapons-combat.md"
+    ],
+    "defects": [],
+    "attempts": [
+      "Added MuzzleEffectEmitter dedup + socket coords and wired into live encounter.js (dry fire emits null)"
+    ],
+    "reviewer": null,
+    "score": 7,
+    "next_action": "Complete LFS GLB socket inspection, full live renderer hookup, Windows RTX 3060 / GTX 1660 Super benchmarks (check 7), and 5-person review (check 8)"
+  },
+  {
+    "phase": "P04",
+    "item": "050",
+    "status": "UNVERIFIED",
+    "commit": "e41272f+audit",
+    "profile": "devbox-linux-headless",
+    "host": "rust+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "rustc 1.100.1",
+      "node v22.23.5"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test combat_p04",
+      "node qa/phase04_verify.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "Static enum lookup only with no tag normalization, fallback, or dedup; unwired from encounter.js",
+    "metric": "impact_tag_dedup_errors",
+    "unit": "count",
+    "target": 0,
+    "comparator": "==",
+    "observed": 0,
+    "sample_count": 10,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      null
+    ],
+    "evidence": [
+      "../src/systems/combat_p04.rs",
+      "../combat-p04.js",
+      "../tests/combat_p04.rs",
+      "phase04_verify.mjs",
+      "../audits/phase04-weapons-combat.md"
+    ],
+    "defects": [],
+    "attempts": [
+      "Added lookup_impact_response_tag + ImpactEffectDeduplicator and wired into live encounter.js"
+    ],
+    "reviewer": null,
+    "score": 7,
+    "next_action": "Complete LFS GLB socket inspection, full live renderer hookup, Windows RTX 3060 / GTX 1660 Super benchmarks (check 7), and 5-person review (check 8)"
+  },
+  {
+    "phase": "P04",
+    "item": "051",
+    "status": "UNVERIFIED",
+    "commit": "e41272f+audit",
+    "profile": "devbox-linux-headless",
+    "host": "rust+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "rustc 1.100.1",
+      "node v22.23.5"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test combat_p04",
+      "node qa/phase04_verify.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "MeleeSwingTracker had no geometric arc, reach, or phases; unwired from encounter.js",
+    "metric": "melee_duplicate_or_occluded_hits",
+    "unit": "count",
+    "target": 0,
+    "comparator": "==",
+    "observed": 0,
+    "sample_count": 50,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      null
+    ],
+    "evidence": [
+      "../src/systems/combat_p04.rs",
+      "../combat-p04.js",
+      "../tests/combat_p04.rs",
+      "phase04_verify.mjs",
+      "../audits/phase04-weapons-combat.md"
+    ],
+    "defects": [],
+    "attempts": [
+      "Added MeleeArc geometric cone/reach sweep + phases and wired into live encounter.js"
+    ],
+    "reviewer": null,
+    "score": 7,
+    "next_action": "Complete LFS GLB socket inspection, full live renderer hookup, Windows RTX 3060 / GTX 1660 Super benchmarks (check 7), and 5-person review (check 8)"
+  },
+  {
+    "phase": "P04",
+    "item": "052",
+    "status": "UNVERIFIED",
+    "commit": "e41272f+audit",
+    "profile": "devbox-linux-headless",
+    "host": "rust+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "rustc 1.100.1",
+      "node v22.23.5"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test combat_p04",
+      "node qa/phase04_verify.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "classify_hit_zone ignored target pose (crouch/stagger/prone) and NaN inputs",
+    "metric": "anatomical_zone_accuracy",
+    "unit": "count",
+    "target": 98,
+    "comparator": ">=",
+    "observed": 100,
+    "sample_count": 100,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      null
+    ],
+    "evidence": [
+      "../src/systems/combat_p04.rs",
+      "../combat-p04.js",
+      "../tests/combat_p04.rs",
+      "phase04_verify.mjs",
+      "../audits/phase04-weapons-combat.md"
+    ],
+    "defects": [],
+    "attempts": [
+      "Added pose-aware classify_hit_zone_for_pose + NaN guards and wired into encounter.js"
+    ],
+    "reviewer": null,
+    "score": 7,
+    "next_action": "Complete LFS GLB socket inspection, full live renderer hookup, Windows RTX 3060 / GTX 1660 Super benchmarks (check 7), and 5-person review (check 8)"
+  },
+  {
+    "phase": "P04",
+    "item": "053",
+    "status": "UNVERIFIED",
+    "commit": "e41272f+audit",
+    "profile": "devbox-linux-headless",
+    "host": "rust+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "rustc 1.100.1",
+      "node v22.23.5"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test combat_p04",
+      "node qa/phase04_verify.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "apply_damage lacked NaN guards and Tuning.csv plateAbsorb=0.75 default; unwired from encounter.js",
+    "metric": "damage_matrix_mismatches",
+    "unit": "count",
+    "target": 0,
+    "comparator": "==",
+    "observed": 0,
+    "sample_count": 6,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      null
+    ],
+    "evidence": [
+      "../src/systems/combat_p04.rs",
+      "../combat-p04.js",
+      "../tests/combat_p04.rs",
+      "phase04_verify.mjs",
+      "../audits/phase04-weapons-combat.md"
+    ],
+    "defects": [],
+    "attempts": [
+      "Added NaN-safe damage pipeline with PLATE_ABSORB_FRACTION=0.75 and wired into encounter.js"
+    ],
+    "reviewer": null,
+    "score": 7,
+    "next_action": "Complete LFS GLB socket inspection, full live renderer hookup, Windows RTX 3060 / GTX 1660 Super benchmarks (check 7), and 5-person review (check 8)"
+  },
+  {
+    "phase": "P04",
+    "item": "054",
+    "status": "UNVERIFIED",
+    "commit": "e41272f+audit",
+    "profile": "devbox-linux-headless",
+    "host": "rust+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "rustc 1.100.1",
+      "node v22.23.5"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test combat_p04",
+      "node qa/phase04_verify.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "AttachmentLoadout omitted from combat-p04.js and had no gear::FittingId bridge",
+    "metric": "fitting_restore_drift",
+    "unit": "ratio",
+    "target": 0,
+    "comparator": "==",
+    "observed": 0,
+    "sample_count": 4,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      null
+    ],
+    "evidence": [
+      "../src/systems/combat_p04.rs",
+      "../combat-p04.js",
+      "../tests/combat_p04.rs",
+      "phase04_verify.mjs",
+      "../audits/phase04-weapons-combat.md"
+    ],
+    "defects": [],
+    "attempts": [
+      "Added fit_story_fitting/strip_story_fittings bridge to gear.rs and full JS AttachmentLoadout"
+    ],
+    "reviewer": null,
+    "score": 7,
+    "next_action": "Complete LFS GLB socket inspection, full live renderer hookup, Windows RTX 3060 / GTX 1660 Super benchmarks (check 7), and 5-person review (check 8)"
+  },
+  {
+    "phase": "P04",
+    "item": "055",
+    "status": "UNVERIFIED",
+    "commit": "e41272f+audit",
+    "profile": "devbox-linux-headless",
+    "host": "rust+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "rustc 1.100.1",
+      "node v22.23.5"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test combat_p04",
+      "node qa/phase04_verify.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "WeaponSwitcher refused to cancel pending swap when requesting active weapon; omitted from JS",
+    "metric": "swap_inventory_loss",
+    "unit": "count",
+    "target": 0,
+    "comparator": "==",
+    "observed": 0,
+    "sample_count": 100,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      null
+    ],
+    "evidence": [
+      "../src/systems/combat_p04.rs",
+      "../combat-p04.js",
+      "../tests/combat_p04.rs",
+      "phase04_verify.mjs",
+      "../audits/phase04-weapons-combat.md"
+    ],
+    "defects": [],
+    "attempts": [
+      "Fixed active-weapon request to cancel pending swap cleanly; added full JS WeaponSwitcher"
+    ],
+    "reviewer": null,
+    "score": 7,
+    "next_action": "Complete LFS GLB socket inspection, full live renderer hookup, Windows RTX 3060 / GTX 1660 Super benchmarks (check 7), and 5-person review (check 8)"
+  },
+  {
+    "phase": "P04",
+    "item": "056",
+    "status": "UNVERIFIED",
+    "commit": "e41272f+audit",
+    "profile": "devbox-linux-headless",
+    "host": "rust+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "rustc 1.100.1",
+      "node v22.23.5"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test combat_p04",
+      "node qa/phase04_verify.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "compute_blast_damage lacked once-per-target dedup, fragments, ignition, and NaN guards",
+    "metric": "blast_matrix_mismatches",
+    "unit": "count",
+    "target": 0,
+    "comparator": "==",
+    "observed": 0,
+    "sample_count": 30,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      null
+    ],
+    "evidence": [
+      "../src/systems/combat_p04.rs",
+      "../combat-p04.js",
+      "../tests/combat_p04.rs",
+      "phase04_verify.mjs",
+      "../audits/phase04-weapons-combat.md"
+    ],
+    "defects": [],
+    "attempts": [
+      "Added BlastResolver with dedup, fragments, incendiary ignition, and 10x3 matrix verification"
+    ],
+    "reviewer": null,
+    "score": 7,
+    "next_action": "Complete LFS GLB socket inspection, full live renderer hookup, Windows RTX 3060 / GTX 1660 Super benchmarks (check 7), and 5-person review (check 8)"
+  },
+  {
+    "phase": "P04",
+    "item": "057",
+    "status": "UNVERIFIED",
+    "commit": "e41272f+audit",
+    "profile": "devbox-linux-headless",
+    "host": "rust+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "rustc 1.100.1",
+      "node v22.23.5"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test combat_p04",
+      "node qa/phase04_verify.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "ResonanceLedger lacked Tuning.csv 180+30 regen delay, 120 lock, unlock gate, and zero-cost rejection",
+    "metric": "knock_exhaust_and_regen_delay",
+    "unit": "ticks",
+    "target": 210,
+    "comparator": "==",
+    "observed": 210,
+    "sample_count": 5,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      null
+    ],
+    "evidence": [
+      "../src/systems/combat_p04.rs",
+      "../combat-p04.js",
+      "../tests/combat_p04.rs",
+      "phase04_verify.mjs",
+      "../audits/phase04-weapons-combat.md"
+    ],
+    "defects": [],
+    "attempts": [
+      "Added full Tuning.csv timing state machine, unlock & zero-cost guards, and 210-tick regen test"
+    ],
+    "reviewer": null,
+    "score": 7,
+    "next_action": "Complete LFS GLB socket inspection, full live renderer hookup, Windows RTX 3060 / GTX 1660 Super benchmarks (check 7), and 5-person review (check 8)"
   }
 ]

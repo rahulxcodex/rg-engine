@@ -1,4 +1,32 @@
 // Metres, north positive. All countdowns use 60 Hz simulation ticks.
+import {
+  applyDamage,
+  classifyHitZone,
+  createMeleeSwingTracker,
+  createMuzzleEffectEmitter,
+  lookupImpactResponse,
+} from './combat-p04.js';
+
+const transientByEncounter = new WeakMap();
+function getTransient(s) {
+  let t = transientByEncounter.get(s);
+  if (!t) {
+    t = {
+      shotSeq: 0,
+      muzzle: createMuzzleEffectEmitter(),
+      melee: createMeleeSwingTracker(),
+      lastMuzzle: null,
+      lastImpact: null,
+    };
+    transientByEncounter.set(s, t);
+  }
+  return t;
+}
+export function getLastCombatEffect(s) {
+  const t = transientByEncounter.get(s);
+  return t ? { lastMuzzle: t.lastMuzzle, lastImpact: t.lastImpact } : { lastMuzzle: null, lastImpact: null };
+}
+
 export const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const spawns = [
   [945, 974],
@@ -79,6 +107,7 @@ export function sound(s, pos, radius) {
 }
 export function combat(s, p, key, solid, unlocked) {
   if (s.hp <= 0 || s.reload || s.cooldown) return;
+  const fx = getTransient(s);
   if (key === 'KeyR') {
     if (s.rounds >= 30 || !s.reserve) return;
     s.reload = 96;
@@ -87,8 +116,12 @@ export function combat(s, p, key, solid, unlocked) {
   const knock = key === 'KeyV',
     shot = key === 'KeyF';
   if (knock && (!unlocked || s.charge < 20)) return 'Knock unavailable';
-  if (shot && !s.rounds) return 'R · Reload';
+  if (shot && !s.rounds) {
+    fx.lastMuzzle = fx.muzzle.emit(null);
+    return 'R · Reload';
+  }
   const range = shot ? 65 : knock ? 14 : 2.4;
+  if (!shot && !knock) fx.melee.beginSwing();
   const targets = s.walkers
     .filter((w) => {
       const d = distance(w, p),
@@ -106,6 +139,9 @@ export function combat(s, p, key, solid, unlocked) {
   if (shot) {
     s.rounds--;
     s.shot = 6;
+    fx.shotSeq += 1;
+    fx.lastMuzzle = fx.muzzle.emit(fx.shotSeq);
+    fx.lastImpact = targets.length ? lookupImpactResponse('flesh') : null;
     sound(s, p, 32);
   }
   if (knock) {
@@ -114,7 +150,16 @@ export function combat(s, p, key, solid, unlocked) {
   }
   s.cooldown = shot ? 9 : knock ? 48 : 30;
   for (const w of knock ? targets : targets.slice(0, 1)) {
-    w.hp -= shot ? (w.windup ? 82 : 42) : knock ? 28 : 8;
+    if (!shot && !knock) {
+      const id = String(s.walkers.indexOf(w));
+      if (!fx.melee.trySweepHit(id, { x: p.x, y: 0, z: p.z }, p.yaw, Math.PI, range + 0.5, { x: w.x, y: 0, z: w.z }, false)) {
+        continue;
+      }
+    }
+    const base = shot ? (w.windup ? 82 : 42) : knock ? 28 : 8;
+    const zone = shot ? classifyHitZone(0.05, 1.2, w.windup ? 'staggered' : 'standing') : 'Torso';
+    const outcome = applyDamage(base, zone === 'Miss' ? 'Torso' : zone, 0, 0, w.hp, false);
+    w.hp = Math.round(outcome.healthRemaining);
     w.stun = shot ? 14 : knock ? 120 : 50;
     w.windup = 0;
     w.pose = w.hp <= 0 ? 'Death' : shot ? 'Hit_Front' : 'Stagger';

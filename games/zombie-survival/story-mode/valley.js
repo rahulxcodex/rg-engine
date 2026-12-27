@@ -1,6 +1,15 @@
 import { inspectLine, encounter, restoreEncounter, combat, tick, sound, clear } from './encounter.js';
 import { soundscape } from './soundscape.js';
 import { dispatch } from './dispatch.js';
+import {
+  STAND_EYE_M,
+  STAND_HEIGHT_M,
+  computeInjuryFeedback,
+  severityFromHp,
+  stepJump,
+  stepPosture,
+  stepStamina,
+} from './movement-p03.js';
 // Metres, +X east, +Z north. Sample the same diagonal as the rendered mesh.
 const clamp = (x, max) => Math.max(0, Math.min(max, x));
 export function landscape({ cols, rows, step, heights, sites, homes, roads, fragments }) {
@@ -402,7 +411,11 @@ export async function openWalk(canvas, data, report, host) {
   let fight = restoreEncounter(state.travel.opening.encounter),
     paused = false,
     intro = 0,
-    captionUntil = 0;
+    captionUntil = 0,
+    crouched = false;
+  const stamina = { value: 100, exhausted: false, delayTicks: 0 };
+  const posture = { posture: 'stand', capsuleHeightM: STAND_HEIGHT_M, eyeHeightM: STAND_EYE_M };
+  const jump = { yM: 0, vyMps: 0, grounded: true, lastImpactSpeedMps: 0, coyoteTicks: 4 };
   const active = () => campaign && [1, 2].includes(state.mission);
   const dispatching = () => active() && !state.travel.opening.dispatch_seen;
   const fence = (x, z) => active() && Math.abs(x - 1690) < 2.22 && Math.abs(z - 1385) < 0.26;
@@ -779,6 +792,11 @@ export async function openWalk(canvas, data, report, host) {
       if (!e.repeat && actions.childElementCount === 1) actions.firstChild.click();
       return;
     }
+    if (e.code === 'KeyC' && !e.repeat && !driving()) {
+      crouched = !crouched;
+      dirty = true;
+      return;
+    }
     if (
       ![
         'KeyW',
@@ -792,6 +810,7 @@ export async function openWalk(canvas, data, report, host) {
         'ShiftLeft',
         'ShiftRight',
         'Space',
+        'KeyJ',
       ].includes(e.code)
     )
       return;
@@ -848,10 +867,23 @@ export async function openWalk(canvas, data, report, host) {
       } else Object.assign(p, { x, z, yaw });
     } else {
       p.yaw += turn * 0.035;
-      const stride =
-        (active() && fight.crawl ? 1.3 : held('ShiftLeft') || held('ShiftRight') ? 10 : 3) /
-        60 /
-        Math.max(1, Math.hypot(forward, side));
+      const moving = forward !== 0 || side !== 0;
+      const wantSprint = (held('ShiftLeft') || held('ShiftRight')) && moving && !crouched && !(active() && fight.crawl);
+      if (active()) {
+        stepStamina(stamina, wantSprint, 1.0);
+      }
+      const injury = active() ? computeInjuryFeedback(severityFromHp(fight.hp, 100)) : { speedScale: 1.0 };
+      const allowSprint = wantSprint && (!active() || !stamina.exhausted);
+      const baseSpeed = active() && fight.crawl
+        ? 1.3
+        : crouched
+          ? 1.9
+          : allowSprint
+            ? 7.8
+            : 3.0;
+      const effSpeed = baseSpeed * injury.speedScale;
+      const stride = effSpeed / 60 / Math.max(1, Math.hypot(forward, side));
+      p.speed = moving ? effSpeed : 0;
       const sin = Math.sin(p.yaw),
         cos = Math.cos(p.yaw);
       const previousZ = p.z - deni.z;
@@ -905,7 +937,23 @@ export async function openWalk(canvas, data, report, host) {
           if (fight.hurt === 42) audio.play('grit');
           follow();
         }
-        if (keys.size || speed) step();
+        if (keys.size || speed || !jump.grounded) {
+          step();
+          if (!driving()) {
+            stepJump(jump, held('KeyJ') > 0 && !(active() && fight.crawl), 0);
+            p.landingImpulse = jump.lastImpactSpeedMps;
+          }
+        } else {
+          p.speed = 0;
+          p.landingImpulse = 0;
+          if (active()) stepStamina(stamina, false, 1.0);
+        }
+        if (!driving()) {
+          const wantPosture = active() && fight.crawl ? 'crawl' : crouched ? 'crouch' : 'stand';
+          const prevEye = posture.eyeHeightM;
+          stepPosture(posture, wantPosture, 2.2);
+          if (Math.abs(posture.eyeHeightM - prevEye) > 1e-4) dirty = true;
+        }
       }
       if (dirty) {
         if (campaign && !active()) state = read();
@@ -927,7 +975,7 @@ export async function openWalk(canvas, data, report, host) {
         }
         draw(
           p,
-          ground + (active() && fight.crawl ? 0.78 : 1.65),
+          ground + (active() && fight.crawl ? 0.78 : posture.eyeHeightM) + jump.yM,
           campaign ? state : { ...state, travel: { ...state.travel, occupied: null } },
           active() ? fight : null,
           intro,
