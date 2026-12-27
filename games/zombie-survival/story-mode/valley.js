@@ -84,17 +84,44 @@ export function landscape({ cols, rows, step, heights, sites, homes, roads, frag
     }
   }
   const links = roads.slice();
-  // Level each building pad, blending back into the surveyed heightfield.
+  // Bucket sites into 64 m cells so pad blending queries only immediate neighbours.
+  const siteBuckets = new Map();
+  for (const s of sites) {
+    const key = Math.floor(s.x / 64) + 256 * Math.floor(s.z / 64);
+    if (!siteBuckets.has(key)) siteBuckets.set(key, []);
+    siteBuckets.get(key).push(s);
+  }
+  // Level each building pad by smooth IDW blend across nearby sites.
+  const smooth = (t) => t * t * (3 - 2 * t);
   function ground(x, z) {
-    // Shallow bypass east of the parking lane, with a gradual return to pad level.
-    const dip = Math.max(0, 1 - Math.abs(x - 983) / 5) * Math.max(0, 1 - Math.abs(z - 975) / 11);
-    const h = elevation(x, z) - dip * 1.3;
-    for (const s of sites) {
-      if (Math.abs(s.x - x) > 24 || Math.abs(s.z - z) > 24) continue;
-      const r = Math.hypot(s.x - x, s.z - z);
-      if (r < 24) return s.y + (h - s.y) * clamp((r - 14) / 10, 1);
-    }
-    return h;
+    // Shallow bypass east of the parking lane, with a smooth C1 return to pad level.
+    const dx = smooth(Math.max(0, 1 - Math.abs(x - 983) / 10));
+    const dz = smooth(Math.max(0, 1 - Math.abs(z - 975) / 16));
+    const h = elevation(x, z) - dx * dz * 0.9;
+    const key = Math.floor(x / 64) + 256 * Math.floor(z / 64);
+    let wSum = 0,
+      ySum = 0,
+      minR = 36;
+    for (let j = -1; j <= 1; j++)
+      for (let i = -1; i <= 1; i++) {
+        const list = siteBuckets.get(key + i + j * 256);
+        if (!list) continue;
+        for (const s of list) {
+          if (Math.abs(s.x - x) >= 36 || Math.abs(s.z - z) >= 36) continue;
+          const r = Math.hypot(s.x - x, s.z - z);
+          if (r < 36) {
+            if (r < 1e-4) return s.y;
+            const t = 1 - smooth(clamp((r - 12) / 24, 1));
+            const w = (t + 1e-6) / (r * r);
+            wSum += w;
+            ySum += w * s.y;
+            if (r < minR) minR = r;
+          }
+        }
+      }
+    if (wSum === 0) return h;
+    const padY = ySum / wSum;
+    return padY + (h - padY) * smooth(clamp((minR - 12) / 24, 1));
   }
   for (const s of sites) {
     if (s.kind !== 'anchor') continue;
@@ -117,11 +144,24 @@ export function landscape({ cols, rows, step, heights, sites, homes, roads, frag
   ]) {
     lanes.push({ x, z, dx, dz, len: Math.hypot(dx, dz), mission: 0 });
   }
-  const onRoad = (x, z) =>
-    lanes.some((l) => {
+  const roadDist = (x, z) => {
+    let min = Infinity;
+    for (const l of lanes) {
       const t = clamp(((x - l.x) * l.dx + (z - l.z) * l.dz) / (l.len * l.len), 1);
-      return Math.hypot(x - l.x - l.dx * t, z - l.z - l.dz * t) < 4;
-    });
+      const d = Math.hypot(x - l.x - l.dx * t, z - l.z - l.dz * t);
+      if (d < min) min = d;
+    }
+    return min;
+  };
+  const onRoad = (x, z, halfWidth = 4) => roadDist(x, z) < halfWidth;
+  // Shared crowned road surface height (6 m asphalt + 1 m shoulders each side).
+  const roadHeight = (x, z) => {
+    const d = roadDist(x, z);
+    const h = ground(x, z);
+    if (d <= 3) return h + 0.08 - 0.06 * (d / 3) * (d / 3);
+    if (d <= 4) return h + 0.02 * (1 - (d - 3));
+    return h;
+  };
   let seed = 71;
   const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   for (const s of sites)
@@ -152,6 +192,32 @@ export function landscape({ cols, rows, step, heights, sites, homes, roads, frag
       });
       walls.push({ x, z, w: rock ? 3 : 0.44, d: rock ? 3 : 0.44 });
     }
+  // Biome-clustered forest canopy groves (item 020) preserving road and escape clearances.
+  for (const [cx, cz, biome, count] of [
+    [1170, 1120, 'mixed', 18],
+    [2550, 4600, 'pine', 16],
+    [1330, 3040, 'karst', 10],
+  ]) {
+    for (let i = 0; i < count; i++) {
+      const a = rand() * Math.PI * 2;
+      const r = 10 + rand() * 58;
+      const x = cx + r * Math.cos(a);
+      const z = cz + r * Math.sin(a);
+      if (
+        x < 0 ||
+        z < 0 ||
+        x > width ||
+        z > depth ||
+        onRoad(x, z, 5.5) ||
+        sites.some((q) => Math.hypot(q.x - x, q.z - z) < 14) ||
+        trees.some((t) => Math.hypot(t.x - x, t.z - z) < 4.5)
+      )
+        continue;
+      const type = biome === 'pine' ? 'pine' : rand() < (biome === 'karst' ? 0.35 : 0.55) ? 'pine' : 'birch';
+      trees.push({ x, z, y: ground(x, z), type, size: 0.68 + rand() * 0.45, angle: a });
+      walls.push({ x, z, w: 0.44, d: 0.44 });
+    }
+  }
   // Leave both sides of the garden line and the attic access clear.
   walls.push({ x: 1680, z: 1398, w: 5, d: 4 });
   for (const [x, z] of [
@@ -206,7 +272,23 @@ export function landscape({ cols, rows, step, heights, sites, homes, roads, frag
     const s = byId.get(f.anchor);
     Object.assign(f, { x: s.x, z: s.z - 12, y: s.y });
   }
-  return { sites, byId, ground, blocked, move, trees, lanes, onRoad, fragments };
+  return {
+    sites,
+    byId,
+    ground,
+    elevation,
+    roadHeight,
+    roadDist,
+    blocked,
+    move,
+    trees,
+    walls,
+    lanes,
+    onRoad,
+    fragments,
+    width,
+    depth,
+  };
 }
 
 // North-up local road map. Show nearby fragments only inside the atlas hint radius.
@@ -833,7 +915,11 @@ export async function openWalk(canvas, data, report, host) {
         const x = p.x - near.x,
           z = p.z - near.z;
         const inside = near.room && Math.abs(x) < near.w / 2 && Math.abs(z) < near.d / 2;
-        let ground = inside ? near.y + near.floor : world.ground(p.x, p.z);
+        let ground = inside
+          ? near.y + near.floor
+          : driving()
+            ? world.roadHeight(p.x, p.z)
+            : world.ground(p.x, p.z);
         if (near === deni && inside) {
           if (p.upstairs) ground = near.y + 3.05;
           else if (p.stairs && Math.abs(x - 2.15) < 0.59 && z >= -1.35 && z <= 2.7)

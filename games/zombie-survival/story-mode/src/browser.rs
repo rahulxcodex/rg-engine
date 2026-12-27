@@ -788,6 +788,7 @@ impl Clinic {
             "fragments": v.fragments.collected,
             "mission": mission,
             "cottage": v.cottage_i4,
+            "world_deltas": v.world_deltas,
         })
         .to_string()
     }
@@ -941,6 +942,70 @@ impl Clinic {
         serde_json::json!({
             "homes": homes,"fragments":fragments,"roads":roads,
             "step": step, "cols": cols, "rows": rows, "heights": heights, "sites": sites
+        })
+        .to_string()
+    }
+
+    /// Applies a persistent Phase 02 world delta (corpse, moved item, broken surface, interactable).
+    pub fn world_delta_apply(&mut self, id: &str, delta_json: &str) -> bool {
+        let Ok(delta) = serde_json::from_str::<systems::world_p02::WorldDelta>(delta_json) else {
+            return false;
+        };
+        self.0.valley.world_deltas.apply(id, delta)
+    }
+
+    /// Uses a tagged interactive object (drawer/switch/door/loot) exactly once through reload.
+    pub fn world_delta_use_once(&mut self, id: &str, tag: &str) -> bool {
+        use systems::world_p02::InteractableTag;
+        let kind = match tag {
+            "drawer" => InteractableTag::Drawer,
+            "switch" => InteractableTag::Switch,
+            "door" => InteractableTag::Door,
+            "loot" => InteractableTag::LootSocket,
+            _ => return false,
+        };
+        self.0.valley.world_deltas.use_once(id, kind)
+    }
+
+    /// Advances a destructible surface (glass/fence/furniture) and returns the new state name.
+    pub fn world_delta_damage_surface(
+        &mut self,
+        id: &str,
+        material: &str,
+        high_force: bool,
+        opening_w_m: f64,
+        opening_h_m: f64,
+    ) -> String {
+        use systems::world_p02::BreakableMaterial;
+        let mat = match material {
+            "glass" => BreakableMaterial::Glass,
+            "fence" => BreakableMaterial::Fence,
+            "furniture" => BreakableMaterial::Furniture,
+            _ => return String::new(),
+        };
+        self.0
+            .valley
+            .world_deltas
+            .damage_surface(id, mat, high_force, opening_w_m, opening_h_m)
+            .map(|s| format!("{s:?}"))
+            .unwrap_or_default()
+    }
+
+    /// Returns the deterministic hash of persisted world deltas (excluding wall-clock/render data).
+    pub fn world_delta_hash(&self) -> String {
+        self.0.valley.world_deltas.state_hash()
+    }
+
+    /// Returns the unified 768-cell (250 m) manifest metadata for streaming art and collision together.
+    pub fn world_cell_manifest(&self) -> String {
+        let cells = systems::world_p02::build_cell_manifest();
+        let max_border_err_m = systems::world_p02::max_cell_border_height_error_m(&cells);
+        serde_json::json!({
+            "cell_size_m": valley::streaming::SECTOR_SIZE_M,
+            "cols": valley::streaming::SECTOR_COLS,
+            "rows": valley::streaming::SECTOR_ROWS,
+            "max_border_err_m": max_border_err_m,
+            "cells": cells,
         })
         .to_string()
     }

@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "phase": "P02",
+  "routine_seeds": [11, 29, 47],
+  "held_out_seeds": [9011, 9029, 9047],
+  "fixtures": {
+    "R1": {
+      "name": "West Road",
+      "spawn": { "x": 944, "z": 964, "yaw": 0 },
+      "camera_fov_deg": 64,
+      "weather": "overcast",
+      "time_of_day": "noon",
+      "bookmarks": [
+        { "id": "wr_spawn", "x": 944, "z": 964, "yaw": 0.45, "pitch": 0.0, "desc": "West Road spawn toward car and clinic" },
+        { "id": "wr_car", "x": 940.5, "z": 979, "yaw": 1.57, "pitch": -0.08, "desc": "Hatchback side approach" },
+        { "id": "wr_clinic_south", "x": 959, "z": 940, "yaw": 0.0, "pitch": 0.02, "desc": "Clinic south entrance 20m approach" },
+        { "id": "wr_clinic_north", "x": 959, "z": 979, "yaw": 3.14159, "pitch": 0.02, "desc": "Clinic north entrance 20m approach" },
+        { "id": "wr_dip", "x": 983, "z": 975, "yaw": 0.0, "pitch": -0.15, "desc": "Drainage dip east of parking spur" }
+      ]
+    },
+    "R2": {
+      "name": "Clinic",
+      "spawn": { "x": 959, "z": 959, "yaw": 0 },
+      "bookmarks": [
+        { "id": "cl_interior_s", "x": 959, "z": 955, "yaw": 0.0, "pitch": 0.0, "desc": "Clinic south interior entry" },
+        { "id": "cl_interior_n", "x": 959, "z": 963, "yaw": 3.14159, "pitch": 0.0, "desc": "Clinic north interior exit" },
+        { "id": "cl_floor_grass", "x": 959, "z": 959, "yaw": 0.0, "pitch": -0.8, "desc": "Clinic floor grass exclusion check" }
+      ]
+    },
+    "R3": {
+      "name": "Crossing",
+      "spawn": { "x": 1000, "z": 1000, "yaw": 0 },
+      "bookmarks": [
+        { "id": "cr_pad", "x": 1000, "z": 980, "yaw": 0.0, "pitch": 0.02, "desc": "Sector 07 pad approach" },
+        { "id": "cr_junction", "x": 987, "z": 1013, "yaw": 1.07, "pitch": -0.05, "desc": "Garden line start road turnoff" }
+      ]
+    },
+    "R4": {
+      "name": "Gardens",
+      "spawn": { "x": 1690, "z": 1400, "yaw": 0 },
+      "bookmarks": [
+        { "id": "ga_i4_approach", "x": 1690, "z": 1378, "yaw": 0.0, "pitch": 0.02, "desc": "I4 line cottages 20m approach" },
+        { "id": "ga_i01_porch", "x": 1626, "z": 1316, "yaw": 0.0, "pitch": 0.02, "desc": "Deni cottage I01 20m approach" },
+        { "id": "ga_i01_interior", "x": 1626, "z": 1333, "yaw": 0.0, "pitch": 0.0, "desc": "Deni cottage ground interior" },
+        { "id": "ga_i01_upstairs", "x": 1626, "z": 1338, "yaw": 3.14159, "pitch": 0.0, "desc": "Deni cottage upstairs" }
+      ]
+    },
+    "HORIZON": {
+      "name": "Five high-point horizon sweeps",
+      "points": [
+        { "id": "A3", "x": 920, "z": 5280 },
+        { "id": "B2", "x": 2600, "z": 4540 },
+        { "id": "D1", "x": 6330, "z": 5320 },
+        { "id": "E2", "x": 1410, "z": 3140 },
+        { "id": "F4", "x": 2310, "z": 2940 }
+      ]
+    },
+    "TRANSECTS": {
+      "name": "Three 100 m biome forest transects",
+      "lines": [
+        { "id": "t_pine_B", "x0": 2500, "z0": 4600, "x1": 2600, "z1": 4600 },
+        { "id": "t_mixed_I", "x0": 1120, "z0": 1120, "x1": 1220, "z1": 1120 },
+        { "id": "t_karst_E", "x0": 1280, "z0": 3040, "x1": 1380, "z1": 3040 }
+      ]
+    }
+  }
+}
