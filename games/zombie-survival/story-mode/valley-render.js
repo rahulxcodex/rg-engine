@@ -2,6 +2,8 @@
 import { booth } from './booth.js';
 import { stage } from './staging.js';
 import { attachWorldP02 } from './world-p02.js';
+import { sampleCameraOffsets } from './movement-p03.js';
+import { createHandlingController, createRecoilState } from './combat-p04.js';
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
@@ -371,6 +373,13 @@ export async function renderer(canvas, world) {
   weaponScene.add(gun, key, new T.HemisphereLight(0xe7f2ff, 0xb1b1ab, 1.8));
   const updateStage = stage(scene, world, art, clips);
   const p02 = attachWorldP02(scene, world, textures, low);
+  const noBob = new URLSearchParams(globalThis.location?.search ?? '').has('nobob');
+  const camCfg = noBob
+    ? { bobEnabled: false, bobScale: 0, breathScale: 0, impulseScale: 0 }
+    : { bobEnabled: true, bobScale: 1, breathScale: 1, impulseScale: 1 };
+  const recoilRig = createRecoilState(0.25, 0.15);
+  const handlingRig = createHandlingController(0.22);
+  let lastShotTick = -1;
   return (p, height, state, encounter, intro) => {
     if (encounter && !state.travel.opening.dispatch_seen) return dispatch(renderer, intro);
     updateStage(p, encounter, state.travel.opening);
@@ -404,24 +413,34 @@ export async function renderer(canvas, world) {
         (m.visible = !(encounter && i === 0) && !state.fragments.includes(world.fragments[i].index)),
     );
     const back = occupied === null ? 0 : 6.8;
+    const camOff =
+      back === 0
+        ? sampleCameraOffsets(encounter?.ticks ?? 0, p.speed ?? 0, p.landingImpulse ?? 0, camCfg)
+        : { yM: 0, rollRad: 0, pitchRad: 0 };
     camera.position.set(
       p.x - back * Math.sin(p.yaw),
-      height + (back ? 2.4 : 0),
+      height + (back ? 2.4 : camOff.yM),
       -p.z + back * Math.cos(p.yaw),
     );
-    camera.rotation.set(back ? -0.32 : p.pitch, -p.yaw, 0, 'YXZ');
+    camera.rotation.set(back ? -0.32 : p.pitch + camOff.pitchRad, -p.yaw, back ? 0 : camOff.rollRad, 'YXZ');
     sun.target.position.set(p.x, height, -p.z);
     sun.position.copy(sun.target.position).add(new T.Vector3(-36, 57, 26));
     renderer.render(scene, camera);
     if (encounter && state.travel.opening.step > 0) {
-      const recoil = encounter.shot / 6;
+      if (encounter.shot === 6 && encounter.ticks !== lastShotTick) {
+        lastShotTick = encounter.ticks;
+        recoilRig.applyShot(0.095, 0.012, encounter.ticks, 1.0);
+      }
+      recoilRig.tick();
+      handlingRig.requestState(encounter.reload > 0 ? 'Reloading' : 'Ready');
+      handlingRig.tick();
       const reload = Math.sin((encounter.reload * Math.PI) / 96);
       gun.position.set(
         0.204,
         -0.21 - reload * 0.12 + Math.sin(encounter.ticks * 0.04) * 0.003,
-        -0.33 + recoil * 0.05,
+        -0.33 + recoilRig.weaponKickRad * 0.5,
       );
-      gun.rotation.set(0.095 + recoil * 0.095, 0.18, -reload * 0.7);
+      gun.rotation.set(0.095 + recoilRig.weaponKickRad, 0.18 + recoilRig.weaponYawRad, -reload * 0.7);
       renderer.autoClear = false;
       renderer.clearDepth();
       renderer.render(weaponScene, weaponCamera);

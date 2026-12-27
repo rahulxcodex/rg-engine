@@ -10,6 +10,9 @@ import path from 'node:path';
 import { execSync } from 'node:child_process';
 
 export const PHASE_02_IDS = Array.from({ length: 15 }, (_, i) => String(16 + i).padStart(3, '0'));
+export const PHASE_03_IDS = Array.from({ length: 12 }, (_, i) => String(31 + i).padStart(3, '0'));
+export const PHASE_04_IDS = Array.from({ length: 15 }, (_, i) => String(43 + i).padStart(3, '0'));
+export const ALL_PHASE_IDS = [...PHASE_02_IDS, ...PHASE_03_IDS, ...PHASE_04_IDS];
 
 const REQUIRED_FIELDS = [
   'phase', 'item', 'status', 'commit', 'profile', 'host', 'fixture', 'seed',
