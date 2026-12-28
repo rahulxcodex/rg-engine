@@ -10,8 +10,11 @@ scene.background = new T.Color(0x28372e);
 camera.position.set(0, 13, 15);
 camera.lookAt(0, 0, 0);
 function resize() {
-  renderer.setSize(innerWidth, innerHeight);
-  camera.aspect = innerWidth / innerHeight;
+  const width = Math.max(1,innerWidth-document.querySelector('aside').offsetWidth);
+  renderer.setSize(width, innerHeight);
+  camera.aspect = width / innerHeight;
+  const scale = Math.max(1, .95/camera.aspect);
+  camera.position.set(0,13*scale,15*scale);
   camera.updateProjectionMatrix();
 }
 window.onresize = resize;
