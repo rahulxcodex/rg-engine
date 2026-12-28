@@ -119,7 +119,7 @@ export function sound(s, pos, radius) {
       w.memory = 720;
     }
 }
-export function combat(s, p, key, solid, unlocked) {
+export function combat(s, p, key, solid, unlocked, eyeHeightM = 1.6) {
   if (s.hp <= 0 || s.reload || s.cooldown) return;
   const fx = getTransient(s);
   if (key === 'KeyR') {
@@ -147,7 +147,7 @@ export function combat(s, p, key, solid, unlocked) {
         };
       })()
     : null;
-  const shotOrigin = shot ? { x: p.x, y: 1.6 - AR30_SIGHT_HEIGHT_M, z: p.z } : null;
+  const shotOrigin = shot ? { x: p.x, y: eyeHeightM - AR30_SIGHT_HEIGHT_M, z: p.z } : null;
   const ballisticAt = (distM) => {
     if (!shot || distM <= 0) return null;
     const hit = sweepBallisticToDistance(shotOrigin, shotVelocity, distM, 4);

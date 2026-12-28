@@ -782,7 +782,7 @@ export async function openWalk(canvas, data, report, host) {
       if (paused) return;
       if (e.code === 'KeyE' || e.code === 'KeyQ') actions.children[e.code === 'KeyQ' ? 1 : 0]?.click();
       else if (!dispatching()) {
-        message.textContent = combat(fight, p, e.code, solid, state.fragments.includes(1)) ?? '';
+        message.textContent = combat(fight, p, e.code, solid, state.fragments.includes(1), posture.eyeHeightM + jump.yM) ?? '';
         if (fight.shot === 6) audio.play('shot');
         else if (fight.reload === 96) audio.play('reload');
         else if (fight.cooldown === 48) audio.play('metal');
@@ -831,10 +831,16 @@ export async function openWalk(canvas, data, report, host) {
   canvas.onpointerdown = (e) => {
     canvas.focus();
     canvas.setPointerCapture(e.pointerId);
-    if (e.button === 2 && !driving()) p.ads = true;
   };
-  canvas.onpointerup = (e) => {
+  // Mouse events report each button change even while another button is down.
+  canvas.onmousedown = (e) => {
+    if (e.button === 2 && active() && !paused && !dispatching() && !driving()) p.ads = true;
+  };
+  canvas.onmouseup = (e) => {
     if (e.button === 2) p.ads = false;
+  };
+  canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = () => {
+    p.ads = false;
   };
   canvas.onpointermove = (e) => {
     if (paused || dispatching()) return;
@@ -986,7 +992,7 @@ export async function openWalk(canvas, data, report, host) {
             ground += (2.73 * (z + 1.35)) / 4.05;
         }
         lastDraw = renderTicks;
-        lastHeight = ground + (active() && fight.crawl ? 0.78 : posture.eyeHeightM) + jump.yM;
+        lastHeight = ground + posture.eyeHeightM + jump.yM;
         draw(
           p,
           lastHeight,

@@ -596,8 +596,8 @@ export function attachWorldP02(scene, world, textures, low, seed = 11) {
   scene.add(overlayGroup);
 
   function applyWorldDeltas(worldDeltas) {
-    const entries = worldDeltas?.entries;
-    if (!entries) return;
+    // A fresh game or a legacy save may have no delta log.
+    const entries = worldDeltas?.entries ?? {};
     for (const [id, meshSet] of breakMeshes.entries()) {
       const rec = entries[id]?.BrokenSurface;
       const state = rec?.state ?? 'Intact';

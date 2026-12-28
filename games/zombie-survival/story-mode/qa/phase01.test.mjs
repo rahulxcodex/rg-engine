@@ -186,3 +186,30 @@ test('shadow cascades refit when the camera zooms and return to the original fit
   assert.ok(widths[1] < widths[0]);
   assert.equal(widths[2], widths[0]);
 });
+
+test('shots use the current camera pose before the next render', () => {
+  const scene = new T.Scene();
+  const camera = new T.PerspectiveCamera();
+  const wall = new T.Mesh(new T.BoxGeometry(2, 2, 0.2), new T.MeshStandardMaterial());
+  wall.position.set(5, 0, -2);
+  scene.add(wall);
+  const fx = effects(scene, camera, { sites: [], ground: () => 0 });
+  camera.position.x = 5;
+  fx.fire(1);
+  assert.equal(wall.children.length, 1);
+});
+
+test('multi-material impacts use the struck face and ignore invisible surfaces', () => {
+  const scene = new T.Scene();
+  const materials = Array.from({ length: 6 }, () => new T.MeshStandardMaterial());
+  materials[4].metalness = 1;
+  const wall = new T.Mesh(new T.BoxGeometry(3, 3, 0.2), materials);
+  wall.position.z = -2;
+  scene.add(wall);
+  const fx = effects(scene, new T.PerspectiveCamera(), { sites: [], ground: () => 0 });
+  fx.fire(1);
+  assert.equal(wall.children[0].userData.surface, 'metal');
+  materials[4].visible = false;
+  fx.fire(2);
+  assert.equal(wall.children.length, 1);
+});

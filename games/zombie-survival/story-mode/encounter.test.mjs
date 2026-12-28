@@ -70,3 +70,13 @@ test('phone needs two different returns and speaker tests survive a reload', () 
   assert.equal(inspectLine(restored, 'west', false), '');
   assert.ok(inspectLine(restored, 'east', false));
 });
+
+test('a level shot clears a nearby walker while airborne but hits when crouched', () => {
+  for (const height of [1.05, 2.4]) {
+    const { s, p, w } = setup();
+    s.walkers = [w];
+    const hp = w.hp;
+    combat(s, p, 'KeyF', open, false, height);
+    assert.equal(w.hp < hp, height === 1.05);
+  }
+});

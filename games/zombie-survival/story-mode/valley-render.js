@@ -434,7 +434,7 @@ export async function renderer(canvas, world) {
   const handlingRig = createHandlingController(0.22);
   const opticZeroPitch = opticZeroPitchBallisticRad(0.06, 50, 850);
   let adsWeight = 0;
-  let lastShotTick = -1;
+  let lastViewTick;
   let lastMuzzle;
   return (p, height, state, encounter, intro, seconds = 0, combatEffect = null) => {
     if (encounter) streamWeapon();
@@ -442,7 +442,10 @@ export async function renderer(canvas, world) {
     updateStage(p, encounter, state.travel.opening);
     const { occupied, parked } = state.travel;
     updateTerrain(p);
-    p02.update(p, height, state, encounter?.ticks ?? 0);
+    const viewTick = Math.round(seconds * 60);
+    const elapsedTicks = lastViewTick === undefined ? 1 : Math.max(0, viewTick - lastViewTick);
+    lastViewTick = viewTick;
+    p02.update(p, height, state, viewTick);
     for (const model of buildings)
       model.visible = Math.hypot(model.position.x - p.x, -model.position.z - p.z) < (low ? 130 : 360);
     for (let i = 0; i < groves.length; i++) {
@@ -470,7 +473,7 @@ export async function renderer(canvas, world) {
     );
     const back = occupied === null ? 0 : 6.8;
     const adsTarget = back === 0 && encounter && p.ads ? 1 : 0;
-    adsWeight += (adsTarget - adsWeight) * 0.22;
+    adsWeight += (adsTarget - adsWeight) * (1 - 0.78 ** elapsedTicks);
     if (Math.abs(adsWeight - adsTarget) < 0.002) adsWeight = adsTarget;
     const targetFov = blendAds(HIP_FOV_DEG, ADS_FOV_DEG, adsWeight);
     if (Math.abs(camera.fov - targetFov) > 0.01) {
@@ -479,7 +482,7 @@ export async function renderer(canvas, world) {
     }
     const camOff =
       back === 0
-        ? sampleCameraOffsets(encounter?.ticks ?? 0, p.speed ?? 0, p.landingImpulse ?? 0, camCfg)
+        ? sampleCameraOffsets(viewTick, p.speed ?? 0, p.landingImpulse ?? 0, camCfg)
         : { yM: 0, rollRad: 0, pitchRad: 0 };
     camera.position.set(
       p.x - back * Math.sin(p.yaw),
@@ -488,7 +491,6 @@ export async function renderer(canvas, world) {
     );
     camera.rotation.set(back ? -0.32 : p.pitch + camOff.pitchRad, -p.yaw, back ? 0 : camOff.rollRad, 'YXZ');
     const weather = sky.update(seconds, actors);
-    p02.grassUniforms.uTime.value = seconds;
     key.intensity = 0.9 + 1.2 * weather.day;
     // The unbundled encounter owns the transient WeakMap. Use its event identity
     // so a shot survives skipped render frames without being emitted twice.
@@ -500,12 +502,17 @@ export async function renderer(canvas, world) {
     reflections(weather.day);
     drawWorld(weather);
     if (encounter && state.travel.opening.step > 0) {
+      // Advance skipped simulation steps before applying a newly observed shot.
+      for (let i = 1; i < Math.min(elapsedTicks, 60); i++) {
+        recoilRig.tick();
+        handlingRig.tick();
+      }
       if (fired) {
         recoilRig.applyShot(0.095, 0.012, encounter.ticks, 1.0);
       }
-      recoilRig.tick();
+      if (elapsedTicks) recoilRig.tick();
       handlingRig.requestState(encounter.reload > 0 ? 'Reloading' : 'Ready');
-      handlingRig.tick();
+      if (elapsedTicks) handlingRig.tick();
       const reload = Math.sin((encounter.reload * Math.PI) / 96);
       gun.position.set(
         blendAds(0.204, 0.0, adsWeight),
