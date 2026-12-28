@@ -1,0 +1,117 @@
+{
+  "asset": "ART13_I5_Garden_Pump",
+  "blend": "blender/masters/phase07_buildings/ART13_I5_Garden_Pump.blend",
+  "glb": "blender/exports/phase07_buildings/ART13_I5_Garden_Pump.glb",
+  "lod0_tris": 6156,
+  "validation_mesh": {
+    "check": "validate_mesh",
+    "pass": true,
+    "mesh_count": 5,
+    "total_lod0_tris": 6156,
+    "issues": [],
+    "details": [
+      {
+        "name": "ART13_GardenPump_Exterior_Shell",
+        "eval_tris": 5508,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "ART13_GardenPump_Signage",
+        "eval_tris": 12,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "ART13_GardenPump_Interior_Furnishings",
+        "eval_tris": 460,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "ART13_Pump_Handle",
+        "eval_tris": 88,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "ART13_Cabinet_Door",
+        "eval_tris": 88,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      }
+    ]
+  },
+  "validation_textures": {
+    "check": "validate_textures",
+    "pass": true,
+    "meshes_without_uv": [],
+    "image_backed_materials": 18,
+    "procedural_only_materials": [],
+    "missing_images": [],
+    "issues": []
+  },
+  "validation_rig": {
+    "check": "validate_rig",
+    "pass": true,
+    "armature_count": 1,
+    "rigs": [
+      {
+        "name": "ART13_Pump_Rig",
+        "bones": 3,
+        "unweighted": 0,
+        "over_4_weights": 0,
+        "actions": [
+          {
+            "name": "ART13_Cabinet_Open",
+            "fcurves": 3,
+            "frames": [
+              1.0,
+              36.0
+            ]
+          },
+          {
+            "name": "ART13_Pump_Stroke",
+            "fcurves": 3,
+            "frames": [
+              1.0,
+              40.0
+            ]
+          }
+        ]
+      }
+    ],
+    "issues": []
+  },
+  "validation_export": {
+    "check": "validate_export",
+    "pass": true,
+    "file": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/phase07_buildings/ART13_I5_Garden_Pump.glb",
+    "size_kb": 24068.6,
+    "mesh_objects": 6,
+    "triangles": 6216,
+    "armatures": 1,
+    "images_embedded": 28,
+    "actions_count": 2,
+    "actions": [
+      "ART13_Cabinet_Open",
+      "ART13_Pump_Stroke"
+    ],
+    "issues": []
+  }
+}

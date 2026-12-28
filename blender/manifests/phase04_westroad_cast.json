@@ -2,34 +2,40 @@
   {
     "id": "P4_Inez",
     "glb": "blender/exports/phase04/P4_Inez.glb",
-    "tris": 93956,
+    "height_m": 1.61,
+    "size_mb": 14.07,
     "clips": [
       "P4_Inez_Idle",
       "P4_Inez_Walk",
       "P4_Inez_Talk_Gesture"
     ],
-    "size_mb": 14.99
+    "morphs": 10,
+    "bones": 53
   },
   {
     "id": "P4_Deni",
     "glb": "blender/exports/phase04/P4_Deni.glb",
-    "tris": 59050,
+    "height_m": 1.75,
+    "size_mb": 13.53,
     "clips": [
       "P4_Deni_Idle",
       "P4_Deni_Walk",
       "P4_Deni_Talk_Gesture"
     ],
-    "size_mb": 14.46
+    "morphs": 10,
+    "bones": 53
   },
   {
     "id": "P4_LadderWorker",
     "glb": "blender/exports/phase04/P4_LadderWorker.glb",
-    "tris": 54642,
+    "height_m": 1.78,
+    "size_mb": 15.02,
     "clips": [
       "P4_LadderWorker_Idle",
       "P4_LadderWorker_Walk",
       "P4_LadderWorker_Talk_Gesture"
     ],
-    "size_mb": 13.39
+    "morphs": 10,
+    "bones": 53
   }
 ]
