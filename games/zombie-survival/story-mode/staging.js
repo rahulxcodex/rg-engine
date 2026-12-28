@@ -1,3 +1,5 @@
+import { fitCast } from './cast-p06.js';
+import { castPositions } from './people-p06.js';
 import { dress, animate } from './body-p05.js';
 import * as T from 'three';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
@@ -244,7 +246,7 @@ export function stage(scene, world, art, clips, actors = []) {
     });
     return bones;
   });
-  const bag = box(people[0], 0.36, 0.76, 0, 0.14, 0.35, 0.43, cream);
+  const faces = people.map(fitCast);
   const crowd = [];
   const smoke = new T.Mesh(
     new T.SphereGeometry(4, 20, 12),
@@ -288,20 +290,15 @@ export function stage(scene, world, art, clips, actors = []) {
       (w, j) =>
         (w.position.y = i > 12 + j && !opening.choices.includes('window' + (j + 1)) ? 2.25 : 0.54),
     );
-    const cast = [
-      s.escort ?? { x: 954, z: 961 },
-      i < 15 ? { x: 988, z: 1005 } : opening.stranded ? { x: 1679, z: 1397 } : { x: 1676, z: 1398 },
-      ladder,
-    ];
-    bag.visible = i >= 6;
+    const cast = castPositions(s, opening, ladder);
     people.forEach((m, j) => {
       m.visible = distance(p, cast[j]) < 55 && (j !== 2 || i >= 15);
       if (!m.visible) return;
-      const moving =
-        j === 0 &&
-        i >= 6 &&
-        i <= 8 &&
-        Math.hypot(m.position.x - cast[j].x, m.position.z + cast[j].z) > 0.002;
+      const moving = j === 0 && s.moving;
+      const fear = s.mood?.[j]?.fear ?? 0;
+      const cue = !s.hurt && s.cues?.[0];
+      const reach = j === 0 && cue?.id === 'hatch' ? Math.sin(Math.PI * Math.min(1,cue.cursor/90)) : 0;
+      const gesture = j === 0 && s.signal ? Math.sin(Math.PI*s.signal/60) : 0;
       const swing = moving ? Math.sin(s.ticks * 0.22) : 0;
       const tilt = (name, angle) => {
         const joint = joints[j][name];
@@ -310,15 +307,19 @@ export function stage(scene, world, art, clips, actors = []) {
         joint.bone.rotateX(angle);
       };
       tilt('Head', 0.05 * Math.sin(s.ticks * 0.045 + j));
-      tilt('Chest', 0.02 * Math.cos(s.ticks * 0.037 + j));
+      tilt('Chest', fear * 0.16 + 0.02 * Math.cos(s.ticks * 0.037 + j));
       tilt('Thigh_L', swing * 0.47);
       tilt('Thigh_R', -swing * 0.47);
       tilt('Shin_L', Math.max(0, -swing) * 0.42);
       tilt('Shin_R', Math.max(0, swing) * 0.42);
-      tilt('UpperArm_L', j === 2 ? 1.5 : -swing * 0.26);
-      tilt('UpperArm_R', j === 2 ? 1.3 : j === 1 ? 0.44 : 0.07);
+      tilt('UpperArm_L', j === 2 ? 1.5 : -swing * 0.26 + gesture + reach * 0.8);
+      tilt('UpperArm_R', j === 2 ? 1.3 : j === 1 ? 0.44 : i >= 6 ? 0.19 : 0.07);
       at(m, cast[j], j === 2 ? 1.8 : j === 1 && opening.stranded ? 3 : 0);
-      m.rotation.y = Math.atan2(p.x - cast[j].x, cast[j].z - p.z);
+      const desired = moving && Number.isFinite(s.heading) ? s.heading : Math.atan2(p.x - cast[j].x, cast[j].z - p.z);
+      const delta = desired - m.rotation.y;
+      const turn = Math.atan2(Math.sin(delta),Math.cos(delta));
+      m.rotation.y += Math.max(-dt*4, Math.min(dt*4, turn));
+      faces[j](s,i,turn);
     });
     s.walkers.forEach((w, j) => {
       if (!crowd[j]) {

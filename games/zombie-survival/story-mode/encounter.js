@@ -1,3 +1,4 @@
+import { restorePeople } from './people-p06.js';
 import { spawn, advance, hear, bins, impact, mobility, waypoint } from './infected-p05.js';
 // Metres, north positive. All countdowns use 60 Hz simulation ticks.
 import {
@@ -100,7 +101,7 @@ export function restoreEncounter(data) {
     )
   )
     return fresh;
-  return data;
+  return restorePeople(data);
 }
 export function clear(a, b, solid) {
   const n = Math.ceil(distance(a, b) * 5);

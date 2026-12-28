@@ -1,4 +1,5 @@
-import { inspectLine, encounter, restoreEncounter, combat, tick, sound, clear, getLastCombatEffect } from './encounter.js';
+import { issue, orders, enqueue, follow, advancePeople, castPositions } from './people-p06.js';
+import { ladder, inspectLine, encounter, restoreEncounter, combat, tick, sound, clear, getLastCombatEffect } from './encounter.js';
 import { soundscape } from './soundscape.js';
 import { dispatch } from './dispatch.js';
 import {
@@ -337,6 +338,11 @@ function drawMap(canvas, world, p, state, target, fight) {
         ctx.fillStyle = w.windup ? 'white' : '#ed7054';
         ctx.fillRect(x(w) - 2, y(w) - 2, 4, 4);
       }
+    if (fight.rally && fight.order !== 'Come') {
+      ctx.fillStyle = '#80ffdd';
+      ctx.fillRect(x(fight.rally)-3, y(fight.rally)-3, 6, 6);
+      ctx.fillText('Inez', x(fight.rally)+5, y(fight.rally));
+    }
     if (fight.pulse) {
       ctx.strokeStyle = '#ffda83';
       ctx.beginPath();
@@ -412,7 +418,6 @@ export async function openWalk(canvas, data, report, host) {
   let fight = restoreEncounter(state.travel.opening.encounter),
     paused = false,
     intro = 0,
-    captionUntil = 0,
     crouched = false;
   const stamina = { value: 100, exhausted: false, delayTicks: 0 };
   const posture = { posture: 'stand', capsuleHeightM: STAND_HEIGHT_M, eyeHeightM: STAND_EYE_M };
@@ -430,7 +435,6 @@ export async function openWalk(canvas, data, report, host) {
       fight = restoreEncounter(read().travel.opening.encounter);
       paused = false;
       intro = 0;
-      captionUntil = 0;
       el('caption').textContent = '';
     }
     keys.clear();
@@ -614,25 +618,6 @@ export async function openWalk(canvas, data, report, host) {
       );
     }
   }
-  function follow() {
-    const i = state.travel.opening.step;
-    if (i < 6 || i > 10) return;
-    const q = (fight.escort ??= { x: 954.5, z: 960.5 });
-    // Take both centre doors before following Lev across the forecourt.
-    const path = [
-      { x: 954.5, z: 957.5 },
-      { x: 959, z: 957.5 },
-      { x: 959, z: 966 },
-    ];
-    const next = path[fight.waypoint ?? 0] ?? (i >= 8 ? stops[8] : p);
-    const d = Math.hypot(q.x - next.x, q.z - next.z);
-    if (d < 0.25) {
-      fight.waypoint = (fight.waypoint ?? 0) + 1;
-      return;
-    }
-    if (next === p && d < 2) return;
-    world.move(q, ((next.x - q.x) * 0.076) / d, ((next.z - q.z) * 0.076) / d);
-  }
   function interact(room, q, alt) {
     if (paused || fight.hp <= 0 || distance(q) > 1.85 || !clear(p, q, solid)) return 'Move closer';
     if (q.id === 'car' && alt && fight.rounds === 30 && fight.reserve === 90)
@@ -658,7 +643,11 @@ export async function openWalk(canvas, data, report, host) {
       if (q.id === 'west') for (const w of fight.walkers.slice(7)) w.memory = 0;
     }
     if (q.id === 'band') fight.charge = 100;
-    if (q.id === 'pad') fight.escort = { x: 985, z: 994 };
+    if (q.id === 'pad') {
+      delete fight.order;
+      delete fight.rally;
+      fight.moving = false;
+    }
     audio.play(
       ['car', 'horn', 'garden', 'phone', 'board'].includes(q.id)
         ? 'ring'
@@ -671,8 +660,8 @@ export async function openWalk(canvas, data, report, host) {
         ? '\nLev · Tal? I have your case.\nInez · Linen hatch. Left of the sink.'
         : '';
     const line = (q.line ?? q.label) + response;
-    captionUntil = fight.ticks + Math.max(240, line.length * 4);
-    el('caption').textContent = line;
+    enqueue(fight, q.id, line);
+    el('caption').textContent = fight.cues[0].text;
     if (q.end) queueMicrotask(() => host.autosave?.());
     return q.id === 'loop' ? line : '';
   }
@@ -702,7 +691,7 @@ export async function openWalk(canvas, data, report, host) {
       });
       return;
     }
-    if (fight.ticks >= captionUntil) cap.textContent = '';
+    cap.textContent = fight.hurt ? '' : (fight.cues?.[0]?.text ?? '');
     if (!fight.hp) {
       journal.textContent = 'Overrun · Retry this objective or restore journey';
       button('Regroup [E]', () => {
@@ -734,6 +723,8 @@ export async function openWalk(canvas, data, report, host) {
       '   ' +
       q.label +
       (opening.stranded ? ' · Deni stranded' : '');
+    if (opening.step >= 6 && opening.step <= 8)
+      journal.textContent += ' · Inez [' + (fight.order ?? 'Come') + ']  1 Wait  2 Come  3 Cover door  4 Return';
     if (opening.step === 16)
       journal.textContent +=
         fight.danger > 360 ? ' · Ladder lost' : ' · Ladder risk ' + Math.round(fight.danger / 3.6) + '%';
@@ -767,6 +758,12 @@ export async function openWalk(canvas, data, report, host) {
   canvas.onkeydown = (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     e.stopPropagation();
+    if (active() && !paused && !host.paused() && !e.repeat && fight.hp > 0 &&
+        /^Digit[1-4]$/.test(e.code) && issue(fight, orders[Number(e.code.slice(-1))-1], state.travel.opening.step)) {
+      e.preventDefault();
+      flush();
+      return;
+    }
     if (active() && ['KeyE', 'KeyQ', 'KeyF', 'KeyV', 'KeyR', 'Space', 'KeyP', 'KeyM'].includes(e.code)) {
       e.preventDefault();
       if (e.repeat || host.paused()) return;
@@ -954,7 +951,9 @@ export async function openWalk(canvas, data, report, host) {
           tick(fight, { ...p, crouched }, world, solid, state.travel.opening.step);
           if (fight.walkers.some((w) => w.windup === 48)) audio.play('growl');
           if (fight.hurt === 42) audio.play('grit');
-          follow();
+          const opening = state.travel.opening;
+          follow(fight, opening.step, p, stops[8], world, solid);
+          advancePeople(fight, castPositions(fight, opening, ladder), (a,b) => clear(a,b,solid));
         }
         if (keys.size || speed || !jump.grounded) {
           step();
@@ -1024,6 +1023,7 @@ export async function openWalk(canvas, data, report, host) {
         draw(p, lastHeight, view, null, intro, renderTicks / 60);
       }
     }
+    audio.voice(active() && !paused && !host.paused() && !fight.hurt && fight.hp > 0 ? fight.cues?.[0] : null);
     requestAnimationFrame(frame);
   }
   visit();
