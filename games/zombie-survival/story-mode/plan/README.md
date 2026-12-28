@@ -16,6 +16,10 @@ These are design and production documents. They contain spoilers through the thr
 
 Use the [production tracker](map/Karst-Valley-Tracker.xlsx) for assigned work, asset gaps, mission visits, route checks, homes and test evidence. Its Work tab counts packages by first delivery. A package can continue into later stages.
 
+## Story audio
+
+Use the [Gemini recording plan](audio/README.md) for timed prompts, voice direction, branch placement and the take sheet. Review the [20 edited cues and source boundaries](../assets/audio/README.md) before approving playback.
+
 ## Build the five stages together
 
 Each row pairs one eight-hour act with its map delivery. The side column lists first availability. A job may pay off several stages after it opens.

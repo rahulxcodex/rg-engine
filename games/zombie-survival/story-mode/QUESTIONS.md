@@ -21,3 +21,9 @@ Record any conflict or ambiguity between `Second-Bell-Campaign.md`, `Second-Bell
 ## Q5 · `PA, Lev` speaker label parsing
 - **Observed:** `Second-Bell-Campaign.md` formats PA lines as `PA, Lev`, telephone lines as `Inez, telephone`, radio lines as `Nara, radio`, and acting notes as `Lev, shadowing, low`.
 - **Smallest reversible choice:** `dialogue::parse_speaker_label` extracts `DeliveryChannel::Pa` + speaker `"Lev"` for `"PA, Lev"`, `Radio`/`Telephone` for trailing channel tags, and places remaining comma-separated tokens into `acting_note` (excluded from subtitles).
+
+## Q6 · Story audio timing and unscripted material
+
+- Both source plans referenced in Q1 and Q2 are now present. The uploaded campaign and equipment atlas matched the versions at b6458ef.
+- The supplied MP3 reels lack the three-second separators in the original Gemini brief. Use the [editorial cut sheet](assets/audio/README.md) for the supplied boundaries and provisional 15–20 split. Keep them out of automatic playback until reviewed.
+- The [recording plan](plan/audio/README.md) reserves unwritten lines for later script approval. Treat follower casting, pronunciation outside Ivo’s correction and any unnamed speaker assignments as proposals. Reuse the original PA take at M01D, M35D and M39A.
