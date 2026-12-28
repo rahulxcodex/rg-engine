@@ -24,7 +24,7 @@
     "unit": "m",
     "target": 0.01,
     "comparator": "<=",
-    "observed": 3.17e-7,
+    "observed": 3.17e-07,
     "sample_count": 768,
     "checks": [
       true,
@@ -2987,5 +2987,593 @@
     "reviewer": null,
     "score": 3,
     "next_action": "Complete outstanding checks in phase05-infected.md and obtain independent verification."
+  },
+  {
+    "phase": "P06",
+    "item": "073",
+    "status": "UNVERIFIED",
+    "commit": "22f3ad7",
+    "profile": "Linux CPU",
+    "host": "Codex Cloud",
+    "fixture": "Character models",
+    "seed": 0,
+    "tools": [
+      "Node 24.22.3",
+      "Blender 4.3.2"
+    ],
+    "commands": [
+      "node --test qa/phase06.test.mjs",
+      "node qa/cast_p06.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "94c61e9 West Road opening",
+    "metric": "Character models",
+    "unit": "acceptance criteria",
+    "target": "4 of 5 reviewers identify each principal without labels.",
+    "observed": null,
+    "sample_count": 0,
+    "checks": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../audits/phase06-people.md",
+      "phase06.test.mjs",
+      "cast_p06.mjs"
+    ],
+    "defects": [],
+    "attempts": [
+      "See phase06-people.md for fixture scope"
+    ],
+    "reviewer": null,
+    "score": 0,
+    "next_action": "4 of 5 reviewers identify each principal without labels."
+  },
+  {
+    "phase": "P06",
+    "item": "074",
+    "status": "UNVERIFIED",
+    "commit": "22f3ad7",
+    "profile": "Linux CPU",
+    "host": "Codex Cloud",
+    "fixture": "Facial motion",
+    "seed": 0,
+    "tools": [
+      "Node 24.22.3",
+      "Blender 4.3.2"
+    ],
+    "commands": [
+      "node --test qa/phase06.test.mjs",
+      "node qa/cast_p06.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "94c61e9 West Road opening",
+    "metric": "Facial motion",
+    "unit": "acceptance criteria",
+    "target": "No eye penetration in 20 gaze changes, ≥80% expression recognition.",
+    "observed": null,
+    "sample_count": 0,
+    "checks": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../audits/phase06-people.md",
+      "phase06.test.mjs",
+      "cast_p06.mjs"
+    ],
+    "defects": [],
+    "attempts": [
+      "See phase06-people.md for fixture scope"
+    ],
+    "reviewer": null,
+    "score": 0,
+    "next_action": "No eye penetration in 20 gaze changes, ≥80% expression recognition."
+  },
+  {
+    "phase": "P06",
+    "item": "075",
+    "status": "BLOCKED",
+    "commit": "22f3ad7",
+    "profile": "Linux CPU",
+    "host": "Codex Cloud",
+    "fixture": "Lip sync",
+    "seed": 0,
+    "tools": [
+      "Node 24.22.3",
+      "Blender 4.3.2"
+    ],
+    "commands": [
+      "node --test qa/phase06.test.mjs",
+      "node qa/cast_p06.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "94c61e9 West Road opening",
+    "metric": "Lip sync",
+    "unit": "acceptance criteria",
+    "target": "95th percentile viseme error ≤80 ms on 30 utterances.",
+    "observed": null,
+    "sample_count": 0,
+    "checks": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../audits/phase06-people.md",
+      "phase06.test.mjs",
+      "cast_p06.mjs"
+    ],
+    "defects": [],
+    "attempts": [
+      "See phase06-people.md for fixture scope"
+    ],
+    "reviewer": null,
+    "score": 0,
+    "next_action": "95th percentile viseme error ≤80 ms on 30 utterances."
+  },
+  {
+    "phase": "P06",
+    "item": "076",
+    "status": "BLOCKED",
+    "commit": "22f3ad7",
+    "profile": "Linux CPU",
+    "host": "Codex Cloud",
+    "fixture": "Voice acting",
+    "seed": 0,
+    "tools": [
+      "Node 24.22.3",
+      "Blender 4.3.2"
+    ],
+    "commands": [
+      "node --test qa/phase06.test.mjs",
+      "node qa/cast_p06.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "94c61e9 West Road opening",
+    "metric": "Voice acting",
+    "unit": "acceptance criteria",
+    "target": "100% in-scope lines have approved takes, zero missing or truncated cues.",
+    "observed": null,
+    "sample_count": 0,
+    "checks": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../audits/phase06-people.md",
+      "phase06.test.mjs",
+      "cast_p06.mjs"
+    ],
+    "defects": [],
+    "attempts": [
+      "See phase06-people.md for fixture scope"
+    ],
+    "reviewer": null,
+    "score": 0,
+    "next_action": "100% in-scope lines have approved takes, zero missing or truncated cues."
+  },
+  {
+    "phase": "P06",
+    "item": "077",
+    "status": "UNVERIFIED",
+    "commit": "22f3ad7",
+    "profile": "Linux CPU",
+    "host": "Codex Cloud",
+    "fixture": "Body animation",
+    "seed": 0,
+    "tools": [
+      "Node 24.22.3",
+      "Blender 4.3.2"
+    ],
+    "commands": [
+      "node --test qa/phase06.test.mjs",
+      "node qa/cast_p06.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "94c61e9 West Road opening",
+    "metric": "Body animation",
+    "unit": "acceptance criteria",
+    "target": "30 transitions, carried prop deviates ≤3 cm and zero snapping.",
+    "observed": null,
+    "sample_count": 0,
+    "checks": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../audits/phase06-people.md",
+      "phase06.test.mjs",
+      "cast_p06.mjs"
+    ],
+    "defects": [],
+    "attempts": [
+      "See phase06-people.md for fixture scope"
+    ],
+    "reviewer": null,
+    "score": 0,
+    "next_action": "30 transitions, carried prop deviates ≤3 cm and zero snapping."
+  },
+  {
+    "phase": "P06",
+    "item": "078",
+    "status": "UNVERIFIED",
+    "commit": "22f3ad7",
+    "profile": "Linux CPU",
+    "host": "Codex Cloud",
+    "fixture": "NPC navigation",
+    "seed": 0,
+    "tools": [
+      "Node 24.22.3",
+      "Blender 4.3.2"
+    ],
+    "commands": [
+      "node --test qa/phase06.test.mjs",
+      "node qa/cast_p06.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "94c61e9 West Road opening",
+    "metric": "NPC navigation",
+    "unit": "acceptance criteria",
+    "target": "≥29 of 30 escort runs succeed, zero visible teleport recovery.",
+    "observed": null,
+    "sample_count": 0,
+    "checks": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../audits/phase06-people.md",
+      "phase06.test.mjs",
+      "cast_p06.mjs"
+    ],
+    "defects": [],
+    "attempts": [
+      "See phase06-people.md for fixture scope"
+    ],
+    "reviewer": null,
+    "score": 0,
+    "next_action": "≥29 of 30 escort runs succeed, zero visible teleport recovery."
+  },
+  {
+    "phase": "P06",
+    "item": "079",
+    "status": "UNVERIFIED",
+    "commit": "22f3ad7",
+    "profile": "Linux CPU",
+    "host": "Codex Cloud",
+    "fixture": "Routines",
+    "seed": 0,
+    "tools": [
+      "Node 24.22.3",
+      "Blender 4.3.2"
+    ],
+    "commands": [
+      "node --test qa/phase06.test.mjs",
+      "node qa/cast_p06.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "94c61e9 West Road opening",
+    "metric": "Routines",
+    "unit": "acceptance criteria",
+    "target": "Three simulated days, no duplicate NPCs or permanently unavailable services.",
+    "observed": null,
+    "sample_count": 0,
+    "checks": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../audits/phase06-people.md",
+      "phase06.test.mjs",
+      "cast_p06.mjs"
+    ],
+    "defects": [],
+    "attempts": [
+      "See phase06-people.md for fixture scope"
+    ],
+    "reviewer": null,
+    "score": 0,
+    "next_action": "Three simulated days, no duplicate NPCs or permanently unavailable services."
+  },
+  {
+    "phase": "P06",
+    "item": "080",
+    "status": "UNVERIFIED",
+    "commit": "22f3ad7",
+    "profile": "Linux CPU",
+    "host": "Codex Cloud",
+    "fixture": "Combat AI",
+    "seed": 0,
+    "tools": [
+      "Node 24.22.3",
+      "Blender 4.3.2"
+    ],
+    "commands": [
+      "node --test qa/phase06.test.mjs",
+      "node qa/cast_p06.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "94c61e9 West Road opening",
+    "metric": "Combat AI",
+    "unit": "acceptance criteria",
+    "target": "30 mixed fights, zero shots through allied bodies and ≥90% reach valid cover.",
+    "observed": null,
+    "sample_count": 0,
+    "checks": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../audits/phase06-people.md",
+      "phase06.test.mjs",
+      "cast_p06.mjs"
+    ],
+    "defects": [],
+    "attempts": [
+      "See phase06-people.md for fixture scope"
+    ],
+    "reviewer": null,
+    "score": 0,
+    "next_action": "30 mixed fights, zero shots through allied bodies and ≥90% reach valid cover."
+  },
+  {
+    "phase": "P06",
+    "item": "081",
+    "status": "UNVERIFIED",
+    "commit": "22f3ad7",
+    "profile": "Linux CPU",
+    "host": "Codex Cloud",
+    "fixture": "Emotion",
+    "seed": 0,
+    "tools": [
+      "Node 24.22.3",
+      "Blender 4.3.2"
+    ],
+    "commands": [
+      "node --test qa/phase06.test.mjs",
+      "node qa/cast_p06.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "94c61e9 West Road opening",
+    "metric": "Emotion",
+    "unit": "acceptance criteria",
+    "target": "4 of 5 reviewers distinguish threat from recovery in silent clips.",
+    "observed": null,
+    "sample_count": 0,
+    "checks": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../audits/phase06-people.md",
+      "phase06.test.mjs",
+      "cast_p06.mjs"
+    ],
+    "defects": [],
+    "attempts": [
+      "See phase06-people.md for fixture scope"
+    ],
+    "reviewer": null,
+    "score": 0,
+    "next_action": "4 of 5 reviewers distinguish threat from recovery in silent clips."
+  },
+  {
+    "phase": "P06",
+    "item": "082",
+    "status": "UNVERIFIED",
+    "commit": "22f3ad7",
+    "profile": "Linux CPU",
+    "host": "Codex Cloud",
+    "fixture": "Interaction",
+    "seed": 0,
+    "tools": [
+      "Node 24.22.3",
+      "Blender 4.3.2"
+    ],
+    "commands": [
+      "node --test qa/phase06.test.mjs",
+      "node qa/cast_p06.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "94c61e9 West Road opening",
+    "metric": "Interaction",
+    "unit": "acceptance criteria",
+    "target": "20 interruptions, zero duplicate items or lost pending responses.",
+    "observed": null,
+    "sample_count": 0,
+    "checks": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../audits/phase06-people.md",
+      "phase06.test.mjs",
+      "cast_p06.mjs"
+    ],
+    "defects": [],
+    "attempts": [
+      "See phase06-people.md for fixture scope"
+    ],
+    "reviewer": null,
+    "score": 0,
+    "next_action": "20 interruptions, zero duplicate items or lost pending responses."
+  },
+  {
+    "phase": "P06",
+    "item": "083",
+    "status": "UNVERIFIED",
+    "commit": "22f3ad7",
+    "profile": "Linux CPU",
+    "host": "Codex Cloud",
+    "fixture": "Companion orders",
+    "seed": 0,
+    "tools": [
+      "Node 24.22.3",
+      "Blender 4.3.2"
+    ],
+    "commands": [
+      "node --test qa/phase06.test.mjs",
+      "node qa/cast_p06.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "94c61e9 West Road opening",
+    "metric": "Companion orders",
+    "unit": "acceptance criteria",
+    "target": "Each order survives sector changes and reload, only one active follower.",
+    "observed": null,
+    "sample_count": 0,
+    "checks": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../audits/phase06-people.md",
+      "phase06.test.mjs",
+      "cast_p06.mjs"
+    ],
+    "defects": [],
+    "attempts": [
+      "See phase06-people.md for fixture scope"
+    ],
+    "reviewer": null,
+    "score": 0,
+    "next_action": "Each order survives sector changes and reload, only one active follower."
+  },
+  {
+    "phase": "P06",
+    "item": "084",
+    "status": "UNVERIFIED",
+    "commit": "22f3ad7",
+    "profile": "Linux CPU",
+    "host": "Codex Cloud",
+    "fixture": "Customisation",
+    "seed": 0,
+    "tools": [
+      "Node 24.22.3",
+      "Blender 4.3.2"
+    ],
+    "commands": [
+      "node --test qa/phase06.test.mjs",
+      "node qa/cast_p06.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "94c61e9 West Road opening",
+    "metric": "Customisation",
+    "unit": "acceptance criteria",
+    "target": "Every supported combination loads with correct visible slots and no major clipping.",
+    "observed": null,
+    "sample_count": 0,
+    "checks": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../audits/phase06-people.md",
+      "phase06.test.mjs",
+      "cast_p06.mjs"
+    ],
+    "defects": [],
+    "attempts": [
+      "See phase06-people.md for fixture scope"
+    ],
+    "reviewer": null,
+    "score": 0,
+    "next_action": "Every supported combination loads with correct visible slots and no major clipping."
   }
 ]
