@@ -205,9 +205,18 @@ const p = { x: w.x, z: w.z - 1, yaw: 0, pitch: 0 };
 enc.rounds = 0;
 assert.equal(combat(enc, p, 'KeyF', () => false, false), 'R · Reload');
 assert.equal(getLastCombatEffect(enc).lastMuzzle, null);
-enc.rounds = 1;
+enc.rounds = 2;
 combat(enc, p, 'KeyF', () => false, false);
-assert.equal(getLastCombatEffect(enc).lastMuzzle.shotId, 1);
-assert.equal(getLastCombatEffect(enc).lastImpact.material, 'flesh');
+const fx1 = getLastCombatEffect(enc);
+assert.equal(fx1.lastMuzzle.shotId, 1);
+assert.equal(fx1.lastImpact.material, 'flesh');
+assert.ok(fx1.lastBallistic && Math.abs(fx1.lastBallistic.distanceM - 1) < 1e-6);
 
-console.log('Phase 04 JS verification passed (ALL 15 items 043-057 + live encounter.js integration)');
+// At 50m (AR-30 zero), live ballistic sweep returns impact height equal to sight line height (1.6 m) within 1 cm.
+enc.cooldown = 0;
+combat(enc, { x: 0, z: 0, yaw: 0, pitch: 0 }, 'KeyF', () => false, false);
+const fx50 = getLastCombatEffect(enc);
+assert.ok(fx50.lastBallistic && Math.abs(fx50.lastBallistic.distanceM - 50) < 1e-6);
+assert.ok(Math.abs(fx50.lastBallistic.impactY - 1.6) < 0.01, `50m zero impactY=${fx50.lastBallistic.impactY}`);
+
+console.log('Phase 04 JS verification passed (ALL 15 items 043-057 + live encounter.js ballistic/effect integration)');

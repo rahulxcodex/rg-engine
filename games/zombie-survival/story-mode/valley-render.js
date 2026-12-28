@@ -6,7 +6,14 @@ import { booth } from './booth.js';
 import { stage } from './staging.js';
 import { attachWorldP02 } from './world-p02.js';
 import { sampleCameraOffsets } from './movement-p03.js';
-import { createHandlingController, createRecoilState } from './combat-p04.js';
+import {
+  ADS_FOV_DEG,
+  HIP_FOV_DEG,
+  blendAds,
+  createHandlingController,
+  createRecoilState,
+  opticZeroPitchBallisticRad,
+} from './combat-p04.js';
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
@@ -425,6 +432,9 @@ export async function renderer(canvas, world) {
     : { bobEnabled: true, bobScale: 1, breathScale: 1, impulseScale: 1 };
   const recoilRig = createRecoilState(0.25, 0.15);
   const handlingRig = createHandlingController(0.22);
+  const opticZeroPitch = opticZeroPitchBallisticRad(0.06, 50, 850);
+  let adsWeight = 0;
+  let lastShotTick = -1;
   let lastMuzzle;
   return (p, height, state, encounter, intro, seconds = 0, combatEffect = null) => {
     if (encounter) streamWeapon();
@@ -459,6 +469,14 @@ export async function renderer(canvas, world) {
       (m, i) => (m.visible = !(encounter && i === 0) && !state.fragments.includes(world.fragments[i].index)),
     );
     const back = occupied === null ? 0 : 6.8;
+    const adsTarget = back === 0 && encounter && p.ads ? 1 : 0;
+    adsWeight += (adsTarget - adsWeight) * 0.22;
+    if (Math.abs(adsWeight - adsTarget) < 0.002) adsWeight = adsTarget;
+    const targetFov = blendAds(HIP_FOV_DEG, ADS_FOV_DEG, adsWeight);
+    if (Math.abs(camera.fov - targetFov) > 0.01) {
+      camera.fov = targetFov;
+      camera.updateProjectionMatrix();
+    }
     const camOff =
       back === 0
         ? sampleCameraOffsets(encounter?.ticks ?? 0, p.speed ?? 0, p.landingImpulse ?? 0, camCfg)
@@ -490,11 +508,15 @@ export async function renderer(canvas, world) {
       handlingRig.tick();
       const reload = Math.sin((encounter.reload * Math.PI) / 96);
       gun.position.set(
-        0.204,
-        -0.21 - reload * 0.12 + Math.sin(encounter.ticks * 0.04) * 0.003,
-        -0.33 + recoilRig.weaponKickRad * 0.5,
+        blendAds(0.204, 0.0, adsWeight),
+        blendAds(-0.21, -0.145, adsWeight) - reload * 0.12 + Math.sin(encounter.ticks * 0.04) * 0.003 * (1 - adsWeight),
+        blendAds(-0.33, -0.26, adsWeight) + recoilRig.weaponKickRad * 0.5,
       );
-      gun.rotation.set(0.095 + recoilRig.weaponKickRad, 0.18 + recoilRig.weaponYawRad, -reload * 0.7);
+      gun.rotation.set(
+        0.095 + opticZeroPitch * adsWeight + recoilRig.weaponKickRad,
+        blendAds(0.18, 0.0, adsWeight) + recoilRig.weaponYawRad,
+        -reload * 0.7,
+      );
       renderer.autoClear = false;
       renderer.clearDepth();
       renderer.render(weaponScene, weaponCamera);

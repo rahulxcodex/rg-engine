@@ -10,6 +10,7 @@ import {
   stepPosture,
   stepStamina,
 } from './movement-p03.js';
+import { ADS_SENSITIVITY_SCALE } from './combat-p04.js';
 // Metres, +X east, +Z north. Sample the same diagonal as the rendered mesh.
 const clamp = (x, max) => Math.max(0, Math.min(max, x));
 export function landscape({ cols, rows, step, heights, sites, homes, roads, fragments }) {
@@ -395,7 +396,7 @@ export async function openWalk(canvas, data, report, host) {
   const select = el('walk-site'),
     message = el('walk-message'),
     actions = el('walk-actions');
-  const p = { x: 0, z: 0, yaw: 0, pitch: 0, upstairs: false };
+  const p = { x: 0, z: 0, yaw: 0, pitch: 0, upstairs: false, ads: false };
   const distance = (s) => Math.hypot(s.x - p.x, s.z - p.z);
   const nearest = (list) => list.reduce((a, b) => (distance(a) < distance(b) ? a : b));
   const keys = new Set(),
@@ -820,20 +821,27 @@ export async function openWalk(canvas, data, report, host) {
   canvas.onkeyup = (e) => keys.delete(e.code);
   function stop() {
     keys.clear();
+    p.ads = false;
     speed = 0;
     dirty = true;
   }
   canvas.onblur = stop;
   window.addEventListener('blur', stop);
+  canvas.oncontextmenu = (e) => e.preventDefault();
   canvas.onpointerdown = (e) => {
     canvas.focus();
     canvas.setPointerCapture(e.pointerId);
+    if (e.button === 2 && !driving()) p.ads = true;
+  };
+  canvas.onpointerup = (e) => {
+    if (e.button === 2) p.ads = false;
   };
   canvas.onpointermove = (e) => {
     if (paused || dispatching()) return;
     if (!canvas.hasPointerCapture(e.pointerId) || driving()) return;
-    p.yaw += e.movementX * 0.005;
-    p.pitch = Math.max(-1.3, Math.min(1.3, p.pitch - e.movementY * 0.005));
+    const sens = 0.005 * (p.ads ? ADS_SENSITIVITY_SCALE : 1);
+    p.yaw += e.movementX * sens;
+    p.pitch = Math.max(-1.3, Math.min(1.3, p.pitch - e.movementY * sens));
     if (campaign) host.room().travel_move(p.x, p.z, p.yaw, p.upstairs, false, 0);
     dirty = true;
   };

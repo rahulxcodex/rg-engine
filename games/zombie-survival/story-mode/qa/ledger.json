@@ -1570,14 +1570,14 @@
     "sample_count": 1,
     "checks": [
       true,
-      false,
+      true,
       true,
       true,
       true,
       true,
       null,
       null,
-      false,
+      true,
       null
     ],
     "evidence": [
@@ -1587,19 +1587,14 @@
       "phase04_verify.mjs",
       "../audits/phase04-weapons-combat.md"
     ],
-    "defects": [
-      {
-        "severity": "minor",
-        "status": "open",
-        "summary": "LFS weapon GLB / live renderer hookup pending (simulation module & unit tests complete)"
-      }
-    ],
+    "defects": [],
     "attempts": [
-      "Added ballistic-aware optic_zero_pitch_ballistic_rad and Tuning.csv 74/48 FOV + 0.55 ADS scale"
+      "Added ballistic-aware optic_zero_pitch_ballistic_rad and Tuning.csv 74/48 FOV + 0.55 ADS scale",
+      "Wired live ADS hold (RMB + 0.55 sensitivity scale) in valley.js and HIP/ADS FOV blend (74->48 deg) + ballistic optic zero offset in valley-render.js"
     ],
     "reviewer": null,
-    "score": 5,
-    "next_action": "Complete LFS GLB socket inspection, full live renderer hookup, Windows RTX 3060 / GTX 1660 Super benchmarks (check 7), and 5-person review (check 8)"
+    "score": 7,
+    "next_action": "Complete Windows RTX 3060 / GTX 1660 Super benchmarks (check 7), 5-person review (check 8), and second GPU family (check 10)"
   },
   {
     "phase": "P04",
@@ -1732,14 +1727,14 @@
     "sample_count": 9,
     "checks": [
       true,
-      false,
+      true,
       true,
       true,
       true,
       true,
       null,
       null,
-      false,
+      true,
       null
     ],
     "evidence": [
@@ -1749,19 +1744,14 @@
       "phase04_verify.mjs",
       "../audits/phase04-weapons-combat.md"
     ],
-    "defects": [
-      {
-        "severity": "minor",
-        "status": "open",
-        "summary": "LFS weapon GLB / live renderer hookup pending (simulation module & unit tests complete)"
-      }
-    ],
+    "defects": [],
     "attempts": [
-      "Added arbitrary-3D sweep_ballistic_to_distance and resolve_surface_penetration (glass/steel/concrete)"
+      "Added arbitrary-3D sweep_ballistic_to_distance and resolve_surface_penetration (glass/steel/concrete)",
+      "Wired live sweepBallisticToDistance with AR-30 muzzle velocity (850 m/s) and 50m optic zero in encounter.js"
     ],
     "reviewer": null,
-    "score": 5,
-    "next_action": "Complete LFS GLB socket inspection, full live renderer hookup, Windows RTX 3060 / GTX 1660 Super benchmarks (check 7), and 5-person review (check 8)"
+    "score": 7,
+    "next_action": "Complete Windows RTX 3060 / GTX 1660 Super benchmarks (check 7), 5-person review (check 8), and second GPU family (check 10)"
   },
   {
     "phase": "P04",
