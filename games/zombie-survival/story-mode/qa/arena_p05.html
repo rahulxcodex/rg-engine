@@ -1,0 +1,16 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Second Bell · Infected arena</title>
+<style>
+body{margin:0;background:#141916;color:#edf4ea;font:14px/1.6 monospace}
+aside{float:left;box-sizing:border-box;width: min(314px,42vw);height:100vh;overflow:auto;background:#161d19ed;padding:1rem}
+button,select{padding:.5rem;background:#cbd9bf;border:none}
+canvas{display:block} pre{white-space:pre-wrap}
+</style>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+<aside>
+<select id="type"></select> <button id="reset">Restart</button>
+<br>WASD move · Q quiet · E decoy<br>F light · Space shove · B brace<br>C cover · X cut strap / grip
+<pre id="log"></pre>
+</aside>
+<script type="module" src="arena_p05.js"></script>

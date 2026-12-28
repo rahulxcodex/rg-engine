@@ -2220,5 +2220,772 @@
     "reviewer": null,
     "score": 7,
     "next_action": "Complete LFS GLB socket inspection, full live renderer hookup, Windows RTX 3060 / GTX 1660 Super benchmarks (check 7), and 5-person review (check 8)"
+  },
+  {
+    "phase": "P05",
+    "item": "058",
+    "status": "UNVERIFIED",
+    "commit": "4ec9bb2",
+    "profile": "Linux CPU",
+    "host": "Codex Cloud",
+    "fixture": "Infected art",
+    "seed": 0,
+    "tools": [
+      "Node 24.22.3",
+      "Blender 4.3.2",
+      "Rust 1.100.1"
+    ],
+    "commands": [
+      "blender -b --factory-startup --python-exit-code 1 -P qa/rigs_p05.py"
+    ],
+    "asset_hashes": [
+      "134235fd7f58d853cf140c8116d6d37f15cc0450e8cf5b24c68e76902502eb72",
+      "4971ac446ab3a3cdc4d17f155c06170ea26f68c40143ae1cebdb5ee03ca6370e",
+      "4d5d83c29a0180eda7c67372cb0584359704fdc3a15f6a68cd1e0ee282c29a34",
+      "cc2b268ad892bf7bd8cddc46ba1e0d2cd11ebb6fcb4b66bcc92ebd1af742a9ce",
+      "eac915fe54d45c5b648479b909ad9d1bdb5d95d098a4b62bfc85f1914bb0423d",
+      "54554f57a3ce06d702b645501b79dac220fc945a16ff689e2c7d6679487ac7f7",
+      "4d9e90c955ed4ffd5a074046eb45dc6f49f6fe9f4ec94a1497e2e09ad5d2516d",
+      "affe68dc67c432134b2cc67ef6a0ee24759f192b7948d97d36d191c2c61b2d23",
+      "c9fd9357520b5aed8dea98cdf18ae7f16d87c57490857f2df4dcd684266c17f9",
+      "d5dc4ff1d9a8a3436c9ae36ac00f78c9b8203f89135a739b33707a2eca4eb1b0"
+    ],
+    "baseline": "1f531b1, opening walkers only, no P05 verification suite",
+    "metric": "Infected art",
+    "unit": "acceptance criteria",
+    "target": "All ten types render at 1, 10 and 30 m with zero missing materials.",
+    "observed": null,
+    "sample_count": 0,
+    "checks": [
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../audits/phase05-infected.md",
+      "rigs_p05.py"
+    ],
+    "defects": [],
+    "attempts": [
+      "Local simulation and asset checks documented in phase05-infected.md"
+    ],
+    "reviewer": null,
+    "score": 1,
+    "next_action": "Complete outstanding checks in phase05-infected.md and obtain independent verification."
+  },
+  {
+    "phase": "P05",
+    "item": "059",
+    "status": "UNVERIFIED",
+    "commit": "4ec9bb2",
+    "profile": "Linux CPU",
+    "host": "Codex Cloud",
+    "fixture": "Variety",
+    "seed": 0,
+    "tools": [
+      "Node 24.22.3",
+      "Blender 4.3.2",
+      "Rust 1.100.1"
+    ],
+    "commands": [
+      "node --test qa/phase05.test.mjs",
+      "node qa/trace_p05.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "1f531b1, opening walkers only, no P05 verification suite",
+    "metric": "Variety",
+    "unit": "acceptance criteria",
+    "target": "All ten pass positive and negative trigger cases.",
+    "observed": null,
+    "sample_count": 0,
+    "checks": [
+      true,
+      true,
+      null,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../audits/phase05-infected.md",
+      "phase05.test.mjs"
+    ],
+    "defects": [],
+    "attempts": [
+      "Local simulation and asset checks documented in phase05-infected.md"
+    ],
+    "reviewer": null,
+    "score": 3,
+    "next_action": "Complete outstanding checks in phase05-infected.md and obtain independent verification."
+  },
+  {
+    "phase": "P05",
+    "item": "060",
+    "status": "UNVERIFIED",
+    "commit": "4ec9bb2",
+    "profile": "Linux CPU",
+    "host": "Codex Cloud",
+    "fixture": "Gait",
+    "seed": 0,
+    "tools": [
+      "Node 24.22.3",
+      "Blender 4.3.2",
+      "Rust 1.100.1"
+    ],
+    "commands": [
+      "node --test qa/phase05.test.mjs",
+      "node qa/trace_p05.mjs",
+      "node qa/stride_p05.mjs"
+    ],
+    "asset_hashes": [
+      "134235fd7f58d853cf140c8116d6d37f15cc0450e8cf5b24c68e76902502eb72",
+      "4971ac446ab3a3cdc4d17f155c06170ea26f68c40143ae1cebdb5ee03ca6370e",
+      "4d5d83c29a0180eda7c67372cb0584359704fdc3a15f6a68cd1e0ee282c29a34",
+      "cc2b268ad892bf7bd8cddc46ba1e0d2cd11ebb6fcb4b66bcc92ebd1af742a9ce",
+      "eac915fe54d45c5b648479b909ad9d1bdb5d95d098a4b62bfc85f1914bb0423d",
+      "54554f57a3ce06d702b645501b79dac220fc945a16ff689e2c7d6679487ac7f7",
+      "4d9e90c955ed4ffd5a074046eb45dc6f49f6fe9f4ec94a1497e2e09ad5d2516d",
+      "affe68dc67c432134b2cc67ef6a0ee24759f192b7948d97d36d191c2c61b2d23",
+      "c9fd9357520b5aed8dea98cdf18ae7f16d87c57490857f2df4dcd684266c17f9",
+      "d5dc4ff1d9a8a3436c9ae36ac00f78c9b8203f89135a739b33707a2eca4eb1b0"
+    ],
+    "baseline": "1f531b1, opening walkers only, no P05 verification suite",
+    "metric": "Gait",
+    "unit": "acceptance criteria",
+    "target": "Planted foot slip ≤5 cm across 20 strides per type.",
+    "observed": null,
+    "sample_count": 0,
+    "checks": [
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../audits/phase05-infected.md",
+      "stride_p05.mjs"
+    ],
+    "defects": [],
+    "attempts": [
+      "Local simulation and asset checks documented in phase05-infected.md"
+    ],
+    "reviewer": null,
+    "score": 1,
+    "next_action": "Complete outstanding checks in phase05-infected.md and obtain independent verification."
+  },
+  {
+    "phase": "P05",
+    "item": "061",
+    "status": "UNVERIFIED",
+    "commit": "4ec9bb2",
+    "profile": "Linux CPU",
+    "host": "Codex Cloud",
+    "fixture": "Attacks",
+    "seed": 0,
+    "tools": [
+      "Node 24.22.3",
+      "Blender 4.3.2",
+      "Rust 1.100.1"
+    ],
+    "commands": [
+      "node --test qa/phase05.test.mjs",
+      "node qa/trace_p05.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "1f531b1, opening walkers only, no P05 verification suite",
+    "metric": "Attacks",
+    "unit": "acceptance criteria",
+    "target": "Walker gives 48 ticks before contact, dodge and interrupt prevent damage.",
+    "observed": null,
+    "sample_count": 0,
+    "checks": [
+      true,
+      true,
+      null,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../audits/phase05-infected.md",
+      "phase05.test.mjs"
+    ],
+    "defects": [],
+    "attempts": [
+      "Local simulation and asset checks documented in phase05-infected.md"
+    ],
+    "reviewer": null,
+    "score": 3,
+    "next_action": "Complete outstanding checks in phase05-infected.md and obtain independent verification."
+  },
+  {
+    "phase": "P05",
+    "item": "062",
+    "status": "UNVERIFIED",
+    "commit": "4ec9bb2",
+    "profile": "Linux CPU",
+    "host": "Codex Cloud",
+    "fixture": "Navigation",
+    "seed": 0,
+    "tools": [
+      "Node 24.22.3",
+      "Blender 4.3.2",
+      "Rust 1.100.1"
+    ],
+    "commands": [
+      "node --test qa/phase05.test.mjs",
+      "node qa/trace_p05.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "1f531b1, opening walkers only, no P05 verification suite",
+    "metric": "Navigation",
+    "unit": "acceptance criteria",
+    "target": "≥98 of 100 reachable goals reached within twice shortest legal travel time.",
+    "observed": null,
+    "sample_count": 0,
+    "checks": [
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../audits/phase05-infected.md",
+      "phase05.test.mjs"
+    ],
+    "defects": [],
+    "attempts": [
+      "Local simulation and asset checks documented in phase05-infected.md"
+    ],
+    "reviewer": null,
+    "score": 1,
+    "next_action": "Complete outstanding checks in phase05-infected.md and obtain independent verification."
+  },
+  {
+    "phase": "P05",
+    "item": "063",
+    "status": "UNVERIFIED",
+    "commit": "4ec9bb2",
+    "profile": "Linux CPU",
+    "host": "Codex Cloud",
+    "fixture": "Hearing",
+    "seed": 0,
+    "tools": [
+      "Node 24.22.3",
+      "Blender 4.3.2",
+      "Rust 1.100.1"
+    ],
+    "commands": [
+      "node --test qa/phase05.test.mjs",
+      "node qa/trace_p05.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "1f531b1, opening walkers only, no P05 verification suite",
+    "metric": "Hearing",
+    "unit": "acceptance criteria",
+    "target": "Open, one-wall and two-wall tests match acoustic truth table even muted.",
+    "observed": null,
+    "sample_count": 0,
+    "checks": [
+      true,
+      null,
+      null,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../audits/phase05-infected.md",
+      "phase05.test.mjs"
+    ],
+    "defects": [],
+    "attempts": [
+      "Local simulation and asset checks documented in phase05-infected.md"
+    ],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete outstanding checks in phase05-infected.md and obtain independent verification."
+  },
+  {
+    "phase": "P05",
+    "item": "064",
+    "status": "UNVERIFIED",
+    "commit": "4ec9bb2",
+    "profile": "Linux CPU",
+    "host": "Codex Cloud",
+    "fixture": "Vision",
+    "seed": 0,
+    "tools": [
+      "Node 24.22.3",
+      "Blender 4.3.2",
+      "Rust 1.100.1"
+    ],
+    "commands": [
+      "node --test qa/phase05.test.mjs",
+      "node qa/trace_p05.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "1f531b1, opening walkers only, no P05 verification suite",
+    "metric": "Vision",
+    "unit": "acceptance criteria",
+    "target": "≥98% agreement on 100 labelled sightings, zero through opaque walls.",
+    "observed": null,
+    "sample_count": 0,
+    "checks": [
+      true,
+      null,
+      null,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../audits/phase05-infected.md",
+      "phase05.test.mjs"
+    ],
+    "defects": [],
+    "attempts": [
+      "Local simulation and asset checks documented in phase05-infected.md"
+    ],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete outstanding checks in phase05-infected.md and obtain independent verification."
+  },
+  {
+    "phase": "P05",
+    "item": "065",
+    "status": "UNVERIFIED",
+    "commit": "4ec9bb2",
+    "profile": "Linux CPU",
+    "host": "Codex Cloud",
+    "fixture": "Hordes",
+    "seed": 0,
+    "tools": [
+      "Node 24.22.3",
+      "Blender 4.3.2",
+      "Rust 1.100.1"
+    ],
+    "commands": [
+      "node qa/crowd_p05.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "1f531b1, opening walkers only, no P05 verification suite",
+    "metric": "Hordes",
+    "unit": "acceptance criteria",
+    "target": "50 active for 10 min within frame budget, zero permanent door jams.",
+    "observed": null,
+    "sample_count": 0,
+    "checks": [
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../audits/phase05-infected.md",
+      "crowd_p05.mjs"
+    ],
+    "defects": [],
+    "attempts": [
+      "Local simulation and asset checks documented in phase05-infected.md"
+    ],
+    "reviewer": null,
+    "score": 1,
+    "next_action": "Complete outstanding checks in phase05-infected.md and obtain independent verification."
+  },
+  {
+    "phase": "P05",
+    "item": "066",
+    "status": "UNVERIFIED",
+    "commit": "4ec9bb2",
+    "profile": "Linux CPU",
+    "host": "Codex Cloud",
+    "fixture": "Environment use",
+    "seed": 0,
+    "tools": [
+      "Node 24.22.3",
+      "Blender 4.3.2",
+      "Rust 1.100.1"
+    ],
+    "commands": [
+      "node --test qa/phase05.test.mjs",
+      "node qa/trace_p05.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "1f531b1, opening walkers only, no P05 verification suite",
+    "metric": "Environment use",
+    "unit": "acceptance criteria",
+    "target": "30 trials per action, zero passage through intact barriers.",
+    "observed": null,
+    "sample_count": 0,
+    "checks": [
+      true,
+      null,
+      null,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../audits/phase05-infected.md",
+      "phase05.test.mjs"
+    ],
+    "defects": [],
+    "attempts": [
+      "Local simulation and asset checks documented in phase05-infected.md"
+    ],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete outstanding checks in phase05-infected.md and obtain independent verification."
+  },
+  {
+    "phase": "P05",
+    "item": "067",
+    "status": "UNVERIFIED",
+    "commit": "4ec9bb2",
+    "profile": "Linux CPU",
+    "host": "Codex Cloud",
+    "fixture": "Memory",
+    "seed": 0,
+    "tools": [
+      "Node 24.22.3",
+      "Blender 4.3.2",
+      "Rust 1.100.1"
+    ],
+    "commands": [
+      "node --test qa/phase05.test.mjs",
+      "node qa/trace_p05.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "1f531b1, opening walkers only, no P05 verification suite",
+    "metric": "Memory",
+    "unit": "acceptance criteria",
+    "target": "Targets hidden after cue remain unknown beyond configured search window.",
+    "observed": null,
+    "sample_count": 0,
+    "checks": [
+      true,
+      true,
+      null,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../audits/phase05-infected.md",
+      "phase05.test.mjs"
+    ],
+    "defects": [],
+    "attempts": [
+      "Local simulation and asset checks documented in phase05-infected.md"
+    ],
+    "reviewer": null,
+    "score": 3,
+    "next_action": "Complete outstanding checks in phase05-infected.md and obtain independent verification."
+  },
+  {
+    "phase": "P05",
+    "item": "068",
+    "status": "UNVERIFIED",
+    "commit": "4ec9bb2",
+    "profile": "Linux CPU",
+    "host": "Codex Cloud",
+    "fixture": "Ragdolls",
+    "seed": 0,
+    "tools": [
+      "Node 24.22.3",
+      "Blender 4.3.2",
+      "Rust 1.100.1"
+    ],
+    "commands": [
+      "node --test qa/phase05.test.mjs",
+      "node qa/trace_p05.mjs",
+      "node qa/stride_p05.mjs"
+    ],
+    "asset_hashes": [
+      "134235fd7f58d853cf140c8116d6d37f15cc0450e8cf5b24c68e76902502eb72",
+      "4971ac446ab3a3cdc4d17f155c06170ea26f68c40143ae1cebdb5ee03ca6370e",
+      "4d5d83c29a0180eda7c67372cb0584359704fdc3a15f6a68cd1e0ee282c29a34",
+      "cc2b268ad892bf7bd8cddc46ba1e0d2cd11ebb6fcb4b66bcc92ebd1af742a9ce",
+      "eac915fe54d45c5b648479b909ad9d1bdb5d95d098a4b62bfc85f1914bb0423d",
+      "54554f57a3ce06d702b645501b79dac220fc945a16ff689e2c7d6679487ac7f7",
+      "4d9e90c955ed4ffd5a074046eb45dc6f49f6fe9f4ec94a1497e2e09ad5d2516d",
+      "affe68dc67c432134b2cc67ef6a0ee24759f192b7948d97d36d191c2c61b2d23",
+      "c9fd9357520b5aed8dea98cdf18ae7f16d87c57490857f2df4dcd684266c17f9",
+      "d5dc4ff1d9a8a3436c9ae36ac00f78c9b8203f89135a739b33707a2eca4eb1b0"
+    ],
+    "baseline": "1f531b1, opening walkers only, no P05 verification suite",
+    "metric": "Ragdolls",
+    "unit": "acceptance criteria",
+    "target": "50 deaths, no floor tunnelling and ≥95% sleep within 8 s on flat ground.",
+    "observed": null,
+    "sample_count": 0,
+    "checks": [
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../audits/phase05-infected.md",
+      "phase05.test.mjs"
+    ],
+    "defects": [],
+    "attempts": [
+      "Local simulation and asset checks documented in phase05-infected.md"
+    ],
+    "reviewer": null,
+    "score": 1,
+    "next_action": "Complete outstanding checks in phase05-infected.md and obtain independent verification."
+  },
+  {
+    "phase": "P05",
+    "item": "069",
+    "status": "UNVERIFIED",
+    "commit": "4ec9bb2",
+    "profile": "Linux CPU",
+    "host": "Codex Cloud",
+    "fixture": "Wounds",
+    "seed": 0,
+    "tools": [
+      "Node 24.22.3",
+      "Blender 4.3.2",
+      "Rust 1.100.1"
+    ],
+    "commands": [
+      "node --test qa/phase05.test.mjs",
+      "node qa/trace_p05.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "1f531b1, opening walkers only, no P05 verification suite",
+    "metric": "Wounds",
+    "unit": "acceptance criteria",
+    "target": "Every supported limb state changes both appearance and function after reload.",
+    "observed": null,
+    "sample_count": 0,
+    "checks": [
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../audits/phase05-infected.md",
+      "phase05.test.mjs"
+    ],
+    "defects": [],
+    "attempts": [
+      "Local simulation and asset checks documented in phase05-infected.md"
+    ],
+    "reviewer": null,
+    "score": 1,
+    "next_action": "Complete outstanding checks in phase05-infected.md and obtain independent verification."
+  },
+  {
+    "phase": "P05",
+    "item": "070",
+    "status": "UNVERIFIED",
+    "commit": "4ec9bb2",
+    "profile": "Linux CPU",
+    "host": "Codex Cloud",
+    "fixture": "Spawning",
+    "seed": 0,
+    "tools": [
+      "Node 24.22.3",
+      "Blender 4.3.2",
+      "Rust 1.100.1"
+    ],
+    "commands": [
+      "node --test qa/phase05.test.mjs",
+      "node qa/trace_p05.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "1f531b1, opening walkers only, no P05 verification suite",
+    "metric": "Spawning",
+    "unit": "acceptance criteria",
+    "target": "100 boundary crossings, zero visible materialisations or duplicated IDs.",
+    "observed": null,
+    "sample_count": 0,
+    "checks": [
+      true,
+      null,
+      null,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../audits/phase05-infected.md",
+      "phase05.test.mjs"
+    ],
+    "defects": [],
+    "attempts": [
+      "Local simulation and asset checks documented in phase05-infected.md"
+    ],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete outstanding checks in phase05-infected.md and obtain independent verification."
+  },
+  {
+    "phase": "P05",
+    "item": "071",
+    "status": "UNVERIFIED",
+    "commit": "4ec9bb2",
+    "profile": "Linux CPU",
+    "host": "Codex Cloud",
+    "fixture": "Reactions",
+    "seed": 0,
+    "tools": [
+      "Node 24.22.3",
+      "Blender 4.3.2",
+      "Rust 1.100.1"
+    ],
+    "commands": [
+      "node --test qa/phase05.test.mjs",
+      "node qa/trace_p05.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": "1f531b1, opening walkers only, no P05 verification suite",
+    "metric": "Reactions",
+    "unit": "acceptance criteria",
+    "target": "≥95 of 100 impacts react in correct quadrant, no attacks while stunned.",
+    "observed": null,
+    "sample_count": 0,
+    "checks": [
+      true,
+      null,
+      null,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../audits/phase05-infected.md",
+      "phase05.test.mjs"
+    ],
+    "defects": [],
+    "attempts": [
+      "Local simulation and asset checks documented in phase05-infected.md"
+    ],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete outstanding checks in phase05-infected.md and obtain independent verification."
+  },
+  {
+    "phase": "P05",
+    "item": "072",
+    "status": "UNVERIFIED",
+    "commit": "4ec9bb2",
+    "profile": "Linux CPU",
+    "host": "Codex Cloud",
+    "fixture": "Boss mechanics",
+    "seed": 0,
+    "tools": [
+      "Node 24.22.3",
+      "Blender 4.3.2",
+      "Rust 1.100.1"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test infected_p05"
+    ],
+    "asset_hashes": [],
+    "baseline": "1f531b1, opening walkers only, no P05 verification suite",
+    "metric": "Boss mechanics",
+    "unit": "acceptance criteria",
+    "target": "Every allowed resolution and phase reload passes, no practice rewards.",
+    "observed": null,
+    "sample_count": 0,
+    "checks": [
+      true,
+      null,
+      null,
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../audits/phase05-infected.md",
+      "../tests/infected_p05.rs"
+    ],
+    "defects": [],
+    "attempts": [
+      "Local simulation and asset checks documented in phase05-infected.md"
+    ],
+    "reviewer": null,
+    "score": 3,
+    "next_action": "Complete outstanding checks in phase05-infected.md and obtain independent verification."
   }
 ]

@@ -12,7 +12,8 @@ import { execSync } from 'node:child_process';
 export const PHASE_02_IDS = Array.from({ length: 15 }, (_, i) => String(16 + i).padStart(3, '0'));
 export const PHASE_03_IDS = Array.from({ length: 12 }, (_, i) => String(31 + i).padStart(3, '0'));
 export const PHASE_04_IDS = Array.from({ length: 15 }, (_, i) => String(43 + i).padStart(3, '0'));
-export const ALL_PHASE_IDS = [...PHASE_02_IDS, ...PHASE_03_IDS, ...PHASE_04_IDS];
+export const PHASE_05_IDS = Array.from({ length: 15 }, (_, i) => String(58 + i).padStart(3, '0'));
+export const ALL_PHASE_IDS = [...PHASE_02_IDS, ...PHASE_03_IDS, ...PHASE_04_IDS, ...PHASE_05_IDS];
 
 const REQUIRED_FIELDS = [
   'phase', 'item', 'status', 'commit', 'profile', 'host', 'fixture', 'seed',
@@ -65,7 +66,8 @@ export function validateLedger(records, options = {}) {
 
     const phase = PHASE_02_IDS.includes(rec.item) ? 'P02'
       : PHASE_03_IDS.includes(rec.item) ? 'P03'
-      : PHASE_04_IDS.includes(rec.item) ? 'P04' : null;
+      : PHASE_04_IDS.includes(rec.item) ? 'P04'
+      : PHASE_05_IDS.includes(rec.item) ? 'P05' : null;
     if (phase && rec.phase !== phase) errors.push(`${tag}: expected phase ${phase}`);
 
     const dedupKey = `${rec.phase}:${rec.item}:${rec.metric}:${rec.host}:${rec.seed}`;

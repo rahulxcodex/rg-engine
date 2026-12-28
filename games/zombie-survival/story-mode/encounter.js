@@ -1,3 +1,4 @@
+import { spawn, advance, hear, bins, impact, mobility, waypoint } from './infected-p05.js';
 // Metres, north positive. All countdowns use 60 Hz simulation ticks.
 import {
   applyDamage,
@@ -73,17 +74,7 @@ export function encounter() {
     shot: 0,
     pulse: 0,
     noise: null,
-    walkers: spawns.map(([x, z]) => ({
-      x,
-      z,
-      hp: 82,
-      windup: 0,
-      stun: 0,
-      memory: 0,
-      yaw: 0,
-      pose: 'Idle',
-      goal: null,
-    })),
+    walkers: spawns.map(([x, z], i) => spawn('Walker', i, x, z)),
   };
 }
 export function restoreEncounter(data) {
@@ -99,7 +90,14 @@ export function restoreEncounter(data) {
     !point(data.noise) ||
     !Array.isArray(data.walkers) ||
     data.walkers.length !== spawns.length ||
-    !data.walkers.every((w) => matches(w, fresh.walkers[0]) && point(w.goal) && (!w.memory || w.goal))
+    !data.walkers.every(
+      (w) =>
+        w &&
+        matches({ kind: 'Walker', id: 0, ...w }, fresh.walkers[0]) &&
+        (w.kind == null || w.kind === 'Walker') &&
+        point(w.goal) &&
+        (!w.memory || w.goal),
+    )
   )
     return fresh;
   return data;
@@ -110,14 +108,10 @@ export function clear(a, b, solid) {
     if (solid(a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n)) return false;
   return true;
 }
-export function sound(s, pos, radius) {
+export function sound(s, pos, radius, solid) {
   s.noise = { x: pos.x, z: pos.z };
   s.pulse = 180;
-  for (const w of s.walkers)
-    if (w.hp > 0 && distance(w, pos) < radius) {
-      w.goal = s.noise;
-      w.memory = 720;
-    }
+  hear(s.walkers, pos, radius, solid);
 }
 export function combat(s, p, key, solid, unlocked, eyeHeightM = 1.6) {
   if (s.hp <= 0 || s.reload || s.cooldown) return;
@@ -186,27 +180,40 @@ export function combat(s, p, key, solid, unlocked, eyeHeightM = 1.6) {
     fx.lastMuzzle = fx.muzzle.emit(fx.shotSeq);
     fx.lastImpact = targets.length ? lookupImpactResponse('flesh') : null;
     fx.lastBallistic = ballisticAt(targets.length ? distance(targets[0], p) : AR30_ZERO_DIST_M);
-    sound(s, p, 32);
+    sound(s, p, 32, solid);
   }
   if (knock) {
     s.charge -= 20;
-    sound(s, p, 18);
+    sound(s, p, 18, solid);
   }
   s.cooldown = shot ? 9 : knock ? 48 : 30;
   for (const w of knock ? targets : targets.slice(0, 1)) {
     if (!shot && !knock) {
       const id = String(s.walkers.indexOf(w));
-      if (!fx.melee.trySweepHit(id, { x: p.x, y: 0, z: p.z }, p.yaw, Math.PI, range + 0.5, { x: w.x, y: 0, z: w.z }, false)) {
+      if (
+        !fx.melee.trySweepHit(
+          id,
+          { x: p.x, y: 0, z: p.z },
+          p.yaw,
+          Math.PI,
+          range + 0.5,
+          { x: w.x, y: 0, z: w.z },
+          false,
+        )
+      ) {
         continue;
       }
     }
     const base = shot ? (w.windup ? 82 : 42) : knock ? 28 : 8;
-    const zone = shot ? classifyHitZone(0.05, 1.2, w.windup ? 'staggered' : 'standing') : 'Torso';
+    const d = distance(w, p);
+    const height = shot ? (ballisticAt(d)?.impactY ?? 1.2) : 1.2;
+    const offset = Math.abs(Math.sin(Math.atan2(w.x - p.x, w.z - p.z) - p.yaw)) * d;
+    const zone = shot ? classifyHitZone(offset, height, w.windup ? 'staggered' : 'standing') : 'Torso';
     const outcome = applyDamage(base, zone === 'Miss' ? 'Torso' : zone, 0, 0, w.hp, false);
     w.hp = Math.round(outcome.healthRemaining);
     w.stun = shot ? 14 : knock ? 120 : 50;
     w.windup = 0;
-    w.pose = w.hp <= 0 ? 'Death' : shot ? 'Hit_Front' : 'Stagger';
+    impact(w, p, base, zone === 'Limb' ? (height < 0.85 ? 'leg' : 'arm') : null);
   }
   return targets.length
     ? 'Hit · ' + Math.max(0, targets[0].hp) + ' HP'
@@ -225,55 +232,42 @@ export function tick(s, p, world, solid, step) {
     s.rounds += n;
     s.reserve -= n;
   }
+  const occupied = bins(s.walkers);
+  const player = { ...p, smoke: s.smoke };
   for (const [i, w] of s.walkers.entries()) {
-    const d = distance(w, p);
-    if (w.hp <= 0 || d > 65) continue;
-    if (w.stun) {
-      w.stun--;
-      continue;
+    if (w.hp <= 0) continue;
+    if (distance(w, p) > 65 && !w.memory && !w.stun && !w.windup) continue;
+    const { visible: sees, damage, target } = advance(w, player, s.walkers, solid);
+    if (damage && !s.hurt) {
+      s.hp = Math.max(0, s.hp - damage);
+      s.hurt = 42;
     }
-    if (w.memory) w.memory--;
-    const sees = d < 9 && !s.smoke && clear(w, p, solid);
-    if (w.windup) {
-      if (!--w.windup) {
-        if (sees && d < 1.7 && !s.hurt) {
-          s.hp = Math.max(0, s.hp - 12);
-          s.hurt = 42;
-        }
-        w.stun = 36;
-        w.pose = 'Idle';
-      }
-      continue;
-    }
-    if (sees && d < 1.38) {
-      w.windup = 48;
-      w.pose = 'Attack';
-      continue;
-    }
+    if (!target && (w.stun || w.windup)) continue;
     const [x, z] = spawns[i];
     const atLadder = i >= 7 && step === 16 && !w.memory;
     if (atLadder && distance(w, ladder) < 2) s.danger++;
-    const q = sees
+    let destination = sees
       ? p
       : w.memory
         ? w.goal
         : atLadder
           ? ladder
           : { x: x + Math.sin(s.ticks / 130 + i) * 1.2, z };
+    if (!sees && w.memory && distance(w, w.goal) < 1.5) {
+      const angle = (Math.floor(w.memory / 90) * Math.PI) / 2;
+      destination = { x: w.goal.x + Math.cos(angle), z: w.goal.z + Math.sin(angle) };
+    }
+    const q = waypoint(w, destination, solid, s.ticks, i);
     const len = distance(q, w);
     w.pose = len < 0.35 ? 'Idle' : 'Walk';
     if (len < 0.35) continue;
     w.yaw = Math.atan2(q.x - w.x, q.z - w.z);
-    const speed = (sees || w.memory || atLadder ? 1.34 : 0.55) / 60;
+    const speed = ((sees || w.memory || atLadder ? 1.34 : 0.55) * mobility(w)) / 60;
     world.move(
       w,
       ((q.x - w.x) * speed) / len,
       ((q.z - w.z) * speed) / len,
-      (a, b) =>
-        solid(a, b) ||
-        s.walkers.some(
-          (other) => other !== w && other.hp > 0 && Math.hypot(other.x - a, other.z - b) < 0.63,
-        ),
+      (a, b) => solid(a, b) || occupied(w, a, b),
     );
   }
 }

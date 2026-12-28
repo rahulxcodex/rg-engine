@@ -107,9 +107,9 @@ test('validator rejects duplicate IDs and absent required IDs', () => {
   assert(dup.errors.some((e) => e.includes('absent required item ID "017"')));
 });
 
-test('default coverage includes movement and combat and checks phase ownership', () => {
+test('default coverage includes movement, combat and infected and checks phase ownership', () => {
   const result = validateLedger([makeRecord({ phase: 'P04' })], { checkFiles: false, allowSynthetic: true });
-  for (const message of ['expected phase P02', 'absent required item ID "031"', 'absent required item ID "057"']) {
+  for (const message of ['expected phase P02', 'absent required item ID "031"', 'absent required item ID "057"', 'absent required item ID "072"']) {
     assert.ok(result.errors.some((error) => error.includes(message)));
   }
 });
