@@ -4515,5 +4515,2469 @@
     "reviewer": null,
     "score": 6,
     "next_action": "Bind breath/gear/pain WAV loops and test recovery settle"
+  },
+  {
+    "phase": "P09",
+    "item": "095",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test vehicles_survival_p09"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "vehicles_survival_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/vehicles_survival_p09.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P09",
+    "item": "096",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test vehicles_survival_p09"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "vehicles_survival_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/vehicles_survival_p09.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P09",
+    "item": "097",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test vehicles_survival_p09"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "vehicles_survival_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/vehicles_survival_p09.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P09",
+    "item": "098",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test vehicles_survival_p09"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "vehicles_survival_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/vehicles_survival_p09.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P09",
+    "item": "099",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test vehicles_survival_p09"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "vehicles_survival_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/vehicles_survival_p09.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P09",
+    "item": "100",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test vehicles_survival_p09"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "vehicles_survival_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/vehicles_survival_p09.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P09",
+    "item": "101",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test vehicles_survival_p09"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "vehicles_survival_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/vehicles_survival_p09.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P09",
+    "item": "102",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test vehicles_survival_p09"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "vehicles_survival_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/vehicles_survival_p09.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P09",
+    "item": "103",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test vehicles_survival_p09"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "vehicles_survival_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/vehicles_survival_p09.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P09",
+    "item": "114",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test vehicles_survival_p09"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "vehicles_survival_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/vehicles_survival_p09.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P09",
+    "item": "115",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test vehicles_survival_p09"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "vehicles_survival_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/vehicles_survival_p09.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P09",
+    "item": "116",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test vehicles_survival_p09"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "vehicles_survival_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/vehicles_survival_p09.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P09",
+    "item": "117",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test vehicles_survival_p09"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "vehicles_survival_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/vehicles_survival_p09.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P09",
+    "item": "118",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test vehicles_survival_p09"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "vehicles_survival_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/vehicles_survival_p09.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P09",
+    "item": "119",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test vehicles_survival_p09"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "vehicles_survival_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/vehicles_survival_p09.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P09",
+    "item": "120",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test vehicles_survival_p09"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "vehicles_survival_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/vehicles_survival_p09.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P09",
+    "item": "121",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test vehicles_survival_p09"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "vehicles_survival_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/vehicles_survival_p09.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P09",
+    "item": "122",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test vehicles_survival_p09"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "vehicles_survival_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/vehicles_survival_p09.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P09",
+    "item": "123",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test vehicles_survival_p09"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "vehicles_survival_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/vehicles_survival_p09.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P09",
+    "item": "124",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test vehicles_survival_p09"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "vehicles_survival_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/vehicles_survival_p09.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P10",
+    "item": "125",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test ui_a11y_p10"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "ui_a11y_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/ui_a11y_p10.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P10",
+    "item": "126",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test ui_a11y_p10"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "ui_a11y_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/ui_a11y_p10.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P10",
+    "item": "127",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test ui_a11y_p10"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "ui_a11y_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/ui_a11y_p10.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P10",
+    "item": "128",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test ui_a11y_p10"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "ui_a11y_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/ui_a11y_p10.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P10",
+    "item": "129",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test ui_a11y_p10"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "ui_a11y_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/ui_a11y_p10.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P10",
+    "item": "130",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test ui_a11y_p10"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "ui_a11y_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/ui_a11y_p10.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P10",
+    "item": "131",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test ui_a11y_p10"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "ui_a11y_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/ui_a11y_p10.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P10",
+    "item": "132",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test ui_a11y_p10"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "ui_a11y_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/ui_a11y_p10.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P10",
+    "item": "133",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test ui_a11y_p10"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "ui_a11y_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/ui_a11y_p10.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P10",
+    "item": "134",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test ui_a11y_p10"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "ui_a11y_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/ui_a11y_p10.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P10",
+    "item": "135",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test ui_a11y_p10"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "ui_a11y_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/ui_a11y_p10.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P10",
+    "item": "136",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test ui_a11y_p10"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "ui_a11y_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/ui_a11y_p10.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P11",
+    "item": "137",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test platform_p11"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "platform_tooling_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/platform_p11.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P11",
+    "item": "138",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test platform_p11"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "platform_tooling_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/platform_p11.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P11",
+    "item": "139",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test platform_p11"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "platform_tooling_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/platform_p11.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P11",
+    "item": "140",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test platform_p11"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "platform_tooling_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/platform_p11.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P11",
+    "item": "141",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test platform_p11"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "platform_tooling_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/platform_p11.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P11",
+    "item": "142",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test platform_p11"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "platform_tooling_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/platform_p11.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P11",
+    "item": "143",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test platform_p11"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "platform_tooling_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/platform_p11.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P11",
+    "item": "144",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test platform_p11"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "platform_tooling_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/platform_p11.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P11",
+    "item": "145",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test platform_p11"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "platform_tooling_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/platform_p11.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P11",
+    "item": "146",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test platform_p11"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "platform_tooling_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/platform_p11.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P11",
+    "item": "147",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test platform_p11"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "platform_tooling_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/platform_p11.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P11",
+    "item": "148",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test platform_p11"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "platform_tooling_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/platform_p11.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P11",
+    "item": "149",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test platform_p11"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "platform_tooling_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/platform_p11.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P11",
+    "item": "150",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test platform_p11"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "platform_tooling_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/platform_p11.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P12",
+    "item": "151",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R1-R6",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test release_p12"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "release_verification_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/release_p12.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P12",
+    "item": "152",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R1-R6",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test release_p12"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "release_verification_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/release_p12.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P12",
+    "item": "153",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R1-R6",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test release_p12"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "release_verification_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/release_p12.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P12",
+    "item": "154",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R1-R6",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test release_p12"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "release_verification_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/release_p12.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P12",
+    "item": "155",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R1-R6",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test release_p12"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "release_verification_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/release_p12.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P12",
+    "item": "156",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R1-R6",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test release_p12"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "release_verification_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/release_p12.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P12",
+    "item": "157",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R1-R6",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test release_p12"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "release_verification_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/release_p12.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P12",
+    "item": "158",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R1-R6",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test release_p12"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "release_verification_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/release_p12.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P12",
+    "item": "159",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R1-R6",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test release_p12"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "release_verification_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/release_p12.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
+  },
+  {
+    "phase": "P12",
+    "item": "160",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "exploratory-linux",
+    "host": "rust-unit+node",
+    "fixture": "R1-R6",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test release_p12"
+    ],
+    "asset_hashes": [],
+    "baseline": "Implemented deterministic contract; hardware/human sign-off pending",
+    "metric": "release_verification_contract",
+    "unit": "pass",
+    "target": true,
+    "observed": null,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/release_p12.rs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 2,
+    "next_action": "Complete reference-hardware benchmarks, clean-machine build, and human review"
   }
 ]

@@ -16,7 +16,18 @@ export const PHASE_05_IDS = Array.from({ length: 15 }, (_, i) => String(58 + i).
 export const PHASE_06_IDS = Array.from({ length: 12 }, (_, i) => String(73 + i).padStart(3, '0'));
 export const PHASE_07_IDS = Array.from({ length: 10 }, (_, i) => String(85 + i).padStart(3, '0'));
 export const PHASE_08_IDS = Array.from({ length: 10 }, (_, i) => String(104 + i).padStart(3, '0'));
-export const ALL_PHASE_IDS = [...PHASE_02_IDS, ...PHASE_03_IDS, ...PHASE_04_IDS, ...PHASE_05_IDS, ...PHASE_06_IDS, ...PHASE_07_IDS, ...PHASE_08_IDS];
+export const PHASE_09_IDS = [
+  ...Array.from({ length: 9 }, (_, i) => String(95 + i).padStart(3, '0')),
+  ...Array.from({ length: 11 }, (_, i) => String(114 + i).padStart(3, '0')),
+];
+export const PHASE_10_IDS = Array.from({ length: 12 }, (_, i) => String(125 + i).padStart(3, '0'));
+export const PHASE_11_IDS = Array.from({ length: 14 }, (_, i) => String(137 + i).padStart(3, '0'));
+export const PHASE_12_IDS = Array.from({ length: 10 }, (_, i) => String(151 + i).padStart(3, '0'));
+export const ALL_PHASE_IDS = [
+  ...PHASE_02_IDS, ...PHASE_03_IDS, ...PHASE_04_IDS, ...PHASE_05_IDS,
+  ...PHASE_06_IDS, ...PHASE_07_IDS, ...PHASE_08_IDS, ...PHASE_09_IDS,
+  ...PHASE_10_IDS, ...PHASE_11_IDS, ...PHASE_12_IDS,
+];
 
 const REQUIRED_FIELDS = [
   'phase', 'item', 'status', 'commit', 'profile', 'host', 'fixture', 'seed',
@@ -73,7 +84,11 @@ export function validateLedger(records, options = {}) {
       : PHASE_05_IDS.includes(rec.item) ? 'P05'
       : PHASE_06_IDS.includes(rec.item) ? 'P06'
       : PHASE_07_IDS.includes(rec.item) ? 'P07'
-      : PHASE_08_IDS.includes(rec.item) ? 'P08' : null;
+      : PHASE_08_IDS.includes(rec.item) ? 'P08'
+      : PHASE_09_IDS.includes(rec.item) ? 'P09'
+      : PHASE_10_IDS.includes(rec.item) ? 'P10'
+      : PHASE_11_IDS.includes(rec.item) ? 'P11'
+      : PHASE_12_IDS.includes(rec.item) ? 'P12' : null;
     if (phase && rec.phase !== phase) errors.push(`${tag}: expected phase ${phase}`);
 
     const dedupKey = `${rec.phase}:${rec.item}:${rec.metric}:${rec.host}:${rec.seed}`;
