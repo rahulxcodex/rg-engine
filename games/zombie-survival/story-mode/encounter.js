@@ -5,7 +5,18 @@ import {
   createMeleeSwingTracker,
   createMuzzleEffectEmitter,
   lookupImpactResponse,
+  opticZeroPitchBallisticRad,
+  sweepBallisticToDistance,
 } from './combat-p04.js';
+
+const AR30_MUZZLE_SPEED_MPS = 850;
+const AR30_SIGHT_HEIGHT_M = 0.06;
+const AR30_ZERO_DIST_M = 50;
+const AR30_ZERO_PITCH_RAD = opticZeroPitchBallisticRad(
+  AR30_SIGHT_HEIGHT_M,
+  AR30_ZERO_DIST_M,
+  AR30_MUZZLE_SPEED_MPS,
+);
 
 const transientByEncounter = new WeakMap();
 function getTransient(s) {
@@ -17,6 +28,7 @@ function getTransient(s) {
       melee: createMeleeSwingTracker(),
       lastMuzzle: null,
       lastImpact: null,
+      lastBallistic: null,
     };
     transientByEncounter.set(s, t);
   }
@@ -24,7 +36,9 @@ function getTransient(s) {
 }
 export function getLastCombatEffect(s) {
   const t = transientByEncounter.get(s);
-  return t ? { lastMuzzle: t.lastMuzzle, lastImpact: t.lastImpact } : { lastMuzzle: null, lastImpact: null };
+  return t
+    ? { lastMuzzle: t.lastMuzzle, lastImpact: t.lastImpact, lastBallistic: t.lastBallistic }
+    : { lastMuzzle: null, lastImpact: null, lastBallistic: null };
 }
 
 export const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -122,18 +136,47 @@ export function combat(s, p, key, solid, unlocked) {
   }
   const range = shot ? 65 : knock ? 14 : 2.4;
   if (!shot && !knock) fx.melee.beginSwing();
+  const shotVelocity = shot
+    ? (() => {
+        const borePitch = p.pitch + AR30_ZERO_PITCH_RAD;
+        const horiz = AR30_MUZZLE_SPEED_MPS * Math.cos(borePitch);
+        return {
+          x: Math.sin(p.yaw) * horiz,
+          y: AR30_MUZZLE_SPEED_MPS * Math.sin(borePitch),
+          z: Math.cos(p.yaw) * horiz,
+        };
+      })()
+    : null;
+  const shotOrigin = shot ? { x: p.x, y: 1.6 - AR30_SIGHT_HEIGHT_M, z: p.z } : null;
+  const ballisticAt = (distM) => {
+    if (!shot || distM <= 0) return null;
+    const hit = sweepBallisticToDistance(shotOrigin, shotVelocity, distM, 4);
+    if (!hit) return null;
+    return {
+      distanceM: distM,
+      impactY: hit.y,
+      dropM: hit.y - (shotOrigin.y + Math.tan(p.pitch) * distM),
+      hit,
+    };
+  };
   const targets = s.walkers
     .filter((w) => {
       const d = distance(w, p),
         angle = Math.atan2(w.x - p.x, w.z - p.z) - p.yaw;
-      return (
-        w.hp > 0 &&
-        d <= range &&
-        Math.cos(angle) > 0 &&
-        Math.abs(Math.sin(angle)) * d < (shot ? 0.43 : 0.7 + d * 0.24) &&
-        (!shot || Math.abs(Math.tan(p.pitch) * d + 0.7) < 1) &&
-        clear(p, w, solid)
-      );
+      if (
+        w.hp <= 0 ||
+        d > range ||
+        Math.cos(angle) <= 0 ||
+        Math.abs(Math.sin(angle)) * d >= (shot ? 0.43 : 0.7 + d * 0.24)
+      ) {
+        return false;
+      }
+      if (shot) {
+        const arc = ballisticAt(d);
+        const yOff = arc ? arc.impactY - 0.9 : Math.tan(p.pitch) * d + 0.7;
+        if (Math.abs(yOff) >= 1) return false;
+      }
+      return clear(p, w, solid);
     })
     .sort((a, b) => distance(a, p) - distance(b, p));
   if (shot) {
@@ -142,6 +185,7 @@ export function combat(s, p, key, solid, unlocked) {
     fx.shotSeq += 1;
     fx.lastMuzzle = fx.muzzle.emit(fx.shotSeq);
     fx.lastImpact = targets.length ? lookupImpactResponse('flesh') : null;
+    fx.lastBallistic = ballisticAt(targets.length ? distance(targets[0], p) : AR30_ZERO_DIST_M);
     sound(s, p, 32);
   }
   if (knock) {

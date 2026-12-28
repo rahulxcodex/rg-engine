@@ -57,7 +57,10 @@ The initial Phase 04 PR **did not meet 9/10 production quality** for the followi
 
 | Items | Automated Checks | Honest Score | Remaining for 9/10 |
 |---|---|---|---|
-| `044, 046, 047, 049–057` | Checks `1–6, 9` PASS (live-wired / engine-bridged) | **7 / 10** (`UNVERIFIED`) | Check 7 (Windows 11 RTX 3060 / GTX 1660 Super benchmarks), Check 8 (5-person human review), Check 10 (2nd GPU family) |
-| `043, 045, 048` | Checks `1, 3–6` PASS (sim complete) | **5 / 10** (`UNVERIFIED`) | LFS `art02_ar30_rigged.glb` socket inspection & live renderer ballistic/optic hookup (Check 2/9), plus Checks 7, 8, 10 |
+| `044–057` | Checks `1–6, 9` PASS (live-wired / engine-bridged) | **7 / 10** (`UNVERIFIED`) | Check 7 (Windows 11 RTX 3060 / GTX 1660 Super benchmarks), Check 8 (5-person human review), Check 10 (2nd GPU family) |
+| `043` | Checks `1, 3–6` PASS (sim complete) | **5 / 10** (`UNVERIFIED`) | LFS `art02_ar30_rigged.glb` binary socket inspection (Check 2/9), plus Checks 7, 8, 10 |
 
+- Follow-up live wiring completed on `feat/phase04-live-aiming-ballistics`:
+  - **`045` Aiming:** [`valley.js`](../valley.js) tracks transient `p.ads` on right-mouse hold (`contextmenu` suppressed, cleared in `stop()`) and scales mouse sensitivity by `ADS_SENSITIVITY_SCALE` (`0.55`). [`valley-render.js`](../valley-render.js) smoothly blends `camera.fov` between `HIP_FOV_DEG` (`74°`) and `ADS_FOV_DEG` (`48°`), shifts the AR-30 viewmodel toward the ADS anchor, and applies `opticZeroPitchBallisticRad(0.06, 50, 850)`.
+  - **`048` Ballistics:** [`encounter.js`](../encounter.js) routes fired shots through `sweepBallisticToDistance` with AR-30 muzzle velocity (`850 m/s`) and 50 m optic zero, exposing transient `lastBallistic` via `getLastCombatEffect()` without changing the `restoreEncounter` save schema.
 - Note: In this VM, `git-lfs`, `wasm-bindgen`, `blender`, and Playwright Chromium are not installed, so live browser WebGL2 replay (`opening.cjs`, `clinic.cjs`, `valley.cjs`) and `art02_ar30_rigged.glb` LFS binary inspection remain pending.
