@@ -1,3 +1,4 @@
+import { dress, animate } from './body-p05.js';
 import * as T from 'three';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { ladder, distance } from './encounter.js';
@@ -322,6 +323,7 @@ export function stage(scene, world, art, clips, actors = []) {
     s.walkers.forEach((w, j) => {
       if (!crowd[j]) {
         const m = clone(art.walker);
+        dress(m, j);
         actors.push(m);
         set.add(m);
         crowd[j] = { m, mixer: new T.AnimationMixer(m) };
@@ -331,20 +333,29 @@ export function stage(scene, world, art, clips, actors = []) {
       if (!c.m.visible) return;
       at(c.m, w);
       c.m.rotation.y = -w.yaw + Math.PI;
+      if (w.hp <= 0) {
+        c.mixer.timeScale = 0;
+        animate(c, w, dt);
+        return;
+      }
+      if (c.body) {
+        const rig = c.m.getObjectByName('INF01_Walker_Rig');
+        rig.position.copy(c.origin);
+        rig.quaternion.identity();
+        c.body = null;
+        c.mixer.timeScale = 1;
+        c.pose = null;
+      }
       if (c.pose !== w.pose) {
         const clip = clips.find((a) => a.name.endsWith('_' + w.pose));
         if (clip) {
           c.action?.fadeOut(0.12);
           c.action = c.mixer.clipAction(clip);
           c.action.reset().fadeIn(0.12).play();
-          if (w.pose === 'Death') {
-            c.action.setLoop(T.LoopOnce, 1);
-            c.action.clampWhenFinished = true;
-          }
         }
         c.pose = w.pose;
       }
-      c.mixer.update(dt);
+      animate(c, w, dt);
     });
   };
 }

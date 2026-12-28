@@ -643,14 +643,14 @@ export async function openWalk(canvas, data, report, host) {
     // Let players listen to each return and remove the plate while the speaker draws a crowd.
     const prompt = inspectLine(fight, q.id, alt);
     if (prompt) {
-      if (q.id === 'west' || q.id === 'east') sound(fight, q, 18);
+      if (q.id === 'west' || q.id === 'east') sound(fight, q, 18, solid);
       audio.play('ring');
       return prompt;
     }
     if (q.id === 'loop') flush();
     const failed = fight.danger > 360;
     if (!room.opening_action(q.id, alt, failed)) return 'Check your position';
-    if ((q.id === 'car' && !alt) || q.id === 'horn' || (q.id === 'garden' && !alt)) sound(fight, q, 27);
+    if ((q.id === 'car' && !alt) || q.id === 'horn' || (q.id === 'garden' && !alt)) sound(fight, q, q.id === 'horn' ? 80 : 27, solid);
     if (q.id === 'slide' && !alt) fight.smoke = 420;
     if (q.id.startsWith('window') && alt) fight.crawl = 105;
     if (q.id === 'west' || q.id === 'east') {
@@ -950,7 +950,8 @@ export async function openWalk(canvas, data, report, host) {
             }
             continue;
           }
-          tick(fight, p, world, solid, state.travel.opening.step);
+          if (p.speed > 0 && fight.ticks % 30 === 0) sound(fight, p, p.speed > 3 ? 18 : crouched ? 3 : 7, solid);
+          tick(fight, { ...p, crouched }, world, solid, state.travel.opening.step);
           if (fight.walkers.some((w) => w.windup === 48)) audio.play('growl');
           if (fight.hurt === 42) audio.play('grit');
           follow();

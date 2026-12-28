@@ -3,6 +3,7 @@ import csv
 import io
 import json
 import struct
+import sys
 from pathlib import Path
 
 from PIL import Image
@@ -44,6 +45,15 @@ def stage(source, target, limit=512):
     model['buffers'][0]['byteLength'] = len(binary)
     body = chunk(b'JSON', json.dumps(model).encode(), b' ') + chunk(b'BIN\0', binary, b'\0')
     target.write_bytes(struct.pack('<4sII', b'glTF', 2, len(body)+12) + body)
+
+
+if sys.argv[1:] == ['--infected-arena']:
+    rigs = sorted(assets.glob('p5_inf[0-9][0-9]_*.glb'))
+    if len(rigs) != 10:
+        raise ValueError("Expected ten P5 infected rigs")
+    for rig in rigs:
+        stage(rig, out / rig.name)
+    sys.exit(0)
 
 
 rifle = here.parent/'blender/exports/art02_ar30_rigged.glb'
