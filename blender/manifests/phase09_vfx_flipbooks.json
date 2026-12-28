@@ -20,7 +20,7 @@
   "validate_export": {
     "check": "validate_export",
     "pass": true,
-    "glb_bytes": 9014416,
+    "glb_bytes": 8903632,
     "mesh_count": 9,
     "armature_count": 0,
     "action_count": 0,

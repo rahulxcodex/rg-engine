@@ -1,41 +1,35 @@
-{
-  "count": 3,
-  "characters": [
-    {
-      "id": "P4_Inez",
-      "glb": "blender/exports/phase04/P4_Inez.glb",
-      "tris": 5528,
-      "bones": 20,
-      "clips": [
-        "P4_Inez_Idle",
-        "P4_Inez_Walk",
-        "P4_Inez_Talk_Gesture"
-      ],
-      "size_kb": 6950.2
-    },
-    {
-      "id": "P4_Deni",
-      "glb": "blender/exports/phase04/P4_Deni.glb",
-      "tris": 5320,
-      "bones": 20,
-      "clips": [
-        "P4_Deni_Idle",
-        "P4_Deni_Walk",
-        "P4_Deni_Talk_Gesture"
-      ],
-      "size_kb": 6039.8
-    },
-    {
-      "id": "P4_LadderWorker",
-      "glb": "blender/exports/phase04/P4_LadderWorker.glb",
-      "tris": 5380,
-      "bones": 20,
-      "clips": [
-        "P4_LadderWorker_Idle",
-        "P4_LadderWorker_Walk",
-        "P4_LadderWorker_Talk_Gesture"
-      ],
-      "size_kb": 6894.6
-    }
-  ]
-}
+[
+  {
+    "id": "P4_Inez",
+    "glb": "blender/exports/phase04/P4_Inez.glb",
+    "tris": 93956,
+    "clips": [
+      "P4_Inez_Idle",
+      "P4_Inez_Walk",
+      "P4_Inez_Talk_Gesture"
+    ],
+    "size_mb": 14.99
+  },
+  {
+    "id": "P4_Deni",
+    "glb": "blender/exports/phase04/P4_Deni.glb",
+    "tris": 59050,
+    "clips": [
+      "P4_Deni_Idle",
+      "P4_Deni_Walk",
+      "P4_Deni_Talk_Gesture"
+    ],
+    "size_mb": 14.46
+  },
+  {
+    "id": "P4_LadderWorker",
+    "glb": "blender/exports/phase04/P4_LadderWorker.glb",
+    "tris": 54642,
+    "clips": [
+      "P4_LadderWorker_Idle",
+      "P4_LadderWorker_Walk",
+      "P4_LadderWorker_Talk_Gesture"
+    ],
+    "size_mb": 13.39
+  }
+]

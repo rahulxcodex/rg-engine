@@ -96,30 +96,25 @@ def _to_u8(rgba: np.ndarray) -> np.ndarray:
 def gen_fire() -> list[np.ndarray]:
     u, v = make_grid()
     frames = []
-    # v=0 top, v=1 bottom
     for i in range(16):
         ph = i / 16.0
-        # Seamless upward scroll + gentle periodic sway
-        sway = 0.06 * np.sin(2.0 * math.pi * (ph + v * 0.6))
-        nv = (v + ph * 1.0) % 1.0
-        n1 = fbm(u + sway, nv, octaves=5, base_freq=4, seed=11)
-        n2 = fbm(u - sway * 0.7, (v + ph * 2.0) % 1.0, octaves=4, base_freq=6, seed=73)
-        turb = 0.65 * n1 + 0.35 * n2
-        # Teardrop flame mask anchored near bottom
-        dx = (u - 0.5 + sway * (1.0 - v)) / (0.28 * (0.22 + 0.95 * np.power(v, 0.55)))
-        dy = (v - 0.68) / 0.42
-        dist = np.sqrt(dx * dx + np.maximum(0.0, dy) ** 2 * 0.8 + np.maximum(0.0, -dy) ** 2 * 0.55)
-        height_fade = _clamp01(v * 1.35) * _clamp01((1.0 - v) * 4.5 + 0.1)
-        density = _clamp01((1.12 - dist + (turb - 0.5) * 0.95) * (0.45 + 0.9 * v)) * height_fade
-        alpha = _clamp01((density - 0.14) * 2.4)
-        # Blackbody ramp: dark soot -> deep crimson -> orange -> golden -> white-yellow core
-        t = _clamp01(density * 1.15)
-        r = _clamp01(t * 2.8)
-        g = _clamp01((t - 0.22) * 2.1)
-        b = _clamp01((t - 0.62) * 2.5)
-        # Multiply edge glow slightly so additive/alpha both pop
-        rgba = np.stack([r, g, b, alpha], axis=-1)
-        frames.append(_to_u8(rgba))
+        lick = 0.09 * np.sin(2.0 * math.pi * (ph + v * 1.15)) + 0.05 * np.cos(4.0 * math.pi * (ph - v * 0.7))
+        n1 = fbm((u + lick) % 1.0, (v + ph * 1.0) % 1.0, octaves=5, base_freq=4, seed=11)
+        n2 = fbm((u - lick * 0.8) % 1.0, (v + ph * 2.0) % 1.0, octaves=4, base_freq=8, seed=73)
+        turb = 0.62 * n1 + 0.38 * n2
+        pulse = 0.86 + 0.18 * math.sin(2.0 * math.pi * ph)
+        half_w = (0.04 + 0.28 * np.power(np.clip(v, 0.02, 1.0), 0.75)) * pulse
+        dx = (u - 0.5 + lick * (1.0 - v) * 0.8) / half_w
+        dy = (v - 0.76) / (0.56 * pulse)
+        dist = np.sqrt(dx * dx + np.maximum(0.0, dy) ** 2 * 1.4 + np.maximum(0.0, -dy) ** 2 * 0.52)
+        height_fade = _clamp01((1.0 - np.abs(v - 0.58) * 1.45) * 1.8) * _clamp01(v * 2.2)
+        density = _clamp01((1.08 - dist + (turb - 0.52) * 1.18) * (0.42 + 0.95 * v)) * height_fade
+        alpha = _clamp01((density - 0.16) * 2.5)
+        t = _clamp01(density * 1.25)
+        r = _clamp01(t * 2.6)
+        g = _clamp01((t - 0.24) * 2.2)
+        b = _clamp01((t - 0.66) * 2.6)
+        frames.append(_to_u8(np.stack([r, g, b, alpha], axis=-1)))
     return frames
 
 
@@ -127,22 +122,18 @@ def gen_smoke() -> list[np.ndarray]:
     u, v = make_grid()
     frames = []
     for i in range(16):
-        ph = i / 16.0
-        # Seamless curl drift
-        dx = (u - 0.5)
-        dy = (v - 0.55)
-        ang = 2.0 * math.pi * ph
-        n1 = fbm((u + 0.15 * math.cos(ang)) % 1.0, (v + ph) % 1.0, octaves=5, base_freq=4, seed=29)
-        n2 = fbm((u + 0.12 * math.sin(ang)) % 1.0, (v + ph * 0.5) % 1.0, octaves=4, base_freq=8, seed=97)
-        rad = np.sqrt(dx * dx + dy * dy) / 0.44
-        billow = _clamp01(1.05 - rad + (n1 - 0.48) * 0.85)
-        alpha = _clamp01((billow - 0.22) * 1.65) * 0.88
-        # Directional top-left sunlit shading + deep cool underside
-        shade = _clamp01(0.28 + 0.45 * (1.0 - v) + 0.42 * (n2 - 0.35))
-        r = shade * 0.80
-        g = shade * 0.82
-        b = shade * 0.86
-        frames.append(_to_u8(np.stack([r, g, b, alpha], axis=-1)))
+        ph = i / 15.0
+        grow = 0.18 + 0.28 * math.sqrt(ph)
+        fade = _clamp01((ph + 0.15) * 5.0) * _clamp01((1.05 - ph) * 2.2)
+        dx = u - 0.5 - 0.04 * math.sin(ph * math.pi * 2.0)
+        dy = v - (0.72 - 0.34 * ph)
+        n1 = fbm((u + 0.12 * ph) % 1.0, (v + ph * 0.65) % 1.0, octaves=5, base_freq=4, seed=29)
+        n2 = fbm((u - 0.08 * ph) % 1.0, (v + ph * 0.35) % 1.0, octaves=4, base_freq=8, seed=97)
+        rad = np.sqrt(dx * dx + dy * dy) / grow
+        billow = _clamp01(1.06 - rad + (n1 - 0.48) * (0.75 + 0.45 * ph))
+        alpha = _clamp01((billow - 0.20) * 1.75) * 0.88 * fade
+        shade = _clamp01(0.26 + 0.46 * (1.0 - v) + 0.40 * (n2 - 0.35))
+        frames.append(_to_u8(np.stack([shade * 0.80, shade * 0.82, shade * 0.86, alpha], axis=-1)))
     return frames
 
 
@@ -214,9 +205,9 @@ def gen_muzzle() -> list[np.ndarray]:
         n1 = fbm((u + t * 0.15) % 1.0, (v - t * 0.12) % 1.0, octaves=5, base_freq=6, seed=205)
         n2 = fbm((u - t * 0.2) % 1.0, (v + t * 0.1) % 1.0, octaves=4, base_freq=10, seed=277)
         turb = 0.62 * n1 + 0.38 * n2
-        # Asymmetric vented gas lobes + expanding turbulent smoke cloud across all 16 frames
-        vent = 0.55 + 0.45 * np.power(0.5 + 0.5 * np.cos(ang * 3.0 + turb * 2.4), 2.0)
-        blast_r = 0.18 + 0.24 * (t ** 0.45)
+        # Asymmetric 5-ray vented gas lobes + expanding turbulent smoke cloud across all 16 frames
+        vent = (0.50 + 0.50 * np.power(0.5 + 0.5 * np.cos(ang * 5.0 + turb * 2.1), 1.8)) * (0.72 + 0.28 * np.cos(ang * 2.0 - 0.7))
+        blast_r = 0.18 + 0.26 * (t ** 0.45)
         density = _clamp01((blast_r * vent - rad + (turb - 0.48) * 0.28) * 6.5)
         heat = _clamp01((1.0 - t * 1.18) * 1.35 * density)
         # Early bright hot flash -> late wispy gunsmoke
