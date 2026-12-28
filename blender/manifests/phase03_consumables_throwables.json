@@ -1,0 +1,119 @@
+{
+  "count": 19,
+  "items": [
+    {
+      "name": "P3_Medkit_LOD0",
+      "glb": "blender/exports/phase03/P3_Medkit.glb",
+      "tris": 660,
+      "size_kb": 3447.9
+    },
+    {
+      "name": "P3_BandageWrap_LOD0",
+      "glb": "blender/exports/phase03/P3_BandageWrap.glb",
+      "tris": 960,
+      "size_kb": 2670.4
+    },
+    {
+      "name": "P3_Antiseptic_LOD0",
+      "glb": "blender/exports/phase03/P3_Antiseptic.glb",
+      "tris": 1040,
+      "size_kb": 2575.0
+    },
+    {
+      "name": "P3_TraumaPad_LOD0",
+      "glb": "blender/exports/phase03/P3_TraumaPad.glb",
+      "tris": 240,
+      "size_kb": 2680.0
+    },
+    {
+      "name": "P3_AutoInjector_LOD0",
+      "glb": "blender/exports/phase03/P3_AutoInjector.glb",
+      "tris": 1084,
+      "size_kb": 3515.0
+    },
+    {
+      "name": "P3_ArmorPlate_LOD0",
+      "glb": "blender/exports/phase03/P3_ArmorPlate.glb",
+      "tris": 224,
+      "size_kb": 1791.3
+    },
+    {
+      "name": "P3_RationTin_LOD0",
+      "glb": "blender/exports/phase03/P3_RationTin.glb",
+      "tris": 428,
+      "size_kb": 4045.0
+    },
+    {
+      "name": "P3_WaterBottle_LOD0",
+      "glb": "blender/exports/phase03/P3_WaterBottle.glb",
+      "tris": 1556,
+      "size_kb": 1902.2
+    },
+    {
+      "name": "P3_WaterFilter_LOD0",
+      "glb": "blender/exports/phase03/P3_WaterFilter.glb",
+      "tris": 1532,
+      "size_kb": 2701.4
+    },
+    {
+      "name": "P3_EnamelMug_LOD0",
+      "glb": "blender/exports/phase03/P3_EnamelMug.glb",
+      "tris": 1156,
+      "size_kb": 1452.2
+    },
+    {
+      "name": "P3_HeatingSachet_LOD0",
+      "glb": "blender/exports/phase03/P3_HeatingSachet.glb",
+      "tris": 240,
+      "size_kb": 2377.7
+    },
+    {
+      "name": "P3_FuelCan_LOD0",
+      "glb": "blender/exports/phase03/P3_FuelCan.glb",
+      "tris": 928,
+      "size_kb": 2329.9
+    },
+    {
+      "name": "P3_FragGrenade_LOD0",
+      "glb": "blender/exports/phase03/P3_FragGrenade.glb",
+      "tris": 1412,
+      "size_kb": 2582.3
+    },
+    {
+      "name": "P3_SmokeGrenade_LOD0",
+      "glb": "blender/exports/phase03/P3_SmokeGrenade.glb",
+      "tris": 2016,
+      "size_kb": 2175.4
+    },
+    {
+      "name": "P3_StunGrenade_LOD0",
+      "glb": "blender/exports/phase03/P3_StunGrenade.glb",
+      "tris": 1064,
+      "size_kb": 2365.4
+    },
+    {
+      "name": "P3_GlassBottle_LOD0",
+      "glb": "blender/exports/phase03/P3_GlassBottle.glb",
+      "tris": 804,
+      "size_kb": 2093.9
+    },
+    {
+      "name": "P3_TinDecoy_LOD0",
+      "glb": "blender/exports/phase03/P3_TinDecoy.glb",
+      "tris": 1884,
+      "size_kb": 1825.5
+    },
+    {
+      "name": "P3_ChalkStick_LOD0",
+      "glb": "blender/exports/phase03/P3_ChalkStick.glb",
+      "tris": 184,
+      "size_kb": 1488.7
+    },
+    {
+      "name": "P3_RoadFlare_LOD0",
+      "glb": "blender/exports/phase03/P3_RoadFlare.glb",
+      "tris": 944,
+      "size_kb": 2984.9
+    }
+  ]
+}
