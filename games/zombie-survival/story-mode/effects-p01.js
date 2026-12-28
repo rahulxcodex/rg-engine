@@ -1,6 +1,12 @@
 import * as T from 'three';
 import { noise, shelter } from './lighting-p01.js';
 
+// Wrap a world-space field around the camera. Only drops entering or
+// leaving the field move when the camera translates at a fixed time.
+function wrap(value, start, size) {
+  return value - size * Math.floor((value - start) / size);
+}
+
 export function effects(scene, camera, world) {
   const rain = new T.BufferGeometry();
   const drops = new T.BufferAttribute(new Float32Array(512 * 6), 3);
@@ -122,7 +128,18 @@ export function effects(scene, camera, world) {
     mark.userData.surface = metal ? 'metal' : 'masonry';
     mark.position.copy(object.worldToLocal(point.clone()));
     mark.quaternion.setFromUnitVectors(forward, face.normal);
-    mark.scale.setScalar(1 / object.getWorldScale(new T.Vector3()).x);
+    // Bound the tangent disc by the receiver's local extents. Ignore its
+    // normal axis, where the projected radius is zero even at the surface.
+    if (!object.geometry.boundingBox) object.geometry.computeBoundingBox();
+    const bounds = object.geometry.boundingBox;
+    let scale = 1 / Math.abs(object.getWorldScale(new T.Vector3()).x);
+    for (const axis of ['x', 'y', 'z']) {
+      const projection = Math.sqrt(Math.max(0, 1 - face.normal[axis] ** 2));
+      if (projection < 1e-6) continue;
+      const margin = Math.min(mark.position[axis] - bounds.min[axis], bounds.max[axis] - mark.position[axis]);
+      scale = Math.min(scale, Math.max(0, margin) / (projection * disc.parameters.radius));
+    }
+    mark.scale.setScalar(scale);
     if (metal) saveMarks();
     for (let i = 0; i < (hit.distance > 25 ? 3 : 12); i++) {
       const p = particles[cursor++ % particles.length];
@@ -142,12 +159,18 @@ export function effects(scene, camera, world) {
     const eye = camera.position;
     const nearby = world.sites.filter((s) => Math.hypot(s.x - eye.x, s.z + eye.z) < 30);
     for (let i = 0; i < 512 * amount; i++) {
-      const x = eye.x + ((noise(i) * 20 + seconds * wind + 100000) % 20) - 10;
-      const z = eye.z + noise(i + 512) * 20 - 10;
-      const y = eye.y + ((noise(i + 1024) * 12 + seconds * 13) % 12) * -1 + 9;
-      if (shelter(nearby, x, -z) || y < world.ground(x, -z) + 0.35) continue;
+      const x = wrap(noise(i) * 20 + (seconds % 120) * wind, eye.x - 10, 20);
+      const z = wrap(noise(i + 512) * 20, eye.z - 10, 20);
+      const y = wrap(noise(i + 1024) * 12 - seconds * 13, eye.y - 3, 12);
+      const end = x + wind * 0.025;
+      if (
+        shelter(nearby, x, -z) ||
+        shelter(nearby, end, -z) ||
+        y < Math.max(world.ground(x, -z), world.ground(end, -z)) + 0.35
+      )
+        continue;
       drops.setXYZ(count++, x, y, z);
-      drops.setXYZ(count++, x + wind * 0.025, y - 0.32, z);
+      drops.setXYZ(count++, end, y - 0.32, z);
     }
     rain.setDrawRange(0, count);
     drops.needsUpdate = true;

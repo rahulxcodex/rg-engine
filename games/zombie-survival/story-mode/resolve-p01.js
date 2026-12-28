@@ -25,8 +25,10 @@ float occlusion(vec2 uv,vec3 p,vec3 n,float radius){
 void main(){
   vec2 uv=vUv;
   float depth=texture2D(depthTex,uv).r;
-  vec3 p=positionAt(uv,depth),ray=p-eye;
-  vec3 n=normalize(cross(dFdx(p),dFdy(p)));
+  // Reconstruct camera-relative coordinates to avoid subtracting two
+  // kilometre-scale positions when computing centimetre-scale contacts.
+  vec3 ray=positionAt(uv,depth),p=eye+ray;
+  vec3 n=normalize(cross(dFdx(ray),dFdy(ray)));
   vec3 c=texture2D(frame,uv).rgb;
   vec3 lo=c,hi=c;
   float ao=0.;
@@ -37,7 +39,7 @@ void main(){
     vec3 sampleColor=texture2D(frame,uv+stepUV).rgb;
     lo=min(lo,sampleColor);hi=max(hi,sampleColor);
     // Bilateral gather rejects discontinuities before averaging contacts.
-    ao+=occlusion(uv+stepUV,p,n,radius)+occlusion(uv+2.*stepUV,p,n,radius);
+    ao+=occlusion(uv+stepUV,ray,n,radius)+occlusion(uv+2.*stepUV,ray,n,radius);
   }
   if(depth<1.)c*=1.-min(.34,ao*.105);
   // Intersect the drainage basin before the first opaque surface.
@@ -91,7 +93,8 @@ export function resolve(renderer, scene, camera, lights, world, low) {
   frame.depthTexture = new T.DepthTexture(width, height);
   let previous = target(),
     next = target();
-  const vp = new T.Matrix4();
+  const vp = new T.Matrix4(),
+    rotation = new T.Matrix4();
   const u = {};
   for (const [key, value] of Object.entries({
     frame: frame.texture,
@@ -125,7 +128,8 @@ export function resolve(renderer, scene, camera, lights, world, low) {
   const output = new FullScreenQuad(fxaa);
   // Opposite subpixel offsets integrate thin edges without changing aim,
   // shadow fits, or the independently rendered weapon and HUD.
-  let phase = 0;
+  let phase = 0,
+    lastTime = -Infinity;
   return ({ day, seconds }) => {
     const projection = camera.projectionMatrix.elements;
     const x = projection[8],
@@ -138,15 +142,19 @@ export function resolve(renderer, scene, camera, lights, world, low) {
     renderer.setRenderTarget(frame);
     renderer.render(scene, camera);
     vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    u.inverseVP.value.copy(camera.projectionMatrix).invert();
+    u.inverseVP.value.premultiply(rotation.copy(camera.matrixWorld).setPosition(0, 0, 0));
     projection[8] = x;
     projection[9] = y;
-    u.inverseVP.value.copy(vp).invert();
+
     u.day.value = day;
     u.seconds.value = seconds;
     const shadow = lights.at(-1).shadow;
     u.shadowTex.value = shadow.map?.texture ?? null;
     u.lightVP.value.copy(shadow.matrix);
     u.scatter.value = shadow.map ? day : 0;
+    if (seconds < lastTime || seconds - lastTime > 0.2) u.valid.value = 0;
+    lastTime = seconds;
     u.history.value = previous.texture;
     renderer.setRenderTarget(next);
     pass.render(renderer);

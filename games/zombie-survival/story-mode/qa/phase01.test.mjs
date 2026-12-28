@@ -97,3 +97,92 @@ test('important metal marks survive a scene rebuild in the same session', () => 
     else delete globalThis.sessionStorage;
   }
 });
+
+test('shadow directions match the active celestial body every game minute', async () => {
+  const { lighting } = await import('../lighting-p01.js');
+  for (const low of [false, true]) {
+    const scene = new T.Scene(),
+      camera = new T.PerspectiveCamera(64, 16 / 9, 0.06, 480);
+    camera.position.set(959, 1.85, -949);
+    const sky = lighting(scene, camera, { sites: [] }, low);
+    let worst = 0;
+    for (let i = 0; i < 1440; i++) {
+      const { sun } = sky.update(i);
+      if (sun.y < 0) sun.negate();
+      for (const light of sky.lights) {
+        const actual = light.position.clone().sub(light.target.position);
+        worst = Math.max(worst, (actual.angleTo(sun) * 180) / Math.PI);
+      }
+    }
+    assert.ok(worst <= 2, 'bearing error ' + worst);
+  }
+});
+
+test('rain segments stay outside roof footprints and remain in world space during camera motion', () => {
+  const scene = new T.Scene(),
+    camera = new T.PerspectiveCamera();
+  camera.position.set(959, 1.85, -952);
+  const sites = [{ x: 959, z: 959, w: 16, d: 12.5 }];
+  const fx = effects(scene, camera, { sites, ground: () => 0 });
+  const rain = scene.children.find((o) => o.isLineSegments).geometry;
+  let leaks = 0;
+  for (let storm = 0; storm < 10; storm++) {
+    for (let f = 0; f < 60; f++) {
+      fx.update(climate(160 + 360 * storm + f / 60));
+      const pos = rain.attributes.position;
+      for (let i = 0; i < rain.drawRange.count; i++) if (shelter(sites, pos.getX(i), -pos.getZ(i))) leaks++;
+    }
+  }
+  assert.equal(leaks, 0);
+  fx.update(climate(160));
+  const pos = rain.attributes.position;
+  const xs = new Set(Array.from({ length: rain.drawRange.count }, (_, i) => pos.getX(i)));
+  camera.position.x += 0.1;
+  fx.update(climate(160));
+  let stable = 0;
+  for (let i = 0; i < rain.drawRange.count; i++) if (xs.has(pos.getX(i))) stable++;
+  assert.ok(stable > rain.drawRange.count * 0.95);
+});
+
+test('100 oblique corner shots keep the full mark on the struck face', () => {
+  const camera = new T.PerspectiveCamera(),
+    scene = new T.Scene();
+  const wall = new T.Mesh(new T.BoxGeometry(2, 2, 0.2), new T.MeshStandardMaterial({ side: T.DoubleSide }));
+  scene.add(wall);
+  const fx = effects(scene, camera, { sites: [], ground: () => 0 });
+  let correct = 0;
+  for (let i = 0; i < 100; i++) {
+    const offset = 0.001 + (i % 25) * 0.0015;
+    const target = new T.Vector3((i & 1 ? 1 : -1) * (1 - offset), (i & 2 ? 1 : -1) * (1 - offset), 0.1);
+    camera.position.set(0.1, 0.2, 2);
+    camera.lookAt(target);
+    camera.updateMatrixWorld();
+    fx.fire(i);
+    const mark = wall.children.at(-1);
+    assert.ok(mark.position.distanceTo(target) < 1e-5);
+    mark.updateMatrix();
+    const vertices = mark.geometry.attributes.position;
+    let contained = true;
+    for (let j = 0; j < vertices.count; j++) {
+      const v = new T.Vector3().fromBufferAttribute(vertices, j).applyMatrix4(mark.matrix);
+      if (Math.abs(v.x) > 1.000001 || Math.abs(v.y) > 1.000001 || Math.abs(v.z - 0.1) > 0.00001)
+        contained = false;
+    }
+    if (contained && mark.quaternion.w === 1) correct++;
+  }
+  assert.equal(correct, 100);
+});
+
+test('shadow cascades refit when the camera zooms and return to the original fit', async () => {
+  const { lighting } = await import('../lighting-p01.js');
+  const camera = new T.PerspectiveCamera(64, 16 / 9, 0.06, 480);
+  const sky = lighting(new T.Scene(), camera, { sites: [] }, false);
+  const widths = [64, 40, 64].map((fov) => {
+    camera.fov = fov;
+    camera.updateProjectionMatrix();
+    sky.update(100);
+    return sky.lights[0].shadow.camera.right;
+  });
+  assert.ok(widths[1] < widths[0]);
+  assert.equal(widths[2], widths[0]);
+});

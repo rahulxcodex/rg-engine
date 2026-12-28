@@ -79,10 +79,27 @@ export function bakeRoom(site, walls, upper) {
   };
 }
 
+// Tiled rifle finishes only. Keep their authored tangent-space channels
+// registered across both streamed LODs. Minima are measured by phase01_density.
+const rifleRepeat = new Map([
+  ['DZ_CC0_gunmetal_uv20x20', 1.8],
+  ['DZ_CC0_brushed_steel_uv22x22', 1.5],
+  ['DZ_CC0_brushed_steel_uv30x30', 1.2],
+  ['DZ_CC0_blued_steel_uv25x25', 1.4],
+  ['DZ_CC0_plastic_polymer_uv35x35', 1.05],
+  ['DZ_CC0_polymer_fde_uv28x28', 1.3],
+  ['DZ_CC0_safety_orange', 6],
+]);
+const tiled = new WeakSet();
 export function prepareMaterial(m, hero = false) {
   for (const slot of ['map', 'emissiveMap', 'normalMap', 'metalnessMap', 'roughnessMap', 'aoMap']) {
     const tex = m[slot];
     if (!tex) continue;
+    const repeat = hero && rifleRepeat.get(m.name);
+    if (repeat && !tiled.has(tex) && tex.wrapS === T.RepeatWrapping && tex.wrapT === T.RepeatWrapping) {
+      tex.repeat.multiplyScalar(repeat);
+      tiled.add(tex);
+    }
     tex.colorSpace = ['map', 'emissiveMap'].includes(slot) ? T.SRGBColorSpace : T.NoColorSpace;
     if (!tex.isCompressedTexture) {
       tex.generateMipmaps = true;
@@ -108,6 +125,12 @@ export function lighting(scene, camera, world, low) {
   const fill = new T.HemisphereLight(0xe7f2ff, 0xc6b490);
   const lamp = new T.PointLight(0xffc788, 0, 10);
   scene.add(fill, lamp);
+  const clinic = world.sites.find((s) => s.id === 'I1');
+  const entrance = new T.PointLight(0xffd196, 0, 5);
+  if (clinic) {
+    entrance.position.set(clinic.x, clinic.y + 2.66, -clinic.z + clinic.d / 2 + 0.85);
+    scene.add(entrance);
+  }
   scene.fog = new T.FogExp2(0xcbd4cf, 0.011);
   const csm = low
     ? null
@@ -121,9 +144,10 @@ export function lighting(scene, camera, world, low) {
         lightMargin: 100,
         lightFar: 320,
       });
+  const fittedProjection = camera.projectionMatrix.clone();
   const lights = csm?.lights ?? [new T.DirectionalLight()];
   if (!csm) scene.add(lights[0], lights[0].target);
-  for (const l of lights) l.shadow.normalBias = 0.012;
+  for (const l of lights) l.shadow.normalBias = 0.008;
   const sky = new T.Mesh(
     new T.SphereGeometry(420, 32, 16),
     new T.ShaderMaterial({
@@ -140,15 +164,36 @@ export function lighting(scene, camera, world, low) {
       fragmentShader: `varying vec3 dir;
       uniform vec3 sun;
       uniform float day,storm,time;
+      float hashCloud(vec2 p){
+        vec3 q=fract(vec3(p.xyx)*.1031);
+        q+=dot(q,q.yzx+33.33);
+        return fract((q.x+q.y)*q.z);
+      }
+      float cloudNoise(vec2 p){
+        vec2 i=floor(p), f=fract(p);
+        f=f*f*(3.-2.*f);
+        return mix(mix(hashCloud(i),hashCloud(i+vec2(1,0)),f.x),
+                   mix(hashCloud(i+vec2(0,1)),hashCloud(i+vec2(1)),f.x),f.y);
+      }
       void main(){
         vec3 d=normalize(dir);
-        vec2 p=d.xz/max(.1,d.y)*4.+time*.04;
-        float clouds=smoothstep(.25,1.6,sin(p.x)+sin(p.y*.7)+.45*sin(p.x*2.4+p.y))*smoothstep(0.,.25,d.y);
-        vec3 sky=mix(vec3(.81,.78,.68),vec3(.085,.24,.43),smoothstep(0.,.8,d.y));
-        sky=mix(sky,vec3(.86),clouds*.65);
-        sky=mix(vec3(.017,.029,.066),sky,day);
-        sky+=vec3(3.,2.4,1.6)*pow(max(dot(d,sun),0.),800.);
-        sky+=vec3(.8)*pow(max(dot(d,-sun),0.),1800.);
+        vec2 p=d.xz/(.16+max(d.y,0.))*2.1+time*vec2(.016,.004);
+        float density=0.;
+        for(int i=0;i<5;i++){
+          density+=cloudNoise(p)*(.52*exp2(-float(i)));
+          p=mat2(1.6,1.25,-1.25,1.6)*p;
+        }
+        float clouds=smoothstep(.45-storm*.28,.7-storm*.2,density)*smoothstep(.01,.18,d.y);
+        float altitude=sqrt(clamp(d.y,0.,1.));
+        vec3 sky=mix(vec3(.68,.77,.82),vec3(.035,.16,.39),altitude);
+        float dusk=1.-smoothstep(.0,.32,abs(sun.y));
+        float glow=pow(max(dot(d,sun),0.),4.);
+        sky+=vec3(1.,.36,.11)*glow*(.15+dusk);
+        vec3 cloud=mix(vec3(.38,.44,.52),vec3(1.2,1.16,1.08),density+glow*.25);
+        sky=mix(sky,cloud,clouds);
+        sky=mix(vec3(.012,.021,.053)*(1.3-altitude+.2*clouds),sky,day);
+        sky+=vec3(3.,2.4,1.6)*pow(max(dot(d,sun),0.),800.)*(1.-clouds);
+        sky+=vec3(.8)*pow(max(dot(d,-sun),0.),1800.)*(1.-clouds);
         gl_FragColor=vec4(sky*(1.-storm*.6),1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -194,7 +239,7 @@ export function lighting(scene, camera, world, low) {
       u.day.value = day;
       u.storm.value = rain;
       u.time.value = seconds;
-      fill.intensity = 0.52 + day * 1.12 + flash * 3;
+      fill.intensity = 0.34 + day * 0.94 + flash * 3;
       scene.fog.color.set(0xcbd4cf).multiplyScalar((0.065 + 0.935 * day) * (1 - 0.5 * rain));
       scene.fog.density = 0.009 + 0.009 * rain;
       const direction = sun.clone().multiplyScalar(sun.y >= 0 ? 1 : -1);
@@ -204,14 +249,31 @@ export function lighting(scene, camera, world, low) {
       }
       camera.updateMatrixWorld();
       if (csm) {
+        if (!fittedProjection.equals(camera.projectionMatrix)) {
+          csm.updateFrustums();
+          fittedProjection.copy(camera.projectionMatrix);
+        }
         csm.lightDirection.copy(direction).negate();
         csm.update();
       } else lights[0].position.copy(direction);
       const near = world.sites.find(
         (s) => s.room && Math.hypot(s.x - camera.position.x, s.z + camera.position.z) < 14,
       );
+      entrance.intensity = 1.5 + 13 * (1 - day) + 2 * rain;
       lamp.intensity = near ? 3 + 16 * (1 - day) : 0;
       if (near) lamp.position.set(near.x, near.y + 2.5, -near.z);
+      // Reduce skylight inside rooms continuously over the doorway.
+      const cover = near
+        ? smooth(
+            Math.min(
+              near.w / 2 - Math.abs(near.x - camera.position.x),
+              near.d / 2 - Math.abs(near.z + camera.position.z),
+            ),
+            -0.5,
+            1.5,
+          )
+        : 0;
+      fill.intensity *= 1 - 0.44 * cover;
       scene.traverseVisible((o) => {
         if (o.isMesh) Array.isArray(o.material) ? o.material.forEach(register) : register(o.material);
       });
