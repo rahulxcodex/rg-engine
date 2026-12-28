@@ -99,6 +99,9 @@ export function effects(scene, camera, world) {
       /* The in-memory pool still works when storage is unavailable. */
     }
   }
+  const acceptsMark = (material) => material?.visible && material.depthWrite && !material.isShaderMaterial;
+  const hitMaterial = ({ object, face }) =>
+    Array.isArray(object.material) ? object.material[face?.materialIndex] : object.material;
   function fire(seconds) {
     colliders.length = 0;
     scene.updateMatrixWorld();
@@ -107,20 +110,22 @@ export function effects(scene, camera, world) {
         o.isMesh &&
         !o.isInstancedMesh &&
         !o.isSkinnedMesh &&
-        o.material.depthWrite &&
         o.geometry !== disc &&
-        !o.material.isShaderMaterial
+        (Array.isArray(o.material) ? o.material.some(acceptsMark) : acceptsMark(o.material))
       )
         colliders.push(o);
     });
+    // The camera is independent of the scene and shots run before render.
+    camera.updateWorldMatrix(true, false);
     ray.setFromCamera({ x: 0, y: 0 }, camera);
     ray.far = 65;
-    const hit = ray.intersectObjects(colliders, false)[0];
+    const hit = ray.intersectObjects(colliders, false).find((entry) => acceptsMark(hitMaterial(entry)));
     if (!hit || !hit.face) return;
     const { object, point, face } = hit;
     const normal = face.normal.clone().applyNormalMatrix(new T.Matrix3().getNormalMatrix(object.matrixWorld));
     if (normal.dot(ray.ray.direction) >= 0) return;
-    const metal = object.material.metalness > 0.55 || /metal|steel/i.test(object.material.name);
+    const material = hitMaterial(hit);
+    const metal = material.metalness > 0.55 || /metal|steel/i.test(material.name);
     // Reserve a separate ring for damage to permanent metal fixtures.
     const mark = marks[metal ? 48 + (important++ % 16) : regular++ % 48];
     object.add(mark);

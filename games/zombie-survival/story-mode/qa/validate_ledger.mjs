@@ -29,9 +29,10 @@ const VALID_STATUSES = new Set(['PASS', 'FAIL', 'UNVERIFIED', 'BLOCKED']);
 export function validateLedger(records, options = {}) {
   const {
     expectedCommit = null,
-    requiredIds = PHASE_02_IDS,
+    requiredIds = ALL_PHASE_IDS,
     baseDir = process.cwd(),
     checkFiles = true,
+    strict = false,
     allowSynthetic = false,
   } = options;
 
@@ -61,6 +62,11 @@ export function validateLedger(records, options = {}) {
     for (const field of REQUIRED_FIELDS) {
       if (!(field in rec)) errors.push(`${tag}: missing required field "${field}"`);
     }
+
+    const phase = PHASE_02_IDS.includes(rec.item) ? 'P02'
+      : PHASE_03_IDS.includes(rec.item) ? 'P03'
+      : PHASE_04_IDS.includes(rec.item) ? 'P04' : null;
+    if (phase && rec.phase !== phase) errors.push(`${tag}: expected phase ${phase}`);
 
     const dedupKey = `${rec.phase}:${rec.item}:${rec.metric}:${rec.host}:${rec.seed}`;
     if (seenIds.has(dedupKey)) {
@@ -172,6 +178,9 @@ export function validateLedger(records, options = {}) {
     return recs && recs.every((r) => r.status === 'PASS' && r.score >= 9);
   }).length;
 
+  if (strict && verifiedCount !== requiredIds.length) {
+    errors.push(`Only ${verifiedCount}/${requiredIds.length} required items verified`);
+  }
   return {
     ok: errors.length === 0,
     errors,
@@ -205,13 +214,15 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
   let ledgerPath = 'qa/ledger.json';
   let expectedCommit = null;
-  let requiredIds = PHASE_02_IDS;
+  let requiredIds = ALL_PHASE_IDS;
+  let strict = false;
   let checkFiles = true;
   let allowSynthetic = false;
 
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--commit') expectedCommit = args[++i];
     else if (args[i] === '--required') requiredIds = args[++i].split(',').filter(Boolean);
+    else if (args[i] === '--strict') strict = true;
     else if (args[i] === '--no-file-check') checkFiles = false;
     else if (args[i] === '--allow-synthetic') allowSynthetic = true;
     else if (args[i] === '--head') expectedCommit = execSync('git rev-parse --short HEAD').toString().trim();
@@ -224,6 +235,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     requiredIds,
     baseDir: path.dirname(path.resolve(ledgerPath)),
     checkFiles,
+    strict,
     allowSynthetic,
   });
 
