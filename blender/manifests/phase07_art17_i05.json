@@ -1,0 +1,117 @@
+{
+  "asset": "ART17_I05_Plasterer_Home",
+  "blend": "blender/masters/phase07_buildings/ART17_I05_Plasterer_Home.blend",
+  "glb": "blender/exports/phase07_buildings/ART17_I05_Plasterer_Home.glb",
+  "lod0_tris": 25432,
+  "validation_mesh": {
+    "check": "validate_mesh",
+    "pass": true,
+    "mesh_count": 5,
+    "total_lod0_tris": 25432,
+    "issues": [],
+    "details": [
+      {
+        "name": "ART17_Exterior_Shell",
+        "eval_tris": 22092,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "ART17_Signage_And_Clues",
+        "eval_tris": 12,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "ART17_Interior_Furnishings",
+        "eval_tris": 2784,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "ART17_Door_Front",
+        "eval_tris": 344,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "ART17_Door_Rear",
+        "eval_tris": 200,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      }
+    ]
+  },
+  "validation_textures": {
+    "check": "validate_textures",
+    "pass": true,
+    "meshes_without_uv": [],
+    "image_backed_materials": 24,
+    "procedural_only_materials": [],
+    "missing_images": [],
+    "issues": []
+  },
+  "validation_rig": {
+    "check": "validate_rig",
+    "pass": true,
+    "armature_count": 1,
+    "rigs": [
+      {
+        "name": "ART17_Doors_Rig",
+        "bones": 3,
+        "unweighted": 0,
+        "over_4_weights": 0,
+        "actions": [
+          {
+            "name": "ART17_FrontDoor_Open",
+            "fcurves": 3,
+            "frames": [
+              1.0,
+              40.0
+            ]
+          },
+          {
+            "name": "ART17_RearDoor_Open",
+            "fcurves": 3,
+            "frames": [
+              1.0,
+              40.0
+            ]
+          }
+        ]
+      }
+    ],
+    "issues": []
+  },
+  "validation_export": {
+    "check": "validate_export",
+    "pass": true,
+    "file": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/phase07_buildings/ART17_I05_Plasterer_Home.glb",
+    "size_kb": 34717.5,
+    "mesh_objects": 6,
+    "triangles": 25516,
+    "armatures": 1,
+    "images_embedded": 37,
+    "actions_count": 2,
+    "actions": [
+      "ART17_FrontDoor_Open",
+      "ART17_RearDoor_Open"
+    ],
+    "issues": []
+  }
+}

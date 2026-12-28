@@ -1,0 +1,117 @@
+{
+  "asset": "ART18_I06_Bus_Driver_Home",
+  "blend": "blender/masters/phase07_buildings/ART18_I06_Bus_Driver_Home.blend",
+  "glb": "blender/exports/phase07_buildings/ART18_I06_Bus_Driver_Home.glb",
+  "lod0_tris": 25308,
+  "validation_mesh": {
+    "check": "validate_mesh",
+    "pass": true,
+    "mesh_count": 5,
+    "total_lod0_tris": 25308,
+    "issues": [],
+    "details": [
+      {
+        "name": "ART18_Exterior_Shell",
+        "eval_tris": 22048,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "ART18_Signage_And_Clues",
+        "eval_tris": 36,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "ART18_Interior_Furnishings",
+        "eval_tris": 2680,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "ART18_Door_Front",
+        "eval_tris": 344,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "ART18_Door_Rear",
+        "eval_tris": 200,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      }
+    ]
+  },
+  "validation_textures": {
+    "check": "validate_textures",
+    "pass": true,
+    "meshes_without_uv": [],
+    "image_backed_materials": 24,
+    "procedural_only_materials": [],
+    "missing_images": [],
+    "issues": []
+  },
+  "validation_rig": {
+    "check": "validate_rig",
+    "pass": true,
+    "armature_count": 1,
+    "rigs": [
+      {
+        "name": "ART18_Doors_Rig",
+        "bones": 3,
+        "unweighted": 0,
+        "over_4_weights": 0,
+        "actions": [
+          {
+            "name": "ART18_FrontDoor_Open",
+            "fcurves": 3,
+            "frames": [
+              1.0,
+              40.0
+            ]
+          },
+          {
+            "name": "ART18_RearDoor_Open",
+            "fcurves": 3,
+            "frames": [
+              1.0,
+              40.0
+            ]
+          }
+        ]
+      }
+    ],
+    "issues": []
+  },
+  "validation_export": {
+    "check": "validate_export",
+    "pass": true,
+    "file": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/phase07_buildings/ART18_I06_Bus_Driver_Home.glb",
+    "size_kb": 31490.2,
+    "mesh_objects": 6,
+    "triangles": 25392,
+    "armatures": 1,
+    "images_embedded": 35,
+    "actions_count": 2,
+    "actions": [
+      "ART18_FrontDoor_Open",
+      "ART18_RearDoor_Open"
+    ],
+    "issues": []
+  }
+}

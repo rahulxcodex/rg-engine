@@ -1,0 +1,117 @@
+{
+  "asset": "ART16_I04_Night_Nurse_Home",
+  "blend": "blender/masters/phase07_buildings/ART16_I04_Night_Nurse_Home.blend",
+  "glb": "blender/exports/phase07_buildings/ART16_I04_Night_Nurse_Home.glb",
+  "lod0_tris": 25460,
+  "validation_mesh": {
+    "check": "validate_mesh",
+    "pass": true,
+    "mesh_count": 5,
+    "total_lod0_tris": 25460,
+    "issues": [],
+    "details": [
+      {
+        "name": "ART16_Exterior_Shell",
+        "eval_tris": 21916,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "ART16_Signage_And_Clues",
+        "eval_tris": 12,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "ART16_Interior_Furnishings",
+        "eval_tris": 2988,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "ART16_Door_Front",
+        "eval_tris": 344,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "ART16_Door_Rear",
+        "eval_tris": 200,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      }
+    ]
+  },
+  "validation_textures": {
+    "check": "validate_textures",
+    "pass": true,
+    "meshes_without_uv": [],
+    "image_backed_materials": 24,
+    "procedural_only_materials": [],
+    "missing_images": [],
+    "issues": []
+  },
+  "validation_rig": {
+    "check": "validate_rig",
+    "pass": true,
+    "armature_count": 1,
+    "rigs": [
+      {
+        "name": "ART16_Doors_Rig",
+        "bones": 3,
+        "unweighted": 0,
+        "over_4_weights": 0,
+        "actions": [
+          {
+            "name": "ART16_FrontDoor_Open",
+            "fcurves": 3,
+            "frames": [
+              1.0,
+              40.0
+            ]
+          },
+          {
+            "name": "ART16_RearDoor_Open",
+            "fcurves": 3,
+            "frames": [
+              1.0,
+              40.0
+            ]
+          }
+        ]
+      }
+    ],
+    "issues": []
+  },
+  "validation_export": {
+    "check": "validate_export",
+    "pass": true,
+    "file": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/phase07_buildings/ART16_I04_Night_Nurse_Home.glb",
+    "size_kb": 28150.8,
+    "mesh_objects": 6,
+    "triangles": 25544,
+    "armatures": 1,
+    "images_embedded": 31,
+    "actions_count": 2,
+    "actions": [
+      "ART16_FrontDoor_Open",
+      "ART16_RearDoor_Open"
+    ],
+    "issues": []
+  }
+}

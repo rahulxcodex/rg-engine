@@ -1,0 +1,135 @@
+{
+  "asset": "ART12_I3_Blue_Laundry",
+  "blend": "blender/masters/phase07_buildings/ART12_I3_Blue_Laundry.blend",
+  "glb": "blender/exports/phase07_buildings/ART12_I3_Blue_Laundry.glb",
+  "lod0_tris": 37692,
+  "validation_mesh": {
+    "check": "validate_mesh",
+    "pass": true,
+    "mesh_count": 6,
+    "total_lod0_tris": 37692,
+    "issues": [],
+    "details": [
+      {
+        "name": "ART12_Laundry_Exterior_Shell",
+        "eval_tris": 29976,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "ART12_Laundry_Signage_Plaques",
+        "eval_tris": 24,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "ART12_Laundry_Interior_Furnishings",
+        "eval_tris": 6284,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "ART12_Door_Front",
+        "eval_tris": 500,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "ART12_Door_Rear",
+        "eval_tris": 500,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      },
+      {
+        "name": "ART12_Drum_Pointer_Wheel",
+        "eval_tris": 408,
+        "non_manifold_edges": 0,
+        "dup_verts": 0,
+        "zero_area_faces": 0,
+        "unapplied_scale": false,
+        "flipped_normals": false
+      }
+    ]
+  },
+  "validation_textures": {
+    "check": "validate_textures",
+    "pass": true,
+    "meshes_without_uv": [],
+    "image_backed_materials": 22,
+    "procedural_only_materials": [],
+    "missing_images": [],
+    "issues": []
+  },
+  "validation_rig": {
+    "check": "validate_rig",
+    "pass": true,
+    "armature_count": 1,
+    "rigs": [
+      {
+        "name": "ART12_Laundry_Rig",
+        "bones": 4,
+        "unweighted": 0,
+        "over_4_weights": 0,
+        "actions": [
+          {
+            "name": "ART12_DrumPointer_Turn",
+            "fcurves": 3,
+            "frames": [
+              1.0,
+              40.0
+            ]
+          },
+          {
+            "name": "ART12_FrontDoor_Open",
+            "fcurves": 3,
+            "frames": [
+              1.0,
+              45.0
+            ]
+          },
+          {
+            "name": "ART12_RearDoor_Open",
+            "fcurves": 3,
+            "frames": [
+              1.0,
+              45.0
+            ]
+          }
+        ]
+      }
+    ],
+    "issues": []
+  },
+  "validation_export": {
+    "check": "validate_export",
+    "pass": true,
+    "file": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/phase07_buildings/ART12_I3_Blue_Laundry.glb",
+    "size_kb": 23441.9,
+    "mesh_objects": 7,
+    "triangles": 37788,
+    "armatures": 1,
+    "images_embedded": 26,
+    "actions_count": 3,
+    "actions": [
+      "ART12_DrumPointer_Turn",
+      "ART12_FrontDoor_Open",
+      "ART12_RearDoor_Open"
+    ],
+    "issues": []
+  }
+}

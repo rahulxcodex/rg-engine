@@ -1,0 +1,548 @@
+[
+  {
+    "id": "P4_Inez",
+    "glb": "blender/exports/phase04/P4_Inez.glb",
+    "height_m": 1.61,
+    "tris": 41520,
+    "bones": 53,
+    "morphs": 10,
+    "shape_keys": [
+      "viseme_AA",
+      "viseme_OO",
+      "viseme_EE",
+      "viseme_FV",
+      "viseme_MBP",
+      "jaw_open",
+      "blink_L",
+      "blink_R",
+      "brow_pinch",
+      "smile_cheek"
+    ],
+    "clips": [
+      "P4_Inez_Idle",
+      "P4_Inez_Walk",
+      "P4_Inez_Talk_Gesture"
+    ],
+    "size_mb": 14.07
+  },
+  {
+    "id": "P4_Deni",
+    "glb": "blender/exports/phase04/P4_Deni.glb",
+    "height_m": 1.75,
+    "tris": 60326,
+    "bones": 53,
+    "morphs": 10,
+    "shape_keys": [
+      "viseme_AA",
+      "viseme_OO",
+      "viseme_EE",
+      "viseme_FV",
+      "viseme_MBP",
+      "jaw_open",
+      "blink_L",
+      "blink_R",
+      "brow_pinch",
+      "smile_cheek"
+    ],
+    "clips": [
+      "P4_Deni_Idle",
+      "P4_Deni_Walk",
+      "P4_Deni_Talk_Gesture"
+    ],
+    "size_mb": 13.53
+  },
+  {
+    "id": "P4_LadderWorker",
+    "glb": "blender/exports/phase04/P4_LadderWorker.glb",
+    "height_m": 1.78,
+    "tris": 48110,
+    "bones": 53,
+    "morphs": 10,
+    "shape_keys": [
+      "viseme_AA",
+      "viseme_OO",
+      "viseme_EE",
+      "viseme_FV",
+      "viseme_MBP",
+      "jaw_open",
+      "blink_L",
+      "blink_R",
+      "brow_pinch",
+      "smile_cheek"
+    ],
+    "clips": [
+      "P4_LadderWorker_Idle",
+      "P4_LadderWorker_Walk",
+      "P4_LadderWorker_Talk_Gesture"
+    ],
+    "size_mb": 15.02
+  },
+  {
+    "id": "P4_Lev_Orra",
+    "glb": "blender/exports/phase04/P4_Lev_Orra.glb",
+    "height_m": 1.79,
+    "tris": 52866,
+    "bones": 53,
+    "morphs": 10,
+    "shape_keys": [
+      "viseme_AA",
+      "viseme_OO",
+      "viseme_EE",
+      "viseme_FV",
+      "viseme_MBP",
+      "jaw_open",
+      "blink_L",
+      "blink_R",
+      "brow_pinch",
+      "smile_cheek"
+    ],
+    "clips": [
+      "P4_Lev_Orra_Idle",
+      "P4_Lev_Orra_Walk",
+      "P4_Lev_Orra_Talk_Gesture"
+    ],
+    "size_mb": 14.12
+  },
+  {
+    "id": "P4_Ana_Orra",
+    "glb": "blender/exports/phase04/P4_Ana_Orra.glb",
+    "height_m": 1.73,
+    "tris": 93424,
+    "bones": 53,
+    "morphs": 10,
+    "shape_keys": [
+      "viseme_AA",
+      "viseme_OO",
+      "viseme_EE",
+      "viseme_FV",
+      "viseme_MBP",
+      "jaw_open",
+      "blink_L",
+      "blink_R",
+      "brow_pinch",
+      "smile_cheek"
+    ],
+    "clips": [
+      "P4_Ana_Orra_Idle",
+      "P4_Ana_Orra_Walk",
+      "P4_Ana_Orra_Talk_Gesture"
+    ],
+    "size_mb": 18.65
+  },
+  {
+    "id": "P4_Oren_Saye",
+    "glb": "blender/exports/phase04/P4_Oren_Saye.glb",
+    "height_m": 1.83,
+    "tris": 46774,
+    "bones": 53,
+    "morphs": 10,
+    "shape_keys": [
+      "viseme_AA",
+      "viseme_OO",
+      "viseme_EE",
+      "viseme_FV",
+      "viseme_MBP",
+      "jaw_open",
+      "blink_L",
+      "blink_R",
+      "brow_pinch",
+      "smile_cheek"
+    ],
+    "clips": [
+      "P4_Oren_Saye_Idle",
+      "P4_Oren_Saye_Walk",
+      "P4_Oren_Saye_Talk_Gesture"
+    ],
+    "size_mb": 14.03
+  },
+  {
+    "id": "P4_Bo_Ender",
+    "glb": "blender/exports/phase04/P4_Bo_Ender.glb",
+    "height_m": 1.68,
+    "tris": 97822,
+    "bones": 53,
+    "morphs": 10,
+    "shape_keys": [
+      "viseme_AA",
+      "viseme_OO",
+      "viseme_EE",
+      "viseme_FV",
+      "viseme_MBP",
+      "jaw_open",
+      "blink_L",
+      "blink_R",
+      "brow_pinch",
+      "smile_cheek"
+    ],
+    "clips": [
+      "P4_Bo_Ender_Idle",
+      "P4_Bo_Ender_Walk",
+      "P4_Bo_Ender_Talk_Gesture"
+    ],
+    "size_mb": 19.27
+  },
+  {
+    "id": "P4_Min_Roe",
+    "glb": "blender/exports/phase04/P4_Min_Roe.glb",
+    "height_m": 1.66,
+    "tris": 87406,
+    "bones": 53,
+    "morphs": 10,
+    "shape_keys": [
+      "viseme_AA",
+      "viseme_OO",
+      "viseme_EE",
+      "viseme_FV",
+      "viseme_MBP",
+      "jaw_open",
+      "blink_L",
+      "blink_R",
+      "brow_pinch",
+      "smile_cheek"
+    ],
+    "clips": [
+      "P4_Min_Roe_Idle",
+      "P4_Min_Roe_Walk",
+      "P4_Min_Roe_Talk_Gesture"
+    ],
+    "size_mb": 18.52
+  },
+  {
+    "id": "P4_Nara_Pham",
+    "glb": "blender/exports/phase04/P4_Nara_Pham.glb",
+    "height_m": 1.71,
+    "tris": 88750,
+    "bones": 53,
+    "morphs": 10,
+    "shape_keys": [
+      "viseme_AA",
+      "viseme_OO",
+      "viseme_EE",
+      "viseme_FV",
+      "viseme_MBP",
+      "jaw_open",
+      "blink_L",
+      "blink_R",
+      "brow_pinch",
+      "smile_cheek"
+    ],
+    "clips": [
+      "P4_Nara_Pham_Idle",
+      "P4_Nara_Pham_Walk",
+      "P4_Nara_Pham_Talk_Gesture"
+    ],
+    "size_mb": 16.12
+  },
+  {
+    "id": "P4_Rafi_Pell",
+    "glb": "blender/exports/phase04/P4_Rafi_Pell.glb",
+    "height_m": 1.81,
+    "tris": 40020,
+    "bones": 53,
+    "morphs": 10,
+    "shape_keys": [
+      "viseme_AA",
+      "viseme_OO",
+      "viseme_EE",
+      "viseme_FV",
+      "viseme_MBP",
+      "jaw_open",
+      "blink_L",
+      "blink_R",
+      "brow_pinch",
+      "smile_cheek"
+    ],
+    "clips": [
+      "P4_Rafi_Pell_Idle",
+      "P4_Rafi_Pell_Walk",
+      "P4_Rafi_Pell_Talk_Gesture"
+    ],
+    "size_mb": 14.15
+  },
+  {
+    "id": "P4_Ota_Fen",
+    "glb": "blender/exports/phase04/P4_Ota_Fen.glb",
+    "height_m": 1.77,
+    "tris": 53882,
+    "bones": 53,
+    "morphs": 10,
+    "shape_keys": [
+      "viseme_AA",
+      "viseme_OO",
+      "viseme_EE",
+      "viseme_FV",
+      "viseme_MBP",
+      "jaw_open",
+      "blink_L",
+      "blink_R",
+      "brow_pinch",
+      "smile_cheek"
+    ],
+    "clips": [
+      "P4_Ota_Fen_Idle",
+      "P4_Ota_Fen_Walk",
+      "P4_Ota_Fen_Talk_Gesture"
+    ],
+    "size_mb": 11.76
+  },
+  {
+    "id": "P4_Bela_Ilyan",
+    "glb": "blender/exports/phase04/P4_Bela_Ilyan.glb",
+    "height_m": 1.74,
+    "tris": 94316,
+    "bones": 53,
+    "morphs": 10,
+    "shape_keys": [
+      "viseme_AA",
+      "viseme_OO",
+      "viseme_EE",
+      "viseme_FV",
+      "viseme_MBP",
+      "jaw_open",
+      "blink_L",
+      "blink_R",
+      "brow_pinch",
+      "smile_cheek"
+    ],
+    "clips": [
+      "P4_Bela_Ilyan_Idle",
+      "P4_Bela_Ilyan_Walk",
+      "P4_Bela_Ilyan_Talk_Gesture"
+    ],
+    "size_mb": 19.43
+  },
+  {
+    "id": "P4_Kim_Quill",
+    "glb": "blender/exports/phase04/P4_Kim_Quill.glb",
+    "height_m": 1.63,
+    "tris": 44352,
+    "bones": 53,
+    "morphs": 10,
+    "shape_keys": [
+      "viseme_AA",
+      "viseme_OO",
+      "viseme_EE",
+      "viseme_FV",
+      "viseme_MBP",
+      "jaw_open",
+      "blink_L",
+      "blink_R",
+      "brow_pinch",
+      "smile_cheek"
+    ],
+    "clips": [
+      "P4_Kim_Quill_Idle",
+      "P4_Kim_Quill_Walk",
+      "P4_Kim_Quill_Talk_Gesture"
+    ],
+    "size_mb": 13.47
+  },
+  {
+    "id": "P4_Sal_Mendel",
+    "glb": "blender/exports/phase04/P4_Sal_Mendel.glb",
+    "height_m": 1.8,
+    "tris": 47538,
+    "bones": 53,
+    "morphs": 10,
+    "shape_keys": [
+      "viseme_AA",
+      "viseme_OO",
+      "viseme_EE",
+      "viseme_FV",
+      "viseme_MBP",
+      "jaw_open",
+      "blink_L",
+      "blink_R",
+      "brow_pinch",
+      "smile_cheek"
+    ],
+    "clips": [
+      "P4_Sal_Mendel_Idle",
+      "P4_Sal_Mendel_Walk",
+      "P4_Sal_Mendel_Talk_Gesture"
+    ],
+    "size_mb": 12.38
+  },
+  {
+    "id": "P4_Pavel_Din",
+    "glb": "blender/exports/phase04/P4_Pavel_Din.glb",
+    "height_m": 1.69,
+    "tris": 93906,
+    "bones": 53,
+    "morphs": 10,
+    "shape_keys": [
+      "viseme_AA",
+      "viseme_OO",
+      "viseme_EE",
+      "viseme_FV",
+      "viseme_MBP",
+      "jaw_open",
+      "blink_L",
+      "blink_R",
+      "brow_pinch",
+      "smile_cheek"
+    ],
+    "clips": [
+      "P4_Pavel_Din_Idle",
+      "P4_Pavel_Din_Walk",
+      "P4_Pavel_Din_Talk_Gesture"
+    ],
+    "size_mb": 18.83
+  },
+  {
+    "id": "P4_Mira_Kale",
+    "glb": "blender/exports/phase04/P4_Mira_Kale.glb",
+    "height_m": 1.76,
+    "tris": 96116,
+    "bones": 53,
+    "morphs": 10,
+    "shape_keys": [
+      "viseme_AA",
+      "viseme_OO",
+      "viseme_EE",
+      "viseme_FV",
+      "viseme_MBP",
+      "jaw_open",
+      "blink_L",
+      "blink_R",
+      "brow_pinch",
+      "smile_cheek"
+    ],
+    "clips": [
+      "P4_Mira_Kale_Idle",
+      "P4_Mira_Kale_Walk",
+      "P4_Mira_Kale_Talk_Gesture"
+    ],
+    "size_mb": 18.45
+  },
+  {
+    "id": "P4_Yara_Severn",
+    "glb": "blender/exports/phase04/P4_Yara_Severn.glb",
+    "height_m": 1.78,
+    "tris": 90170,
+    "bones": 53,
+    "morphs": 10,
+    "shape_keys": [
+      "viseme_AA",
+      "viseme_OO",
+      "viseme_EE",
+      "viseme_FV",
+      "viseme_MBP",
+      "jaw_open",
+      "blink_L",
+      "blink_R",
+      "brow_pinch",
+      "smile_cheek"
+    ],
+    "clips": [
+      "P4_Yara_Severn_Idle",
+      "P4_Yara_Severn_Walk",
+      "P4_Yara_Severn_Talk_Gesture"
+    ],
+    "size_mb": 18.93
+  },
+  {
+    "id": "P4_Vik_Leto",
+    "glb": "blender/exports/phase04/P4_Vik_Leto.glb",
+    "height_m": 1.72,
+    "tris": 39388,
+    "bones": 53,
+    "morphs": 10,
+    "shape_keys": [
+      "viseme_AA",
+      "viseme_OO",
+      "viseme_EE",
+      "viseme_FV",
+      "viseme_MBP",
+      "jaw_open",
+      "blink_L",
+      "blink_R",
+      "brow_pinch",
+      "smile_cheek"
+    ],
+    "clips": [
+      "P4_Vik_Leto_Idle",
+      "P4_Vik_Leto_Walk",
+      "P4_Vik_Leto_Talk_Gesture"
+    ],
+    "size_mb": 13.77
+  },
+  {
+    "id": "P4_Eda_Noll",
+    "glb": "blender/exports/phase04/P4_Eda_Noll.glb",
+    "height_m": 1.58,
+    "tris": 90150,
+    "bones": 53,
+    "morphs": 10,
+    "shape_keys": [
+      "viseme_AA",
+      "viseme_OO",
+      "viseme_EE",
+      "viseme_FV",
+      "viseme_MBP",
+      "jaw_open",
+      "blink_L",
+      "blink_R",
+      "brow_pinch",
+      "smile_cheek"
+    ],
+    "clips": [
+      "P4_Eda_Noll_Idle",
+      "P4_Eda_Noll_Walk",
+      "P4_Eda_Noll_Talk_Gesture"
+    ],
+    "size_mb": 16.37
+  },
+  {
+    "id": "P4_Yun_Bale",
+    "glb": "blender/exports/phase04/P4_Yun_Bale.glb",
+    "height_m": 1.67,
+    "tris": 52854,
+    "bones": 53,
+    "morphs": 10,
+    "shape_keys": [
+      "viseme_AA",
+      "viseme_OO",
+      "viseme_EE",
+      "viseme_FV",
+      "viseme_MBP",
+      "jaw_open",
+      "blink_L",
+      "blink_R",
+      "brow_pinch",
+      "smile_cheek"
+    ],
+    "clips": [
+      "P4_Yun_Bale_Idle",
+      "P4_Yun_Bale_Walk",
+      "P4_Yun_Bale_Talk_Gesture"
+    ],
+    "size_mb": 14.11
+  },
+  {
+    "id": "P4_Tavi_Moss",
+    "glb": "blender/exports/phase04/P4_Tavi_Moss.glb",
+    "height_m": 1.64,
+    "tris": 43888,
+    "bones": 53,
+    "morphs": 10,
+    "shape_keys": [
+      "viseme_AA",
+      "viseme_OO",
+      "viseme_EE",
+      "viseme_FV",
+      "viseme_MBP",
+      "jaw_open",
+      "blink_L",
+      "blink_R",
+      "brow_pinch",
+      "smile_cheek"
+    ],
+    "clips": [
+      "P4_Tavi_Moss_Idle",
+      "P4_Tavi_Moss_Walk",
+      "P4_Tavi_Moss_Talk_Gesture"
+    ],
+    "size_mb": 11.13
+  }
+]
