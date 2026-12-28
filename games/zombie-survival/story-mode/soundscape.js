@@ -1,24 +1,223 @@
 import { voicePlayer } from './voice-p06.js';
-// Playback follows simulation events. Browser audio policy cannot delay a turn.
-export function soundscape() {
+// Phase 08 — Audio and immersion soundscape (items 104–113).
+// Playback strictly follows simulation events. Browser audio policy or muting
+// can never delay a tick or alter gameplay state hashes.
+
+export const AUDIO_BUSES = Object.freeze(['speech', 'action', 'ambience', 'score', 'ui']);
+
+export const DEFAULT_MIX = Object.freeze({
+  targetLufs: -18,
+  truePeakCeilingDbTp: -1,
+  speechGainDb: 0,
+  actionGainDb: -3,
+  ambienceGainDb: -12,
+  scoreGainDb: -9,
+  uiGainDb: -6,
+  duckDb: -6.5,
+  reducedDynamicRange: false,
+});
+
+export const REVERB_ZONES = Object.freeze({
+  exterior: Object.freeze({ id: 'exterior_valley', rt60S: 0.35, wetSend: 0.14 }),
+  clinicWard: Object.freeze({ id: 'clinic_ward', rt60S: 0.95, wetSend: 0.38 }),
+  stairwell: Object.freeze({ id: 'stairwell', rt60S: 1.6, wetSend: 0.55 }),
+});
+
+export const INFECTED_VOCAL_PALETTES = Object.freeze({
+  walker: 'inf_walker',
+  runner: 'inf_runner',
+  breaker: 'inf_breaker',
+  brute: 'inf_brute',
+  wader: 'inf_wader',
+  listener: 'inf_listener',
+  sleeper: 'inf_sleeper',
+  clinger: 'inf_clinger',
+  bell_carrier: 'inf_bell_carrier',
+  shadow: 'inf_shadow',
+});
+
+export function dbToGain(db) {
+  return Math.pow(10, db / 20);
+}
+
+/** Spatializes a source against listener pose (+X east, +Z north; renderer Z negated). */
+export function spatializeSource(listenerPos, listenerForward, sourcePos, refDist = 1, rolloff = 1) {
+  const fl = Math.hypot(listenerForward.x, listenerForward.z) || 1;
+  const fx = listenerForward.x / fl;
+  const fz = listenerForward.z / fl;
+  const rx = fz;
+  const rz = -fx;
+  const dx = sourcePos.x - listenerPos.x;
+  const dy = (sourcePos.y ?? 0) - (listenerPos.y ?? 0);
+  const dz = sourcePos.z - listenerPos.z;
+  const dist = Math.max(refDist, Math.hypot(dx, dy, dz));
+  const hLen = Math.hypot(dx, dz) || 1;
+  const pan = Math.max(-1, Math.min(1, (dx / hLen) * rx + (dz / hLen) * rz));
+  const gain = refDist / (refDist + rolloff * (dist - refDist));
+  const attenDb = 20 * Math.log10(Math.max(1e-6, gain));
+  return { pan, gain, attenDb };
+}
+
+/** Portal occlusion: closed door attenuates >= 6 dB relative to open fixture. */
+export function computeOcclusion(solidWalls = 0, closedDoors = 0) {
+  const attenuationDb = -(solidWalls * 12 + closedDoors * 8);
+  let lowpassHz = 20000;
+  if (solidWalls > 0) lowpassHz = Math.max(350, 1100 / solidWalls);
+  else if (closedDoors > 0) lowpassHz = 1800;
+  return { attenuationDb, lowpassHz };
+}
+
+/** Smoothly crossfades reverb zones at portals. */
+export function blendReverbZone(a, b, blend = 0) {
+  const t = Math.max(0, Math.min(1, blend));
+  return {
+    id: t < 0.5 ? a.id : b.id,
+    rt60S: a.rt60S + (b.rt60S - a.rt60S) * t,
+    wetSend: a.wetSend + (b.wetSend - a.wetSend) * t,
+  };
+}
+
+/** Effective bus gain in dB after dialogue ducking, reduced-range preset, and limiter ceiling. */
+export function effectiveBusDb(bus, speechActive = false, mix = DEFAULT_MIX) {
+  const baseMap = {
+    speech: mix.speechGainDb,
+    action: mix.actionGainDb,
+    ambience: mix.ambienceGainDb,
+    score: mix.scoreGainDb,
+    ui: mix.uiGainDb,
+  };
+  const base = baseMap[bus] ?? 0;
+  const duck = speechActive && (bus === 'ambience' || bus === 'score') ? mix.duckDb : 0;
+  const raw = base + duck;
+  const shaped = mix.reducedDynamicRange ? raw * 0.55 : raw;
+  return Math.min(mix.truePeakCeilingDbTp, shaped);
+}
+
+/** Bar-quantized adaptive score scheduler. */
+export function createAdaptiveScore(bpm = 96, beatsPerBar = 4) {
+  const barTicks = Math.max(1, Math.round((60 / Math.max(40, bpm)) * Math.max(1, beatsPerBar) * 60));
+  return {
+    current: 'exploration',
+    pending: null,
+    bpm,
+    beatsPerBar,
+    barTicks,
+    transitions: 0,
+    request(next) {
+      if (next !== this.current) this.pending = next;
+    },
+    step(tick) {
+      if (!this.pending || tick % this.barTicks !== 0) return false;
+      this.current = this.pending;
+      this.pending = null;
+      this.transitions += 1;
+      return true;
+    },
+  };
+}
+
+/** Main browser soundscape API (backward compatible with play/toggle). */
+export function soundscape(options = {}) {
   const voice = voicePlayer();
   const sounds = new Map();
+  const mix = { ...DEFAULT_MIX, ...(options.mix ?? {}) };
   let muted = false;
-  function play(name, volume = 0.45) {
-    if (muted) return;
-    if (!sounds.has(name)) sounds.set(name, new Audio('./pkg/' + name + '.wav'));
+  let speechActive = false;
+  let reverbZone = REVERB_ZONES.exterior;
+  let lastExertion = 'rest';
+  let lastExertionTick = -1000;
+  const score = createAdaptiveScore(options.bpm ?? 96, options.beatsPerBar ?? 4);
+
+  // Lazily build Web Audio 5-bus mixer + limiter when running in a browser.
+  let ctx = null;
+  let buses = null;
+  let limiter = null;
+  function ensureGraph() {
+    if (ctx || typeof globalThis.AudioContext !== 'function') return ctx;
+    try {
+      ctx = new globalThis.AudioContext();
+      limiter = ctx.createDynamicsCompressor();
+      limiter.threshold.value = mix.truePeakCeilingDbTp;
+      limiter.knee.value = 3;
+      limiter.ratio.value = 12;
+      limiter.attack.value = 0.002;
+      limiter.release.value = 0.08;
+      limiter.connect(ctx.destination);
+      buses = {};
+      for (const name of AUDIO_BUSES) {
+        const g = ctx.createGain();
+        g.gain.value = dbToGain(effectiveBusDb(name, speechActive, mix));
+        g.connect(limiter);
+        buses[name] = g;
+      }
+    } catch {
+      ctx = null;
+    }
+    return ctx;
+  }
+
+  function updateBusGains() {
+    if (!buses || !ctx) return;
+    const now = ctx.currentTime;
+    for (const name of AUDIO_BUSES) {
+      const target = muted ? 0 : dbToGain(effectiveBusDb(name, speechActive, mix));
+      buses[name].gain.setTargetAtTime(target, now, 0.04);
+    }
+  }
+
+  function play(name, volume = 0.45, bus = 'action') {
+    if (muted || typeof globalThis.Audio !== 'function') return;
+    if (!sounds.has(name)) sounds.set(name, new globalThis.Audio('./pkg/' + name + '.wav'));
     const sample = sounds.get(name);
-    sample.volume = volume;
+    const busGain = dbToGain(effectiveBusDb(bus, speechActive, mix));
+    sample.volume = Math.max(0, Math.min(1, volume * busGain));
     sample.currentTime = 0;
     sample.play().catch(() => {});
   }
+
   return {
     play,
-    voice: cue => voice(muted ? null : cue),
+    voice: (cue) => voice(muted ? null : cue),
     toggle() {
       muted = !muted;
       if (muted) for (const sample of sounds.values()) sample.pause();
+      updateBusGains();
       return muted;
+    },
+    isMuted() {
+      return muted;
+    },
+    setSpeechActive(active) {
+      speechActive = Boolean(active);
+      ensureGraph();
+      updateBusGains();
+    },
+    setReducedDynamicRange(enabled) {
+      mix.reducedDynamicRange = Boolean(enabled);
+      updateBusGains();
+    },
+    setReverbZone(zone) {
+      reverbZone = zone;
+      return reverbZone;
+    },
+    getReverbZone() {
+      return reverbZone;
+    },
+    score,
+    updateExertion(tick, nextState) {
+      if (nextState === lastExertion) return null;
+      if (nextState !== 'rest' && tick - lastExertionTick < 18) return null;
+      lastExertion = nextState;
+      lastExertionTick = tick;
+      if (nextState === 'rest') return null;
+      const cue =
+        nextState === 'injured'
+          ? 'pain_breath'
+          : nextState === 'exhausted'
+            ? 'breath_exhausted'
+            : 'breath_brisk';
+      play(cue, 0.3, 'action');
+      return cue;
     },
   };
 }

@@ -1,11 +1,13 @@
 //! Phase 3 — Terrain, water/weather, wildlife, fleet dispatch, fragments, PA/secrets, and minigames.
 
+pub mod audio_p08;
 pub mod combat_p04;
 pub mod fleet;
 pub mod fragments;
 pub mod minigames;
 pub mod movement_p03;
 pub mod opening;
+pub mod physics_p07;
 pub mod secrets;
 pub mod terrain;
 pub mod travel;

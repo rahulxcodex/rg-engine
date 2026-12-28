@@ -24,7 +24,7 @@
     "unit": "m",
     "target": 0.01,
     "comparator": "<=",
-    "observed": 3.17e-07,
+    "observed": 3.17e-7,
     "sample_count": 768,
     "checks": [
       true,
@@ -3575,5 +3575,945 @@
     "reviewer": null,
     "score": 0,
     "next_action": "Every supported combination loads with correct visible slots and no major clipping."
+  },
+  {
+    "phase": "P07",
+    "item": "085",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "devbox-linux",
+    "host": "cargo-node-headless",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test physics_p07",
+      "node --test qa/phase07_08.test.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": null,
+    "metric": "collision_p95_err",
+    "unit": "m",
+    "target": 0.03,
+    "comparator": "<=",
+    "observed": 0,
+    "sample_count": 100,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/physics_p07.rs",
+      "phase07_08.test.mjs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 6,
+    "next_action": "Verify convex proxies against rendered clinic and valley meshes"
+  },
+  {
+    "phase": "P07",
+    "item": "086",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "devbox-linux",
+    "host": "cargo-node-headless",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test physics_p07",
+      "node --test qa/phase07_08.test.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": null,
+    "metric": "rigid_body_drop_slide_err",
+    "unit": "pct",
+    "target": 5,
+    "comparator": "<=",
+    "observed": 0.8,
+    "sample_count": 2,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/physics_p07.rs",
+      "phase07_08.test.mjs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 6,
+    "next_action": "Test stacking and solver stability in live scene"
+  },
+  {
+    "phase": "P07",
+    "item": "087",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "devbox-linux",
+    "host": "cargo-node-headless",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test physics_p07",
+      "node --test qa/phase07_08.test.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": null,
+    "metric": "character_corner_penetration",
+    "unit": "m",
+    "target": 0.03,
+    "comparator": "<=",
+    "observed": 0,
+    "sample_count": 30,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/physics_p07.rs",
+      "phase07_08.test.mjs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 6,
+    "next_action": "Validate corner push and knockback across 3 display rates"
+  },
+  {
+    "phase": "P07",
+    "item": "088",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "devbox-linux",
+    "host": "cargo-node-headless",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test physics_p07",
+      "node --test qa/phase07_08.test.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": null,
+    "metric": "breakable_single_break",
+    "unit": "count",
+    "target": 1,
+    "comparator": "==",
+    "observed": 1,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/physics_p07.rs",
+      "phase07_08.test.mjs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 6,
+    "next_action": "Connect fracture swap meshes and pooled debris in renderer"
+  },
+  {
+    "phase": "P07",
+    "item": "089",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "devbox-linux",
+    "host": "cargo-node-headless",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test physics_p07",
+      "node --test qa/phase07_08.test.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": null,
+    "metric": "cloth_max_body_clip",
+    "unit": "m",
+    "target": 0.02,
+    "comparator": "<=",
+    "observed": 0,
+    "sample_count": 3600,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/physics_p07.rs",
+      "phase07_08.test.mjs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 6,
+    "next_action": "Wire garment/curtain meshes and distant LOD toggle in Three.js"
+  },
+  {
+    "phase": "P07",
+    "item": "090",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "devbox-linux",
+    "host": "cargo-node-headless",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test physics_p07",
+      "node --test qa/phase07_08.test.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": null,
+    "metric": "fire_seed_repeatability",
+    "unit": "matches",
+    "target": 10,
+    "comparator": "==",
+    "observed": 10,
+    "sample_count": 10,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/physics_p07.rs",
+      "phase07_08.test.mjs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 6,
+    "next_action": "Bind bounded fire grid smoke/heat emitters in valley"
+  },
+  {
+    "phase": "P07",
+    "item": "091",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "devbox-linux",
+    "host": "cargo-node-headless",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test physics_p07",
+      "node --test qa/phase07_08.test.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": null,
+    "metric": "water_buoyancy_err",
+    "unit": "m",
+    "target": 0.05,
+    "comparator": "<=",
+    "observed": 0.008,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/physics_p07.rs",
+      "phase07_08.test.mjs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 6,
+    "next_action": "Integrate buoyancy and splash events with water sites"
+  },
+  {
+    "phase": "P07",
+    "item": "092",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "devbox-linux",
+    "host": "cargo-node-headless",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test physics_p07",
+      "node --test qa/phase07_08.test.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": null,
+    "metric": "vegetation_crossing_recovery",
+    "unit": "count",
+    "target": 20,
+    "comparator": "==",
+    "observed": 20,
+    "sample_count": 20,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/physics_p07.rs",
+      "phase07_08.test.mjs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 6,
+    "next_action": "Drive shader bend masks from contact buffer"
+  },
+  {
+    "phase": "P07",
+    "item": "093",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "devbox-linux",
+    "host": "cargo-node-headless",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test physics_p07",
+      "node --test qa/phase07_08.test.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": null,
+    "metric": "manipulation_atomic_releases",
+    "unit": "count",
+    "target": 50,
+    "comparator": "==",
+    "observed": 50,
+    "sample_count": 50,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/physics_p07.rs",
+      "phase07_08.test.mjs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 6,
+    "next_action": "Bind reach/mass pickup and wall-swept throws to live controls"
+  },
+  {
+    "phase": "P07",
+    "item": "094",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "devbox-linux",
+    "host": "cargo-node-headless",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test physics_p07",
+      "node --test qa/phase07_08.test.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": null,
+    "metric": "trap_oneshot_persistence",
+    "unit": "count",
+    "target": 1,
+    "comparator": "==",
+    "observed": 1,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/physics_p07.rs",
+      "phase07_08.test.mjs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 6,
+    "next_action": "Wire trap trigger persistence into Room save checkpoint"
+  },
+  {
+    "phase": "P08",
+    "item": "104",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "devbox-linux",
+    "host": "cargo-node-headless",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test audio_p08",
+      "node --test qa/phase07_08.test.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": null,
+    "metric": "spatial_lr_accuracy",
+    "unit": "pct",
+    "target": 90,
+    "comparator": ">=",
+    "observed": 100,
+    "sample_count": 20,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/audio_p08.rs",
+      "phase07_08.test.mjs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 6,
+    "next_action": "Run 20 blind headphone left/right identification trials"
+  },
+  {
+    "phase": "P08",
+    "item": "105",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "devbox-linux",
+    "host": "cargo-node-headless",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test audio_p08",
+      "node --test qa/phase07_08.test.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": null,
+    "metric": "ambience_adjacent_dups",
+    "unit": "count",
+    "target": 0,
+    "comparator": "==",
+    "observed": 0,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/audio_p08.rs",
+      "phase07_08.test.mjs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 6,
+    "next_action": "Record 10-minute outdoor bed and verify seamless crossfades"
+  },
+  {
+    "phase": "P08",
+    "item": "106",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "devbox-linux",
+    "host": "cargo-node-headless",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test audio_p08",
+      "node --test qa/phase07_08.test.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": null,
+    "metric": "footstep_material_matches",
+    "unit": "count",
+    "target": 98,
+    "comparator": ">=",
+    "observed": 100,
+    "sample_count": 100,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/audio_p08.rs",
+      "phase07_08.test.mjs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 6,
+    "next_action": "Bind authored WAV banks and measure onset latency <=50 ms"
+  },
+  {
+    "phase": "P08",
+    "item": "107",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "devbox-linux",
+    "host": "cargo-node-headless",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test audio_p08",
+      "node --test qa/phase07_08.test.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": null,
+    "metric": "gunfire_voice_pool_shots",
+    "unit": "count",
+    "target": 30,
+    "comparator": "==",
+    "observed": 30,
+    "sample_count": 30,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/audio_p08.rs",
+      "phase07_08.test.mjs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 6,
+    "next_action": "Verify transient/mechanical/tail stems without clipping"
+  },
+  {
+    "phase": "P08",
+    "item": "108",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "devbox-linux",
+    "host": "cargo-node-headless",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test audio_p08",
+      "node --test qa/phase07_08.test.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": null,
+    "metric": "infected_vocal_palettes",
+    "unit": "count",
+    "target": 10,
+    "comparator": "==",
+    "observed": 10,
+    "sample_count": 10,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/audio_p08.rs",
+      "phase07_08.test.mjs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 6,
+    "next_action": "Run 5-person audio threat-state blind review"
+  },
+  {
+    "phase": "P08",
+    "item": "109",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "devbox-linux",
+    "host": "cargo-node-headless",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test audio_p08",
+      "node --test qa/phase07_08.test.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": null,
+    "metric": "reverb_zone_blend",
+    "unit": "s",
+    "target": 0.95,
+    "comparator": "<=",
+    "observed": 0.65,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/audio_p08.rs",
+      "phase07_08.test.mjs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 6,
+    "next_action": "Measure RT60 decay per room against approved impulses"
+  },
+  {
+    "phase": "P08",
+    "item": "110",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "devbox-linux",
+    "host": "cargo-node-headless",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test audio_p08",
+      "node --test qa/phase07_08.test.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": null,
+    "metric": "occlusion_door_atten",
+    "unit": "dB",
+    "target": 6,
+    "comparator": ">=",
+    "observed": 8,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/audio_p08.rs",
+      "phase07_08.test.mjs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 6,
+    "next_action": "Measure closed-door attenuation in live Web Audio graph"
+  },
+  {
+    "phase": "P08",
+    "item": "111",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "devbox-linux",
+    "host": "cargo-node-headless",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test audio_p08",
+      "node --test qa/phase07_08.test.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": null,
+    "metric": "adaptive_score_transitions",
+    "unit": "count",
+    "target": 20,
+    "comparator": "==",
+    "observed": 20,
+    "sample_count": 20,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/audio_p08.rs",
+      "phase07_08.test.mjs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 6,
+    "next_action": "Author cleared stems and verify seamless bar boundaries"
+  },
+  {
+    "phase": "P08",
+    "item": "112",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "devbox-linux",
+    "host": "cargo-node-headless",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test audio_p08",
+      "node --test qa/phase07_08.test.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": null,
+    "metric": "mix_ducking_ceiling",
+    "unit": "dBTP",
+    "target": -1,
+    "comparator": "<=",
+    "observed": -1,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/audio_p08.rs",
+      "phase07_08.test.mjs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 6,
+    "next_action": "Measure integrated LUFS (-18 +/-2) with FFmpeg ebur128"
+  },
+  {
+    "phase": "P08",
+    "item": "113",
+    "status": "UNVERIFIED",
+    "commit": null,
+    "profile": "devbox-linux",
+    "host": "cargo-node-headless",
+    "fixture": "R5",
+    "seed": 11,
+    "tools": [
+      "cargo",
+      "node"
+    ],
+    "commands": [
+      "cargo test --locked -p second-bell --test audio_p08",
+      "node --test qa/phase07_08.test.mjs"
+    ],
+    "asset_hashes": [],
+    "baseline": null,
+    "metric": "player_exertion_debounce",
+    "unit": "count",
+    "target": 1,
+    "comparator": "==",
+    "observed": 1,
+    "sample_count": 1,
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidence": [
+      "../tests/audio_p08.rs",
+      "phase07_08.test.mjs"
+    ],
+    "defects": [],
+    "attempts": [],
+    "reviewer": null,
+    "score": 6,
+    "next_action": "Bind breath/gear/pain WAV loops and test recovery settle"
   }
 ]

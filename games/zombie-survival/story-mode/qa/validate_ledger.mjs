@@ -14,7 +14,9 @@ export const PHASE_03_IDS = Array.from({ length: 12 }, (_, i) => String(31 + i).
 export const PHASE_04_IDS = Array.from({ length: 15 }, (_, i) => String(43 + i).padStart(3, '0'));
 export const PHASE_05_IDS = Array.from({ length: 15 }, (_, i) => String(58 + i).padStart(3, '0'));
 export const PHASE_06_IDS = Array.from({ length: 12 }, (_, i) => String(73 + i).padStart(3, '0'));
-export const ALL_PHASE_IDS = [...PHASE_02_IDS, ...PHASE_03_IDS, ...PHASE_04_IDS, ...PHASE_05_IDS, ...PHASE_06_IDS];
+export const PHASE_07_IDS = Array.from({ length: 10 }, (_, i) => String(85 + i).padStart(3, '0'));
+export const PHASE_08_IDS = Array.from({ length: 10 }, (_, i) => String(104 + i).padStart(3, '0'));
+export const ALL_PHASE_IDS = [...PHASE_02_IDS, ...PHASE_03_IDS, ...PHASE_04_IDS, ...PHASE_05_IDS, ...PHASE_06_IDS, ...PHASE_07_IDS, ...PHASE_08_IDS];
 
 const REQUIRED_FIELDS = [
   'phase', 'item', 'status', 'commit', 'profile', 'host', 'fixture', 'seed',
@@ -69,7 +71,9 @@ export function validateLedger(records, options = {}) {
       : PHASE_03_IDS.includes(rec.item) ? 'P03'
       : PHASE_04_IDS.includes(rec.item) ? 'P04'
       : PHASE_05_IDS.includes(rec.item) ? 'P05'
-      : PHASE_06_IDS.includes(rec.item) ? 'P06' : null;
+      : PHASE_06_IDS.includes(rec.item) ? 'P06'
+      : PHASE_07_IDS.includes(rec.item) ? 'P07'
+      : PHASE_08_IDS.includes(rec.item) ? 'P08' : null;
     if (phase && rec.phase !== phase) errors.push(`${tag}: expected phase ${phase}`);
 
     const dedupKey = `${rec.phase}:${rec.item}:${rec.metric}:${rec.host}:${rec.seed}`;
