@@ -1,3 +1,6 @@
+import { lighting, prepareMaterial } from './lighting-p01.js';
+import { effects } from './effects-p01.js';
+import { resolve } from './resolve-p01.js';
 // glTF uses +Y up and -Z north. All simulation positions use metres north.
 import { booth } from './booth.js';
 import { stage } from './staging.js';
@@ -123,11 +126,11 @@ function terrain(scene, world, textures, low) {
       const hx = ground(east + 2, north) - h;
       const hz = ground(east, north + 2) - h;
       const slope = Math.min(1, Math.hypot(hx, hz) / 1.4);
-      const moisture = Math.max(0, 1 - Math.abs(east - 983) / 16) * Math.max(0, 1 - Math.abs(north - 975) / 22);
+      const moisture =
+        Math.max(0, 1 - Math.abs(east - 983) / 16) * Math.max(0, 1 - Math.abs(north - 975) / 22);
       const rd = world.roadDist(east, north);
       const shoulder = rd < 5.5 ? Math.max(0, 1 - Math.max(0, rd - 3.5) / 2.0) : 0;
-      const c =
-        0.95 + 0.1 * Math.sin(east * 0.13 + north * 0.19) + 0.04 * Math.cos(east * 2 - north * 1.7);
+      const c = 0.95 + 0.1 * Math.sin(east * 0.13 + north * 0.19) + 0.04 * Math.cos(east * 2 - north * 1.7);
       geo.attributes.uv.setXY(i, east / 5, north / 5);
       let r = 1.35 * c,
         g = 2.45 * c,
@@ -242,6 +245,7 @@ export async function renderer(canvas, world) {
       if (o.isMesh) {
         o.castShadow = true;
         o.receiveShadow = true;
+        prepareMaterial(o.material, name.startsWith('rifle') || name === 'inez');
         if (low) {
           const m = o.material;
           o.material = new T.MeshLambertMaterial({
@@ -282,26 +286,6 @@ export async function renderer(canvas, world) {
   renderer.shadowMap.type = T.PCFShadowMap;
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(64, canvas.width / canvas.height, 0.06, 480);
-  const horizon = document.createElement('canvas');
-  horizon.width = 4;
-  horizon.height = 512;
-  const ctx = horizon.getContext('2d'),
-    sky = ctx.createLinearGradient(0, 0, 0, 512);
-  sky.addColorStop(0, '#426278');
-  sky.addColorStop(0.31, '#94abb1');
-  sky.addColorStop(0.5, '#ebd9bb');
-  sky.addColorStop(1, '#aabcb5');
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, 4, 512);
-  scene.background = new T.CanvasTexture(horizon);
-  scene.background.colorSpace = T.SRGBColorSpace;
-  scene.fog = new T.FogExp2(0xcbd4cf, 0.011);
-  const sun = new T.DirectionalLight(0xffe6bf, 2.3);
-  sun.castShadow = true;
-  Object.assign(sun.shadow.camera, { left: -33, right: 33, bottom: -33, top: 33, near: 1, far: 145 });
-  sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.normalBias = 0.032;
-  scene.add(sun, sun.target, new T.HemisphereLight(0xe7f2ff, 0xc6b490, 1.75));
   const textures = {};
   await Promise.all(
     ['forest_floor', 'asphalt', 'gravel'].map(async (name) => {
@@ -335,6 +319,7 @@ export async function renderer(canvas, world) {
       s.hz = Math.min(size.z / 2, 9);
     }
     scene.add(model);
+    model.userData.damageSite = s.id;
     buildings.push(model);
   }
   const groves = world.trees.map((t) => {
@@ -366,12 +351,73 @@ export async function renderer(canvas, world) {
   // The master stages the rig in a lineup, 3.3 metres left of its gameplay origin.
   art.walker.getObjectByName('INF01_Walker_Rig').position.x = 0;
   const weaponScene = new T.Scene();
-  const gun = art.rifle;
+  let gun = art.rifle;
+  let streaming = false;
+  function streamWeapon() {
+    if (low || streaming) return;
+    streaming = true;
+    load('rifle-hero')
+      .then(() => {
+        weaponScene.remove(gun);
+        gun = art['rifle-hero'];
+        weaponScene.add(gun);
+      })
+      .catch((error) => console.warn('Keeping rifle proxy', error));
+  }
   const weaponCamera = new T.PerspectiveCamera(58, camera.aspect, 0.025, 3);
   const key = new T.DirectionalLight(0xffecd2, 2.1);
   key.position.set(-1, 3, -2);
   weaponScene.add(gun, key, new T.HemisphereLight(0xe7f2ff, 0xb1b1ab, 1.8));
-  const updateStage = stage(scene, world, art, clips);
+  const actors = [];
+  const updateStage = stage(scene, world, art, clips, actors);
+  const sky = lighting(scene, camera, world, low);
+  const fx = effects(scene, camera, world);
+  const drawWorld = resolve(renderer, scene, camera, sky.lights, world, low);
+  const probes = low
+    ? []
+    : ['I1', 'I01']
+        .map((id) => {
+          const site = world.byId.get(id);
+          if (!site) return null;
+          const target = new T.WebGLCubeRenderTarget(128, {
+            generateMipmaps: true,
+            minFilter: T.LinearMipmapLinearFilter,
+          });
+          const probe = new T.CubeCamera(0.12, 100, target);
+          probe.position.set(site.x, site.y + 1.7, -site.z);
+          return { site, probe, target };
+        })
+        .filter(Boolean);
+  let outside;
+  function reflections(day) {
+    if (low) return;
+    if (!outside) {
+      outside = new T.WebGLCubeRenderTarget(128, {
+        generateMipmaps: true,
+        minFilter: T.LinearMipmapLinearFilter,
+      });
+      const capture = new T.CubeCamera(0.12, 150, outside);
+      capture.position.copy(camera.position);
+      capture.position.y += 12;
+      capture.update(renderer, scene);
+      weaponScene.environment = outside.texture;
+    }
+    scene.environment = outside.texture;
+    scene.environmentIntensity = weaponScene.environmentIntensity = 0.22 + day * 0.55;
+    for (const entry of probes) {
+      const { site, probe, target } = entry;
+      if (
+        Math.abs(camera.position.x - site.x) > site.w / 2 ||
+        Math.abs(camera.position.z + site.z) > site.d / 2
+      )
+        continue;
+      if (!entry.ready) {
+        probe.update(renderer, scene);
+        entry.ready = true;
+      }
+      scene.environment = target.texture;
+    }
+  }
   const p02 = attachWorldP02(scene, world, textures, low);
   const noBob = new URLSearchParams(globalThis.location?.search ?? '').has('nobob');
   const camCfg = noBob
@@ -379,8 +425,9 @@ export async function renderer(canvas, world) {
     : { bobEnabled: true, bobScale: 1, breathScale: 1, impulseScale: 1 };
   const recoilRig = createRecoilState(0.25, 0.15);
   const handlingRig = createHandlingController(0.22);
-  let lastShotTick = -1;
-  return (p, height, state, encounter, intro) => {
+  let lastMuzzle;
+  return (p, height, state, encounter, intro, seconds = 0, combatEffect = null) => {
+    if (encounter) streamWeapon();
     if (encounter && !state.travel.opening.dispatch_seen) return dispatch(renderer, intro);
     updateStage(p, encounter, state.travel.opening);
     const { occupied, parked } = state.travel;
@@ -409,8 +456,7 @@ export async function renderer(canvas, world) {
       bone.rotateY((state.vehicles[0].km * 1000) / 0.315);
     }
     pieces.forEach(
-      (m, i) =>
-        (m.visible = !(encounter && i === 0) && !state.fragments.includes(world.fragments[i].index)),
+      (m, i) => (m.visible = !(encounter && i === 0) && !state.fragments.includes(world.fragments[i].index)),
     );
     const back = occupied === null ? 0 : 6.8;
     const camOff =
@@ -423,12 +469,20 @@ export async function renderer(canvas, world) {
       -p.z + back * Math.cos(p.yaw),
     );
     camera.rotation.set(back ? -0.32 : p.pitch + camOff.pitchRad, -p.yaw, back ? 0 : camOff.rollRad, 'YXZ');
-    sun.target.position.set(p.x, height, -p.z);
-    sun.position.copy(sun.target.position).add(new T.Vector3(-36, 57, 26));
-    renderer.render(scene, camera);
+    const weather = sky.update(seconds, actors);
+    p02.grassUniforms.uTime.value = seconds;
+    key.intensity = 0.9 + 1.2 * weather.day;
+    // The unbundled encounter owns the transient WeakMap. Use its event identity
+    // so a shot survives skipped render frames without being emitted twice.
+    const muzzle = combatEffect?.lastMuzzle;
+    const fired = muzzle && muzzle !== lastMuzzle;
+    if (muzzle) lastMuzzle = muzzle;
+    if (fired && !combatEffect.lastImpact) fx.fire(seconds);
+    fx.update(weather);
+    reflections(weather.day);
+    drawWorld(weather);
     if (encounter && state.travel.opening.step > 0) {
-      if (encounter.shot === 6 && encounter.ticks !== lastShotTick) {
-        lastShotTick = encounter.ticks;
+      if (fired) {
         recoilRig.applyShot(0.095, 0.012, encounter.ticks, 1.0);
       }
       recoilRig.tick();

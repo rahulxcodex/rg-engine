@@ -1,4 +1,4 @@
-import { inspectLine, encounter, restoreEncounter, combat, tick, sound, clear } from './encounter.js';
+import { inspectLine, encounter, restoreEncounter, combat, tick, sound, clear, getLastCombatEffect } from './encounter.js';
 import { soundscape } from './soundscape.js';
 import { dispatch } from './dispatch.js';
 import {
@@ -912,6 +912,7 @@ export async function openWalk(canvas, data, report, host) {
     }
     dirty = true;
   }
+  let renderTicks = 0, lastDraw = 0, lastHeight;
   function frame(now) {
     const elapsed = Math.min(100, now - last);
     last = now;
@@ -921,6 +922,9 @@ export async function openWalk(canvas, data, report, host) {
         oldZ = p.z;
       while (credit >= 1) {
         credit--;
+        if (!active() || !paused) {
+          renderTicks++;
+        }
         if (active()) {
           if (paused) continue;
           dirty = true;
@@ -973,12 +977,16 @@ export async function openWalk(canvas, data, report, host) {
           else if (p.stairs && Math.abs(x - 2.15) < 0.59 && z >= -1.35 && z <= 2.7)
             ground += (2.73 * (z + 1.35)) / 4.05;
         }
+        lastDraw = renderTicks;
+        lastHeight = ground + (active() && fight.crawl ? 0.78 : posture.eyeHeightM) + jump.yM;
         draw(
           p,
-          ground + (active() && fight.crawl ? 0.78 : posture.eyeHeightM) + jump.yM,
+          lastHeight,
           campaign ? state : { ...state, travel: { ...state.travel, occupied: null } },
           active() ? fight : null,
           intro,
+          renderTicks / 60,
+          active() ? getLastCombatEffect(fight) : null,
         );
         el('walk-status').hidden = dispatching();
         el('walk-status').textContent = [
@@ -994,6 +1002,11 @@ export async function openWalk(canvas, data, report, host) {
         if (!active()) report(p.x, p.z, p.x - oldX, p.z - oldZ);
         controls(near);
         dirty = false;
+      } else if (!active() && lastHeight !== undefined && renderTicks - lastDraw >= 3) {
+        // Weather animates while idle without reporting a movement or advancing gameplay.
+        lastDraw = renderTicks;
+        const view = campaign ? state : { ...state, travel: { ...state.travel, occupied: null } };
+        draw(p, lastHeight, view, null, intro, renderTicks / 60);
       }
     }
     requestAnimationFrame(frame);

@@ -18,7 +18,7 @@ def chunk(tag, data, pad):
     return struct.pack("<I", len(data)) + tag + data
 
 
-def stage(source, target):
+def stage(source, target, limit=512):
     raw = source.read_bytes()
     if raw[:4] != b'glTF':
         raise ValueError(f"Run git lfs pull for {source}")
@@ -32,8 +32,8 @@ def stage(source, target):
         data = buf[start:start+view["byteLength"]]
         if i in images:
             im = Image.open(io.BytesIO(data))
-            if max(im.size) > 512:
-                im.thumbnail((512, 512), Image.Resampling.LANCZOS)
+            if max(im.size) > limit:
+                im.thumbnail((limit, limit), Image.Resampling.LANCZOS)
                 stream = io.BytesIO()
                 im.save(stream, format="PNG")
                 images[i]["mimeType"] = "image/png"
@@ -49,6 +49,11 @@ def stage(source, target):
 rifle = here.parent/'blender/exports/art02_ar30_rigged.glb'
 if not (out/'rifle.glb').exists() or (out/'rifle.glb').stat().st_mtime < max(rifle.stat().st_mtime, Path(__file__).stat().st_mtime):
     stage(rifle, out/'rifle.glb')
+
+# Keep the small proxy available while the first-person maps stream.
+hero = out / 'rifle-hero.glb'
+if not hero.exists() or hero.stat().st_mtime < max(rifle.stat().st_mtime, Path(__file__).stat().st_mtime):
+    stage(rifle, hero, limit=2048)
 
 for name, path in {
     'walker': 'p5_inf01_walker',

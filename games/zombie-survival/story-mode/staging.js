@@ -3,7 +3,7 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { ladder, distance } from './encounter.js';
 import stops from './opening.json';
 
-export function stage(scene, world, art, clips) {
+export function stage(scene, world, art, clips, actors = []) {
   const gate = new T.Group();
   scene.add(gate);
   gate.position.set(1688, world.ground(1688, 1385), -1385);
@@ -232,6 +232,7 @@ export function stage(scene, world, art, clips) {
   set.add(marker);
   const people = ['inez', 'deni', 'worker'].map((k) => {
     const m = art[k];
+    actors.push(m);
     set.add(m);
     return m;
   });
@@ -321,6 +322,7 @@ export function stage(scene, world, art, clips) {
     s.walkers.forEach((w, j) => {
       if (!crowd[j]) {
         const m = clone(art.walker);
+        actors.push(m);
         set.add(m);
         crowd[j] = { m, mixer: new T.AnimationMixer(m) };
       }
