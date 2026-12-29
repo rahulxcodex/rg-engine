@@ -5,16 +5,18 @@ Single source of truth:
 - Loads `games/zombie-survival/story-mode/data/districts_ijkl_layout.json` emitted by Rust
   (`second_bell::valley::districts_ijkl::export_ijkl_layout()`).
 
-Zero-placeholder benchmark (matching PR #39 / Districts B-E):
+Zero-placeholder benchmark (matching PR #39 / Districts B-E / Districts F-H):
 - 8 x 2 km extent (east 0..8000 m, north 0..2000 m)
 - 1,600 seamless 100 m tiles (`KarstIJKL_<east>_<north>_<lod>`) with 0.000000 m seam error
 - All 7 continuous masks (Ballast, Road, Drainage, Moss, Litter, Apron, Dust)
+- 3 concentric mountain layers (`SlateIJKL 0..2`)
+- Linked scatter (`dense_samples=(220, 75)`, `coarse_samples=(75, 23)`, seed 2026)
 - 20 real BLDG_ landmarks/outposts (phase07 + phase15), 24 real HOME_ homes, 44 real VEH_ units
 - Zero `MISSING_`, `PAD_`, or `PULLOUT_` placeholders
-- Real Cycles AgX + Nishita sky + packed master `.blend` + review renders + `ijkl_scene_stats.json`
+- Cycles AgX (Medium High Contrast, 96 samples, 1920x1080) + Nishita sky + SUN + 4 district fog volumes
 
 Usage:
-  blender -b --python-exit-code 1 -P blender/scripts/phase11_map/build_districts_ijkl_map.py -- [--build-only] [--samples 48]
+  blender -b --python-exit-code 1 -P blender/scripts/phase11_map/build_districts_ijkl_map.py -- [--build-only] [--samples 96]
 """
 from __future__ import annotations
 
@@ -297,34 +299,80 @@ def build_reed_port_water(col):
 def setup_world_and_lighting(scene):
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
+    scene.cycles.threads_mode = "AUTO"
     scene.cycles.use_adaptive_sampling = True
-    scene.cycles.samples = 48
-    scene.cycles.max_bounces = 4
+    scene.cycles.adaptive_threshold = 0.045
+    scene.cycles.samples = 96
+    scene.cycles.sample_clamp_indirect = 3.0
+    scene.cycles.max_bounces = 5
     scene.cycles.diffuse_bounces = 2
     scene.cycles.glossy_bounces = 2
-    scene.cycles.use_denoising = False
+    scene.cycles.transmission_bounces = 2
+    scene.cycles.transparent_max_bounces = 4
+    scene.cycles.volume_bounces = 0
+    scene.cycles.caustics_reflective = False
+    scene.cycles.caustics_refractive = False
+    scene.cycles.texture_limit_render = "1024"
+    scene.render.use_persistent_data = True
+    scene.render.use_simplify = True
+    scene.render.simplify_subdivision_render = 0
     scene.render.resolution_x = 1920
     scene.render.resolution_y = 1080
-    scene.view_settings.view_transform = "AgX"
-    scene.view_settings.exposure = -2.6
+    scene.render.image_settings.file_format = "PNG"
+    scene.cycles.use_denoising = getattr(bpy.app.build_options, "openimagedenoise", False)
+
+    scene.view_settings.exposure = -0.25
+    try:
+        scene.view_settings.view_transform = "AgX"
+        scene.view_settings.look = "AgX - Medium High Contrast"
+    except Exception:
+        scene.view_settings.view_transform = "Filmic"
 
     world = bpy.data.worlds.new("IJKL_Karst_Sky")
     scene.world = world
     world.use_nodes = True
     nt = world.node_tree
     nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputWorld")
+    bg = nt.nodes.new("ShaderNodeBackground")
+    bg.inputs["Strength"].default_value = 0.16
     sky = nt.nodes.new("ShaderNodeTexSky")
     sky.sky_type = "NISHITA"
-    sky.sun_disc = True
-    sky.sun_elevation = math.radians(17.0)
-    sky.sun_rotation = math.radians(232.0)
-    sky.air_density = 1.25
-    sky.dust_density = 1.6
-    bg = nt.nodes.new("ShaderNodeBackground")
-    bg.inputs["Strength"].default_value = 0.85
-    out = nt.nodes.new("ShaderNodeOutputWorld")
+    sky.sun_disc = False
+    sky.sun_elevation = math.radians(24.0)
+    sky.sun_rotation = math.radians(135.0)
+    sky.air_density = 1.1
+    sky.dust_density = 0.65
     nt.links.new(sky.outputs["Color"], bg.inputs["Color"])
     nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
+
+    bpy.ops.object.light_add(type="SUN", rotation=(0.85, -0.45, -0.72))
+    sun = bpy.context.object.data
+    sun.energy = 3.1
+    sun.angle = math.radians(2.0)
+    sun.color = (0.91, 0.95, 1.0)
+
+    for name, loc, scale, density, color in [
+        ("West Road mist", (1000, 1000, 210), (1000, 1200, 250), 0.00036, (0.68, 0.76, 0.78, 1)),
+        ("Ration Row haze", (3000, 1000, 210), (1000, 1200, 250), 0.00034, (0.72, 0.74, 0.76, 1)),
+        ("Rail End dust", (5000, 1000, 220), (1000, 1200, 260), 0.00038, (0.62, 0.64, 0.66, 1)),
+        ("Reed Port sea fog", (7000, 1000, 190), (1000, 1200, 240), 0.00044, (0.64, 0.74, 0.76, 1)),
+    ]:
+        bpy.ops.mesh.primitive_cube_add(location=loc)
+        fog = bpy.context.object
+        fog.name = name
+        fog.scale = scale
+        fog.display_type = "WIRE"
+        m = bpy.data.materials.new(name)
+        m.use_nodes = True
+        fnt = m.node_tree
+        output = fnt.nodes.get("Material Output")
+        fnt.nodes.remove(fnt.nodes.get("Principled BSDF"))
+        scatter_node = fnt.nodes.new("ShaderNodeVolumeScatter")
+        scatter_node.inputs["Density"].default_value = density
+        scatter_node.inputs["Color"].default_value = color
+        fnt.links.new(scatter_node.outputs[0], output.inputs["Volume"])
+        fog.data.materials.append(m)
 
 
 def _aim(cam_obj, target):
@@ -361,7 +409,7 @@ def render_shots(scene, cam_col, samples: int = 24):
     # Restore 1920x1080 default in saved master blend
     scene.render.resolution_x = 1920
     scene.render.resolution_y = 1080
-    scene.cycles.samples = 48
+    scene.cycles.samples = 96
 
 
 def main():
@@ -423,16 +471,24 @@ def main():
         dust_fn=lambda x, y, z, patch: np.where((x >= 4000.0) & (x < 6000.0), 0.16, 0.04),
         tile_prefix="KarstIJKL",
         point_to_seg_fn=point_to_seg_dist,
+        flatten_sites=False,
         preserve_void_fn=reed_void_preserve,
     )
+    landscape.mountains(
+        w, c_terrain, 8000, x_min=0, y_min=0, y_max=2000, name_prefix="SlateIJKL", base_z=20
+    )
 
-    # Scatter linked flora/rocks/debris (exclusions protect roads, anchors, and Reed Port water)
+    # Scatter linked flora/rocks/debris (exclusions protect roads, anchors, homes, vehicles & Reed Port water)
+    veh_pts = [(v["east_m"], v["north_m"]) for v in VEHICLES_DATA]
+
     def exclude_pt(x: float, y: float) -> bool:
         if x > 6020 and sample_elevation(x, y) < 0.25:
             return True
         if any(math.hypot(x - ax, y - ay) < 28.0 for ax, ay, *_ in ANCHORS.values()):
             return True
         if any(math.hypot(x - h["east_m"], y - h["north_m"]) < 14.0 for h in HOMES_DATA):
+            return True
+        if any(math.hypot(x - vx, y - vy) < 12.0 for vx, vy in veh_pts):
             return True
         return False
 
@@ -468,9 +524,9 @@ def main():
         route_dist_fn=min_route_dist,
         anchor_filter=lambda aid, x, y: False,
         tile_prefix="KarstIJKL",
-        seed=2027,
-        dense_samples=(75, 32),
-        coarse_samples=(26, 12),
+        seed=2026,
+        dense_samples=(220, 75),
+        coarse_samples=(75, 23),
         return_counts=True,
     )
 
@@ -499,17 +555,29 @@ def main():
     place_glb(EXPORTS / "phase08_nature/ANIM_RiverEel_L4.glb", "WILDLIFE_L4_RiverEel", LAYOUT["l4_eel_pos"][0], LAYOUT["l4_eel_pos"][1], -0.4, 0.9, c_cast)
 
     build_reed_port_water(c_water)
-    build_mountain_horizon(c_water)
 
     # Pack images & save master blend
     bpy.ops.file.pack_all()
     OUT_BLEND.parent.mkdir(parents=True, exist_ok=True)
-    bpy.ops.wm.save_as_mainfile(filepath=str(OUT_BLEND))
+    bpy.ops.wm.save_as_mainfile(filepath=str(OUT_BLEND), compress=True)
+
+    tiles_by_lod = {"1m": 0, "2m": 0, "5m": 0}
+    for obj in c_terrain.objects:
+        if obj.name.startswith("KarstIJKL_"):
+            lod = obj.name.rsplit("_", 1)[-1]
+            if lod in tiles_by_lod:
+                tiles_by_lod[lod] += 1
 
     stats = {
         "districts": ["I", "J", "K", "L"],
         "extent_m": [8000, 2000],
-        "tiles": 1600,
+        "tiles": sum(tiles_by_lod.values()),
+        "tiles_by_lod": tiles_by_lod,
+        "mountain_layers": 3,
+        "fog_volumes": 4,
+        "samples": scene.cycles.samples,
+        "resolution": [scene.render.resolution_x, scene.render.resolution_y],
+        "scatter_seed": 2026,
         "bldg_count": len(LAYOUT["anchors"]),
         "home_count": len(HOMES_DATA),
         "veh_count": len(VEHICLES_DATA),

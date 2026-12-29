@@ -10,18 +10,31 @@
     2000
   ],
   "tiles": 1600,
+  "tiles_by_lod": {
+    "1m": 554,
+    "2m": 341,
+    "5m": 705
+  },
+  "mountain_layers": 3,
+  "fog_volumes": 4,
+  "samples": 96,
+  "resolution": [
+    1920,
+    1080
+  ],
+  "scatter_seed": 2026,
   "bldg_count": 20,
   "home_count": 24,
   "veh_count": 44,
   "placeholder_count": 0,
   "scatter_counts": {
-    "canopy": 14179,
-    "saplings": 4686,
-    "snags": 4148,
-    "understory": 15006,
-    "rocks": 8801,
-    "debris": 9649
+    "canopy": 39260,
+    "saplings": 13088,
+    "snags": 11276,
+    "understory": 38146,
+    "rocks": 23070,
+    "debris": 27623
   },
-  "total_instances": 56469,
+  "total_instances": 152463,
   "master_blend": "blender/masters/phase11_map/Districts_IJKL_WestRoad_RationRow_RailEnd_ReedPort.blend"
 }
