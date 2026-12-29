@@ -22,3 +22,9 @@ The map reads authored anchors, route widths and vehicle transforms from `distri
 Terrain uses fixed spatial levels of detail in 100 m tiles. Edges always sample at one metre. The seven mask attributes control eight scanned surface layers. Local geometry shapes the shoulders, tracks, ruts and drainage. Ambient occlusion or luminance supplies a bump approximation where height scans are unavailable. The native map generator and runtime collision data are unchanged.
 
 Phase 12 uses core glTF JPEG and PNG images with a 1024 px maximum side and shared occlusion and metallic-roughness textures where available. Runtime GPU residency depends on the engine's decode and upload path. The export checker validates embedded image dimensions, ORM reuse, wheel grounding and the hind skin and animation tracks. Set `RG_SKIP_SHEETS=1` when rebuilding assets without rendering their studio sheets.
+
+## Measured GLB budget
+
+The 38 district, home, vehicle and wildlife GLBs occupy 295.85 MiB, down from 917.13 MiB at f05f9f8. At four bytes per texel, summing every embedded image independently gives 2575.46 MiB versus 3981.05 MiB. This estimate excludes mipmaps, streaming, deduplication and driver compression. The calculation is included in the export checker.
+
+The packed Blender masters retain the authoring maps from the 1024 px pass. The final runtime GLBs cap dedicated ORM maps at 512 px, retaining the larger budget when a texture also drives colour or normals. The studio sheets show the geometry from the 1024 px pass.

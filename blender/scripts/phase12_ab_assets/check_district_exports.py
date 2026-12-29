@@ -4,10 +4,13 @@ from io import BytesIO
 from pathlib import Path
 import json
 import struct
+import sys
 
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT))
+from blender.pipeline.glb_budget import texture_limits
 
 
 def check(path):
@@ -18,11 +21,14 @@ def check(path):
     data = memoryview(raw)[28 + size :]
     for view in doc["bufferViews"]:
         assert view.get("byteOffset", 0) + view["byteLength"] <= len(data), path
+    limits = texture_limits(doc)
+    decoded = 0
     for image in doc["images"]:
         v = doc["bufferViews"][image["bufferView"]]
         start = v.get("byteOffset", 0)
         im = Image.open(BytesIO(data[start : start + v["byteLength"]]))
-        assert max(im.size) <= 1024, (path, im.size)
+        assert max(im.size) <= limits[image["bufferView"]], (path, im.size)
+        decoded += im.width * im.height * 4
         im.verify()
     if path.stem.startswith("BLDG_"):
         assert any(
@@ -51,7 +57,7 @@ def check(path):
         assert doc["skins"] and len(doc["animations"]) == 4
         assert any(i["name"] == "coat_deer_hind_pale_ear" for i in doc["images"])
         assert "WEIGHTS_0" in doc["meshes"][0]["primitives"][0]["attributes"]
-    return length
+    return length, decoded
 
 
 if __name__ == "__main__":
@@ -64,4 +70,8 @@ if __name__ == "__main__":
         if a["category"] in ("district_a", "district_b", "vehicles_wildlife", "homes")
     ]
     assert len(paths) == 38
-    print(f"{len(paths)} GLBs, {sum(check(p) for p in paths)/1048576:.2f} MiB")
+    sizes, decoded = zip(*(check(p) for p in paths))
+    print(
+        f"{len(paths)} GLBs, {sum(sizes)/1048576:.2f} MiB on disk, "
+        f"{sum(decoded)/1048576:.2f} MiB at RGBA8 without mipmaps or sharing"
+    )
