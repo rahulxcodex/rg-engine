@@ -1,0 +1,47 @@
+{
+  "asset_id": "BLDG_K5_Signal_hut",
+  "category": "district_k",
+  "path": "blender/exports/phase15_ijkl_assets/district_k/BLDG_K5_Signal_hut.glb",
+  "dims_xyz_m": [
+    9.894,
+    6.68,
+    4.6
+  ],
+  "bounds_min": [
+    -4.93,
+    -3.73,
+    0.0
+  ],
+  "bounds_max": [
+    4.964,
+    2.95,
+    4.6
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_k/BLDG_K5_Signal_hut.glb",
+  "size_bytes": 1130292,
+  "size_mb": 1.08,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1976,
+  "total_verts": 3552,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "BLDG_K5_Signal_hut"
+  ],
+  "material_count": 5,
+  "material_names": [
+    "IJKL_Concrete",
+    "IJKL_GalvSteel",
+    "IJKL_DarkIron",
+    "IJKL_CoachWood",
+    "IJKL_RailRed"
+  ],
+  "embedded_image_count": 9,
+  "texture_count": 9,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

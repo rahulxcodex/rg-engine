@@ -1,0 +1,51 @@
+{
+  "asset_id": "BLDG_J3_Cold_store",
+  "category": "district_j",
+  "path": "blender/exports/phase15_ijkl_assets/district_j/BLDG_J3_Cold_store.glb",
+  "dims_xyz_m": [
+    14.375,
+    10.6,
+    6.75
+  ],
+  "bounds_min": [
+    -7.186,
+    -5.3,
+    0.013
+  ],
+  "bounds_max": [
+    7.19,
+    5.3,
+    6.762
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_j/BLDG_J3_Cold_store.glb",
+  "size_bytes": 1083284,
+  "size_mb": 1.03,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1168,
+  "total_verts": 2112,
+  "mesh_count": 2,
+  "node_count": 2,
+  "node_names": [
+    "BLDG_J3_Cold_store",
+    "J3_Sign"
+  ],
+  "material_count": 8,
+  "material_names": [
+    "IJKL_Concrete",
+    "IJKL_FrostSteel",
+    "IJKL_DarkIron",
+    "IJKL_Glass",
+    "IJKL_EmitBlue",
+    "IJKL_RailRed",
+    "IJKL_GalvSteel",
+    "IJKL_DecalJ3"
+  ],
+  "embedded_image_count": 10,
+  "texture_count": 10,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

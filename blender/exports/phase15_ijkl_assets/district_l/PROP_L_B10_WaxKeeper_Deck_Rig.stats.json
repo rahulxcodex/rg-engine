@@ -1,0 +1,46 @@
+{
+  "asset_id": "PROP_L_B10_WaxKeeper_Deck_Rig",
+  "category": "district_l",
+  "path": "blender/exports/phase15_ijkl_assets/district_l/PROP_L_B10_WaxKeeper_Deck_Rig.glb",
+  "dims_xyz_m": [
+    10.0,
+    5.8,
+    5.6
+  ],
+  "bounds_min": [
+    -5.0,
+    -2.9,
+    0.0
+  ],
+  "bounds_max": [
+    5.0,
+    2.9,
+    5.6
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_l/PROP_L_B10_WaxKeeper_Deck_Rig.glb",
+  "size_bytes": 568964,
+  "size_mb": 0.54,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 156,
+  "total_verts": 312,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_L_B10_WaxKeeper_Deck_Rig"
+  ],
+  "material_count": 4,
+  "material_names": [
+    "IJKL_DockTimber",
+    "IJKL_DarkIron",
+    "IJKL_WaxRed",
+    "IJKL_TugHull"
+  ],
+  "embedded_image_count": 6,
+  "texture_count": 6,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

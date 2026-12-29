@@ -1,0 +1,27 @@
+{
+  "districts": [
+    "I",
+    "J",
+    "K",
+    "L"
+  ],
+  "extent_m": [
+    8000,
+    2000
+  ],
+  "tiles": 1600,
+  "bldg_count": 20,
+  "home_count": 24,
+  "veh_count": 44,
+  "placeholder_count": 0,
+  "scatter_counts": {
+    "canopy": 14179,
+    "saplings": 4686,
+    "snags": 4148,
+    "understory": 15006,
+    "rocks": 8801,
+    "debris": 9649
+  },
+  "total_instances": 56469,
+  "master_blend": "blender/masters/phase11_map/Districts_IJKL_WestRoad_RationRow_RailEnd_ReedPort.blend"
+}

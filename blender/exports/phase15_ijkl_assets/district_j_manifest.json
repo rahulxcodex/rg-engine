@@ -1,0 +1,819 @@
+[
+  {
+    "asset_id": "BLDG_J1_Ration_hall",
+    "category": "district_j",
+    "path": "blender/exports/phase15_ijkl_assets/district_j/BLDG_J1_Ration_hall.glb",
+    "dims_xyz_m": [
+      16.4,
+      16.126,
+      8.733
+    ],
+    "bounds_min": [
+      -8.191,
+      -7.9,
+      0.013
+    ],
+    "bounds_max": [
+      8.209,
+      8.226,
+      8.745
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/district_j/BLDG_J1_Ration_hall.glb",
+    "size_bytes": 1413116,
+    "size_mb": 1.35,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 3028,
+    "total_verts": 5970,
+    "mesh_count": 2,
+    "node_count": 2,
+    "node_names": [
+      "BLDG_J1_Ration_hall",
+      "J1_Sign"
+    ],
+    "material_count": 7,
+    "material_names": [
+      "IJKL_Concrete",
+      "IJKL_MarketBrick",
+      "IJKL_AwningOrange",
+      "IJKL_FlourTimber",
+      "IJKL_DarkIron",
+      "IJKL_Brass",
+      "IJKL_DecalJ1"
+    ],
+    "embedded_image_count": 10,
+    "texture_count": 10,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "BLDG_J2_Tin_alley",
+    "category": "district_j",
+    "path": "blender/exports/phase15_ijkl_assets/district_j/BLDG_J2_Tin_alley.glb",
+    "dims_xyz_m": [
+      12.2,
+      9.0,
+      6.614
+    ],
+    "bounds_min": [
+      -6.2,
+      -4.5,
+      0.013
+    ],
+    "bounds_max": [
+      6.0,
+      4.5,
+      6.626
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/district_j/BLDG_J2_Tin_alley.glb",
+    "size_bytes": 1049304,
+    "size_mb": 1.0,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 1716,
+    "total_verts": 2988,
+    "mesh_count": 2,
+    "node_count": 2,
+    "node_names": [
+      "BLDG_J2_Tin_alley",
+      "J2_Bottle_Score"
+    ],
+    "material_count": 8,
+    "material_names": [
+      "IJKL_Concrete",
+      "IJKL_MarketBrick",
+      "IJKL_GalvSteel",
+      "IJKL_DarkIron",
+      "IJKL_FlourTimber",
+      "IJKL_SafetyGreen",
+      "IJKL_EmitAmber",
+      "IJKL_DecalJ2"
+    ],
+    "embedded_image_count": 10,
+    "texture_count": 10,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "BLDG_J3_Cold_store",
+    "category": "district_j",
+    "path": "blender/exports/phase15_ijkl_assets/district_j/BLDG_J3_Cold_store.glb",
+    "dims_xyz_m": [
+      14.375,
+      10.6,
+      6.75
+    ],
+    "bounds_min": [
+      -7.186,
+      -5.3,
+      0.013
+    ],
+    "bounds_max": [
+      7.19,
+      5.3,
+      6.762
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/district_j/BLDG_J3_Cold_store.glb",
+    "size_bytes": 1083284,
+    "size_mb": 1.03,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 1168,
+    "total_verts": 2112,
+    "mesh_count": 2,
+    "node_count": 2,
+    "node_names": [
+      "BLDG_J3_Cold_store",
+      "J3_Sign"
+    ],
+    "material_count": 8,
+    "material_names": [
+      "IJKL_Concrete",
+      "IJKL_FrostSteel",
+      "IJKL_DarkIron",
+      "IJKL_Glass",
+      "IJKL_EmitBlue",
+      "IJKL_RailRed",
+      "IJKL_GalvSteel",
+      "IJKL_DecalJ3"
+    ],
+    "embedded_image_count": 10,
+    "texture_count": 10,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "BLDG_J4_Transformer_row",
+    "category": "district_j",
+    "path": "blender/exports/phase15_ijkl_assets/district_j/BLDG_J4_Transformer_row.glb",
+    "dims_xyz_m": [
+      14.5,
+      9.6,
+      6.864
+    ],
+    "bounds_min": [
+      -7.25,
+      -4.8,
+      0.013
+    ],
+    "bounds_max": [
+      7.25,
+      4.8,
+      6.876
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/district_j/BLDG_J4_Transformer_row.glb",
+    "size_bytes": 1062368,
+    "size_mb": 1.01,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 1928,
+    "total_verts": 3432,
+    "mesh_count": 2,
+    "node_count": 2,
+    "node_names": [
+      "BLDG_J4_Transformer_row",
+      "J4_Sign"
+    ],
+    "material_count": 8,
+    "material_names": [
+      "IJKL_Concrete",
+      "IJKL_MarketBrick",
+      "IJKL_DarkIron",
+      "IJKL_Copper",
+      "IJKL_FlourTimber",
+      "IJKL_EmitAmber",
+      "IJKL_GalvSteel",
+      "IJKL_DecalJ4"
+    ],
+    "embedded_image_count": 10,
+    "texture_count": 10,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "BLDG_J5_Milk_stop",
+    "category": "district_j",
+    "path": "blender/exports/phase15_ijkl_assets/district_j/BLDG_J5_Milk_stop.glb",
+    "dims_xyz_m": [
+      9.86,
+      6.68,
+      3.829
+    ],
+    "bounds_min": [
+      -4.93,
+      -3.73,
+      0.0
+    ],
+    "bounds_max": [
+      4.93,
+      2.95,
+      3.829
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/district_j/BLDG_J5_Milk_stop.glb",
+    "size_bytes": 1698816,
+    "size_mb": 1.62,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 2124,
+    "total_verts": 3780,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "BLDG_J5_Milk_stop"
+    ],
+    "material_count": 7,
+    "material_names": [
+      "IJKL_Concrete",
+      "IJKL_MarketBrick",
+      "IJKL_GalvSteel",
+      "IJKL_FlourTimber",
+      "IJKL_DarkIron",
+      "IJKL_AwningOrange",
+      "IJKL_WhiteRing"
+    ],
+    "embedded_image_count": 12,
+    "texture_count": 12,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "PROP_J_Bedding_Cart_Trolley",
+    "category": "district_j",
+    "path": "blender/exports/phase15_ijkl_assets/district_j/PROP_J_Bedding_Cart_Trolley.glb",
+    "dims_xyz_m": [
+      2.1,
+      1.15,
+      1.138
+    ],
+    "bounds_min": [
+      -1.05,
+      -0.575,
+      0.0
+    ],
+    "bounds_max": [
+      1.05,
+      0.575,
+      1.138
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/district_j/PROP_J_Bedding_Cart_Trolley.glb",
+    "size_bytes": 1052344,
+    "size_mb": 1.0,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 676,
+    "total_verts": 1200,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "PROP_J_Bedding_Cart_Trolley"
+    ],
+    "material_count": 4,
+    "material_names": [
+      "IJKL_FlourTimber",
+      "IJKL_DarkIron",
+      "IJKL_PaperCream",
+      "IJKL_AwningOrange"
+    ],
+    "embedded_image_count": 6,
+    "texture_count": 6,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "PROP_J_S03_Linked_Shutters_Tins",
+    "category": "district_j",
+    "path": "blender/exports/phase15_ijkl_assets/district_j/PROP_J_S03_Linked_Shutters_Tins.glb",
+    "dims_xyz_m": [
+      3.15,
+      0.49,
+      1.865
+    ],
+    "bounds_min": [
+      -1.575,
+      -0.06,
+      0.0
+    ],
+    "bounds_max": [
+      1.575,
+      0.43,
+      1.865
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/district_j/PROP_J_S03_Linked_Shutters_Tins.glb",
+    "size_bytes": 1028748,
+    "size_mb": 0.98,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 312,
+    "total_verts": 600,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "PROP_J_S03_Linked_Shutters_Tins"
+    ],
+    "material_count": 4,
+    "material_names": [
+      "IJKL_DarkIron",
+      "IJKL_GalvSteel",
+      "IJKL_Brass",
+      "IJKL_AwningOrange"
+    ],
+    "embedded_image_count": 6,
+    "texture_count": 6,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "PROP_J_S04_Rain_Register_Rack",
+    "category": "district_j",
+    "path": "blender/exports/phase15_ijkl_assets/district_j/PROP_J_S04_Rain_Register_Rack.glb",
+    "dims_xyz_m": [
+      1.58,
+      0.42,
+      1.62
+    ],
+    "bounds_min": [
+      -0.79,
+      -0.21,
+      0.0
+    ],
+    "bounds_max": [
+      0.79,
+      0.21,
+      1.62
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/district_j/PROP_J_S04_Rain_Register_Rack.glb",
+    "size_bytes": 382884,
+    "size_mb": 0.37,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 96,
+    "total_verts": 192,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "PROP_J_S04_Rain_Register_Rack"
+    ],
+    "material_count": 4,
+    "material_names": [
+      "IJKL_FlourTimber",
+      "IJKL_PaperCream",
+      "IJKL_BlueCable",
+      "IJKL_DarkIron"
+    ],
+    "embedded_image_count": 3,
+    "texture_count": 3,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "PROP_J_R02_Gutter_Elbow_Kit",
+    "category": "district_j",
+    "path": "blender/exports/phase15_ijkl_assets/district_j/PROP_J_R02_Gutter_Elbow_Kit.glb",
+    "dims_xyz_m": [
+      1.537,
+      0.27,
+      0.767
+    ],
+    "bounds_min": [
+      -1.15,
+      -0.11,
+      0.0
+    ],
+    "bounds_max": [
+      0.387,
+      0.16,
+      0.767
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/district_j/PROP_J_R02_Gutter_Elbow_Kit.glb",
+    "size_bytes": 379348,
+    "size_mb": 0.36,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 116,
+    "total_verts": 192,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "PROP_J_R02_Gutter_Elbow_Kit"
+    ],
+    "material_count": 2,
+    "material_names": [
+      "IJKL_GalvSteel",
+      "IJKL_EmitBlue"
+    ],
+    "embedded_image_count": 3,
+    "texture_count": 3,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "PROP_J_J1_Display_Loaf_Drawer",
+    "category": "district_j",
+    "path": "blender/exports/phase15_ijkl_assets/district_j/PROP_J_J1_Display_Loaf_Drawer.glb",
+    "dims_xyz_m": [
+      1.2,
+      0.83,
+      1.02
+    ],
+    "bounds_min": [
+      -0.6,
+      -0.36,
+      0.0
+    ],
+    "bounds_max": [
+      0.6,
+      0.47,
+      1.02
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/district_j/PROP_J_J1_Display_Loaf_Drawer.glb",
+    "size_bytes": 749112,
+    "size_mb": 0.71,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 176,
+    "total_verts": 336,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "PROP_J_J1_Display_Loaf_Drawer"
+    ],
+    "material_count": 3,
+    "material_names": [
+      "IJKL_FlourTimber",
+      "IJKL_Brass",
+      "IJKL_CoachWood"
+    ],
+    "embedded_image_count": 6,
+    "texture_count": 6,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "PROP_J_J2_Bottle_Bin_Scorecard",
+    "category": "district_j",
+    "path": "blender/exports/phase15_ijkl_assets/district_j/PROP_J_J2_Bottle_Bin_Scorecard.glb",
+    "dims_xyz_m": [
+      1.42,
+      0.893,
+      1.09
+    ],
+    "bounds_min": [
+      -0.71,
+      -0.44,
+      0.022
+    ],
+    "bounds_max": [
+      0.71,
+      0.453,
+      1.113
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/district_j/PROP_J_J2_Bottle_Bin_Scorecard.glb",
+    "size_bytes": 398624,
+    "size_mb": 0.38,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 176,
+    "total_verts": 324,
+    "mesh_count": 2,
+    "node_count": 2,
+    "node_names": [
+      "J2_Card",
+      "PROP_J_J2_Bottle_Bin_Scorecard"
+    ],
+    "material_count": 4,
+    "material_names": [
+      "IJKL_DecalJ2",
+      "IJKL_FlourTimber",
+      "IJKL_SafetyGreen",
+      "IJKL_Glass"
+    ],
+    "embedded_image_count": 4,
+    "texture_count": 4,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "HOME_J01_Baker_Flat",
+    "category": "homes",
+    "path": "blender/exports/phase15_ijkl_assets/homes/HOME_J01_Baker_Flat.glb",
+    "dims_xyz_m": [
+      7.08,
+      6.4,
+      5.14
+    ],
+    "bounds_min": [
+      -3.54,
+      -3.2,
+      0.0
+    ],
+    "bounds_max": [
+      3.54,
+      3.2,
+      5.14
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_J01_Baker_Flat.glb",
+    "size_bytes": 1764420,
+    "size_mb": 1.68,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 2648,
+    "total_verts": 5730,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_J01_Baker_Flat"
+    ],
+    "material_count": 7,
+    "material_names": [
+      "IJKL_Concrete",
+      "IJKL_MarketBrick",
+      "IJKL_GalvSteel",
+      "IJKL_FlourTimber",
+      "IJKL_DarkIron",
+      "IJKL_AwningOrange",
+      "IJKL_Glass"
+    ],
+    "embedded_image_count": 12,
+    "texture_count": 12,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "HOME_J02_Freezer_Mechanic",
+    "category": "homes",
+    "path": "blender/exports/phase15_ijkl_assets/homes/HOME_J02_Freezer_Mechanic.glb",
+    "dims_xyz_m": [
+      7.08,
+      6.4,
+      5.14
+    ],
+    "bounds_min": [
+      -3.54,
+      -3.2,
+      0.0
+    ],
+    "bounds_max": [
+      3.54,
+      3.2,
+      5.14
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_J02_Freezer_Mechanic.glb",
+    "size_bytes": 1301516,
+    "size_mb": 1.24,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 2648,
+    "total_verts": 5730,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_J02_Freezer_Mechanic"
+    ],
+    "material_count": 6,
+    "material_names": [
+      "IJKL_Concrete",
+      "IJKL_FrostSteel",
+      "IJKL_GalvSteel",
+      "IJKL_FlourTimber",
+      "IJKL_DarkIron",
+      "IJKL_Glass"
+    ],
+    "embedded_image_count": 9,
+    "texture_count": 9,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "HOME_J03_Bottle_Collector",
+    "category": "homes",
+    "path": "blender/exports/phase15_ijkl_assets/homes/HOME_J03_Bottle_Collector.glb",
+    "dims_xyz_m": [
+      7.08,
+      6.4,
+      5.14
+    ],
+    "bounds_min": [
+      -3.54,
+      -3.2,
+      0.0
+    ],
+    "bounds_max": [
+      3.54,
+      3.2,
+      5.14
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_J03_Bottle_Collector.glb",
+    "size_bytes": 1232948,
+    "size_mb": 1.18,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 2648,
+    "total_verts": 5730,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_J03_Bottle_Collector"
+    ],
+    "material_count": 7,
+    "material_names": [
+      "IJKL_Concrete",
+      "IJKL_GardenPlaster",
+      "IJKL_GalvSteel",
+      "IJKL_FlourTimber",
+      "IJKL_DarkIron",
+      "IJKL_SafetyGreen",
+      "IJKL_Glass"
+    ],
+    "embedded_image_count": 9,
+    "texture_count": 9,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "HOME_J04_Electrician_Village",
+    "category": "homes",
+    "path": "blender/exports/phase15_ijkl_assets/homes/HOME_J04_Electrician_Village.glb",
+    "dims_xyz_m": [
+      7.08,
+      6.4,
+      5.14
+    ],
+    "bounds_min": [
+      -3.54,
+      -3.2,
+      0.0
+    ],
+    "bounds_max": [
+      3.54,
+      3.2,
+      5.14
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_J04_Electrician_Village.glb",
+    "size_bytes": 1875404,
+    "size_mb": 1.79,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 2648,
+    "total_verts": 5730,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_J04_Electrician_Village"
+    ],
+    "material_count": 7,
+    "material_names": [
+      "IJKL_Concrete",
+      "IJKL_ClinicCream",
+      "IJKL_GalvSteel",
+      "IJKL_FlourTimber",
+      "IJKL_DarkIron",
+      "IJKL_AwningOrange",
+      "IJKL_Glass"
+    ],
+    "embedded_image_count": 12,
+    "texture_count": 12,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "HOME_J05_Market_Singer",
+    "category": "homes",
+    "path": "blender/exports/phase15_ijkl_assets/homes/HOME_J05_Market_Singer.glb",
+    "dims_xyz_m": [
+      7.08,
+      6.4,
+      5.14
+    ],
+    "bounds_min": [
+      -3.54,
+      -3.2,
+      0.0
+    ],
+    "bounds_max": [
+      3.54,
+      3.2,
+      5.14
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_J05_Market_Singer.glb",
+    "size_bytes": 1581844,
+    "size_mb": 1.51,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 2648,
+    "total_verts": 5730,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_J05_Market_Singer"
+    ],
+    "material_count": 6,
+    "material_names": [
+      "IJKL_Concrete",
+      "IJKL_FlourTimber",
+      "IJKL_GalvSteel",
+      "IJKL_DarkIron",
+      "IJKL_AwningOrange",
+      "IJKL_Glass"
+    ],
+    "embedded_image_count": 9,
+    "texture_count": 9,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "HOME_J06_Produce_Sellers",
+    "category": "homes",
+    "path": "blender/exports/phase15_ijkl_assets/homes/HOME_J06_Produce_Sellers.glb",
+    "dims_xyz_m": [
+      7.08,
+      6.4,
+      5.14
+    ],
+    "bounds_min": [
+      -3.54,
+      -3.2,
+      0.0
+    ],
+    "bounds_max": [
+      3.54,
+      3.2,
+      5.14
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_J06_Produce_Sellers.glb",
+    "size_bytes": 1130804,
+    "size_mb": 1.08,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 2648,
+    "total_verts": 5730,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_J06_Produce_Sellers"
+    ],
+    "material_count": 6,
+    "material_names": [
+      "IJKL_Concrete",
+      "IJKL_MarketBrick",
+      "IJKL_GalvSteel",
+      "IJKL_FlourTimber",
+      "IJKL_DarkIron",
+      "IJKL_Glass"
+    ],
+    "embedded_image_count": 9,
+    "texture_count": 9,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  }
+]

@@ -1,0 +1,47 @@
+{
+  "asset_id": "PROP_L_R03_Compass_Drawer_Locker",
+  "category": "district_l",
+  "path": "blender/exports/phase15_ijkl_assets/district_l/PROP_L_R03_Compass_Drawer_Locker.glb",
+  "dims_xyz_m": [
+    1.15,
+    0.79,
+    1.37
+  ],
+  "bounds_min": [
+    -0.575,
+    -0.34,
+    0.013
+  ],
+  "bounds_max": [
+    0.575,
+    0.45,
+    1.383
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_l/PROP_L_R03_Compass_Drawer_Locker.glb",
+  "size_bytes": 298052,
+  "size_mb": 0.28,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 196,
+  "total_verts": 372,
+  "mesh_count": 2,
+  "node_count": 2,
+  "node_names": [
+    "R03_Tag",
+    "PROP_L_R03_Compass_Drawer_Locker"
+  ],
+  "material_count": 4,
+  "material_names": [
+    "IJKL_DecalL3",
+    "IJKL_DockTimber",
+    "IJKL_Brass",
+    "IJKL_DarkIron"
+  ],
+  "embedded_image_count": 4,
+  "texture_count": 4,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

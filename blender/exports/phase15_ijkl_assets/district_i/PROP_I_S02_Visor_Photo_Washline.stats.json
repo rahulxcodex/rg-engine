@@ -1,0 +1,47 @@
+{
+  "asset_id": "PROP_I_S02_Visor_Photo_Washline",
+  "category": "district_i",
+  "path": "blender/exports/phase15_ijkl_assets/district_i/PROP_I_S02_Visor_Photo_Washline.glb",
+  "dims_xyz_m": [
+    2.08,
+    0.1,
+    1.8
+  ],
+  "bounds_min": [
+    -1.04,
+    -0.05,
+    0.0
+  ],
+  "bounds_max": [
+    1.04,
+    0.05,
+    1.8
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_i/PROP_I_S02_Visor_Photo_Washline.glb",
+  "size_bytes": 403060,
+  "size_mb": 0.38,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 536,
+  "total_verts": 1032,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_I_S02_Visor_Photo_Washline"
+  ],
+  "material_count": 5,
+  "material_names": [
+    "IJKL_CoachWood",
+    "IJKL_BlueCable",
+    "IJKL_PaperCream",
+    "IJKL_Brass",
+    "IJKL_OchreRope"
+  ],
+  "embedded_image_count": 3,
+  "texture_count": 3,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

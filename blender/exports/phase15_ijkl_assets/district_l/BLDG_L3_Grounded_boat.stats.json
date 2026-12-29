@@ -1,0 +1,49 @@
+{
+  "asset_id": "BLDG_L3_Grounded_boat",
+  "category": "district_l",
+  "path": "blender/exports/phase15_ijkl_assets/district_l/BLDG_L3_Grounded_boat.glb",
+  "dims_xyz_m": [
+    14.6,
+    8.8,
+    7.993
+  ],
+  "bounds_min": [
+    -7.3,
+    -4.4,
+    0.013
+  ],
+  "bounds_max": [
+    7.3,
+    4.4,
+    8.005
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_l/BLDG_L3_Grounded_boat.glb",
+  "size_bytes": 628084,
+  "size_mb": 0.6,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 876,
+  "total_verts": 1608,
+  "mesh_count": 2,
+  "node_count": 2,
+  "node_names": [
+    "BLDG_L3_Grounded_boat",
+    "L3_Sign"
+  ],
+  "material_count": 6,
+  "material_names": [
+    "IJKL_TugHull",
+    "IJKL_DockTimber",
+    "IJKL_DarkIron",
+    "IJKL_Brass",
+    "IJKL_Glass",
+    "IJKL_DecalL3"
+  ],
+  "embedded_image_count": 7,
+  "texture_count": 7,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

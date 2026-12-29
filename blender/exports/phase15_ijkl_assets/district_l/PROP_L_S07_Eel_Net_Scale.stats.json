@@ -1,0 +1,45 @@
+{
+  "asset_id": "PROP_L_S07_Eel_Net_Scale",
+  "category": "district_l",
+  "path": "blender/exports/phase15_ijkl_assets/district_l/PROP_L_S07_Eel_Net_Scale.glb",
+  "dims_xyz_m": [
+    2.552,
+    0.409,
+    2.0
+  ],
+  "bounds_min": [
+    -1.276,
+    -0.205,
+    0.0
+  ],
+  "bounds_max": [
+    1.276,
+    0.205,
+    2.0
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_l/PROP_L_S07_Eel_Net_Scale.glb",
+  "size_bytes": 45864,
+  "size_mb": 0.04,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 676,
+  "total_verts": 1208,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_L_S07_Eel_Net_Scale"
+  ],
+  "material_count": 3,
+  "material_names": [
+    "IJKL_DarkIron",
+    "IJKL_Brass",
+    "IJKL_OchreRope"
+  ],
+  "embedded_image_count": 0,
+  "texture_count": 0,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

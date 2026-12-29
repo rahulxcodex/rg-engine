@@ -1,0 +1,48 @@
+{
+  "asset_id": "HOME_L05_Flood_Evacuees",
+  "category": "homes",
+  "path": "blender/exports/phase15_ijkl_assets/homes/HOME_L05_Flood_Evacuees.glb",
+  "dims_xyz_m": [
+    7.08,
+    6.4,
+    5.14
+  ],
+  "bounds_min": [
+    -3.54,
+    -3.2,
+    0.0
+  ],
+  "bounds_max": [
+    3.54,
+    3.2,
+    5.14
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_L05_Flood_Evacuees.glb",
+  "size_bytes": 850780,
+  "size_mb": 0.81,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 2748,
+  "total_verts": 5874,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "HOME_L05_Flood_Evacuees"
+  ],
+  "material_count": 6,
+  "material_names": [
+    "IJKL_Concrete",
+    "IJKL_DockTimber",
+    "IJKL_GalvSteel",
+    "IJKL_DarkIron",
+    "IJKL_BlueCable",
+    "IJKL_Glass"
+  ],
+  "embedded_image_count": 6,
+  "texture_count": 6,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

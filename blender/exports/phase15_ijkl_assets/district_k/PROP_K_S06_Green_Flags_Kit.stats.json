@@ -1,0 +1,46 @@
+{
+  "asset_id": "PROP_K_S06_Green_Flags_Kit",
+  "category": "district_k",
+  "path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_S06_Green_Flags_Kit.glb",
+  "dims_xyz_m": [
+    1.14,
+    0.62,
+    1.43
+  ],
+  "bounds_min": [
+    -0.5,
+    -0.31,
+    0.0
+  ],
+  "bounds_max": [
+    0.64,
+    0.31,
+    1.43
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_S06_Green_Flags_Kit.glb",
+  "size_bytes": 377588,
+  "size_mb": 0.36,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 168,
+  "total_verts": 336,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_K_S06_Green_Flags_Kit"
+  ],
+  "material_count": 4,
+  "material_names": [
+    "IJKL_SafetyGreen",
+    "IJKL_CoachWood",
+    "IJKL_WhiteRing",
+    "IJKL_DarkIron"
+  ],
+  "embedded_image_count": 3,
+  "texture_count": 3,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

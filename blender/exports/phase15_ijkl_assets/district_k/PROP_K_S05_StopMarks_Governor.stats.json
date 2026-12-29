@@ -1,0 +1,46 @@
+{
+  "asset_id": "PROP_K_S05_StopMarks_Governor",
+  "category": "district_k",
+  "path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_S05_StopMarks_Governor.glb",
+  "dims_xyz_m": [
+    4.2,
+    2.4,
+    0.86
+  ],
+  "bounds_min": [
+    -2.1,
+    -1.2,
+    0.0
+  ],
+  "bounds_max": [
+    2.1,
+    1.2,
+    0.86
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_S05_StopMarks_Governor.glb",
+  "size_bytes": 280996,
+  "size_mb": 0.27,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 132,
+  "total_verts": 252,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_K_S05_StopMarks_Governor"
+  ],
+  "material_count": 4,
+  "material_names": [
+    "IJKL_Concrete",
+    "IJKL_WhiteRing",
+    "IJKL_RailRed",
+    "IJKL_Brass"
+  ],
+  "embedded_image_count": 3,
+  "texture_count": 3,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

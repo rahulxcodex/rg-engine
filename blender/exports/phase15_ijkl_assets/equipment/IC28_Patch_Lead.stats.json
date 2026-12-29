@@ -1,0 +1,45 @@
+{
+  "asset_id": "IC28_Patch_Lead",
+  "category": "equipment",
+  "path": "blender/exports/phase15_ijkl_assets/equipment/IC28_Patch_Lead.glb",
+  "dims_xyz_m": [
+    0.536,
+    0.044,
+    0.086
+  ],
+  "bounds_min": [
+    -0.268,
+    -0.022,
+    0.0
+  ],
+  "bounds_max": [
+    0.268,
+    0.022,
+    0.086
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC28_Patch_Lead.glb",
+  "size_bytes": 32496,
+  "size_mb": 0.03,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 444,
+  "total_verts": 832,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "IC28_Patch_Lead"
+  ],
+  "material_count": 3,
+  "material_names": [
+    "IJKL_BlueCable",
+    "IJKL_CreamPhone",
+    "IJKL_Brass"
+  ],
+  "embedded_image_count": 0,
+  "texture_count": 0,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

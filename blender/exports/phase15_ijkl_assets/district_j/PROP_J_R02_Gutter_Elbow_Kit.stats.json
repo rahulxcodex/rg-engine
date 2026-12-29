@@ -1,0 +1,44 @@
+{
+  "asset_id": "PROP_J_R02_Gutter_Elbow_Kit",
+  "category": "district_j",
+  "path": "blender/exports/phase15_ijkl_assets/district_j/PROP_J_R02_Gutter_Elbow_Kit.glb",
+  "dims_xyz_m": [
+    1.537,
+    0.27,
+    0.767
+  ],
+  "bounds_min": [
+    -1.15,
+    -0.11,
+    0.0
+  ],
+  "bounds_max": [
+    0.387,
+    0.16,
+    0.767
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_j/PROP_J_R02_Gutter_Elbow_Kit.glb",
+  "size_bytes": 379348,
+  "size_mb": 0.36,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 116,
+  "total_verts": 192,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_J_R02_Gutter_Elbow_Kit"
+  ],
+  "material_count": 2,
+  "material_names": [
+    "IJKL_GalvSteel",
+    "IJKL_EmitBlue"
+  ],
+  "embedded_image_count": 3,
+  "texture_count": 3,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

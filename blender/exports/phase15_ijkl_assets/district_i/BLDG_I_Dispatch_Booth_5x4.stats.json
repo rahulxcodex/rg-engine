@@ -1,0 +1,54 @@
+{
+  "asset_id": "BLDG_I_Dispatch_Booth_5x4",
+  "category": "district_i",
+  "path": "blender/exports/phase15_ijkl_assets/district_i/BLDG_I_Dispatch_Booth_5x4.glb",
+  "dims_xyz_m": [
+    5.6,
+    4.6,
+    3.02
+  ],
+  "bounds_min": [
+    -2.8,
+    -2.3,
+    0.013
+  ],
+  "bounds_max": [
+    2.8,
+    2.3,
+    3.033
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_i/BLDG_I_Dispatch_Booth_5x4.glb",
+  "size_bytes": 394568,
+  "size_mb": 0.38,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1180,
+  "total_verts": 2276,
+  "mesh_count": 2,
+  "node_count": 2,
+  "node_names": [
+    "BLDG_I_Dispatch_Booth_5x4",
+    "I_Dispatch_Sign"
+  ],
+  "material_count": 11,
+  "material_names": [
+    "IJKL_Concrete",
+    "IJKL_ClinicCream",
+    "IJKL_DarkIron",
+    "IJKL_Glass",
+    "IJKL_Brass",
+    "IJKL_CreamPhone",
+    "IJKL_BlueCable",
+    "IJKL_PaperCream",
+    "IJKL_SafetyGreen",
+    "IJKL_EmitAmber",
+    "IJKL_DecalI1"
+  ],
+  "embedded_image_count": 4,
+  "texture_count": 4,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

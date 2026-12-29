@@ -1,0 +1,51 @@
+{
+  "asset_id": "BLDG_K1_Ticket_office",
+  "category": "district_k",
+  "path": "blender/exports/phase15_ijkl_assets/district_k/BLDG_K1_Ticket_office.glb",
+  "dims_xyz_m": [
+    11.4,
+    8.975,
+    5.203
+  ],
+  "bounds_min": [
+    -5.7,
+    -4.665,
+    0.013
+  ],
+  "bounds_max": [
+    5.7,
+    4.31,
+    5.216
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_k/BLDG_K1_Ticket_office.glb",
+  "size_bytes": 1101008,
+  "size_mb": 1.05,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1252,
+  "total_verts": 2424,
+  "mesh_count": 2,
+  "node_count": 2,
+  "node_names": [
+    "BLDG_K1_Ticket_office",
+    "K1_Sign"
+  ],
+  "material_count": 8,
+  "material_names": [
+    "IJKL_Concrete",
+    "IJKL_GalvSteel",
+    "IJKL_CoachWood",
+    "IJKL_DarkIron",
+    "IJKL_RailRed",
+    "IJKL_Glass",
+    "IJKL_Brass",
+    "IJKL_DecalK1"
+  ],
+  "embedded_image_count": 10,
+  "texture_count": 10,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

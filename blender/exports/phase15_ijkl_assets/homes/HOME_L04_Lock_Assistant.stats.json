@@ -1,0 +1,49 @@
+{
+  "asset_id": "HOME_L04_Lock_Assistant",
+  "category": "homes",
+  "path": "blender/exports/phase15_ijkl_assets/homes/HOME_L04_Lock_Assistant.glb",
+  "dims_xyz_m": [
+    7.08,
+    6.4,
+    5.14
+  ],
+  "bounds_min": [
+    -3.54,
+    -3.2,
+    0.0
+  ],
+  "bounds_max": [
+    3.54,
+    3.2,
+    5.14
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_L04_Lock_Assistant.glb",
+  "size_bytes": 1310116,
+  "size_mb": 1.25,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 2748,
+  "total_verts": 5874,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "HOME_L04_Lock_Assistant"
+  ],
+  "material_count": 7,
+  "material_names": [
+    "IJKL_Concrete",
+    "IJKL_TideStripes",
+    "IJKL_GalvSteel",
+    "IJKL_DockTimber",
+    "IJKL_DarkIron",
+    "IJKL_PontoonYellow",
+    "IJKL_Glass"
+  ],
+  "embedded_image_count": 12,
+  "texture_count": 12,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

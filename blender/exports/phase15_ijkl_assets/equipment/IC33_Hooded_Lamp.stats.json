@@ -1,0 +1,45 @@
+{
+  "asset_id": "IC33_Hooded_Lamp",
+  "category": "equipment",
+  "path": "blender/exports/phase15_ijkl_assets/equipment/IC33_Hooded_Lamp.glb",
+  "dims_xyz_m": [
+    0.18,
+    0.238,
+    0.218
+  ],
+  "bounds_min": [
+    -0.09,
+    -0.09,
+    0.0
+  ],
+  "bounds_max": [
+    0.09,
+    0.148,
+    0.218
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC33_Hooded_Lamp.glb",
+  "size_bytes": 19620,
+  "size_mb": 0.02,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 276,
+  "total_verts": 456,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "IC33_Hooded_Lamp"
+  ],
+  "material_count": 3,
+  "material_names": [
+    "IJKL_DarkIron",
+    "IJKL_EmitAmber",
+    "IJKL_Brass"
+  ],
+  "embedded_image_count": 0,
+  "texture_count": 0,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

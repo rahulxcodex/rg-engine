@@ -1,0 +1,45 @@
+{
+  "asset_id": "IC19_Dock_Hook",
+  "category": "equipment",
+  "path": "blender/exports/phase15_ijkl_assets/equipment/IC19_Dock_Hook.glb",
+  "dims_xyz_m": [
+    0.196,
+    0.168,
+    1.454
+  ],
+  "bounds_min": [
+    -0.05,
+    -0.084,
+    0.0
+  ],
+  "bounds_max": [
+    0.146,
+    0.084,
+    1.454
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC19_Dock_Hook.glb",
+  "size_bytes": 386612,
+  "size_mb": 0.37,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 344,
+  "total_verts": 612,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "IC19_Dock_Hook"
+  ],
+  "material_count": 3,
+  "material_names": [
+    "IJKL_DarkIron",
+    "IJKL_CoachWood",
+    "IJKL_WhiteRing"
+  ],
+  "embedded_image_count": 3,
+  "texture_count": 3,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

@@ -1,0 +1,50 @@
+{
+  "asset_id": "BLDG_L1_Boathouse",
+  "category": "district_l",
+  "path": "blender/exports/phase15_ijkl_assets/district_l/BLDG_L1_Boathouse.glb",
+  "dims_xyz_m": [
+    12.48,
+    13.496,
+    5.889
+  ],
+  "bounds_min": [
+    -6.236,
+    -5.3,
+    0.0
+  ],
+  "bounds_max": [
+    6.244,
+    8.196,
+    5.889
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_l/BLDG_L1_Boathouse.glb",
+  "size_bytes": 1194520,
+  "size_mb": 1.14,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1256,
+  "total_verts": 2244,
+  "mesh_count": 2,
+  "node_count": 2,
+  "node_names": [
+    "BLDG_L1_Boathouse",
+    "L1_Sign"
+  ],
+  "material_count": 7,
+  "material_names": [
+    "IJKL_DockTimber",
+    "IJKL_TideStripes",
+    "IJKL_GalvSteel",
+    "IJKL_DarkIron",
+    "IJKL_PontoonYellow",
+    "IJKL_WhiteRing",
+    "IJKL_DecalL1"
+  ],
+  "embedded_image_count": 13,
+  "texture_count": 13,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

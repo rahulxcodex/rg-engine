@@ -1,0 +1,45 @@
+{
+  "asset_id": "PROP_L_L4_Tide_Clock_Dial",
+  "category": "district_l",
+  "path": "blender/exports/phase15_ijkl_assets/district_l/PROP_L_L4_Tide_Clock_Dial.glb",
+  "dims_xyz_m": [
+    2.28,
+    0.31,
+    2.28
+  ],
+  "bounds_min": [
+    -1.14,
+    -0.13,
+    0.0
+  ],
+  "bounds_max": [
+    1.14,
+    0.18,
+    2.28
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_l/PROP_L_L4_Tide_Clock_Dial.glb",
+  "size_bytes": 229556,
+  "size_mb": 0.22,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 248,
+  "total_verts": 456,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_L_L4_Tide_Clock_Dial"
+  ],
+  "material_count": 3,
+  "material_names": [
+    "IJKL_DarkIron",
+    "IJKL_PontoonYellow",
+    "IJKL_Brass"
+  ],
+  "embedded_image_count": 3,
+  "texture_count": 3,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

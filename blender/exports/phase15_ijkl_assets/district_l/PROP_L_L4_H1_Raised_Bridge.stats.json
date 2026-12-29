@@ -1,0 +1,46 @@
+{
+  "asset_id": "PROP_L_L4_H1_Raised_Bridge",
+  "category": "district_l",
+  "path": "blender/exports/phase15_ijkl_assets/district_l/PROP_L_L4_H1_Raised_Bridge.glb",
+  "dims_xyz_m": [
+    22.2,
+    7.6,
+    6.474
+  ],
+  "bounds_min": [
+    -11.1,
+    -3.8,
+    0.0
+  ],
+  "bounds_max": [
+    11.1,
+    3.8,
+    6.474
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_l/PROP_L_L4_H1_Raised_Bridge.glb",
+  "size_bytes": 683992,
+  "size_mb": 0.65,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1124,
+  "total_verts": 2112,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_L_L4_H1_Raised_Bridge"
+  ],
+  "material_count": 4,
+  "material_names": [
+    "IJKL_Concrete",
+    "IJKL_DarkIron",
+    "IJKL_AsphaltWet",
+    "IJKL_PontoonYellow"
+  ],
+  "embedded_image_count": 6,
+  "texture_count": 6,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

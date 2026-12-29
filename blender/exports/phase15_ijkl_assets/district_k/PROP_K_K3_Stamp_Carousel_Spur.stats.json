@@ -1,0 +1,48 @@
+{
+  "asset_id": "PROP_K_K3_Stamp_Carousel_Spur",
+  "category": "district_k",
+  "path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_K3_Stamp_Carousel_Spur.glb",
+  "dims_xyz_m": [
+    3.2,
+    3.253,
+    0.92
+  ],
+  "bounds_min": [
+    -1.6,
+    -1.6,
+    0.013
+  ],
+  "bounds_max": [
+    1.6,
+    1.653,
+    0.933
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_K3_Stamp_Carousel_Spur.glb",
+  "size_bytes": 662148,
+  "size_mb": 0.63,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 312,
+  "total_verts": 528,
+  "mesh_count": 2,
+  "node_count": 2,
+  "node_names": [
+    "K3_Spur",
+    "PROP_K_K3_Stamp_Carousel_Spur"
+  ],
+  "material_count": 5,
+  "material_names": [
+    "IJKL_DecalK3",
+    "IJKL_DarkIron",
+    "IJKL_RailRed",
+    "IJKL_Brass",
+    "IJKL_CoachWood"
+  ],
+  "embedded_image_count": 7,
+  "texture_count": 7,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

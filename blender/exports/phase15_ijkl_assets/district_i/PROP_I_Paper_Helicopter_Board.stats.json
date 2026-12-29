@@ -1,0 +1,47 @@
+{
+  "asset_id": "PROP_I_Paper_Helicopter_Board",
+  "category": "district_i",
+  "path": "blender/exports/phase15_ijkl_assets/district_i/PROP_I_Paper_Helicopter_Board.glb",
+  "dims_xyz_m": [
+    1.36,
+    0.496,
+    1.68
+  ],
+  "bounds_min": [
+    -0.68,
+    -0.225,
+    0.013
+  ],
+  "bounds_max": [
+    0.68,
+    0.271,
+    1.693
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_i/PROP_I_Paper_Helicopter_Board.glb",
+  "size_bytes": 384128,
+  "size_mb": 0.37,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 128,
+  "total_verts": 264,
+  "mesh_count": 2,
+  "node_count": 2,
+  "node_names": [
+    "PROP_I_Paper_Helicopter_Board",
+    "I2_Board_Panel"
+  ],
+  "material_count": 4,
+  "material_names": [
+    "IJKL_DarkIron",
+    "IJKL_PaperCream",
+    "IJKL_CoachWood",
+    "IJKL_DecalI2Board"
+  ],
+  "embedded_image_count": 4,
+  "texture_count": 4,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

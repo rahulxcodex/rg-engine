@@ -1,0 +1,50 @@
+{
+  "asset_id": "BLDG_J1_Ration_hall",
+  "category": "district_j",
+  "path": "blender/exports/phase15_ijkl_assets/district_j/BLDG_J1_Ration_hall.glb",
+  "dims_xyz_m": [
+    16.4,
+    16.126,
+    8.733
+  ],
+  "bounds_min": [
+    -8.191,
+    -7.9,
+    0.013
+  ],
+  "bounds_max": [
+    8.209,
+    8.226,
+    8.745
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_j/BLDG_J1_Ration_hall.glb",
+  "size_bytes": 1413116,
+  "size_mb": 1.35,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 3028,
+  "total_verts": 5970,
+  "mesh_count": 2,
+  "node_count": 2,
+  "node_names": [
+    "BLDG_J1_Ration_hall",
+    "J1_Sign"
+  ],
+  "material_count": 7,
+  "material_names": [
+    "IJKL_Concrete",
+    "IJKL_MarketBrick",
+    "IJKL_AwningOrange",
+    "IJKL_FlourTimber",
+    "IJKL_DarkIron",
+    "IJKL_Brass",
+    "IJKL_DecalJ1"
+  ],
+  "embedded_image_count": 10,
+  "texture_count": 10,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

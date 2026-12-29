@@ -1,0 +1,45 @@
+{
+  "asset_id": "IC08_Olive_Pack",
+  "category": "equipment",
+  "path": "blender/exports/phase15_ijkl_assets/equipment/IC08_Olive_Pack.glb",
+  "dims_xyz_m": [
+    0.34,
+    0.285,
+    0.52
+  ],
+  "bounds_min": [
+    -0.17,
+    -0.13,
+    0.0
+  ],
+  "bounds_max": [
+    0.17,
+    0.155,
+    0.52
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC08_Olive_Pack.glb",
+  "size_bytes": 16564,
+  "size_mb": 0.02,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 180,
+  "total_verts": 384,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "IC08_Olive_Pack"
+  ],
+  "material_count": 3,
+  "material_names": [
+    "IJKL_OliveCanvas",
+    "IJKL_DarkIron",
+    "IJKL_Brass"
+  ],
+  "embedded_image_count": 0,
+  "texture_count": 0,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

@@ -1,0 +1,49 @@
+{
+  "asset_id": "BLDG_L2_Ferry_market",
+  "category": "district_l",
+  "path": "blender/exports/phase15_ijkl_assets/district_l/BLDG_L2_Ferry_market.glb",
+  "dims_xyz_m": [
+    17.6,
+    12.85,
+    4.0
+  ],
+  "bounds_min": [
+    -8.8,
+    -5.3,
+    0.013
+  ],
+  "bounds_max": [
+    8.8,
+    7.55,
+    4.012
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_l/BLDG_L2_Ferry_market.glb",
+  "size_bytes": 982044,
+  "size_mb": 0.94,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1836,
+  "total_verts": 3340,
+  "mesh_count": 2,
+  "node_count": 2,
+  "node_names": [
+    "BLDG_L2_Ferry_market",
+    "L2_Sign"
+  ],
+  "material_count": 6,
+  "material_names": [
+    "IJKL_DockTimber",
+    "IJKL_PontoonYellow",
+    "IJKL_GalvSteel",
+    "IJKL_DarkIron",
+    "IJKL_WhiteRing",
+    "IJKL_DecalL2"
+  ],
+  "embedded_image_count": 10,
+  "texture_count": 10,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

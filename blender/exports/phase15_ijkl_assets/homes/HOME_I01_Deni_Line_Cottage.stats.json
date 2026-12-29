@@ -1,0 +1,52 @@
+{
+  "asset_id": "HOME_I01_Deni_Line_Cottage",
+  "category": "homes",
+  "path": "blender/exports/phase15_ijkl_assets/homes/HOME_I01_Deni_Line_Cottage.glb",
+  "dims_xyz_m": [
+    7.08,
+    6.4,
+    5.14
+  ],
+  "bounds_min": [
+    -3.54,
+    -3.2,
+    0.0
+  ],
+  "bounds_max": [
+    3.54,
+    3.2,
+    5.14
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_I01_Deni_Line_Cottage.glb",
+  "size_bytes": 1564172,
+  "size_mb": 1.49,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 3340,
+  "total_verts": 7186,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "HOME_I01_Deni_Line_Cottage"
+  ],
+  "material_count": 10,
+  "material_names": [
+    "IJKL_Concrete",
+    "IJKL_ClinicCream",
+    "IJKL_GalvSteel",
+    "IJKL_CoachWood",
+    "IJKL_DarkIron",
+    "IJKL_LaundryBlue",
+    "IJKL_Glass",
+    "IJKL_PaperCream",
+    "IJKL_BlueCable",
+    "IJKL_Brass"
+  ],
+  "embedded_image_count": 12,
+  "texture_count": 12,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

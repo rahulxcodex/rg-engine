@@ -1,0 +1,46 @@
+{
+  "asset_id": "PROP_J_Bedding_Cart_Trolley",
+  "category": "district_j",
+  "path": "blender/exports/phase15_ijkl_assets/district_j/PROP_J_Bedding_Cart_Trolley.glb",
+  "dims_xyz_m": [
+    2.1,
+    1.15,
+    1.138
+  ],
+  "bounds_min": [
+    -1.05,
+    -0.575,
+    0.0
+  ],
+  "bounds_max": [
+    1.05,
+    0.575,
+    1.138
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_j/PROP_J_Bedding_Cart_Trolley.glb",
+  "size_bytes": 1052344,
+  "size_mb": 1.0,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 676,
+  "total_verts": 1200,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_J_Bedding_Cart_Trolley"
+  ],
+  "material_count": 4,
+  "material_names": [
+    "IJKL_FlourTimber",
+    "IJKL_DarkIron",
+    "IJKL_PaperCream",
+    "IJKL_AwningOrange"
+  ],
+  "embedded_image_count": 6,
+  "texture_count": 6,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

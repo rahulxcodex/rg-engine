@@ -1,0 +1,47 @@
+{
+  "asset_id": "PROP_L_L2_Float_Test_Gates",
+  "category": "district_l",
+  "path": "blender/exports/phase15_ijkl_assets/district_l/PROP_L_L2_Float_Test_Gates.glb",
+  "dims_xyz_m": [
+    3.88,
+    2.2,
+    1.3
+  ],
+  "bounds_min": [
+    -1.94,
+    -1.1,
+    0.0
+  ],
+  "bounds_max": [
+    1.94,
+    1.1,
+    1.3
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_l/PROP_L_L2_Float_Test_Gates.glb",
+  "size_bytes": 227316,
+  "size_mb": 0.22,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 204,
+  "total_verts": 348,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_L_L2_Float_Test_Gates"
+  ],
+  "material_count": 5,
+  "material_names": [
+    "IJKL_PontoonYellow",
+    "IJKL_WhiteRing",
+    "IJKL_SafetyGreen",
+    "IJKL_DarkIron",
+    "IJKL_WaxRed"
+  ],
+  "embedded_image_count": 3,
+  "texture_count": 3,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}
