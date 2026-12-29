@@ -38,14 +38,18 @@ import sys
 from pathlib import Path
 
 import bpy
+import numpy as np
 from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
+from blender.scripts.phase11_map import landscape
+
 LAYOUT_JSON = ROOT / "games" / "zombie-survival" / "story-mode" / "data" / "districts_fgh_layout.json"
 EXPORTS = ROOT / "blender" / "exports"
+PHASE14 = EXPORTS / "phase14_fgh_assets"
 CC0_TEX = ROOT / "blender" / "textures" / "cc0"
 OUT_BLEND = ROOT / "blender" / "masters" / "phase11_map" / "Districts_FGH_CivicSteps_Crosswire_EastWorks.blend"
 OUT_RENDERS = ROOT / "blender" / "renders" / "phase11_map" / "districts_fgh"
@@ -473,19 +477,25 @@ def place_mesh(name, mesh, x, y, z, col, rot_z=0.0, scale=1.0, check_ground=Fals
 
 
 def add_box(name, cx, cy, cz, sx, sy, sz, mat, col, rot_z=0.0, rot_x=0.0, rot_y=0.0, bevel=0.04):
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(cx, cy, cz))
-    o = bpy.context.active_object
-    o.name = name
-    o.scale = (sx, sy, sz)
+    hx, hy, hz = sx * 0.5, sy * 0.5, sz * 0.5
+    verts = [
+        (-hx, -hy, -hz), (hx, -hy, -hz), (hx, hy, -hz), (-hx, hy, -hz),
+        (-hx, -hy, hz), (hx, -hy, hz), (hx, hy, hz), (-hx, hy, hz),
+    ]
+    faces = [
+        (0, 3, 2, 1), (4, 5, 6, 7),
+        (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7),
+    ]
+    me = bpy.data.meshes.new(name + "_Mesh")
+    me.from_pydata(verts, [], faces)
+    me.materials.append(mat)
+    o = bpy.data.objects.new(name, me)
+    o.location = (cx, cy, cz)
     o.rotation_euler = (rot_x, rot_y, rot_z)
     if bevel > 0.0:
-        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
         mod = o.modifiers.new("Bevel", "BEVEL")
         mod.width = min(bevel, min(sx, sy, sz) * 0.25)
         mod.segments = 1
-    o.data.materials.append(mat)
-    for c in list(o.users_collection):
-        c.objects.unlink(o)
     col.objects.link(o)
     return o
 
@@ -497,13 +507,26 @@ def add_strut(name, p0, p1, radius, mat, col):
     if L < 0.05:
         return None
     mid = (v0 + v1) * 0.5
-    bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=radius, depth=L, location=mid)
-    o = bpy.context.active_object
-    o.name = name
+    hz = L * 0.5
+    segs = 6
+    verts = []
+    for z in (-hz, hz):
+        for k in range(segs):
+            a = k * math.tau / segs
+            verts.append((radius * math.cos(a), radius * math.sin(a), z))
+    faces = [
+        tuple(reversed(range(segs))),
+        tuple(range(segs, 2 * segs)),
+    ]
+    for k in range(segs):
+        nk = (k + 1) % segs
+        faces.append((k, nk, nk + segs, k + segs))
+    me = bpy.data.meshes.new(name + "_Mesh")
+    me.from_pydata(verts, [], faces)
+    me.materials.append(mat)
+    o = bpy.data.objects.new(name, me)
+    o.location = mid
     o.rotation_euler = dv.to_track_quat("Z", "Y").to_euler()
-    o.data.materials.append(mat)
-    for c in list(o.users_collection):
-        c.objects.unlink(o)
     col.objects.link(o)
     return o
 
@@ -553,90 +576,69 @@ def build_horizon_skirt(name, box, col, pad=3000.0):
     return obj
 
 
-def build_fgh_terrain(col_terrain):
-    """Unified 300x100 seamless terrain with distinct rich European karst biomes per district."""
-    x0, x1, y0, y1 = FGH_BOX
-    nx, ny = 300, 100
-    verts, faces, uvs = [], [], []
-    for j in range(ny + 1):
-        y = y0 + (y1 - y0) * j / ny
-        for i in range(nx + 1):
-            x = x0 + (x1 - x0) * i / nx
-            verts.append((x, y, sample_fgh_elevation(x, y)))
-            uvs.append((x / 28.0, y / 28.0))
-    stride = nx + 1
-    for j in range(ny):
-        for i in range(nx):
-            a = j * stride + i
-            faces.append((a, a + 1, a + stride + 1, a + stride))
-    mesh = bpy.data.meshes.new("Terrain_FGH_Mesh")
-    mesh.from_pydata(verts, [], faces)
-    mesh.update()
-    uv_layer = mesh.uv_layers.new(name="UVMap")
-    for poly in mesh.polygons:
-        poly.use_smooth = True
-        for li in poly.loop_indices:
-            uv_layer.data[li].uv = uvs[mesh.loops[li].vertex_index]
+def build_fgh_terrain(col_terrain, shared_mat=None):
+    """Build 1,200 benchmark 100 m tiles across F, G, and H with 7 biome masks and 3 mountain layers."""
+    fgh_sites = [
+        (x, y, 20 + i % 4 * 3, 16 + i % 3 * 3)
+        for i, (x, y, *_) in enumerate(ANCHORS.values())
+    ]
+    fgh_sites.extend((h["east_m"], h["north_m"], 11, 9) for h in HOMES_DATA)
+    fgh_sites.extend((v["east_m"], v["north_m"], 4, 3) for v in VEHICLES_DATA)
 
-    vcol = mesh.color_attributes.new(name="Biome", type="FLOAT_COLOR", domain="CORNER")
-    colors = []
-    for loop in mesh.loops:
-        vx, vy, _ = verts[loop.vertex_index]
-        n = 0.5 + 0.5 * math.sin(vx * 0.0085 + vy * 0.0072)
-        m = 0.5 + 0.5 * math.cos(vx * 0.017 - vy * 0.013)
-        # F palette: rich lush mossy emerald karst park terraces + plum stone undertones near F square
-        fr = 0.08 + 0.05 * n + 0.03 * m
-        fg = 0.21 + 0.08 * n
-        fb = 0.10 + 0.04 * m
-        if math.hypot(vx - CIVIC_SQUARE_CENTER[0], vy - CIVIC_SQUARE_CENTER[1]) < 360.0:
-            sq = smoothstep(1.0 - math.hypot(vx - CIVIC_SQUARE_CENTER[0], vy - CIVIC_SQUARE_CENTER[1]) / 360.0) * 0.55
-            fr = fr * (1 - sq) + 0.22 * sq
-            fg = fg * (1 - sq) + 0.18 * sq
-            fb = fb * (1 - sq) + 0.20 * sq
-        # G palette: warm muted terracotta-clay urban courtyards + weathered cool olive margins
-        gr = 0.21 + 0.06 * n
-        gg = 0.15 + 0.05 * m
-        gb = 0.12 + 0.04 * n
-        # H palette: heavy charcoal cinder & cold steel-blue industrial yard + subtle oxide stain
-        hr = 0.09 + 0.04 * n
-        hg = 0.10 + 0.03 * m
-        hb = 0.12 + 0.04 * n
-        if math.hypot(vx - 7390.0, vy - 2740.0) < 260.0:
-            ox = smoothstep(1.0 - math.hypot(vx - 7390.0, vy - 2740.0) / 260.0) * 0.48
-            hr = hr * (1 - ox) + 0.22 * ox
-            hg = hg * (1 - ox) + 0.10 * ox
-            hb = hb * (1 - ox) + 0.08 * ox
+    def fgh_void(x, y, z):
+        # Preserve sunken H1_H3_TruckUnderpass trough (6755,2521)-(7095,2648) and F4/H3 arena relief
+        vx, vy = 7095.0 - 6755.0, 2648.0 - 2521.0
+        denom = vx * vx + vy * vy
+        t = np.clip(((x - 6755.0) * vx + (y - 2521.0) * vy) / denom, 0.0, 1.0)
+        d_up = np.hypot(x - (6755.0 + t * vx), y - (2521.0 + t * vy))
+        m_up = np.clip((d_up - 16.0) / 14.0, 0.0, 1.0)
+        return m_up
 
-        fg_t = smoothstep((vx - 3720.0) / 560.0)
-        gh_t = smoothstep((vx - 5720.0) / 560.0)
-        r = fr * (1 - fg_t) + gr * fg_t
-        g = fg * (1 - fg_t) + gg * fg_t
-        b = fb * (1 - fg_t) + gb * fg_t
-        r = r * (1 - gh_t) + hr * gh_t
-        g = g * (1 - gh_t) + hg * gh_t
-        b = b * (1 - gh_t) + hb * gh_t
-        colors.extend((r, g, b, 1.0))
-    vcol.data.foreach_set("color", colors)
+    def fgh_forest(x, y, z, patch):
+        # F: lush civic terraces; G: urban courtyards; H: sparse industrial cinder yard
+        fg = np.clip((x - 3750.0) / 600.0, 0.0, 1.0)
+        gh = np.clip((x - 5850.0) / 550.0, 0.0, 1.0)
+        density = 0.72 * (1.0 - fg) + 0.42 * fg * (1.0 - gh) + 0.20 * gh
+        d_sq = np.hypot(x - CIVIC_SQUARE_CENTER[0], y - CIVIC_SQUARE_CENTER[1])
+        sq_clear = np.clip((d_sq - 65.0) / 45.0, 0.0, 1.0)
+        return np.clip(density + 0.18 * patch, 0.0, 1.0) * sq_clear
 
-    obj = bpy.data.objects.new("Districts_FGH_Terrain", mesh)
-    col_terrain.objects.link(obj)
-    mat = make_mat("MAT_FGH_Terrain", (0.95, 0.95, 0.95, 1.0), roughness=0.94, tex_dir="forest_floor", uv_scale=1.0, normal_strength=0.7)
-    nt = mat.node_tree
-    bsdf = nt.nodes.get("Principled BSDF")
-    vc = nt.nodes.new("ShaderNodeVertexColor")
-    vc.layer_name = "Biome"
-    old_link = bsdf.inputs["Base Color"].links[0] if bsdf.inputs["Base Color"].links else None
-    if old_link:
-        src = old_link.from_socket
-        mix = nt.nodes.new("ShaderNodeMix")
-        mix.data_type = "RGBA"
-        mix.blend_type = "MULTIPLY"
-        mix.inputs["Factor"].default_value = 0.96
-        nt.links.new(vc.outputs["Color"], mix.inputs["A"])
-        nt.links.new(src, mix.inputs["B"])
-        nt.links.new(mix.outputs["Result"], bsdf.inputs["Base Color"])
-    obj.data.materials.append(mat)
-    build_horizon_skirt("HORIZON_FGH_KarstMountains", FGH_BOX, col_terrain)
+    def fgh_drain(x, y, z, patch):
+        # Drainage channel east of H4 + wet margins in F baths/terraces
+        center_x = 7890.0 - (y - 2000.0) * 0.04
+        east_cut = np.clip(1.0 - np.abs(x - center_x) / 60.0, 0.0, 1.0)
+        f3_wet = np.clip(1.0 - np.hypot(x - 3680.0, y - 3670.0) / 120.0, 0.0, 1.0) * 0.55
+        return np.maximum(east_cut * 0.85, f3_wet)
+
+    def fgh_dust(x, y, z, patch):
+        # Industrial soot/cinder dust across District H and courtyard grit in G
+        g_band = np.clip((x - 3850.0) / 400.0, 0.0, 1.0) * np.clip((6150.0 - x) / 400.0, 0.0, 1.0)
+        h_band = np.clip((x - 5900.0) / 450.0, 0.0, 1.0)
+        return np.clip(0.32 * g_band + 0.62 * h_band, 0.0, 1.0)
+
+    world = sys.modules[__name__]
+    landscape.terrain(
+        world,
+        col_terrain,
+        8000,
+        x_min=2000,
+        y_min=2000,
+        y_max=4000,
+        sample_fn=sample_fgh_elevation,
+        routes_data=ROUTES_DATA,
+        sites_data=fgh_sites,
+        forest_fn=fgh_forest,
+        drainage_fn=fgh_drain,
+        dust_fn=fgh_dust,
+        tile_prefix="KarstFGH",
+        material=shared_mat,
+        point_to_seg_fn=point_to_seg_dist,
+        flatten_sites=False,
+        preserve_void_fn=fgh_void,
+    )
+    landscape.mountains(
+        world, col_terrain, 8000, x_min=2000, y_min=2000, y_max=4000, name_prefix="SlateFGH", base_z=24
+    )
 
 
 def trim_polyline_outside_pad(pts_xy, cx, cy, pad_r):
@@ -751,12 +753,22 @@ def add_ribbed_insulator(name, pos, mat, col):
     """Multi-disc sculpted blue ceramic insulator (NOT a bare UV sphere)."""
     x, y, z = pos
     for ri, rad in enumerate((0.28, 0.34, 0.28, 0.20)):
-        bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=rad, depth=0.14, location=(x, y, z + ri * 0.16))
-        o = bpy.context.active_object
-        o.name = f"{name}_Disc_{ri}"
-        o.data.materials.append(mat)
-        for c in list(o.users_collection):
-            c.objects.unlink(o)
+        segs = 12
+        hz = 0.07
+        verts = []
+        for zz in (-hz, hz):
+            for k in range(segs):
+                a = k * math.tau / segs
+                verts.append((rad * math.cos(a), rad * math.sin(a), zz))
+        faces = [tuple(reversed(range(segs))), tuple(range(segs, 2 * segs))]
+        for k in range(segs):
+            nk = (k + 1) % segs
+            faces.append((k, nk, nk + segs, k + segs))
+        me = bpy.data.meshes.new(f"{name}_Disc_{ri}_Mesh")
+        me.from_pydata(verts, [], faces)
+        me.materials.append(mat)
+        o = bpy.data.objects.new(f"{name}_Disc_{ri}", me)
+        o.location = (x, y, z + ri * 0.16)
         col.objects.link(o)
 
 
@@ -934,12 +946,6 @@ def build_routes_pads_and_grid(col_routes, col_grid):
         else:
             build_skirted_ribbon(r["id"], pts_xy, r["width_m"], 0.34, 2.2, m_foot, col_routes, seg_step_m=6.0)
 
-    for aid, (ax, ay, _, _, _) in ANCHORS.items():
-        rad = 15.5 if aid[1] in "1234" else 9.0
-        build_disc_pad(f"PAD_{aid}", ax, ay, rad, 0.20, m_serv, col_routes)
-    for v in VEHICLES_DATA:
-        build_disc_pad(f"PULLOUT_{v['id']}", v["east_m"], v["north_m"], 5.8, 0.23, m_serv, col_routes)
-
     for dkey, (x0, x1, y0, y1) in DIST_BOXES.items():
         for cx in range(int(x0), int(x1) + 1, 250):
             build_skirted_ribbon(f"GRID_{dkey}_X_{cx}", [(float(cx), y0), (float(cx), y1)], 1.4, 0.80, 0.9, m_grid, col_grid, seg_step_m=40.0)
@@ -947,11 +953,90 @@ def build_routes_pads_and_grid(col_routes, col_grid):
             build_skirted_ribbon(f"GRID_{dkey}_Y_{cy}", [(x0, float(cy)), (x1, float(cy))], 1.4, 0.80, 0.9, m_grid, col_grid, seg_step_m=40.0)
 
 
-def build_missing_markers(col_missing):
-    for aid, (ax, ay, _, label, _) in ANCHORS.items():
-        make_empty_marker(f"MISSING_HERO_{aid}_{label.replace(' ', '_')}", ax, ay, sample_fgh_elevation(ax, ay), col_missing, "ARROWS", 16.0)
+PHASE14_LANDMARKS = {
+    "F1": "district_f/BLDG_F1_Shelter_hotel.glb",
+    "F2": "district_f/BLDG_F2_Registry.glb",
+    "F3": "district_f/BLDG_F3_Public_baths.glb",
+    "F4": "district_f/BLDG_F4_Hearing_hall.glb",
+    "F5": "district_f/BLDG_F5_Copy_booth.glb",
+    "G1": "district_g/BLDG_G1_Exchange_lift.glb",
+    "G2": "district_g/BLDG_G2_Phone_bank.glb",
+    "G3": "district_g/BLDG_G3_Balcony_flats.glb",
+    "G4": "district_g/BLDG_G4_Relay_tenement.glb",
+    "G5": "district_g/BLDG_G5_Splice_kiosk.glb",
+    "H1": "district_h/BLDG_H1_Convoy_gate.glb",
+    "H2": "district_h/BLDG_H2_Paper_press.glb",
+    "H3": "district_h/BLDG_H3_Casting_floor.glb",
+    "H4": "district_h/BLDG_H4_Coil_store.glb",
+    "H5": "district_h/BLDG_H5_Tire_bay.glb",
+}
+
+PHASE14_PROPS = [
+    ("district_f/PROP_F_S13_All_Rise.glb", 2318.0, 2934.0, 0.0),
+    ("district_f/PROP_F_S14_Stamp_Duty.glb", 2902.0, 3234.0, 0.2),
+    ("district_f/PROP_F_B03_Hearing_Hall_Arena_Rig.glb", 2310.0, 2942.0, 0.0),
+    ("district_f/PROP_F_Civic_Steps_Laundry_Lift_Kit.glb", 3528.0, 2672.0, 0.38),
+    ("district_g/PROP_G_S11_Wrong_Number.glb", 4646.0, 2462.0, 0.1),
+    ("district_g/PROP_G_S12_Wall_Between_Us.glb", 4294.0, 3604.0, -0.3),
+    ("district_g/PROP_G_R08_Insulator_Housing.glb", 5246.0, 3582.0, 0.0),
+    ("district_g/PROP_G_Figure_Eight_Balcony_Truss.glb", 4972.0, 3103.0, 0.4),
+    ("district_h/PROP_H_S09_Copper_Saints.glb", 7652.0, 3732.0, 0.0),
+    ("district_h/PROP_H_S10_Night_Wages.glb", 6438.0, 3282.0, -0.2),
+    ("district_h/PROP_H_R04_Inspection_Drum.glb", 6426.0, 3294.0, 0.0),
+    ("district_h/PROP_H_B06_Casting_Floor_Arena_Rig.glb", 7390.0, 2736.0, 0.0),
+    ("district_h/PROP_H_Industrial_Lane_Underpass_Kit.glb", 6921.0, 2583.0, -0.9),
+]
+
+PHASE14_EQUIPMENT = [
+    ("EQ_IC40_Low_Optic_F2", "equipment/IC40_Low_Optic.glb", 2916.0, 3404.0, 0.0),
+    ("EQ_IC48_Quiet_Soles_F1", "equipment/IC48_Quiet_Soles.glb", 3534.0, 2684.0, 0.3),
+    ("EQ_IC58_Coffee_F3", "equipment/IC58_Coffee.glb", 3674.0, 3664.0, -0.2),
+    ("EQ_IC41_Reflector_G2", "equipment/IC41_Reflector.glb", 4634.0, 2474.0, 0.4),
+    ("EQ_IC55_Paint_Pot_G3", "equipment/IC55_Paint_Pot.glb", 4356.0, 3654.0, -0.1),
+    ("EQ_IC62_Rainline_R18_G1", "equipment/IC62_Rainline_R18.glb", 5674.0, 3054.0, 0.2),
+    ("EQ_IC42_Muzzle_Brake_H3", "equipment/IC42_Muzzle_Brake.glb", 7384.0, 2746.0, 0.0),
+    ("EQ_IC50_Mechanic_Gloves_H4", "equipment/IC50_Mechanic_Gloves.glb", 7654.0, 3746.0, 0.5),
+    ("EQ_IC63_Kiln_Bell_K4_H3", "equipment/IC63_Kiln_Bell_K4.glb", 7396.0, 2746.0, -0.2),
+]
+
+
+def build_phase14_landmarks_and_homes(col_real, col_props):
+    """Place all 15 Phase 14 landmarks/outposts, 18 homes, 13 props, and 9 equipment GLBs."""
+    for aid, rel in PHASE14_LANDMARKS.items():
+        ax, ay, _, label, _ = ANCHORS[aid]
+        az = sample_fgh_elevation(ax, ay)
+        path = PHASE14 / rel
+        if not path.exists():
+            raise FileNotFoundError(f"Missing Phase 14 landmark GLB: {path}")
+        mesh = import_glb_mesh(path, f"PROTO_{path.stem}")
+        place_mesh(f"BLDG_{aid}_{label.replace(' ', '_')}", mesh, ax, ay, az, col_real)
+
+    homes_dir = PHASE14 / "homes"
     for h in HOMES_DATA:
-        make_empty_marker(f"MISSING_HOME_{h['id']}", h["east_m"], h["north_m"], sample_fgh_elevation(h["east_m"], h["north_m"]), col_missing, "PLAIN_AXES", 10.0)
+        hid = h["id"]
+        matches = sorted(homes_dir.glob(f"HOME_{hid}_*.glb"))
+        if not matches:
+            raise FileNotFoundError(f"Missing Phase 14 home GLB for {hid} in {homes_dir}")
+        path = matches[0]
+        hz = sample_fgh_elevation(h["east_m"], h["north_m"])
+        mesh = import_glb_mesh(path, f"PROTO_{path.stem}")
+        place_mesh(path.stem, mesh, h["east_m"], h["north_m"], hz, col_real)
+
+    for rel, px, py, rot in PHASE14_PROPS:
+        path = PHASE14 / rel
+        if not path.exists():
+            raise FileNotFoundError(f"Missing Phase 14 prop GLB: {path}")
+        pz = sample_fgh_elevation(px, py)
+        mesh = import_glb_mesh(path, f"PROTO_{path.stem}")
+        place_mesh(path.stem, mesh, px, py, pz, col_props, rot_z=rot)
+
+    for name, rel, ex, ey, rot in PHASE14_EQUIPMENT:
+        path = PHASE14 / rel
+        if not path.exists():
+            raise FileNotFoundError(f"Missing Phase 14 equipment GLB: {path}")
+        ez = sample_fgh_elevation(ex, ey) + 0.25
+        mesh = import_glb_mesh(path, f"PROTO_{path.stem}")
+        place_mesh(name, mesh, ex, ey, ez, col_props, rot_z=rot, scale=1.25)
 
 
 def place_real_assets(col_veh, col_enc, col_cast, col_props, col_veg):
@@ -1047,58 +1132,43 @@ def place_real_assets(col_veh, col_enc, col_cast, col_props, col_veg):
     )):
         place_mesh(f"SIGN_Junction_{idx:02d}", sign, sx, sy, sample_fgh_elevation(sx, sy) + 0.20, col_props, rot_z=rot, scale=0.95)
 
-    # Dense natural grove scattering (ScotsPine + Birch + Karst Boulders ONLY — zero black card dashes!)
-    pine = get_proto("phase08_nature/P8_Tree_ScotsPine_Hero.glb")
-    birch = get_proto("phase08_nature/P8_Tree_Birch.glb")
-    boulders = import_split_karst_boulders(EXPORTS / "phase08_nature/P8_Karst_Rocks.glb")
+    # Categorized linked vegetation & debris scatter (seeds: 2026 scatter, 84 debris)
+    world = sys.modules[__name__]
+    col_terrain = get_col("01_Terrain_FGH_Seamless")
 
-    rng = random.Random(2027)
-    groves = [(rng.uniform(2100.0, 7900.0), rng.uniform(2100.0, 3900.0)) for _ in range(48)]
-    placed_trees = 0
-    for attempt in range(4200):
-        if placed_trees >= 2100:
-            break
-        if rng.random() < 0.72:
-            gx, gy = rng.choice(groves)
-            x, y = gx + rng.gauss(0.0, 145.0), gy + rng.gauss(0.0, 145.0)
-        else:
-            x, y = rng.uniform(2060.0, 7940.0), rng.uniform(2060.0, 3940.0)
-        if not (2040.0 <= x <= 7960.0 and 2040.0 <= y <= 3960.0):
-            continue
-        if 6300.0 < x < 7650.0 and 2350.0 < y < 3450.0 and rng.random() < 0.85:
-            continue
-        if math.hypot(x - CIVIC_SQUARE_CENTER[0], y - CIVIC_SQUARE_CENTER[1]) < 75.0:
-            continue
-        if math.hypot(x - H_UNDERPASS_CROSS[0], y - H_UNDERPASS_CROSS[1]) < 55.0:
-            continue
-        if any(math.hypot(x - ax, y - ay) < 58.0 for ax, ay, _, _, _ in ANCHORS.values()):
-            continue
-        if any(math.hypot(x - vx, y - vy) < 16.0 for vx, vy in veh_pts):
-            continue
-        if any(math.hypot(x - h["east_m"], y - h["north_m"]) < 24.0 for h in HOMES_DATA):
-            continue
-        if min_route_dist(x, y) < 16.0:
-            continue
-        tz = sample_fgh_elevation(x, y)
-        if rng.random() < 0.64 and pine:
-            place_mesh(f"TREE_Pine_{placed_trees:04d}", pine, x, y, tz - 0.15, col_veg, rng.uniform(0, math.tau), rng.uniform(1.1, 1.85))
-        elif birch:
-            place_mesh(f"TREE_Birch_{placed_trees:04d}", birch, x, y, tz - 0.15, col_veg, rng.uniform(0, math.tau), rng.uniform(1.1, 1.7))
-        placed_trees += 1
+    def fgh_tile_forest(cx, cy):
+        return cx < 5800.0
 
-    if boulders:
-        placed_b = 0
-        for _ in range(600):
-            if placed_b >= 190:
-                break
-            x, y = rng.uniform(2080.0, 7920.0), rng.uniform(2080.0, 3920.0)
-            if any(math.hypot(x - ax, y - ay) < 52.0 for ax, ay, _, _, _ in ANCHORS.values()):
-                continue
-            if min_route_dist(x, y) < 16.0:
-                continue
-            bm, _, _ = boulders[placed_b % len(boulders)]
-            place_mesh(f"ROCK_Karst_{placed_b:03d}", bm, x, y, sample_fgh_elevation(x, y) - 0.35, col_veg, rng.uniform(0, math.tau), rng.uniform(0.9, 2.2))
-            placed_b += 1
+    def fgh_exclude(x, y):
+        if math.hypot(x - CIVIC_SQUARE_CENTER[0], y - CIVIC_SQUARE_CENTER[1]) < 70.0:
+            return True
+        if math.hypot(x - H_UNDERPASS_CROSS[0], y - H_UNDERPASS_CROSS[1]) < 52.0:
+            return True
+        if 6450.0 < x < 7550.0 and 2400.0 < y < 3350.0 and math.hypot(x - 7390.0, y - 2740.0) < 90.0:
+            return True
+        if any(math.hypot(x - ax, y - ay) < 42.0 for ax, ay, _, _, _ in ANCHORS.values()):
+            return True
+        if any(math.hypot(x - vx, y - vy) < 12.0 for vx, vy in veh_pts):
+            return True
+        if any(math.hypot(x - h["east_m"], y - h["north_m"]) < 18.0 for h in HOMES_DATA):
+            return True
+        return False
+
+    scatter_total, scatter_stats = landscape.scatter(
+        world,
+        col_terrain,
+        col_veg,
+        forest_fn=fgh_tile_forest,
+        exclude_fn=fgh_exclude,
+        route_dist_fn=min_route_dist,
+        anchor_filter=lambda aid, ax, ay: True,
+        tile_prefix="KarstFGH",
+        seed=2026,
+        dense_samples=(220, 75),
+        coarse_samples=(75, 23),
+        return_counts=True,
+    )
+    return scatter_total, scatter_stats
 
 
 def setup_world_and_cycles():
@@ -1108,9 +1178,9 @@ def setup_world_and_cycles():
     scene.cycles.threads_mode = "AUTO"
     scene.cycles.use_adaptive_sampling = True
     scene.cycles.adaptive_threshold = 0.045
-    scene.cycles.samples = 20
-    scene.cycles.sample_clamp_indirect = 4.0
-    scene.cycles.max_bounces = 4
+    scene.cycles.samples = 96
+    scene.cycles.sample_clamp_indirect = 3.0
+    scene.cycles.max_bounces = 5
     scene.cycles.diffuse_bounces = 2
     scene.cycles.glossy_bounces = 2
     scene.cycles.transmission_bounces = 2
@@ -1122,21 +1192,17 @@ def setup_world_and_cycles():
     scene.render.use_persistent_data = True
     scene.render.use_simplify = True
     scene.render.simplify_subdivision_render = 0
+    scene.render.resolution_x = 1920
+    scene.render.resolution_y = 1080
     scene.render.image_settings.file_format = "PNG"
-    # Enable OIDN denoising only if compiled into this Blender build
-    try:
-        scene.cycles.use_denoising = True
-        scene.cycles.denoiser = "OPENIMAGEDENOISE"
-        scene.cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"
-    except Exception:
-        scene.cycles.use_denoising = False
+    scene.cycles.use_denoising = getattr(bpy.app.build_options, "openimagedenoise", False)
 
+    scene.view_settings.exposure = -0.25
     try:
         scene.view_settings.view_transform = "AgX"
-        scene.view_settings.look = "None"
+        scene.view_settings.look = "AgX - Medium High Contrast"
     except Exception:
         scene.view_settings.view_transform = "Filmic"
-    scene.view_settings.exposure = -2.65
 
     world = bpy.data.worlds.new("FGH_KarstValley_World")
     scene.world = world
@@ -1145,37 +1211,43 @@ def setup_world_and_cycles():
     nt.nodes.clear()
     out = nt.nodes.new("ShaderNodeOutputWorld")
     bg = nt.nodes.new("ShaderNodeBackground")
-    bg.inputs["Strength"].default_value = 0.48
+    bg.inputs["Strength"].default_value = 0.16
     sky = nt.nodes.new("ShaderNodeTexSky")
     sky.sky_type = "NISHITA"
-    sky.sun_disc = True
-    sky.sun_elevation = math.radians(17.5)
-    sky.sun_rotation = math.radians(234.0)
-    sky.air_density = 1.25
-    sky.dust_density = 0.85
+    sky.sun_disc = False
+    sky.sun_elevation = math.radians(24.0)
+    sky.sun_rotation = math.radians(135.0)
+    sky.air_density = 1.1
+    sky.dust_density = 0.65
     nt.links.new(sky.outputs["Color"], bg.inputs["Color"])
     nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
 
-    # Fast zero-cost atmospheric mist compositor fading distant peaks into cool alpine blue-gray
-    scene.view_layers[0].use_pass_mist = True
-    world.mist_settings.start = 1200.0
-    world.mist_settings.depth = 5200.0
-    world.mist_settings.falloff = "QUADRATIC"
-    scene.use_nodes = True
-    ct = scene.node_tree
-    ct.nodes.clear()
-    rl = ct.nodes.new("CompositorNodeRLayers")
-    mix = ct.nodes.new("CompositorNodeMixRGB")
-    mix.blend_type = "MIX"
-    mix.inputs[2].default_value = (0.44, 0.54, 0.62, 1.0)
-    mul = ct.nodes.new("CompositorNodeMath")
-    mul.operation = "MULTIPLY"
-    mul.inputs[1].default_value = 0.34
-    comp = ct.nodes.new("CompositorNodeComposite")
-    ct.links.new(rl.outputs["Mist"], mul.inputs[0])
-    ct.links.new(mul.outputs["Value"], mix.inputs["Fac"])
-    ct.links.new(rl.outputs["Image"], mix.inputs[1])
-    ct.links.new(mix.outputs["Image"], comp.inputs["Image"])
+    bpy.ops.object.light_add(type="SUN", rotation=(0.85, -0.45, -0.72))
+    sun = bpy.context.object.data
+    sun.energy = 3.1
+    sun.angle = math.radians(2.0)
+    sun.color = (0.91, 0.95, 1.0)
+
+    for name, loc, scale, density, color in [
+        ("Civic mist", (3000, 3000, 210), (1000, 1200, 250), 0.00038, (0.64, 0.74, 0.74, 1)),
+        ("Crosswire haze", (5000, 3000, 220), (1000, 1200, 260), 0.00034, (0.72, 0.74, 0.78, 1)),
+        ("Foundry smoke", (7000, 3000, 220), (1000, 1200, 280), 0.00042, (0.58, 0.60, 0.64, 1)),
+    ]:
+        bpy.ops.mesh.primitive_cube_add(location=loc)
+        fog = bpy.context.object
+        fog.name = name
+        fog.scale = scale
+        fog.display_type = "WIRE"
+        m = bpy.data.materials.new(name)
+        m.use_nodes = True
+        fnt = m.node_tree
+        output = fnt.nodes.get("Material Output")
+        fnt.nodes.remove(fnt.nodes.get("Principled BSDF"))
+        scatter_node = fnt.nodes.new("ShaderNodeVolumeScatter")
+        scatter_node.inputs["Density"].default_value = density
+        scatter_node.inputs["Color"].default_value = color
+        fnt.links.new(scatter_node.outputs[0], output.inputs["Volume"])
+        fog.data.materials.append(m)
 
 
 def look_at(cam, loc, target):
@@ -1376,44 +1448,66 @@ def parse_args():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     only_shot = None
     skip_rebuild = "--skip-rebuild" in argv
+    build_only = "--build-only" in argv
     if "--only-shot" in argv:
         idx = argv.index("--only-shot")
         if idx + 1 < len(argv):
             only_shot = argv[idx + 1]
-    return only_shot, skip_rebuild
+    return only_shot, skip_rebuild, build_only
 
 
 def main():
-    only_shot, skip_rebuild = parse_args()
+    only_shot, skip_rebuild, build_only = parse_args()
     OUT_BLEND.parent.mkdir(parents=True, exist_ok=True)
     OUT_RENDERS.mkdir(parents=True, exist_ok=True)
 
+    scatter_total = 0
+    scatter_stats = {}
     if skip_rebuild and OUT_BLEND.exists():
         bpy.ops.wm.open_mainfile(filepath=str(OUT_BLEND))
         col_grid = get_col("00_Grid_250m")
         setup_world_and_cycles()
     else:
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        col_missing = get_col("00_Missing_Hero_Asset_Anchors")
         col_grid = get_col("00_Grid_250m")
         col_terrain = get_col("01_Terrain_FGH_Seamless")
         col_infra = get_col("01b_Civil_Infra_Gantry_Underpass")
         col_routes = get_col("02_Routes_NonCrossing")
+        col_real = get_col("03_Real_Authored_Landmarks")
         col_veh = get_col("04_Vehicles_25")
         col_enc = get_col("05_Encounters_Boss_Infected")
         col_cast = get_col("06_Cast_And_Wildlife")
         col_props = get_col("07_PA_Shards_Equip_Signs")
         col_veg = get_col("08_Nature_FGH")
 
-        build_fgh_terrain(col_terrain)
+        import time
+        t0 = time.time()
         build_infrastructure_and_arenas(col_infra)
+        print(f"[{time.time()-t0:.1f}s] Built infrastructure & arenas", flush=True)
+        shared_ground = landscape.ground_material(CC0_TEX)
+        build_fgh_terrain(col_terrain, shared_mat=shared_ground)
+        print(f"[{time.time()-t0:.1f}s] Built 1,200 terrain tiles + 3 mountain layers", flush=True)
         build_routes_pads_and_grid(col_routes, col_grid)
-        build_missing_markers(col_missing)
-        place_real_assets(col_veh, col_enc, col_cast, col_props, col_veg)
+        print(f"[{time.time()-t0:.1f}s] Built routes & 250m grid", flush=True)
+        build_phase14_landmarks_and_homes(col_real, col_props)
+        print(f"[{time.time()-t0:.1f}s] Placed all 55 Phase 14 GLBs", flush=True)
+        scatter_total, scatter_stats = place_real_assets(col_veh, col_enc, col_cast, col_props, col_veg)
+        print(f"[{time.time()-t0:.1f}s] Placed assets & scatter ({scatter_total} instances)", flush=True)
         setup_world_and_cycles()
+        print(f"[{time.time()-t0:.1f}s] Setup lighting, AgX, Nishita & fog volumes", flush=True)
 
+        bpy.ops.object.camera_add()
+        cam = bpy.context.active_object
+        cam.data.clip_start = 1.0
+        cam.data.clip_end = 25000.0
+        cam.data.lens = 38.0
+        f4z = sample_fgh_elevation(2310.0, 2940.0)
+        look_at(cam, (2316.0, 2906.0, f4z + 11.0), (2310.0, 2942.0, f4z + 2.2))
+        bpy.context.scene.camera = cam
+
+        bpy.ops.file.pack_all()
         bpy.ops.wm.save_as_mainfile(filepath=str(OUT_BLEND))
-        print(f"Saved {OUT_BLEND}")
+        print(f"Saved packed master {OUT_BLEND}", flush=True)
 
     # Persist scene stats BEFORE rendering so timeouts never lose diagnostics!
     if not skip_rebuild:
@@ -1422,13 +1516,18 @@ def main():
             "renders_dir": str(OUT_RENDERS.relative_to(ROOT)),
             "collections": {c.name: len(c.objects) for c in bpy.data.collections},
             "total_objects": len(bpy.data.objects),
+            "scatter_total": scatter_total,
+            "scatter_categories": scatter_stats,
             "skipped_glbs": SKIPPED_GLBS,
             "grounding_checks_count": len(GROUNDING_CHECKS),
             "max_grounding_delta_m": max((abs(g["delta_m"]) for g in GROUNDING_CHECKS), default=0.0),
         }
         STATS_JSON.write_text(json.dumps(stats, indent=2) + "\n", encoding="utf-8")
+    if build_only:
+        print("Skipping renders (--build-only)", flush=True)
+        return
     render_views(col_grid, only_shot=only_shot)
-    print(f"Rendered Round 2 AAA suite to {OUT_RENDERS}")
+    print(f"Rendered benchmark suite to {OUT_RENDERS}", flush=True)
 
 
 if __name__ == "__main__":

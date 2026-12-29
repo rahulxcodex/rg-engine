@@ -186,7 +186,7 @@ pub const FGH_HOMES: [FghHomeSpec; 18] = [
         condition: "Authored",
         phase11_anchor_mismatch: None,
         clue_prop: "Bag-drawing roster replacing absent names & matching umbrella desk",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     FghHomeSpec {
         id: "F02",
@@ -199,7 +199,7 @@ pub const FGH_HOMES: [FghHomeSpec; 18] = [
         condition: "Adapted",
         phase11_anchor_mismatch: Some("F2"),
         clue_prop: "Dining-table miniature model theatre with working curtain",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     FghHomeSpec {
         id: "F03",
@@ -212,7 +212,7 @@ pub const FGH_HOMES: [FghHomeSpec; 18] = [
         condition: "Adapted",
         phase11_anchor_mismatch: Some("F3"),
         clue_prop: "Date stamp pressed into flattened loaf & evacuation slip",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     FghHomeSpec {
         id: "F04",
@@ -225,7 +225,7 @@ pub const FGH_HOMES: [FghHomeSpec; 18] = [
         condition: "Adapted",
         phase11_anchor_mismatch: Some("F4"),
         clue_prop: "Folded uniform covering ventilation wheel between steam flats",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     FghHomeSpec {
         id: "F05",
@@ -238,7 +238,7 @@ pub const FGH_HOMES: [FghHomeSpec; 18] = [
         condition: "Damaged",
         phase11_anchor_mismatch: None,
         clue_prop: "Rolling dress form blocking damaged fire exit / window silhouette",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     FghHomeSpec {
         id: "F06",
@@ -251,7 +251,7 @@ pub const FGH_HOMES: [FghHomeSpec; 18] = [
         condition: "Damaged",
         phase11_anchor_mismatch: None,
         clue_prop: "Fallen ceiling pigeonholes & three sortable pre-evacuation cards",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     // District G · Crosswire (Walk-up)
     FghHomeSpec {
@@ -265,7 +265,7 @@ pub const FGH_HOMES: [FghHomeSpec; 18] = [
         condition: "Authored",
         phase11_anchor_mismatch: Some("G1"),
         clue_prop: "Two chairs facing opposite sides of shared plugged S12 vent",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     FghHomeSpec {
         id: "G02",
@@ -278,7 +278,7 @@ pub const FGH_HOMES: [FghHomeSpec; 18] = [
         condition: "Adapted",
         phase11_anchor_mismatch: None,
         clue_prop: "Cable offcuts knotted into coasters (unravel for wire)",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     FghHomeSpec {
         id: "G03",
@@ -291,7 +291,7 @@ pub const FGH_HOMES: [FghHomeSpec; 18] = [
         condition: "Adapted",
         phase11_anchor_mismatch: Some("G3"),
         clue_prop: "Row of slippers facing lift doors & call-button jam wedge",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     FghHomeSpec {
         id: "G04",
@@ -304,7 +304,7 @@ pub const FGH_HOMES: [FghHomeSpec; 18] = [
         condition: "Adapted",
         phase11_anchor_mismatch: None,
         clue_prop: "Kitchen phone ringing through cup on a string",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     FghHomeSpec {
         id: "G05",
@@ -317,7 +317,7 @@ pub const FGH_HOMES: [FghHomeSpec; 18] = [
         condition: "Damaged",
         phase11_anchor_mismatch: None,
         clue_prop: "Tomatoes through broken roof glazing & rolling watering tank",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     FghHomeSpec {
         id: "G06",
@@ -330,7 +330,7 @@ pub const FGH_HOMES: [FghHomeSpec; 18] = [
         condition: "Damaged",
         phase11_anchor_mismatch: Some("G2"),
         clue_prop: "Scorched press card pinned to window (readable half for log)",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     // District H · East Works (Rail lodging)
     FghHomeSpec {
@@ -344,7 +344,7 @@ pub const FGH_HOMES: [FghHomeSpec; 18] = [
         condition: "Authored",
         phase11_anchor_mismatch: Some("H1"),
         clue_prop: "Signed wages drying over cold iron & pay envelope rubbing",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     FghHomeSpec {
         id: "H02",
@@ -357,7 +357,7 @@ pub const FGH_HOMES: [FghHomeSpec; 18] = [
         condition: "Adapted",
         phase11_anchor_mismatch: Some("H2"),
         clue_prop: "Coat pocket full of tiny paper cranes leading to viewing hatch",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     FghHomeSpec {
         id: "H03",
@@ -370,7 +370,7 @@ pub const FGH_HOMES: [FghHomeSpec; 18] = [
         condition: "Adapted",
         phase11_anchor_mismatch: Some("H3"),
         clue_prop: "Postcard map wall & dashboard chit pin",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     FghHomeSpec {
         id: "H04",
@@ -383,7 +383,7 @@ pub const FGH_HOMES: [FghHomeSpec; 18] = [
         condition: "Adapted",
         phase11_anchor_mismatch: None,
         clue_prop: "Dinner lamp wired to charged spare battery cell",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     FghHomeSpec {
         id: "H05",
@@ -396,7 +396,7 @@ pub const FGH_HOMES: [FghHomeSpec; 18] = [
         condition: "Damaged",
         phase11_anchor_mismatch: Some("H1"),
         clue_prop: "Fallen press roller blocking dry mattress & cradle",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     FghHomeSpec {
         id: "H06",
@@ -409,7 +409,7 @@ pub const FGH_HOMES: [FghHomeSpec; 18] = [
         condition: "Damaged",
         phase11_anchor_mismatch: Some("H2"),
         clue_prop: "Ash floor with two fresh boot print trails to clean coat",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
 ];
 
@@ -428,7 +428,7 @@ pub const FGH_PLACEMENTS: [AnchorPlacement; 15] = [
         elev_m: 45.0,
         expected_cell: (14, 10),
         target_reach_km2: 3.85,
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
         asset_note: "Refuge F1 (Courtyard / Laundry): 48 numbered hooks in 6 groups, laundry hatch trolley passage, fresh unpainted wall strip.",
     },
     AnchorPlacement {
@@ -439,7 +439,7 @@ pub const FGH_PLACEMENTS: [AnchorPlacement; 15] = [
         elev_m: 54.0,
         expected_cell: (11, 13),
         target_reach_km2: 3.85,
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
         asset_note: "Lobby / Dumbwaiter: queue rails into sorting desk, twin tag trays, chained seal under green lamp, rear service hatch.",
     },
     AnchorPlacement {
@@ -450,7 +450,7 @@ pub const FGH_PLACEMENTS: [AnchorPlacement; 15] = [
         elev_m: 63.0,
         expected_cell: (14, 14),
         target_reach_km2: 3.85,
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
         asset_note: "Skylight / Deliveries: steam curtains between waist-high green tile dividers, brass vent rods, dry chair, towel-boat joke.",
     },
     AnchorPlacement {
@@ -461,7 +461,7 @@ pub const FGH_PLACEMENTS: [AnchorPlacement; 15] = [
         elev_m: 72.0,
         expected_cell: (9, 11),
         target_reach_km2: 3.85,
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
         asset_note: "Stage door / Stalls: horseshoe stalls, removable lectern, hinged seat B12, acoustic curtains, B03 The Usher arena.",
     },
     AnchorPlacement {
@@ -472,7 +472,7 @@ pub const FGH_PLACEMENTS: [AnchorPlacement; 15] = [
         elev_m: 52.0,
         expected_cell: (11, 12),
         target_reach_km2: 3.85,
-        asset_status: AssetReadiness::NotCreated,
+        asset_status: AssetReadiness::RealGlbOnDisk,
         asset_note: "2-bay outpost (Front counter / Rear gap): violet stamp flag, blank tags, laundry court, salvage cabinet.",
     },
     // District G · Crosswire (Refuge G2, target 3.80 km²)
@@ -484,7 +484,7 @@ pub const FGH_PLACEMENTS: [AnchorPlacement; 15] = [
         elev_m: 40.0,
         expected_cell: (22, 12),
         target_reach_km2: 3.80,
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
         asset_note: "Roof / Cage: perforated floor cage, mechanical floor drum, counterlamp, sill-aligned gates.",
     },
     AnchorPlacement {
@@ -495,7 +495,7 @@ pub const FGH_PLACEMENTS: [AnchorPlacement; 15] = [
         elev_m: 49.0,
         expected_cell: (18, 9),
         target_reach_km2: 3.80,
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
         asset_note: "Refuge G2 (Cable alley / Foyer): 3 numbered cords, privacy screen, distinct plug profiles, dead bell.",
     },
     AnchorPlacement {
@@ -506,7 +506,7 @@ pub const FGH_PLACEMENTS: [AnchorPlacement; 15] = [
         elev_m: 57.0,
         expected_cell: (17, 14),
         target_reach_km2: 3.80,
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
         asset_note: "Fire escape / Kitchen: open kitchen hatch to fire stair, sagging washing line, painted escape arrows.",
     },
     AnchorPlacement {
@@ -517,7 +517,7 @@ pub const FGH_PLACEMENTS: [AnchorPlacement; 15] = [
         elev_m: 66.0,
         expected_cell: (20, 14),
         target_reach_km2: 3.80,
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
         asset_note: "Roof gap / Stairwell: chipped blue ceramic insulator (R08), loose receiver on dented cradle, balcony door trace.",
     },
     AnchorPlacement {
@@ -528,7 +528,7 @@ pub const FGH_PLACEMENTS: [AnchorPlacement; 15] = [
         elev_m: 42.0,
         expected_cell: (22, 12),
         target_reach_km2: 3.80,
-        asset_status: AssetReadiness::NotCreated,
+        asset_status: AssetReadiness::RealGlbOnDisk,
         asset_note: "2-bay outpost (Front counter / Rear gap): hanging blue loop, wire, cage stairs, salvage cabinet.",
     },
     // District H · East Works (Refuge H1, target 3.65 km²)
@@ -540,7 +540,7 @@ pub const FGH_PLACEMENTS: [AnchorPlacement; 15] = [
         elev_m: 32.0,
         expected_cell: (26, 9),
         target_reach_km2: 3.65,
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
         asset_note: "Refuge H1 (Truck line / Underpass): offset trucks, puddle lamp reflection, pedestrian bypass behind inspection booth.",
     },
     AnchorPlacement {
@@ -551,7 +551,7 @@ pub const FGH_PLACEMENTS: [AnchorPlacement; 15] = [
         elev_m: 32.0,
         expected_cell: (25, 13),
         target_reach_km2: 3.65,
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
         asset_note: "Roller deck / Office: raised roller bed, side wheel, paper catch tray, mirrored stamp, falling red pennant, R04.",
     },
     AnchorPlacement {
@@ -562,7 +562,7 @@ pub const FGH_PLACEMENTS: [AnchorPlacement; 15] = [
         elev_m: 32.0,
         expected_cell: (29, 10),
         target_reach_km2: 3.65,
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
         asset_note: "Crane stair / Bays: two dark casting channels, apron cooling rack, Bela crane gantry, B06 The Apron arena.",
     },
     AnchorPlacement {
@@ -573,7 +573,7 @@ pub const FGH_PLACEMENTS: [AnchorPlacement; 15] = [
         elev_m: 32.0,
         expected_cell: (30, 14),
         target_reach_km2: 3.65,
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
         asset_note: "Loft / Penstock: raised battery cradles with empty silhouettes, cable tray drop to penstock, exchange lever.",
     },
     AnchorPlacement {
@@ -584,7 +584,7 @@ pub const FGH_PLACEMENTS: [AnchorPlacement; 15] = [
         elev_m: 32.0,
         expected_cell: (26, 10),
         target_reach_km2: 3.65,
-        asset_status: AssetReadiness::NotCreated,
+        asset_status: AssetReadiness::RealGlbOnDisk,
         asset_note: "2-bay outpost (Front counter / Rear gap): red jack, armor plate, fuel can, truck gap, salvage cabinet.",
     },
 ];
@@ -1470,21 +1470,21 @@ pub const FGH_EQUIPMENT: [EquipmentPlacement; 13] = [
         item: "low optic",
         site: "F2",
         access: "local search",
-        readiness: AssetReadiness::NotCreated,
+        readiness: AssetReadiness::RealGlbOnDisk,
     },
     EquipmentPlacement {
         code: "IC48",
         item: "quiet soles",
         site: "F1",
         access: "local search",
-        readiness: AssetReadiness::NotCreated,
+        readiness: AssetReadiness::RealGlbOnDisk,
     },
     EquipmentPlacement {
         code: "IC58",
         item: "coffee",
         site: "F3",
         access: "local search",
-        readiness: AssetReadiness::NotCreated,
+        readiness: AssetReadiness::RealGlbOnDisk,
     },
     // District G · Crosswire
     EquipmentPlacement {
@@ -1492,21 +1492,21 @@ pub const FGH_EQUIPMENT: [EquipmentPlacement; 13] = [
         item: "reflector",
         site: "G2",
         access: "local search",
-        readiness: AssetReadiness::NotCreated,
+        readiness: AssetReadiness::RealGlbOnDisk,
     },
     EquipmentPlacement {
         code: "IC55",
         item: "paint pot",
         site: "G3",
         access: "local search",
-        readiness: AssetReadiness::NotCreated,
+        readiness: AssetReadiness::RealGlbOnDisk,
     },
     EquipmentPlacement {
         code: "IC62",
         item: "Rainline R18",
         site: "G1",
         access: "after M14 · lift cage",
-        readiness: AssetReadiness::NotCreated,
+        readiness: AssetReadiness::RealGlbOnDisk,
     },
     // District H · East Works
     EquipmentPlacement {
@@ -1528,14 +1528,14 @@ pub const FGH_EQUIPMENT: [EquipmentPlacement; 13] = [
         item: "muzzle brake",
         site: "H3",
         access: "local search",
-        readiness: AssetReadiness::NotCreated,
+        readiness: AssetReadiness::RealGlbOnDisk,
     },
     EquipmentPlacement {
         code: "IC50",
         item: "mechanic gloves",
         site: "H4",
         access: "local search",
-        readiness: AssetReadiness::NotCreated,
+        readiness: AssetReadiness::RealGlbOnDisk,
     },
     EquipmentPlacement {
         code: "IC60",
@@ -1549,7 +1549,7 @@ pub const FGH_EQUIPMENT: [EquipmentPlacement; 13] = [
         item: "Kiln Bell K4",
         site: "H3",
         access: "after M28 · cooled bay",
-        readiness: AssetReadiness::NotCreated,
+        readiness: AssetReadiness::RealGlbOnDisk,
     },
 ];
 

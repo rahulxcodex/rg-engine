@@ -392,7 +392,13 @@ fn fgh_vehicles_wildlife_equipment_and_json_export() {
         .filter(|e| e.readiness == AssetReadiness::RealGlbOnDisk)
         .map(|e| e.code)
         .collect();
-    assert_eq!(real_codes, BTreeSet::from(["IC03", "IC13", "IC14", "IC60"]));
+    assert_eq!(
+        real_codes,
+        BTreeSet::from([
+            "IC03", "IC13", "IC14", "IC40", "IC41", "IC42", "IC48", "IC50", "IC55", "IC58",
+            "IC60", "IC62", "IC63",
+        ])
+    );
 
     // Export canonical JSON layout consumed by build_districts_fgh_map.py
     let bundle = export_fgh_layout();

@@ -6,7 +6,7 @@
       "east_m": 3540.0,
       "north_m": 2680.0,
       "elev_m": 45.0,
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "F2",
@@ -14,7 +14,7 @@
       "east_m": 2910.0,
       "north_m": 3410.0,
       "elev_m": 54.0,
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "F3",
@@ -22,7 +22,7 @@
       "east_m": 3680.0,
       "north_m": 3670.0,
       "elev_m": 63.0,
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "F4",
@@ -30,7 +30,7 @@
       "east_m": 2310.0,
       "north_m": 2940.0,
       "elev_m": 72.0,
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "F5",
@@ -38,7 +38,7 @@
       "east_m": 2910.0,
       "north_m": 3240.0,
       "elev_m": 52.0,
-      "asset_status": "NotCreated"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "G1",
@@ -46,7 +46,7 @@
       "east_m": 5680.0,
       "north_m": 3050.0,
       "elev_m": 40.0,
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "G2",
@@ -54,7 +54,7 @@
       "east_m": 4640.0,
       "north_m": 2470.0,
       "elev_m": 49.0,
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "G3",
@@ -62,7 +62,7 @@
       "east_m": 4350.0,
       "north_m": 3660.0,
       "elev_m": 57.0,
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "G4",
@@ -70,7 +70,7 @@
       "east_m": 5240.0,
       "north_m": 3590.0,
       "elev_m": 66.0,
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "G5",
@@ -78,7 +78,7 @@
       "east_m": 5540.0,
       "north_m": 3050.0,
       "elev_m": 42.0,
-      "asset_status": "NotCreated"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "H1",
@@ -86,7 +86,7 @@
       "east_m": 6580.0,
       "north_m": 2460.0,
       "elev_m": 32.0,
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "H2",
@@ -94,7 +94,7 @@
       "east_m": 6430.0,
       "north_m": 3290.0,
       "elev_m": 32.0,
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "H3",
@@ -102,7 +102,7 @@
       "east_m": 7390.0,
       "north_m": 2740.0,
       "elev_m": 32.0,
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "H4",
@@ -110,7 +110,7 @@
       "east_m": 7660.0,
       "north_m": 3740.0,
       "elev_m": 32.0,
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "H5",
@@ -118,7 +118,7 @@
       "east_m": 6580.0,
       "north_m": 2580.0,
       "elev_m": 32.0,
-      "asset_status": "NotCreated"
+      "asset_status": "RealGlbOnDisk"
     }
   ],
   "homes": [
@@ -129,7 +129,7 @@
       "east_m": 3476.0,
       "north_m": 2616.0,
       "phase11_anchor_mismatch": null,
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "F02",
@@ -138,7 +138,7 @@
       "east_m": 2450.0,
       "north_m": 2940.0,
       "phase11_anchor_mismatch": "F2",
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "F03",
@@ -147,7 +147,7 @@
       "east_m": 2910.0,
       "north_m": 3300.0,
       "phase11_anchor_mismatch": "F3",
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "F04",
@@ -156,7 +156,7 @@
       "east_m": 3500.0,
       "north_m": 3670.0,
       "phase11_anchor_mismatch": "F4",
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "F05",
@@ -165,7 +165,7 @@
       "east_m": 3540.0,
       "north_m": 2810.0,
       "phase11_anchor_mismatch": null,
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "F06",
@@ -174,7 +174,7 @@
       "east_m": 3023.0,
       "north_m": 3297.0,
       "phase11_anchor_mismatch": null,
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "G01",
@@ -183,7 +183,7 @@
       "east_m": 4286.0,
       "north_m": 3596.0,
       "phase11_anchor_mismatch": "G1",
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "G02",
@@ -192,7 +192,7 @@
       "east_m": 4780.0,
       "north_m": 2470.0,
       "phase11_anchor_mismatch": null,
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "G03",
@@ -201,7 +201,7 @@
       "east_m": 5680.0,
       "north_m": 2940.0,
       "phase11_anchor_mismatch": "G3",
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "G04",
@@ -210,7 +210,7 @@
       "east_m": 5060.0,
       "north_m": 3590.0,
       "phase11_anchor_mismatch": null,
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "G05",
@@ -219,7 +219,7 @@
       "east_m": 5680.0,
       "north_m": 3180.0,
       "phase11_anchor_mismatch": null,
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "G06",
@@ -228,7 +228,7 @@
       "east_m": 5353.0,
       "north_m": 3477.0,
       "phase11_anchor_mismatch": "G2",
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "H01",
@@ -237,7 +237,7 @@
       "east_m": 6366.0,
       "north_m": 3226.0,
       "phase11_anchor_mismatch": "H1",
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "H02",
@@ -246,7 +246,7 @@
       "east_m": 7530.0,
       "north_m": 2740.0,
       "phase11_anchor_mismatch": "H2",
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "H03",
@@ -255,7 +255,7 @@
       "east_m": 6580.0,
       "north_m": 2350.0,
       "phase11_anchor_mismatch": "H3",
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "H04",
@@ -264,7 +264,7 @@
       "east_m": 7480.0,
       "north_m": 3740.0,
       "phase11_anchor_mismatch": null,
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "H05",
@@ -273,7 +273,7 @@
       "east_m": 6430.0,
       "north_m": 3420.0,
       "phase11_anchor_mismatch": "H1",
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "H06",
@@ -282,7 +282,7 @@
       "east_m": 7503.0,
       "north_m": 2627.0,
       "phase11_anchor_mismatch": "H2",
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     }
   ],
   "routes": [

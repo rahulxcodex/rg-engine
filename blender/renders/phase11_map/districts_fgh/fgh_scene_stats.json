@@ -3,18 +3,27 @@
   "renders_dir": "blender/renders/phase11_map/districts_fgh",
   "collections": {
     "00_Grid_250m": 54,
-    "00_Missing_Hero_Asset_Anchors": 33,
-    "01_Terrain_FGH_Seamless": 2,
+    "01_Terrain_FGH_Seamless": 1203,
     "01b_Civil_Infra_Gantry_Underpass": 1968,
-    "02_Routes_NonCrossing": 60,
+    "02_Routes_NonCrossing": 20,
+    "03_Real_Authored_Landmarks": 33,
     "04_Vehicles_25": 25,
     "05_Encounters_Boss_Infected": 45,
     "06_Cast_And_Wildlife": 13,
-    "07_PA_Shards_Equip_Signs": 25,
-    "08_Nature_FGH": 2290,
+    "07_PA_Shards_Equip_Signs": 47,
+    "08_Nature_FGH": 6860,
     "glTF_not_exported": 0
   },
-  "total_objects": 4515,
+  "total_objects": 10273,
+  "scatter_total": 135540,
+  "scatter_categories": {
+    "canopy": 36167,
+    "saplings": 11977,
+    "snags": 10146,
+    "understory": 31405,
+    "rocks": 20300,
+    "debris": 25545
+  },
   "skipped_glbs": [],
   "grounding_checks_count": 34,
   "max_grounding_delta_m": 0.57
