@@ -37,17 +37,22 @@ import sys
 from pathlib import Path
 
 import bpy
+import numpy as np
 from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
+from blender.scripts.phase11_map import landscape
+
 LAYOUT_JSON = ROOT / "games" / "zombie-survival" / "story-mode" / "data" / "districts_cde_layout.json"
 EXPORTS = ROOT / "blender" / "exports"
+PHASE13 = EXPORTS / "phase13_cde_assets"
 CC0_TEX = ROOT / "blender" / "textures" / "cc0"
 OUT_BLEND = ROOT / "blender" / "masters" / "phase11_map" / "Districts_CDE_LakeVela_SpillCrown_ChalkStep.blend"
 OUT_RENDERS = ROOT / "blender" / "renders" / "phase11_map" / "districts_cde"
+BUILD_ONLY = "--build-only" in sys.argv
 
 DIST_BOXES = {
     "C": (4000.0, 6000.0, 4000.0, 6000.0),
@@ -489,127 +494,112 @@ def build_horizon_skirt(name, box, sample_fn, col, pad=2600.0):
     return obj
 
 
-def build_cd_terrain(col_cd):
-    x0, x1, y0, y1 = CD_BOX
-    nx, ny = 240, 120
-    verts, faces, uvs = [], [], []
-    for j in range(ny + 1):
-        y = y0 + (y1 - y0) * j / ny
-        for i in range(nx + 1):
-            x = x0 + (x1 - x0) * i / nx
-            verts.append((x, y, sample_cd_elevation(x, y)))
-            uvs.append((x / 28.0, y / 28.0))
-    stride = nx + 1
-    for j in range(ny):
-        for i in range(nx):
-            a = j * stride + i
-            faces.append((a, a + 1, a + stride + 1, a + stride))
-    mesh = bpy.data.meshes.new("Terrain_CD_Mesh")
-    mesh.from_pydata(verts, [], faces)
-    mesh.update()
-    uv_layer = mesh.uv_layers.new(name="UVMap")
-    for poly in mesh.polygons:
-        poly.use_smooth = True
-        for li in poly.loop_indices:
-            uv_layer.data[li].uv = uvs[mesh.loops[li].vertex_index]
-    vcol = mesh.color_attributes.new(name="Biome", type="FLOAT_COLOR", domain="CORNER")
-    colors = []
-    for loop in mesh.loops:
-        vx, vy, vz = verts[loop.vertex_index]
-        n = 0.5 + 0.5 * math.sin(vx * 0.008 + vy * 0.007)
-        ld = lake_vela_dist(vx, vy)
-        if ld < 1.02:
-            cr, cg, cb = 0.08 + 0.04 * n, 0.28 + 0.08 * n, 0.32 + 0.06 * n
-        else:
-            st = smoothstep((ld - 1.02) / 0.22)
-            cr = 0.20 * (1 - st) + (0.16 + 0.07 * n) * st
-            cg = 0.30 * (1 - st) + (0.24 + 0.07 * n) * st
-            cb = 0.24 * (1 - st) + (0.13 + 0.04 * n) * st
-        dp = math.hypot(vx - PLUNGE_CENTER[0], vy - PLUNGE_CENTER[1])
-        pt = smoothstep(1.0 - dp / (PLUNGE_RADIUS * 0.92))
-        dr = (0.24 + 0.06 * n) * (1 - pt) + 0.05 * pt
-        dg = (0.27 + 0.06 * n) * (1 - pt) + 0.06 * pt
-        db = (0.22 + 0.05 * n) * (1 - pt) + 0.07 * pt
-        s = smoothstep((vx - 5700.0) / 600.0)
-        colors.extend((cr * (1 - s) + dr * s, cg * (1 - s) + dg * s, cb * (1 - s) + db * s, 1.0))
-    vcol.data.foreach_set("color", colors)
+def build_cd_terrain(col_cd, shared_mat=None):
+    cd_routes = [
+        r
+        for r in ROUTES_DATA
+        if any(4000.0 <= p["east_m"] <= 8000.0 and 4000.0 <= p["north_m"] <= 6000.0 for p in r["points"])
+    ]
+    cd_sites = [
+        (x, y, 20 + i % 4 * 3, 16 + i % 3 * 3)
+        for i, (aid, (x, y, *_)) in enumerate(ANCHORS.items())
+        if aid[0] in ("C", "D")
+    ]
+    cd_sites.extend((h["east_m"], h["north_m"], 11, 9) for h in HOMES_DATA if h["district"] in ("C", "D"))
+    cd_sites.extend((v["east_m"], v["north_m"], 4, 3) for v in VEHICLES_DATA if v["anchor"][0] in ("C", "D"))
+    cd_sites.append((ARRIVAL_HUT[0], ARRIVAL_HUT[1], 14, 12))
 
-    obj = bpy.data.objects.new("Districts_CD_Terrain", mesh)
-    col_cd.objects.link(obj)
-    mat = make_mat("MAT_CD_Terrain", (0.85, 0.85, 0.82, 1.0), roughness=0.94, tex_dir="forest_floor", uv_scale=1.0, normal_strength=0.6)
-    nt = mat.node_tree
-    bsdf = nt.nodes.get("Principled BSDF")
-    vc = nt.nodes.new("ShaderNodeVertexColor")
-    vc.layer_name = "Biome"
-    old_link = bsdf.inputs["Base Color"].links[0] if bsdf.inputs["Base Color"].links else None
-    if old_link:
-        src = old_link.from_socket
-        mix = nt.nodes.new("ShaderNodeMix")
-        mix.data_type = "RGBA"
-        mix.blend_type = "MULTIPLY"
-        mix.inputs["Factor"].default_value = 0.85
-        nt.links.new(vc.outputs["Color"], mix.inputs["A"])
-        nt.links.new(src, mix.inputs["B"])
-        nt.links.new(mix.outputs["Result"], bsdf.inputs["Base Color"])
-    obj.data.materials.append(mat)
-    build_horizon_skirt("HORIZON_CD_KarstMountains", CD_BOX, sample_cd_elevation, col_cd)
+    def cd_void(x, y, z):
+        # Preserve Lake Vela bathymetry below 152 m and plunge basin relief.
+        d_lake = np.hypot((x - LAKE_CX) / LAKE_RX, (y - LAKE_CY) / LAKE_RY)
+        d_plunge = np.hypot(x - PLUNGE_CENTER[0], y - PLUNGE_CENTER[1])
+        m_lake = np.clip((d_lake - 0.92) / 0.16, 0.0, 1.0)
+        m_plunge = np.clip((d_plunge - PLUNGE_RADIUS * 0.65) / 50.0, 0.0, 1.0)
+        return np.minimum(m_lake, m_plunge)
+
+    def cd_drain(x, y, z, patch):
+        d_lake = np.hypot((x - LAKE_CX) / LAKE_RX, (y - LAKE_CY) / LAKE_RY)
+        d_plunge = np.hypot(x - PLUNGE_CENTER[0], y - PLUNGE_CENTER[1])
+        shore = np.clip(1.0 - np.abs(d_lake - 1.0) / 0.25, 0.0, 1.0)
+        basin = np.clip(1.0 - d_plunge / (PLUNGE_RADIUS * 1.05), 0.0, 1.0)
+        return np.maximum(shore * 0.85, basin * 0.9)
+
+    def cd_forest(x, y, z, patch):
+        d_lake = np.hypot((x - LAKE_CX) / LAKE_RX, (y - LAKE_CY) / LAKE_RY)
+        d_plunge = np.hypot(x - PLUNGE_CENTER[0], y - PLUNGE_CENTER[1])
+        dry = np.clip((d_lake - 1.05) / 0.2, 0.0, 1.0) * np.clip((d_plunge - PLUNGE_RADIUS * 0.8) / 40.0, 0.0, 1.0)
+        return np.clip(0.72 + 0.2 * patch, 0.0, 1.0) * dry
+
+    world = sys.modules[__name__]
+    landscape.terrain(
+        world,
+        col_cd,
+        8000,
+        x_min=4000,
+        y_min=4000,
+        y_max=6000,
+        sample_fn=sample_cd_elevation,
+        routes_data=cd_routes,
+        sites_data=cd_sites,
+        forest_fn=cd_forest,
+        drainage_fn=cd_drain,
+        tile_prefix="KarstCD",
+        material=shared_mat,
+        point_to_seg_fn=point_to_seg_dist,
+        flatten_sites=False,
+        preserve_void_fn=cd_void,
+    )
+    landscape.mountains(world, col_cd, 8000, x_min=4000, y_min=4000, y_max=6000, name_prefix="SlateCD", base_z=65)
 
 
-def build_e_terrain(col_e):
-    x0, x1, y0, y1 = DIST_BOXES["E"]
-    nx, ny = 200, 200
-    verts, faces, uvs = [], [], []
-    for j in range(ny + 1):
-        y = y0 + (y1 - y0) * j / ny
-        for i in range(nx + 1):
-            x = x0 + (x1 - x0) * i / nx
-            verts.append((x, y, sample_e_elevation(x, y)))
-            uvs.append((x / 26.0, y / 26.0))
-    stride = nx + 1
-    for j in range(ny):
-        for i in range(nx):
-            a = j * stride + i
-            faces.append((a, a + 1, a + stride + 1, a + stride))
-    mesh = bpy.data.meshes.new("Terrain_E_Mesh")
-    mesh.from_pydata(verts, [], faces)
-    mesh.update()
-    uv_layer = mesh.uv_layers.new(name="UVMap")
-    for poly in mesh.polygons:
-        poly.use_smooth = True
-        for li in poly.loop_indices:
-            uv_layer.data[li].uv = uvs[mesh.loops[li].vertex_index]
-    vcol = mesh.color_attributes.new(name="Biome", type="FLOAT_COLOR", domain="CORNER")
-    colors = []
-    for loop in mesh.loops:
-        vx, vy, _ = verts[loop.vertex_index]
-        n = 0.5 + 0.5 * math.sin(vx * 0.009 + vy * 0.008)
-        dp = math.hypot(vx - PIT_CENTER[0], vy - PIT_CENTER[1])
-        wt = smoothstep(1.0 - dp / (PIT_RADIUS * 1.15))
-        r = (0.26 + 0.06 * n) * (1 - wt) + (0.76 + 0.07 * n) * wt
-        g = (0.30 + 0.06 * n) * (1 - wt) + (0.75 + 0.06 * n) * wt
-        b = (0.19 + 0.04 * n) * (1 - wt) + (0.70 + 0.05 * n) * wt
-        colors.extend((r, g, b, 1.0))
-    vcol.data.foreach_set("color", colors)
+def build_e_terrain(col_e, shared_mat=None):
+    e_routes = [
+        r
+        for r in ROUTES_DATA
+        if any(0.0 <= p["east_m"] <= 2000.0 and 2000.0 <= p["north_m"] <= 4000.0 for p in r["points"])
+    ]
+    e_sites = [
+        (x, y, 20 + i % 4 * 3, 16 + i % 3 * 3)
+        for i, (aid, (x, y, *_)) in enumerate(ANCHORS.items())
+        if aid[0] == "E"
+    ]
+    e_sites.extend((h["east_m"], h["north_m"], 11, 9) for h in HOMES_DATA if h["district"] == "E")
+    e_sites.extend((v["east_m"], v["north_m"], 4, 3) for v in VEHICLES_DATA if v["anchor"][0] == "E")
 
-    obj = bpy.data.objects.new("District_E_Terrain", mesh)
-    col_e.objects.link(obj)
-    mat = make_mat("MAT_E_Terrain", (0.88, 0.88, 0.85, 1.0), roughness=0.93, tex_dir="limestone", uv_scale=1.0, normal_strength=0.65)
-    nt = mat.node_tree
-    bsdf = nt.nodes.get("Principled BSDF")
-    vc = nt.nodes.new("ShaderNodeVertexColor")
-    vc.layer_name = "Biome"
-    old_link = bsdf.inputs["Base Color"].links[0] if bsdf.inputs["Base Color"].links else None
-    if old_link:
-        src = old_link.from_socket
-        mix = nt.nodes.new("ShaderNodeMix")
-        mix.data_type = "RGBA"
-        mix.blend_type = "MULTIPLY"
-        mix.inputs["Factor"].default_value = 0.85
-        nt.links.new(vc.outputs["Color"], mix.inputs["A"])
-        nt.links.new(src, mix.inputs["B"])
-        nt.links.new(mix.outputs["Result"], bsdf.inputs["Base Color"])
-    obj.data.materials.append(mat)
-    build_horizon_skirt("HORIZON_E_KarstMountains", DIST_BOXES["E"], sample_e_elevation, col_e)
+    def e_void(x, y, z):
+        # Preserve White Pit quarry benches and void relief.
+        d_pit = np.hypot(x - PIT_CENTER[0], y - PIT_CENTER[1])
+        return np.clip((d_pit - PIT_RADIUS * 0.72) / 55.0, 0.0, 1.0)
+
+    def e_dust(x, y, z, patch):
+        d_pit = np.hypot(x - PIT_CENTER[0], y - PIT_CENTER[1])
+        return np.clip(1.0 - d_pit / (PIT_RADIUS * 1.25), 0.0, 1.0) * 0.85
+
+    def e_forest(x, y, z, patch):
+        d_pit = np.hypot(x - PIT_CENTER[0], y - PIT_CENTER[1])
+        outside = np.clip((d_pit - PIT_RADIUS * 0.95) / 50.0, 0.0, 1.0)
+        return np.clip(0.55 + 0.25 * patch, 0.0, 1.0) * outside
+
+    world = sys.modules[__name__]
+    landscape.terrain(
+        world,
+        col_e,
+        2000,
+        x_min=0,
+        y_min=2000,
+        y_max=4000,
+        sample_fn=sample_e_elevation,
+        routes_data=e_routes,
+        sites_data=e_sites,
+        forest_fn=e_forest,
+        dust_fn=e_dust,
+        tile_prefix="KarstE",
+        material=shared_mat,
+        point_to_seg_fn=point_to_seg_dist,
+        flatten_sites=False,
+        preserve_void_fn=e_void,
+    )
+    landscape.mountains(world, col_e, 2000, x_min=0, y_min=2000, y_max=4000, name_prefix="SlateE", base_z=20)
 
 
 def build_water_dam_and_piers(col_water):
@@ -836,15 +826,6 @@ def build_routes_pads_and_grid(col_routes, col_grid):
         else:
             build_skirted_ribbon(r["id"], pts_xy, r["width_m"], 0.36, 2.5, m_foot, col_routes, dkey, seg_step_m=6.0)
 
-    # Textured level anchor & vehicle pads (subtle dark weathered gravel, NOT glaring white discs!)
-    for aid, (ax, ay, _, _, _) in ANCHORS.items():
-        dkey = aid[0]
-        rad = 15.5 if aid[1] in "1234" else 9.0
-        build_disc_pad(f"PAD_{aid}", ax, ay, rad, 0.24, m_serv, col_routes, dkey)
-    for v in VEHICLES_DATA:
-        dkey = v["anchor"][0]
-        build_disc_pad(f"PULLOUT_{v['id']}", v["east_m"], v["north_m"], 5.8, 0.26, m_serv, col_routes, dkey)
-
     # 250 m cell grid overlay (visible only in top-down orthographic renders!)
     for dkey, (x0, x1, y0, y1) in DIST_BOXES.items():
         for cx in range(int(x0), int(x1) + 1, 250):
@@ -853,35 +834,53 @@ def build_routes_pads_and_grid(col_routes, col_grid):
             build_skirted_ribbon(f"GRID_{dkey}_Y_{cy}", [(x0, float(cy)), (x1, float(cy))], 2.2, 0.85, 1.0, m_grid, col_grid, dkey, seg_step_m=40.0)
 
 
+PHASE13_LANDMARKS = {
+    "C1": "district_c/BLDG_C1_Resort_gate.glb",
+    "C2": "district_c/BLDG_C2_Lake_infirmary.glb",
+    "C3": "district_c/BLDG_C3_Drowned_hotel.glb",
+    "C4": "district_c/BLDG_C4_Cable_landing.glb",
+    "C5": "district_c/BLDG_C5_Lost_luggage.glb",
+    "D1": "district_d/BLDG_D1_Crest_house.glb",
+    "D2": "district_d/BLDG_D2_Counterweight_hall.glb",
+    "D3": "district_d/BLDG_D3_Penstock_stairs.glb",
+    "D4": "district_d/BLDG_D4_Master_relay_Interior.glb",
+    "D5": "district_d/BLDG_D5_Gauge_shed.glb",
+    "E1": "district_e/BLDG_E1_Spoil_camp.glb",
+    "E2": "district_e/BLDG_E2_Survey_rim.glb",
+    "E3": "district_e/BLDG_E3_White_pit.glb",
+    "E4": "district_e/BLDG_E4_Sump_shaft.glb",
+    "E5": "district_e/BLDG_E5_Lime_weighbridge.glb",
+}
+
+
 def build_landmarks_and_missing_markers(col_real, col_missing):
-    from blender.pipeline.p78_materials import build_p7_material_palette
-    from blender.scripts.phase07_buildings.build_50plus_buildings_catalog import _add_landmark_mesh
+    for aid, rel in PHASE13_LANDMARKS.items():
+        ax, ay, _, label, _ = ANCHORS[aid]
+        dkey = aid[0]
+        az = sample_elevation_dist(ax, ay, dkey)
+        path = PHASE13 / rel
+        if not path.exists():
+            raise FileNotFoundError(f"Missing Phase 13 landmark GLB: {path}")
+        mesh = import_glb_mesh(path, f"PROTO_{path.stem}")
+        place_mesh(f"BLDG_{aid}_{label.replace(' ', '_')}", mesh, ax, ay, az, col_real, rot_z=0.35 if aid == "D4" else 0.0)
 
-    p = build_p7_material_palette()
-    timber_vert = p.get("wood_post_vert", p["wood_dark"])
-    mats = [
-        p["plaster_cream"], p["plaster_plum"], p["plaster_peach"], p["brick_red"], p["concrete"], p["concrete_dark"],
-        p["limestone"], p["slate_roof"], p["corrugated_galv"], p["corrugated_rust"], timber_vert, p["wood_weathered"],
-        p["steel_dark"], p["steel_galv"], p["oxide_red"], p["enamel_green"], p["enamel_blue"], p["safety_orange"],
-        p["pool_tile"], p["glass_clear"], p["glass_clear"], p["rust_iron"], p["fabric_orange"], p["plaster_damaged"],
-        p["helipad_pad"], p["emissive_lamp"], p["wood_timber"],
-    ]
+    # Arrival hut with 8 lamps in District D
+    hut_path = PHASE13 / "district_d/BLDG_D_Arrival_Hut_8Lamps.glb"
+    hut_mesh = import_glb_mesh(hut_path, "PROTO_D_Arrival_Hut_8Lamps")
+    place_mesh("BLDG_D_Arrival_Hut_8Lamps", hut_mesh, ARRIVAL_HUT[0], ARRIVAL_HUT[1], sample_cd_elevation(ARRIVAL_HUT[0], ARRIVAL_HUT[1]), col_real)
 
-    cx, cy, _, _, _ = ANCHORS["C3"]
-    c3 = _add_landmark_mesh("C3", "Drowned_hotel", mats, col_real, 10)
-    c3.location = (cx, cy, sample_cd_elevation(cx, cy))
-
-    d4_mesh = import_glb_mesh(EXPORTS / "phase07_buildings/BLDG_D4_Master_relay.glb", "PROTO_D4_Master_Relay")
-    dx, dy, _, _, _ = ANCHORS["D4"]
-    place_mesh("BLDG_D4_Master_relay", d4_mesh, dx, dy, sample_cd_elevation(dx, dy), col_real, rot_z=0.35)
-
-    for aid, (ax, ay, _, label, _) in ANCHORS.items():
-        if aid in ("C3", "D4"):
-            continue
-        make_empty_marker(f"MISSING_HERO_{aid}_{label.replace(' ', '_')}", ax, ay, sample_elevation_dist(ax, ay, aid[0]), col_missing, "ARROWS", 16.0)
+    # All 18 Phase 13 homes (raised lake pilings are built separately for C01, C03, C06)
+    homes_dir = PHASE13 / "homes"
     for h in HOMES_DATA:
-        make_empty_marker(f"MISSING_HOME_{h['id']}", h["east_m"], h["north_m"], sample_elevation_dist(h["east_m"], h["north_m"], h["district"]), col_missing, "PLAIN_AXES", 10.0)
-    make_empty_marker("MISSING_D_ARRIVAL_HUT_8Lamps", ARRIVAL_HUT[0], ARRIVAL_HUT[1], sample_cd_elevation(ARRIVAL_HUT[0], ARRIVAL_HUT[1]), col_missing, "CUBE", 12.0)
+        hid = h["id"]
+        matches = sorted(homes_dir.glob(f"HOME_{hid}_*.glb"))
+        if not matches:
+            raise FileNotFoundError(f"Missing Phase 13 home GLB for {hid} in {homes_dir}")
+        hx, hy = h["east_m"], h["north_m"]
+        bed_z = sample_elevation_dist(hx, hy, h["district"])
+        hz = max(LAKE_Z + 1.8, bed_z + 0.8) if h["in_lake_exclusion"] else bed_z
+        h_mesh = import_glb_mesh(matches[0], f"PROTO_{matches[0].stem}")
+        place_mesh(matches[0].stem, h_mesh, hx, hy, hz, col_real)
 
 
 def place_real_assets(col_veh, col_enc, col_cast, col_props, col_veg_cd, col_veg_e):
@@ -975,97 +974,90 @@ def place_real_assets(col_veh, col_enc, col_cast, col_props, col_veg_cd, col_veg
     place_mesh("EQ_IC15_RescueBow_E1", get_proto("art17_rescue_bow_rigged.glb"), 674.0, 2454.0, sample_e_elevation(674.0, 2454.0) + 0.24, col_props, rot_z=0.4)
     place_mesh("EQ_E1_WaterBottle", get_proto("phase03/P3_WaterBottle.glb"), 675.0, 2456.0, sample_e_elevation(675.0, 2456.0) + 0.24, col_props)
 
-    # Dense instanced real foliage & rim boulder rings!
-    pine = get_proto("phase08_nature/P8_Tree_ScotsPine_Hero.glb")
-    birch = get_proto("phase08_nature/P8_Tree_Birch.glb")
-    boulders = import_split_karst_boulders(EXPORTS / "phase08_nature/P8_Karst_Rocks.glb")
-    rng = random.Random(2028)
+    # Phase 13 story props, boss rigs & equipment GLBs
+    p13_props = [
+        ("PROP_C_B05_Pool_Arena_Rig", "phase13_cde_assets/district_c/PROP_C_B05_Pool_Arena_Rig.glb", 5294.2, 5004.2, "C"),
+        ("PROP_C_S21_Vacancy", "phase13_cde_assets/district_c/PROP_C_S21_Vacancy.glb", 4318.0, 4558.0, "C"),
+        ("PROP_C_S22_No_Ballast", "phase13_cde_assets/district_c/PROP_C_S22_No_Ballast.glb", 5736.0, 5604.0, "C"),
+        ("PROP_D_B08_Choir_Gantry_Rig", "phase13_cde_assets/district_d/PROP_D_B08_Choir_Gantry_Rig.glb", 6628.0, 4633.0, "D"),
+        ("PROP_D_R07_Contrary_Flag", "phase13_cde_assets/district_d/PROP_D_R07_Contrary_Flag.glb", 7134.0, 5642.0, "D"),
+        ("PROP_D_S23_Red_Stripe", "phase13_cde_assets/district_d/PROP_D_S23_Red_Stripe.glb", 6336.0, 5312.0, "D"),
+        ("PROP_D_S24_Spare_Voice", "phase13_cde_assets/district_d/PROP_D_S24_Spare_Voice.glb", 7604.0, 4416.0, "D"),
+        ("PROP_E_B09_Pit_Rig_And_Clasps", "phase13_cde_assets/district_e/PROP_E_B09_Pit_Rig_And_Clasps.glb", 1672.0, 2418.0, "E"),
+        ("PROP_E_Overhead_Rock_Cradle", "phase13_cde_assets/district_e/PROP_E_Overhead_Rock_Cradle.glb", 1418.0, 3132.0, "E"),
+        ("PROP_E_R05_Mirror_Glint_Stone", "phase13_cde_assets/district_e/PROP_E_R05_Mirror_Glint_Stone.glb", 1404.0, 3126.0, "E"),
+        ("PROP_E_Rim_Bridge_Trestle", "phase13_cde_assets/district_e/PROP_E_Rim_Bridge_Trestle.glb", BRIDGE_CROSS_XY[0], BRIDGE_CROSS_XY[1], "E"),
+        ("PROP_E_S15_White_Dog", "phase13_cde_assets/district_e/PROP_E_S15_White_Dog.glb", 1666.0, 2426.0, "E"),
+        ("PROP_E_S16_Measure_Twice", "phase13_cde_assets/district_e/PROP_E_S16_Measure_Twice.glb", 1664.0, 2566.0, "E"),
+        ("EQ_IC31_Survey_Lens_E2", "phase13_cde_assets/equipment/IC31_Survey_Lens.glb", 1412.0, 3142.0, "E"),
+        ("EQ_IC32_Descent_Kit_C4", "phase13_cde_assets/equipment/IC32_Descent_Kit.glb", 5744.0, 5612.0, "C"),
+        ("EQ_IC36_Door_Brace_D3", "phase13_cde_assets/equipment/IC36_Door_Brace.glb", 7614.0, 4422.0, "D"),
+        ("EQ_IC51_Climber_Gloves_E2", "phase13_cde_assets/equipment/IC51_Climber_Gloves.glb", 1414.0, 3138.0, "E"),
+        ("EQ_IC53_Chalk_Pouch_E5", "phase13_cde_assets/equipment/IC53_Chalk_Pouch.glb", 1674.0, 2572.0, "E"),
+    ]
+    for pname, rel, px, py, dkey in p13_props:
+        place_mesh(pname, get_proto(rel), px, py, sample_elevation_dist(px, py, dkey) + 0.05, col_props)
 
-    for dkey, n_pines, n_birch, n_rocks, target_col in (
-        ("C", 1350, 180, 190, col_veg_cd),
-        ("D", 1050, 90, 210, col_veg_cd),
-        ("E", 1250, 110, 280, col_veg_e),
-    ):
-        x0, x1, y0, y1 = DIST_BOXES[dkey]
-        d_anchors = [v for aid, v in ANCHORS.items() if aid.startswith(dkey)]
+    # Benchmark linked vegetation, debris, and scree scatter per district block
+    world = sys.modules[__name__]
+    col_tcd = bpy.data.collections.get("01_Terrain_CD_Seamless")
+    col_te = bpy.data.collections.get("01_Terrain_E_ChalkStep")
 
-        def ok_spot(x: float, y: float, min_r: float = 8.5, anchor_r: float = 28.0) -> bool:
-            if dkey == "C" and lake_vela_dist(x, y) < 1.08:
-                return False
-            if dkey == "D" and math.hypot(x - PLUNGE_CENTER[0], y - PLUNGE_CENTER[1]) < PLUNGE_RADIUS * 0.78:
-                return False
-            if dkey == "E" and math.hypot(x - PIT_CENTER[0], y - PIT_CENTER[1]) < PIT_RADIUS * 0.58:
-                return False
-            if min_route_dist(x, y, dkey) < min_r:
-                return False
-            if any(math.hypot(x - ax, y - ay) < anchor_r for ax, ay, _, _, _ in d_anchors):
-                return False
-            return True
+    def cd_exclude(x, y):
+        return (
+            lake_vela_dist(x, y) < 1.08
+            or math.hypot(x - PLUNGE_CENTER[0], y - PLUNGE_CENTER[1]) < PLUNGE_RADIUS * 0.78
+        )
 
-        p_cnt = 0
-        for _ in range(n_pines * 3):
-            if p_cnt >= n_pines:
-                break
-            x, y = rng.uniform(x0 + 35, x1 - 35), rng.uniform(y0 + 35, y1 - 35)
-            if not ok_spot(x, y):
-                continue
-            place_mesh(f"PINE_{dkey}_{p_cnt:04d}", pine, x, y, sample_elevation_dist(x, y, dkey) - 0.18, target_col, rot_z=rng.uniform(0, 6.28), scale=rng.uniform(1.3, 2.5))
-            p_cnt += 1
+    def e_exclude(x, y):
+        return math.hypot(x - PIT_CENTER[0], y - PIT_CENTER[1]) < PIT_RADIUS * 0.58
 
-        b_cnt = 0
-        for _ in range(n_birch * 3):
-            if b_cnt >= n_birch:
-                break
-            x, y = rng.uniform(x0 + 35, x1 - 35), rng.uniform(y0 + 35, y1 - 35)
-            if not ok_spot(x, y):
-                continue
-            place_mesh(f"BIRCH_{dkey}_{b_cnt:03d}", birch, x, y, sample_elevation_dist(x, y, dkey) - 0.12, target_col, rot_z=rng.uniform(0, 6.28), scale=rng.uniform(1.0, 1.9))
-            b_cnt += 1
-
-        r_cnt = 0
-        if boulders:
-            for _ in range(n_rocks * 4):
-                if r_cnt >= n_rocks:
-                    break
-                if dkey == "E" and r_cnt < n_rocks * 0.65:
-                    ang = rng.uniform(0, 6.28)
-                    rad = rng.uniform(PIT_RADIUS * 0.60, PIT_RADIUS * 1.15)
-                    x, y = PIT_CENTER[0] + math.cos(ang) * rad, PIT_CENTER[1] + math.sin(ang) * rad
-                elif dkey == "D" and r_cnt < n_rocks * 0.55:
-                    ang = rng.uniform(0, 6.28)
-                    rad = rng.uniform(PLUNGE_RADIUS * 0.80, PLUNGE_RADIUS * 1.25)
-                    x, y = PLUNGE_CENTER[0] + math.cos(ang) * rad, PLUNGE_CENTER[1] + math.sin(ang) * rad
-                else:
-                    x, y = rng.uniform(x0 + 45, x1 - 45), rng.uniform(y0 + 45, y1 - 45)
-                bm_data, brad, bh = rng.choice(boulders)
-                sc = rng.uniform(0.6, 1.35)
-                er = brad * sc
-                if not ok_spot(x, y, er + 5.0, anchor_r=22.0):
-                    continue
-                low_z = min(
-                    sample_elevation_dist(x, y, dkey),
-                    sample_elevation_dist(x + er, y, dkey),
-                    sample_elevation_dist(x - er, y, dkey),
-                    sample_elevation_dist(x, y + er, dkey),
-                    sample_elevation_dist(x, y - er, dkey),
-                )
-                place_mesh(f"BOULDER_{dkey}_{r_cnt:03d}", bm_data, x, y, low_z - bh * sc * 0.36, target_col, rot_z=rng.uniform(0, 6.28), scale=sc)
-                r_cnt += 1
-        print(f"District {dkey}: placed {p_cnt} pines, {b_cnt} birches, {r_cnt} boulders")
+    cd_total, cd_stats = landscape.scatter(
+        world,
+        col_tcd,
+        col_veg_cd,
+        forest_fn=lambda x, y: True,
+        exclude_fn=cd_exclude,
+        route_dist_fn=lambda x, y: min_route_dist(x, y, "C" if x < 6000.0 else "D"),
+        anchor_filter=lambda aid, ax, ay: aid[0] in ("C", "D"),
+        tile_prefix="KarstCD",
+        seed=2026,
+        return_counts=True,
+    )
+    e_total, e_stats = landscape.scatter(
+        world,
+        col_te,
+        col_veg_e,
+        forest_fn=lambda x, y: math.hypot(x - PIT_CENTER[0], y - PIT_CENTER[1]) > PIT_RADIUS * 1.05,
+        exclude_fn=e_exclude,
+        route_dist_fn=lambda x, y: min_route_dist(x, y, "E"),
+        anchor_filter=lambda aid, ax, ay: aid[0] == "E",
+        tile_prefix="KarstE",
+        seed=2026,
+        return_counts=True,
+    )
+    print(f"C+D scatter: {cd_total} {cd_stats}", flush=True)
+    print(f"E scatter: {e_total} {e_stats}", flush=True)
 
 
 def setup_world_and_sun():
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
-    scene.cycles.samples = 30
+    scene.cycles.samples = 96
     scene.cycles.use_adaptive_sampling = True
-    scene.view_settings.exposure = -0.65
-    try:
-        scene.cycles.use_denoising = True
-        scene.cycles.denoiser = "OPENIMAGEDENOISE"
-    except Exception:
-        scene.cycles.use_denoising = False
+    scene.render.resolution_x = 1920
+    scene.render.resolution_y = 1080
+    scene.view_settings.exposure = -0.25
+    scene.view_settings.view_transform = "AgX"
+    scene.view_settings.look = "AgX - Medium High Contrast"
+    scene.cycles.use_denoising = getattr(
+        bpy.app.build_options, "openimagedenoise", False
+    )
+    scene.cycles.max_bounces = 5
+    scene.cycles.diffuse_bounces = 2
+    scene.cycles.volume_bounces = 0
+    scene.cycles.sample_clamp_indirect = 3
 
     world = bpy.data.worlds.new("CDE_NishitaWorld")
     scene.world = world
@@ -1077,13 +1069,40 @@ def setup_world_and_sun():
     bg.inputs["Strength"].default_value = 0.16
     sky = nt.nodes.new("ShaderNodeTexSky")
     sky.sky_type = "NISHITA"
-    sky.sun_disc = True
-    sky.sun_elevation = math.radians(16.0)
-    sky.sun_rotation = math.radians(138.0)
-    sky.air_density = 1.6
-    sky.dust_density = 1.9
+    sky.sun_disc = False
+    sky.sun_elevation = math.radians(24.0)
+    sky.sun_rotation = math.radians(135.0)
+    sky.air_density = 1.1
+    sky.dust_density = 0.65
     nt.links.new(sky.outputs["Color"], bg.inputs["Color"])
     nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
+
+    bpy.ops.object.light_add(type="SUN", rotation=(0.85, -0.45, -0.72))
+    sun = bpy.context.object.data
+    sun.energy = 3.1
+    sun.angle = math.radians(2)
+    sun.color = (0.91, 0.95, 1)
+
+    for name, loc, scale, density, color in [
+        ("Lake mist", (5000, 5000, 220), (1000, 1200, 260), 0.00042, (0.58, 0.72, 0.76, 1)),
+        ("Spill spray", (7000, 5000, 230), (1000, 1200, 280), 0.00038, (0.66, 0.76, 0.80, 1)),
+        ("Chalk haze", (1000, 3000, 200), (1000, 1200, 260), 0.00032, (0.82, 0.84, 0.85, 1)),
+    ]:
+        bpy.ops.mesh.primitive_cube_add(location=loc)
+        fog = bpy.context.object
+        fog.name = name
+        fog.scale = scale
+        fog.display_type = "WIRE"
+        m = bpy.data.materials.new(name)
+        m.use_nodes = True
+        fnt = m.node_tree
+        output = fnt.nodes.get("Material Output")
+        fnt.nodes.remove(fnt.nodes.get("Principled BSDF"))
+        scatter = fnt.nodes.new("ShaderNodeVolumeScatter")
+        scatter.inputs["Density"].default_value = density
+        scatter.inputs["Color"].default_value = color
+        fnt.links.new(scatter.outputs[0], output.inputs["Volume"])
+        fog.data.materials.append(m)
 
 
 def look_at(cam, pos, target):
@@ -1291,18 +1310,32 @@ def main():
     col_veg_cd = get_col("08_Nature_CD")
     col_veg_e = get_col("08_Nature_E")
 
-    build_cd_terrain(col_tcd)
-    build_e_terrain(col_te)
+    shared_ground = landscape.ground_material(CC0_TEX)
+    build_cd_terrain(col_tcd, shared_mat=shared_ground)
+    build_e_terrain(col_te, shared_mat=shared_ground)
     build_water_dam_and_piers(col_water)
     build_routes_pads_and_grid(col_routes, col_grid)
     build_landmarks_and_missing_markers(col_real, col_missing)
     place_real_assets(col_veh, col_enc, col_cast, col_props, col_veg_cd, col_veg_e)
     setup_world_and_sun()
 
+    # Set default review camera aimed at C3/Lake Vela shore
+    bpy.ops.object.camera_add()
+    cam = bpy.context.active_object
+    cam.data.clip_start = 1.0
+    cam.data.clip_end = 24000.0
+    cam.data.lens = 38.0
+    look_at(cam, (5328.0, 4978.0, sample_cd_elevation(5300.0, 5020.0) + 14.0), (5300.0, 5012.0, sample_cd_elevation(5300.0, 5020.0) + 4.0))
+    bpy.context.scene.camera = cam
+
+    bpy.ops.file.pack_all()
     bpy.ops.wm.save_as_mainfile(filepath=str(OUT_BLEND))
-    print(f"Saved {OUT_BLEND}")
+    print(f"Saved packed master {OUT_BLEND}", flush=True)
+    if BUILD_ONLY:
+        print("Skipping renders (--build-only)", flush=True)
+        return
     render_views(col_grid, col_tcd, col_te, col_water, col_veg_cd, col_veg_e)
-    print(f"Rendered 10 Round-1 AAA review images to {OUT_RENDERS}")
+    print(f"Rendered review images to {OUT_RENDERS}", flush=True)
 
 
 if __name__ == "__main__":

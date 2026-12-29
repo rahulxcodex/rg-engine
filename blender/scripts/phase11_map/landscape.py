@@ -141,11 +141,43 @@ def clamp(a):
     return np.clip(a, 0, 1)
 
 
-def terrain(world, col, width):
+def terrain(
+    world,
+    col,
+    width,
+    x_min=0,
+    y_min=4000,
+    y_max=6000,
+    sample_fn=None,
+    routes_data=None,
+    sites_data=None,
+    forest_fn=None,
+    drainage_fn=None,
+    dust_fn=None,
+    tile_prefix="Karst",
+    material=None,
+    point_to_seg_fn=None,
+    flatten_sites=True,
+    preserve_void_fn=None,
+):
     grids = {s: grid(s) for s in (1, 2, 5)}
-    material = ground_material(world.CC0_TEX)
+    if material is None:
+        material = ground_material(world.CC0_TEX)
+    if sample_fn is None:
+        sample_fn = world.sample_elevation
+    if point_to_seg_fn is None:
+        point_to_seg_fn = world.point_to_seg_dist
+    if routes_data is None:
+        routes_data = world.ROUTES_DATA
+    if sites_data is None:
+        sites_data = [
+            (x, y, 20 + i % 4 * 3, 16 + i % 3 * 3)
+            for i, (x, y, *_) in enumerate(world.ANCHORS.values())
+        ]
+        sites_data.extend((x, y, 11, 9) for _, x, y in world.homes())
+        sites_data.extend((v["east_m"], v["north_m"], 4, 3) for v in world.VEHICLES_DATA)
     segments = []
-    for route in world.ROUTES_DATA:
+    for route in routes_data:
         if route["kind"] == "overhead":
             continue
         pts = [(p["east_m"], p["north_m"]) for p in route["points"]]
@@ -153,21 +185,15 @@ def terrain(world, col, width):
             segments.append(
                 (x, y, u - x, v - y, route["width_m"] / 2, route["kind"] == "road")
             )
-    sites = [
-        (x, y, 20 + i % 4 * 3, 16 + i % 3 * 3)
-        for i, (x, y, *_) in enumerate(world.ANCHORS.values())
-    ]
-    sites.extend((x, y, 11, 9) for _, x, y in world.homes())
-    sites.extend((v["east_m"], v["north_m"], 4, 3) for v in world.VEHICLES_DATA)
-    for ox in range(0, width, 100):
-        for oy in range(4000, 6000, 100):
+    sites = sites_data
+    for ox in range(int(x_min), int(width), 100):
+        for oy in range(int(y_min), int(y_max), 100):
             cx, cy = ox + 50, oy + 50
             near = min(math.hypot(cx - a, cy - b) for a, b, _, _ in sites)
             routes = [
                 r
                 for r in segments
-                if world.point_to_seg_dist(cx, cy, r[0], r[1], r[0] + r[2], r[1] + r[3])
-                < 90
+                if point_to_seg_fn(cx, cy, r[0], r[1], r[0] + r[2], r[1] + r[3]) < 90
             ]
             step = 1 if routes or near < 150 else 2 if near < 350 else 5
             (u, v), faces = grids[step]
@@ -175,7 +201,7 @@ def terrain(world, col, width):
             # Sample the regional relief separately from local erosion.
             base = np.array(
                 [
-                    [world.sample_elevation(ox + a, oy + b) for a in range(0, 101, 10)]
+                    [sample_fn(ox + a, oy + b) for a in range(0, 101, 10)]
                     for b in range(0, 101, 10)
                 ]
             )
@@ -209,30 +235,45 @@ def terrain(world, col, width):
                     continue
                 edge = np.maximum(abs(x - a + 0.18 * (y - b)) - w, abs(y - b) - h)
                 flat = clamp(1 - edge / 6)
-                z = z * (1 - flat) + world.sample_elevation(a, b) * flat
+                if flatten_sites:
+                    z = z * (1 - flat) + sample_fn(a, b) * flat
                 yard = np.maximum(
                     yard, clamp(0.65 - edge * 0.4 + ripple * 0.25 + grain * 0.3)
                 )
             ditch = clamp(1 - abs(dist - 1.65 + 0.24 * ripple) * 0.83)
             wear = clamp(0.65 - dist + 0.35 * ripple)
             pits = clamp((grain - 0.66) * 3) * wear
+            void_mask = (
+                preserve_void_fn(x, y, z)
+                if preserve_void_fn is not None
+                else np.ones_like(x)
+            )
             z += (
                 (0.13 * ripple + 0.06 * grain + 0.26 * patch)
                 * clamp(dist / 6)
                 * (1 - yard)
+                * void_mask
             )
-            z -= (0.24 * ditch + 0.055 * tyre + 0.11 * pits) * (1 - yard)
-            woods = clamp((x - 1850) / 300 + 0.13 * patch)
+            z -= (0.24 * ditch + 0.055 * tyre + 0.11 * pits) * (1 - yard) * void_mask
+            woods = (
+                forest_fn(x, y, z, patch)
+                if forest_fn is not None
+                else clamp((x - 1850) / 300 + 0.13 * patch)
+            )
+            extra_drain = drainage_fn(x, y, z, patch) if drainage_fn is not None else 0.0
+            extra_dust = dust_fn(x, y, z, patch) if dust_fn is not None else 0.0
             masks = dict(
-                Dust=clamp(0.45 + 0.32 * patch),
+                Dust=clamp(0.45 + 0.32 * patch + extra_dust),
                 Litter=woods,
                 Moss=woods * clamp(0.33 + 0.45 * patch),
-                Drainage=clamp(ditch + 0.6 * pits + woods * clamp(-patch - 0.9)),
+                Drainage=clamp(
+                    ditch + 0.6 * pits + woods * clamp(-patch - 0.9) + extra_drain
+                ),
                 Apron=yard,
                 Ballast=clamp(wear + 0.55 * yard + 0.33 * tyre + 0.23 * grain * yard),
                 Road=asphalt * (1 - 0.8 * pits - 0.28 * tyre),
             )
-            me = bpy.data.meshes.new(f"Karst_{ox}_{oy}_{step}m")
+            me = bpy.data.meshes.new(f"{tile_prefix}_{ox}_{oy}_{step}m")
             me.from_pydata(np.column_stack((x, y, z)).tolist(), [], faces)
             for name, values in masks.items():
                 attr = me.attributes.new(name, "FLOAT", "POINT")
@@ -243,10 +284,14 @@ def terrain(world, col, width):
             col.objects.link(obj)
 
 
-def mountains(world, col, width):
+def mountains(world, col, width, x_min=0, y_min=4000, y_max=6000, name_prefix="Slate", base_z=65):
+    cx = (x_min + width) / 2
+    cy = (y_min + y_max) / 2
+    span_x = (width - x_min) * 0.72
+    span_y = (y_max - y_min) * 0.725
     for layer in range(3):
         mat = world.make_mat(
-            f"Slate {layer}",
+            f"{name_prefix} {layer}",
             (0.10 + 0.04 * layer, 0.14 + 0.04 * layer, 0.17 + 0.05 * layer, 1),
         )
         verts = []
@@ -255,8 +300,8 @@ def mountains(world, col, width):
             for k in range(512):
                 a = k * math.tau / 512
                 r = 400 + layer * 780 + j * 36
-                x = width / 2 + (width * 0.72 + r) * math.cos(a)
-                y = 5000 + (1450 + r) * math.sin(a)
+                x = cx + (span_x + r) * math.cos(a)
+                y = cy + (span_y + r) * math.sin(a)
                 n = noise.ridged_multi_fractal(
                     Vector((x / 530, y / 530, layer + 0.5)), 1, 2, 6, 1, 2
                 )
@@ -264,7 +309,7 @@ def mountains(world, col, width):
                     (
                         x,
                         y,
-                        65 + math.sin(math.pi * j / 40) * (190 + layer * 145 + 265 * n),
+                        base_z + math.sin(math.pi * j / 40) * (190 + layer * 145 + 265 * n),
                     )
                 )
                 if j:
@@ -347,16 +392,37 @@ def forest_debris(world):
     return mesh
 
 
-def scatter(world, tiles, col):
+def scatter(
+    world,
+    tiles,
+    col,
+    forest_fn=None,
+    exclude_fn=None,
+    route_dist_fn=None,
+    anchor_filter=None,
+    tile_prefix="Karst",
+    seed=2026,
+    dense_samples=(220, 75),
+    coarse_samples=(75, 23),
+    return_counts=False,
+):
     litter = forest_debris(world)
-    rng = random.Random(2026)
+    rng = random.Random(seed)
     pine, birch = [
         world.import_glb_mesh(world.EXPORTS / "phase08_nature" / (name + ".glb"), name)
         for name in ("P8_Tree_ScotsPine_Hero", "P8_Tree_Birch")
     ]
-    snag = world.import_glb_mesh(
-        world.authored("district_b/PROP_B_DeadSnag*"), "Deadwood"
+    snag_paths = sorted(
+        (world.EXPORTS / "phase12_ab_assets" / "district_b").glob("PROP_B_DeadSnag*.glb")
     )
+    if snag_paths:
+        snag = world.import_glb_mesh(snag_paths[0], "Deadwood")
+    elif hasattr(world, "authored"):
+        snag = world.import_glb_mesh(
+            world.authored("district_b/PROP_B_DeadSnag*"), "Deadwood"
+        )
+    else:
+        snag = pine
     rocks = world.import_split_karst_boulders(
         world.EXPORTS / "phase08_nature/P8_Karst_Rocks.glb"
     )
@@ -379,15 +445,34 @@ def scatter(world, tiles, col):
     bpy.data.objects.remove(tmp, do_unlink=True)
     bpy.context.view_layer.update()
     batches = {}
+    stats = {
+        "canopy": 0,
+        "saplings": 0,
+        "snags": 0,
+        "understory": 0,
+        "rocks": 0,
+        "debris": 0,
+    }
+    prefix = tile_prefix + "_"
     for obj in tiles.objects:
-        if not obj.name.startswith("Karst_"):
+        if not obj.name.startswith(prefix):
             continue
-        _, a, b, step = obj.name.split("_")
-        forest = int(a) >= 2000
-        for _ in range(
-            (220 if forest else 75) if step == "1m" else (75 if forest else 23)
-        ):
+        parts = obj.name.split("_")
+        a, b, step = parts[-3], parts[-2], parts[-1]
+        tile_forest = (
+            forest_fn(int(a) + 50, int(b) + 50)
+            if forest_fn is not None
+            else (int(a) >= 2000)
+        )
+        n_samples = (
+            (dense_samples[0] if tile_forest else dense_samples[1])
+            if step == "1m"
+            else (coarse_samples[0] if tile_forest else coarse_samples[1])
+        )
+        for _ in range(n_samples):
             x, y = int(a) + 100 * rng.random(), int(b) + 100 * rng.random()
+            if exclude_fn is not None and exclude_fn(x, y):
+                continue
             ok, hit, n, idx = obj.ray_cast((x, y, 800), (0, 0, -1))
             if not ok or n.z < 0.78:
                 continue
@@ -411,6 +496,7 @@ def scatter(world, tiles, col):
                             hit.z - h * size * 0.21,
                         )
                     )
+                    stats["rocks"] += 1
                 continue
             shade = (
                 0.5 + 0.23 * math.sin(x * 0.08) + 0.2 * math.cos(y * 0.13) - 0.25 * n.y
@@ -418,41 +504,68 @@ def scatter(world, tiles, col):
             wet = shade + (220 - hit.z) / 220
             roll = rng.random()
             tilt = 0
-            if roll < (0.62 if forest else 0.32) and shade > 0.24:
-                if world.min_route_dist(x, y) < 3:
+            if roll < (0.62 if tile_forest else 0.32) and shade > 0.24:
+                rdist = (
+                    route_dist_fn(x, y)
+                    if route_dist_fn is not None
+                    else world.min_route_dist(x, y)
+                )
+                if rdist < 3:
                     continue
                 proto = far if step == "5m" else pine
+                is_snag = False
                 if rng.random() < 0.16:
                     proto = birch
                 if rng.random() < 0.09:
                     proto = snag
+                    is_snag = True
                 scale = rng.choice((0.35, 0.65, 0.95, 1.2))
+                if is_snag:
+                    stats["snags"] += 1
+                elif scale < 0.5:
+                    stats["saplings"] += 1
+                else:
+                    stats["canopy"] += 1
                 if step == "1m" and n.z > 0.995:
                     batches.setdefault((litter, scale, 0, int(x) % 6), []).append(
                         tuple(hit)
                     )
+                    stats["debris"] += 1
             elif roll > 0.83 and rocks:
                 proto, r, h = rng.choice(rocks)
                 scale = rng.choice((0.15, 0.45, 1.3)) / r
                 hit.z -= h * scale * 0.24
+                stats["rocks"] += 1
             elif roll > 0.78:
                 proto = snag
                 tilt = math.pi / 2
                 scale = 0.3
+                stats["snags"] += 1
             else:
                 proto = rng.choice(cards[1:] if wet > 0.55 else cards[:2])
                 scale = rng.choice((0.3, 0.55, 0.95))
+                stats["understory"] += 1
             key = (proto, scale, tilt, rng.randrange(6))
             batches.setdefault(key, []).append(tuple(hit))
-    # Local clusters of loose scree and weeds around the mine equipment.
+    # Local clusters of loose scree and weeds around site equipment.
     for aid, (ax, ay, az, *_) in world.ANCHORS.items():
-        if ax >= world.X_MAX or not rocks:
+        if anchor_filter is not None:
+            if not anchor_filter(aid, ax, ay) or not rocks:
+                continue
+        elif ax >= world.X_MAX or not rocks:
             continue
         for _ in range(110):
             a = rng.random() * math.tau
             radius = rng.uniform(11, 23)
             x, y = ax + radius * math.cos(a), ay + radius * math.sin(a)
-            if world.min_route_dist(x, y) < 0.6:
+            if exclude_fn is not None and exclude_fn(x, y):
+                continue
+            rdist = (
+                route_dist_fn(x, y)
+                if route_dist_fn is not None
+                else world.min_route_dist(x, y)
+            )
+            if rdist < 0.6:
                 continue
             proto, r, h = rng.choice(rocks)
             for _ in range(8):
@@ -465,9 +578,11 @@ def scatter(world, tiles, col):
                         az - h * size * 0.18,
                     )
                 )
+                stats["rocks"] += 1
             batches.setdefault((cards[0], 0.29, 0, rng.randrange(6)), []).append(
                 (x, y, az - 0.015)
             )
+            stats["understory"] += 1
     for (mesh, size, tilt, angle), points in batches.items():
         cloud = bpy.data.meshes.new("Locations")
         cloud.from_pydata(points, [], [])
@@ -479,4 +594,8 @@ def scatter(world, tiles, col):
         child = world.place_mesh(mesh.name, mesh, 0, 0, 0, col, angle * 1.04, size)
         child.rotation_euler.x = tilt
         child.parent = parent
-    print("Instances", sum(map(len, batches.values())), flush=True)
+    total = sum(map(len, batches.values()))
+    print("Instances", total, stats, flush=True)
+    if return_counts:
+        return total, stats
+    return total

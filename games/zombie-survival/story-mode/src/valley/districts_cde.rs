@@ -181,8 +181,9 @@ pub const CDE_HOMES: [CdeHomeSpec; 18] = [
         condition: "Authored",
         in_lake_exclusion: true,
         raised_or_flooded_foundation: true,
-        dry_upper_connection: "Upper timber walkway stitched to C2 infirmary terrace above 152 m lake datum",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        dry_upper_connection:
+            "Upper timber walkway stitched to C2 infirmary terrace above 152 m lake datum",
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     CdeHomeSpec {
         id: "C02",
@@ -196,7 +197,7 @@ pub const CDE_HOMES: [CdeHomeSpec; 18] = [
         in_lake_exclusion: false,
         raised_or_flooded_foundation: false,
         dry_upper_connection: "Direct ground entry on east-west promenade approach",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     CdeHomeSpec {
         id: "C03",
@@ -209,8 +210,9 @@ pub const CDE_HOMES: [CdeHomeSpec; 18] = [
         condition: "Adapted",
         in_lake_exclusion: true,
         raised_or_flooded_foundation: true,
-        dry_upper_connection: "Raised pilings with dry balcony bridge north to C3 hotel upper floor",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        dry_upper_connection:
+            "Raised pilings with dry balcony bridge north to C3 hotel upper floor",
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     CdeHomeSpec {
         id: "C04",
@@ -224,7 +226,7 @@ pub const CDE_HOMES: [CdeHomeSpec; 18] = [
         in_lake_exclusion: false,
         raised_or_flooded_foundation: false,
         dry_upper_connection: "High outer ridge terrace west of C4 cable landing",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     CdeHomeSpec {
         id: "C05",
@@ -238,7 +240,7 @@ pub const CDE_HOMES: [CdeHomeSpec; 18] = [
         in_lake_exclusion: false,
         raised_or_flooded_foundation: false,
         dry_upper_connection: "Balcony return north of C1 resort gate above flood line",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     CdeHomeSpec {
         id: "C06",
@@ -251,8 +253,9 @@ pub const CDE_HOMES: [CdeHomeSpec; 18] = [
         condition: "Damaged",
         in_lake_exclusion: true,
         raised_or_flooded_foundation: true,
-        dry_upper_connection: "Flooded lower stone plinth with dry catwalk north-west to C3 pool rim",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        dry_upper_connection:
+            "Flooded lower stone plinth with dry catwalk north-west to C3 pool rim",
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     // District D · Spill Crown (Keeper cabin)
     CdeHomeSpec {
@@ -267,7 +270,7 @@ pub const CDE_HOMES: [CdeHomeSpec; 18] = [
         in_lake_exclusion: false,
         raised_or_flooded_foundation: false,
         dry_upper_connection: "Crest road southwest approach",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     CdeHomeSpec {
         id: "D02",
@@ -281,7 +284,7 @@ pub const CDE_HOMES: [CdeHomeSpec; 18] = [
         in_lake_exclusion: false,
         raised_or_flooded_foundation: false,
         dry_upper_connection: "Penstock east terrace bench",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     CdeHomeSpec {
         id: "D03",
@@ -295,7 +298,7 @@ pub const CDE_HOMES: [CdeHomeSpec; 18] = [
         in_lake_exclusion: false,
         raised_or_flooded_foundation: false,
         dry_upper_connection: "South dry trench margin overlooking plunge basin",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     CdeHomeSpec {
         id: "D04",
@@ -309,7 +312,7 @@ pub const CDE_HOMES: [CdeHomeSpec; 18] = [
         in_lake_exclusion: false,
         raised_or_flooded_foundation: false,
         dry_upper_connection: "West gallery spur beside counterweight hall",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     CdeHomeSpec {
         id: "D05",
@@ -323,7 +326,7 @@ pub const CDE_HOMES: [CdeHomeSpec; 18] = [
         in_lake_exclusion: false,
         raised_or_flooded_foundation: false,
         dry_upper_connection: "North penstock stair landing",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     CdeHomeSpec {
         id: "D06",
@@ -337,7 +340,7 @@ pub const CDE_HOMES: [CdeHomeSpec; 18] = [
         in_lake_exclusion: false,
         raised_or_flooded_foundation: false,
         dry_upper_connection: "Southeast crest service stair",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     // District E · Chalk Step (Quarry terrace)
     CdeHomeSpec {
@@ -352,7 +355,7 @@ pub const CDE_HOMES: [CdeHomeSpec; 18] = [
         in_lake_exclusion: false,
         raised_or_flooded_foundation: false,
         dry_upper_connection: "Lower spoil camp terrace",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     CdeHomeSpec {
         id: "E02",
@@ -366,7 +369,7 @@ pub const CDE_HOMES: [CdeHomeSpec; 18] = [
         in_lake_exclusion: false,
         raised_or_flooded_foundation: false,
         dry_upper_connection: "East survey rim bench",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     CdeHomeSpec {
         id: "E03",
@@ -380,7 +383,7 @@ pub const CDE_HOMES: [CdeHomeSpec; 18] = [
         in_lake_exclusion: false,
         raised_or_flooded_foundation: false,
         dry_upper_connection: "South sump approach above wet cut",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     CdeHomeSpec {
         id: "E04",
@@ -394,7 +397,7 @@ pub const CDE_HOMES: [CdeHomeSpec; 18] = [
         in_lake_exclusion: false,
         raised_or_flooded_foundation: false,
         dry_upper_connection: "West pit bench overlooking white chute",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     CdeHomeSpec {
         id: "E05",
@@ -408,7 +411,7 @@ pub const CDE_HOMES: [CdeHomeSpec; 18] = [
         in_lake_exclusion: false,
         raised_or_flooded_foundation: false,
         dry_upper_connection: "North sump ridge",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
     CdeHomeSpec {
         id: "E06",
@@ -422,7 +425,7 @@ pub const CDE_HOMES: [CdeHomeSpec; 18] = [
         in_lake_exclusion: false,
         raised_or_flooded_foundation: false,
         dry_upper_connection: "Southeast pine shelf below survey rim",
-        asset_status: AssetReadiness::CatalogGenericFallback,
+        asset_status: AssetReadiness::RealGlbOnDisk,
     },
 ];
 
@@ -437,8 +440,8 @@ pub const CDE_PLACEMENTS: [AnchorPlacement; 15] = [
         elev_m: 152.0,
         expected_cell: (17, 18),
         target_reach_km2: 3.00,
-        asset_status: AssetReadiness::CatalogGenericFallback,
-        asset_note: "BLDG_C1_Resort_gate is generic box fallback; needs blue flood ticks on pillar, canceled luggage tags, roof flags marking high path.",
+        asset_status: AssetReadiness::RealGlbOnDisk,
+        asset_note: "blender/exports/phase13_cde_assets/district_c/BLDG_C1_Resort_gate.glb",
     },
     AnchorPlacement {
         id: AnchorId::new(DistrictId::C, 2),
@@ -448,8 +451,8 @@ pub const CDE_PLACEMENTS: [AnchorPlacement; 15] = [
         elev_m: 158.0,
         expected_cell: (18, 21),
         target_reach_km2: 3.00,
-        asset_status: AssetReadiness::CatalogGenericFallback,
-        asset_note: "BLDG_C2_Lake_infirmary (refuge) is generic box fallback; needs glass wall dividing linen beds from loading edge, flipping trolley handle, rotating room digit 6/9.",
+        asset_status: AssetReadiness::RealGlbOnDisk,
+        asset_note: "blender/exports/phase13_cde_assets/district_c/BLDG_C2_Lake_infirmary.glb",
     },
     AnchorPlacement {
         id: AnchorId::new(DistrictId::C, 3),
@@ -459,8 +462,8 @@ pub const CDE_PLACEMENTS: [AnchorPlacement; 15] = [
         elev_m: 155.0,
         expected_cell: (21, 20),
         target_reach_km2: 3.00,
-        asset_status: AssetReadiness::CatalogExteriorOnly,
-        asset_note: "Sculpted 3-story BLDG_C3_Drowned_hotel exists in P7 catalog (balconies, portico, flooded band, pool & umbrellas); needs walkable interior, two dry roofs, kitchen bypass, luggage hoist, separate movable pool water plane & B05 lanes.",
+        asset_status: AssetReadiness::RealGlbOnDisk,
+        asset_note: "blender/exports/phase13_cde_assets/district_c/BLDG_C3_Drowned_hotel.glb",
     },
     AnchorPlacement {
         id: AnchorId::new(DistrictId::C, 4),
@@ -470,8 +473,8 @@ pub const CDE_PLACEMENTS: [AnchorPlacement; 15] = [
         elev_m: 162.0,
         expected_cell: (22, 22),
         target_reach_km2: 3.00,
-        asset_status: AssetReadiness::CatalogGenericFallback,
-        asset_note: "BLDG_C4_Cable_landing shell is generic box fallback; real 3.6x2.4 m C4_Suspended_Basket.glb (8 footprint pairs) exists and is placed directly.",
+        asset_status: AssetReadiness::RealGlbOnDisk,
+        asset_note: "blender/exports/phase13_cde_assets/district_c/BLDG_C4_Cable_landing.glb",
     },
     AnchorPlacement {
         id: AnchorId::new(DistrictId::C, 5),
@@ -481,8 +484,8 @@ pub const CDE_PLACEMENTS: [AnchorPlacement; 15] = [
         elev_m: 152.5,
         expected_cell: (16, 18),
         target_reach_km2: 3.00,
-        asset_status: AssetReadiness::NotCreated,
-        asset_note: "Outpost C5 (west 130 m of C1); needs red parasol, dry wrap, tram stairs, rear gap and salvage cabinet.",
+        asset_status: AssetReadiness::RealGlbOnDisk,
+        asset_note: "blender/exports/phase13_cde_assets/district_c/BLDG_C5_Lost_luggage.glb",
     },
     // District D · Spill Crown (3.15 km² target reach, Refuge D1)
     AnchorPlacement {
@@ -493,8 +496,8 @@ pub const CDE_PLACEMENTS: [AnchorPlacement; 15] = [
         elev_m: 166.0,
         expected_cell: (25, 21),
         target_reach_km2: 3.15,
-        asset_status: AssetReadiness::CatalogGenericFallback,
-        asset_note: "BLDG_D1_Crest_house (refuge) is generic box fallback; needs square ridge window, eight test drums in two fours, separate brass return bell over platform.",
+        asset_status: AssetReadiness::RealGlbOnDisk,
+        asset_note: "blender/exports/phase13_cde_assets/district_d/BLDG_D1_Crest_house.glb",
     },
     AnchorPlacement {
         id: AnchorId::new(DistrictId::D, 2),
@@ -504,8 +507,8 @@ pub const CDE_PLACEMENTS: [AnchorPlacement; 15] = [
         elev_m: 162.0,
         expected_cell: (28, 22),
         target_reach_km2: 3.15,
-        asset_status: AssetReadiness::CatalogGenericFallback,
-        asset_note: "BLDG_D2_Counterweight_hall is generic box fallback; needs exposed weight runway behind mesh, readable inspection flags from both levels, slack pin housing (R07).",
+        asset_status: AssetReadiness::RealGlbOnDisk,
+        asset_note: "blender/exports/phase13_cde_assets/district_d/BLDG_D2_Counterweight_hall.glb",
     },
     AnchorPlacement {
         id: AnchorId::new(DistrictId::D, 3),
@@ -515,8 +518,8 @@ pub const CDE_PLACEMENTS: [AnchorPlacement; 15] = [
         elev_m: 136.0,
         expected_cell: (30, 17),
         target_reach_km2: 3.15,
-        asset_status: AssetReadiness::CatalogGenericFallback,
-        asset_note: "BLDG_D3_Penstock_stairs is generic box fallback; needs hollow tread above brass plaque, folding-lip inspection basket, dry bypass under overhead pressure pipes.",
+        asset_status: AssetReadiness::RealGlbOnDisk,
+        asset_note: "blender/exports/phase13_cde_assets/district_d/BLDG_D3_Penstock_stairs.glb",
     },
     AnchorPlacement {
         id: AnchorId::new(DistrictId::D, 4),
@@ -527,7 +530,7 @@ pub const CDE_PLACEMENTS: [AnchorPlacement; 15] = [
         expected_cell: (26, 18),
         target_reach_km2: 3.15,
         asset_status: AssetReadiness::RealGlbOnDisk,
-        asset_note: "Real binary blender/exports/phase07_buildings/BLDG_D4_Master_relay.glb (8.6 MB) verified and placed directly; needs interior patch bay, moving shutters & Choir lane scripting.",
+        asset_note: "blender/exports/phase07_buildings/BLDG_D4_Master_relay.glb (+ phase13 BLDG_D4_Master_relay_Interior.glb)",
     },
     AnchorPlacement {
         id: AnchorId::new(DistrictId::D, 5),
@@ -537,8 +540,8 @@ pub const CDE_PLACEMENTS: [AnchorPlacement; 15] = [
         elev_m: 138.0,
         expected_cell: (29, 17),
         target_reach_km2: 3.15,
-        asset_status: AssetReadiness::NotCreated,
-        asset_note: "Outpost D5 (west 190 m of D3); needs black float, spare battery, trench access, rear gap and salvage cabinet.",
+        asset_status: AssetReadiness::RealGlbOnDisk,
+        asset_note: "blender/exports/phase13_cde_assets/district_d/BLDG_D5_Gauge_shed.glb",
     },
     // District E · Chalk Step (3.35 km² target reach, Refuge E1)
     AnchorPlacement {
@@ -549,8 +552,8 @@ pub const CDE_PLACEMENTS: [AnchorPlacement; 15] = [
         elev_m: 120.0,
         expected_cell: (2, 9),
         target_reach_km2: 3.35,
-        asset_status: AssetReadiness::CatalogGenericFallback,
-        asset_note: "BLDG_E1_Spoil_camp (refuge) is generic box fallback; needs road-sign windbreak, blue bowl, rescue lead beside canvas survey table, visible bypass through tent.",
+        asset_status: AssetReadiness::RealGlbOnDisk,
+        asset_note: "blender/exports/phase13_cde_assets/district_e/BLDG_E1_Spoil_camp.glb",
     },
     AnchorPlacement {
         id: AnchorId::new(DistrictId::E, 2),
@@ -560,8 +563,8 @@ pub const CDE_PLACEMENTS: [AnchorPlacement; 15] = [
         elev_m: 120.0,
         expected_cell: (5, 12),
         target_reach_km2: 3.35,
-        asset_status: AssetReadiness::CatalogGenericFallback,
-        asset_note: "BLDG_E2_Survey_rim is generic box fallback; needs twin-axis pivoting silver mirror, two sight stakes, split rock, pale crescent & Long noon stone under bent pine.",
+        asset_status: AssetReadiness::RealGlbOnDisk,
+        asset_note: "blender/exports/phase13_cde_assets/district_e/BLDG_E2_Survey_rim.glb",
     },
     AnchorPlacement {
         id: AnchorId::new(DistrictId::E, 3),
@@ -571,8 +574,8 @@ pub const CDE_PLACEMENTS: [AnchorPlacement; 15] = [
         elev_m: 86.0,
         expected_cell: (6, 9),
         target_reach_km2: 3.35,
-        asset_status: AssetReadiness::CatalogGenericFallback,
-        asset_note: "BLDG_E3_White_pit is generic box fallback; needs chalk-white chute, two bins, sliding kennel grille, whistle cord cleat, shadowed return ladder & B09 arena.",
+        asset_status: AssetReadiness::RealGlbOnDisk,
+        asset_note: "blender/exports/phase13_cde_assets/district_e/BLDG_E3_White_pit.glb",
     },
     AnchorPlacement {
         id: AnchorId::new(DistrictId::E, 4),
@@ -582,8 +585,8 @@ pub const CDE_PLACEMENTS: [AnchorPlacement; 15] = [
         elev_m: 52.0,
         expected_cell: (2, 14),
         target_reach_km2: 3.35,
-        asset_status: AssetReadiness::CatalogGenericFallback,
-        asset_note: "BLDG_E4_Sump_shaft is generic box fallback; needs two differently striped handwheels, wet-wall painted frog, animated falling water bands revealing yellow footholds.",
+        asset_status: AssetReadiness::RealGlbOnDisk,
+        asset_note: "blender/exports/phase13_cde_assets/district_e/BLDG_E4_Sump_shaft.glb",
     },
     AnchorPlacement {
         id: AnchorId::new(DistrictId::E, 5),
@@ -593,8 +596,8 @@ pub const CDE_PLACEMENTS: [AnchorPlacement; 15] = [
         elev_m: 92.0,
         expected_cell: (6, 10),
         target_reach_km2: 3.35,
-        asset_status: AssetReadiness::NotCreated,
-        asset_note: "Outpost E5 (north 150 m of E3); needs yellow scale, chalk, scree approach, rear gap and salvage cabinet.",
+        asset_status: AssetReadiness::RealGlbOnDisk,
+        asset_note: "blender/exports/phase13_cde_assets/district_e/BLDG_E5_Lime_weighbridge.glb",
     },
 ];
 
@@ -1457,7 +1460,8 @@ pub const CDE_ROUTES: [AuthoredRoute; 28] = [
         unlock_mission: 18,
         bidirectional: true,
         deliberate_vista: false,
-        note: "Outer south-west quarry bench bypassing E1 to reach E4 sump shaft with ZERO crossings.",
+        note:
+            "Outer south-west quarry bench bypassing E1 to reach E4 sump shaft with ZERO crossings.",
     },
     AuthoredRoute {
         id: "E4_E1_PumpWalk",
@@ -2024,7 +2028,7 @@ pub const CDE_EQUIPMENT: [EquipmentPlacement; 8] = [
         item: "descent kit",
         site: "C4",
         access: "M24",
-        readiness: AssetReadiness::NotCreated,
+        readiness: AssetReadiness::RealGlbOnDisk,
     },
     EquipmentPlacement {
         code: "IC56",
@@ -2045,7 +2049,7 @@ pub const CDE_EQUIPMENT: [EquipmentPlacement; 8] = [
         item: "brace",
         site: "D3",
         access: "local search",
-        readiness: AssetReadiness::NotCreated,
+        readiness: AssetReadiness::RealGlbOnDisk,
     },
     EquipmentPlacement {
         code: "IC15",
@@ -2059,21 +2063,21 @@ pub const CDE_EQUIPMENT: [EquipmentPlacement; 8] = [
         item: "survey lens",
         site: "E2",
         access: "M17",
-        readiness: AssetReadiness::NotCreated,
+        readiness: AssetReadiness::RealGlbOnDisk,
     },
     EquipmentPlacement {
         code: "IC51",
         item: "climber gloves",
         site: "E2",
         access: "local search",
-        readiness: AssetReadiness::NotCreated,
+        readiness: AssetReadiness::RealGlbOnDisk,
     },
     EquipmentPlacement {
         code: "IC53",
         item: "chalk pouch",
         site: "E5",
         access: "local search",
-        readiness: AssetReadiness::NotCreated,
+        readiness: AssetReadiness::RealGlbOnDisk,
     },
 ];
 

@@ -8,18 +8,18 @@
 use second_bell::systems::terrain::anchor_elevation;
 use second_bell::valley::atlas::{landmark, outpost};
 use second_bell::valley::districts_ab::{
-    AssetReadiness, DECISION_SPACING_MAX_M, DECISION_SPACING_MIN_M, INFECTED_RULES, LaneClass,
-    MAX_ACTIVE_INFECTED, cell_of_m,
+    cell_of_m, AssetReadiness, LaneClass, DECISION_SPACING_MAX_M, DECISION_SPACING_MIN_M,
+    INFECTED_RULES, MAX_ACTIVE_INFECTED,
 };
 use second_bell::valley::districts_cde::{
-    B05_FLOAT_COUNT, B05_FLOAT_HP, B05_WHISTLE_TELEGRAPH_S, B08_CROWD_GROUP_SIZE, B08_CROWD_GROUPS,
-    B08_REVERSAL_WARNING_S, B09_CLASP_COUNT, B09_CLASP_HP, B09_POUNCE_WINDUP_S, C3_POOL_DRAINED_M,
-    C3_POOL_FULL_M, C3PoolState, C4_BASKET_DEPTH_M, C4_BASKET_FOOTPRINT_PAIRS, C4_BASKET_WIDTH_M,
-    CDE_DECISION_CADENCE, CDE_ENCOUNTERS, CDE_EQUIPMENT, CDE_HOMES, CDE_PA_CHAINS, CDE_PLACEMENTS,
-    CDE_ROUTES, CDE_SEPARATED_CROSSINGS, CDE_VEHICLES, ChairChoice, D_ARRIVAL_HUT_LAMPS,
-    E2_E3_CRADLE_ROUTE, LAKE_VELA_SURFACE_M, M37_PASSENGERS_ALLOWED_ON_TEST_CAR,
     departures_reversible, e3_encounter_suppressed, export_cde_layout, inside_lake_vela_exclusion,
-    m39_saye_interrupts,
+    m39_saye_interrupts, C3PoolState, ChairChoice, B05_FLOAT_COUNT, B05_FLOAT_HP,
+    B05_WHISTLE_TELEGRAPH_S, B08_CROWD_GROUPS, B08_CROWD_GROUP_SIZE, B08_REVERSAL_WARNING_S,
+    B09_CLASP_COUNT, B09_CLASP_HP, B09_POUNCE_WINDUP_S, C3_POOL_DRAINED_M, C3_POOL_FULL_M,
+    C4_BASKET_DEPTH_M, C4_BASKET_FOOTPRINT_PAIRS, C4_BASKET_WIDTH_M, CDE_DECISION_CADENCE,
+    CDE_ENCOUNTERS, CDE_EQUIPMENT, CDE_HOMES, CDE_PA_CHAINS, CDE_PLACEMENTS, CDE_ROUTES,
+    CDE_SEPARATED_CROSSINGS, CDE_VEHICLES, D_ARRIVAL_HUT_LAMPS, E2_E3_CRADLE_ROUTE,
+    LAKE_VELA_SURFACE_M, M37_PASSENGERS_ALLOWED_ON_TEST_CAR,
 };
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -391,19 +391,45 @@ fn cde_vehicles_equipment_glbs_and_json_export() {
 
     assert_eq!(CDE_EQUIPMENT.len(), 8);
     for (code, rel) in [
+        (
+            "IC32",
+            "blender/exports/phase13_cde_assets/equipment/IC32_Descent_Kit.glb",
+        ),
         ("IC56", "blender/exports/phase03/P3_Antiseptic.glb"),
         ("IC59", "blender/exports/phase03/P3_TraumaPad.glb"),
+        (
+            "IC36",
+            "blender/exports/phase13_cde_assets/equipment/IC36_Door_Brace.glb",
+        ),
         ("IC15", "blender/exports/art17_rescue_bow_rigged.glb"),
+        (
+            "IC31",
+            "blender/exports/phase13_cde_assets/equipment/IC31_Survey_Lens.glb",
+        ),
+        (
+            "IC51",
+            "blender/exports/phase13_cde_assets/equipment/IC51_Climber_Gloves.glb",
+        ),
+        (
+            "IC53",
+            "blender/exports/phase13_cde_assets/equipment/IC53_Chalk_Pouch.glb",
+        ),
     ] {
-        assert!(
-            CDE_EQUIPMENT
-                .iter()
-                .any(|e| e.code == code && e.readiness == AssetReadiness::RealGlbOnDisk)
-        );
+        assert!(CDE_EQUIPMENT
+            .iter()
+            .any(|e| e.code == code && e.readiness == AssetReadiness::RealGlbOnDisk));
         let full = repo_root.join(rel);
         let bytes = std::fs::read(&full)
             .unwrap_or_else(|e| panic!("missing equip GLB {}: {}", full.display(), e));
         assert!(bytes.starts_with(b"glTF"), "non-binary {}", full.display());
+    }
+
+    // Verify all 15 landmarks/outposts and all 18 homes report RealGlbOnDisk
+    for p in &CDE_PLACEMENTS {
+        assert_eq!(p.asset_status, AssetReadiness::RealGlbOnDisk, "{:?}", p.id);
+    }
+    for h in &CDE_HOMES {
+        assert_eq!(h.asset_status, AssetReadiness::RealGlbOnDisk, "{}", h.id);
     }
 
     // Verify D4 hero GLB is real binary on disk
