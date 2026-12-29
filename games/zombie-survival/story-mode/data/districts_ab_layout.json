@@ -6,7 +6,7 @@
       "east_m": 550.0,
       "north_m": 4310.0,
       "elev_m": 160.0,
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "A2",
@@ -14,7 +14,7 @@
       "east_m": 1230.0,
       "north_m": 4600.0,
       "elev_m": 160.0,
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "A3",
@@ -22,7 +22,7 @@
       "east_m": 920.0,
       "north_m": 5280.0,
       "elev_m": 225.0,
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "A4",
@@ -30,7 +30,7 @@
       "east_m": 1690.0,
       "north_m": 5540.0,
       "elev_m": 205.0,
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "A5",
@@ -38,7 +38,7 @@
       "east_m": 730.0,
       "north_m": 4310.0,
       "elev_m": 162.0,
-      "asset_status": "NotCreated"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "B1",
@@ -46,7 +46,7 @@
       "east_m": 2250.0,
       "north_m": 5310.0,
       "elev_m": 196.0,
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "B2",
@@ -54,7 +54,7 @@
       "east_m": 2600.0,
       "north_m": 4540.0,
       "elev_m": 210.0,
-      "asset_status": "CatalogExteriorOnly"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "B3",
@@ -62,7 +62,7 @@
       "east_m": 3160.0,
       "north_m": 5570.0,
       "elev_m": 224.0,
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "B4",
@@ -70,7 +70,7 @@
       "east_m": 3700.0,
       "north_m": 4720.0,
       "elev_m": 192.0,
-      "asset_status": "CatalogGenericFallback"
+      "asset_status": "RealGlbOnDisk"
     },
     {
       "id": "B5",
@@ -78,7 +78,7 @@
       "east_m": 2600.0,
       "north_m": 4380.0,
       "elev_m": 204.0,
-      "asset_status": "NotCreated"
+      "asset_status": "RealGlbOnDisk"
     }
   ],
   "routes": [
@@ -628,8 +628,8 @@
       "east_m": 1252.0,
       "north_m": 4584.0,
       "rot_rad": 0.85,
-      "glb_rel_path": "blender/exports/p6_art20_stripped_wreck.glb",
-      "readiness": "GenericStandIn"
+      "glb_rel_path": "blender/exports/phase12_ab_assets/vehicles_wildlife/VEH_A2_Stripped_Hatchback_A.glb",
+      "readiness": "RealGlbOnDisk"
     },
     {
       "id": "VEH_A2_flatbed_truck",
@@ -646,8 +646,8 @@
       "east_m": 944.0,
       "north_m": 5262.0,
       "rot_rad": -0.45,
-      "glb_rel_path": "blender/exports/p6_art20_stripped_wreck.glb",
-      "readiness": "GenericStandIn"
+      "glb_rel_path": "blender/exports/phase12_ab_assets/vehicles_wildlife/VEH_A3_Stripped_Hatchback_B.glb",
+      "readiness": "RealGlbOnDisk"
     },
     {
       "id": "VEH_A3_salvage_truck",
@@ -700,8 +700,8 @@
       "east_m": 2578.0,
       "north_m": 4526.0,
       "rot_rad": 0.72,
-      "glb_rel_path": "blender/exports/p6_art20_stripped_wreck.glb",
-      "readiness": "GenericStandIn"
+      "glb_rel_path": "blender/exports/phase12_ab_assets/vehicles_wildlife/VEH_B2_Stripped_Hatchback_A.glb",
+      "readiness": "RealGlbOnDisk"
     },
     {
       "id": "VEH_B2_flatbed_truck",
@@ -727,8 +727,8 @@
       "east_m": 3184.0,
       "north_m": 5560.0,
       "rot_rad": 0.55,
-      "glb_rel_path": "blender/exports/p6_art20_stripped_wreck.glb",
-      "readiness": "GenericStandIn"
+      "glb_rel_path": "blender/exports/phase12_ab_assets/vehicles_wildlife/VEH_B3_Stripped_Hatchback_B.glb",
+      "readiness": "RealGlbOnDisk"
     },
     {
       "id": "VEH_B3_salvage_truck",

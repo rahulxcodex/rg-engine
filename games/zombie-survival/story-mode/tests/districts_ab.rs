@@ -248,7 +248,13 @@ fn encounter_budgets_sound_guards_and_b3_broken_glass_gate() {
 fn fleet_equipment_readiness_and_json_layout_export() {
     let mut ids = BTreeSet::new();
     let repo_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+    let mut variants = BTreeSet::new();
     for v in &AB_VEHICLES {
+        if v.id.ends_with("_stripped") {
+            let variant = format!("VEH_{}_Stripped_Hatchback_", v.anchor);
+            assert!(v.glb_rel_path.contains(&variant));
+            variants.insert(v.glb_rel_path);
+        }
         assert!(ids.insert(v.id), "duplicate vehicle ID {}", v.id);
         assert!(v.east_m >= 0.0 && v.east_m <= 4000.0);
         assert!(v.north_m >= 4000.0 && v.north_m <= 6000.0);
@@ -279,28 +285,17 @@ fn fleet_equipment_readiness_and_json_layout_export() {
                 );
             }
         }
-        if matches!(
-            v.readiness,
-            AssetReadiness::RealGlbOnDisk | AssetReadiness::GenericStandIn
-        ) {
-            let full = repo_root.join(v.glb_rel_path);
-            let bytes = std::fs::read(&full)
-                .unwrap_or_else(|e| panic!("missing GLB {}: {}", full.display(), e));
-            assert!(
-                bytes.starts_with(b"glTF"),
-                "non-binary LFS pointer {}",
-                full.display()
-            );
-        }
+        assert_eq!(v.readiness, AssetReadiness::RealGlbOnDisk);
+        let full = repo_root.join(v.glb_rel_path);
+        let bytes = std::fs::read(&full)
+            .unwrap_or_else(|e| panic!("missing GLB {}: {}", full.display(), e));
+        assert!(
+            bytes.starts_with(b"glTF"),
+            "non-binary LFS pointer {}",
+            full.display()
+        );
     }
-    let stand_ins = AB_VEHICLES
-        .iter()
-        .filter(|v| v.readiness == AssetReadiness::GenericStandIn)
-        .count();
-    assert_eq!(
-        stand_ins, 4,
-        "4 stripped hatchback stand-ins must be tagged GenericStandIn"
-    );
+    assert_eq!(variants.len(), 4);
     assert!(FLEET_ASSIGNMENTS.iter().any(|f| {
         f.asset == "p6_art20_maintenance_jeep" && f.anchor == AnchorId::new(DistrictId::B, 2)
     }));

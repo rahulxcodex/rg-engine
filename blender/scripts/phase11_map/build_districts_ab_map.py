@@ -483,12 +483,6 @@ def place_real_assets(col_veh, col_enc, col_cast, col_props):
         if v["east_m"] >= X_MAX:
             continue
         rel = v["glb_rel_path"].replace("blender/exports/", "")
-        if v["id"].endswith("_stripped"):
-            rel = str(
-                authored(
-                    "vehicles_wildlife/" + v["id"][:6] + "_Stripped_*"
-                ).relative_to(EXPORTS)
-            )
         place_mesh(
             v["id"],
             get_proto(rel),
