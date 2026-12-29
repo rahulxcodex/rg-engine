@@ -310,7 +310,7 @@ fn cde_pool_lake_separation_bosses_and_mission_gates() {
     // C4 basket specs & M37 ballast-only rule
     assert_eq!((C4_BASKET_WIDTH_M, C4_BASKET_DEPTH_M), (3.6, 2.4));
     assert_eq!(C4_BASKET_FOOTPRINT_PAIRS, 8);
-    assert!(!M37_PASSENGERS_ALLOWED_ON_TEST_CAR);
+    const _: () = assert!(!M37_PASSENGERS_ALLOWED_ON_TEST_CAR);
 
     // D / B08 Choir & arrival hut & M38/M39/M40B reversibility
     assert_eq!(B08_REVERSAL_WARNING_S, 2.0);
