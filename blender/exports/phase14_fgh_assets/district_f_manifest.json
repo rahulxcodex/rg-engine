@@ -1,0 +1,751 @@
+[
+  {
+    "asset_id": "BLDG_F1_Shelter_hotel",
+    "category": "district_f",
+    "path": "blender/exports/phase14_fgh_assets/district_f/BLDG_F1_Shelter_hotel.glb",
+    "dims_xyz_m": [
+      14.4,
+      10.728,
+      7.36
+    ],
+    "bounds_min": [
+      -7.2,
+      -5.1,
+      0.0
+    ],
+    "bounds_max": [
+      7.2,
+      5.628,
+      7.36
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/district_f/BLDG_F1_Shelter_hotel.glb",
+    "size_bytes": 1325684,
+    "size_mb": 1.26,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 4684,
+    "total_verts": 9348,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "BLDG_F1_Shelter_hotel"
+    ],
+    "material_count": 10,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_PlasterPlum",
+      "P14_CanvasCream",
+      "P14_PlasterCream",
+      "P14_Brass",
+      "P14_SteelDark",
+      "P14_WoodWarm",
+      "P14_GlassClear",
+      "P14_Decal_F1Hooks",
+      "P14_CreamFelt"
+    ],
+    "embedded_image_count": 13,
+    "texture_count": 13,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "BLDG_F2_Registry",
+    "category": "district_f",
+    "path": "blender/exports/phase14_fgh_assets/district_f/BLDG_F2_Registry.glb",
+    "dims_xyz_m": [
+      12.4,
+      9.4,
+      5.28
+    ],
+    "bounds_min": [
+      -6.2,
+      -4.7,
+      0.0
+    ],
+    "bounds_max": [
+      6.2,
+      4.7,
+      5.28
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/district_f/BLDG_F2_Registry.glb",
+    "size_bytes": 1962336,
+    "size_mb": 1.87,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 1316,
+    "total_verts": 2460,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "BLDG_F2_Registry"
+    ],
+    "material_count": 9,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_PlasterPlum",
+      "P14_PlasterCream",
+      "P14_Brass",
+      "P14_SteelDark",
+      "P14_WoodWarm",
+      "P14_WoodDark",
+      "P14_EmitGreen",
+      "P14_Decal_F2Tag"
+    ],
+    "embedded_image_count": 13,
+    "texture_count": 13,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "BLDG_F3_Public_baths",
+    "category": "district_f",
+    "path": "blender/exports/phase14_fgh_assets/district_f/BLDG_F3_Public_baths.glb",
+    "dims_xyz_m": [
+      13.4,
+      9.6,
+      4.91
+    ],
+    "bounds_min": [
+      -6.7,
+      -4.8,
+      0.0
+    ],
+    "bounds_max": [
+      6.7,
+      4.8,
+      4.91
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/district_f/BLDG_F3_Public_baths.glb",
+    "size_bytes": 1871564,
+    "size_mb": 1.78,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 1388,
+    "total_verts": 2772,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "BLDG_F3_Public_baths"
+    ],
+    "material_count": 10,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_PlasterCream",
+      "P14_BathGreen",
+      "P14_Brass",
+      "P14_SteelDark",
+      "P14_WoodWarm",
+      "P14_GlassClear",
+      "P14_SteamSheet",
+      "P14_EmitGreen",
+      "P14_CreamFelt"
+    ],
+    "embedded_image_count": 12,
+    "texture_count": 12,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "BLDG_F4_Hearing_hall",
+    "category": "district_f",
+    "path": "blender/exports/phase14_fgh_assets/district_f/BLDG_F4_Hearing_hall.glb",
+    "dims_xyz_m": [
+      15.0,
+      12.4,
+      6.5
+    ],
+    "bounds_min": [
+      -7.5,
+      -6.0,
+      0.0
+    ],
+    "bounds_max": [
+      7.5,
+      6.4,
+      6.5
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/district_f/BLDG_F4_Hearing_hall.glb",
+    "size_bytes": 1215428,
+    "size_mb": 1.16,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 3840,
+    "total_verts": 8040,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "BLDG_F4_Hearing_hall"
+    ],
+    "material_count": 10,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_PlasterPlum",
+      "P14_PlasterCream",
+      "P14_VelvetCrimson",
+      "P14_Brass",
+      "P14_SteelDark",
+      "P14_WoodWarm",
+      "P14_WoodDark",
+      "P14_GlassClear",
+      "P14_Decal_F4B12"
+    ],
+    "embedded_image_count": 13,
+    "texture_count": 13,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "BLDG_F5_Copy_booth",
+    "category": "district_f",
+    "path": "blender/exports/phase14_fgh_assets/district_f/BLDG_F5_Copy_booth.glb",
+    "dims_xyz_m": [
+      9.86,
+      6.68,
+      5.15
+    ],
+    "bounds_min": [
+      -4.93,
+      -3.73,
+      0.0
+    ],
+    "bounds_max": [
+      4.93,
+      2.95,
+      5.15
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/district_f/BLDG_F5_Copy_booth.glb",
+    "size_bytes": 916784,
+    "size_mb": 0.87,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 2000,
+    "total_verts": 3600,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "BLDG_F5_Copy_booth"
+    ],
+    "material_count": 9,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_PlasterPlum",
+      "P14_PlasterCream",
+      "P14_SteelDark",
+      "P14_WoodWarm",
+      "P14_WoodDark",
+      "P14_VioletFlag",
+      "P14_Decal_F5Stamp",
+      "P14_CreamFelt"
+    ],
+    "embedded_image_count": 10,
+    "texture_count": 10,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "HOME_F01_Bag_Drawing_Roster",
+    "category": "homes",
+    "path": "blender/exports/phase14_fgh_assets/homes/HOME_F01_Bag_Drawing_Roster.glb",
+    "dims_xyz_m": [
+      7.08,
+      6.4,
+      5.14
+    ],
+    "bounds_min": [
+      -3.54,
+      -3.2,
+      0.0
+    ],
+    "bounds_max": [
+      3.54,
+      3.2,
+      5.14
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/homes/HOME_F01_Bag_Drawing_Roster.glb",
+    "size_bytes": 720772,
+    "size_mb": 0.69,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 3048,
+    "total_verts": 6570,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_F01_Bag_Drawing_Roster"
+    ],
+    "material_count": 8,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_PlasterPlum",
+      "P14_Brass",
+      "P14_SteelDark",
+      "P14_WoodWarm",
+      "P14_WoodDark",
+      "P14_VioletFlag",
+      "P14_GlassClear"
+    ],
+    "embedded_image_count": 6,
+    "texture_count": 6,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "HOME_F02_Miniature_Theatre",
+    "category": "homes",
+    "path": "blender/exports/phase14_fgh_assets/homes/HOME_F02_Miniature_Theatre.glb",
+    "dims_xyz_m": [
+      7.08,
+      6.4,
+      5.14
+    ],
+    "bounds_min": [
+      -3.54,
+      -3.2,
+      0.0
+    ],
+    "bounds_max": [
+      3.54,
+      3.2,
+      5.14
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/homes/HOME_F02_Miniature_Theatre.glb",
+    "size_bytes": 873016,
+    "size_mb": 0.83,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 3104,
+    "total_verts": 6714,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_F02_Miniature_Theatre"
+    ],
+    "material_count": 9,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_PlasterPlum",
+      "P14_VelvetCrimson",
+      "P14_Brass",
+      "P14_SteelDark",
+      "P14_WoodWarm",
+      "P14_WoodDark",
+      "P14_VioletFlag",
+      "P14_GlassClear"
+    ],
+    "embedded_image_count": 9,
+    "texture_count": 9,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "HOME_F03_Date_Stamp_Loaf",
+    "category": "homes",
+    "path": "blender/exports/phase14_fgh_assets/homes/HOME_F03_Date_Stamp_Loaf.glb",
+    "dims_xyz_m": [
+      7.08,
+      6.4,
+      5.14
+    ],
+    "bounds_min": [
+      -3.54,
+      -3.2,
+      0.0
+    ],
+    "bounds_max": [
+      3.54,
+      3.2,
+      5.14
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/homes/HOME_F03_Date_Stamp_Loaf.glb",
+    "size_bytes": 931192,
+    "size_mb": 0.89,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 3084,
+    "total_verts": 6654,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_F03_Date_Stamp_Loaf"
+    ],
+    "material_count": 9,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_PlasterPlum",
+      "P14_CanvasCream",
+      "P14_Brass",
+      "P14_SteelDark",
+      "P14_WoodWarm",
+      "P14_WoodDark",
+      "P14_VioletFlag",
+      "P14_GlassClear"
+    ],
+    "embedded_image_count": 9,
+    "texture_count": 9,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "HOME_F04_Uniform_Vent_Wheel",
+    "category": "homes",
+    "path": "blender/exports/phase14_fgh_assets/homes/HOME_F04_Uniform_Vent_Wheel.glb",
+    "dims_xyz_m": [
+      7.08,
+      6.4,
+      5.14
+    ],
+    "bounds_min": [
+      -3.54,
+      -3.2,
+      0.0
+    ],
+    "bounds_max": [
+      3.54,
+      3.2,
+      5.14
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/homes/HOME_F04_Uniform_Vent_Wheel.glb",
+    "size_bytes": 736304,
+    "size_mb": 0.7,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 3276,
+    "total_verts": 7042,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_F04_Uniform_Vent_Wheel"
+    ],
+    "material_count": 7,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_PlasterPlum",
+      "P14_Brass",
+      "P14_SteelDark",
+      "P14_WoodWarm",
+      "P14_VioletFlag",
+      "P14_GlassClear"
+    ],
+    "embedded_image_count": 6,
+    "texture_count": 6,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "HOME_F05_Rolling_Dress_Form",
+    "category": "homes",
+    "path": "blender/exports/phase14_fgh_assets/homes/HOME_F05_Rolling_Dress_Form.glb",
+    "dims_xyz_m": [
+      7.08,
+      6.4,
+      5.14
+    ],
+    "bounds_min": [
+      -3.54,
+      -3.2,
+      0.0
+    ],
+    "bounds_max": [
+      3.54,
+      3.2,
+      5.14
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/homes/HOME_F05_Rolling_Dress_Form.glb",
+    "size_bytes": 695148,
+    "size_mb": 0.66,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 2716,
+    "total_verts": 5802,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_F05_Rolling_Dress_Form"
+    ],
+    "material_count": 9,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_PlasterPlum",
+      "P14_Brass",
+      "P14_SteelDark",
+      "P14_WoodWarm",
+      "P14_WoodDark",
+      "P14_VioletFlag",
+      "P14_GlassClear",
+      "P14_CreamFelt"
+    ],
+    "embedded_image_count": 6,
+    "texture_count": 6,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "HOME_F06_Fallen_Pigeonholes",
+    "category": "homes",
+    "path": "blender/exports/phase14_fgh_assets/homes/HOME_F06_Fallen_Pigeonholes.glb",
+    "dims_xyz_m": [
+      7.08,
+      6.4,
+      5.14
+    ],
+    "bounds_min": [
+      -3.54,
+      -3.2,
+      0.0
+    ],
+    "bounds_max": [
+      3.54,
+      3.2,
+      5.14
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/homes/HOME_F06_Fallen_Pigeonholes.glb",
+    "size_bytes": 689944,
+    "size_mb": 0.66,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 2620,
+    "total_verts": 5658,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_F06_Fallen_Pigeonholes"
+    ],
+    "material_count": 9,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_PlasterPlum",
+      "P14_Brass",
+      "P14_SteelDark",
+      "P14_WoodWarm",
+      "P14_WoodDark",
+      "P14_VioletFlag",
+      "P14_GlassClear",
+      "P14_CreamFelt"
+    ],
+    "embedded_image_count": 6,
+    "texture_count": 6,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "PROP_F_S13_All_Rise",
+    "category": "district_f",
+    "path": "blender/exports/phase14_fgh_assets/district_f/PROP_F_S13_All_Rise.glb",
+    "dims_xyz_m": [
+      0.69,
+      0.26,
+      0.125
+    ],
+    "bounds_min": [
+      -0.33,
+      -0.13,
+      0.0
+    ],
+    "bounds_max": [
+      0.36,
+      0.13,
+      0.125
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/district_f/PROP_F_S13_All_Rise.glb",
+    "size_bytes": 44760,
+    "size_mb": 0.04,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 432,
+    "total_verts": 864,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "PROP_F_S13_All_Rise"
+    ],
+    "material_count": 4,
+    "material_names": [
+      "P14_Brass",
+      "P14_SteelDark",
+      "P14_Decal_F1Hooks",
+      "P14_CreamFelt"
+    ],
+    "embedded_image_count": 1,
+    "texture_count": 1,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "PROP_F_S14_Stamp_Duty",
+    "category": "district_f",
+    "path": "blender/exports/phase14_fgh_assets/district_f/PROP_F_S14_Stamp_Duty.glb",
+    "dims_xyz_m": [
+      0.88,
+      0.36,
+      0.14
+    ],
+    "bounds_min": [
+      -0.42,
+      -0.18,
+      0.0
+    ],
+    "bounds_max": [
+      0.46,
+      0.18,
+      0.14
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/district_f/PROP_F_S14_Stamp_Duty.glb",
+    "size_bytes": 417980,
+    "size_mb": 0.4,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 236,
+    "total_verts": 432,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "PROP_F_S14_Stamp_Duty"
+    ],
+    "material_count": 5,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_BathGreen",
+      "P14_Brass",
+      "P14_VioletFlag",
+      "P14_Decal_F2Tag"
+    ],
+    "embedded_image_count": 7,
+    "texture_count": 7,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "PROP_F_B03_Hearing_Hall_Arena_Rig",
+    "category": "district_f",
+    "path": "blender/exports/phase14_fgh_assets/district_f/PROP_F_B03_Hearing_Hall_Arena_Rig.glb",
+    "dims_xyz_m": [
+      10.6,
+      6.8,
+      3.61
+    ],
+    "bounds_min": [
+      -5.3,
+      -3.4,
+      0.0
+    ],
+    "bounds_max": [
+      5.3,
+      3.4,
+      3.61
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/district_f/PROP_F_B03_Hearing_Hall_Arena_Rig.glb",
+    "size_bytes": 523100,
+    "size_mb": 0.5,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 2472,
+    "total_verts": 4572,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "PROP_F_B03_Hearing_Hall_Arena_Rig"
+    ],
+    "material_count": 5,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_VelvetCrimson",
+      "P14_Brass",
+      "P14_SteelDark",
+      "P14_WoodDark"
+    ],
+    "embedded_image_count": 6,
+    "texture_count": 6,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "PROP_F_Civic_Steps_Laundry_Lift_Kit",
+    "category": "district_f",
+    "path": "blender/exports/phase14_fgh_assets/district_f/PROP_F_Civic_Steps_Laundry_Lift_Kit.glb",
+    "dims_xyz_m": [
+      10.949,
+      7.053,
+      6.959
+    ],
+    "bounds_min": [
+      -4.2,
+      -3.533,
+      0.0
+    ],
+    "bounds_max": [
+      6.749,
+      3.52,
+      6.959
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/district_f/PROP_F_Civic_Steps_Laundry_Lift_Kit.glb",
+    "size_bytes": 1007140,
+    "size_mb": 0.96,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 3196,
+    "total_verts": 6564,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "PROP_F_Civic_Steps_Laundry_Lift_Kit"
+    ],
+    "material_count": 6,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_PlasterPlum",
+      "P14_PlasterCream",
+      "P14_Brass",
+      "P14_SteelDark",
+      "P14_WoodWarm"
+    ],
+    "embedded_image_count": 9,
+    "texture_count": 9,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  }
+]

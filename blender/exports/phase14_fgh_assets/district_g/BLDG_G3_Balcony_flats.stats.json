@@ -1,0 +1,51 @@
+{
+  "asset_id": "BLDG_G3_Balcony_flats",
+  "category": "district_g",
+  "path": "blender/exports/phase14_fgh_assets/district_g/BLDG_G3_Balcony_flats.glb",
+  "dims_xyz_m": [
+    14.016,
+    8.6,
+    7.384
+  ],
+  "bounds_min": [
+    -6.5,
+    -4.3,
+    0.0
+  ],
+  "bounds_max": [
+    7.516,
+    4.3,
+    7.384
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/district_g/BLDG_G3_Balcony_flats.glb",
+  "size_bytes": 1371476,
+  "size_mb": 1.31,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 7760,
+  "total_verts": 16456,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "BLDG_G3_Balcony_flats"
+  ],
+  "material_count": 9,
+  "material_names": [
+    "P14_FoundryConc",
+    "P14_PlasterPeach",
+    "P14_PlasterCream",
+    "P14_SteelDark",
+    "P14_WoodDark",
+    "P14_GlassClear",
+    "P14_Decal_G3Bell",
+    "P14_CreamFelt",
+    "P14_SafetyYellow"
+  ],
+  "embedded_image_count": 10,
+  "texture_count": 10,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

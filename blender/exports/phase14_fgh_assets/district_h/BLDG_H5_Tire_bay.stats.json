@@ -1,0 +1,48 @@
+{
+  "asset_id": "BLDG_H5_Tire_bay",
+  "category": "district_h",
+  "path": "blender/exports/phase14_fgh_assets/district_h/BLDG_H5_Tire_bay.glb",
+  "dims_xyz_m": [
+    9.86,
+    6.68,
+    3.829
+  ],
+  "bounds_min": [
+    -4.93,
+    -3.73,
+    0.0
+  ],
+  "bounds_max": [
+    4.93,
+    2.95,
+    3.829
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/district_h/BLDG_H5_Tire_bay.glb",
+  "size_bytes": 668232,
+  "size_mb": 0.64,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 2820,
+  "total_verts": 5244,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "BLDG_H5_Tire_bay"
+  ],
+  "material_count": 6,
+  "material_names": [
+    "P14_FoundryConc",
+    "P14_OxideRed",
+    "P14_SteelDark",
+    "P14_WoodWarm",
+    "P14_WoodDark",
+    "P14_PaintRed"
+  ],
+  "embedded_image_count": 6,
+  "texture_count": 6,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

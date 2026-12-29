@@ -1,0 +1,49 @@
+{
+  "asset_id": "BLDG_G5_Splice_kiosk",
+  "category": "district_g",
+  "path": "blender/exports/phase14_fgh_assets/district_g/BLDG_G5_Splice_kiosk.glb",
+  "dims_xyz_m": [
+    9.86,
+    6.68,
+    4.067
+  ],
+  "bounds_min": [
+    -4.93,
+    -3.73,
+    0.0
+  ],
+  "bounds_max": [
+    4.93,
+    2.95,
+    4.067
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/district_g/BLDG_G5_Splice_kiosk.glb",
+  "size_bytes": 930120,
+  "size_mb": 0.89,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 3536,
+  "total_verts": 6916,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "BLDG_G5_Splice_kiosk"
+  ],
+  "material_count": 7,
+  "material_names": [
+    "P14_FoundryConc",
+    "P14_PlasterPeach",
+    "P14_CeramicBlue",
+    "P14_SteelDark",
+    "P14_SteelGalv",
+    "P14_WoodWarm",
+    "P14_WoodDark"
+  ],
+  "embedded_image_count": 9,
+  "texture_count": 9,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

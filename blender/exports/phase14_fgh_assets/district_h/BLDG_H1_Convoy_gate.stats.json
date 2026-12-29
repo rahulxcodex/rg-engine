@@ -1,0 +1,51 @@
+{
+  "asset_id": "BLDG_H1_Convoy_gate",
+  "category": "district_h",
+  "path": "blender/exports/phase14_fgh_assets/district_h/BLDG_H1_Convoy_gate.glb",
+  "dims_xyz_m": [
+    14.8,
+    10.2,
+    6.435
+  ],
+  "bounds_min": [
+    -7.4,
+    -5.1,
+    0.0
+  ],
+  "bounds_max": [
+    7.4,
+    5.1,
+    6.435
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/district_h/BLDG_H1_Convoy_gate.glb",
+  "size_bytes": 1838572,
+  "size_mb": 1.75,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 3828,
+  "total_verts": 7236,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "BLDG_H1_Convoy_gate"
+  ],
+  "material_count": 9,
+  "material_names": [
+    "P14_FoundryConc",
+    "P14_OxideRed",
+    "P14_SteelDark",
+    "P14_SteelGalv",
+    "P14_PaintRed",
+    "P14_SafetyYellow",
+    "P14_EmitSodium",
+    "P14_Decal_H1Convoy",
+    "P14_CreamFelt"
+  ],
+  "embedded_image_count": 10,
+  "texture_count": 10,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

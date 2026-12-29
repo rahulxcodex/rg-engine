@@ -1,0 +1,47 @@
+{
+  "asset_id": "PROP_H_R04_Inspection_Drum",
+  "category": "district_h",
+  "path": "blender/exports/phase14_fgh_assets/district_h/PROP_H_R04_Inspection_Drum.glb",
+  "dims_xyz_m": [
+    1.47,
+    0.809,
+    1.097
+  ],
+  "bounds_min": [
+    -0.58,
+    -0.38,
+    0.0
+  ],
+  "bounds_max": [
+    0.89,
+    0.429,
+    1.097
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/district_h/PROP_H_R04_Inspection_Drum.glb",
+  "size_bytes": 25456,
+  "size_mb": 0.02,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 332,
+  "total_verts": 576,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_H_R04_Inspection_Drum"
+  ],
+  "material_count": 5,
+  "material_names": [
+    "P14_SteelDark",
+    "P14_SteelGalv",
+    "P14_WoodWarm",
+    "P14_PaintRed",
+    "P14_CreamFelt"
+  ],
+  "embedded_image_count": 0,
+  "texture_count": 0,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

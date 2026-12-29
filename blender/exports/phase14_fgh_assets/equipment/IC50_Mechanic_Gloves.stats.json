@@ -1,0 +1,44 @@
+{
+  "asset_id": "IC50_Mechanic_Gloves",
+  "category": "equipment",
+  "path": "blender/exports/phase14_fgh_assets/equipment/IC50_Mechanic_Gloves.glb",
+  "dims_xyz_m": [
+    0.325,
+    0.262,
+    0.05
+  ],
+  "bounds_min": [
+    -0.162,
+    -0.132,
+    0.0
+  ],
+  "bounds_max": [
+    0.162,
+    0.129,
+    0.05
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/equipment/IC50_Mechanic_Gloves.glb",
+  "size_bytes": 43652,
+  "size_mb": 0.04,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 624,
+  "total_verts": 1176,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "IC50_Mechanic_Gloves"
+  ],
+  "material_count": 2,
+  "material_names": [
+    "P14_SteelGalv",
+    "P14_WoodDark"
+  ],
+  "embedded_image_count": 0,
+  "texture_count": 0,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

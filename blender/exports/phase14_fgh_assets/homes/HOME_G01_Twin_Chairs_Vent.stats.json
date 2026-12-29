@@ -1,0 +1,49 @@
+{
+  "asset_id": "HOME_G01_Twin_Chairs_Vent",
+  "category": "homes",
+  "path": "blender/exports/phase14_fgh_assets/homes/HOME_G01_Twin_Chairs_Vent.glb",
+  "dims_xyz_m": [
+    7.08,
+    6.4,
+    5.14
+  ],
+  "bounds_min": [
+    -3.54,
+    -3.2,
+    0.0
+  ],
+  "bounds_max": [
+    3.54,
+    3.2,
+    5.14
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/homes/HOME_G01_Twin_Chairs_Vent.glb",
+  "size_bytes": 934436,
+  "size_mb": 0.89,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 3276,
+  "total_verts": 7098,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "HOME_G01_Twin_Chairs_Vent"
+  ],
+  "material_count": 7,
+  "material_names": [
+    "P14_FoundryConc",
+    "P14_PlasterPeach",
+    "P14_CeramicBlue",
+    "P14_SteelDark",
+    "P14_SteelGalv",
+    "P14_WoodWarm",
+    "P14_GlassClear"
+  ],
+  "embedded_image_count": 9,
+  "texture_count": 9,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

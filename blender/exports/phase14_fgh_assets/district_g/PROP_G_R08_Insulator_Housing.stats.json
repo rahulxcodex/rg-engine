@@ -1,0 +1,45 @@
+{
+  "asset_id": "PROP_G_R08_Insulator_Housing",
+  "category": "district_g",
+  "path": "blender/exports/phase14_fgh_assets/district_g/PROP_G_R08_Insulator_Housing.glb",
+  "dims_xyz_m": [
+    0.58,
+    0.29,
+    0.56
+  ],
+  "bounds_min": [
+    -0.29,
+    -0.06,
+    0.0
+  ],
+  "bounds_max": [
+    0.29,
+    0.23,
+    0.56
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/district_g/PROP_G_R08_Insulator_Housing.glb",
+  "size_bytes": 209864,
+  "size_mb": 0.2,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 360,
+  "total_verts": 612,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_G_R08_Insulator_Housing"
+  ],
+  "material_count": 3,
+  "material_names": [
+    "P14_CeramicBlue",
+    "P14_SteelDark",
+    "P14_SteelGalv"
+  ],
+  "embedded_image_count": 3,
+  "texture_count": 3,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

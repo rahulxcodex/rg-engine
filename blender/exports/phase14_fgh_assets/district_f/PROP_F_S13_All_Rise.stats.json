@@ -1,0 +1,46 @@
+{
+  "asset_id": "PROP_F_S13_All_Rise",
+  "category": "district_f",
+  "path": "blender/exports/phase14_fgh_assets/district_f/PROP_F_S13_All_Rise.glb",
+  "dims_xyz_m": [
+    0.69,
+    0.26,
+    0.125
+  ],
+  "bounds_min": [
+    -0.33,
+    -0.13,
+    0.0
+  ],
+  "bounds_max": [
+    0.36,
+    0.13,
+    0.125
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/district_f/PROP_F_S13_All_Rise.glb",
+  "size_bytes": 44760,
+  "size_mb": 0.04,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 432,
+  "total_verts": 864,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_F_S13_All_Rise"
+  ],
+  "material_count": 4,
+  "material_names": [
+    "P14_Brass",
+    "P14_SteelDark",
+    "P14_Decal_F1Hooks",
+    "P14_CreamFelt"
+  ],
+  "embedded_image_count": 1,
+  "texture_count": 1,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

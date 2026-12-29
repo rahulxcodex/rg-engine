@@ -1,0 +1,49 @@
+{
+  "asset_id": "HOME_H05_Fallen_Press_Roller",
+  "category": "homes",
+  "path": "blender/exports/phase14_fgh_assets/homes/HOME_H05_Fallen_Press_Roller.glb",
+  "dims_xyz_m": [
+    7.08,
+    6.4,
+    5.14
+  ],
+  "bounds_min": [
+    -3.54,
+    -3.2,
+    0.0
+  ],
+  "bounds_max": [
+    3.54,
+    3.2,
+    5.14
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/homes/HOME_H05_Fallen_Press_Roller.glb",
+  "size_bytes": 686844,
+  "size_mb": 0.66,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 2716,
+  "total_verts": 5814,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "HOME_H05_Fallen_Press_Roller"
+  ],
+  "material_count": 7,
+  "material_names": [
+    "P14_FoundryConc",
+    "P14_OxideRed",
+    "P14_SteelDark",
+    "P14_SteelGalv",
+    "P14_WoodWarm",
+    "P14_PaintRed",
+    "P14_CreamFelt"
+  ],
+  "embedded_image_count": 6,
+  "texture_count": 6,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

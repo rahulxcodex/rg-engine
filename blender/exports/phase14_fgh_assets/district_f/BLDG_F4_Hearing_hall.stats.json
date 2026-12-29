@@ -1,0 +1,52 @@
+{
+  "asset_id": "BLDG_F4_Hearing_hall",
+  "category": "district_f",
+  "path": "blender/exports/phase14_fgh_assets/district_f/BLDG_F4_Hearing_hall.glb",
+  "dims_xyz_m": [
+    15.0,
+    12.4,
+    6.5
+  ],
+  "bounds_min": [
+    -7.5,
+    -6.0,
+    0.0
+  ],
+  "bounds_max": [
+    7.5,
+    6.4,
+    6.5
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/district_f/BLDG_F4_Hearing_hall.glb",
+  "size_bytes": 1215428,
+  "size_mb": 1.16,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 3840,
+  "total_verts": 8040,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "BLDG_F4_Hearing_hall"
+  ],
+  "material_count": 10,
+  "material_names": [
+    "P14_FoundryConc",
+    "P14_PlasterPlum",
+    "P14_PlasterCream",
+    "P14_VelvetCrimson",
+    "P14_Brass",
+    "P14_SteelDark",
+    "P14_WoodWarm",
+    "P14_WoodDark",
+    "P14_GlassClear",
+    "P14_Decal_F4B12"
+  ],
+  "embedded_image_count": 13,
+  "texture_count": 13,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

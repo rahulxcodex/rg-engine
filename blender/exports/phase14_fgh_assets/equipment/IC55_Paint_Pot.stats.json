@@ -1,0 +1,46 @@
+{
+  "asset_id": "IC55_Paint_Pot",
+  "category": "equipment",
+  "path": "blender/exports/phase14_fgh_assets/equipment/IC55_Paint_Pot.glb",
+  "dims_xyz_m": [
+    0.176,
+    0.156,
+    0.195
+  ],
+  "bounds_min": [
+    -0.088,
+    -0.078,
+    0.0
+  ],
+  "bounds_max": [
+    0.088,
+    0.078,
+    0.195
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/equipment/IC55_Paint_Pot.glb",
+  "size_bytes": 261380,
+  "size_mb": 0.25,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 516,
+  "total_verts": 836,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "IC55_Paint_Pot"
+  ],
+  "material_count": 4,
+  "material_names": [
+    "P14_SteelDark",
+    "P14_SteelGalv",
+    "P14_PaintRed",
+    "P14_PressedPaper"
+  ],
+  "embedded_image_count": 3,
+  "texture_count": 3,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

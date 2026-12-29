@@ -1,0 +1,778 @@
+[
+  {
+    "asset_id": "BLDG_H1_Convoy_gate",
+    "category": "district_h",
+    "path": "blender/exports/phase14_fgh_assets/district_h/BLDG_H1_Convoy_gate.glb",
+    "dims_xyz_m": [
+      14.8,
+      10.2,
+      6.435
+    ],
+    "bounds_min": [
+      -7.4,
+      -5.1,
+      0.0
+    ],
+    "bounds_max": [
+      7.4,
+      5.1,
+      6.435
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/district_h/BLDG_H1_Convoy_gate.glb",
+    "size_bytes": 1838572,
+    "size_mb": 1.75,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 3828,
+    "total_verts": 7236,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "BLDG_H1_Convoy_gate"
+    ],
+    "material_count": 9,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_OxideRed",
+      "P14_SteelDark",
+      "P14_SteelGalv",
+      "P14_PaintRed",
+      "P14_SafetyYellow",
+      "P14_EmitSodium",
+      "P14_Decal_H1Convoy",
+      "P14_CreamFelt"
+    ],
+    "embedded_image_count": 10,
+    "texture_count": 10,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "BLDG_H2_Paper_press",
+    "category": "district_h",
+    "path": "blender/exports/phase14_fgh_assets/district_h/BLDG_H2_Paper_press.glb",
+    "dims_xyz_m": [
+      13.2,
+      9.6,
+      5.07
+    ],
+    "bounds_min": [
+      -6.6,
+      -4.8,
+      0.0
+    ],
+    "bounds_max": [
+      6.6,
+      4.8,
+      5.07
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/district_h/BLDG_H2_Paper_press.glb",
+    "size_bytes": 853504,
+    "size_mb": 0.81,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 2068,
+    "total_verts": 3748,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "BLDG_H2_Paper_press"
+    ],
+    "material_count": 7,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_OxideRed",
+      "P14_SteelDark",
+      "P14_SteelGalv",
+      "P14_PressedPaper",
+      "P14_PaintRed",
+      "P14_Decal_H2Press"
+    ],
+    "embedded_image_count": 10,
+    "texture_count": 10,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "BLDG_H3_Casting_floor",
+    "category": "district_h",
+    "path": "blender/exports/phase14_fgh_assets/district_h/BLDG_H3_Casting_floor.glb",
+    "dims_xyz_m": [
+      16.4,
+      11.6,
+      7.32
+    ],
+    "bounds_min": [
+      -8.2,
+      -5.8,
+      0.0
+    ],
+    "bounds_max": [
+      8.2,
+      5.8,
+      7.32
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/district_h/BLDG_H3_Casting_floor.glb",
+    "size_bytes": 2293944,
+    "size_mb": 2.19,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 2588,
+    "total_verts": 5488,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "BLDG_H3_Casting_floor"
+    ],
+    "material_count": 7,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_OxideRed",
+      "P14_SteelDark",
+      "P14_SteelGalv",
+      "P14_FoundrySlag",
+      "P14_SafetyYellow",
+      "P14_EmitSlag"
+    ],
+    "embedded_image_count": 12,
+    "texture_count": 12,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "BLDG_H4_Coil_store",
+    "category": "district_h",
+    "path": "blender/exports/phase14_fgh_assets/district_h/BLDG_H4_Coil_store.glb",
+    "dims_xyz_m": [
+      13.0,
+      8.8,
+      5.0
+    ],
+    "bounds_min": [
+      -6.5,
+      -4.4,
+      0.0
+    ],
+    "bounds_max": [
+      6.5,
+      4.4,
+      5.0
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/district_h/BLDG_H4_Coil_store.glb",
+    "size_bytes": 1567604,
+    "size_mb": 1.49,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 2664,
+    "total_verts": 4512,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "BLDG_H4_Coil_store"
+    ],
+    "material_count": 8,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_SteelDark",
+      "P14_SteelGalv",
+      "P14_CopperWinding",
+      "P14_PaintRed",
+      "P14_SafetyYellow",
+      "P14_EmitAmber",
+      "P14_Decal_H4Voltage"
+    ],
+    "embedded_image_count": 10,
+    "texture_count": 10,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "BLDG_H5_Tire_bay",
+    "category": "district_h",
+    "path": "blender/exports/phase14_fgh_assets/district_h/BLDG_H5_Tire_bay.glb",
+    "dims_xyz_m": [
+      9.86,
+      6.68,
+      3.829
+    ],
+    "bounds_min": [
+      -4.93,
+      -3.73,
+      0.0
+    ],
+    "bounds_max": [
+      4.93,
+      2.95,
+      3.829
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/district_h/BLDG_H5_Tire_bay.glb",
+    "size_bytes": 668232,
+    "size_mb": 0.64,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 2820,
+    "total_verts": 5244,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "BLDG_H5_Tire_bay"
+    ],
+    "material_count": 6,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_OxideRed",
+      "P14_SteelDark",
+      "P14_WoodWarm",
+      "P14_WoodDark",
+      "P14_PaintRed"
+    ],
+    "embedded_image_count": 6,
+    "texture_count": 6,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "HOME_H01_Signed_Wages_Iron",
+    "category": "homes",
+    "path": "blender/exports/phase14_fgh_assets/homes/HOME_H01_Signed_Wages_Iron.glb",
+    "dims_xyz_m": [
+      7.08,
+      6.4,
+      5.14
+    ],
+    "bounds_min": [
+      -3.54,
+      -3.2,
+      0.0
+    ],
+    "bounds_max": [
+      3.54,
+      3.2,
+      5.14
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/homes/HOME_H01_Signed_Wages_Iron.glb",
+    "size_bytes": 715568,
+    "size_mb": 0.68,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 3060,
+    "total_verts": 6618,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_H01_Signed_Wages_Iron"
+    ],
+    "material_count": 8,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_OxideRed",
+      "P14_SteelDark",
+      "P14_SteelGalv",
+      "P14_WoodWarm",
+      "P14_WoodDark",
+      "P14_PaintRed",
+      "P14_CreamFelt"
+    ],
+    "embedded_image_count": 6,
+    "texture_count": 6,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "HOME_H02_Paper_Cranes_Trail",
+    "category": "homes",
+    "path": "blender/exports/phase14_fgh_assets/homes/HOME_H02_Paper_Cranes_Trail.glb",
+    "dims_xyz_m": [
+      7.08,
+      6.4,
+      5.14
+    ],
+    "bounds_min": [
+      -3.54,
+      -3.2,
+      0.0
+    ],
+    "bounds_max": [
+      3.54,
+      3.2,
+      5.14
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/homes/HOME_H02_Paper_Cranes_Trail.glb",
+    "size_bytes": 682120,
+    "size_mb": 0.65,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 2632,
+    "total_verts": 5682,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_H02_Paper_Cranes_Trail"
+    ],
+    "material_count": 7,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_OxideRed",
+      "P14_SteelDark",
+      "P14_SteelGalv",
+      "P14_WoodWarm",
+      "P14_PaintRed",
+      "P14_CreamFelt"
+    ],
+    "embedded_image_count": 6,
+    "texture_count": 6,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "HOME_H03_Postcard_Map_Wall",
+    "category": "homes",
+    "path": "blender/exports/phase14_fgh_assets/homes/HOME_H03_Postcard_Map_Wall.glb",
+    "dims_xyz_m": [
+      7.08,
+      6.4,
+      5.14
+    ],
+    "bounds_min": [
+      -3.54,
+      -3.2,
+      0.0
+    ],
+    "bounds_max": [
+      3.54,
+      3.2,
+      5.14
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/homes/HOME_H03_Postcard_Map_Wall.glb",
+    "size_bytes": 686384,
+    "size_mb": 0.65,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 2676,
+    "total_verts": 5778,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_H03_Postcard_Map_Wall"
+    ],
+    "material_count": 8,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_OxideRed",
+      "P14_SteelDark",
+      "P14_SteelGalv",
+      "P14_WoodWarm",
+      "P14_WoodDark",
+      "P14_PaintRed",
+      "P14_CreamFelt"
+    ],
+    "embedded_image_count": 6,
+    "texture_count": 6,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "HOME_H04_Spare_Battery_Lamp",
+    "category": "homes",
+    "path": "blender/exports/phase14_fgh_assets/homes/HOME_H04_Spare_Battery_Lamp.glb",
+    "dims_xyz_m": [
+      7.08,
+      6.4,
+      5.14
+    ],
+    "bounds_min": [
+      -3.54,
+      -3.2,
+      0.0
+    ],
+    "bounds_max": [
+      3.54,
+      3.2,
+      5.14
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/homes/HOME_H04_Spare_Battery_Lamp.glb",
+    "size_bytes": 1802264,
+    "size_mb": 1.72,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 3060,
+    "total_verts": 6594,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_H04_Spare_Battery_Lamp"
+    ],
+    "material_count": 8,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_OxideRed",
+      "P14_SteelDark",
+      "P14_SteelGalv",
+      "P14_WoodWarm",
+      "P14_WoodDark",
+      "P14_PaintRed",
+      "P14_EmitSodium"
+    ],
+    "embedded_image_count": 9,
+    "texture_count": 9,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "HOME_H05_Fallen_Press_Roller",
+    "category": "homes",
+    "path": "blender/exports/phase14_fgh_assets/homes/HOME_H05_Fallen_Press_Roller.glb",
+    "dims_xyz_m": [
+      7.08,
+      6.4,
+      5.14
+    ],
+    "bounds_min": [
+      -3.54,
+      -3.2,
+      0.0
+    ],
+    "bounds_max": [
+      3.54,
+      3.2,
+      5.14
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/homes/HOME_H05_Fallen_Press_Roller.glb",
+    "size_bytes": 686844,
+    "size_mb": 0.66,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 2716,
+    "total_verts": 5814,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_H05_Fallen_Press_Roller"
+    ],
+    "material_count": 7,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_OxideRed",
+      "P14_SteelDark",
+      "P14_SteelGalv",
+      "P14_WoodWarm",
+      "P14_PaintRed",
+      "P14_CreamFelt"
+    ],
+    "embedded_image_count": 6,
+    "texture_count": 6,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "HOME_H06_Ash_Boot_Prints",
+    "category": "homes",
+    "path": "blender/exports/phase14_fgh_assets/homes/HOME_H06_Ash_Boot_Prints.glb",
+    "dims_xyz_m": [
+      7.08,
+      6.4,
+      5.14
+    ],
+    "bounds_min": [
+      -3.54,
+      -3.2,
+      0.0
+    ],
+    "bounds_max": [
+      3.54,
+      3.2,
+      5.14
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/homes/HOME_H06_Ash_Boot_Prints.glb",
+    "size_bytes": 681168,
+    "size_mb": 0.65,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 2632,
+    "total_verts": 5682,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_H06_Ash_Boot_Prints"
+    ],
+    "material_count": 6,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_OxideRed",
+      "P14_SteelDark",
+      "P14_SteelGalv",
+      "P14_WoodWarm",
+      "P14_PaintRed"
+    ],
+    "embedded_image_count": 6,
+    "texture_count": 6,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "PROP_H_S09_Copper_Saints",
+    "category": "district_h",
+    "path": "blender/exports/phase14_fgh_assets/district_h/PROP_H_S09_Copper_Saints.glb",
+    "dims_xyz_m": [
+      0.837,
+      0.71,
+      0.285
+    ],
+    "bounds_min": [
+      -0.43,
+      -0.12,
+      0.0
+    ],
+    "bounds_max": [
+      0.407,
+      0.59,
+      0.285
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/district_h/PROP_H_S09_Copper_Saints.glb",
+    "size_bytes": 139684,
+    "size_mb": 0.13,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 708,
+    "total_verts": 1220,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "PROP_H_S09_Copper_Saints"
+    ],
+    "material_count": 3,
+    "material_names": [
+      "P14_CopperWinding",
+      "P14_WoodWarm",
+      "P14_WoodDark"
+    ],
+    "embedded_image_count": 3,
+    "texture_count": 3,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "PROP_H_S10_Night_Wages",
+    "category": "district_h",
+    "path": "blender/exports/phase14_fgh_assets/district_h/PROP_H_S10_Night_Wages.glb",
+    "dims_xyz_m": [
+      1.391,
+      0.38,
+      0.216
+    ],
+    "bounds_min": [
+      -0.7,
+      -0.19,
+      0.0
+    ],
+    "bounds_max": [
+      0.691,
+      0.19,
+      0.216
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/district_h/PROP_H_S10_Night_Wages.glb",
+    "size_bytes": 50736,
+    "size_mb": 0.05,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 628,
+    "total_verts": 1368,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "PROP_H_S10_Night_Wages"
+    ],
+    "material_count": 3,
+    "material_names": [
+      "P14_SteelGalv",
+      "P14_WoodDark",
+      "P14_CreamFelt"
+    ],
+    "embedded_image_count": 0,
+    "texture_count": 0,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "PROP_H_R04_Inspection_Drum",
+    "category": "district_h",
+    "path": "blender/exports/phase14_fgh_assets/district_h/PROP_H_R04_Inspection_Drum.glb",
+    "dims_xyz_m": [
+      1.47,
+      0.809,
+      1.097
+    ],
+    "bounds_min": [
+      -0.58,
+      -0.38,
+      0.0
+    ],
+    "bounds_max": [
+      0.89,
+      0.429,
+      1.097
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/district_h/PROP_H_R04_Inspection_Drum.glb",
+    "size_bytes": 25456,
+    "size_mb": 0.02,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 332,
+    "total_verts": 576,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "PROP_H_R04_Inspection_Drum"
+    ],
+    "material_count": 5,
+    "material_names": [
+      "P14_SteelDark",
+      "P14_SteelGalv",
+      "P14_WoodWarm",
+      "P14_PaintRed",
+      "P14_CreamFelt"
+    ],
+    "embedded_image_count": 0,
+    "texture_count": 0,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "PROP_H_B06_Casting_Floor_Arena_Rig",
+    "category": "district_h",
+    "path": "blender/exports/phase14_fgh_assets/district_h/PROP_H_B06_Casting_Floor_Arena_Rig.glb",
+    "dims_xyz_m": [
+      12.8,
+      8.6,
+      4.94
+    ],
+    "bounds_min": [
+      -6.4,
+      -4.3,
+      0.0
+    ],
+    "bounds_max": [
+      6.4,
+      4.3,
+      4.94
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/district_h/PROP_H_B06_Casting_Floor_Arena_Rig.glb",
+    "size_bytes": 527468,
+    "size_mb": 0.5,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 672,
+    "total_verts": 1248,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "PROP_H_B06_Casting_Floor_Arena_Rig"
+    ],
+    "material_count": 6,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_OxideRed",
+      "P14_SteelDark",
+      "P14_SteelGalv",
+      "P14_SafetyYellow",
+      "P14_SteamSheet"
+    ],
+    "embedded_image_count": 6,
+    "texture_count": 6,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "PROP_H_Industrial_Lane_Underpass_Kit",
+    "category": "district_h",
+    "path": "blender/exports/phase14_fgh_assets/district_h/PROP_H_Industrial_Lane_Underpass_Kit.glb",
+    "dims_xyz_m": [
+      15.4,
+      7.527,
+      5.884
+    ],
+    "bounds_min": [
+      -7.7,
+      -3.6,
+      0.0
+    ],
+    "bounds_max": [
+      7.7,
+      3.927,
+      5.884
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/district_h/PROP_H_Industrial_Lane_Underpass_Kit.glb",
+    "size_bytes": 1583940,
+    "size_mb": 1.51,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 836,
+    "total_verts": 1488,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "PROP_H_Industrial_Lane_Underpass_Kit"
+    ],
+    "material_count": 6,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_SteelDark",
+      "P14_SteelGalv",
+      "P14_PressedPaper",
+      "P14_SafetyYellow",
+      "P14_EmitSodium"
+    ],
+    "embedded_image_count": 9,
+    "texture_count": 9,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  }
+]

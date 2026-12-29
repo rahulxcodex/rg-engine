@@ -1,0 +1,48 @@
+{
+  "asset_id": "PROP_H_Industrial_Lane_Underpass_Kit",
+  "category": "district_h",
+  "path": "blender/exports/phase14_fgh_assets/district_h/PROP_H_Industrial_Lane_Underpass_Kit.glb",
+  "dims_xyz_m": [
+    15.4,
+    7.527,
+    5.884
+  ],
+  "bounds_min": [
+    -7.7,
+    -3.6,
+    0.0
+  ],
+  "bounds_max": [
+    7.7,
+    3.927,
+    5.884
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/district_h/PROP_H_Industrial_Lane_Underpass_Kit.glb",
+  "size_bytes": 1583940,
+  "size_mb": 1.51,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 836,
+  "total_verts": 1488,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_H_Industrial_Lane_Underpass_Kit"
+  ],
+  "material_count": 6,
+  "material_names": [
+    "P14_FoundryConc",
+    "P14_SteelDark",
+    "P14_SteelGalv",
+    "P14_PressedPaper",
+    "P14_SafetyYellow",
+    "P14_EmitSodium"
+  ],
+  "embedded_image_count": 9,
+  "texture_count": 9,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

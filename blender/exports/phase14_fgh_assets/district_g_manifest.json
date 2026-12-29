@@ -1,0 +1,739 @@
+[
+  {
+    "asset_id": "BLDG_G1_Exchange_lift",
+    "category": "district_g",
+    "path": "blender/exports/phase14_fgh_assets/district_g/BLDG_G1_Exchange_lift.glb",
+    "dims_xyz_m": [
+      10.2,
+      8.8,
+      8.5
+    ],
+    "bounds_min": [
+      -5.1,
+      -4.4,
+      0.0
+    ],
+    "bounds_max": [
+      5.1,
+      4.4,
+      8.5
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/district_g/BLDG_G1_Exchange_lift.glb",
+    "size_bytes": 1551308,
+    "size_mb": 1.48,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 3636,
+    "total_verts": 7076,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "BLDG_G1_Exchange_lift"
+    ],
+    "material_count": 5,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_SteelDark",
+      "P14_SteelGalv",
+      "P14_Brass",
+      "P14_EmitAmber"
+    ],
+    "embedded_image_count": 6,
+    "texture_count": 6,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "BLDG_G2_Phone_bank",
+    "category": "district_g",
+    "path": "blender/exports/phase14_fgh_assets/district_g/BLDG_G2_Phone_bank.glb",
+    "dims_xyz_m": [
+      12.1,
+      8.63,
+      4.8
+    ],
+    "bounds_min": [
+      -6.05,
+      -4.3,
+      0.0
+    ],
+    "bounds_max": [
+      6.05,
+      4.33,
+      4.8
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/district_g/BLDG_G2_Phone_bank.glb",
+    "size_bytes": 2225232,
+    "size_mb": 2.12,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 2152,
+    "total_verts": 4248,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "BLDG_G2_Phone_bank"
+    ],
+    "material_count": 12,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_PlasterPeach",
+      "P14_PlasterCream",
+      "P14_CeramicBlue",
+      "P14_SteelDark",
+      "P14_WoodWarm",
+      "P14_WoodDark",
+      "P14_Brass",
+      "P14_GlassClear",
+      "P14_EmitAmber",
+      "P14_Decal_G2Patch",
+      "P14_CreamFelt"
+    ],
+    "embedded_image_count": 16,
+    "texture_count": 16,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "BLDG_G3_Balcony_flats",
+    "category": "district_g",
+    "path": "blender/exports/phase14_fgh_assets/district_g/BLDG_G3_Balcony_flats.glb",
+    "dims_xyz_m": [
+      14.016,
+      8.6,
+      7.384
+    ],
+    "bounds_min": [
+      -6.5,
+      -4.3,
+      0.0
+    ],
+    "bounds_max": [
+      7.516,
+      4.3,
+      7.384
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/district_g/BLDG_G3_Balcony_flats.glb",
+    "size_bytes": 1371476,
+    "size_mb": 1.31,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 7760,
+    "total_verts": 16456,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "BLDG_G3_Balcony_flats"
+    ],
+    "material_count": 9,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_PlasterPeach",
+      "P14_PlasterCream",
+      "P14_SteelDark",
+      "P14_WoodDark",
+      "P14_GlassClear",
+      "P14_Decal_G3Bell",
+      "P14_CreamFelt",
+      "P14_SafetyYellow"
+    ],
+    "embedded_image_count": 10,
+    "texture_count": 10,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "BLDG_G4_Relay_tenement",
+    "category": "district_g",
+    "path": "blender/exports/phase14_fgh_assets/district_g/BLDG_G4_Relay_tenement.glb",
+    "dims_xyz_m": [
+      12.292,
+      7.8,
+      6.4
+    ],
+    "bounds_min": [
+      -6.492,
+      -3.9,
+      0.0
+    ],
+    "bounds_max": [
+      5.8,
+      3.9,
+      6.4
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/district_g/BLDG_G4_Relay_tenement.glb",
+    "size_bytes": 1429500,
+    "size_mb": 1.36,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 6160,
+    "total_verts": 13044,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "BLDG_G4_Relay_tenement"
+    ],
+    "material_count": 7,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_PlasterPeach",
+      "P14_PlasterCream",
+      "P14_CeramicBlue",
+      "P14_SteelDark",
+      "P14_WoodDark",
+      "P14_GlassClear"
+    ],
+    "embedded_image_count": 12,
+    "texture_count": 12,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "BLDG_G5_Splice_kiosk",
+    "category": "district_g",
+    "path": "blender/exports/phase14_fgh_assets/district_g/BLDG_G5_Splice_kiosk.glb",
+    "dims_xyz_m": [
+      9.86,
+      6.68,
+      4.067
+    ],
+    "bounds_min": [
+      -4.93,
+      -3.73,
+      0.0
+    ],
+    "bounds_max": [
+      4.93,
+      2.95,
+      4.067
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/district_g/BLDG_G5_Splice_kiosk.glb",
+    "size_bytes": 930120,
+    "size_mb": 0.89,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 3536,
+    "total_verts": 6916,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "BLDG_G5_Splice_kiosk"
+    ],
+    "material_count": 7,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_PlasterPeach",
+      "P14_CeramicBlue",
+      "P14_SteelDark",
+      "P14_SteelGalv",
+      "P14_WoodWarm",
+      "P14_WoodDark"
+    ],
+    "embedded_image_count": 9,
+    "texture_count": 9,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "HOME_G01_Twin_Chairs_Vent",
+    "category": "homes",
+    "path": "blender/exports/phase14_fgh_assets/homes/HOME_G01_Twin_Chairs_Vent.glb",
+    "dims_xyz_m": [
+      7.08,
+      6.4,
+      5.14
+    ],
+    "bounds_min": [
+      -3.54,
+      -3.2,
+      0.0
+    ],
+    "bounds_max": [
+      3.54,
+      3.2,
+      5.14
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/homes/HOME_G01_Twin_Chairs_Vent.glb",
+    "size_bytes": 934436,
+    "size_mb": 0.89,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 3276,
+    "total_verts": 7098,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_G01_Twin_Chairs_Vent"
+    ],
+    "material_count": 7,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_PlasterPeach",
+      "P14_CeramicBlue",
+      "P14_SteelDark",
+      "P14_SteelGalv",
+      "P14_WoodWarm",
+      "P14_GlassClear"
+    ],
+    "embedded_image_count": 9,
+    "texture_count": 9,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "HOME_G02_Cable_Offcut_Coasters",
+    "category": "homes",
+    "path": "blender/exports/phase14_fgh_assets/homes/HOME_G02_Cable_Offcut_Coasters.glb",
+    "dims_xyz_m": [
+      7.08,
+      6.4,
+      5.14
+    ],
+    "bounds_min": [
+      -3.54,
+      -3.2,
+      0.0
+    ],
+    "bounds_max": [
+      3.54,
+      3.2,
+      5.14
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/homes/HOME_G02_Cable_Offcut_Coasters.glb",
+    "size_bytes": 923716,
+    "size_mb": 0.88,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 3164,
+    "total_verts": 6754,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_G02_Cable_Offcut_Coasters"
+    ],
+    "material_count": 8,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_PlasterPeach",
+      "P14_CeramicBlue",
+      "P14_SteelDark",
+      "P14_SteelGalv",
+      "P14_WoodWarm",
+      "P14_WoodDark",
+      "P14_GlassClear"
+    ],
+    "embedded_image_count": 9,
+    "texture_count": 9,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "HOME_G03_Slippers_Call_Wedge",
+    "category": "homes",
+    "path": "blender/exports/phase14_fgh_assets/homes/HOME_G03_Slippers_Call_Wedge.glb",
+    "dims_xyz_m": [
+      7.08,
+      6.4,
+      5.14
+    ],
+    "bounds_min": [
+      -3.54,
+      -3.2,
+      0.0
+    ],
+    "bounds_max": [
+      3.54,
+      3.2,
+      5.14
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/homes/HOME_G03_Slippers_Call_Wedge.glb",
+    "size_bytes": 916320,
+    "size_mb": 0.87,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 3012,
+    "total_verts": 6522,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_G03_Slippers_Call_Wedge"
+    ],
+    "material_count": 9,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_PlasterPeach",
+      "P14_CeramicBlue",
+      "P14_SteelDark",
+      "P14_SteelGalv",
+      "P14_WoodWarm",
+      "P14_GlassClear",
+      "P14_CreamFelt",
+      "P14_SafetyYellow"
+    ],
+    "embedded_image_count": 9,
+    "texture_count": 9,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "HOME_G04_Cup_String_Phone",
+    "category": "homes",
+    "path": "blender/exports/phase14_fgh_assets/homes/HOME_G04_Cup_String_Phone.glb",
+    "dims_xyz_m": [
+      7.08,
+      6.4,
+      5.14
+    ],
+    "bounds_min": [
+      -3.54,
+      -3.2,
+      0.0
+    ],
+    "bounds_max": [
+      3.54,
+      3.2,
+      5.14
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/homes/HOME_G04_Cup_String_Phone.glb",
+    "size_bytes": 908912,
+    "size_mb": 0.87,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 2944,
+    "total_verts": 6274,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_G04_Cup_String_Phone"
+    ],
+    "material_count": 10,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_PlasterPeach",
+      "P14_CeramicBlue",
+      "P14_SteelDark",
+      "P14_SteelGalv",
+      "P14_WoodWarm",
+      "P14_WoodDark",
+      "P14_GlassClear",
+      "P14_CreamFelt",
+      "P14_SafetyYellow"
+    ],
+    "embedded_image_count": 9,
+    "texture_count": 9,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "HOME_G05_Roof_Glazing_Tomatoes",
+    "category": "homes",
+    "path": "blender/exports/phase14_fgh_assets/homes/HOME_G05_Roof_Glazing_Tomatoes.glb",
+    "dims_xyz_m": [
+      7.08,
+      6.4,
+      5.14
+    ],
+    "bounds_min": [
+      -3.54,
+      -3.2,
+      0.0
+    ],
+    "bounds_max": [
+      3.54,
+      3.2,
+      5.14
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/homes/HOME_G05_Roof_Glazing_Tomatoes.glb",
+    "size_bytes": 892732,
+    "size_mb": 0.85,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 2760,
+    "total_verts": 5862,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_G05_Roof_Glazing_Tomatoes"
+    ],
+    "material_count": 8,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_PlasterPeach",
+      "P14_CeramicBlue",
+      "P14_SteelDark",
+      "P14_SteelGalv",
+      "P14_WoodWarm",
+      "P14_PaintRed",
+      "P14_GlassClear"
+    ],
+    "embedded_image_count": 9,
+    "texture_count": 9,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "HOME_G06_Scorched_Press_Card",
+    "category": "homes",
+    "path": "blender/exports/phase14_fgh_assets/homes/HOME_G06_Scorched_Press_Card.glb",
+    "dims_xyz_m": [
+      7.08,
+      6.4,
+      5.14
+    ],
+    "bounds_min": [
+      -3.54,
+      -3.2,
+      0.0
+    ],
+    "bounds_max": [
+      3.54,
+      3.2,
+      5.14
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/homes/HOME_G06_Scorched_Press_Card.glb",
+    "size_bytes": 915396,
+    "size_mb": 0.87,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 3016,
+    "total_verts": 6522,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_G06_Scorched_Press_Card"
+    ],
+    "material_count": 8,
+    "material_names": [
+      "P14_FoundryConc",
+      "P14_PlasterPeach",
+      "P14_CeramicBlue",
+      "P14_SteelDark",
+      "P14_SteelGalv",
+      "P14_WoodWarm",
+      "P14_WoodDark",
+      "P14_GlassClear"
+    ],
+    "embedded_image_count": 9,
+    "texture_count": 9,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "PROP_G_S11_Wrong_Number",
+    "category": "district_g",
+    "path": "blender/exports/phase14_fgh_assets/district_g/PROP_G_S11_Wrong_Number.glb",
+    "dims_xyz_m": [
+      2.14,
+      0.32,
+      0.43
+    ],
+    "bounds_min": [
+      -1.0,
+      -0.16,
+      0.0
+    ],
+    "bounds_max": [
+      1.14,
+      0.16,
+      0.43
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/district_g/PROP_G_S11_Wrong_Number.glb",
+    "size_bytes": 1131860,
+    "size_mb": 1.08,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 680,
+    "total_verts": 1128,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "PROP_G_S11_Wrong_Number"
+    ],
+    "material_count": 4,
+    "material_names": [
+      "P14_SteelDark",
+      "P14_WoodWarm",
+      "P14_Brass",
+      "P14_EmitGreen"
+    ],
+    "embedded_image_count": 3,
+    "texture_count": 3,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "PROP_G_S12_Wall_Between_Us",
+    "category": "district_g",
+    "path": "blender/exports/phase14_fgh_assets/district_g/PROP_G_S12_Wall_Between_Us.glb",
+    "dims_xyz_m": [
+      2.84,
+      2.38,
+      2.45
+    ],
+    "bounds_min": [
+      -1.42,
+      -1.19,
+      0.0
+    ],
+    "bounds_max": [
+      1.42,
+      1.19,
+      2.45
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/district_g/PROP_G_S12_Wall_Between_Us.glb",
+    "size_bytes": 381784,
+    "size_mb": 0.36,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 1292,
+    "total_verts": 2556,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "PROP_G_S12_Wall_Between_Us"
+    ],
+    "material_count": 7,
+    "material_names": [
+      "P14_PlasterPeach",
+      "P14_SteelDark",
+      "P14_SteelGalv",
+      "P14_WoodWarm",
+      "P14_WoodDark",
+      "P14_Brass",
+      "P14_CreamFelt"
+    ],
+    "embedded_image_count": 3,
+    "texture_count": 3,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "PROP_G_R08_Insulator_Housing",
+    "category": "district_g",
+    "path": "blender/exports/phase14_fgh_assets/district_g/PROP_G_R08_Insulator_Housing.glb",
+    "dims_xyz_m": [
+      0.58,
+      0.29,
+      0.56
+    ],
+    "bounds_min": [
+      -0.29,
+      -0.06,
+      0.0
+    ],
+    "bounds_max": [
+      0.29,
+      0.23,
+      0.56
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/district_g/PROP_G_R08_Insulator_Housing.glb",
+    "size_bytes": 209864,
+    "size_mb": 0.2,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 360,
+    "total_verts": 612,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "PROP_G_R08_Insulator_Housing"
+    ],
+    "material_count": 3,
+    "material_names": [
+      "P14_CeramicBlue",
+      "P14_SteelDark",
+      "P14_SteelGalv"
+    ],
+    "embedded_image_count": 3,
+    "texture_count": 3,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "PROP_G_Figure_Eight_Balcony_Truss",
+    "category": "district_g",
+    "path": "blender/exports/phase14_fgh_assets/district_g/PROP_G_Figure_Eight_Balcony_Truss.glb",
+    "dims_xyz_m": [
+      21.353,
+      8.968,
+      10.977
+    ],
+    "bounds_min": [
+      -10.677,
+      -4.484,
+      0.0
+    ],
+    "bounds_max": [
+      10.677,
+      4.484,
+      10.977
+    ],
+    "file_path": "blender/exports/phase14_fgh_assets/district_g/PROP_G_Figure_Eight_Balcony_Truss.glb",
+    "size_bytes": 548964,
+    "size_mb": 0.52,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 5696,
+    "total_verts": 10208,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "PROP_G_Figure_Eight_Balcony_Truss"
+    ],
+    "material_count": 3,
+    "material_names": [
+      "P14_CeramicBlue",
+      "P14_SteelDark",
+      "P14_SteelGalv"
+    ],
+    "embedded_image_count": 3,
+    "texture_count": 3,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  }
+]

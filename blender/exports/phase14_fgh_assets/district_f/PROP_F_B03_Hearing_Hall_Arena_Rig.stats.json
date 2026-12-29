@@ -1,0 +1,47 @@
+{
+  "asset_id": "PROP_F_B03_Hearing_Hall_Arena_Rig",
+  "category": "district_f",
+  "path": "blender/exports/phase14_fgh_assets/district_f/PROP_F_B03_Hearing_Hall_Arena_Rig.glb",
+  "dims_xyz_m": [
+    10.6,
+    6.8,
+    3.61
+  ],
+  "bounds_min": [
+    -5.3,
+    -3.4,
+    0.0
+  ],
+  "bounds_max": [
+    5.3,
+    3.4,
+    3.61
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/district_f/PROP_F_B03_Hearing_Hall_Arena_Rig.glb",
+  "size_bytes": 523100,
+  "size_mb": 0.5,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 2472,
+  "total_verts": 4572,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_F_B03_Hearing_Hall_Arena_Rig"
+  ],
+  "material_count": 5,
+  "material_names": [
+    "P14_FoundryConc",
+    "P14_VelvetCrimson",
+    "P14_Brass",
+    "P14_SteelDark",
+    "P14_WoodDark"
+  ],
+  "embedded_image_count": 6,
+  "texture_count": 6,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

@@ -1,0 +1,51 @@
+{
+  "asset_id": "BLDG_F5_Copy_booth",
+  "category": "district_f",
+  "path": "blender/exports/phase14_fgh_assets/district_f/BLDG_F5_Copy_booth.glb",
+  "dims_xyz_m": [
+    9.86,
+    6.68,
+    5.15
+  ],
+  "bounds_min": [
+    -4.93,
+    -3.73,
+    0.0
+  ],
+  "bounds_max": [
+    4.93,
+    2.95,
+    5.15
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/district_f/BLDG_F5_Copy_booth.glb",
+  "size_bytes": 916784,
+  "size_mb": 0.87,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 2000,
+  "total_verts": 3600,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "BLDG_F5_Copy_booth"
+  ],
+  "material_count": 9,
+  "material_names": [
+    "P14_FoundryConc",
+    "P14_PlasterPlum",
+    "P14_PlasterCream",
+    "P14_SteelDark",
+    "P14_WoodWarm",
+    "P14_WoodDark",
+    "P14_VioletFlag",
+    "P14_Decal_F5Stamp",
+    "P14_CreamFelt"
+  ],
+  "embedded_image_count": 10,
+  "texture_count": 10,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

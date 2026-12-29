@@ -1,0 +1,49 @@
+{
+  "asset_id": "BLDG_H2_Paper_press",
+  "category": "district_h",
+  "path": "blender/exports/phase14_fgh_assets/district_h/BLDG_H2_Paper_press.glb",
+  "dims_xyz_m": [
+    13.2,
+    9.6,
+    5.07
+  ],
+  "bounds_min": [
+    -6.6,
+    -4.8,
+    0.0
+  ],
+  "bounds_max": [
+    6.6,
+    4.8,
+    5.07
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/district_h/BLDG_H2_Paper_press.glb",
+  "size_bytes": 853504,
+  "size_mb": 0.81,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 2068,
+  "total_verts": 3748,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "BLDG_H2_Paper_press"
+  ],
+  "material_count": 7,
+  "material_names": [
+    "P14_FoundryConc",
+    "P14_OxideRed",
+    "P14_SteelDark",
+    "P14_SteelGalv",
+    "P14_PressedPaper",
+    "P14_PaintRed",
+    "P14_Decal_H2Press"
+  ],
+  "embedded_image_count": 10,
+  "texture_count": 10,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}
