@@ -6,6 +6,7 @@ pub mod atlas;
 pub mod cottage;
 pub mod districts_ab;
 pub mod districts_cde;
+pub mod districts_fgh;
 pub mod homes;
 pub mod routes;
 pub mod streaming;

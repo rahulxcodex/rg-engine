@@ -1,6 +1,6 @@
-# Second Bell · Missing & Incomplete Assets Audit — Master Map, District A–E
+# Second Bell · Missing & Incomplete Assets Audit — Master Map, District A–H
 
-Verified directly against repository files, Git LFS pointers, Blender scripts, GLB manifests, and scorecards in `rg-engine` (branch `main`, audited through commit `9e0e170`, incorporating Phase 12 commit `f05f9f8`).
+Verified directly against repository files, Git LFS pointers, Blender scripts, GLB manifests, and scorecards in `rg-engine` (branch `main`, audited through commit `9e0e170`, incorporating Phase 12 commit `f05f9f8`, extended for Districts F–H).
 
 **Zero-placeholder policy:** Assets marked **`CATALOG FALLBACK`**, **`EXTERIOR ONLY`**, **`NOT CREATED`**, or **`LFS PTR (UNPULLED)`** are **not** replaced with fake box buildings or dummy props. Uncreated hero landmarks/outposts/homes appear only as non-renderable Empty locators until authored in Blender.
 
@@ -51,13 +51,13 @@ Verified directly against repository files, Git LFS pointers, Blender scripts, G
 
 ## 5. Remaining Unpulled Git LFS Assets (`LFS PTR (UNPULLED)`)
 
-*(Already-verified `REAL GLB` assets used in District A/B were removed from this list.)*
+*(Already-verified `REAL GLB` assets used in Districts A/B, C/D/E, and F/G/H were removed from this list. Newly pulled & verified binary `glTF` files for F/G/H: `p5_boss_b03_usher.glb`, `p5_boss_b06_apron.glb`, `p5_inf04_brute.glb`, `p5_inf09_bellcarrier.glb`, `p5_inf10_shadow.glb`, `p6_art20_utility_van.glb`, `art17_coil_carbine_rigged.glb`, `art17_service_rifle_rigged.glb`.)*
 
-- **Remaining Infected:** `p5_inf03_breaker.glb`, `p5_inf04_brute.glb`, `p5_inf09_bellcarrier.glb`, `p5_inf10_shadow.glb`
-- **Remaining Bosses:** `p5_boss_b01_conductor.glb` .. `p5_boss_b03_usher.glb`, `p5_boss_b06_apron.glb`, `p5_boss_b07_coupled.glb`, `p5_boss_b10_waxkeeper.glb`
-- **Remaining Vehicles/Transport:** `p6_art20_utility_van.glb`, `p6_art21_*` (rail coach, cart, signals, tug, pontoon, skiff)
-- **Weapons/Hands/Library/VFX:** `art01_fps_arms_rigged.glb`, `art16_prybar.glb`, `art17_ammo_box.glb`, `art17_coil_carbine_rigged.glb`, `art17_flare_pistol_rigged.glb`, `art17_service_rifle_rigged.glb`, `FPSArms_V1..V4.glb`, `P1_Materials_Library.glb`, `P9_Swimming_Rig.glb`, `P9_VFX_Flipbooks.glb`
-- **Blender toolchain note:** District A/B map scene was built & rendered using **Blender 4.0.2** (Ubuntu 24.04 apt package), whereas `ASSET_AUDIT_LEDGER.md` standardizes on **Blender 5.2.6 LTS** for layered-Action animated masters.
+- **Remaining Infected:** `p5_inf03_breaker.glb`
+- **Remaining Bosses:** `p5_boss_b01_conductor.glb`, `p5_boss_b02_netmother.glb`, `p5_boss_b07_coupled.glb`, `p5_boss_b10_waxkeeper.glb`
+- **Remaining Vehicles/Transport:** `p6_art21_*` (rail coach, cart, signals, tug, pontoon, skiff)
+- **Weapons/Hands/Library/VFX:** `art01_fps_arms_rigged.glb`, `art16_prybar.glb`, `art17_ammo_box.glb`, `art17_flare_pistol_rigged.glb`, `FPSArms_V1..V4.glb`, `P1_Materials_Library.glb`, `P9_Swimming_Rig.glb`, `P9_VFX_Flipbooks.glb`
+- **Blender toolchain note:** District A/B, C/D/E, and F/G/H map scenes were built & rendered using **Blender 4.0.2** (Ubuntu 24.04 apt package), whereas `ASSET_AUDIT_LEDGER.md` standardizes on **Blender 5.2.6 LTS** for layered-Action animated masters.
 
 ---
 
@@ -169,3 +169,86 @@ Verified directly against repository files, Git LFS pointers, Blender scripts, G
 - **B08 Choir state machine & M38/M39/M40B reversibility** (moving grid gates with 2.0 s warning, live horn vibrating cone, closing shutters, loose tape, S24 blank-air override, D1-K2 unskipped convoy)
 - **B09 White Dog & E4 animated sump water-band drain** (0.9 s pounce windup, 2 × 80 dmg clasps, 3 sequential water pulses exposing yellow footholds, S15 suppression of E3 M18B)
 - **District C/D/E environmental VFX:** shoreline ripples & trout dart, dam spillway mist/spray lamps, red/amber Choir warning lamps, chalk dust clouds, wet-wall sump water bands
+
+---
+
+## 9. Continuation — Districts F, G & H (NEW Missing Assets Only)
+
+> **No-duplication rule:** Nothing already tracked in Sections 1–8 (Phase 12 A/B generated assets, `P10_SPLIT_H2_PrintBlock.glb`, `P10_PA_Outdoor_Horn_Mast_Plinth.glb`, `P8_RoadModules.glb`, `P8_Vegetation_Cards.glb`, `P8_Wayfinding_Signs_Markers.glb`, pending `manifest.tsv` audio review, grass-bend/snowdrift VFX, wheeled driving physics, native streaming renderer, or acceptance walk) is repeated below. **Only assets newly missing in Districts F, G, and H are listed.**
+>
+> **Real GLBs verified & pulled on disk for F/G/H:** `p5_boss_b03_usher.glb` (21.86 MB), `p5_boss_b06_apron.glb` (21.96 MB), `p5_inf01_walker.glb`, `p5_inf02_runner.glb`, `p5_inf04_brute.glb` (33.93 MB), `p5_inf06_listener.glb`, `p5_inf09_bellcarrier.glb` (19.50 MB), `p5_inf10_shadow.glb` (14.17 MB), `p6_art20_utility_van.glb` (21.86 MB), `p6_art20_{ambulance,delivery_van,flatbed_truck,maintenance_jeep,salvage_truck,taxi}.glb`, `p6_art10_west_road_hatchback.glb` (stand-in pending stripped hatchback skins), `art17_service_rifle_rigged.glb` (78.41 MB), `art17_coil_carbine_rigged.glb` (7.96 MB), `P3_ArmorPlate.glb`, `P3_FuelCan.glb`, `R00_Shard_Master.glb`, `P10_PA_System.glb`, `P10_SPLIT_H2_PrintBlock.glb` (Phase 12), `ANIM_CarrionCrow.glb`, `P8_Tree_ScotsPine_Hero.glb`, `P8_Tree_Birch.glb`, `P8_Karst_Rocks.glb`, and all 7 cast NPCs (`P4_Sal_Mendel`, `P4_Pavel_Din`, `P4_Ana_Orra`, `P4_Min_Roe`, `P4_Eda_Noll`, `P4_Vik_Leto`, `P4_Bela_Ilyan`).
+>
+> **Stripped hatchback note:** Phase 12 generated `VEH_A2/A3/B2/B3_Stripped_Hatchback_*.glb` (unpulled LFS pointers in this checkout). Decide whether to reuse/re-skin those for `F2`/`F3`/`G2`/`G3`/`H2`/`H3` `CarA`/`CarB` (`GenericStandIn` in `districts_fgh.rs`) rather than creating 6 duplicate car meshes.
+>
+> **Audio verified on disk (still pending review in `manifest.tsv` — Section 6):** `amb_civic_steps.wav`, `amb_east_works_crosswire.wav`, `b03_1..3.wav`, `b06_1..3.wav`, `s11_cup_1..6.wav`, all encounter cues (`key`, `book`, `steam`, `feedback`, `lift_cage`, `phone_one`, `kettle`, `patch`, `crow`, `printer`, `lights`), and `vo_s09..vo_s14_*` takes.
+
+### 9.1 District F · Civic Steps — New Missing Landmarks, Outpost, Homes & Props
+
+| Asset / Feature | ID / Location | Status | What Exists | What Must Still Be Created |
+| --- | --- | --- | --- | --- |
+| Shelter hotel | `F1` · `(3540, 2680)` · `X14Y10` | **`CATALOG FALLBACK`** | Empty locator only; real `P4_Sal_Mendel.glb`, `P10_PA_System.glb`, `p6_art20_taxi.glb` placed | Faded plum plaster & cream canvas colonnade court, **48 numbered hooks in 6 groups**, laundry hatch trolley passage, fresh unpainted wall strip, dry cot behind threshold |
+| Registry | `F2` · `(2910, 3410)` · `X11Y13` | **`CATALOG FALLBACK`** | Empty locator only; real `P4_Pavel_Din.glb`, `P10_PA_Outdoor_Horn_Mast_Plinth.glb` placed | Lobby/dumbwaiter, reversed queue rails into sorting desk, twin tag trays, chained seal under green lamp, **49th disputed tag** prop, rear service hatch |
+| Public baths | `F3` · `(3680, 3670)` · `X14Y14` | **`CATALOG FALLBACK`** | Empty locator only; outdoor green bath-tile divider stubs placed | Skylight/deliveries, steam curtains between waist-high green tile dividers, brass vent rods, folding walls, dry chair + **towel-boat joke prop**, ceiling exit light |
+| Hearing hall | `F4` · `(2310, 2940)` · `X09Y11` | **`CATALOG FALLBACK`** | Empty locator only; curved brass/timber perimeter rail, stage deck, timber lectern, real `p5_boss_b03_usher.glb`, `P4_Ana_Orra.glb`, `art17_service_rifle_rigged.glb`, `ANIM_CarrionCrow.glb` placed | Horseshoe stalls, removable lectern, induction loop + movable live mic stations, velvet acoustic curtains clear of two aisles, **hinged seat `B12`** + ticket secret + projection booth, memorial/sealed wall state swap, `M16D` dented tray |
+| Copy booth (outpost) | `F5` · `(2910, 3240)` · `X11Y12` | **`NOT CREATED`** | Empty locator only | 2-bay outpost: violet stamp flag, blank tags, laundry court, rear gap, salvage cabinet |
+| `F01`–`F06` Homes | `Walk-up` (`F01`–`F06`) | **`CATALOG FALLBACK`** | Empty locators only (3 `Home-check.csv` mismatches reconciled: `F02`, `F03`, `F04`) | Dedicated interiors & clue props: `F01` bag-drawing roster & umbrella desk, `F02` dining-table miniature theatre with working curtain, `F03` date stamp in flattened loaf & evac slip, `F04` folded uniform over vent wheel, `F05` rolling dress form blocking exit, `F06` fallen ceiling pigeonholes & 3 cards |
+| `S13` All rise | `F1`–`F4` | **`NOT CREATED`** | Audio takes (`vo_s13_*`) exist | Charcoal profile cloakroom ticket, hearing aid nested in collar fold |
+| `S14` Stamp duty | `F2`–`F3` | **`NOT CREATED`** | Audio takes (`vo_s14_*`) exist | Forged seal dissolving dish, chipped tile stone impression beneath baths |
+| `B03` Hearing hall arena rig | `F4` stalls | **`NOT CREATED`** | `p5_boss_b03_usher.glb` (21.86 MB **`REAL GLB`**) | Breakaway aisle rails, twin stage-drop catches, **2 × 100 dmg breakable rope buckles**, memorial chair for cane |
+| Civic steps & laundry lift kit | `F` square / `F1 ↔ F3` | **`NOT CREATED`** | Terraced heightfield & stone step risers | Sculpted plum colonnade arches, hotel-to-baths interior laundry lift |
+
+### 9.2 District G · Crosswire — New Missing Landmarks, Outpost, Homes & Props
+
+| Asset / Feature | ID / Location | Status | What Exists | What Must Still Be Created |
+| --- | --- | --- | --- | --- |
+| Exchange lift | `G1` · `(5680, 3050)` · `X22Y12` | **`CATALOG FALLBACK`** | Empty locator only; real `P4_Min_Roe.glb` placed | Perforated-floor lift cage, mechanical floor drum, counterlamp, sill-aligned gates, accessible stair landing |
+| Phone bank | `G2` · `(4640, 2470)` · `X18Y09` | **`CATALOG FALLBACK`** | Empty locator only; real `P10_PA_System.glb` placed | 3 numbered cords on operator shelf, privacy screen, distinct plug profiles, dead bell & 2 keyed plugs, ringing kiosks, double-listed switch tag & clicking cupboard route map (secret), dry cot |
+| Balcony flats | `G3` · `(4350, 3660)` · `X17Y14` | **`CATALOG FALLBACK`** | Empty locator only; real `P4_Eda_Noll.glb`, `P10_PA_Outdoor_Horn_Mast_Plinth.glb` placed | Peach apartment interiors, open kitchen hatch to fire stair, sagging washing line, painted escape arrows, *"intermittent"* doorbell card (joke) |
+| Relay tenement | `G4` · `(5240, 3590)` · `X20Y14` | **`CATALOG FALLBACK`** | Empty locator only; real `R00_Shard_Master.glb` (`R08`) + `p5_inf10_shadow.glb` placed | Chipped blue ceramic insulator, loose receiver on dented cradle, balcony door scrape trace, rear fire stair |
+| Splice kiosk (outpost) | `G5` · `(5540, 3050)` · `X22Y12` | **`NOT CREATED`** | Empty locator only | 2-bay outpost: hanging blue loop, wire, cage stairs, rear gap, salvage cabinet |
+| `G01`–`G06` Homes | `Walk-up` (`G01`–`G06`) | **`CATALOG FALLBACK`** | Empty locators only (3 `Home-check.csv` mismatches reconciled: `G01`, `G03`, `G06`) | Dedicated interiors & clue props: `G01` twin chairs at opposite sides of plugged vent, `G02` knotted cable-offcut coasters, `G03` slippers & call-button wedge, `G04` cup-on-string kitchen phone, `G05` broken roof glazing tomatoes & rolling tank, `G06` scorched press card |
+| `S11` The wrong number | `G1`–`G4` | **`NOT CREATED`** | Audio takes (`vo_s11_*`, `s11_cup_1..6.wav`) exist | Staggered strip of **6 bell cups** (dead cup #5 rocking half-stroke), green landing shade & cracked latch |
+| `S12` A wall between us | `G3`–`G2` | **`NOT CREATED`** | Audio takes (`vo_s12_*`) exist | Opposite vent leaves with paired envelopes, 3-hook overhead curtain & twin chairs |
+| `R08` Insulator housing | `G4` · `R08` | **`NOT CREATED`** | `R00_Shard_Master.glb` LOD0 placed | Chipped blue ceramic insulator mount & scuffed cradle wall plate |
+| Hero figure-eight balcony truss | `G1 ↔ G3` over `G2 ↔ G4` | **`EXTERIOR ONLY`** | Solid-soffit steel box-truss skywalk, 4-leg lattice pylons & ribbed blue ceramic insulators in `.blend` (`+9.97 m` clearance) | Full architectural **two-lobe figure-eight** balcony tie-ins, sagging catenary wire conduits, stairwell landings, and empty floor-free cable conduits |
+
+### 9.3 District H · East Works — New Missing Landmarks, Outpost, Homes & Props
+
+| Asset / Feature | ID / Location | Status | What Exists | What Must Still Be Created |
+| --- | --- | --- | --- | --- |
+| Convoy gate | `H1` · `(6580, 2460)` · `X26Y09` | **`CATALOG FALLBACK`** | Empty locator only; real `P4_Vik_Leto.glb`, `P10_PA_System.glb`, `art17_coil_carbine_rigged.glb`, `ANIM_CarrionCrow.glb`, utility van + salvage truck placed | Offset gate trucks, inspection booth & pedestrian bypass, lamp-number puddle reflection decal, security mirror waving driver (joke), freight lift, dry cot |
+| Paper press | `H2` · `(6430, 3290)` · `X25Y13` | **`CATALOG FALLBACK`** | Empty locator only; real **`P10_SPLIT_H2_PrintBlock.glb`** (Phase 12!), `R00_Shard_Master.glb` (`R04`), `P10_PA_Outdoor_Horn_Mast_Plinth.glb` placed | Raised roller bed, side wheel, paper catch tray, mirrored stamp, falling red pennant, exterior service wheel, spoiled passenger form rolls, pulp bin |
+| Casting floor | `H3` · `(7390, 2740)` · `X29Y10` | **`CATALOG FALLBACK`** | Empty locator only; lattice oxide-red gantry crane, twin concrete casting channels w/ glowing slag strips, real `p5_boss_b06_apron.glb`, flatbed truck placed | Full interior foundry roof/bays, furnace shields, cold conveyor & cooling islands, high cable-walk access stair |
+| Coil store | `H4` · `(7660, 3740)` · `X30Y14` | **`CATALOG FALLBACK`** | Empty locator only; real `P4_Bela_Ilyan.glb`, `p5_inf09_bellcarrier.glb` placed | Raised battery cradles with painted empty silhouettes, cable tray drop to penstock, isolated exchange lever, tagged copper windings |
+| Tire bay (outpost) | `H5` · `(6580, 2580)` · `X26Y10` | **`NOT CREATED`** | Empty locator only; real `P3_ArmorPlate.glb` (`IC03`) & `P3_FuelCan.glb` (`IC60`) placed | 2-bay outpost: red jack, truck gap, rear gap, salvage cabinet |
+| `H01`–`H06` Homes | `Rail lodging` (`H01`–`H06`) | **`CATALOG FALLBACK`** | Empty locators only (5 `Home-check.csv` mismatches reconciled: `H01`, `H02`, `H03`, `H05`, `H06`) | Dedicated interiors & clue props: `H01` signed wages over cold iron, `H02` paper cranes trail to viewing hatch, `H03` postcard map wall & dashboard chit pin, `H04` spare-battery dinner lamp, `H05` fallen press roller blocking mattress, `H06` ash floor dual boot-print trails |
+| `S09` Copper saints | `H2`–`H4` | **`NOT CREATED`** | Audio takes (`vo_s09_*`) exist | 3 cutout-varied winding tags, **8 cm carved limewood saint figure**, return spool / crane console mount |
+| `S10` Night wages | `H1`–`H3` | **`NOT CREATED`** | Audio takes (`vo_s10_*`) exist | Shallow tin with **12 folded pay packets** & movable lid, unfoldable thermal coats |
+| `R04` Inspection drum | `H2` · `R04` | **`NOT CREATED`** | `R00_Shard_Master.glb` LOD0 placed | Crescent-dented blank sheet & hand-cranked inspection drum housing |
+| `B06` Casting floor arena rig | `H3` bays | **`NOT CREATED`** | `p5_boss_b06_apron.glb` (21.96 MB **`REAL GLB`**) | Twin quench bays with outer/inner reopen gates, overhead coolant curtains, **260 dmg rivet clusters**, moving crane high cover, replacement rail coupling |
+| Industrial lane & underpass kit | `H1–H2` / `H1–H3` / `H3–G1` | **`EXTERIOR ONLY`** | Aligned concrete box-girder bridge over `6.50 m` sunken underpass & `H3_G1` copper truss skywalk in `.blend` | Pressed-paper stack lane dividers, concrete portal walls & sodium lamps, industrial pipe racks, wet puddle decal shader |
+
+### 9.4 New Equipment 3D World GLBs Missing in Districts F, G & H (9 of 13)
+
+*(`IC03` plate, `IC13` service rifle, `IC14` coil carbine, and `IC60` fuel can already exist as `REAL GLB`s. Note `IC40/41/42/48/50/55/58` have 2D icons only; `IC62` & `IC63` lack both 3D GLBs and `build_60_icons.py` entries — `IC63` also needs `icon_512_matte.png` per `Missing-Assets-and-Audio.md`.)*
+
+| Code | Item | Site / Access | Status | Notes |
+| --- | --- | --- | --- | --- |
+| `IC40` | Low optic | `F2` · local search | **`NOT CREATED`** | Adapt `ART16 LowOptic`: black tube, flip cover, separate lens |
+| `IC48` | Quiet soles | `F1` · local search | **`NOT CREATED`** | Ankle canvas shoes, pale felt tread, frayed heel tabs |
+| `IC58` | Coffee | `F3` · local search | **`NOT CREATED`** | Standalone ration/coffee container GLB |
+| `IC41` | Reflector | `G2` · local search | **`NOT CREATED`** | Adapt `Reflector`: sloped glass, enamel dot, dark frame |
+| `IC55` | Paint pot | `G3` · local search | **`NOT CREATED`** | Standalone paint pot prop GLB |
+| `IC62` | Rainline R18 | `G1` · after M14 lift cage | **`NOT CREATED`** | Signature weapon GLB (icon + matte exist; 3D mesh missing) |
+| `IC42` | Muzzle brake | `H3` · local search | **`NOT CREATED`** | Adapt `Muzzle Brake`: three dark lateral cuts, nose mount |
+| `IC50` | Mechanic gloves | `H4` · local search | **`NOT CREATED`** | World/3P pair matching `P2 V2` reinforced knuckle seams |
+| `IC63` | Kiln Bell K4 | `H3` · after M28 cooled bay | **`NOT CREATED`** | Signature weapon GLB + missing `icon_512_matte.png` |
+
+### 9.5 New VFX & Engine Runtime Items Specific to Districts F, G & H
+
+- **`B03` The Usher state machine & `M16` `NAMES` choice** (1.0 s cane-dash telegraph, live mic relocation pulling 2 × 3 walkers, curtain drop safety lock while `seat_occupied == true`, 2 × 100 dmg rope buckles, memorial vs sealed wall swap)
+- **`F3` dynamic steam curtain venting & folding walls (`M30`)** + `CHAIR` (`KeepSaye` / `Council`) departure-card state
+- **`G1` sill-aligned exchange lift cage & `G2` 3-line patch board** (stair fallback when cage elsewhere, `S11` 6-bell isolation, `Nobody home` duplicate-extension cupboard unlock, `M29` party-line receiver interception & `TAG` evidence handoff)
+- **`B06` The Apron state machine & `M27` `CREW` brake logic** (1.7 s orange sweep floor reflection, coolant curtain steam hiding body + scraping-boot vibration audio, twin bay closure + inner reopen lever, 260 dmg rivet clusters, moving crane post-`M28`, hand-brake vs powered switch lock noise flowing into `B07`)
+- **`H2` reversible press roller / inspection drum (`M13` / `R04`)** & **`H4` alternating warehouse row lighting voltage drop (`M26`)** driving `INF10` Shadow movement
+- **District F/G/H environmental VFX:** bath/coolant steam curtains, puddle lamp/truck reflections & furnace slag glow, overhead cable-walk silhouette lighting, phone-bank ringing lamp sequences
