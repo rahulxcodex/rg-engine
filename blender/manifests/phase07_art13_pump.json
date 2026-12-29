@@ -2,17 +2,17 @@
   "asset": "ART13_I5_Garden_Pump",
   "blend": "blender/masters/phase07_buildings/ART13_I5_Garden_Pump.blend",
   "glb": "blender/exports/phase07_buildings/ART13_I5_Garden_Pump.glb",
-  "lod0_tris": 6156,
+  "lod0_tris": 6192,
   "validation_mesh": {
     "check": "validate_mesh",
     "pass": true,
     "mesh_count": 5,
-    "total_lod0_tris": 6156,
+    "total_lod0_tris": 6192,
     "issues": [],
     "details": [
       {
         "name": "ART13_GardenPump_Exterior_Shell",
-        "eval_tris": 5508,
+        "eval_tris": 5544,
         "non_manifold_edges": 0,
         "dup_verts": 0,
         "zero_area_faces": 0,
@@ -59,12 +59,16 @@
   },
   "validation_textures": {
     "check": "validate_textures",
-    "pass": true,
+    "pass": false,
     "meshes_without_uv": [],
-    "image_backed_materials": 18,
-    "procedural_only_materials": [],
+    "image_backed_materials": 17,
+    "procedural_only_materials": [
+      "P7_Drying_Sheet_White"
+    ],
     "missing_images": [],
-    "issues": []
+    "issues": [
+      "Material lacks image texture (won't bake to GLB): P7_Drying_Sheet_White"
+    ]
   },
   "validation_rig": {
     "check": "validate_rig",
@@ -102,11 +106,11 @@
     "check": "validate_export",
     "pass": true,
     "file": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/phase07_buildings/ART13_I5_Garden_Pump.glb",
-    "size_kb": 24068.6,
+    "size_kb": 19554.2,
     "mesh_objects": 6,
-    "triangles": 6216,
+    "triangles": 6252,
     "armatures": 1,
-    "images_embedded": 28,
+    "images_embedded": 25,
     "actions_count": 2,
     "actions": [
       "ART13_Cabinet_Open",

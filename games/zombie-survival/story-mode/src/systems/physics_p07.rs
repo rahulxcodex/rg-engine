@@ -46,10 +46,12 @@ impl Vec3 {
         Self { x, y, z }
     }
 
+    #[allow(clippy::should_implement_trait)]
     pub fn add(self, o: Self) -> Self {
         Self::new(self.x + o.x, self.y + o.y, self.z + o.z)
     }
 
+    #[allow(clippy::should_implement_trait)]
     pub fn sub(self, o: Self) -> Self {
         Self::new(self.x - o.x, self.y - o.y, self.z - o.z)
     }
@@ -253,17 +255,17 @@ pub fn sweep_sphere(
             continue;
         }
         let expanded = col.aabb.expand(radius);
-        if let Some((t, normal)) = expanded.sweep_segment(start, end) {
-            if best.is_none_or(|b| t < b.t) {
-                let point = start.add(end.sub(start).scale(t));
-                best = Some(SweepHit {
-                    collider_id: col.id,
-                    t,
-                    point,
-                    normal,
-                    material: col.material,
-                });
-            }
+        if let Some((t, normal)) = expanded.sweep_segment(start, end)
+            && best.is_none_or(|b| t < b.t)
+        {
+            let point = start.add(end.sub(start).scale(t));
+            best = Some(SweepHit {
+                collider_id: col.id,
+                t,
+                point,
+                normal,
+                material: col.material,
+            });
         }
     }
     best

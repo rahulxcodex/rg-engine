@@ -2,12 +2,12 @@
   "asset": "ART15_I03_Airfield_Cleaner_Home",
   "blend": "blender/masters/phase07_buildings/ART15_I03_Airfield_Cleaner_Home.blend",
   "glb": "blender/exports/phase07_buildings/ART15_I03_Airfield_Cleaner_Home.glb",
-  "lod0_tris": 25288,
+  "lod0_tris": 25552,
   "validation_mesh": {
     "check": "validate_mesh",
     "pass": true,
     "mesh_count": 5,
-    "total_lod0_tris": 25288,
+    "total_lod0_tris": 25552,
     "issues": [],
     "details": [
       {
@@ -30,7 +30,7 @@
       },
       {
         "name": "ART15_Interior_Furnishings",
-        "eval_tris": 2732,
+        "eval_tris": 2996,
         "non_manifold_edges": 0,
         "dup_verts": 0,
         "zero_area_faces": 0,
@@ -102,9 +102,9 @@
     "check": "validate_export",
     "pass": true,
     "file": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/phase07_buildings/ART15_I03_Airfield_Cleaner_Home.glb",
-    "size_kb": 28145.2,
+    "size_kb": 28164.1,
     "mesh_objects": 6,
-    "triangles": 25372,
+    "triangles": 25636,
     "armatures": 1,
     "images_embedded": 31,
     "actions_count": 2,

@@ -150,7 +150,11 @@ pub struct StreamJob {
 }
 
 pub fn drain_upload_budget(queue: &mut Vec<StreamJob>, budget_bytes: u64) -> Vec<StreamJob> {
-    queue.sort_by(|a, b| a.priority.cmp(&b.priority).then_with(|| a.asset_id.cmp(&b.asset_id)));
+    queue.sort_by(|a, b| {
+        a.priority
+            .cmp(&b.priority)
+            .then_with(|| a.asset_id.cmp(&b.asset_id))
+    });
     let mut spent = 0u64;
     let mut loaded = Vec::new();
     let mut remaining = Vec::new();

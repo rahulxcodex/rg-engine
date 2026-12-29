@@ -4,9 +4,24 @@ use std::collections::BTreeSet;
 #[test]
 fn p11_137_opaque_draw_sorting() {
     let mut keys = vec![
-        DrawBatchKey { pipeline_id: 2, material_id: 5, mesh_id: 1, depth_bucket: 3 },
-        DrawBatchKey { pipeline_id: 1, material_id: 9, mesh_id: 2, depth_bucket: 4 },
-        DrawBatchKey { pipeline_id: 1, material_id: 2, mesh_id: 1, depth_bucket: 1 },
+        DrawBatchKey {
+            pipeline_id: 2,
+            material_id: 5,
+            mesh_id: 1,
+            depth_bucket: 3,
+        },
+        DrawBatchKey {
+            pipeline_id: 1,
+            material_id: 9,
+            mesh_id: 2,
+            depth_bucket: 4,
+        },
+        DrawBatchKey {
+            pipeline_id: 1,
+            material_id: 2,
+            mesh_id: 1,
+            depth_bucket: 1,
+        },
     ];
     sort_opaque_draws(&mut keys);
     assert_eq!(keys[0].pipeline_id, 1);
@@ -27,9 +42,24 @@ fn p11_138_lod_hysteresis_30_crossings_no_oscillation() {
 #[test]
 fn p11_139_occlusion_culling_reduces_triangles() {
     let items = vec![
-        CullItem { id: 1, room_id: 1, in_frustum: true, triangles: 1000 },
-        CullItem { id: 2, room_id: 2, in_frustum: true, triangles: 500 },
-        CullItem { id: 3, room_id: 1, in_frustum: false, triangles: 200 },
+        CullItem {
+            id: 1,
+            room_id: 1,
+            in_frustum: true,
+            triangles: 1000,
+        },
+        CullItem {
+            id: 2,
+            room_id: 2,
+            in_frustum: true,
+            triangles: 500,
+        },
+        CullItem {
+            id: 3,
+            room_id: 1,
+            in_frustum: false,
+            triangles: 200,
+        },
     ];
     let visible = BTreeSet::from([1u16]);
     let (kept, kept_tris, total_tris) = cull_visible_items(&items, &visible);
@@ -49,9 +79,21 @@ fn p11_140_141_memory_and_streaming() {
     assert!(!MemoryInventory::growth_within_pct(100, 106, 5.0));
 
     let mut q = vec![
-        StreamJob { priority: StreamPriority::Distant, asset_id: "bg".into(), size_bytes: 500 },
-        StreamJob { priority: StreamPriority::Collision, asset_id: "col".into(), size_bytes: 300 },
-        StreamJob { priority: StreamPriority::Hero, asset_id: "hero".into(), size_bytes: 400 },
+        StreamJob {
+            priority: StreamPriority::Distant,
+            asset_id: "bg".into(),
+            size_bytes: 500,
+        },
+        StreamJob {
+            priority: StreamPriority::Collision,
+            asset_id: "col".into(),
+            size_bytes: 300,
+        },
+        StreamJob {
+            priority: StreamPriority::Hero,
+            asset_id: "hero".into(),
+            size_bytes: 400,
+        },
     ];
     let loaded = drain_upload_budget(&mut q, 700);
     assert_eq!(loaded.len(), 2);
@@ -98,7 +140,12 @@ fn p11_146_147_148_stability_scalability_and_parity() {
     assert_eq!(low.gameplay_tick_hz, high.gameplay_tick_hz);
     assert!(low.collision_identical && high.collision_identical);
 
-    let trace = [HostAction::MoveNorth, HostAction::MoveEast, HostAction::Fire, HostAction::Interact];
+    let trace = [
+        HostAction::MoveNorth,
+        HostAction::MoveEast,
+        HostAction::Fire,
+        HostAction::Interact,
+    ];
     let native = replay_host_actions(&trace);
     let browser = replay_host_actions(&trace);
     assert_eq!(native, browser);

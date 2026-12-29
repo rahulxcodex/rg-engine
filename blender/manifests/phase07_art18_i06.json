@@ -2,12 +2,12 @@
   "asset": "ART18_I06_Bus_Driver_Home",
   "blend": "blender/masters/phase07_buildings/ART18_I06_Bus_Driver_Home.blend",
   "glb": "blender/exports/phase07_buildings/ART18_I06_Bus_Driver_Home.glb",
-  "lod0_tris": 25308,
+  "lod0_tris": 25572,
   "validation_mesh": {
     "check": "validate_mesh",
     "pass": true,
     "mesh_count": 5,
-    "total_lod0_tris": 25308,
+    "total_lod0_tris": 25572,
     "issues": [],
     "details": [
       {
@@ -30,7 +30,7 @@
       },
       {
         "name": "ART18_Interior_Furnishings",
-        "eval_tris": 2680,
+        "eval_tris": 2944,
         "non_manifold_edges": 0,
         "dup_verts": 0,
         "zero_area_faces": 0,
@@ -102,9 +102,9 @@
     "check": "validate_export",
     "pass": true,
     "file": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/phase07_buildings/ART18_I06_Bus_Driver_Home.glb",
-    "size_kb": 31490.2,
+    "size_kb": 31509.1,
     "mesh_objects": 6,
-    "triangles": 25392,
+    "triangles": 25656,
     "armatures": 1,
     "images_embedded": 35,
     "actions_count": 2,

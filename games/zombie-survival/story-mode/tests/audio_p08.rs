@@ -95,7 +95,9 @@ fn p08_109_reverb_zones_and_portal_crossfade() {
     let mid = blend_reverb(REVERB_EXTERIOR, REVERB_CLINIC_WARD, 0.5);
     assert!(mid.target_rt60_s > REVERB_EXTERIOR.target_rt60_s);
     assert!(mid.target_rt60_s < REVERB_CLINIC_WARD.target_rt60_s);
-    assert!(REVERB_STAIRWELL.target_rt60_s > REVERB_CLINIC_WARD.target_rt60_s);
+    const {
+        assert!(REVERB_STAIRWELL.target_rt60_s > REVERB_CLINIC_WARD.target_rt60_s);
+    }
 }
 
 #[test]

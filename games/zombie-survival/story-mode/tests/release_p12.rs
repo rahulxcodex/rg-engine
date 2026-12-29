@@ -54,7 +54,10 @@ fn p12_153_cross_system_30_interruptions_no_dupes_or_locks() {
         assert!(maint.cancel_repair());
         assert_eq!(maint.spare_parts, 4);
         assert_eq!(maint.condition_pct, 50.0);
-        assert_ne!(seat.try_exit("player", true, false, false), ExitSlot::HoldSeat);
+        assert_ne!(
+            seat.try_exit("player", true, false, false),
+            ExitSlot::HoldSeat
+        );
         assert_eq!(seat.occupant_id, None);
     }
 }
@@ -114,7 +117,11 @@ fn p12_157_stress_50_and_100_infected_and_cell_churn() {
         mem.cpu_bytes.insert(format!("{prefix}mesh"), 400);
         mem.release_cell(&prefix);
     }
-    assert!(MemoryInventory::growth_within_pct(baseline, mem.total_cpu_bytes(), 5.0));
+    assert!(MemoryInventory::growth_within_pct(
+        baseline,
+        mem.total_cpu_bytes(),
+        5.0
+    ));
 
     let mut body = DrivingBody::new(DrivableKind::ServicePickup, 0.0, 0.0);
     for _ in 0..600 {

@@ -116,9 +116,17 @@ pub fn sort_rows_preserving_focus(
     by_weight: bool,
 ) -> Option<usize> {
     if by_weight {
-        rows.sort_by(|a, b| a.weight_g.cmp(&b.weight_g).then_with(|| a.item_id.cmp(&b.item_id)));
+        rows.sort_by(|a, b| {
+            a.weight_g
+                .cmp(&b.weight_g)
+                .then_with(|| a.item_id.cmp(&b.item_id))
+        });
     } else {
-        rows.sort_by(|a, b| a.label.cmp(&b.label).then_with(|| a.item_id.cmp(&b.item_id)));
+        rows.sort_by(|a, b| {
+            a.label
+                .cmp(&b.label)
+                .then_with(|| a.item_id.cmp(&b.item_id))
+        });
     }
     selected_item_id.and_then(|id| rows.iter().position(|r| r.item_id == id))
 }
@@ -244,9 +252,7 @@ impl DisplaySettingsGuard {
     }
 
     pub fn active(&self) -> &GameSettings {
-        self.pending
-            .as_ref()
-            .map_or(&self.committed, |(s, _)| s)
+        self.pending.as_ref().map_or(&self.committed, |(s, _)| s)
     }
 }
 
@@ -352,8 +358,10 @@ pub fn pick_prompt<'a>(
             } else {
                 0.0
             };
-            let score_a = f64::from(a.priority) + a.dot_forward * 0.5 - a.distance_m * 0.1 + bonus_a;
-            let score_b = f64::from(b.priority) + b.dot_forward * 0.5 - b.distance_m * 0.1 + bonus_b;
+            let score_a =
+                f64::from(a.priority) + a.dot_forward * 0.5 - a.distance_m * 0.1 + bonus_a;
+            let score_b =
+                f64::from(b.priority) + b.dot_forward * 0.5 - b.distance_m * 0.1 + bonus_b;
             score_a.total_cmp(&score_b)
         })
 }

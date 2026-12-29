@@ -437,7 +437,7 @@ def build_p7_material_palette() -> Dict[str, bpy.types.Material]:
         "clock_face": make_image_card_mat("P7_Clock_Face", t7 / "clock_face.png", roughness=0.26, coat=0.5) if (t7 / "clock_face.png").exists() else make_simple_solid("P7_Clock_Face", 0xECE8DE),
         "helipad_pad": make_image_card_mat("P7_Helipad_Pad", t7 / "helipad_surface.png", roughness=0.78, coat=0.08) if (t7 / "helipad_surface.png").exists() else make_simple_solid("P7_Helipad_Pad", 0x3E4244),
         "asphalt_wet": make_cc0_pbr("P7_Asphalt_Ground", "asphalt", tint_hex=0x3B3E41, tint_mix=0.60, uv_scale=(0.24, 0.24), rough_mult=1.22, coat=0.0, wet=0.04),
-        "ground_gravel": make_cc0_pbr("P7_Ground_Gravel", "gravel", tint_hex=0x6A6860, tint_mix=0.45, uv_scale=(0.45, 0.45), normal_strength=1.35, rough_mult=1.24, coat=0.0, wet=0.0),
+        "ground_gravel": make_cc0_pbr("P7_Ground_Gravel", "gravel", tint_hex=0x6A6860, tint_mix=0.45, uv_scale=(0.45, 0.45), normal_strength=0.90, rough_mult=1.45, coat=0.0, wet=0.0),
     }
 
 

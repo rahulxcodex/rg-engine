@@ -370,7 +370,7 @@ impl AdaptiveScore {
         let Some(next) = self.pending else {
             return false;
         };
-        if tick % self.bar_duration_ticks() == 0 {
+        if tick.is_multiple_of(self.bar_duration_ticks()) {
             self.current = next;
             self.pending = None;
             self.transition_count += 1;
@@ -475,10 +475,11 @@ impl PlayerSoundState {
         if next == self.state {
             return None;
         }
-        if let Some(last) = self.last_transition_tick {
-            if tick.saturating_sub(last) < self.debounce_ticks && next != ExertionState::Rest {
-                return None;
-            }
+        if let Some(last) = self.last_transition_tick
+            && tick.saturating_sub(last) < self.debounce_ticks
+            && next != ExertionState::Rest
+        {
+            return None;
         }
         self.state = next;
         self.last_transition_tick = Some(tick);

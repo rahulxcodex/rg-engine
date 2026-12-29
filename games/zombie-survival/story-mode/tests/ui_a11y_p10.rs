@@ -38,9 +38,21 @@ fn p10_126_hud_collapses_inactive_widgets() {
 #[test]
 fn p10_127_inventory_sort_preserves_focus_by_id() {
     let mut rows = vec![
-        UiItemRow { item_id: "b".into(), label: "Water".into(), weight_g: 500 },
-        UiItemRow { item_id: "a".into(), label: "Bandage".into(), weight_g: 80 },
-        UiItemRow { item_id: "c".into(), label: "Shell".into(), weight_g: 40 },
+        UiItemRow {
+            item_id: "b".into(),
+            label: "Water".into(),
+            weight_g: 500,
+        },
+        UiItemRow {
+            item_id: "a".into(),
+            label: "Bandage".into(),
+            weight_g: 80,
+        },
+        UiItemRow {
+            item_id: "c".into(),
+            label: "Shell".into(),
+            weight_g: 40,
+        },
     ];
     let idx = sort_rows_preserving_focus(&mut rows, Some("b"), true).unwrap();
     assert_eq!(rows[idx].item_id, "b");

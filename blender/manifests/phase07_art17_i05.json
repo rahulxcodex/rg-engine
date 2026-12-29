@@ -2,12 +2,12 @@
   "asset": "ART17_I05_Plasterer_Home",
   "blend": "blender/masters/phase07_buildings/ART17_I05_Plasterer_Home.blend",
   "glb": "blender/exports/phase07_buildings/ART17_I05_Plasterer_Home.glb",
-  "lod0_tris": 25432,
+  "lod0_tris": 25916,
   "validation_mesh": {
     "check": "validate_mesh",
     "pass": true,
     "mesh_count": 5,
-    "total_lod0_tris": 25432,
+    "total_lod0_tris": 25916,
     "issues": [],
     "details": [
       {
@@ -30,7 +30,7 @@
       },
       {
         "name": "ART17_Interior_Furnishings",
-        "eval_tris": 2784,
+        "eval_tris": 3268,
         "non_manifold_edges": 0,
         "dup_verts": 0,
         "zero_area_faces": 0,
@@ -102,9 +102,9 @@
     "check": "validate_export",
     "pass": true,
     "file": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/phase07_buildings/ART17_I05_Plasterer_Home.glb",
-    "size_kb": 34717.5,
+    "size_kb": 34752.7,
     "mesh_objects": 6,
-    "triangles": 25516,
+    "triangles": 26000,
     "armatures": 1,
     "images_embedded": 37,
     "actions_count": 2,

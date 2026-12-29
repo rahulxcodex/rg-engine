@@ -2,12 +2,12 @@
   "asset": "ART16_I04_Night_Nurse_Home",
   "blend": "blender/masters/phase07_buildings/ART16_I04_Night_Nurse_Home.blend",
   "glb": "blender/exports/phase07_buildings/ART16_I04_Night_Nurse_Home.glb",
-  "lod0_tris": 25460,
+  "lod0_tris": 25724,
   "validation_mesh": {
     "check": "validate_mesh",
     "pass": true,
     "mesh_count": 5,
-    "total_lod0_tris": 25460,
+    "total_lod0_tris": 25724,
     "issues": [],
     "details": [
       {
@@ -30,7 +30,7 @@
       },
       {
         "name": "ART16_Interior_Furnishings",
-        "eval_tris": 2988,
+        "eval_tris": 3252,
         "non_manifold_edges": 0,
         "dup_verts": 0,
         "zero_area_faces": 0,
@@ -102,9 +102,9 @@
     "check": "validate_export",
     "pass": true,
     "file": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/phase07_buildings/ART16_I04_Night_Nurse_Home.glb",
-    "size_kb": 28150.8,
+    "size_kb": 28170.3,
     "mesh_objects": 6,
-    "triangles": 25544,
+    "triangles": 25808,
     "armatures": 1,
     "images_embedded": 31,
     "actions_count": 2,

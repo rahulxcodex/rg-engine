@@ -851,7 +851,9 @@ impl LootContainer {
     pub fn seeded(container_id: &str, seed: u64) -> Self {
         let mut h = seed;
         for b in container_id.bytes() {
-            h = h.wrapping_mul(6364136223846793005).wrapping_add(u64::from(b));
+            h = h
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(u64::from(b));
         }
         let mut items = BTreeMap::new();
         let bandages = ((h >> 8) % 3) as u32 + 1;

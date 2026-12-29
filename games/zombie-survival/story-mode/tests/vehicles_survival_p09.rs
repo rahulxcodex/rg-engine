@@ -120,7 +120,10 @@ fn p09_099_entry_exit_30_cases_no_duplicates() {
         if !d && !p && !r {
             assert_eq!(slot, ExitSlot::HoldSeat);
             assert_eq!(seat.occupant_id.as_deref(), Some(actor.as_str()));
-            assert_ne!(seat.try_exit(&actor, true, false, false), ExitSlot::HoldSeat);
+            assert_ne!(
+                seat.try_exit(&actor, true, false, false),
+                ExitSlot::HoldSeat
+            );
         } else {
             assert_eq!(seat.occupant_id, None);
         }
@@ -149,7 +152,14 @@ fn p09_101_vehicle_lighting_single_tick_derivation() {
         ..Default::default()
     };
     let on = derive_vehicle_lights(true, true, input, 0.0);
-    assert!(on.headlamps && on.high_beam && on.brake_lights && on.reverse_lights && on.left_indicator && on.dashboard_lit);
+    assert!(
+        on.headlamps
+            && on.high_beam
+            && on.brake_lights
+            && on.reverse_lights
+            && on.left_indicator
+            && on.dashboard_lit
+    );
     let dead = derive_vehicle_lights(false, false, input, 0.0);
     assert!(!dead.headlamps && !dead.brake_lights && !dead.reverse_lights && !dead.dashboard_lit);
 }
@@ -205,7 +215,10 @@ fn p09_114_inventory_100_ops_conserve_totals() {
         inv.move_slot(0, 1);
     }
     assert!(inv.split_slot(0, 10));
-    assert_eq!(inv.total_count("bandage") + inv.total_count("ammo"), initial);
+    assert_eq!(
+        inv.total_count("bandage") + inv.total_count("ammo"),
+        initial
+    );
     assert!(!inv.add("anvil", 1, 100.0));
 }
 
@@ -241,7 +254,10 @@ fn p09_116_crafting_short_exact_full_cancelled() {
     inv.add("cloth", 1, 0.1);
     assert!(begin_craft(&mut inv, &recipe, true, &tools).is_err());
     tools.insert("scissors".to_string());
-    assert_eq!(begin_craft(&mut inv, &recipe, true, &tools).unwrap_err(), "missing_ingredient");
+    assert_eq!(
+        begin_craft(&mut inv, &recipe, true, &tools).unwrap_err(),
+        "missing_ingredient"
+    );
     inv.add("cloth", 1, 0.1);
     inv.add("alcohol", 1, 0.2);
     let res = begin_craft(&mut inv, &recipe, true, &tools).unwrap();
@@ -395,7 +411,9 @@ fn p09_124_difficulty_monotonic_across_30_seeds() {
     let h = DifficultyTier::Hard.table();
     assert!(a.preserves_story_flags && s.preserves_story_flags && h.preserves_story_flags);
     for _seed in 1001..1031 {
-        assert!(a.enemy_damage_mult < s.enemy_damage_mult && s.enemy_damage_mult < h.enemy_damage_mult);
+        assert!(
+            a.enemy_damage_mult < s.enemy_damage_mult && s.enemy_damage_mult < h.enemy_damage_mult
+        );
         assert!(a.resource_mult > s.resource_mult && s.resource_mult > h.resource_mult);
     }
 }

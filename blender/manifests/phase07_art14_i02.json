@@ -2,12 +2,12 @@
   "asset": "ART14_I02_Clinic_Driver_Home",
   "blend": "blender/masters/phase07_buildings/ART14_I02_Clinic_Driver_Home.blend",
   "glb": "blender/exports/phase07_buildings/ART14_I02_Clinic_Driver_Home.glb",
-  "lod0_tris": 25148,
+  "lod0_tris": 25412,
   "validation_mesh": {
     "check": "validate_mesh",
     "pass": true,
     "mesh_count": 5,
-    "total_lod0_tris": 25148,
+    "total_lod0_tris": 25412,
     "issues": [],
     "details": [
       {
@@ -30,7 +30,7 @@
       },
       {
         "name": "ART14_Interior_Furnishings",
-        "eval_tris": 2664,
+        "eval_tris": 2928,
         "non_manifold_edges": 0,
         "dup_verts": 0,
         "zero_area_faces": 0,
@@ -102,9 +102,9 @@
     "check": "validate_export",
     "pass": true,
     "file": "/home/antigravity/rahulxcodex/rg-engine/blender/exports/phase07_buildings/ART14_I02_Clinic_Driver_Home.glb",
-    "size_kb": 28176.8,
+    "size_kb": 28197.0,
     "mesh_objects": 6,
-    "triangles": 25232,
+    "triangles": 25496,
     "armatures": 1,
     "images_embedded": 32,
     "actions_count": 2,

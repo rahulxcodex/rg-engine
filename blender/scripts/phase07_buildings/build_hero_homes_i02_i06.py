@@ -266,9 +266,9 @@ def build_single_home(cfg: dict) -> dict:
         for bz in (1.35, 1.72, 2.04):
             bm_box(bm_e, (2.4, -D * 0.5 - 0.06, bz), (1.55, 0.035, 0.16), rot=(0, 0.08 if bz == 1.72 else -0.05, 0), bevel=0.004, segments=1, mat_idx=6)
     if cfg["story"] == "i03":
-        # Red rag windsock smoke-direction indicator clipped outside front yard!
+        # Bright red/orange windsock smoke-direction indicator clipped outside front yard, angled toward approach!
         bm_cyl(bm_e, (-3.4, -D * 0.5 - 1.65, 1.15), 0.032, 0.032, 2.30, segments=8, mat_idx=11)
-        bm_box(bm_e, (-2.95, -D * 0.5 - 1.65, 2.05), (0.85, 0.03, 0.36), rot=(0.08, -0.14, 0.0), bevel=0.006, segments=1, mat_idx=24)
+        bm_box(bm_e, (-3.02, -D * 0.5 - 1.65, 2.05), (0.85, 0.04, 0.36), rot=(0.04, -0.10, -0.45), bevel=0.006, segments=1, mat_idx=18)
         bm_box(bm_e, (-3.36, -D * 0.5 - 1.65, 2.22), (0.06, 0.06, 0.08), mat_idx=16)
     elif cfg["story"] == "i05":
         # Exterior broken drainpipe punching straight through the North back wall!
@@ -284,9 +284,9 @@ def build_single_home(cfg: dict) -> dict:
     if cfg["story"] == "i02":
         _add_plaque_uv(bm_sg, uv_sg, (-W * 0.5 + T + 0.02, -1.65, 1.68), 0.68, 0.85, rot_z=-math.pi / 2, mat_idx=21)
     elif cfg["story"] == "i06":
-        # Multiple route boards grounded cleanly on floor inside broken front room!
-        _add_plaque_uv(bm_sg, uv_sg, (-2.35, -1.45, Z0 + 0.44), 1.65, 0.82, rot_z=0.32, mat_idx=22)
-        _add_plaque_uv(bm_sg, uv_sg, (-1.55, 0.85, Z0 + 0.40), 1.45, 0.72, rot_z=-0.42, mat_idx=22)
+        # Wall-mounted ROUTE 07 boards inside the broken front room (no freestanding floor boards)!
+        _add_plaque_uv(bm_sg, uv_sg, (-W * 0.5 + T + 0.045, 1.35, Z0 + 1.55), 1.65, 0.82, rot_z=math.pi / 2, mat_idx=22)
+        _add_plaque_uv(bm_sg, uv_sg, (-0.95, D * 0.5 - T - 0.045, Z0 + 1.55), 1.45, 0.72, rot_z=0.0, mat_idx=22)
     plaque_obj = finalize_bm(bm_sg, f"{cfg['prefix']}_Signage_And_Clues", col_ext, mats, clean=False)
 
     # === FURNISHED INTERIOR (common two-up cottage core + unique story clue props!) ===
@@ -310,6 +310,12 @@ def build_single_home(cfg: dict) -> dict:
         bm_cyl(bm_i, (lx, ly, lz), 0.16, 0.18, 0.08, segments=12, mat_idx=19)
     # Timber stairs up to landing
     bm_staircase(bm_i, (1.85, -2.55, Z0 + 0.04), width=0.86, rise_total=Z1 - Z0 - 0.06, run_total=3.80, n_steps=12, mat_tread=8, mat_stringer=5)
+
+    # Door perimeter casing/trim frames sealing jamb & lintel gaps (eliminates white light leak around doors!)
+    for dy, dx_c in ((-D * 0.5 + T * 0.5, 0.0), (D * 0.5 - T * 0.5, 1.20)):
+        for sx in (-0.54, 0.54):
+            bm_box(bm_i, (dx_c + sx, dy, Z0 + 1.04), (0.09, T + 0.04, 2.12), bevel=0.005, segments=1, mat_idx=5)
+        bm_box(bm_i, (dx_c, dy, Z0 + 2.09), (1.18, T + 0.04, 0.09), bevel=0.005, segments=1, mat_idx=5)
 
     # Unique interior hero story prop per cottage!
     st = cfg["story"]
@@ -335,15 +341,19 @@ def build_single_home(cfg: dict) -> dict:
         bm_box(bm_i, (2.82, 2.32, Z0 + 0.94), (0.36, 0.28, 0.10), bevel=0.02, segments=1, mat_idx=25)
         bm_box(bm_i, (2.92, 2.32, Z0 + 1.02), (0.22, 0.16, 0.05), bevel=0.01, segments=1, mat_idx=18)  # cold pack!
     elif st == "i05":
-        # Punched drainpipe entering rear wall straight over galvanized drip bucket + plaster sacks
+        # Punched drainpipe entering rear wall with vertical drop down to galvanized drip bucket + plaster sacks & worktable
         bm_cyl(bm_i, (-1.0, D * 0.5 - 0.65, 1.55), 0.065, 0.065, 1.85, segments=12, rot=(0.55, 0, 0), mat_idx=11)
-        bm_cyl(bm_i, (-1.0, D * 0.5 - 1.35, Z0 + 0.20), 0.16, 0.20, 0.38, segments=16, mat_idx=16)
-        for sx, sy in ((0.45, 2.1), (0.95, 2.2), (0.68, 1.75)):
-            bm_box(bm_i, (sx, sy, Z0 + 0.16), (0.48, 0.32, 0.28), bevel=0.05, segments=1, mat_idx=13)
+        bm_cyl(bm_i, (-1.0, D * 0.5 - 1.12, Z0 + 0.62), 0.062, 0.062, 0.56, segments=12, mat_idx=11)
+        bm_cyl(bm_i, (-1.0, D * 0.5 - 1.12, Z0 + 0.20), 0.16, 0.20, 0.38, segments=16, mat_idx=16)
+        for sx, sy in ((-0.45, 2.15), (-0.42, 2.55), (-1.62, 2.25), (-1.58, 2.65)):
+            bm_box(bm_i, (sx, sy, Z0 + 0.14), (0.48, 0.32, 0.26), bevel=0.05, segments=1, mat_idx=13)
+        bm_box(bm_i, (-2.65, 2.85, Z0 + 0.44), (1.45, 0.62, 0.06), bevel=0.008, segments=1, mat_idx=23)
+        for lx in (-3.25, -2.05):
+            bm_box(bm_i, (lx, 2.85, Z0 + 0.22), (0.08, 0.52, 0.44), bevel=0.005, segments=1, mat_idx=5)
     elif st == "i06":
-        # Timber route board frames grounded cleanly on front room floor exposing safe garden path behind!
-        bm_box(bm_i, (-2.35, -1.42, Z0 + 0.44), (1.72, 0.06, 0.88), rot=(0, 0, 0.32), bevel=0.008, segments=1, mat_idx=8)
-        bm_box(bm_i, (-1.55, 0.88, Z0 + 0.40), (1.52, 0.06, 0.78), rot=(0, 0, -0.42), bevel=0.008, segments=1, mat_idx=8)
+        # Wall-mounted timber route board backing frames inside front room!
+        bm_box(bm_i, (-W * 0.5 + T + 0.02, 1.35, Z0 + 1.55), (0.04, 1.72, 0.88), bevel=0.008, segments=1, mat_idx=8)
+        bm_box(bm_i, (-0.95, D * 0.5 - T - 0.02, Z0 + 1.55), (1.52, 0.04, 0.78), bevel=0.008, segments=1, mat_idx=8)
         bm_box(bm_i, (-0.55, -1.85, Z0 + 0.42), (0.95, 0.42, 0.84), rot=(0, 0, 0.15), bevel=0.008, segments=1, mat_idx=6)
 
     int_obj = finalize_bm(bm_i, f"{cfg['prefix']}_Interior_Furnishings", col_int, mats, uv_scale=0.65, apply_auto_smooth_angle_deg=35.0)
@@ -424,9 +434,9 @@ def build_single_home(cfg: dict) -> dict:
     elif st == "i06":
         iloc, itgt = (-0.85, -2.85, 1.48), (-2.15, -0.35, 0.82)
     elif st == "i05":
-        iloc, itgt = (-0.65, -0.25, 1.62), (-0.75, 2.85, 0.98)
+        iloc, itgt = (-0.65, -0.25, 1.62), (-0.95, 2.75, 0.92)
     else:
-        iloc, itgt = (0.95, -2.25, 1.60), (2.85, 1.35, 1.02)
+        iloc, itgt = (2.75, -1.85, 1.56), (2.75, 1.45, 0.98)
     render_camera(scene, out_dir / "interior_hero.png", loc=iloc, target=itgt, lens=24.0, width=768, height=480, samples=16, look="overcast", ground_mat=ground)
     for o in list(col_fx.objects):
         bpy.data.objects.remove(o, do_unlink=True)

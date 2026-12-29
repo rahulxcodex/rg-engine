@@ -1045,8 +1045,8 @@ def render_roster_lineup(batch_name: str, ids: list[str], out_png: Path) -> None
     _ground_plane(scene)
     configure_cycles(scene, samples=16)
     setup_lookdev(scene, "overcast")
-    dist = max(4.2, n * 0.85)
-    render_view(scene, out_png, cam_loc=(0.0, -dist, 1.25), target=(0.0, 0.0, 0.92), lens=36.0, width=1400, height=560, samples=16)
+    dist = max(5.5, n * 1.18)
+    render_view(scene, out_png, cam_loc=(0.0, -dist, 1.25), target=(0.0, 0.0, 0.92), lens=32.0, width=1400, height=560, samples=16)
     print(f"[LINEUP] Saved {batch_name} -> {out_png}")
 
 

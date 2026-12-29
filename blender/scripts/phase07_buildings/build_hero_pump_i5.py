@@ -86,6 +86,7 @@ def build_garden_pump(scene: bpy.types.Scene):
     iron_green = make_cc0_pbr("P7_CastIron_Green", "painted_metal", tint_hex=0x28483C, tint_mix=0.84, uv_scale=(1.6, 1.6), metallic_val=0.65, rough_mult=0.92)
     hose_rubber = make_cc0_pbr("P7_Hose_Rubber", "concrete_damaged", tint_hex=0x262E28, tint_mix=0.88, uv_scale=(2.0, 2.0), rough_mult=1.05)
 
+    sheet_white = make_simple_solid("P7_Drying_Sheet_White", 0xECEAE2, roughness=0.94, metallic=0.0, coat=0.0)
     mats = [
         p["plaster_cream"],      # 0 shelter exterior stucco
         p["plaster_interior"],   # 1 shelter interior plaster
@@ -101,7 +102,7 @@ def build_garden_pump(scene: bpy.types.Scene):
         iron_green,              # 11 cast-iron hand pump body
         p["brass"],              # 12 flask tap / valve / spouts
         p["copper"],             # 13 supply pipe
-        p["fabric_cream"],       # 14 hanging white sheets
+        sheet_white,             # 14 hanging white sheets
         p["safety_orange"],      # 15 rescue tag / bucket rim accent
         p["glass_clear"],        # 16 side window / flasks
         p["emissive_lamp"],      # 17 warm hanging shelter lantern
@@ -214,6 +215,7 @@ def build_garden_pump(scene: bpy.types.Scene):
     bm_cyl(bm_e, (px + 0.09, py + 0.55, Z0 + 0.88), 0.045, 0.045, 0.04, segments=12, rot=(0, math.pi / 2, 0), mat_idx=12)
     bm_cyl(bm_e, (px + 0.22, py + 0.55, Z0 + 0.88), 0.022, 0.020, 0.26, segments=12, rot=(0, math.pi / 2, 0), mat_idx=12)
     bm_cyl(bm_e, (px + 0.33, py + 0.55, Z0 + 0.82), 0.018, 0.015, 0.10, segments=10, mat_idx=12)
+    bm_cyl(bm_e, (px + 0.33, py + 0.55, Z0 + 0.915), 0.010, 0.010, 0.06, segments=10, mat_idx=12)  # vertical valve stem
     bm_box(bm_e, (px + 0.33, py + 0.55, Z0 + 0.94), (0.09, 0.025, 0.022), bevel=0.003, segments=1, mat_idx=15)
     # Galvanized bucket sitting DRY on concrete slab beside basin (ZERO water clipping!)
     bm_cyl(bm_e, (px - 0.98, py - 0.15, Z0 + 0.18), 0.14, 0.18, 0.36, segments=16, mat_idx=9)
