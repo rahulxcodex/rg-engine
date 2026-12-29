@@ -1,0 +1,44 @@
+{
+  "map": "Karst Valley (A-L)",
+  "extent_m": [
+    8000,
+    6000
+  ],
+  "area_km2": 48.0,
+  "tiles": 4800,
+  "tiles_by_lod": {
+    "1m": 1814,
+    "2m": 1075,
+    "5m": 1911
+  },
+  "mountain_layers": 3,
+  "fog_volumes": 4,
+  "samples": 96,
+  "resolution": [
+    1920,
+    1080
+  ],
+  "scatter_seed": 2026,
+  "bldg_count": 61,
+  "home_count": 72,
+  "veh_count": 111,
+  "standin_veh_count": 6,
+  "cross_district_edges": 18,
+  "placeholder_count": 0,
+  "scatter_counts": {
+    "canopy": 71642,
+    "saplings": 23908,
+    "snags": 20484,
+    "understory": 65157,
+    "rocks": 43212,
+    "debris": 49578
+  },
+  "total_instances": 273981,
+  "build_seconds": 198.6,
+  "master_blend": "blender/masters/phase11_map/Karst_Valley_8x6km.blend",
+  "regrounded_jkl_anchors": 15,
+  "extra_props_count": 44,
+  "infected_count": 185,
+  "encounters_covered": 49,
+  "patch_seconds": 172.1
+}

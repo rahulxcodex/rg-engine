@@ -1,0 +1,7895 @@
+{
+  "name": "Karst Valley",
+  "extent_m": [
+    8000.0,
+    6000.0
+  ],
+  "tile_size_m": 100,
+  "expected_tiles": 4800,
+  "cell_size_m": 250,
+  "expected_cells": 768,
+  "districts": [
+    {
+      "id": "A",
+      "name": "Crown Mine",
+      "bounds_m": [
+        0.0,
+        4000.0,
+        2000.0,
+        6000.0
+      ]
+    },
+    {
+      "id": "B",
+      "name": "Pine Line",
+      "bounds_m": [
+        2000.0,
+        4000.0,
+        4000.0,
+        6000.0
+      ]
+    },
+    {
+      "id": "C",
+      "name": "Lake Vela",
+      "bounds_m": [
+        4000.0,
+        4000.0,
+        6000.0,
+        6000.0
+      ]
+    },
+    {
+      "id": "D",
+      "name": "Spill Crown",
+      "bounds_m": [
+        6000.0,
+        4000.0,
+        8000.0,
+        6000.0
+      ]
+    },
+    {
+      "id": "E",
+      "name": "Chalk Step",
+      "bounds_m": [
+        0.0,
+        2000.0,
+        2000.0,
+        4000.0
+      ]
+    },
+    {
+      "id": "F",
+      "name": "Civic Steps",
+      "bounds_m": [
+        2000.0,
+        2000.0,
+        4000.0,
+        4000.0
+      ]
+    },
+    {
+      "id": "G",
+      "name": "Crosswire",
+      "bounds_m": [
+        4000.0,
+        2000.0,
+        6000.0,
+        4000.0
+      ]
+    },
+    {
+      "id": "H",
+      "name": "East Works",
+      "bounds_m": [
+        6000.0,
+        2000.0,
+        8000.0,
+        4000.0
+      ]
+    },
+    {
+      "id": "I",
+      "name": "West Road",
+      "bounds_m": [
+        0.0,
+        0.0,
+        2000.0,
+        2000.0
+      ]
+    },
+    {
+      "id": "J",
+      "name": "Ration Row",
+      "bounds_m": [
+        2000.0,
+        0.0,
+        4000.0,
+        2000.0
+      ]
+    },
+    {
+      "id": "K",
+      "name": "Rail End",
+      "bounds_m": [
+        4000.0,
+        0.0,
+        6000.0,
+        2000.0
+      ]
+    },
+    {
+      "id": "L",
+      "name": "Reed Port",
+      "bounds_m": [
+        6000.0,
+        0.0,
+        8000.0,
+        2000.0
+      ]
+    }
+  ],
+  "anchors": [
+    {
+      "id": "A1",
+      "district": "A",
+      "group": "AB",
+      "name": "Extractor stairs",
+      "east_m": 550.0,
+      "north_m": 4310.0,
+      "elev_m": 160.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase12_ab_assets/district_a/BLDG_A1_Extractor_stairs.glb"
+    },
+    {
+      "id": "A2",
+      "district": "A",
+      "group": "AB",
+      "name": "Gallery grille",
+      "east_m": 1230.0,
+      "north_m": 4600.0,
+      "elev_m": 160.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase12_ab_assets/district_a/BLDG_A2_Gallery_grille.glb"
+    },
+    {
+      "id": "A3",
+      "district": "A",
+      "group": "AB",
+      "name": "Ridge shelter",
+      "east_m": 920.0,
+      "north_m": 5280.0,
+      "elev_m": 225.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase12_ab_assets/district_a/BLDG_A3_Ridge_shelter.glb"
+    },
+    {
+      "id": "A4",
+      "district": "A",
+      "group": "AB",
+      "name": "Listening post",
+      "east_m": 1690.0,
+      "north_m": 5540.0,
+      "elev_m": 205.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase12_ab_assets/district_a/BLDG_A4_Listening_post.glb"
+    },
+    {
+      "id": "A5",
+      "district": "A",
+      "group": "AB",
+      "name": "Fan hut",
+      "east_m": 730.0,
+      "north_m": 4310.0,
+      "elev_m": 162.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase12_ab_assets/district_a/BLDG_A5_Fan_hut.glb"
+    },
+    {
+      "id": "B1",
+      "district": "B",
+      "group": "AB",
+      "name": "Chair station",
+      "east_m": 2250.0,
+      "north_m": 5310.0,
+      "elev_m": 196.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase12_ab_assets/district_b/BLDG_B1_Chair_station.glb"
+    },
+    {
+      "id": "B2",
+      "district": "B",
+      "group": "AB",
+      "name": "Lookout",
+      "east_m": 2600.0,
+      "north_m": 4540.0,
+      "elev_m": 210.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase12_ab_assets/district_b/BLDG_B2_Lookout_AAA.glb"
+    },
+    {
+      "id": "B3",
+      "district": "B",
+      "group": "AB",
+      "name": "Radio studio",
+      "east_m": 3160.0,
+      "north_m": 5570.0,
+      "elev_m": 224.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase12_ab_assets/district_b/BLDG_B3_Radio_studio.glb"
+    },
+    {
+      "id": "B4",
+      "district": "B",
+      "group": "AB",
+      "name": "Firebreak",
+      "east_m": 3700.0,
+      "north_m": 4720.0,
+      "elev_m": 192.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase12_ab_assets/district_b/BLDG_B4_Firebreak.glb"
+    },
+    {
+      "id": "B5",
+      "district": "B",
+      "group": "AB",
+      "name": "Needle hut",
+      "east_m": 2600.0,
+      "north_m": 4380.0,
+      "elev_m": 204.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase12_ab_assets/district_b/BLDG_B5_Needle_hut.glb"
+    },
+    {
+      "id": "C1",
+      "district": "C",
+      "group": "CDE",
+      "name": "Resort gate",
+      "east_m": 4310.0,
+      "north_m": 4550.0,
+      "elev_m": 152.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase13_cde_assets/district_c/BLDG_C1_Resort_gate.glb"
+    },
+    {
+      "id": "C2",
+      "district": "C",
+      "group": "CDE",
+      "name": "Lake infirmary",
+      "east_m": 4640.0,
+      "north_m": 5300.0,
+      "elev_m": 158.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase13_cde_assets/district_c/BLDG_C2_Lake_infirmary.glb"
+    },
+    {
+      "id": "C3",
+      "district": "C",
+      "group": "CDE",
+      "name": "Drowned hotel",
+      "east_m": 5300.0,
+      "north_m": 5020.0,
+      "elev_m": 155.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase13_cde_assets/district_c/BLDG_C3_Drowned_hotel.glb"
+    },
+    {
+      "id": "C4",
+      "district": "C",
+      "group": "CDE",
+      "name": "Cable landing",
+      "east_m": 5740.0,
+      "north_m": 5610.0,
+      "elev_m": 162.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase13_cde_assets/district_c/BLDG_C4_Cable_landing.glb"
+    },
+    {
+      "id": "C5",
+      "district": "C",
+      "group": "CDE",
+      "name": "Lost luggage",
+      "east_m": 4180.0,
+      "north_m": 4550.0,
+      "elev_m": 152.5,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase13_cde_assets/district_c/BLDG_C5_Lost_luggage.glb"
+    },
+    {
+      "id": "D1",
+      "district": "D",
+      "group": "CDE",
+      "name": "Crest house",
+      "east_m": 6330.0,
+      "north_m": 5320.0,
+      "elev_m": 166.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase13_cde_assets/district_d/BLDG_D1_Crest_house.glb"
+    },
+    {
+      "id": "D2",
+      "district": "D",
+      "group": "CDE",
+      "name": "Counterweight hall",
+      "east_m": 7140.0,
+      "north_m": 5650.0,
+      "elev_m": 162.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase13_cde_assets/district_d/BLDG_D2_Counterweight_hall.glb"
+    },
+    {
+      "id": "D3",
+      "district": "D",
+      "group": "CDE",
+      "name": "Penstock stairs",
+      "east_m": 7610.0,
+      "north_m": 4420.0,
+      "elev_m": 136.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase13_cde_assets/district_d/BLDG_D3_Penstock_stairs.glb"
+    },
+    {
+      "id": "D4",
+      "district": "D",
+      "group": "CDE",
+      "name": "Master relay",
+      "east_m": 6620.0,
+      "north_m": 4650.0,
+      "elev_m": 150.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase13_cde_assets/district_d/BLDG_D4_Master_relay_Interior.glb"
+    },
+    {
+      "id": "D5",
+      "district": "D",
+      "group": "CDE",
+      "name": "Gauge shed",
+      "east_m": 7420.0,
+      "north_m": 4420.0,
+      "elev_m": 138.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase13_cde_assets/district_d/BLDG_D5_Gauge_shed.glb"
+    },
+    {
+      "id": "E1",
+      "district": "E",
+      "group": "CDE",
+      "name": "Spoil camp",
+      "east_m": 670.0,
+      "north_m": 2460.0,
+      "elev_m": 120.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase13_cde_assets/district_e/BLDG_E1_Spoil_camp.glb"
+    },
+    {
+      "id": "E2",
+      "district": "E",
+      "group": "CDE",
+      "name": "Survey rim",
+      "east_m": 1410.0,
+      "north_m": 3140.0,
+      "elev_m": 120.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase13_cde_assets/district_e/BLDG_E2_Survey_rim.glb"
+    },
+    {
+      "id": "E3",
+      "district": "E",
+      "group": "CDE",
+      "name": "White pit",
+      "east_m": 1670.0,
+      "north_m": 2420.0,
+      "elev_m": 86.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase13_cde_assets/district_e/BLDG_E3_White_pit.glb"
+    },
+    {
+      "id": "E4",
+      "district": "E",
+      "group": "CDE",
+      "name": "Sump shaft",
+      "east_m": 510.0,
+      "north_m": 3680.0,
+      "elev_m": 52.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase13_cde_assets/district_e/BLDG_E4_Sump_shaft.glb"
+    },
+    {
+      "id": "E5",
+      "district": "E",
+      "group": "CDE",
+      "name": "Lime weighbridge",
+      "east_m": 1670.0,
+      "north_m": 2570.0,
+      "elev_m": 92.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase13_cde_assets/district_e/BLDG_E5_Lime_weighbridge.glb"
+    },
+    {
+      "id": "F1",
+      "district": "F",
+      "group": "FGH",
+      "name": "Shelter hotel",
+      "east_m": 3540.0,
+      "north_m": 2680.0,
+      "elev_m": 45.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/district_f/BLDG_F1_Shelter_hotel.glb"
+    },
+    {
+      "id": "F2",
+      "district": "F",
+      "group": "FGH",
+      "name": "Registry",
+      "east_m": 2910.0,
+      "north_m": 3410.0,
+      "elev_m": 54.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/district_f/BLDG_F2_Registry.glb"
+    },
+    {
+      "id": "F3",
+      "district": "F",
+      "group": "FGH",
+      "name": "Public baths",
+      "east_m": 3680.0,
+      "north_m": 3670.0,
+      "elev_m": 63.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/district_f/BLDG_F3_Public_baths.glb"
+    },
+    {
+      "id": "F4",
+      "district": "F",
+      "group": "FGH",
+      "name": "Hearing hall",
+      "east_m": 2310.0,
+      "north_m": 2940.0,
+      "elev_m": 72.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/district_f/BLDG_F4_Hearing_hall.glb"
+    },
+    {
+      "id": "F5",
+      "district": "F",
+      "group": "FGH",
+      "name": "Copy booth",
+      "east_m": 2910.0,
+      "north_m": 3240.0,
+      "elev_m": 52.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/district_f/BLDG_F5_Copy_booth.glb"
+    },
+    {
+      "id": "G1",
+      "district": "G",
+      "group": "FGH",
+      "name": "Exchange lift",
+      "east_m": 5680.0,
+      "north_m": 3050.0,
+      "elev_m": 40.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/district_g/BLDG_G1_Exchange_lift.glb"
+    },
+    {
+      "id": "G2",
+      "district": "G",
+      "group": "FGH",
+      "name": "Phone bank",
+      "east_m": 4640.0,
+      "north_m": 2470.0,
+      "elev_m": 49.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/district_g/BLDG_G2_Phone_bank.glb"
+    },
+    {
+      "id": "G3",
+      "district": "G",
+      "group": "FGH",
+      "name": "Balcony flats",
+      "east_m": 4350.0,
+      "north_m": 3660.0,
+      "elev_m": 57.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/district_g/BLDG_G3_Balcony_flats.glb"
+    },
+    {
+      "id": "G4",
+      "district": "G",
+      "group": "FGH",
+      "name": "Relay tenement",
+      "east_m": 5240.0,
+      "north_m": 3590.0,
+      "elev_m": 66.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/district_g/BLDG_G4_Relay_tenement.glb"
+    },
+    {
+      "id": "G5",
+      "district": "G",
+      "group": "FGH",
+      "name": "Splice kiosk",
+      "east_m": 5540.0,
+      "north_m": 3050.0,
+      "elev_m": 42.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/district_g/BLDG_G5_Splice_kiosk.glb"
+    },
+    {
+      "id": "H1",
+      "district": "H",
+      "group": "FGH",
+      "name": "Convoy gate",
+      "east_m": 6580.0,
+      "north_m": 2460.0,
+      "elev_m": 32.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/district_h/BLDG_H1_Convoy_gate.glb"
+    },
+    {
+      "id": "H2",
+      "district": "H",
+      "group": "FGH",
+      "name": "Paper press",
+      "east_m": 6430.0,
+      "north_m": 3290.0,
+      "elev_m": 32.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/district_h/BLDG_H2_Paper_press.glb"
+    },
+    {
+      "id": "H3",
+      "district": "H",
+      "group": "FGH",
+      "name": "Casting floor",
+      "east_m": 7390.0,
+      "north_m": 2740.0,
+      "elev_m": 32.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/district_h/BLDG_H3_Casting_floor.glb"
+    },
+    {
+      "id": "H4",
+      "district": "H",
+      "group": "FGH",
+      "name": "Coil store",
+      "east_m": 7660.0,
+      "north_m": 3740.0,
+      "elev_m": 32.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/district_h/BLDG_H4_Coil_store.glb"
+    },
+    {
+      "id": "H5",
+      "district": "H",
+      "group": "FGH",
+      "name": "Tire bay",
+      "east_m": 6580.0,
+      "north_m": 2580.0,
+      "elev_m": 32.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/district_h/BLDG_H5_Tire_bay.glb"
+    },
+    {
+      "id": "I1",
+      "district": "I",
+      "group": "IJKL",
+      "name": "West Road clinic",
+      "east_m": 959.0,
+      "north_m": 959.0,
+      "elev_m": 18.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase07_buildings/ART09_I1_WestRoad_Clinic.glb"
+    },
+    {
+      "id": "I2",
+      "district": "I",
+      "group": "IJKL",
+      "name": "Sector 07 pad",
+      "east_m": 1000.0,
+      "north_m": 1000.0,
+      "elev_m": 18.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/district_i/BLDG_I2_Sector_07_pad.glb"
+    },
+    {
+      "id": "I3",
+      "district": "I",
+      "group": "IJKL",
+      "name": "Blue laundry",
+      "east_m": 480.0,
+      "north_m": 1530.0,
+      "elev_m": 18.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase07_buildings/ART12_I3_Blue_Laundry.glb"
+    },
+    {
+      "id": "I4",
+      "district": "I",
+      "group": "IJKL",
+      "name": "Line cottages",
+      "east_m": 1690.0,
+      "north_m": 1400.0,
+      "elev_m": 18.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase07_buildings/ART11_I4_Deni_Cottage.glb"
+    },
+    {
+      "id": "I5",
+      "district": "I",
+      "group": "IJKL",
+      "name": "Garden pump",
+      "east_m": 660.0,
+      "north_m": 1530.0,
+      "elev_m": 18.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase07_buildings/ART13_I5_Garden_Pump.glb"
+    },
+    {
+      "id": "J1",
+      "district": "J",
+      "group": "IJKL",
+      "name": "Ration hall",
+      "east_m": 2360.0,
+      "north_m": 1190.0,
+      "elev_m": 15.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/district_j/BLDG_J1_Ration_hall.glb"
+    },
+    {
+      "id": "J2",
+      "district": "J",
+      "group": "IJKL",
+      "name": "Tin alley",
+      "east_m": 2880.0,
+      "north_m": 440.0,
+      "elev_m": 15.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/district_j/BLDG_J2_Tin_alley.glb"
+    },
+    {
+      "id": "J3",
+      "district": "J",
+      "group": "IJKL",
+      "name": "Cold store",
+      "east_m": 3230.0,
+      "north_m": 1560.0,
+      "elev_m": 15.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/district_j/BLDG_J3_Cold_store.glb"
+    },
+    {
+      "id": "J4",
+      "district": "J",
+      "group": "IJKL",
+      "name": "Transformer row",
+      "east_m": 3700.0,
+      "north_m": 880.0,
+      "elev_m": 15.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/district_j/BLDG_J4_Transformer_row.glb"
+    },
+    {
+      "id": "J5",
+      "district": "J",
+      "group": "IJKL",
+      "name": "Milk stop",
+      "east_m": 3395.0,
+      "north_m": 1560.0,
+      "elev_m": 15.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/district_j/BLDG_J5_Milk_stop.glb"
+    },
+    {
+      "id": "K1",
+      "district": "K",
+      "group": "IJKL",
+      "name": "Ticket office",
+      "east_m": 4300.0,
+      "north_m": 680.0,
+      "elev_m": 9.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/district_k/BLDG_K1_Ticket_office.glb"
+    },
+    {
+      "id": "K2",
+      "district": "K",
+      "group": "IJKL",
+      "name": "Coach shed",
+      "east_m": 4890.0,
+      "north_m": 1190.0,
+      "elev_m": 9.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/district_k/BLDG_K2_Coach_shed.glb"
+    },
+    {
+      "id": "K3",
+      "district": "K",
+      "group": "IJKL",
+      "name": "Baggage room",
+      "east_m": 5220.0,
+      "north_m": 1660.0,
+      "elev_m": 9.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/district_k/BLDG_K3_Baggage_room.glb"
+    },
+    {
+      "id": "K4",
+      "district": "K",
+      "group": "IJKL",
+      "name": "Dispatch perch",
+      "east_m": 5630.0,
+      "north_m": 940.0,
+      "elev_m": 9.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/district_k/BLDG_K4_Dispatch_perch.glb"
+    },
+    {
+      "id": "K5",
+      "district": "K",
+      "group": "IJKL",
+      "name": "Signal hut",
+      "east_m": 4890.0,
+      "north_m": 1050.0,
+      "elev_m": 9.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/district_k/BLDG_K5_Signal_hut.glb"
+    },
+    {
+      "id": "L1",
+      "district": "L",
+      "group": "IJKL",
+      "name": "Boathouse",
+      "east_m": 6220.0,
+      "north_m": 950.0,
+      "elev_m": 0.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/district_l/BLDG_L1_Boathouse.glb"
+    },
+    {
+      "id": "L2",
+      "district": "L",
+      "group": "IJKL",
+      "name": "Ferry market",
+      "east_m": 6850.0,
+      "north_m": 1500.0,
+      "elev_m": 0.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/district_l/BLDG_L2_Ferry_market.glb"
+    },
+    {
+      "id": "L3",
+      "district": "L",
+      "group": "IJKL",
+      "name": "Grounded boat",
+      "east_m": 7390.0,
+      "north_m": 560.0,
+      "elev_m": 0.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/district_l/BLDG_L3_Grounded_boat.glb"
+    },
+    {
+      "id": "L4",
+      "district": "L",
+      "group": "IJKL",
+      "name": "Eel lock",
+      "east_m": 7710.0,
+      "north_m": 1280.0,
+      "elev_m": 0.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/district_l/BLDG_L4_Eel_lock.glb"
+    },
+    {
+      "id": "L5",
+      "district": "L",
+      "group": "IJKL",
+      "name": "Bait shop",
+      "east_m": 6675.0,
+      "north_m": 1500.0,
+      "elev_m": 0.0,
+      "asset_status": "RealGlbOnDisk",
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/district_l/BLDG_L5_Bait_shop.glb"
+    }
+  ],
+  "extra_structures": [
+    {
+      "id": "BLDG_D_Arrival_Hut_8Lamps",
+      "district": "D",
+      "east_m": 7860.0,
+      "north_m": 5480.0,
+      "elev_m": 174.0,
+      "glb_rel_path": "blender/exports/phase13_cde_assets/district_d/BLDG_D_Arrival_Hut_8Lamps.glb"
+    }
+  ],
+  "homes": [
+    {
+      "id": "A01",
+      "district": "A",
+      "group": "AB",
+      "anchor": "A1",
+      "east_m": 486.37,
+      "north_m": 4246.37,
+      "elev_m": 160.0,
+      "glb_rel_path": "blender/exports/phase12_ab_assets/homes/HOME_A01_Seamstress.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "A02",
+      "district": "A",
+      "group": "AB",
+      "anchor": "A2",
+      "east_m": 1370.0,
+      "north_m": 4600.0,
+      "elev_m": 160.0,
+      "glb_rel_path": "blender/exports/phase12_ab_assets/homes/HOME_A02_Fan_Keeper.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "A03",
+      "district": "A",
+      "group": "AB",
+      "anchor": "A3",
+      "east_m": 920.0,
+      "north_m": 5170.0,
+      "elev_m": 225.0,
+      "glb_rel_path": "blender/exports/phase12_ab_assets/homes/HOME_A03_Night_Cook.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "A04",
+      "district": "A",
+      "group": "AB",
+      "anchor": "A4",
+      "east_m": 1510.0,
+      "north_m": 5540.0,
+      "elev_m": 205.0,
+      "glb_rel_path": "blender/exports/phase12_ab_assets/homes/HOME_A04_Rock_Inspector.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "A05",
+      "district": "A",
+      "group": "AB",
+      "anchor": "A1",
+      "east_m": 550.0,
+      "north_m": 4440.0,
+      "elev_m": 160.0,
+      "glb_rel_path": "blender/exports/phase12_ab_assets/homes/HOME_A05_Sisters_Stair.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "A06",
+      "district": "A",
+      "group": "AB",
+      "anchor": "A2",
+      "east_m": 1343.12,
+      "north_m": 4486.88,
+      "elev_m": 160.0,
+      "glb_rel_path": "blender/exports/phase12_ab_assets/homes/HOME_A06_Blaster.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "B01",
+      "district": "B",
+      "group": "AB",
+      "anchor": "B1",
+      "east_m": 2186.37,
+      "north_m": 5246.37,
+      "elev_m": 196.0,
+      "glb_rel_path": "blender/exports/phase12_ab_assets/homes/HOME_B01_Fire_Watcher.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "B02",
+      "district": "B",
+      "group": "AB",
+      "anchor": "B2",
+      "east_m": 2740.0,
+      "north_m": 4540.0,
+      "elev_m": 210.0,
+      "glb_rel_path": "blender/exports/phase12_ab_assets/homes/HOME_B02_Voice_Actor.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "B03",
+      "district": "B",
+      "group": "AB",
+      "anchor": "B3",
+      "east_m": 3160.0,
+      "north_m": 5460.0,
+      "elev_m": 224.0,
+      "glb_rel_path": "blender/exports/phase12_ab_assets/homes/HOME_B03_Chair_Mechanic.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "B04",
+      "district": "B",
+      "group": "AB",
+      "anchor": "B4",
+      "east_m": 3520.0,
+      "north_m": 4720.0,
+      "elev_m": 192.0,
+      "glb_rel_path": "blender/exports/phase12_ab_assets/homes/HOME_B04_Wildlife_Paint.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "B05",
+      "district": "B",
+      "group": "AB",
+      "anchor": "B1",
+      "east_m": 2250.0,
+      "north_m": 5440.0,
+      "elev_m": 196.0,
+      "glb_rel_path": "blender/exports/phase12_ab_assets/homes/HOME_B05_Apprentices.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "B06",
+      "district": "B",
+      "group": "AB",
+      "anchor": "B2",
+      "east_m": 2713.12,
+      "north_m": 4426.88,
+      "elev_m": 210.0,
+      "glb_rel_path": "blender/exports/phase12_ab_assets/homes/HOME_B06_Producer.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "C01",
+      "district": "C",
+      "group": "CDE",
+      "anchor": "",
+      "east_m": 4576.0,
+      "north_m": 5236.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase13_cde_assets/homes/HOME_C01_Stair_Flood_Towels.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "C02",
+      "district": "C",
+      "group": "CDE",
+      "anchor": "",
+      "east_m": 4450.0,
+      "north_m": 4550.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase13_cde_assets/homes/HOME_C02_Boat_Painter.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "C03",
+      "district": "C",
+      "group": "CDE",
+      "anchor": "",
+      "east_m": 5300.0,
+      "north_m": 4910.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase13_cde_assets/homes/HOME_C03_Drying_Prints.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "C04",
+      "district": "C",
+      "group": "CDE",
+      "anchor": "",
+      "east_m": 5560.0,
+      "north_m": 5610.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase13_cde_assets/homes/HOME_C04_Tea_Chest_Step.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "C05",
+      "district": "C",
+      "group": "CDE",
+      "anchor": "",
+      "east_m": 4310.0,
+      "north_m": 4680.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase13_cde_assets/homes/HOME_C05_Split_Paddle.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "C06",
+      "district": "C",
+      "group": "CDE",
+      "anchor": "",
+      "east_m": 5413.0,
+      "north_m": 4907.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase13_cde_assets/homes/HOME_C06_Tilted_Bath_Plug.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "D01",
+      "district": "D",
+      "group": "CDE",
+      "anchor": "",
+      "east_m": 6266.0,
+      "north_m": 5256.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase13_cde_assets/homes/HOME_D01_String_Meter_Wall.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "D02",
+      "district": "D",
+      "group": "CDE",
+      "anchor": "",
+      "east_m": 7750.0,
+      "north_m": 4420.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase13_cde_assets/homes/HOME_D02_Rope_Seat_Hatch.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "D03",
+      "district": "D",
+      "group": "CDE",
+      "anchor": "",
+      "east_m": 6620.0,
+      "north_m": 4540.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase13_cde_assets/homes/HOME_D03_Diversion_Clock.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "D04",
+      "district": "D",
+      "group": "CDE",
+      "anchor": "",
+      "east_m": 6960.0,
+      "north_m": 5650.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase13_cde_assets/homes/HOME_D04_Valve_Wheel_Table.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "D05",
+      "district": "D",
+      "group": "CDE",
+      "anchor": "",
+      "east_m": 7610.0,
+      "north_m": 4550.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase13_cde_assets/homes/HOME_D05_Balcony_Scaffold.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "D06",
+      "district": "D",
+      "group": "CDE",
+      "anchor": "",
+      "east_m": 6443.0,
+      "north_m": 5207.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase13_cde_assets/homes/HOME_D06_Brass_Diver_Mask.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "E01",
+      "district": "E",
+      "group": "CDE",
+      "anchor": "",
+      "east_m": 606.0,
+      "north_m": 2396.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase13_cde_assets/homes/HOME_E01_Dated_Medical_Jars.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "E02",
+      "district": "E",
+      "group": "CDE",
+      "anchor": "",
+      "east_m": 1550.0,
+      "north_m": 3140.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase13_cde_assets/homes/HOME_E02_Holiday_Survey_Maps.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "E03",
+      "district": "E",
+      "group": "CDE",
+      "anchor": "",
+      "east_m": 510.0,
+      "north_m": 3570.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase13_cde_assets/homes/HOME_E03_Cellar_Seam_Blanket.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "E04",
+      "district": "E",
+      "group": "CDE",
+      "anchor": "",
+      "east_m": 1490.0,
+      "north_m": 2420.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase13_cde_assets/homes/HOME_E04_Homemade_Chess_Set.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "E05",
+      "district": "E",
+      "group": "CDE",
+      "anchor": "",
+      "east_m": 510.0,
+      "north_m": 3810.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase13_cde_assets/homes/HOME_E05_Half_Dry_Bed.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "E06",
+      "district": "E",
+      "group": "CDE",
+      "anchor": "",
+      "east_m": 1523.0,
+      "north_m": 3027.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase13_cde_assets/homes/HOME_E06_Jammed_Dog_Flap.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "F01",
+      "district": "F",
+      "group": "FGH",
+      "anchor": "",
+      "east_m": 3476.0,
+      "north_m": 2616.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/homes/HOME_F01_Bag_Drawing_Roster.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "F02",
+      "district": "F",
+      "group": "FGH",
+      "anchor": "",
+      "east_m": 2450.0,
+      "north_m": 2940.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/homes/HOME_F02_Miniature_Theatre.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "F03",
+      "district": "F",
+      "group": "FGH",
+      "anchor": "",
+      "east_m": 2910.0,
+      "north_m": 3300.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/homes/HOME_F03_Date_Stamp_Loaf.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "F04",
+      "district": "F",
+      "group": "FGH",
+      "anchor": "",
+      "east_m": 3500.0,
+      "north_m": 3670.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/homes/HOME_F04_Uniform_Vent_Wheel.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "F05",
+      "district": "F",
+      "group": "FGH",
+      "anchor": "",
+      "east_m": 3540.0,
+      "north_m": 2810.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/homes/HOME_F05_Rolling_Dress_Form.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "F06",
+      "district": "F",
+      "group": "FGH",
+      "anchor": "",
+      "east_m": 3023.0,
+      "north_m": 3297.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/homes/HOME_F06_Fallen_Pigeonholes.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "G01",
+      "district": "G",
+      "group": "FGH",
+      "anchor": "",
+      "east_m": 4286.0,
+      "north_m": 3596.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/homes/HOME_G01_Twin_Chairs_Vent.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "G02",
+      "district": "G",
+      "group": "FGH",
+      "anchor": "",
+      "east_m": 4780.0,
+      "north_m": 2470.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/homes/HOME_G02_Cable_Offcut_Coasters.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "G03",
+      "district": "G",
+      "group": "FGH",
+      "anchor": "",
+      "east_m": 5680.0,
+      "north_m": 2940.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/homes/HOME_G03_Slippers_Call_Wedge.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "G04",
+      "district": "G",
+      "group": "FGH",
+      "anchor": "",
+      "east_m": 5060.0,
+      "north_m": 3590.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/homes/HOME_G04_Cup_String_Phone.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "G05",
+      "district": "G",
+      "group": "FGH",
+      "anchor": "",
+      "east_m": 5680.0,
+      "north_m": 3180.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/homes/HOME_G05_Roof_Glazing_Tomatoes.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "G06",
+      "district": "G",
+      "group": "FGH",
+      "anchor": "",
+      "east_m": 5353.0,
+      "north_m": 3477.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/homes/HOME_G06_Scorched_Press_Card.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "H01",
+      "district": "H",
+      "group": "FGH",
+      "anchor": "",
+      "east_m": 6366.0,
+      "north_m": 3226.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/homes/HOME_H01_Signed_Wages_Iron.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "H02",
+      "district": "H",
+      "group": "FGH",
+      "anchor": "",
+      "east_m": 7530.0,
+      "north_m": 2740.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/homes/HOME_H02_Paper_Cranes_Trail.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "H03",
+      "district": "H",
+      "group": "FGH",
+      "anchor": "",
+      "east_m": 6580.0,
+      "north_m": 2350.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/homes/HOME_H03_Postcard_Map_Wall.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "H04",
+      "district": "H",
+      "group": "FGH",
+      "anchor": "",
+      "east_m": 7480.0,
+      "north_m": 3740.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/homes/HOME_H04_Spare_Battery_Lamp.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "H05",
+      "district": "H",
+      "group": "FGH",
+      "anchor": "",
+      "east_m": 6430.0,
+      "north_m": 3420.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/homes/HOME_H05_Fallen_Press_Roller.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "H06",
+      "district": "H",
+      "group": "FGH",
+      "anchor": "",
+      "east_m": 7503.0,
+      "north_m": 2627.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase14_fgh_assets/homes/HOME_H06_Ash_Boot_Prints.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "I01",
+      "district": "I",
+      "group": "IJKL",
+      "anchor": "",
+      "east_m": 1626.0,
+      "north_m": 1336.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/homes/HOME_I01_Deni_Line_Cottage.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "I02",
+      "district": "I",
+      "group": "IJKL",
+      "anchor": "",
+      "east_m": 620.0,
+      "north_m": 1530.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase07_buildings/ART14_I02_Clinic_Driver_Home.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "I03",
+      "district": "I",
+      "group": "IJKL",
+      "anchor": "",
+      "east_m": 1000.0,
+      "north_m": 890.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase07_buildings/ART15_I03_Airfield_Cleaner_Home.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "I04",
+      "district": "I",
+      "group": "IJKL",
+      "anchor": "",
+      "east_m": 779.0,
+      "north_m": 959.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase07_buildings/ART16_I04_Night_Nurse_Home.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "I05",
+      "district": "I",
+      "group": "IJKL",
+      "anchor": "",
+      "east_m": 480.0,
+      "north_m": 1660.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase07_buildings/ART17_I05_Plasterer_Home.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "I06",
+      "district": "I",
+      "group": "IJKL",
+      "anchor": "",
+      "east_m": 1803.0,
+      "north_m": 1287.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase07_buildings/ART18_I06_Bus_Driver_Home.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "J01",
+      "district": "J",
+      "group": "IJKL",
+      "anchor": "",
+      "east_m": 2296.0,
+      "north_m": 1126.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/homes/HOME_J01_Baker_Flat.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "J02",
+      "district": "J",
+      "group": "IJKL",
+      "anchor": "",
+      "east_m": 3370.0,
+      "north_m": 1560.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/homes/HOME_J02_Freezer_Mechanic.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "J03",
+      "district": "J",
+      "group": "IJKL",
+      "anchor": "",
+      "east_m": 2880.0,
+      "north_m": 330.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/homes/HOME_J03_Bottle_Collector.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "J04",
+      "district": "J",
+      "group": "IJKL",
+      "anchor": "",
+      "east_m": 3520.0,
+      "north_m": 880.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/homes/HOME_J04_Electrician_Village.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "J05",
+      "district": "J",
+      "group": "IJKL",
+      "anchor": "",
+      "east_m": 2360.0,
+      "north_m": 1320.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/homes/HOME_J05_Market_Singer.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "J06",
+      "district": "J",
+      "group": "IJKL",
+      "anchor": "",
+      "east_m": 3813.0,
+      "north_m": 767.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/homes/HOME_J06_Produce_Sellers.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "K01",
+      "district": "K",
+      "group": "IJKL",
+      "anchor": "",
+      "east_m": 4826.0,
+      "north_m": 1126.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/homes/HOME_K01_Brake_Crew.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "K02",
+      "district": "K",
+      "group": "IJKL",
+      "anchor": "",
+      "east_m": 4440.0,
+      "north_m": 680.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/homes/HOME_K02_Ticket_Inspector.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "K03",
+      "district": "K",
+      "group": "IJKL",
+      "anchor": "",
+      "east_m": 5630.0,
+      "north_m": 830.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/homes/HOME_K03_Flag_Stitcher.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "K04",
+      "district": "K",
+      "group": "IJKL",
+      "anchor": "",
+      "east_m": 5040.0,
+      "north_m": 1660.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/homes/HOME_K04_Porter_Family.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "K05",
+      "district": "K",
+      "group": "IJKL",
+      "anchor": "",
+      "east_m": 4890.0,
+      "north_m": 1320.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/homes/HOME_K05_Wagon_Cleaner.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "K06",
+      "district": "K",
+      "group": "IJKL",
+      "anchor": "",
+      "east_m": 4413.0,
+      "north_m": 567.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/homes/HOME_K06_Telegraph_Clerk.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "L01",
+      "district": "L",
+      "group": "IJKL",
+      "anchor": "",
+      "east_m": 6786.0,
+      "north_m": 1436.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/homes/HOME_L01_Dock_Witness.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "L02",
+      "district": "L",
+      "group": "IJKL",
+      "anchor": "",
+      "east_m": 6360.0,
+      "north_m": 950.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/homes/HOME_L02_Net_Mender.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "L03",
+      "district": "L",
+      "group": "IJKL",
+      "anchor": "",
+      "east_m": 7390.0,
+      "north_m": 450.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/homes/HOME_L03_Ship_Cook.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "L04",
+      "district": "L",
+      "group": "IJKL",
+      "anchor": "",
+      "east_m": 7530.0,
+      "north_m": 1280.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/homes/HOME_L04_Lock_Assistant.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "L05",
+      "district": "L",
+      "group": "IJKL",
+      "anchor": "",
+      "east_m": 6850.0,
+      "north_m": 1630.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/homes/HOME_L05_Flood_Evacuees.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "L06",
+      "district": "L",
+      "group": "IJKL",
+      "anchor": "",
+      "east_m": 6333.0,
+      "north_m": 837.0,
+      "elev_m": 0.0,
+      "glb_rel_path": "blender/exports/phase15_ijkl_assets/homes/HOME_L06_Lantern_Maker.glb",
+      "readiness": "RealGlbOnDisk"
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "VEH_A1_delivery_van",
+      "district": "A",
+      "group": "AB",
+      "anchor": "A1",
+      "east_m": 572.0,
+      "north_m": 4294.0,
+      "rot_rad": 0.25,
+      "glb_rel_path": "blender/exports/p6_art20_delivery_van.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_A1_ambulance",
+      "district": "A",
+      "group": "AB",
+      "anchor": "A1",
+      "east_m": 526.0,
+      "north_m": 4326.0,
+      "rot_rad": -0.6,
+      "glb_rel_path": "blender/exports/p6_art20_ambulance.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_A2_car_a_stripped",
+      "district": "A",
+      "group": "AB",
+      "anchor": "A2",
+      "east_m": 1252.0,
+      "north_m": 4584.0,
+      "rot_rad": 0.85,
+      "glb_rel_path": "blender/exports/phase12_ab_assets/vehicles_wildlife/VEH_A2_Stripped_Hatchback_A.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_A2_flatbed_truck",
+      "district": "A",
+      "group": "AB",
+      "anchor": "A2",
+      "east_m": 1208.0,
+      "north_m": 4618.0,
+      "rot_rad": 0.1,
+      "glb_rel_path": "blender/exports/p6_art20_flatbed_truck.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_A3_car_b_stripped",
+      "district": "A",
+      "group": "AB",
+      "anchor": "A3",
+      "east_m": 944.0,
+      "north_m": 5262.0,
+      "rot_rad": -0.45,
+      "glb_rel_path": "blender/exports/phase12_ab_assets/vehicles_wildlife/VEH_A3_Stripped_Hatchback_B.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_A3_salvage_truck",
+      "district": "A",
+      "group": "AB",
+      "anchor": "A3",
+      "east_m": 896.0,
+      "north_m": 5298.0,
+      "rot_rad": 1.15,
+      "glb_rel_path": "blender/exports/p6_art20_salvage_truck.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_A4_taxi",
+      "district": "A",
+      "group": "AB",
+      "anchor": "A4",
+      "east_m": 1712.0,
+      "north_m": 5522.0,
+      "rot_rad": 0.35,
+      "glb_rel_path": "blender/exports/p6_art20_taxi.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_A4_maintenance_jeep",
+      "district": "A",
+      "group": "AB",
+      "anchor": "A4",
+      "east_m": 1668.0,
+      "north_m": 5556.0,
+      "rot_rad": -0.8,
+      "glb_rel_path": "blender/exports/p6_art20_maintenance_jeep.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_B1_delivery_van",
+      "district": "B",
+      "group": "AB",
+      "anchor": "B1",
+      "east_m": 2274.0,
+      "north_m": 5296.0,
+      "rot_rad": 0.4,
+      "glb_rel_path": "blender/exports/p6_art20_delivery_van.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_B1_ambulance",
+      "district": "B",
+      "group": "AB",
+      "anchor": "B1",
+      "east_m": 2228.0,
+      "north_m": 5328.0,
+      "rot_rad": -0.35,
+      "glb_rel_path": "blender/exports/p6_art20_ambulance.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_B2_car_a_stripped",
+      "district": "B",
+      "group": "AB",
+      "anchor": "B2",
+      "east_m": 2578.0,
+      "north_m": 4526.0,
+      "rot_rad": 0.72,
+      "glb_rel_path": "blender/exports/phase12_ab_assets/vehicles_wildlife/VEH_B2_Stripped_Hatchback_A.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_B2_flatbed_truck",
+      "district": "B",
+      "group": "AB",
+      "anchor": "B2",
+      "east_m": 2624.0,
+      "north_m": 4520.0,
+      "rot_rad": -0.15,
+      "glb_rel_path": "blender/exports/p6_art20_flatbed_truck.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_B2_maintenance_jeep",
+      "district": "B",
+      "group": "AB",
+      "anchor": "B2",
+      "east_m": 2620.0,
+      "north_m": 4544.0,
+      "rot_rad": -0.4,
+      "glb_rel_path": "blender/exports/p6_art20_maintenance_jeep.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_B3_car_b_stripped",
+      "district": "B",
+      "group": "AB",
+      "anchor": "B3",
+      "east_m": 3184.0,
+      "north_m": 5560.0,
+      "rot_rad": 0.55,
+      "glb_rel_path": "blender/exports/phase12_ab_assets/vehicles_wildlife/VEH_B3_Stripped_Hatchback_B.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_B3_salvage_truck",
+      "district": "B",
+      "group": "AB",
+      "anchor": "B3",
+      "east_m": 3138.0,
+      "north_m": 5588.0,
+      "rot_rad": -0.95,
+      "glb_rel_path": "blender/exports/p6_art20_salvage_truck.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_B4_taxi",
+      "district": "B",
+      "group": "AB",
+      "anchor": "B4",
+      "east_m": 3674.0,
+      "north_m": 4710.0,
+      "rot_rad": 0.2,
+      "glb_rel_path": "blender/exports/p6_art20_taxi.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_C1_DeliveryVan",
+      "district": "C",
+      "group": "CDE",
+      "anchor": "C1",
+      "east_m": 4334.0,
+      "north_m": 4524.0,
+      "rot_rad": 0.25,
+      "glb_rel_path": "blender/exports/p6_art20_delivery_van.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_C2_CarA",
+      "district": "C",
+      "group": "CDE",
+      "anchor": "C2",
+      "east_m": 4614.0,
+      "north_m": 5276.0,
+      "rot_rad": 1.1,
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_C3_CarB",
+      "district": "C",
+      "group": "CDE",
+      "anchor": "C3",
+      "east_m": 5272.0,
+      "north_m": 5048.0,
+      "rot_rad": -0.6,
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_C4_Taxi",
+      "district": "C",
+      "group": "CDE",
+      "anchor": "C4",
+      "east_m": 5768.0,
+      "north_m": 5624.0,
+      "rot_rad": 0.4,
+      "glb_rel_path": "blender/exports/p6_art20_taxi.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_C1_Flatbed",
+      "district": "C",
+      "group": "CDE",
+      "anchor": "C1",
+      "east_m": 4286.0,
+      "north_m": 4522.0,
+      "rot_rad": -0.2,
+      "glb_rel_path": "blender/exports/p6_art20_flatbed_truck.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_C2_Salvage",
+      "district": "C",
+      "group": "CDE",
+      "anchor": "C2",
+      "east_m": 4668.0,
+      "north_m": 5318.0,
+      "rot_rad": 2.1,
+      "glb_rel_path": "blender/exports/p6_art20_salvage_truck.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_C3_Jeep",
+      "district": "C",
+      "group": "CDE",
+      "anchor": "C3",
+      "east_m": 5328.0,
+      "north_m": 4994.0,
+      "rot_rad": 1.4,
+      "glb_rel_path": "blender/exports/p6_art20_maintenance_jeep.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_C2_Ambulance",
+      "district": "C",
+      "group": "CDE",
+      "anchor": "C2",
+      "east_m": 4662.0,
+      "north_m": 5284.0,
+      "rot_rad": 1.2,
+      "glb_rel_path": "blender/exports/p6_art20_ambulance.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_D1_DeliveryVan",
+      "district": "D",
+      "group": "CDE",
+      "anchor": "D1",
+      "east_m": 6306.0,
+      "north_m": 5342.0,
+      "rot_rad": 0.3,
+      "glb_rel_path": "blender/exports/p6_art20_delivery_van.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_D2_CarA",
+      "district": "D",
+      "group": "CDE",
+      "anchor": "D2",
+      "east_m": 7112.0,
+      "north_m": 5672.0,
+      "rot_rad": -0.5,
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_D3_CarB",
+      "district": "D",
+      "group": "CDE",
+      "anchor": "D3",
+      "east_m": 7638.0,
+      "north_m": 4402.0,
+      "rot_rad": 1.2,
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_D4_Taxi",
+      "district": "D",
+      "group": "CDE",
+      "anchor": "D4",
+      "east_m": 6648.0,
+      "north_m": 4674.0,
+      "rot_rad": 0.8,
+      "glb_rel_path": "blender/exports/p6_art20_taxi.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_D1_Ambulance",
+      "district": "D",
+      "group": "CDE",
+      "anchor": "D1",
+      "east_m": 6302.0,
+      "north_m": 5292.0,
+      "rot_rad": -0.8,
+      "glb_rel_path": "blender/exports/p6_art20_ambulance.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_D2_Flatbed",
+      "district": "D",
+      "group": "CDE",
+      "anchor": "D2",
+      "east_m": 7168.0,
+      "north_m": 5678.0,
+      "rot_rad": 0.2,
+      "glb_rel_path": "blender/exports/p6_art20_flatbed_truck.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_D3_Salvage",
+      "district": "D",
+      "group": "CDE",
+      "anchor": "D3",
+      "east_m": 7640.0,
+      "north_m": 4444.0,
+      "rot_rad": -1.1,
+      "glb_rel_path": "blender/exports/p6_art20_salvage_truck.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_D4_Jeep",
+      "district": "D",
+      "group": "CDE",
+      "anchor": "D4",
+      "east_m": 6592.0,
+      "north_m": 4626.0,
+      "rot_rad": 2.4,
+      "glb_rel_path": "blender/exports/p6_art20_maintenance_jeep.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_E1_DeliveryVan",
+      "district": "E",
+      "group": "CDE",
+      "anchor": "E1",
+      "east_m": 642.0,
+      "north_m": 2436.0,
+      "rot_rad": 0.2,
+      "glb_rel_path": "blender/exports/p6_art20_delivery_van.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_E2_CarA",
+      "district": "E",
+      "group": "CDE",
+      "anchor": "E2",
+      "east_m": 1438.0,
+      "north_m": 3118.0,
+      "rot_rad": -0.7,
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_E3_CarB",
+      "district": "E",
+      "group": "CDE",
+      "anchor": "E3",
+      "east_m": 1696.0,
+      "north_m": 2394.0,
+      "rot_rad": 1.5,
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_E4_Taxi",
+      "district": "E",
+      "group": "CDE",
+      "anchor": "E4",
+      "east_m": 482.0,
+      "north_m": 3656.0,
+      "rot_rad": 0.6,
+      "glb_rel_path": "blender/exports/p6_art20_taxi.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_E1_Ambulance",
+      "district": "E",
+      "group": "CDE",
+      "anchor": "E1",
+      "east_m": 644.0,
+      "north_m": 2494.0,
+      "rot_rad": -0.4,
+      "glb_rel_path": "blender/exports/p6_art20_ambulance.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_E2_Flatbed",
+      "district": "E",
+      "group": "CDE",
+      "anchor": "E2",
+      "east_m": 1436.0,
+      "north_m": 3172.0,
+      "rot_rad": 0.1,
+      "glb_rel_path": "blender/exports/p6_art20_flatbed_truck.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_E3_Salvage",
+      "district": "E",
+      "group": "CDE",
+      "anchor": "E3",
+      "east_m": 1644.0,
+      "north_m": 2394.0,
+      "rot_rad": 2.2,
+      "glb_rel_path": "blender/exports/p6_art20_salvage_truck.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_E4_Jeep",
+      "district": "E",
+      "group": "CDE",
+      "anchor": "E4",
+      "east_m": 538.0,
+      "north_m": 3704.0,
+      "rot_rad": -1.3,
+      "glb_rel_path": "blender/exports/p6_art20_maintenance_jeep.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_E1_ServicePickup",
+      "district": "E",
+      "group": "CDE",
+      "anchor": "E1",
+      "east_m": 690.0,
+      "north_m": 2476.0,
+      "rot_rad": 0.6,
+      "glb_rel_path": "blender/exports/p6_art20_service_pickup.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_E2_ServicePickup",
+      "district": "E",
+      "group": "CDE",
+      "anchor": "E2",
+      "east_m": 1392.0,
+      "north_m": 3152.0,
+      "rot_rad": -0.8,
+      "glb_rel_path": "blender/exports/p6_art20_service_pickup.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_F1_Taxi_Named",
+      "district": "F",
+      "group": "FGH",
+      "anchor": "F1",
+      "east_m": 3556.0,
+      "north_m": 2660.0,
+      "rot_rad": 0.35,
+      "glb_rel_path": "blender/exports/p6_art20_taxi.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_F1_DeliveryVan",
+      "district": "F",
+      "group": "FGH",
+      "anchor": "F1",
+      "east_m": 3512.0,
+      "north_m": 2692.0,
+      "rot_rad": 1.1,
+      "glb_rel_path": "blender/exports/p6_art20_delivery_van.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_F2_CarA",
+      "district": "F",
+      "group": "FGH",
+      "anchor": "F2",
+      "east_m": 2882.0,
+      "north_m": 3428.0,
+      "rot_rad": -0.4,
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "drivable": false,
+      "readiness": "GenericStandIn"
+    },
+    {
+      "id": "VEH_F3_CarB",
+      "district": "F",
+      "group": "FGH",
+      "anchor": "F3",
+      "east_m": 3706.0,
+      "north_m": 3654.0,
+      "rot_rad": 2.1,
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "drivable": false,
+      "readiness": "GenericStandIn"
+    },
+    {
+      "id": "VEH_F4_Ambulance",
+      "district": "F",
+      "group": "FGH",
+      "anchor": "F4",
+      "east_m": 2286.0,
+      "north_m": 2918.0,
+      "rot_rad": 0.75,
+      "glb_rel_path": "blender/exports/p6_art20_ambulance.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_F1_Flatbed",
+      "district": "F",
+      "group": "FGH",
+      "anchor": "F1",
+      "east_m": 3566.0,
+      "north_m": 2704.0,
+      "rot_rad": -0.8,
+      "glb_rel_path": "blender/exports/p6_art20_flatbed_truck.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_F2_Salvage",
+      "district": "F",
+      "group": "FGH",
+      "anchor": "F2",
+      "east_m": 2936.0,
+      "north_m": 3430.0,
+      "rot_rad": 1.55,
+      "glb_rel_path": "blender/exports/p6_art20_salvage_truck.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_F3_Jeep",
+      "district": "F",
+      "group": "FGH",
+      "anchor": "F3",
+      "east_m": 3654.0,
+      "north_m": 3688.0,
+      "rot_rad": -1.2,
+      "glb_rel_path": "blender/exports/p6_art20_maintenance_jeep.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_G1_DeliveryVan",
+      "district": "G",
+      "group": "FGH",
+      "anchor": "G1",
+      "east_m": 5708.0,
+      "north_m": 3036.0,
+      "rot_rad": 0.5,
+      "glb_rel_path": "blender/exports/p6_art20_delivery_van.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_G2_CarA",
+      "district": "G",
+      "group": "FGH",
+      "anchor": "G2",
+      "east_m": 4614.0,
+      "north_m": 2450.0,
+      "rot_rad": -0.35,
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "drivable": false,
+      "readiness": "GenericStandIn"
+    },
+    {
+      "id": "VEH_G3_CarB",
+      "district": "G",
+      "group": "FGH",
+      "anchor": "G3",
+      "east_m": 4324.0,
+      "north_m": 3640.0,
+      "rot_rad": 1.4,
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "drivable": false,
+      "readiness": "GenericStandIn"
+    },
+    {
+      "id": "VEH_G4_Taxi",
+      "district": "G",
+      "group": "FGH",
+      "anchor": "G4",
+      "east_m": 5266.0,
+      "north_m": 3610.0,
+      "rot_rad": 2.3,
+      "glb_rel_path": "blender/exports/p6_art20_taxi.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_G1_Ambulance",
+      "district": "G",
+      "group": "FGH",
+      "anchor": "G1",
+      "east_m": 5704.0,
+      "north_m": 3078.0,
+      "rot_rad": -1.1,
+      "glb_rel_path": "blender/exports/p6_art20_ambulance.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_G2_Flatbed",
+      "district": "G",
+      "group": "FGH",
+      "anchor": "G2",
+      "east_m": 4668.0,
+      "north_m": 2450.0,
+      "rot_rad": 0.9,
+      "glb_rel_path": "blender/exports/p6_art20_flatbed_truck.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_G3_Salvage",
+      "district": "G",
+      "group": "FGH",
+      "anchor": "G3",
+      "east_m": 4376.0,
+      "north_m": 3682.0,
+      "rot_rad": -0.6,
+      "glb_rel_path": "blender/exports/p6_art20_salvage_truck.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_G4_Jeep",
+      "district": "G",
+      "group": "FGH",
+      "anchor": "G4",
+      "east_m": 5212.0,
+      "north_m": 3608.0,
+      "rot_rad": 0.25,
+      "glb_rel_path": "blender/exports/p6_art20_maintenance_jeep.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_H1_UtilityVan_Named",
+      "district": "H",
+      "group": "FGH",
+      "anchor": "H1",
+      "east_m": 6604.0,
+      "north_m": 2450.0,
+      "rot_rad": 0.15,
+      "glb_rel_path": "blender/exports/p6_art20_utility_van.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_H3_Flatbed_Named",
+      "district": "H",
+      "group": "FGH",
+      "anchor": "H3",
+      "east_m": 7364.0,
+      "north_m": 2758.0,
+      "rot_rad": -0.45,
+      "glb_rel_path": "blender/exports/p6_art20_flatbed_truck.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_H1_Salvage_Named",
+      "district": "H",
+      "group": "FGH",
+      "anchor": "H1",
+      "east_m": 6552.0,
+      "north_m": 2474.0,
+      "rot_rad": 1.05,
+      "glb_rel_path": "blender/exports/p6_art20_salvage_truck.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_H1_DeliveryVan",
+      "district": "H",
+      "group": "FGH",
+      "anchor": "H1",
+      "east_m": 6606.0,
+      "north_m": 2486.0,
+      "rot_rad": -0.9,
+      "glb_rel_path": "blender/exports/p6_art20_delivery_van.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_H2_CarA",
+      "district": "H",
+      "group": "FGH",
+      "anchor": "H2",
+      "east_m": 6404.0,
+      "north_m": 3274.0,
+      "rot_rad": 0.65,
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "drivable": false,
+      "readiness": "GenericStandIn"
+    },
+    {
+      "id": "VEH_H3_CarB",
+      "district": "H",
+      "group": "FGH",
+      "anchor": "H3",
+      "east_m": 7416.0,
+      "north_m": 2722.0,
+      "rot_rad": 1.85,
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "drivable": false,
+      "readiness": "GenericStandIn"
+    },
+    {
+      "id": "VEH_H4_Taxi",
+      "district": "H",
+      "group": "FGH",
+      "anchor": "H4",
+      "east_m": 7686.0,
+      "north_m": 3756.0,
+      "rot_rad": -0.5,
+      "glb_rel_path": "blender/exports/p6_art20_taxi.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_H1_Ambulance",
+      "district": "H",
+      "group": "FGH",
+      "anchor": "H1",
+      "east_m": 6554.0,
+      "north_m": 2434.0,
+      "rot_rad": 2.15,
+      "glb_rel_path": "blender/exports/p6_art20_ambulance.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_H2_Jeep",
+      "district": "H",
+      "group": "FGH",
+      "anchor": "H2",
+      "east_m": 6456.0,
+      "north_m": 3308.0,
+      "rot_rad": -1.3,
+      "glb_rel_path": "blender/exports/p6_art20_maintenance_jeep.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_I1_WestRoad_Hatchback",
+      "district": "I",
+      "group": "IJKL",
+      "anchor": "I1",
+      "east_m": 940.5,
+      "north_m": 979.0,
+      "rot_rad": 0.25,
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_I4_Utility_Van",
+      "district": "I",
+      "group": "IJKL",
+      "anchor": "I4",
+      "east_m": 1712.0,
+      "north_m": 1392.0,
+      "rot_rad": -0.4,
+      "glb_rel_path": "blender/exports/p6_art20_utility_van.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_I1_Delivery_Van",
+      "district": "I",
+      "group": "IJKL",
+      "anchor": "I1",
+      "east_m": 985.0,
+      "north_m": 942.0,
+      "rot_rad": 0.1,
+      "glb_rel_path": "blender/exports/p6_art20_delivery_van.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_I2_Car_A",
+      "district": "I",
+      "group": "IJKL",
+      "anchor": "I2",
+      "east_m": 1022.0,
+      "north_m": 982.0,
+      "rot_rad": -0.3,
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_I3_Car_B",
+      "district": "I",
+      "group": "IJKL",
+      "anchor": "I3",
+      "east_m": 505.0,
+      "north_m": 1510.0,
+      "rot_rad": 0.5,
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_I4_Taxi",
+      "district": "I",
+      "group": "IJKL",
+      "anchor": "I4",
+      "east_m": 1665.0,
+      "north_m": 1418.0,
+      "rot_rad": 1.1,
+      "glb_rel_path": "blender/exports/p6_art20_taxi.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_I1_Ambulance",
+      "district": "I",
+      "group": "IJKL",
+      "anchor": "I1",
+      "east_m": 928.0,
+      "north_m": 940.0,
+      "rot_rad": -0.15,
+      "glb_rel_path": "blender/exports/p6_art20_ambulance.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_I2_Flatbed_Truck",
+      "district": "I",
+      "group": "IJKL",
+      "anchor": "I2",
+      "east_m": 978.0,
+      "north_m": 1025.0,
+      "rot_rad": 0.8,
+      "glb_rel_path": "blender/exports/p6_art20_flatbed_truck.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_I3_Salvage_Truck",
+      "district": "I",
+      "group": "IJKL",
+      "anchor": "I3",
+      "east_m": 458.0,
+      "north_m": 1552.0,
+      "rot_rad": -0.6,
+      "glb_rel_path": "blender/exports/p6_art20_salvage_truck.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_I4_Maintenance_Jeep",
+      "district": "I",
+      "group": "IJKL",
+      "anchor": "I4",
+      "east_m": 1725.0,
+      "north_m": 1425.0,
+      "rot_rad": 0.2,
+      "glb_rel_path": "blender/exports/p6_art20_maintenance_jeep.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_J3_Delivery_Van",
+      "district": "J",
+      "group": "IJKL",
+      "anchor": "J3",
+      "east_m": 3208.0,
+      "north_m": 1548.0,
+      "rot_rad": 0.3,
+      "glb_rel_path": "blender/exports/p6_art20_delivery_van.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_J1_Rail_Service_Cart",
+      "district": "J",
+      "group": "IJKL",
+      "anchor": "J1",
+      "east_m": 2378.0,
+      "north_m": 1178.0,
+      "rot_rad": 0.0,
+      "glb_rel_path": "blender/exports/p6_art21_rail_service_cart.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_J1_Car_A",
+      "district": "J",
+      "group": "IJKL",
+      "anchor": "J1",
+      "east_m": 2334.0,
+      "north_m": 1168.0,
+      "rot_rad": -0.2,
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_J2_Car_B",
+      "district": "J",
+      "group": "IJKL",
+      "anchor": "J2",
+      "east_m": 2904.0,
+      "north_m": 458.0,
+      "rot_rad": 0.6,
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_J3_Taxi",
+      "district": "J",
+      "group": "IJKL",
+      "anchor": "J3",
+      "east_m": 3255.0,
+      "north_m": 1582.0,
+      "rot_rad": -0.5,
+      "glb_rel_path": "blender/exports/p6_art20_taxi.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_J4_Ambulance",
+      "district": "J",
+      "group": "IJKL",
+      "anchor": "J4",
+      "east_m": 3726.0,
+      "north_m": 862.0,
+      "rot_rad": 0.9,
+      "glb_rel_path": "blender/exports/p6_art20_ambulance.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_J1_Flatbed_Truck",
+      "district": "J",
+      "group": "IJKL",
+      "anchor": "J1",
+      "east_m": 2386.0,
+      "north_m": 1216.0,
+      "rot_rad": 1.2,
+      "glb_rel_path": "blender/exports/p6_art20_flatbed_truck.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_J2_Salvage_Truck",
+      "district": "J",
+      "group": "IJKL",
+      "anchor": "J2",
+      "east_m": 2856.0,
+      "north_m": 422.0,
+      "rot_rad": -0.8,
+      "glb_rel_path": "blender/exports/p6_art20_salvage_truck.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_J3_Maintenance_Jeep",
+      "district": "J",
+      "group": "IJKL",
+      "anchor": "J3",
+      "east_m": 3212.0,
+      "north_m": 1590.0,
+      "rot_rad": 0.15,
+      "glb_rel_path": "blender/exports/p6_art20_maintenance_jeep.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_K1_Stripped_Wreck",
+      "district": "K",
+      "group": "IJKL",
+      "anchor": "K1",
+      "east_m": 4282.0,
+      "north_m": 696.0,
+      "rot_rad": 0.7,
+      "glb_rel_path": "blender/exports/p6_art20_stripped_wreck.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_K2_Rail_Coach",
+      "district": "K",
+      "group": "IJKL",
+      "anchor": "K2",
+      "east_m": 4890.0,
+      "north_m": 1162.0,
+      "rot_rad": 0.0,
+      "glb_rel_path": "blender/exports/p6_art21_rail_coach.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_K4_Rail_Crossing_Signals",
+      "district": "K",
+      "group": "IJKL",
+      "anchor": "K4",
+      "east_m": 5610.0,
+      "north_m": 926.0,
+      "rot_rad": 0.0,
+      "glb_rel_path": "blender/exports/p6_art21_rail_crossing_signals.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_K1_Delivery_Van",
+      "district": "K",
+      "group": "IJKL",
+      "anchor": "K1",
+      "east_m": 4326.0,
+      "north_m": 658.0,
+      "rot_rad": -0.3,
+      "glb_rel_path": "blender/exports/p6_art20_delivery_van.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_K2_Car_A",
+      "district": "K",
+      "group": "IJKL",
+      "anchor": "K2",
+      "east_m": 4920.0,
+      "north_m": 1214.0,
+      "rot_rad": 0.4,
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_K3_Car_B",
+      "district": "K",
+      "group": "IJKL",
+      "anchor": "K3",
+      "east_m": 5246.0,
+      "north_m": 1642.0,
+      "rot_rad": -0.2,
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_K4_Taxi",
+      "district": "K",
+      "group": "IJKL",
+      "anchor": "K4",
+      "east_m": 5658.0,
+      "north_m": 918.0,
+      "rot_rad": 0.5,
+      "glb_rel_path": "blender/exports/p6_art20_taxi.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_K1_Ambulance",
+      "district": "K",
+      "group": "IJKL",
+      "anchor": "K1",
+      "east_m": 4270.0,
+      "north_m": 660.0,
+      "rot_rad": 1.0,
+      "glb_rel_path": "blender/exports/p6_art20_ambulance.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_K2_Flatbed_Truck",
+      "district": "K",
+      "group": "IJKL",
+      "anchor": "K2",
+      "east_m": 4862.0,
+      "north_m": 1212.0,
+      "rot_rad": -0.6,
+      "glb_rel_path": "blender/exports/p6_art20_flatbed_truck.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_K3_Salvage_Truck",
+      "district": "K",
+      "group": "IJKL",
+      "anchor": "K3",
+      "east_m": 5192.0,
+      "north_m": 1684.0,
+      "rot_rad": 0.25,
+      "glb_rel_path": "blender/exports/p6_art20_salvage_truck.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_K4_Maintenance_Jeep",
+      "district": "K",
+      "group": "IJKL",
+      "anchor": "K4",
+      "east_m": 5656.0,
+      "north_m": 966.0,
+      "rot_rad": -0.45,
+      "glb_rel_path": "blender/exports/p6_art20_maintenance_jeep.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_L1_Rowable_Skiff",
+      "district": "L",
+      "group": "IJKL",
+      "anchor": "L1",
+      "east_m": 6248.0,
+      "north_m": 936.0,
+      "rot_rad": 0.35,
+      "glb_rel_path": "blender/exports/p6_art21_rowable_skiff.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_L2_Pontoon_SE",
+      "district": "L",
+      "group": "IJKL",
+      "anchor": "L2",
+      "east_m": 6874.0,
+      "north_m": 1482.0,
+      "rot_rad": 0.0,
+      "glb_rel_path": "blender/exports/p6_art21_pontoon_mooring.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_L2_Pontoon_SW",
+      "district": "L",
+      "group": "IJKL",
+      "anchor": "L2",
+      "east_m": 6826.0,
+      "north_m": 1482.0,
+      "rot_rad": 0.0,
+      "glb_rel_path": "blender/exports/p6_art21_pontoon_mooring.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_L2_Pontoon_NE",
+      "district": "L",
+      "group": "IJKL",
+      "anchor": "L2",
+      "east_m": 6874.0,
+      "north_m": 1518.0,
+      "rot_rad": 0.0,
+      "glb_rel_path": "blender/exports/p6_art21_pontoon_mooring.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_L2_Pontoon_NW",
+      "district": "L",
+      "group": "IJKL",
+      "anchor": "L2",
+      "east_m": 6826.0,
+      "north_m": 1518.0,
+      "rot_rad": 0.0,
+      "glb_rel_path": "blender/exports/p6_art21_pontoon_mooring.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_L3_Grounded_Tug",
+      "district": "L",
+      "group": "IJKL",
+      "anchor": "L3",
+      "east_m": 7390.0,
+      "north_m": 560.0,
+      "rot_rad": -0.25,
+      "glb_rel_path": "blender/exports/p6_art21_grounded_tug.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_L1_Delivery_Van",
+      "district": "L",
+      "group": "IJKL",
+      "anchor": "L1",
+      "east_m": 6192.0,
+      "north_m": 970.0,
+      "rot_rad": 0.2,
+      "glb_rel_path": "blender/exports/p6_art20_delivery_van.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_L2_Car_A",
+      "district": "L",
+      "group": "IJKL",
+      "anchor": "L2",
+      "east_m": 6888.0,
+      "north_m": 1534.0,
+      "rot_rad": -0.35,
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_L3_Car_B",
+      "district": "L",
+      "group": "IJKL",
+      "anchor": "L3",
+      "east_m": 7358.0,
+      "north_m": 586.0,
+      "rot_rad": 0.55,
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_L4_Taxi",
+      "district": "L",
+      "group": "IJKL",
+      "anchor": "L4",
+      "east_m": 7742.0,
+      "north_m": 1262.0,
+      "rot_rad": 0.85,
+      "glb_rel_path": "blender/exports/p6_art20_taxi.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_L1_Ambulance",
+      "district": "L",
+      "group": "IJKL",
+      "anchor": "L1",
+      "east_m": 6194.0,
+      "north_m": 924.0,
+      "rot_rad": -0.5,
+      "glb_rel_path": "blender/exports/p6_art20_ambulance.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_L2_Flatbed_Truck",
+      "district": "L",
+      "group": "IJKL",
+      "anchor": "L2",
+      "east_m": 6814.0,
+      "north_m": 1536.0,
+      "rot_rad": 0.1,
+      "glb_rel_path": "blender/exports/p6_art20_flatbed_truck.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_L3_Salvage_Truck",
+      "district": "L",
+      "group": "IJKL",
+      "anchor": "L3",
+      "east_m": 7424.0,
+      "north_m": 588.0,
+      "rot_rad": -0.7,
+      "glb_rel_path": "blender/exports/p6_art20_salvage_truck.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_L4_Maintenance_Jeep",
+      "district": "L",
+      "group": "IJKL",
+      "anchor": "L4",
+      "east_m": 7736.0,
+      "north_m": 1308.0,
+      "rot_rad": 0.3,
+      "glb_rel_path": "blender/exports/p6_art20_maintenance_jeep.glb",
+      "drivable": false,
+      "readiness": "RealGlbOnDisk"
+    }
+  ],
+  "standin_vehicles": [
+    {
+      "id": "VEH_F2_CarA",
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "readiness": "GenericStandIn"
+    },
+    {
+      "id": "VEH_F3_CarB",
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "readiness": "GenericStandIn"
+    },
+    {
+      "id": "VEH_G2_CarA",
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "readiness": "GenericStandIn"
+    },
+    {
+      "id": "VEH_G3_CarB",
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "readiness": "GenericStandIn"
+    },
+    {
+      "id": "VEH_H2_CarA",
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "readiness": "GenericStandIn"
+    },
+    {
+      "id": "VEH_H3_CarB",
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "readiness": "GenericStandIn"
+    }
+  ],
+  "routes": [
+    {
+      "id": "E4_A1_dry_shaft",
+      "from": "E4",
+      "to": "A1",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 510.0,
+          "north_m": 3680.0,
+          "elev_m": 52.0
+        },
+        {
+          "east_m": 470.0,
+          "north_m": 3860.0,
+          "elev_m": 80.0
+        },
+        {
+          "east_m": 530.0,
+          "north_m": 4020.0,
+          "elev_m": 112.0
+        },
+        {
+          "east_m": 515.0,
+          "north_m": 4170.0,
+          "elev_m": 138.0
+        },
+        {
+          "east_m": 550.0,
+          "north_m": 4310.0,
+          "elev_m": 160.0
+        }
+      ],
+      "group": "AB",
+      "cross_district": false
+    },
+    {
+      "id": "A1_A2_fan_tunnel",
+      "from": "A1",
+      "to": "A2",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 550.0,
+          "north_m": 4310.0,
+          "elev_m": 160.0
+        },
+        {
+          "east_m": 730.0,
+          "north_m": 4310.0,
+          "elev_m": 162.0
+        },
+        {
+          "east_m": 910.0,
+          "north_m": 4410.0,
+          "elev_m": 161.0
+        },
+        {
+          "east_m": 1080.0,
+          "north_m": 4510.0,
+          "elev_m": 160.0
+        },
+        {
+          "east_m": 1230.0,
+          "north_m": 4600.0,
+          "elev_m": 160.0
+        }
+      ],
+      "group": "AB",
+      "cross_district": false
+    },
+    {
+      "id": "A2_A3_lift_65m",
+      "from": "A2",
+      "to": "A3",
+      "kind": "lift",
+      "width_m": 4.0,
+      "points": [
+        {
+          "east_m": 1230.0,
+          "north_m": 4600.0,
+          "elev_m": 160.0
+        },
+        {
+          "east_m": 1060.0,
+          "north_m": 4940.0,
+          "elev_m": 160.0
+        },
+        {
+          "east_m": 920.0,
+          "north_m": 5280.0,
+          "elev_m": 225.0
+        }
+      ],
+      "group": "AB",
+      "cross_district": false
+    },
+    {
+      "id": "A3_A4_roof_spine",
+      "from": "A3",
+      "to": "A4",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 920.0,
+          "north_m": 5280.0,
+          "elev_m": 225.0
+        },
+        {
+          "east_m": 1120.0,
+          "north_m": 5340.0,
+          "elev_m": 222.0
+        },
+        {
+          "east_m": 1320.0,
+          "north_m": 5410.0,
+          "elev_m": 217.0
+        },
+        {
+          "east_m": 1510.0,
+          "north_m": 5480.0,
+          "elev_m": 211.0
+        },
+        {
+          "east_m": 1690.0,
+          "north_m": 5540.0,
+          "elev_m": 205.0
+        }
+      ],
+      "group": "AB",
+      "cross_district": false
+    },
+    {
+      "id": "A4_A1_supply_return",
+      "from": "A4",
+      "to": "A1",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 1690.0,
+          "north_m": 5540.0,
+          "elev_m": 205.0
+        },
+        {
+          "east_m": 1710.0,
+          "north_m": 5200.0,
+          "elev_m": 192.0
+        },
+        {
+          "east_m": 1660.0,
+          "north_m": 4820.0,
+          "elev_m": 176.0
+        },
+        {
+          "east_m": 1490.0,
+          "north_m": 4440.0,
+          "elev_m": 164.0
+        },
+        {
+          "east_m": 1210.0,
+          "north_m": 4180.0,
+          "elev_m": 160.0
+        },
+        {
+          "east_m": 860.0,
+          "north_m": 4160.0,
+          "elev_m": 159.0
+        },
+        {
+          "east_m": 550.0,
+          "north_m": 4310.0,
+          "elev_m": 160.0
+        }
+      ],
+      "group": "AB",
+      "cross_district": false
+    },
+    {
+      "id": "A1_A3_extractor_climb",
+      "from": "A1",
+      "to": "A3",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 550.0,
+          "north_m": 4310.0,
+          "elev_m": 160.0
+        },
+        {
+          "east_m": 480.0,
+          "north_m": 4580.0,
+          "elev_m": 175.0
+        },
+        {
+          "east_m": 520.0,
+          "north_m": 4860.0,
+          "elev_m": 193.0
+        },
+        {
+          "east_m": 690.0,
+          "north_m": 5110.0,
+          "elev_m": 210.0
+        },
+        {
+          "east_m": 920.0,
+          "north_m": 5280.0,
+          "elev_m": 225.0
+        }
+      ],
+      "group": "AB",
+      "cross_district": false
+    },
+    {
+      "id": "A4_B1_high_path",
+      "from": "A4",
+      "to": "B1",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 1690.0,
+          "north_m": 5540.0,
+          "elev_m": 205.0
+        },
+        {
+          "east_m": 1890.0,
+          "north_m": 5470.0,
+          "elev_m": 203.0
+        },
+        {
+          "east_m": 2080.0,
+          "north_m": 5390.0,
+          "elev_m": 200.0
+        },
+        {
+          "east_m": 2250.0,
+          "north_m": 5310.0,
+          "elev_m": 196.0
+        }
+      ],
+      "group": "AB",
+      "cross_district": false
+    },
+    {
+      "id": "E1_A3_quarry_lift",
+      "from": "E1",
+      "to": "A3",
+      "kind": "lift",
+      "width_m": 4.0,
+      "points": [
+        {
+          "east_m": 670.0,
+          "north_m": 2460.0,
+          "elev_m": 120.0
+        },
+        {
+          "east_m": 310.0,
+          "north_m": 3420.0,
+          "elev_m": 150.0
+        },
+        {
+          "east_m": 290.0,
+          "north_m": 4460.0,
+          "elev_m": 180.0
+        },
+        {
+          "east_m": 340.0,
+          "north_m": 5060.0,
+          "elev_m": 208.0
+        },
+        {
+          "east_m": 920.0,
+          "north_m": 5280.0,
+          "elev_m": 225.0
+        }
+      ],
+      "group": "AB",
+      "cross_district": false
+    },
+    {
+      "id": "B1_B2_fire_road",
+      "from": "B1",
+      "to": "B2",
+      "kind": "road",
+      "width_m": 8.0,
+      "points": [
+        {
+          "east_m": 2250.0,
+          "north_m": 5310.0,
+          "elev_m": 196.0
+        },
+        {
+          "east_m": 2320.0,
+          "north_m": 5150.0,
+          "elev_m": 199.0
+        },
+        {
+          "east_m": 2390.0,
+          "north_m": 4990.0,
+          "elev_m": 202.0
+        },
+        {
+          "east_m": 2460.0,
+          "north_m": 4830.0,
+          "elev_m": 205.0
+        },
+        {
+          "east_m": 2530.0,
+          "north_m": 4680.0,
+          "elev_m": 208.0
+        },
+        {
+          "east_m": 2600.0,
+          "north_m": 4540.0,
+          "elev_m": 210.0
+        }
+      ],
+      "group": "AB",
+      "cross_district": false
+    },
+    {
+      "id": "B1_B2_chair_line",
+      "from": "B1",
+      "to": "B2",
+      "kind": "overhead",
+      "width_m": 2.5,
+      "points": [
+        {
+          "east_m": 2250.0,
+          "north_m": 5310.0,
+          "elev_m": 212.0
+        },
+        {
+          "east_m": 2425.0,
+          "north_m": 4925.0,
+          "elev_m": 224.0
+        },
+        {
+          "east_m": 2600.0,
+          "north_m": 4540.0,
+          "elev_m": 228.0
+        }
+      ],
+      "group": "AB",
+      "cross_district": false
+    },
+    {
+      "id": "B2_B3_pine_shelf",
+      "from": "B2",
+      "to": "B3",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 2600.0,
+          "north_m": 4540.0,
+          "elev_m": 210.0
+        },
+        {
+          "east_m": 2780.0,
+          "north_m": 4660.0,
+          "elev_m": 213.0
+        },
+        {
+          "east_m": 2920.0,
+          "north_m": 4840.0,
+          "elev_m": 216.0
+        },
+        {
+          "east_m": 3020.0,
+          "north_m": 5060.0,
+          "elev_m": 219.0
+        },
+        {
+          "east_m": 3100.0,
+          "north_m": 5320.0,
+          "elev_m": 222.0
+        },
+        {
+          "east_m": 3160.0,
+          "north_m": 5570.0,
+          "elev_m": 224.0
+        }
+      ],
+      "group": "AB",
+      "cross_district": false
+    },
+    {
+      "id": "B3_B4_telephone_forest",
+      "from": "B3",
+      "to": "B4",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 3160.0,
+          "north_m": 5570.0,
+          "elev_m": 224.0
+        },
+        {
+          "east_m": 3310.0,
+          "north_m": 5410.0,
+          "elev_m": 218.0
+        },
+        {
+          "east_m": 3440.0,
+          "north_m": 5230.0,
+          "elev_m": 211.0
+        },
+        {
+          "east_m": 3550.0,
+          "north_m": 5050.0,
+          "elev_m": 204.0
+        },
+        {
+          "east_m": 3635.0,
+          "north_m": 4880.0,
+          "elev_m": 198.0
+        },
+        {
+          "east_m": 3700.0,
+          "north_m": 4720.0,
+          "elev_m": 192.0
+        }
+      ],
+      "group": "AB",
+      "cross_district": false
+    },
+    {
+      "id": "B4_B1_perimeter_road",
+      "from": "B4",
+      "to": "B1",
+      "kind": "road",
+      "width_m": 8.0,
+      "points": [
+        {
+          "east_m": 3700.0,
+          "north_m": 4720.0,
+          "elev_m": 192.0
+        },
+        {
+          "east_m": 3520.0,
+          "north_m": 4540.0,
+          "elev_m": 196.0
+        },
+        {
+          "east_m": 3260.0,
+          "north_m": 4400.0,
+          "elev_m": 200.0
+        },
+        {
+          "east_m": 2940.0,
+          "north_m": 4330.0,
+          "elev_m": 203.0
+        },
+        {
+          "east_m": 2600.0,
+          "north_m": 4380.0,
+          "elev_m": 204.0
+        },
+        {
+          "east_m": 2300.0,
+          "north_m": 4590.0,
+          "elev_m": 202.0
+        },
+        {
+          "east_m": 2190.0,
+          "north_m": 4940.0,
+          "elev_m": 199.0
+        },
+        {
+          "east_m": 2250.0,
+          "north_m": 5310.0,
+          "elev_m": 196.0
+        }
+      ],
+      "group": "AB",
+      "cross_district": false
+    },
+    {
+      "id": "B1_B3_chair_service_trail",
+      "from": "B1",
+      "to": "B3",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 2250.0,
+          "north_m": 5310.0,
+          "elev_m": 196.0
+        },
+        {
+          "east_m": 2470.0,
+          "north_m": 5420.0,
+          "elev_m": 203.0
+        },
+        {
+          "east_m": 2710.0,
+          "north_m": 5500.0,
+          "elev_m": 211.0
+        },
+        {
+          "east_m": 2940.0,
+          "north_m": 5550.0,
+          "elev_m": 218.0
+        },
+        {
+          "east_m": 3160.0,
+          "north_m": 5570.0,
+          "elev_m": 224.0
+        }
+      ],
+      "group": "AB",
+      "cross_district": false
+    },
+    {
+      "id": "B4_C1_firebreak",
+      "from": "B4",
+      "to": "C1",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 3700.0,
+          "north_m": 4720.0,
+          "elev_m": 192.0
+        },
+        {
+          "east_m": 3910.0,
+          "north_m": 4660.0,
+          "elev_m": 179.0
+        },
+        {
+          "east_m": 4120.0,
+          "north_m": 4600.0,
+          "elev_m": 165.0
+        },
+        {
+          "east_m": 4310.0,
+          "north_m": 4550.0,
+          "elev_m": 152.0
+        }
+      ],
+      "group": "AB",
+      "cross_district": false
+    },
+    {
+      "id": "C_Promenade_EW",
+      "from": "C1",
+      "to": "C3",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 4310.0,
+          "north_m": 4550.0,
+          "elev_m": 152.0
+        },
+        {
+          "east_m": 4550.0,
+          "north_m": 4550.0,
+          "elev_m": 152.8
+        },
+        {
+          "east_m": 4860.0,
+          "north_m": 4550.0,
+          "elev_m": 153.2
+        },
+        {
+          "east_m": 5200.0,
+          "north_m": 4550.0,
+          "elev_m": 153.0
+        },
+        {
+          "east_m": 5520.0,
+          "north_m": 4720.0,
+          "elev_m": 154.2
+        },
+        {
+          "east_m": 5300.0,
+          "north_m": 5020.0,
+          "elev_m": 155.0
+        }
+      ],
+      "group": "CDE",
+      "cross_district": false
+    },
+    {
+      "id": "C1_C2_WestTerrace",
+      "from": "C1",
+      "to": "C2",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 4310.0,
+          "north_m": 4550.0,
+          "elev_m": 152.0
+        },
+        {
+          "east_m": 4240.0,
+          "north_m": 4790.0,
+          "elev_m": 155.0
+        },
+        {
+          "east_m": 4260.0,
+          "north_m": 5060.0,
+          "elev_m": 156.5
+        },
+        {
+          "east_m": 4410.0,
+          "north_m": 5260.0,
+          "elev_m": 157.8
+        },
+        {
+          "east_m": 4640.0,
+          "north_m": 5300.0,
+          "elev_m": 158.0
+        }
+      ],
+      "group": "CDE",
+      "cross_district": false
+    },
+    {
+      "id": "C2_C3_HighOuter",
+      "from": "C2",
+      "to": "C3",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 4640.0,
+          "north_m": 5300.0,
+          "elev_m": 158.0
+        },
+        {
+          "east_m": 4820.0,
+          "north_m": 5640.0,
+          "elev_m": 161.0
+        },
+        {
+          "east_m": 5200.0,
+          "north_m": 5680.0,
+          "elev_m": 161.5
+        },
+        {
+          "east_m": 5520.0,
+          "north_m": 5450.0,
+          "elev_m": 159.0
+        },
+        {
+          "east_m": 5300.0,
+          "north_m": 5020.0,
+          "elev_m": 155.0
+        }
+      ],
+      "group": "CDE",
+      "cross_district": false
+    },
+    {
+      "id": "C3_C4_EastTerrace",
+      "from": "C3",
+      "to": "C4",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 5300.0,
+          "north_m": 5020.0,
+          "elev_m": 155.0
+        },
+        {
+          "east_m": 5590.0,
+          "north_m": 5160.0,
+          "elev_m": 157.5
+        },
+        {
+          "east_m": 5720.0,
+          "north_m": 5390.0,
+          "elev_m": 160.0
+        },
+        {
+          "east_m": 5740.0,
+          "north_m": 5610.0,
+          "elev_m": 162.0
+        }
+      ],
+      "group": "CDE",
+      "cross_district": false
+    },
+    {
+      "id": "C4_C1_OuterRoad",
+      "from": "C4",
+      "to": "C1",
+      "kind": "road",
+      "width_m": 8.0,
+      "points": [
+        {
+          "east_m": 5740.0,
+          "north_m": 5610.0,
+          "elev_m": 162.0
+        },
+        {
+          "east_m": 5890.0,
+          "north_m": 5250.0,
+          "elev_m": 160.0
+        },
+        {
+          "east_m": 5860.0,
+          "north_m": 4720.0,
+          "elev_m": 158.0
+        },
+        {
+          "east_m": 5460.0,
+          "north_m": 4320.0,
+          "elev_m": 156.0
+        },
+        {
+          "east_m": 4820.0,
+          "north_m": 4240.0,
+          "elev_m": 154.0
+        },
+        {
+          "east_m": 4310.0,
+          "north_m": 4550.0,
+          "elev_m": 152.0
+        }
+      ],
+      "group": "CDE",
+      "cross_district": false
+    },
+    {
+      "id": "C1_C3_HotelRampCut",
+      "from": "C1",
+      "to": "C3",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 4310.0,
+          "north_m": 4550.0,
+          "elev_m": 152.0
+        },
+        {
+          "east_m": 4890.0,
+          "north_m": 4680.0,
+          "elev_m": 155.8
+        },
+        {
+          "east_m": 5300.0,
+          "north_m": 5020.0,
+          "elev_m": 155.0
+        }
+      ],
+      "group": "CDE",
+      "cross_district": false
+    },
+    {
+      "id": "C1_C5_LuggageSpur",
+      "from": "C1",
+      "to": "C5",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 4310.0,
+          "north_m": 4550.0,
+          "elev_m": 152.0
+        },
+        {
+          "east_m": 4180.0,
+          "north_m": 4550.0,
+          "elev_m": 152.5
+        }
+      ],
+      "group": "CDE",
+      "cross_district": false
+    },
+    {
+      "id": "B4_C1_FirebreakEast",
+      "from": "B4",
+      "to": "C1",
+      "kind": "road",
+      "width_m": 8.0,
+      "points": [
+        {
+          "east_m": 3990.0,
+          "north_m": 4620.0,
+          "elev_m": 170.0
+        },
+        {
+          "east_m": 4110.0,
+          "north_m": 4585.0,
+          "elev_m": 161.0
+        },
+        {
+          "east_m": 4310.0,
+          "north_m": 4550.0,
+          "elev_m": 152.0
+        }
+      ],
+      "group": "CDE",
+      "cross_district": false
+    },
+    {
+      "id": "C4_D1_CrestBridge",
+      "from": "C4",
+      "to": "D1",
+      "kind": "road",
+      "width_m": 8.0,
+      "points": [
+        {
+          "east_m": 5740.0,
+          "north_m": 5610.0,
+          "elev_m": 162.0
+        },
+        {
+          "east_m": 6040.0,
+          "north_m": 5470.0,
+          "elev_m": 164.0
+        },
+        {
+          "east_m": 6330.0,
+          "north_m": 5320.0,
+          "elev_m": 166.0
+        }
+      ],
+      "group": "CDE",
+      "cross_district": false
+    },
+    {
+      "id": "C3_C4_CableOverhead",
+      "from": "C3",
+      "to": "C4",
+      "kind": "overhead",
+      "width_m": 2.5,
+      "points": [
+        {
+          "east_m": 5300.0,
+          "north_m": 5020.0,
+          "elev_m": 178.0
+        },
+        {
+          "east_m": 5540.0,
+          "north_m": 5330.0,
+          "elev_m": 184.0
+        },
+        {
+          "east_m": 5740.0,
+          "north_m": 5610.0,
+          "elev_m": 186.0
+        }
+      ],
+      "group": "CDE",
+      "cross_district": false
+    },
+    {
+      "id": "D1_D2_CrestArc",
+      "from": "D1",
+      "to": "D2",
+      "kind": "road",
+      "width_m": 8.0,
+      "points": [
+        {
+          "east_m": 6330.0,
+          "north_m": 5320.0,
+          "elev_m": 166.0
+        },
+        {
+          "east_m": 6580.0,
+          "north_m": 5520.0,
+          "elev_m": 165.0
+        },
+        {
+          "east_m": 6870.0,
+          "north_m": 5620.0,
+          "elev_m": 163.5
+        },
+        {
+          "east_m": 7140.0,
+          "north_m": 5650.0,
+          "elev_m": 162.0
+        }
+      ],
+      "group": "CDE",
+      "cross_district": false
+    },
+    {
+      "id": "D2_D3_EastGallery",
+      "from": "D2",
+      "to": "D3",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 7140.0,
+          "north_m": 5650.0,
+          "elev_m": 162.0
+        },
+        {
+          "east_m": 7390.0,
+          "north_m": 5380.0,
+          "elev_m": 156.0
+        },
+        {
+          "east_m": 7520.0,
+          "north_m": 5060.0,
+          "elev_m": 150.0
+        },
+        {
+          "east_m": 7590.0,
+          "north_m": 4740.0,
+          "elev_m": 143.0
+        },
+        {
+          "east_m": 7610.0,
+          "north_m": 4420.0,
+          "elev_m": 136.0
+        }
+      ],
+      "group": "CDE",
+      "cross_district": false
+    },
+    {
+      "id": "D3_D4_DryTrench",
+      "from": "D3",
+      "to": "D4",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 7610.0,
+          "north_m": 4420.0,
+          "elev_m": 136.0
+        },
+        {
+          "east_m": 7280.0,
+          "north_m": 4380.0,
+          "elev_m": 141.0
+        },
+        {
+          "east_m": 6930.0,
+          "north_m": 4470.0,
+          "elev_m": 145.5
+        },
+        {
+          "east_m": 6620.0,
+          "north_m": 4650.0,
+          "elev_m": 150.0
+        }
+      ],
+      "group": "CDE",
+      "cross_district": false
+    },
+    {
+      "id": "D4_D1_ValveArch",
+      "from": "D4",
+      "to": "D1",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 6620.0,
+          "north_m": 4650.0,
+          "elev_m": 150.0
+        },
+        {
+          "east_m": 6430.0,
+          "north_m": 4860.0,
+          "elev_m": 155.5
+        },
+        {
+          "east_m": 6340.0,
+          "north_m": 5090.0,
+          "elev_m": 161.0
+        },
+        {
+          "east_m": 6330.0,
+          "north_m": 5320.0,
+          "elev_m": 166.0
+        }
+      ],
+      "group": "CDE",
+      "cross_district": false
+    },
+    {
+      "id": "D1_D3_GantryCut",
+      "from": "D1",
+      "to": "D3",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 6330.0,
+          "north_m": 5320.0,
+          "elev_m": 166.0
+        },
+        {
+          "east_m": 6760.0,
+          "north_m": 5110.0,
+          "elev_m": 158.0
+        },
+        {
+          "east_m": 7190.0,
+          "north_m": 4820.0,
+          "elev_m": 148.0
+        },
+        {
+          "east_m": 7610.0,
+          "north_m": 4420.0,
+          "elev_m": 136.0
+        }
+      ],
+      "group": "CDE",
+      "cross_district": false
+    },
+    {
+      "id": "D3_D5_GaugeSpur",
+      "from": "D3",
+      "to": "D5",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 7610.0,
+          "north_m": 4420.0,
+          "elev_m": 136.0
+        },
+        {
+          "east_m": 7420.0,
+          "north_m": 4420.0,
+          "elev_m": 138.0
+        }
+      ],
+      "group": "CDE",
+      "cross_district": false
+    },
+    {
+      "id": "D3_H4_PenstockSouth",
+      "from": "D3",
+      "to": "H4",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 7610.0,
+          "north_m": 4420.0,
+          "elev_m": 136.0
+        },
+        {
+          "east_m": 7640.0,
+          "north_m": 4210.0,
+          "elev_m": 120.0
+        },
+        {
+          "east_m": 7660.0,
+          "north_m": 4000.0,
+          "elev_m": 104.0
+        }
+      ],
+      "group": "CDE",
+      "cross_district": false
+    },
+    {
+      "id": "D2_ArrivalHut_Skyline",
+      "from": "D2",
+      "to": "D_ARRIVAL",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 7140.0,
+          "north_m": 5650.0,
+          "elev_m": 162.0
+        },
+        {
+          "east_m": 7540.0,
+          "north_m": 5620.0,
+          "elev_m": 168.0
+        },
+        {
+          "east_m": 7860.0,
+          "north_m": 5480.0,
+          "elev_m": 174.0
+        }
+      ],
+      "group": "CDE",
+      "cross_district": false
+    },
+    {
+      "id": "D2_D3_BasketOverhead",
+      "from": "D2",
+      "to": "D3",
+      "kind": "overhead",
+      "width_m": 2.5,
+      "points": [
+        {
+          "east_m": 7140.0,
+          "north_m": 5650.0,
+          "elev_m": 178.0
+        },
+        {
+          "east_m": 7375.0,
+          "north_m": 5035.0,
+          "elev_m": 172.0
+        },
+        {
+          "east_m": 7610.0,
+          "north_m": 4420.0,
+          "elev_m": 160.0
+        }
+      ],
+      "group": "CDE",
+      "cross_district": false
+    },
+    {
+      "id": "E1_E2_SwitchbackNorth",
+      "from": "E1",
+      "to": "E2",
+      "kind": "road",
+      "width_m": 8.0,
+      "points": [
+        {
+          "east_m": 670.0,
+          "north_m": 2460.0,
+          "elev_m": 120.0
+        },
+        {
+          "east_m": 655.0,
+          "north_m": 2740.0,
+          "elev_m": 120.0
+        },
+        {
+          "east_m": 840.0,
+          "north_m": 2950.0,
+          "elev_m": 120.0
+        },
+        {
+          "east_m": 1140.0,
+          "north_m": 3040.0,
+          "elev_m": 120.0
+        },
+        {
+          "east_m": 1410.0,
+          "north_m": 3140.0,
+          "elev_m": 120.0
+        }
+      ],
+      "group": "CDE",
+      "cross_district": false
+    },
+    {
+      "id": "E2_E3_ScreeSwitchback",
+      "from": "E2",
+      "to": "E3",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 1410.0,
+          "north_m": 3140.0,
+          "elev_m": 120.0
+        },
+        {
+          "east_m": 1680.0,
+          "north_m": 3010.0,
+          "elev_m": 111.0
+        },
+        {
+          "east_m": 1860.0,
+          "north_m": 2810.0,
+          "elev_m": 102.0
+        },
+        {
+          "east_m": 1830.0,
+          "north_m": 2590.0,
+          "elev_m": 93.0
+        },
+        {
+          "east_m": 1670.0,
+          "north_m": 2420.0,
+          "elev_m": 86.0
+        }
+      ],
+      "group": "CDE",
+      "cross_district": false
+    },
+    {
+      "id": "E3_E4_SouthWestRim",
+      "from": "E3",
+      "to": "E4",
+      "kind": "road",
+      "width_m": 8.0,
+      "points": [
+        {
+          "east_m": 1670.0,
+          "north_m": 2420.0,
+          "elev_m": 86.0
+        },
+        {
+          "east_m": 1440.0,
+          "north_m": 2630.0,
+          "elev_m": 90.0
+        },
+        {
+          "east_m": 1160.0,
+          "north_m": 2860.0,
+          "elev_m": 92.0
+        },
+        {
+          "east_m": 920.0,
+          "north_m": 3180.0,
+          "elev_m": 76.0
+        },
+        {
+          "east_m": 710.0,
+          "north_m": 3470.0,
+          "elev_m": 64.0
+        },
+        {
+          "east_m": 510.0,
+          "north_m": 3680.0,
+          "elev_m": 52.0
+        }
+      ],
+      "group": "CDE",
+      "cross_district": false
+    },
+    {
+      "id": "E4_E1_PumpWalk",
+      "from": "E4",
+      "to": "E1",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 510.0,
+          "north_m": 3680.0,
+          "elev_m": 52.0
+        },
+        {
+          "east_m": 440.0,
+          "north_m": 3340.0,
+          "elev_m": 68.0
+        },
+        {
+          "east_m": 460.0,
+          "north_m": 3010.0,
+          "elev_m": 86.0
+        },
+        {
+          "east_m": 540.0,
+          "north_m": 2710.0,
+          "elev_m": 104.0
+        },
+        {
+          "east_m": 670.0,
+          "north_m": 2460.0,
+          "elev_m": 120.0
+        }
+      ],
+      "group": "CDE",
+      "cross_district": false
+    },
+    {
+      "id": "E1_E3_CampPitCut",
+      "from": "E1",
+      "to": "E3",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 670.0,
+          "north_m": 2460.0,
+          "elev_m": 120.0
+        },
+        {
+          "east_m": 980.0,
+          "north_m": 2410.0,
+          "elev_m": 109.0
+        },
+        {
+          "east_m": 1320.0,
+          "north_m": 2370.0,
+          "elev_m": 97.5
+        },
+        {
+          "east_m": 1670.0,
+          "north_m": 2420.0,
+          "elev_m": 86.0
+        }
+      ],
+      "group": "CDE",
+      "cross_district": false
+    },
+    {
+      "id": "E3_E5_WeighbridgeSpur",
+      "from": "E3",
+      "to": "E5",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 1670.0,
+          "north_m": 2420.0,
+          "elev_m": 86.0
+        },
+        {
+          "east_m": 1670.0,
+          "north_m": 2570.0,
+          "elev_m": 92.0
+        }
+      ],
+      "group": "CDE",
+      "cross_district": false
+    },
+    {
+      "id": "F4_E2_SurveyTrail",
+      "from": "F4",
+      "to": "E2",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 1990.0,
+          "north_m": 3260.0,
+          "elev_m": 94.0
+        },
+        {
+          "east_m": 1710.0,
+          "north_m": 3210.0,
+          "elev_m": 107.0
+        },
+        {
+          "east_m": 1410.0,
+          "north_m": 3140.0,
+          "elev_m": 120.0
+        }
+      ],
+      "group": "CDE",
+      "cross_district": false
+    },
+    {
+      "id": "E4_A1_DryShaftNorth",
+      "from": "E4",
+      "to": "A1",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 510.0,
+          "north_m": 3680.0,
+          "elev_m": 52.0
+        },
+        {
+          "east_m": 530.0,
+          "north_m": 3990.0,
+          "elev_m": 78.0
+        }
+      ],
+      "group": "CDE",
+      "cross_district": false
+    },
+    {
+      "id": "I2_E1_ReliefBypass",
+      "from": "I2",
+      "to": "E1",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 780.0,
+          "north_m": 2010.0,
+          "elev_m": 90.0
+        },
+        {
+          "east_m": 720.0,
+          "north_m": 2230.0,
+          "elev_m": 105.0
+        },
+        {
+          "east_m": 670.0,
+          "north_m": 2460.0,
+          "elev_m": 120.0
+        }
+      ],
+      "group": "CDE",
+      "cross_district": false
+    },
+    {
+      "id": "E2_E3_CradleOverhead",
+      "from": "E2",
+      "to": "E3",
+      "kind": "overhead",
+      "width_m": 2.5,
+      "points": [
+        {
+          "east_m": 1410.0,
+          "north_m": 3140.0,
+          "elev_m": 138.0
+        },
+        {
+          "east_m": 1545.0,
+          "north_m": 2780.0,
+          "elev_m": 122.0
+        },
+        {
+          "east_m": 1670.0,
+          "north_m": 2420.0,
+          "elev_m": 106.0
+        }
+      ],
+      "group": "CDE",
+      "cross_district": false
+    },
+    {
+      "id": "F1_F2_Colonnade",
+      "from": "F1",
+      "to": "F2",
+      "kind": "road",
+      "width_m": 8.0,
+      "points": [
+        {
+          "east_m": 3540.0,
+          "north_m": 2680.0,
+          "elev_m": 45.0
+        },
+        {
+          "east_m": 3340.0,
+          "north_m": 2880.0,
+          "elev_m": 47.8
+        },
+        {
+          "east_m": 3120.0,
+          "north_m": 3140.0,
+          "elev_m": 51.0
+        },
+        {
+          "east_m": 2910.0,
+          "north_m": 3410.0,
+          "elev_m": 54.0
+        }
+      ],
+      "group": "FGH",
+      "cross_district": false
+    },
+    {
+      "id": "F2_F3_UpperTerrace",
+      "from": "F2",
+      "to": "F3",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 2910.0,
+          "north_m": 3410.0,
+          "elev_m": 54.0
+        },
+        {
+          "east_m": 3200.0,
+          "north_m": 3560.0,
+          "elev_m": 58.2
+        },
+        {
+          "east_m": 3460.0,
+          "north_m": 3630.0,
+          "elev_m": 61.0
+        },
+        {
+          "east_m": 3680.0,
+          "north_m": 3670.0,
+          "elev_m": 63.0
+        }
+      ],
+      "group": "FGH",
+      "cross_district": false
+    },
+    {
+      "id": "F3_F4_NorthArc",
+      "from": "F3",
+      "to": "F4",
+      "kind": "road",
+      "width_m": 8.0,
+      "points": [
+        {
+          "east_m": 3680.0,
+          "north_m": 3670.0,
+          "elev_m": 63.0
+        },
+        {
+          "east_m": 3360.0,
+          "north_m": 3820.0,
+          "elev_m": 65.5
+        },
+        {
+          "east_m": 2780.0,
+          "north_m": 3780.0,
+          "elev_m": 68.5
+        },
+        {
+          "east_m": 2430.0,
+          "north_m": 3420.0,
+          "elev_m": 70.6
+        },
+        {
+          "east_m": 2310.0,
+          "north_m": 2940.0,
+          "elev_m": 72.0
+        }
+      ],
+      "group": "FGH",
+      "cross_district": false
+    },
+    {
+      "id": "F4_F1_SouthMarket",
+      "from": "F4",
+      "to": "F1",
+      "kind": "road",
+      "width_m": 8.0,
+      "points": [
+        {
+          "east_m": 2310.0,
+          "north_m": 2940.0,
+          "elev_m": 72.0
+        },
+        {
+          "east_m": 2620.0,
+          "north_m": 2620.0,
+          "elev_m": 63.0
+        },
+        {
+          "east_m": 3060.0,
+          "north_m": 2560.0,
+          "elev_m": 53.0
+        },
+        {
+          "east_m": 3540.0,
+          "north_m": 2680.0,
+          "elev_m": 45.0
+        }
+      ],
+      "group": "FGH",
+      "cross_district": false
+    },
+    {
+      "id": "F1_F3_LaundryLift",
+      "from": "F1",
+      "to": "F3",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 3540.0,
+          "north_m": 2680.0,
+          "elev_m": 45.0
+        },
+        {
+          "east_m": 3730.0,
+          "north_m": 2950.0,
+          "elev_m": 50.0
+        },
+        {
+          "east_m": 3760.0,
+          "north_m": 3320.0,
+          "elev_m": 57.0
+        },
+        {
+          "east_m": 3680.0,
+          "north_m": 3670.0,
+          "elev_m": 63.0
+        }
+      ],
+      "group": "FGH",
+      "cross_district": false
+    },
+    {
+      "id": "F2_F5_OutpostSpur",
+      "from": "F2",
+      "to": "F5",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 2910.0,
+          "north_m": 3410.0,
+          "elev_m": 54.0
+        },
+        {
+          "east_m": 2910.0,
+          "north_m": 3240.0,
+          "elev_m": 52.0
+        }
+      ],
+      "group": "FGH",
+      "cross_district": false
+    },
+    {
+      "id": "G1_G2_SouthStreet",
+      "from": "G1",
+      "to": "G2",
+      "kind": "road",
+      "width_m": 8.0,
+      "points": [
+        {
+          "east_m": 5680.0,
+          "north_m": 3050.0,
+          "elev_m": 40.0
+        },
+        {
+          "east_m": 5410.0,
+          "north_m": 2660.0,
+          "elev_m": 43.2
+        },
+        {
+          "east_m": 5020.0,
+          "north_m": 2450.0,
+          "elev_m": 46.5
+        },
+        {
+          "east_m": 4640.0,
+          "north_m": 2470.0,
+          "elev_m": 49.0
+        }
+      ],
+      "group": "FGH",
+      "cross_district": false
+    },
+    {
+      "id": "G2_G3_WestStreet",
+      "from": "G2",
+      "to": "G3",
+      "kind": "road",
+      "width_m": 8.0,
+      "points": [
+        {
+          "east_m": 4640.0,
+          "north_m": 2470.0,
+          "elev_m": 49.0
+        },
+        {
+          "east_m": 4360.0,
+          "north_m": 2820.0,
+          "elev_m": 52.2
+        },
+        {
+          "east_m": 4280.0,
+          "north_m": 3240.0,
+          "elev_m": 55.0
+        },
+        {
+          "east_m": 4350.0,
+          "north_m": 3660.0,
+          "elev_m": 57.0
+        }
+      ],
+      "group": "FGH",
+      "cross_district": false
+    },
+    {
+      "id": "G3_G4_NorthStreet",
+      "from": "G3",
+      "to": "G4",
+      "kind": "road",
+      "width_m": 8.0,
+      "points": [
+        {
+          "east_m": 4350.0,
+          "north_m": 3660.0,
+          "elev_m": 57.0
+        },
+        {
+          "east_m": 4650.0,
+          "north_m": 3740.0,
+          "elev_m": 60.5
+        },
+        {
+          "east_m": 4960.0,
+          "north_m": 3710.0,
+          "elev_m": 63.5
+        },
+        {
+          "east_m": 5240.0,
+          "north_m": 3590.0,
+          "elev_m": 66.0
+        }
+      ],
+      "group": "FGH",
+      "cross_district": false
+    },
+    {
+      "id": "G4_G1_EastStreet",
+      "from": "G4",
+      "to": "G1",
+      "kind": "road",
+      "width_m": 8.0,
+      "points": [
+        {
+          "east_m": 5240.0,
+          "north_m": 3590.0,
+          "elev_m": 66.0
+        },
+        {
+          "east_m": 5520.0,
+          "north_m": 3420.0,
+          "elev_m": 56.0
+        },
+        {
+          "east_m": 5660.0,
+          "north_m": 3230.0,
+          "elev_m": 46.5
+        },
+        {
+          "east_m": 5680.0,
+          "north_m": 3050.0,
+          "elev_m": 40.0
+        }
+      ],
+      "group": "FGH",
+      "cross_district": false
+    },
+    {
+      "id": "G2_G4_CrossCourtAlley",
+      "from": "G2",
+      "to": "G4",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 4640.0,
+          "north_m": 2470.0,
+          "elev_m": 49.0
+        },
+        {
+          "east_m": 4860.0,
+          "north_m": 2880.0,
+          "elev_m": 54.5
+        },
+        {
+          "east_m": 5060.0,
+          "north_m": 3280.0,
+          "elev_m": 60.5
+        },
+        {
+          "east_m": 5240.0,
+          "north_m": 3590.0,
+          "elev_m": 66.0
+        }
+      ],
+      "group": "FGH",
+      "cross_district": false
+    },
+    {
+      "id": "G1_G3_BalconyFigure8",
+      "from": "G1",
+      "to": "G3",
+      "kind": "overhead",
+      "width_m": 2.5,
+      "points": [
+        {
+          "east_m": 5680.0,
+          "north_m": 3050.0,
+          "elev_m": 50.0
+        },
+        {
+          "east_m": 5260.0,
+          "north_m": 3010.0,
+          "elev_m": 64.0
+        },
+        {
+          "east_m": 4920.0,
+          "north_m": 3120.0,
+          "elev_m": 68.5
+        },
+        {
+          "east_m": 4580.0,
+          "north_m": 3390.0,
+          "elev_m": 69.0
+        },
+        {
+          "east_m": 4350.0,
+          "north_m": 3660.0,
+          "elev_m": 67.0
+        }
+      ],
+      "group": "FGH",
+      "cross_district": false
+    },
+    {
+      "id": "G1_G5_OutpostSpur",
+      "from": "G1",
+      "to": "G5",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 5680.0,
+          "north_m": 3050.0,
+          "elev_m": 40.0
+        },
+        {
+          "east_m": 5540.0,
+          "north_m": 3050.0,
+          "elev_m": 42.0
+        }
+      ],
+      "group": "FGH",
+      "cross_district": false
+    },
+    {
+      "id": "H1_H2_PaperLane",
+      "from": "H1",
+      "to": "H2",
+      "kind": "road",
+      "width_m": 8.0,
+      "points": [
+        {
+          "east_m": 6580.0,
+          "north_m": 2460.0,
+          "elev_m": 32.0
+        },
+        {
+          "east_m": 6420.0,
+          "north_m": 2740.0,
+          "elev_m": 32.0
+        },
+        {
+          "east_m": 6370.0,
+          "north_m": 3020.0,
+          "elev_m": 32.0
+        },
+        {
+          "east_m": 6430.0,
+          "north_m": 3290.0,
+          "elev_m": 32.0
+        }
+      ],
+      "group": "FGH",
+      "cross_district": false
+    },
+    {
+      "id": "H2_H3_FoundryRoad",
+      "from": "H2",
+      "to": "H3",
+      "kind": "road",
+      "width_m": 8.0,
+      "points": [
+        {
+          "east_m": 6430.0,
+          "north_m": 3290.0,
+          "elev_m": 32.0
+        },
+        {
+          "east_m": 6680.0,
+          "north_m": 2980.0,
+          "elev_m": 32.0
+        },
+        {
+          "east_m": 6860.0,
+          "north_m": 2680.0,
+          "elev_m": 32.0
+        },
+        {
+          "east_m": 6980.0,
+          "north_m": 2490.0,
+          "elev_m": 32.0
+        },
+        {
+          "east_m": 7200.0,
+          "north_m": 2620.0,
+          "elev_m": 32.0
+        },
+        {
+          "east_m": 7390.0,
+          "north_m": 2740.0,
+          "elev_m": 32.0
+        }
+      ],
+      "group": "FGH",
+      "cross_district": false
+    },
+    {
+      "id": "H3_H4_CoilService",
+      "from": "H3",
+      "to": "H4",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 7390.0,
+          "north_m": 2740.0,
+          "elev_m": 32.0
+        },
+        {
+          "east_m": 7580.0,
+          "north_m": 3040.0,
+          "elev_m": 32.0
+        },
+        {
+          "east_m": 7680.0,
+          "north_m": 3400.0,
+          "elev_m": 32.0
+        },
+        {
+          "east_m": 7660.0,
+          "north_m": 3740.0,
+          "elev_m": 32.0
+        }
+      ],
+      "group": "FGH",
+      "cross_district": false
+    },
+    {
+      "id": "H4_H1_PerimeterLoop",
+      "from": "H4",
+      "to": "H1",
+      "kind": "road",
+      "width_m": 8.0,
+      "points": [
+        {
+          "east_m": 7660.0,
+          "north_m": 3740.0,
+          "elev_m": 32.0
+        },
+        {
+          "east_m": 7860.0,
+          "north_m": 3380.0,
+          "elev_m": 32.0
+        },
+        {
+          "east_m": 7860.0,
+          "north_m": 2780.0,
+          "elev_m": 32.0
+        },
+        {
+          "east_m": 7600.0,
+          "north_m": 2320.0,
+          "elev_m": 32.0
+        },
+        {
+          "east_m": 7080.0,
+          "north_m": 2280.0,
+          "elev_m": 32.0
+        },
+        {
+          "east_m": 6580.0,
+          "north_m": 2460.0,
+          "elev_m": 32.0
+        }
+      ],
+      "group": "FGH",
+      "cross_district": false
+    },
+    {
+      "id": "H1_H3_TruckUnderpass",
+      "from": "H1",
+      "to": "H3",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 6580.0,
+          "north_m": 2460.0,
+          "elev_m": 32.0
+        },
+        {
+          "east_m": 6780.0,
+          "north_m": 2530.0,
+          "elev_m": 25.5
+        },
+        {
+          "east_m": 7060.0,
+          "north_m": 2635.0,
+          "elev_m": 25.5
+        },
+        {
+          "east_m": 7390.0,
+          "north_m": 2740.0,
+          "elev_m": 32.0
+        }
+      ],
+      "group": "FGH",
+      "cross_district": false
+    },
+    {
+      "id": "H1_H5_OutpostSpur",
+      "from": "H1",
+      "to": "H5",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 6580.0,
+          "north_m": 2460.0,
+          "elev_m": 32.0
+        },
+        {
+          "east_m": 6580.0,
+          "north_m": 2580.0,
+          "elev_m": 32.0
+        }
+      ],
+      "group": "FGH",
+      "cross_district": false
+    },
+    {
+      "id": "G2_F1_HotelShutters",
+      "from": "G2",
+      "to": "F1",
+      "kind": "road",
+      "width_m": 8.0,
+      "points": [
+        {
+          "east_m": 4640.0,
+          "north_m": 2470.0,
+          "elev_m": 49.0
+        },
+        {
+          "east_m": 4220.0,
+          "north_m": 2420.0,
+          "elev_m": 47.5
+        },
+        {
+          "east_m": 3820.0,
+          "north_m": 2520.0,
+          "elev_m": 46.2
+        },
+        {
+          "east_m": 3540.0,
+          "north_m": 2680.0,
+          "elev_m": 45.0
+        }
+      ],
+      "group": "FGH",
+      "cross_district": false
+    },
+    {
+      "id": "G3_F3_WitnessRoute",
+      "from": "G3",
+      "to": "F3",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 4350.0,
+          "north_m": 3660.0,
+          "elev_m": 57.0
+        },
+        {
+          "east_m": 4040.0,
+          "north_m": 3740.0,
+          "elev_m": 60.2
+        },
+        {
+          "east_m": 3830.0,
+          "north_m": 3720.0,
+          "elev_m": 62.0
+        },
+        {
+          "east_m": 3680.0,
+          "north_m": 3670.0,
+          "elev_m": 63.0
+        }
+      ],
+      "group": "FGH",
+      "cross_district": false
+    },
+    {
+      "id": "H3_G1_RooftopCableWalk",
+      "from": "H3",
+      "to": "G1",
+      "kind": "overhead",
+      "width_m": 2.5,
+      "points": [
+        {
+          "east_m": 7390.0,
+          "north_m": 2740.0,
+          "elev_m": 46.0
+        },
+        {
+          "east_m": 6960.0,
+          "north_m": 2940.0,
+          "elev_m": 54.0
+        },
+        {
+          "east_m": 6420.0,
+          "north_m": 3030.0,
+          "elev_m": 56.0
+        },
+        {
+          "east_m": 5980.0,
+          "north_m": 3060.0,
+          "elev_m": 55.0
+        },
+        {
+          "east_m": 5680.0,
+          "north_m": 3050.0,
+          "elev_m": 50.0
+        }
+      ],
+      "group": "FGH",
+      "cross_district": false
+    },
+    {
+      "id": "I1_I2",
+      "from": "I1",
+      "to": "I2",
+      "kind": "road",
+      "width_m": 8.0,
+      "points": [
+        {
+          "east_m": 959.0,
+          "north_m": 959.0,
+          "elev_m": 18.0
+        },
+        {
+          "east_m": 978.0,
+          "north_m": 978.0,
+          "elev_m": 18.0
+        },
+        {
+          "east_m": 1000.0,
+          "north_m": 1000.0,
+          "elev_m": 18.0
+        }
+      ],
+      "group": "IJKL",
+      "cross_district": false
+    },
+    {
+      "id": "I2_I3",
+      "from": "I2",
+      "to": "I3",
+      "kind": "road",
+      "width_m": 8.0,
+      "points": [
+        {
+          "east_m": 1000.0,
+          "north_m": 1000.0,
+          "elev_m": 18.0
+        },
+        {
+          "east_m": 840.0,
+          "north_m": 1180.0,
+          "elev_m": 18.0
+        },
+        {
+          "east_m": 660.0,
+          "north_m": 1360.0,
+          "elev_m": 18.0
+        },
+        {
+          "east_m": 480.0,
+          "north_m": 1530.0,
+          "elev_m": 18.0
+        }
+      ],
+      "group": "IJKL",
+      "cross_district": false
+    },
+    {
+      "id": "I3_I4",
+      "from": "I3",
+      "to": "I4",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 480.0,
+          "north_m": 1530.0,
+          "elev_m": 18.0
+        },
+        {
+          "east_m": 920.0,
+          "north_m": 1620.0,
+          "elev_m": 18.0
+        },
+        {
+          "east_m": 1320.0,
+          "north_m": 1540.0,
+          "elev_m": 18.0
+        },
+        {
+          "east_m": 1690.0,
+          "north_m": 1400.0,
+          "elev_m": 18.0
+        }
+      ],
+      "group": "IJKL",
+      "cross_district": false
+    },
+    {
+      "id": "I4_I1",
+      "from": "I4",
+      "to": "I1",
+      "kind": "road",
+      "width_m": 8.0,
+      "points": [
+        {
+          "east_m": 1690.0,
+          "north_m": 1400.0,
+          "elev_m": 18.0
+        },
+        {
+          "east_m": 1480.0,
+          "north_m": 1160.0,
+          "elev_m": 18.0
+        },
+        {
+          "east_m": 1220.0,
+          "north_m": 960.0,
+          "elev_m": 18.0
+        },
+        {
+          "east_m": 959.0,
+          "north_m": 959.0,
+          "elev_m": 18.0
+        }
+      ],
+      "group": "IJKL",
+      "cross_district": false
+    },
+    {
+      "id": "I1_I3_SHORTCUT",
+      "from": "I1",
+      "to": "I3",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 959.0,
+          "north_m": 959.0,
+          "elev_m": 18.0
+        },
+        {
+          "east_m": 720.0,
+          "north_m": 1080.0,
+          "elev_m": 18.0
+        },
+        {
+          "east_m": 560.0,
+          "north_m": 1290.0,
+          "elev_m": 18.0
+        },
+        {
+          "east_m": 480.0,
+          "north_m": 1530.0,
+          "elev_m": 18.0
+        }
+      ],
+      "group": "IJKL",
+      "cross_district": false
+    },
+    {
+      "id": "I3_I5_SPUR",
+      "from": "I3",
+      "to": "I5",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 480.0,
+          "north_m": 1530.0,
+          "elev_m": 18.0
+        },
+        {
+          "east_m": 660.0,
+          "north_m": 1530.0,
+          "elev_m": 18.0
+        }
+      ],
+      "group": "IJKL",
+      "cross_district": false
+    },
+    {
+      "id": "J1_J2",
+      "from": "J1",
+      "to": "J2",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 2360.0,
+          "north_m": 1190.0,
+          "elev_m": 15.0
+        },
+        {
+          "east_m": 2490.0,
+          "north_m": 910.0,
+          "elev_m": 15.0
+        },
+        {
+          "east_m": 2680.0,
+          "north_m": 660.0,
+          "elev_m": 15.0
+        },
+        {
+          "east_m": 2880.0,
+          "north_m": 440.0,
+          "elev_m": 15.0
+        }
+      ],
+      "group": "IJKL",
+      "cross_district": false
+    },
+    {
+      "id": "J2_J3",
+      "from": "J2",
+      "to": "J3",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 2880.0,
+          "north_m": 440.0,
+          "elev_m": 15.0
+        },
+        {
+          "east_m": 3120.0,
+          "north_m": 740.0,
+          "elev_m": 15.0
+        },
+        {
+          "east_m": 3200.0,
+          "north_m": 1180.0,
+          "elev_m": 15.0
+        },
+        {
+          "east_m": 3230.0,
+          "north_m": 1560.0,
+          "elev_m": 15.0
+        }
+      ],
+      "group": "IJKL",
+      "cross_district": false
+    },
+    {
+      "id": "J3_J4",
+      "from": "J3",
+      "to": "J4",
+      "kind": "road",
+      "width_m": 8.0,
+      "points": [
+        {
+          "east_m": 3230.0,
+          "north_m": 1560.0,
+          "elev_m": 15.0
+        },
+        {
+          "east_m": 3480.0,
+          "north_m": 1360.0,
+          "elev_m": 15.0
+        },
+        {
+          "east_m": 3620.0,
+          "north_m": 1120.0,
+          "elev_m": 15.0
+        },
+        {
+          "east_m": 3700.0,
+          "north_m": 880.0,
+          "elev_m": 15.0
+        }
+      ],
+      "group": "IJKL",
+      "cross_district": false
+    },
+    {
+      "id": "J4_J1",
+      "from": "J4",
+      "to": "J1",
+      "kind": "road",
+      "width_m": 8.0,
+      "points": [
+        {
+          "east_m": 3700.0,
+          "north_m": 880.0,
+          "elev_m": 15.0
+        },
+        {
+          "east_m": 3880.0,
+          "north_m": 1320.0,
+          "elev_m": 15.0
+        },
+        {
+          "east_m": 3640.0,
+          "north_m": 1790.0,
+          "elev_m": 15.0
+        },
+        {
+          "east_m": 2880.0,
+          "north_m": 1840.0,
+          "elev_m": 15.0
+        },
+        {
+          "east_m": 2320.0,
+          "north_m": 1580.0,
+          "elev_m": 15.0
+        },
+        {
+          "east_m": 2360.0,
+          "north_m": 1190.0,
+          "elev_m": 15.0
+        }
+      ],
+      "group": "IJKL",
+      "cross_district": false
+    },
+    {
+      "id": "J1_J3_SHORTCUT",
+      "from": "J1",
+      "to": "J3",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 2360.0,
+          "north_m": 1190.0,
+          "elev_m": 15.0
+        },
+        {
+          "east_m": 2660.0,
+          "north_m": 1410.0,
+          "elev_m": 15.0
+        },
+        {
+          "east_m": 2940.0,
+          "north_m": 1520.0,
+          "elev_m": 15.0
+        },
+        {
+          "east_m": 3230.0,
+          "north_m": 1560.0,
+          "elev_m": 15.0
+        }
+      ],
+      "group": "IJKL",
+      "cross_district": false
+    },
+    {
+      "id": "J4_ATTIC_OVERHEAD",
+      "from": "J4",
+      "to": "J3",
+      "kind": "overhead",
+      "width_m": 2.5,
+      "points": [
+        {
+          "east_m": 3700.0,
+          "north_m": 880.0,
+          "elev_m": 15.0
+        },
+        {
+          "east_m": 3630.0,
+          "north_m": 960.0,
+          "elev_m": 21.0
+        },
+        {
+          "east_m": 3560.0,
+          "north_m": 1050.0,
+          "elev_m": 21.0
+        },
+        {
+          "east_m": 3480.0,
+          "north_m": 1120.0,
+          "elev_m": 15.0
+        }
+      ],
+      "group": "IJKL",
+      "cross_district": false
+    },
+    {
+      "id": "J3_J5_SPUR",
+      "from": "J3",
+      "to": "J5",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 3230.0,
+          "north_m": 1560.0,
+          "elev_m": 15.0
+        },
+        {
+          "east_m": 3395.0,
+          "north_m": 1560.0,
+          "elev_m": 15.0
+        }
+      ],
+      "group": "IJKL",
+      "cross_district": false
+    },
+    {
+      "id": "K1_K2",
+      "from": "K1",
+      "to": "K2",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 4300.0,
+          "north_m": 680.0,
+          "elev_m": 9.0
+        },
+        {
+          "east_m": 4520.0,
+          "north_m": 860.0,
+          "elev_m": 9.0
+        },
+        {
+          "east_m": 4720.0,
+          "north_m": 1040.0,
+          "elev_m": 9.0
+        },
+        {
+          "east_m": 4890.0,
+          "north_m": 1190.0,
+          "elev_m": 9.0
+        }
+      ],
+      "group": "IJKL",
+      "cross_district": false
+    },
+    {
+      "id": "K2_K3",
+      "from": "K2",
+      "to": "K3",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 4890.0,
+          "north_m": 1190.0,
+          "elev_m": 9.0
+        },
+        {
+          "east_m": 4980.0,
+          "north_m": 1410.0,
+          "elev_m": 9.0
+        },
+        {
+          "east_m": 5110.0,
+          "north_m": 1560.0,
+          "elev_m": 9.0
+        },
+        {
+          "east_m": 5220.0,
+          "north_m": 1660.0,
+          "elev_m": 9.0
+        }
+      ],
+      "group": "IJKL",
+      "cross_district": false
+    },
+    {
+      "id": "K3_K4",
+      "from": "K3",
+      "to": "K4",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 5220.0,
+          "north_m": 1660.0,
+          "elev_m": 9.0
+        },
+        {
+          "east_m": 5410.0,
+          "north_m": 1420.0,
+          "elev_m": 9.0
+        },
+        {
+          "east_m": 5560.0,
+          "north_m": 1180.0,
+          "elev_m": 9.0
+        },
+        {
+          "east_m": 5630.0,
+          "north_m": 940.0,
+          "elev_m": 9.0
+        }
+      ],
+      "group": "IJKL",
+      "cross_district": false
+    },
+    {
+      "id": "K4_K1",
+      "from": "K4",
+      "to": "K1",
+      "kind": "road",
+      "width_m": 8.0,
+      "points": [
+        {
+          "east_m": 5630.0,
+          "north_m": 940.0,
+          "elev_m": 9.0
+        },
+        {
+          "east_m": 5900.0,
+          "north_m": 1380.0,
+          "elev_m": 9.0
+        },
+        {
+          "east_m": 5360.0,
+          "north_m": 1890.0,
+          "elev_m": 9.0
+        },
+        {
+          "east_m": 4460.0,
+          "north_m": 1740.0,
+          "elev_m": 9.0
+        },
+        {
+          "east_m": 4200.0,
+          "north_m": 1120.0,
+          "elev_m": 9.0
+        },
+        {
+          "east_m": 4300.0,
+          "north_m": 680.0,
+          "elev_m": 9.0
+        }
+      ],
+      "group": "IJKL",
+      "cross_district": false
+    },
+    {
+      "id": "K1_K3_SHORTCUT",
+      "from": "K1",
+      "to": "K3",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 4300.0,
+          "north_m": 680.0,
+          "elev_m": 9.0
+        },
+        {
+          "east_m": 4460.0,
+          "north_m": 1180.0,
+          "elev_m": 9.0
+        },
+        {
+          "east_m": 4780.0,
+          "north_m": 1580.0,
+          "elev_m": 9.0
+        },
+        {
+          "east_m": 5220.0,
+          "north_m": 1660.0,
+          "elev_m": 9.0
+        }
+      ],
+      "group": "IJKL",
+      "cross_district": false
+    },
+    {
+      "id": "K4_BRIDGE_OVERHEAD",
+      "from": "K4",
+      "to": "K2",
+      "kind": "overhead",
+      "width_m": 2.5,
+      "points": [
+        {
+          "east_m": 5630.0,
+          "north_m": 940.0,
+          "elev_m": 9.0
+        },
+        {
+          "east_m": 5480.0,
+          "north_m": 1000.0,
+          "elev_m": 16.0
+        },
+        {
+          "east_m": 5160.0,
+          "north_m": 1100.0,
+          "elev_m": 16.0
+        },
+        {
+          "east_m": 4890.0,
+          "north_m": 1190.0,
+          "elev_m": 9.0
+        }
+      ],
+      "group": "IJKL",
+      "cross_district": false
+    },
+    {
+      "id": "K2_K5_SPUR",
+      "from": "K2",
+      "to": "K5",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 4890.0,
+          "north_m": 1190.0,
+          "elev_m": 9.0
+        },
+        {
+          "east_m": 4890.0,
+          "north_m": 1050.0,
+          "elev_m": 9.0
+        }
+      ],
+      "group": "IJKL",
+      "cross_district": false
+    },
+    {
+      "id": "L1_L2",
+      "from": "L1",
+      "to": "L2",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 6220.0,
+          "north_m": 950.0,
+          "elev_m": 0.0
+        },
+        {
+          "east_m": 6360.0,
+          "north_m": 1180.0,
+          "elev_m": 0.0
+        },
+        {
+          "east_m": 6580.0,
+          "north_m": 1380.0,
+          "elev_m": 0.0
+        },
+        {
+          "east_m": 6850.0,
+          "north_m": 1500.0,
+          "elev_m": 0.0
+        }
+      ],
+      "group": "IJKL",
+      "cross_district": false
+    },
+    {
+      "id": "L2_L3",
+      "from": "L2",
+      "to": "L3",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 6850.0,
+          "north_m": 1500.0,
+          "elev_m": 0.0
+        },
+        {
+          "east_m": 7040.0,
+          "north_m": 1220.0,
+          "elev_m": 0.0
+        },
+        {
+          "east_m": 7220.0,
+          "north_m": 890.0,
+          "elev_m": 0.0
+        },
+        {
+          "east_m": 7390.0,
+          "north_m": 560.0,
+          "elev_m": 0.0
+        }
+      ],
+      "group": "IJKL",
+      "cross_district": false
+    },
+    {
+      "id": "L3_L4",
+      "from": "L3",
+      "to": "L4",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 7390.0,
+          "north_m": 560.0,
+          "elev_m": 0.0
+        },
+        {
+          "east_m": 7590.0,
+          "north_m": 760.0,
+          "elev_m": 0.0
+        },
+        {
+          "east_m": 7690.0,
+          "north_m": 1020.0,
+          "elev_m": 0.0
+        },
+        {
+          "east_m": 7710.0,
+          "north_m": 1280.0,
+          "elev_m": 0.0
+        }
+      ],
+      "group": "IJKL",
+      "cross_district": false
+    },
+    {
+      "id": "L4_L1",
+      "from": "L4",
+      "to": "L1",
+      "kind": "road",
+      "width_m": 8.0,
+      "points": [
+        {
+          "east_m": 7710.0,
+          "north_m": 1280.0,
+          "elev_m": 0.0
+        },
+        {
+          "east_m": 7420.0,
+          "north_m": 1740.0,
+          "elev_m": 0.0
+        },
+        {
+          "east_m": 6680.0,
+          "north_m": 1820.0,
+          "elev_m": 0.0
+        },
+        {
+          "east_m": 6180.0,
+          "north_m": 1460.0,
+          "elev_m": 0.0
+        },
+        {
+          "east_m": 6220.0,
+          "north_m": 950.0,
+          "elev_m": 0.0
+        }
+      ],
+      "group": "IJKL",
+      "cross_district": false
+    },
+    {
+      "id": "L1_L3_SHORTCUT",
+      "from": "L1",
+      "to": "L3",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 6220.0,
+          "north_m": 950.0,
+          "elev_m": 0.0
+        },
+        {
+          "east_m": 6560.0,
+          "north_m": 660.0,
+          "elev_m": 0.0
+        },
+        {
+          "east_m": 6980.0,
+          "north_m": 520.0,
+          "elev_m": 0.0
+        },
+        {
+          "east_m": 7390.0,
+          "north_m": 560.0,
+          "elev_m": 0.0
+        }
+      ],
+      "group": "IJKL",
+      "cross_district": false
+    },
+    {
+      "id": "L2_L5_SPUR",
+      "from": "L2",
+      "to": "L5",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 6850.0,
+          "north_m": 1500.0,
+          "elev_m": 0.0
+        },
+        {
+          "east_m": 6675.0,
+          "north_m": 1500.0,
+          "elev_m": 0.0
+        }
+      ],
+      "group": "IJKL",
+      "cross_district": false
+    },
+    {
+      "id": "I4_J1_LINK",
+      "from": "I4",
+      "to": "J1",
+      "kind": "road",
+      "width_m": 8.0,
+      "points": [
+        {
+          "east_m": 1690.0,
+          "north_m": 1400.0,
+          "elev_m": 18.0
+        },
+        {
+          "east_m": 1860.0,
+          "north_m": 1360.0,
+          "elev_m": 17.2
+        },
+        {
+          "east_m": 2040.0,
+          "north_m": 1310.0,
+          "elev_m": 16.5
+        },
+        {
+          "east_m": 2210.0,
+          "north_m": 1250.0,
+          "elev_m": 15.8
+        },
+        {
+          "east_m": 2360.0,
+          "north_m": 1190.0,
+          "elev_m": 15.0
+        }
+      ],
+      "group": "IJKL",
+      "cross_district": false
+    },
+    {
+      "id": "J2_K1_LINK",
+      "from": "J2",
+      "to": "K1",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 2880.0,
+          "north_m": 440.0,
+          "elev_m": 15.0
+        },
+        {
+          "east_m": 3280.0,
+          "north_m": 480.0,
+          "elev_m": 13.5
+        },
+        {
+          "east_m": 3760.0,
+          "north_m": 560.0,
+          "elev_m": 11.4
+        },
+        {
+          "east_m": 4300.0,
+          "north_m": 680.0,
+          "elev_m": 9.0
+        }
+      ],
+      "group": "IJKL",
+      "cross_district": false
+    },
+    {
+      "id": "K2_L1_LINK",
+      "from": "K2",
+      "to": "L1",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 4890.0,
+          "north_m": 1190.0,
+          "elev_m": 9.0
+        },
+        {
+          "east_m": 5210.0,
+          "north_m": 940.0,
+          "elev_m": 6.8
+        },
+        {
+          "east_m": 5490.0,
+          "north_m": 760.0,
+          "elev_m": 4.8
+        },
+        {
+          "east_m": 5860.0,
+          "north_m": 790.0,
+          "elev_m": 2.2
+        },
+        {
+          "east_m": 6220.0,
+          "north_m": 950.0,
+          "elev_m": 0.0
+        }
+      ],
+      "group": "IJKL",
+      "cross_district": false
+    },
+    {
+      "id": "CROSS_I4_J1",
+      "from": "I4",
+      "to": "J1",
+      "kind": "road",
+      "width_m": 8.0,
+      "unlock_mission": 2,
+      "evidence": "Clinic fence opened; new orange sign",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 1690.0,
+          "north_m": 1400.0,
+          "elev_m": 18.0
+        },
+        {
+          "east_m": 2025.0,
+          "north_m": 1295.0,
+          "elev_m": 16.5
+        },
+        {
+          "east_m": 2360.0,
+          "north_m": 1190.0,
+          "elev_m": 15.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_J2_K1",
+      "from": "J2",
+      "to": "K1",
+      "kind": "service",
+      "width_m": 5.0,
+      "unlock_mission": 5,
+      "evidence": "Coal passage opened; new orange sign",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 2880.0,
+          "north_m": 440.0,
+          "elev_m": 15.0
+        },
+        {
+          "east_m": 3590.0,
+          "north_m": 560.0,
+          "elev_m": 12.0
+        },
+        {
+          "east_m": 4300.0,
+          "north_m": 680.0,
+          "elev_m": 9.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_K2_L1",
+      "from": "K2",
+      "to": "L1",
+      "kind": "rail",
+      "width_m": 6.0,
+      "unlock_mission": 8,
+      "evidence": "Freight gate opened; new orange sign",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 4890.0,
+          "north_m": 1190.0,
+          "elev_m": 9.0
+        },
+        {
+          "east_m": 5555.0,
+          "north_m": 1070.0,
+          "elev_m": 4.5
+        },
+        {
+          "east_m": 6220.0,
+          "north_m": 950.0,
+          "elev_m": 0.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_L4_H1",
+      "from": "L4",
+      "to": "H1",
+      "kind": "road",
+      "width_m": 8.0,
+      "unlock_mission": 12,
+      "evidence": "Raised bridge lowered",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 7710.0,
+          "north_m": 1280.0,
+          "elev_m": 0.0
+        },
+        {
+          "east_m": 7145.0,
+          "north_m": 1870.0,
+          "elev_m": 16.0
+        },
+        {
+          "east_m": 6580.0,
+          "north_m": 2460.0,
+          "elev_m": 32.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_H3_G1",
+      "from": "H3",
+      "to": "G1",
+      "kind": "overhead",
+      "width_m": 3.5,
+      "unlock_mission": 14,
+      "evidence": "Rooftop cable walk",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 7390.0,
+          "north_m": 2740.0,
+          "elev_m": 32.0
+        },
+        {
+          "east_m": 6535.0,
+          "north_m": 2895.0,
+          "elev_m": 36.0
+        },
+        {
+          "east_m": 5680.0,
+          "north_m": 3050.0,
+          "elev_m": 40.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_G2_F1",
+      "from": "G2",
+      "to": "F1",
+      "kind": "road",
+      "width_m": 7.0,
+      "unlock_mission": 15,
+      "evidence": "Hotel shutters opened",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 4640.0,
+          "north_m": 2470.0,
+          "elev_m": 49.0
+        },
+        {
+          "east_m": 4090.0,
+          "north_m": 2575.0,
+          "elev_m": 47.0
+        },
+        {
+          "east_m": 3540.0,
+          "north_m": 2680.0,
+          "elev_m": 45.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_F4_E2",
+      "from": "F4",
+      "to": "E2",
+      "kind": "service",
+      "width_m": 5.0,
+      "unlock_mission": 17,
+      "evidence": "Survey trail; lower walk back after power loss",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 2310.0,
+          "north_m": 2940.0,
+          "elev_m": 72.0
+        },
+        {
+          "east_m": 1860.0,
+          "north_m": 3040.0,
+          "elev_m": 96.0
+        },
+        {
+          "east_m": 1410.0,
+          "north_m": 3140.0,
+          "elev_m": 120.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_E4_A1",
+      "from": "E4",
+      "to": "A1",
+      "kind": "service",
+      "width_m": 5.0,
+      "unlock_mission": 18,
+      "evidence": "Dry shaft; lower walk back after power loss",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 510.0,
+          "north_m": 3680.0,
+          "elev_m": 52.0
+        },
+        {
+          "east_m": 530.0,
+          "north_m": 3995.0,
+          "elev_m": 106.0
+        },
+        {
+          "east_m": 550.0,
+          "north_m": 4310.0,
+          "elev_m": 160.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_A4_B1",
+      "from": "A4",
+      "to": "B1",
+      "kind": "service",
+      "width_m": 5.0,
+      "unlock_mission": 21,
+      "evidence": "High path; lower walk back after power loss",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 1690.0,
+          "north_m": 5540.0,
+          "elev_m": 205.0
+        },
+        {
+          "east_m": 1970.0,
+          "north_m": 5425.0,
+          "elev_m": 200.5
+        },
+        {
+          "east_m": 2250.0,
+          "north_m": 5310.0,
+          "elev_m": 196.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_B4_C1",
+      "from": "B4",
+      "to": "C1",
+      "kind": "service",
+      "width_m": 5.0,
+      "unlock_mission": 23,
+      "evidence": "Firebreak; high hotel footpath replaces exposed mud at spill warning",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 3700.0,
+          "north_m": 4720.0,
+          "elev_m": 192.0
+        },
+        {
+          "east_m": 4005.0,
+          "north_m": 4635.0,
+          "elev_m": 172.0
+        },
+        {
+          "east_m": 4310.0,
+          "north_m": 4550.0,
+          "elev_m": 152.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_C4_D1",
+      "from": "C4",
+      "to": "D1",
+      "kind": "road",
+      "width_m": 8.0,
+      "unlock_mission": 25,
+      "evidence": "Crest bridge",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 5740.0,
+          "north_m": 5610.0,
+          "elev_m": 162.0
+        },
+        {
+          "east_m": 6035.0,
+          "north_m": 5465.0,
+          "elev_m": 164.0
+        },
+        {
+          "east_m": 6330.0,
+          "north_m": 5320.0,
+          "elev_m": 166.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_D3_H4",
+      "from": "D3",
+      "to": "H4",
+      "kind": "service",
+      "width_m": 4.5,
+      "unlock_mission": 26,
+      "evidence": "Penstock bypass",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 7610.0,
+          "north_m": 4420.0,
+          "elev_m": 136.0
+        },
+        {
+          "east_m": 7635.0,
+          "north_m": 4080.0,
+          "elev_m": 84.0
+        },
+        {
+          "east_m": 7660.0,
+          "north_m": 3740.0,
+          "elev_m": 32.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_G3_F3",
+      "from": "G3",
+      "to": "F3",
+      "kind": "road",
+      "width_m": 7.0,
+      "unlock_mission": 30,
+      "evidence": "Witness route; both lanes open for return",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 4350.0,
+          "north_m": 3660.0,
+          "elev_m": 57.0
+        },
+        {
+          "east_m": 4015.0,
+          "north_m": 3665.0,
+          "elev_m": 60.0
+        },
+        {
+          "east_m": 3680.0,
+          "north_m": 3670.0,
+          "elev_m": 63.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_F3_J4",
+      "from": "F3",
+      "to": "J4",
+      "kind": "road",
+      "width_m": 7.0,
+      "unlock_mission": 31,
+      "evidence": "Cart overpass; both lanes open for return",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 3680.0,
+          "north_m": 3670.0,
+          "elev_m": 63.0
+        },
+        {
+          "east_m": 3690.0,
+          "north_m": 2275.0,
+          "elev_m": 39.0
+        },
+        {
+          "east_m": 3700.0,
+          "north_m": 880.0,
+          "elev_m": 15.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_J4_K3",
+      "from": "J4",
+      "to": "K3",
+      "kind": "road",
+      "width_m": 7.0,
+      "unlock_mission": 31,
+      "evidence": "Cart overpass continuation; both lanes open for return",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 3700.0,
+          "north_m": 880.0,
+          "elev_m": 15.0
+        },
+        {
+          "east_m": 4460.0,
+          "north_m": 1270.0,
+          "elev_m": 12.0
+        },
+        {
+          "east_m": 5220.0,
+          "north_m": 1660.0,
+          "elev_m": 9.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_I2_E1",
+      "from": "I2",
+      "to": "E1",
+      "kind": "road",
+      "width_m": 7.0,
+      "unlock_mission": 34,
+      "evidence": "M34 relief bypass",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 1000.0,
+          "north_m": 1000.0,
+          "elev_m": 18.0
+        },
+        {
+          "east_m": 835.0,
+          "north_m": 1730.0,
+          "elev_m": 69.0
+        },
+        {
+          "east_m": 670.0,
+          "north_m": 2460.0,
+          "elev_m": 120.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_E1_A3",
+      "from": "E1",
+      "to": "A3",
+      "kind": "service",
+      "width_m": 4.5,
+      "unlock_mission": 34,
+      "evidence": "Quarry lift",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 670.0,
+          "north_m": 2460.0,
+          "elev_m": 120.0
+        },
+        {
+          "east_m": 795.0,
+          "north_m": 3870.0,
+          "elev_m": 172.5
+        },
+        {
+          "east_m": 920.0,
+          "north_m": 5280.0,
+          "elev_m": 225.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_G2_K2",
+      "from": "G2",
+      "to": "K2",
+      "kind": "rail",
+      "width_m": 5.0,
+      "unlock_mission": 32,
+      "evidence": "Exchange freight link via trial train",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 4640.0,
+          "north_m": 2470.0,
+          "elev_m": 49.0
+        },
+        {
+          "east_m": 4765.0,
+          "north_m": 1830.0,
+          "elev_m": 29.0
+        },
+        {
+          "east_m": 4890.0,
+          "north_m": 1190.0,
+          "elev_m": 9.0
+        }
+      ]
+    }
+  ],
+  "cross_district_edges": [
+    {
+      "id": "CROSS_I4_J1",
+      "from": "I4",
+      "to": "J1",
+      "kind": "road",
+      "width_m": 8.0,
+      "unlock_mission": 2,
+      "evidence": "Clinic fence opened; new orange sign",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 1690.0,
+          "north_m": 1400.0,
+          "elev_m": 18.0
+        },
+        {
+          "east_m": 2025.0,
+          "north_m": 1295.0,
+          "elev_m": 16.5
+        },
+        {
+          "east_m": 2360.0,
+          "north_m": 1190.0,
+          "elev_m": 15.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_J2_K1",
+      "from": "J2",
+      "to": "K1",
+      "kind": "service",
+      "width_m": 5.0,
+      "unlock_mission": 5,
+      "evidence": "Coal passage opened; new orange sign",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 2880.0,
+          "north_m": 440.0,
+          "elev_m": 15.0
+        },
+        {
+          "east_m": 3590.0,
+          "north_m": 560.0,
+          "elev_m": 12.0
+        },
+        {
+          "east_m": 4300.0,
+          "north_m": 680.0,
+          "elev_m": 9.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_K2_L1",
+      "from": "K2",
+      "to": "L1",
+      "kind": "rail",
+      "width_m": 6.0,
+      "unlock_mission": 8,
+      "evidence": "Freight gate opened; new orange sign",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 4890.0,
+          "north_m": 1190.0,
+          "elev_m": 9.0
+        },
+        {
+          "east_m": 5555.0,
+          "north_m": 1070.0,
+          "elev_m": 4.5
+        },
+        {
+          "east_m": 6220.0,
+          "north_m": 950.0,
+          "elev_m": 0.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_L4_H1",
+      "from": "L4",
+      "to": "H1",
+      "kind": "road",
+      "width_m": 8.0,
+      "unlock_mission": 12,
+      "evidence": "Raised bridge lowered",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 7710.0,
+          "north_m": 1280.0,
+          "elev_m": 0.0
+        },
+        {
+          "east_m": 7145.0,
+          "north_m": 1870.0,
+          "elev_m": 16.0
+        },
+        {
+          "east_m": 6580.0,
+          "north_m": 2460.0,
+          "elev_m": 32.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_H3_G1",
+      "from": "H3",
+      "to": "G1",
+      "kind": "overhead",
+      "width_m": 3.5,
+      "unlock_mission": 14,
+      "evidence": "Rooftop cable walk",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 7390.0,
+          "north_m": 2740.0,
+          "elev_m": 32.0
+        },
+        {
+          "east_m": 6535.0,
+          "north_m": 2895.0,
+          "elev_m": 36.0
+        },
+        {
+          "east_m": 5680.0,
+          "north_m": 3050.0,
+          "elev_m": 40.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_G2_F1",
+      "from": "G2",
+      "to": "F1",
+      "kind": "road",
+      "width_m": 7.0,
+      "unlock_mission": 15,
+      "evidence": "Hotel shutters opened",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 4640.0,
+          "north_m": 2470.0,
+          "elev_m": 49.0
+        },
+        {
+          "east_m": 4090.0,
+          "north_m": 2575.0,
+          "elev_m": 47.0
+        },
+        {
+          "east_m": 3540.0,
+          "north_m": 2680.0,
+          "elev_m": 45.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_F4_E2",
+      "from": "F4",
+      "to": "E2",
+      "kind": "service",
+      "width_m": 5.0,
+      "unlock_mission": 17,
+      "evidence": "Survey trail; lower walk back after power loss",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 2310.0,
+          "north_m": 2940.0,
+          "elev_m": 72.0
+        },
+        {
+          "east_m": 1860.0,
+          "north_m": 3040.0,
+          "elev_m": 96.0
+        },
+        {
+          "east_m": 1410.0,
+          "north_m": 3140.0,
+          "elev_m": 120.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_E4_A1",
+      "from": "E4",
+      "to": "A1",
+      "kind": "service",
+      "width_m": 5.0,
+      "unlock_mission": 18,
+      "evidence": "Dry shaft; lower walk back after power loss",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 510.0,
+          "north_m": 3680.0,
+          "elev_m": 52.0
+        },
+        {
+          "east_m": 530.0,
+          "north_m": 3995.0,
+          "elev_m": 106.0
+        },
+        {
+          "east_m": 550.0,
+          "north_m": 4310.0,
+          "elev_m": 160.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_A4_B1",
+      "from": "A4",
+      "to": "B1",
+      "kind": "service",
+      "width_m": 5.0,
+      "unlock_mission": 21,
+      "evidence": "High path; lower walk back after power loss",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 1690.0,
+          "north_m": 5540.0,
+          "elev_m": 205.0
+        },
+        {
+          "east_m": 1970.0,
+          "north_m": 5425.0,
+          "elev_m": 200.5
+        },
+        {
+          "east_m": 2250.0,
+          "north_m": 5310.0,
+          "elev_m": 196.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_B4_C1",
+      "from": "B4",
+      "to": "C1",
+      "kind": "service",
+      "width_m": 5.0,
+      "unlock_mission": 23,
+      "evidence": "Firebreak; high hotel footpath replaces exposed mud at spill warning",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 3700.0,
+          "north_m": 4720.0,
+          "elev_m": 192.0
+        },
+        {
+          "east_m": 4005.0,
+          "north_m": 4635.0,
+          "elev_m": 172.0
+        },
+        {
+          "east_m": 4310.0,
+          "north_m": 4550.0,
+          "elev_m": 152.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_C4_D1",
+      "from": "C4",
+      "to": "D1",
+      "kind": "road",
+      "width_m": 8.0,
+      "unlock_mission": 25,
+      "evidence": "Crest bridge",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 5740.0,
+          "north_m": 5610.0,
+          "elev_m": 162.0
+        },
+        {
+          "east_m": 6035.0,
+          "north_m": 5465.0,
+          "elev_m": 164.0
+        },
+        {
+          "east_m": 6330.0,
+          "north_m": 5320.0,
+          "elev_m": 166.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_D3_H4",
+      "from": "D3",
+      "to": "H4",
+      "kind": "service",
+      "width_m": 4.5,
+      "unlock_mission": 26,
+      "evidence": "Penstock bypass",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 7610.0,
+          "north_m": 4420.0,
+          "elev_m": 136.0
+        },
+        {
+          "east_m": 7635.0,
+          "north_m": 4080.0,
+          "elev_m": 84.0
+        },
+        {
+          "east_m": 7660.0,
+          "north_m": 3740.0,
+          "elev_m": 32.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_G3_F3",
+      "from": "G3",
+      "to": "F3",
+      "kind": "road",
+      "width_m": 7.0,
+      "unlock_mission": 30,
+      "evidence": "Witness route; both lanes open for return",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 4350.0,
+          "north_m": 3660.0,
+          "elev_m": 57.0
+        },
+        {
+          "east_m": 4015.0,
+          "north_m": 3665.0,
+          "elev_m": 60.0
+        },
+        {
+          "east_m": 3680.0,
+          "north_m": 3670.0,
+          "elev_m": 63.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_F3_J4",
+      "from": "F3",
+      "to": "J4",
+      "kind": "road",
+      "width_m": 7.0,
+      "unlock_mission": 31,
+      "evidence": "Cart overpass; both lanes open for return",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 3680.0,
+          "north_m": 3670.0,
+          "elev_m": 63.0
+        },
+        {
+          "east_m": 3690.0,
+          "north_m": 2275.0,
+          "elev_m": 39.0
+        },
+        {
+          "east_m": 3700.0,
+          "north_m": 880.0,
+          "elev_m": 15.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_J4_K3",
+      "from": "J4",
+      "to": "K3",
+      "kind": "road",
+      "width_m": 7.0,
+      "unlock_mission": 31,
+      "evidence": "Cart overpass continuation; both lanes open for return",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 3700.0,
+          "north_m": 880.0,
+          "elev_m": 15.0
+        },
+        {
+          "east_m": 4460.0,
+          "north_m": 1270.0,
+          "elev_m": 12.0
+        },
+        {
+          "east_m": 5220.0,
+          "north_m": 1660.0,
+          "elev_m": 9.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_I2_E1",
+      "from": "I2",
+      "to": "E1",
+      "kind": "road",
+      "width_m": 7.0,
+      "unlock_mission": 34,
+      "evidence": "M34 relief bypass",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 1000.0,
+          "north_m": 1000.0,
+          "elev_m": 18.0
+        },
+        {
+          "east_m": 835.0,
+          "north_m": 1730.0,
+          "elev_m": 69.0
+        },
+        {
+          "east_m": 670.0,
+          "north_m": 2460.0,
+          "elev_m": 120.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_E1_A3",
+      "from": "E1",
+      "to": "A3",
+      "kind": "service",
+      "width_m": 4.5,
+      "unlock_mission": 34,
+      "evidence": "Quarry lift",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 670.0,
+          "north_m": 2460.0,
+          "elev_m": 120.0
+        },
+        {
+          "east_m": 795.0,
+          "north_m": 3870.0,
+          "elev_m": 172.5
+        },
+        {
+          "east_m": 920.0,
+          "north_m": 5280.0,
+          "elev_m": 225.0
+        }
+      ]
+    },
+    {
+      "id": "CROSS_G2_K2",
+      "from": "G2",
+      "to": "K2",
+      "kind": "rail",
+      "width_m": 5.0,
+      "unlock_mission": 32,
+      "evidence": "Exchange freight link via trial train",
+      "cross_district": true,
+      "group": "VALLEY",
+      "points": [
+        {
+          "east_m": 4640.0,
+          "north_m": 2470.0,
+          "elev_m": 49.0
+        },
+        {
+          "east_m": 4765.0,
+          "north_m": 1830.0,
+          "elev_m": 29.0
+        },
+        {
+          "east_m": 4890.0,
+          "north_m": 1190.0,
+          "elev_m": 9.0
+        }
+      ]
+    }
+  ],
+  "encounters": [
+    {
+      "site": "A1",
+      "beat": "M19C",
+      "cue": "fan",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF08",
+          2
+        ]
+      ],
+      "group": "AB"
+    },
+    {
+      "site": "A2",
+      "beat": "M20A",
+      "cue": "token",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF07",
+          1
+        ],
+        [
+          "INF08",
+          1
+        ],
+        [
+          "INF01",
+          2
+        ]
+      ],
+      "group": "AB"
+    },
+    {
+      "site": "A3",
+      "beat": "M34C",
+      "cue": "winter",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF06",
+          1
+        ],
+        [
+          "INF02",
+          1
+        ],
+        [
+          "INF01",
+          2
+        ]
+      ],
+      "group": "AB"
+    },
+    {
+      "site": "A4",
+      "beat": "M21B",
+      "cue": "chair",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF07",
+          2
+        ],
+        [
+          "INF01",
+          2
+        ]
+      ],
+      "group": "AB"
+    },
+    {
+      "site": "A3",
+      "beat": "S18",
+      "cue": "winter",
+      "is_side_story": true,
+      "units": [
+        [
+          "INF07",
+          3
+        ]
+      ],
+      "group": "AB"
+    },
+    {
+      "site": "B1",
+      "beat": "M21C",
+      "cue": "radio",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF06",
+          1
+        ],
+        [
+          "INF01",
+          3
+        ]
+      ],
+      "group": "AB"
+    },
+    {
+      "site": "B2",
+      "beat": "M35A",
+      "cue": "wind",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF08",
+          1
+        ],
+        [
+          "INF01",
+          3
+        ]
+      ],
+      "group": "AB"
+    },
+    {
+      "site": "B3",
+      "beat": "M22C",
+      "cue": "carousel",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF06",
+          2
+        ],
+        [
+          "INF01",
+          3
+        ]
+      ],
+      "group": "AB"
+    },
+    {
+      "site": "B4",
+      "beat": "M35C",
+      "cue": "false_horn",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF01",
+          6
+        ],
+        [
+          "INF02",
+          2
+        ]
+      ],
+      "group": "AB"
+    },
+    {
+      "site": "C1",
+      "beat": "M23B",
+      "cue": "trout",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF05",
+          2
+        ],
+        [
+          "INF01",
+          1
+        ]
+      ],
+      "group": "CDE"
+    },
+    {
+      "site": "C2",
+      "beat": "M24A",
+      "cue": "trolley",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF01",
+          4
+        ]
+      ],
+      "group": "CDE"
+    },
+    {
+      "site": "C3",
+      "beat": "M36B",
+      "cue": "pool",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF05",
+          1
+        ],
+        [
+          "INF06",
+          1
+        ],
+        [
+          "INF01",
+          2
+        ]
+      ],
+      "group": "CDE"
+    },
+    {
+      "site": "C4",
+      "beat": "M37B",
+      "cue": "weight",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF06",
+          1
+        ],
+        [
+          "INF02",
+          1
+        ],
+        [
+          "INF01",
+          2
+        ]
+      ],
+      "group": "CDE"
+    },
+    {
+      "site": "D1",
+      "beat": "M25A",
+      "cue": "flag",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF01",
+          4
+        ]
+      ],
+      "group": "CDE"
+    },
+    {
+      "site": "D2",
+      "beat": "M25C",
+      "cue": "valve",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF06",
+          2
+        ],
+        [
+          "INF01",
+          1
+        ]
+      ],
+      "group": "CDE"
+    },
+    {
+      "site": "D3",
+      "beat": "M26B",
+      "cue": "basket",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF06",
+          1
+        ],
+        [
+          "INF01",
+          3
+        ]
+      ],
+      "group": "CDE"
+    },
+    {
+      "site": "D4",
+      "beat": "M39B",
+      "cue": "relay",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF01",
+          10
+        ],
+        [
+          "INF02",
+          2
+        ]
+      ],
+      "group": "CDE"
+    },
+    {
+      "site": "E1",
+      "beat": "M17A",
+      "cue": "dog",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF01",
+          3
+        ]
+      ],
+      "group": "CDE"
+    },
+    {
+      "site": "E2",
+      "beat": "M17C",
+      "cue": "stake",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF07",
+          4
+        ]
+      ],
+      "group": "CDE"
+    },
+    {
+      "site": "E3",
+      "beat": "M18B",
+      "cue": "chain",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF02",
+          1
+        ],
+        [
+          "INF07",
+          2
+        ],
+        [
+          "INF01",
+          2
+        ]
+      ],
+      "group": "CDE"
+    },
+    {
+      "site": "E4",
+      "beat": "M18C",
+      "cue": "pump",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF06",
+          1
+        ],
+        [
+          "INF01",
+          2
+        ],
+        [
+          "INF07",
+          1
+        ]
+      ],
+      "group": "CDE"
+    },
+    {
+      "site": "F1",
+      "beat": "M15A",
+      "cue": "key",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF01",
+          4
+        ]
+      ],
+      "group": "FGH"
+    },
+    {
+      "site": "F2",
+      "beat": "M15C",
+      "cue": "book",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF06",
+          1
+        ],
+        [
+          "INF01",
+          3
+        ]
+      ],
+      "group": "FGH"
+    },
+    {
+      "site": "F3",
+      "beat": "M30B",
+      "cue": "steam",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF06",
+          2
+        ],
+        [
+          "INF01",
+          1
+        ]
+      ],
+      "group": "FGH"
+    },
+    {
+      "site": "F4",
+      "beat": "M16C",
+      "cue": "feedback",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF01",
+          6
+        ]
+      ],
+      "group": "FGH"
+    },
+    {
+      "site": "G1",
+      "beat": "M14B",
+      "cue": "lift_cage",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF06",
+          1
+        ],
+        [
+          "INF01",
+          2
+        ]
+      ],
+      "group": "FGH"
+    },
+    {
+      "site": "G2",
+      "beat": "M14C",
+      "cue": "phone_one",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF06",
+          2
+        ],
+        [
+          "INF01",
+          2
+        ]
+      ],
+      "group": "FGH"
+    },
+    {
+      "site": "G3",
+      "beat": "M29C",
+      "cue": "kettle",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF02",
+          1
+        ],
+        [
+          "INF01",
+          3
+        ]
+      ],
+      "group": "FGH"
+    },
+    {
+      "site": "G4",
+      "beat": "M29B",
+      "cue": "patch",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF10",
+          1
+        ],
+        [
+          "INF06",
+          1
+        ],
+        [
+          "INF01",
+          1
+        ]
+      ],
+      "group": "FGH"
+    },
+    {
+      "site": "H1",
+      "beat": "M13A",
+      "cue": "crow",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF02",
+          1
+        ],
+        [
+          "INF01",
+          3
+        ]
+      ],
+      "group": "FGH"
+    },
+    {
+      "site": "H2",
+      "beat": "M13C",
+      "cue": "printer",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF06",
+          2
+        ],
+        [
+          "INF01",
+          1
+        ]
+      ],
+      "group": "FGH"
+    },
+    {
+      "site": "H3",
+      "beat": "M27C",
+      "cue": "steam",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF06",
+          1
+        ],
+        [
+          "INF04",
+          1
+        ],
+        [
+          "INF01",
+          1
+        ]
+      ],
+      "group": "FGH"
+    },
+    {
+      "site": "H4",
+      "beat": "M26C",
+      "cue": "lights",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF09",
+          1
+        ],
+        [
+          "INF01",
+          1
+        ]
+      ],
+      "group": "FGH"
+    },
+    {
+      "site": "I1",
+      "beat": "M01A",
+      "cue": "horn_short",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF01",
+          4
+        ]
+      ],
+      "group": "IJKL"
+    },
+    {
+      "site": "I2",
+      "beat": "M01C",
+      "cue": "field_phone",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF01",
+          3
+        ]
+      ],
+      "group": "IJKL"
+    },
+    {
+      "site": "I3",
+      "beat": "S01",
+      "cue": "drum",
+      "is_side_story": true,
+      "units": [
+        [
+          "INF01",
+          3
+        ]
+      ],
+      "group": "IJKL"
+    },
+    {
+      "site": "I4",
+      "beat": "M02C",
+      "cue": "pa_clear",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF01",
+          4
+        ]
+      ],
+      "group": "IJKL"
+    },
+    {
+      "site": "J1",
+      "beat": "M03A",
+      "cue": "cart",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF01",
+          3
+        ]
+      ],
+      "group": "IJKL"
+    },
+    {
+      "site": "J2",
+      "beat": "M05C",
+      "cue": "gutter_run",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF02",
+          1
+        ],
+        [
+          "INF01",
+          3
+        ]
+      ],
+      "group": "IJKL"
+    },
+    {
+      "site": "J3",
+      "beat": "M03C",
+      "cue": "freezer",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF02",
+          1
+        ],
+        [
+          "INF01",
+          1
+        ]
+      ],
+      "group": "IJKL"
+    },
+    {
+      "site": "J4",
+      "beat": "M04C",
+      "cue": "fuse",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF03",
+          1
+        ],
+        [
+          "INF01",
+          1
+        ]
+      ],
+      "group": "IJKL"
+    },
+    {
+      "site": "K1",
+      "beat": "M06A",
+      "cue": "stamp",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF02",
+          1
+        ],
+        [
+          "INF01",
+          3
+        ]
+      ],
+      "group": "IJKL"
+    },
+    {
+      "site": "K2",
+      "beat": "M06C",
+      "cue": "brake_hand",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF04",
+          1
+        ],
+        [
+          "INF01",
+          1
+        ]
+      ],
+      "group": "IJKL"
+    },
+    {
+      "site": "K3",
+      "beat": "M07C",
+      "cue": "seat",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF02",
+          1
+        ],
+        [
+          "INF01",
+          4
+        ]
+      ],
+      "group": "IJKL"
+    },
+    {
+      "site": "K4",
+      "beat": "M08B",
+      "cue": "points",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF01",
+          2
+        ]
+      ],
+      "group": "IJKL"
+    },
+    {
+      "site": "L1",
+      "beat": "M09B",
+      "cue": "oar",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF01",
+          3
+        ]
+      ],
+      "group": "IJKL"
+    },
+    {
+      "site": "L2",
+      "beat": "M12B",
+      "cue": "pontoon",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF05",
+          2
+        ],
+        [
+          "INF01",
+          1
+        ]
+      ],
+      "group": "IJKL"
+    },
+    {
+      "site": "L3",
+      "beat": "M10C",
+      "cue": "deep",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF05",
+          2
+        ]
+      ],
+      "group": "IJKL"
+    },
+    {
+      "site": "L4",
+      "beat": "M11C",
+      "cue": "sluice",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF05",
+          2
+        ],
+        [
+          "INF01",
+          2
+        ]
+      ],
+      "group": "IJKL"
+    }
+  ],
+  "separated_crossings": [
+    {
+      "id": "X_G_Fig8_Over_Alley",
+      "upper_route_id": "G1_G3_BalconyFigure8",
+      "lower_route_id": "G2_G4_CrossCourtAlley",
+      "east_m": 4971.6,
+      "north_m": 3103.3,
+      "clearance_m": 9.97,
+      "group": "FGH"
+    },
+    {
+      "id": "X_H_Road_Over_Underpass",
+      "upper_route_id": "H2_H3_FoundryRoad",
+      "lower_route_id": "H1_H3_TruckUnderpass",
+      "east_m": 6921.3,
+      "north_m": 2583.0,
+      "clearance_m": 6.5,
+      "group": "FGH"
+    },
+    {
+      "id": "X_HG_CableWalk_Over_PaperLane",
+      "upper_route_id": "H3_G1_RooftopCableWalk",
+      "lower_route_id": "H1_H2_PaperLane",
+      "east_m": 6372.9,
+      "north_m": 3033.2,
+      "clearance_m": 23.89,
+      "group": "FGH"
+    },
+    {
+      "id": "X_HG_CableWalk_Over_FoundryRoad",
+      "upper_route_id": "H3_G1_RooftopCableWalk",
+      "lower_route_id": "H2_H3_FoundryRoad",
+      "east_m": 6673.8,
+      "north_m": 2987.7,
+      "clearance_m": 23.06,
+      "group": "FGH"
+    },
+    {
+      "id": "X_J4_Attic_Over_Cart_Lane",
+      "upper_route_id": "J4_ATTIC_OVERHEAD",
+      "lower_route_id": "J3_J4",
+      "east_m": 3620.0,
+      "north_m": 1120.0,
+      "clearance_m": 6.0,
+      "group": "IJKL"
+    },
+    {
+      "id": "X_K4_Passenger_Bridge_Over_Tracks",
+      "upper_route_id": "K4_BRIDGE_OVERHEAD",
+      "lower_route_id": "K2_K3",
+      "east_m": 5050.0,
+      "north_m": 1140.0,
+      "clearance_m": 7.0,
+      "group": "IJKL"
+    }
+  ],
+  "features": {
+    "deer_pair": [
+      [
+        3722.0,
+        4738.0
+      ],
+      [
+        3727.5,
+        4742.0
+      ]
+    ],
+    "lake_center_m": [
+      4980.0,
+      5050.0
+    ],
+    "lake_radii_m": [
+      560.0,
+      420.0
+    ],
+    "lake_surface_m": 152.0,
+    "pool_full_m": 154.6,
+    "pool_drained_m": 151.4,
+    "c1_trout_pos": [
+      4328.0,
+      4562.0
+    ],
+    "e1_dog_pos": [
+      680.0,
+      2448.0
+    ],
+    "arrival_hut_pos": [
+      7860.0,
+      5480.0,
+      174.0
+    ],
+    "f4_crow_pos": [
+      2324.0,
+      2932.0
+    ],
+    "h1_crow_pos": [
+      6568.0,
+      2476.0
+    ],
+    "k2_crow_pos": [
+      4898.0,
+      1168.0
+    ],
+    "l4_eel_pos": [
+      7722.0,
+      1266.0
+    ]
+  },
+  "summary": {
+    "districts": 12,
+    "anchors": 60,
+    "bldg_objects": 61,
+    "homes": 72,
+    "vehicles": 111,
+    "standin_vehicles": 6,
+    "routes": 113,
+    "cross_district_edges": 18,
+    "encounters": 49,
+    "separated_crossings": 6
+  }
+}
