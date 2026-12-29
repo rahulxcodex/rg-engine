@@ -1,0 +1,52 @@
+{
+  "asset_id": "P10_PA_Outdoor_Horn_Mast_Plinth",
+  "category": "shared_valley",
+  "file_path": "blender/exports/phase12_ab_assets/shared_valley/P10_PA_Outdoor_Horn_Mast_Plinth.glb",
+  "size_bytes": 13419280,
+  "size_mb": 12.8,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 3544,
+  "total_verts": 3744,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "P10_PA_Outdoor_Horn_Mast_Plinth"
+  ],
+  "material_count": 8,
+  "material_names": [
+    "P7_Concrete",
+    "P7_Steel_Dark",
+    "P7_Rust_Iron",
+    "AB_PA_Horn_Enamel",
+    "P7_Safety_Orange",
+    "AB_HornNum_A4",
+    "AB_HornNum_B3",
+    "AB_Hazard_Stripe"
+  ],
+  "embedded_image_count": 20,
+  "texture_count": 20,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -0.71,
+    -1.303,
+    0.0
+  ],
+  "bbox_max_m": [
+    0.71,
+    1.303,
+    7.782
+  ],
+  "dimensions_m": [
+    1.42,
+    2.607,
+    7.782
+  ],
+  "topology": {
+    "non_manifold_edges": 8,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

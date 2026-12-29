@@ -1,0 +1,62 @@
+{
+  "asset_id": "BLDG_A3_Ridge_shelter",
+  "category": "district_a",
+  "file_path": "blender/exports/phase12_ab_assets/district_a/BLDG_A3_Ridge_shelter.glb",
+  "size_bytes": 37117776,
+  "size_mb": 35.4,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 32196,
+  "total_verts": 42260,
+  "mesh_count": 3,
+  "node_count": 3,
+  "node_names": [
+    "A3_Lift_Shaft",
+    "A3_Lift_Cage",
+    "BLDG_A3_Shelter_Deck"
+  ],
+  "material_count": 16,
+  "material_names": [
+    "P7_Concrete_Damaged",
+    "P7_Steel_Dark",
+    "P7_Rust_Iron",
+    "P7_Safety_Orange",
+    "AB_Hazard_Stripe",
+    "P7_Concrete",
+    "P7_Corrugated_Galv",
+    "P7_Mattress_Linen",
+    "P7_Fabric_Olive",
+    "P7_Enamel_Red",
+    "AB_Snow_Frost",
+    "AB_Sign_a3_shelter",
+    "AB_Leather_Dark",
+    "AB_Rubber",
+    "AB_Brass_Aged",
+    "AB_Curtain_Teal"
+  ],
+  "embedded_image_count": 37,
+  "texture_count": 46,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -9.985,
+    -7.5,
+    -66.0
+  ],
+  "bbox_max_m": [
+    9.985,
+    7.5,
+    10.99
+  ],
+  "dimensions_m": [
+    19.969,
+    15.0,
+    76.99
+  ],
+  "topology": {
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

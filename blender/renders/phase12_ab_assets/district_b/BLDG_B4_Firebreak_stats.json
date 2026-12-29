@@ -1,0 +1,61 @@
+{
+  "asset_id": "BLDG_B4_Firebreak",
+  "category": "district_b",
+  "file_path": "blender/exports/phase12_ab_assets/district_b/BLDG_B4_Firebreak.glb",
+  "size_bytes": 26413784,
+  "size_mb": 25.19,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 4532,
+  "total_verts": 4464,
+  "mesh_count": 4,
+  "node_count": 4,
+  "node_names": [
+    "B4_Bunker_And_Ramp",
+    "B4_Turntable_Horn_1",
+    "B4_Turntable_Horn_2",
+    "B4_Turntable_Horn_3"
+  ],
+  "material_count": 14,
+  "material_names": [
+    "P7_Concrete",
+    "P7_Concrete_Damaged",
+    "P7_Steel_Dark",
+    "P7_Corrugated_Galv",
+    "P7_Safety_Orange",
+    "AB_Scorched_Ash",
+    "P7_Wood_Weathered",
+    "AB_Sign_b4_firebreak",
+    "P7_Rust_Iron",
+    "AB_Copper_Aged",
+    "AB_Hazard_Stripe",
+    "AB_HornNum_1",
+    "AB_HornNum_2",
+    "AB_HornNum_3"
+  ],
+  "embedded_image_count": 34,
+  "texture_count": 34,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -11.085,
+    -5.7,
+    -0.038
+  ],
+  "bbox_max_m": [
+    8.3,
+    5.797,
+    5.446
+  ],
+  "dimensions_m": [
+    19.385,
+    11.497,
+    5.484
+  ],
+  "topology": {
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

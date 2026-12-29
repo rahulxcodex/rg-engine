@@ -1,0 +1,49 @@
+{
+  "asset_id": "IC37_BoltBundle",
+  "category": "equipment",
+  "file_path": "blender/exports/phase12_ab_assets/equipment/IC37_BoltBundle.glb",
+  "size_bytes": 5820340,
+  "size_mb": 5.55,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 2324,
+  "total_verts": 3084,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "IC37_BoltBundle"
+  ],
+  "material_count": 5,
+  "material_names": [
+    "AB_Gunmetal_Brushed",
+    "AB_Brass_Aged",
+    "AB_Ochre_Fin",
+    "AB_Webbing_Olive",
+    "P7_Steel_Dark"
+  ],
+  "embedded_image_count": 15,
+  "texture_count": 15,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -0.032,
+    -0.339,
+    0.0
+  ],
+  "bbox_max_m": [
+    0.032,
+    0.373,
+    0.061
+  ],
+  "dimensions_m": [
+    0.065,
+    0.712,
+    0.061
+  ],
+  "topology": {
+    "non_manifold_edges": 592,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

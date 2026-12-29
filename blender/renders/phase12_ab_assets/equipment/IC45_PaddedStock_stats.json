@@ -1,0 +1,50 @@
+{
+  "asset_id": "IC45_PaddedStock",
+  "category": "equipment",
+  "file_path": "blender/exports/phase12_ab_assets/equipment/IC45_PaddedStock.glb",
+  "size_bytes": 7854448,
+  "size_mb": 7.49,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 3040,
+  "total_verts": 3410,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "IC45_PaddedStock"
+  ],
+  "material_count": 6,
+  "material_names": [
+    "AB_Leather_Saddle",
+    "AB_Leather_Dark",
+    "AB_Brass_Aged",
+    "AB_Stock_Walnut",
+    "AB_Gunmetal_Brushed",
+    "AB_Cream_Lining"
+  ],
+  "embedded_image_count": 18,
+  "texture_count": 18,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -0.029,
+    -0.194,
+    0.0
+  ],
+  "bbox_max_m": [
+    0.029,
+    0.215,
+    0.153
+  ],
+  "dimensions_m": [
+    0.058,
+    0.409,
+    0.153
+  ],
+  "topology": {
+    "non_manifold_edges": 40,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

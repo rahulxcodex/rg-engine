@@ -1,0 +1,62 @@
+{
+  "asset_id": "BLDG_A4_Listening_post",
+  "category": "district_a",
+  "file_path": "blender/exports/phase12_ab_assets/district_a/BLDG_A4_Listening_post.glb",
+  "size_bytes": 30438544,
+  "size_mb": 29.03,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 4212,
+  "total_verts": 4712,
+  "mesh_count": 3,
+  "node_count": 3,
+  "node_names": [
+    "A4_Main_Post",
+    "A4_Downhill_Service_Cabin",
+    "A4_R06_Listening_Chair"
+  ],
+  "material_count": 16,
+  "material_names": [
+    "P7_Limestone",
+    "P7_Concrete",
+    "P7_Wood_Weathered",
+    "P7_Wood_Timber",
+    "P7_Slate_Roof",
+    "AB_Snow_Frost",
+    "P7_Steel_Dark",
+    "P7_Glass_Clear",
+    "AB_Brass_Aged",
+    "AB_Copper_Aged",
+    "P7_Safety_Orange",
+    "AB_Sign_a4_listening",
+    "P7_Corrugated_Galv",
+    "AB_Decal_Chalk_Scuff",
+    "AB_Leather_Dark",
+    "AB_Decal_Empty_Recess"
+  ],
+  "embedded_image_count": 36,
+  "texture_count": 40,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -4.7,
+    -3.624,
+    -3.7
+  ],
+  "bbox_max_m": [
+    12.8,
+    4.124,
+    7.099
+  ],
+  "dimensions_m": [
+    17.5,
+    7.749,
+    10.799
+  ],
+  "topology": {
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

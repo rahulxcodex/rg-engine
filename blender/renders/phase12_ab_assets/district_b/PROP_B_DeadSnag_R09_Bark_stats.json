@@ -1,0 +1,49 @@
+{
+  "asset_id": "PROP_B_DeadSnag_R09_Bark",
+  "category": "district_b",
+  "file_path": "blender/exports/phase12_ab_assets/district_b/PROP_B_DeadSnag_R09_Bark.glb",
+  "size_bytes": 2042292,
+  "size_mb": 1.95,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 716,
+  "total_verts": 416,
+  "mesh_count": 3,
+  "node_count": 3,
+  "node_names": [
+    "R09_DeadSnag_Trunk",
+    "R09_Peelable_BarkStrip",
+    "R09_Empty_Recess_Decal"
+  ],
+  "material_count": 3,
+  "material_names": [
+    "AB_Charred_Bark",
+    "AB_Scorched_Ash",
+    "AB_Decal_Empty_Recess"
+  ],
+  "embedded_image_count": 7,
+  "texture_count": 7,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -2.316,
+    -1.622,
+    -0.109
+  ],
+  "bbox_max_m": [
+    2.215,
+    1.521,
+    9.606
+  ],
+  "dimensions_m": [
+    4.531,
+    3.143,
+    9.716
+  ],
+  "topology": {
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

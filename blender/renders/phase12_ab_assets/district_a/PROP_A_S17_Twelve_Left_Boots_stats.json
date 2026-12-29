@@ -1,0 +1,57 @@
+{
+  "asset_id": "PROP_A_S17_Twelve_Left_Boots",
+  "category": "district_a",
+  "file_path": "blender/exports/phase12_ab_assets/district_a/PROP_A_S17_Twelve_Left_Boots.glb",
+  "size_bytes": 27007464,
+  "size_mb": 25.76,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 15784,
+  "total_verts": 20362,
+  "mesh_count": 3,
+  "node_count": 3,
+  "node_names": [
+    "S17_Boot_Rack_Frame",
+    "S17_Twelve_Left_Boots",
+    "S17_Right_Boots_And_Stretcher"
+  ],
+  "material_count": 11,
+  "material_names": [
+    "P7_Wood_Timber",
+    "P7_Wood_Weathered",
+    "P7_Steel_Dark",
+    "AB_Brass_Aged",
+    "AB_Lamp_Warm",
+    "AB_Leather_Dark",
+    "AB_Leather_Tan",
+    "AB_Rubber",
+    "AB_Red_Thread",
+    "AB_White_Ribbon",
+    "P7_Fabric_Olive"
+  ],
+  "embedded_image_count": 24,
+  "texture_count": 33,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -2.6,
+    -0.939,
+    -0.025
+  ],
+  "bbox_max_m": [
+    2.84,
+    0.45,
+    2.175
+  ],
+  "dimensions_m": [
+    5.44,
+    1.389,
+    2.2
+  ],
+  "topology": {
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

@@ -1,0 +1,61 @@
+{
+  "asset_id": "BLDG_A2_Gallery_grille",
+  "category": "district_a",
+  "file_path": "blender/exports/phase12_ab_assets/district_a/BLDG_A2_Gallery_grille.glb",
+  "size_bytes": 33609520,
+  "size_mb": 32.05,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 5888,
+  "total_verts": 6802,
+  "mesh_count": 4,
+  "node_count": 4,
+  "node_names": [
+    "BLDG_A2_Structure",
+    "A2_Thirteenth_Locker",
+    "A2_Token_Half_A",
+    "A2_Token_Half_B"
+  ],
+  "material_count": 14,
+  "material_names": [
+    "P7_Limestone",
+    "P7_Concrete",
+    "P7_Concrete_Damaged",
+    "P7_Steel_Dark",
+    "AB_Brass_Aged",
+    "P7_Corrugated_Galv",
+    "P7_Wood_Timber",
+    "P7_Wood_Weathered",
+    "P7_Enamel_Green",
+    "AB_Hazard_Stripe",
+    "AB_Lamp_Warm",
+    "AB_Leather_Tan",
+    "AB_Sign_a2_gallery",
+    "P7_Fabric_Olive"
+  ],
+  "embedded_image_count": 34,
+  "texture_count": 40,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -7.289,
+    -5.8,
+    -0.6
+  ],
+  "bbox_max_m": [
+    7.289,
+    5.8,
+    6.2
+  ],
+  "dimensions_m": [
+    14.577,
+    11.6,
+    6.8
+  ],
+  "topology": {
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

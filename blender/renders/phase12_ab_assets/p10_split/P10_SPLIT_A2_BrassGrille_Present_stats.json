@@ -1,0 +1,47 @@
+{
+  "asset_id": "P10_SPLIT_A2_BrassGrille_Present",
+  "category": "p10_split",
+  "file_path": "blender/exports/phase12_ab_assets/p10_split/P10_SPLIT_A2_BrassGrille_Present.glb",
+  "size_bytes": 3426656,
+  "size_mb": 3.27,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 2400,
+  "total_verts": 2044,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "P10_SPLIT_A2_BrassGrille_Present"
+  ],
+  "material_count": 3,
+  "material_names": [
+    "AB_Brass_Aged",
+    "AB_Gunmetal_Brushed",
+    "P7_Steel_Dark"
+  ],
+  "embedded_image_count": 9,
+  "texture_count": 9,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -0.146,
+    -0.146,
+    0.0
+  ],
+  "bbox_max_m": [
+    0.146,
+    0.146,
+    0.041
+  ],
+  "dimensions_m": [
+    0.292,
+    0.292,
+    0.041
+  ],
+  "topology": {
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

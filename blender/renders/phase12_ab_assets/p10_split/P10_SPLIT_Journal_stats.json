@@ -1,0 +1,49 @@
+{
+  "asset_id": "P10_SPLIT_Journal",
+  "category": "p10_split",
+  "file_path": "blender/exports/phase12_ab_assets/p10_split/P10_SPLIT_Journal.glb",
+  "size_bytes": 10437424,
+  "size_mb": 9.95,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1296,
+  "total_verts": 1312,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "P10_SPLIT_Journal"
+  ],
+  "material_count": 5,
+  "material_names": [
+    "AB_Leather_Saddle",
+    "AB_Cream_Lining",
+    "AB_Brass_Aged",
+    "AB_Red_Thread",
+    "AB_Leather_Dark"
+  ],
+  "embedded_image_count": 15,
+  "texture_count": 15,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -0.114,
+    -0.162,
+    -0.004
+  ],
+  "bbox_max_m": [
+    0.099,
+    0.133,
+    0.044
+  ],
+  "dimensions_m": [
+    0.213,
+    0.295,
+    0.047
+  ],
+  "topology": {
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

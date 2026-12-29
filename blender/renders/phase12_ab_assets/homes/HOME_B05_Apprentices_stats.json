@@ -1,0 +1,55 @@
+{
+  "asset_id": "HOME_B05_Apprentices",
+  "category": "homes",
+  "file_path": "blender/exports/phase12_ab_assets/homes/HOME_B05_Apprentices.glb",
+  "size_bytes": 21540572,
+  "size_mb": 20.54,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 3252,
+  "total_verts": 3506,
+  "mesh_count": 2,
+  "node_count": 2,
+  "node_names": [
+    "B05_Shell_Damaged",
+    "B05_Clue_Joist_And_Cots"
+  ],
+  "material_count": 10,
+  "material_names": [
+    "P7_Wood_Weathered",
+    "P7_Corrugated_Rust",
+    "P7_Wood_Dark_Stair",
+    "P7_Steel_Dark",
+    "P7_Glass_Clear",
+    "P7_Concrete",
+    "P7_Wood_Timber",
+    "P7_Mattress_Linen",
+    "P7_Fabric_Olive",
+    "AB_Curtain_Teal"
+  ],
+  "embedded_image_count": 18,
+  "texture_count": 28,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -3.994,
+    -3.9,
+    -0.5
+  ],
+  "bbox_max_m": [
+    3.994,
+    3.38,
+    5.95
+  ],
+  "dimensions_m": [
+    7.988,
+    7.28,
+    6.45
+  ],
+  "topology": {
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

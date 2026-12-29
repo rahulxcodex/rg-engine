@@ -1,0 +1,62 @@
+{
+  "asset_id": "BLDG_B3_Radio_studio",
+  "category": "district_b",
+  "file_path": "blender/exports/phase12_ab_assets/district_b/BLDG_B3_Radio_studio.glb",
+  "size_bytes": 21496752,
+  "size_mb": 20.5,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 4868,
+  "total_verts": 5340,
+  "mesh_count": 2,
+  "node_count": 2,
+  "node_names": [
+    "B3_Studio_Structure",
+    "B3_Tape_Console_And_Carousel"
+  ],
+  "material_count": 17,
+  "material_names": [
+    "P7_Concrete",
+    "P7_Wood_Timber",
+    "P7_Wood_Weathered",
+    "P7_Wood_Floor",
+    "P7_Steel_Dark",
+    "AB_Glass_Amber",
+    "AB_Glass_Frosted",
+    "AB_Mirror_Silver",
+    "P7_Slate_Roof",
+    "AB_Lamp_Warm",
+    "AB_Sign_b3_studio",
+    "AB_S20_Wave1",
+    "AB_S20_Wave2",
+    "AB_Brass_Aged",
+    "AB_Copper_Aged",
+    "P7_Safety_Orange",
+    "AB_Red_Thread"
+  ],
+  "embedded_image_count": 31,
+  "texture_count": 40,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -7.9,
+    -5.896,
+    -0.6
+  ],
+  "bbox_max_m": [
+    7.9,
+    5.896,
+    5.421
+  ],
+  "dimensions_m": [
+    15.8,
+    11.792,
+    6.021
+  ],
+  "topology": {
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

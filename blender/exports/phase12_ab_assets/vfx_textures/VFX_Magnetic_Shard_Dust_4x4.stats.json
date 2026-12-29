@@ -1,0 +1,16 @@
+{
+  "file": "VFX_Magnetic_Shard_Dust_4x4.png",
+  "resolution": [
+    1024,
+    1024
+  ],
+  "mode": "RGBA",
+  "grid": [
+    4,
+    4
+  ],
+  "alpha_min": 0,
+  "alpha_max": 241,
+  "tile_border_max_alpha": 0,
+  "size_kb": 94.0
+}

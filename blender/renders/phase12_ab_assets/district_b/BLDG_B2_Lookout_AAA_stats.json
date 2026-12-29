@@ -1,0 +1,62 @@
+{
+  "asset_id": "BLDG_B2_Lookout_AAA",
+  "category": "district_b",
+  "file_path": "blender/exports/phase12_ab_assets/district_b/BLDG_B2_Lookout_AAA.glb",
+  "size_bytes": 19014628,
+  "size_mb": 18.13,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 8070,
+  "total_verts": 9649,
+  "mesh_count": 4,
+  "node_count": 4,
+  "node_names": [
+    "B2_Lookout_Tower",
+    "B2_Cab_MapCase_IC64Mount",
+    "B2_WeatherVanes_And_Note",
+    "B2_Signal_Flag"
+  ],
+  "material_count": 15,
+  "material_names": [
+    "P7_Concrete",
+    "P7_Wood_Timber",
+    "P7_Wood_Weathered",
+    "P7_Wood_Dark_Stair",
+    "P7_Steel_Dark",
+    "P7_Slate_Roof",
+    "P7_Glass_Clear",
+    "AB_Beacon_Red",
+    "P7_Safety_Orange",
+    "AB_Sign_b2_lookout",
+    "AB_Brass_Aged",
+    "AB_B2_Map_Case",
+    "AB_Gunmetal_Dark",
+    "AB_Copper_Aged",
+    "AB_Note_Roofer"
+  ],
+  "embedded_image_count": 28,
+  "texture_count": 37,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -4.125,
+    -4.026,
+    -0.6
+  ],
+  "bbox_max_m": [
+    4.0,
+    3.9,
+    17.346
+  ],
+  "dimensions_m": [
+    8.125,
+    7.926,
+    17.946
+  ],
+  "topology": {
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

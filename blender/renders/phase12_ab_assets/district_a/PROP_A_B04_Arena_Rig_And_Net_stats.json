@@ -1,0 +1,54 @@
+{
+  "asset_id": "PROP_A_B04_Arena_Rig_And_Net",
+  "category": "district_a",
+  "file_path": "blender/exports/phase12_ab_assets/district_a/PROP_A_B04_Arena_Rig_And_Net.glb",
+  "size_bytes": 19823136,
+  "size_mb": 18.9,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 15720,
+  "total_verts": 16070,
+  "mesh_count": 4,
+  "node_count": 4,
+  "node_names": [
+    "B04_Gantry_Frame",
+    "B04_Lift_Decks",
+    "B04_Central_Cage",
+    "B04_Net_And_Chain"
+  ],
+  "material_count": 7,
+  "material_names": [
+    "P7_Steel_Dark",
+    "P7_Rust_Iron",
+    "P7_Safety_Orange",
+    "P7_Concrete",
+    "AB_Hazard_Stripe",
+    "AB_Chalk_Dust",
+    "P7_Fabric_Olive"
+  ],
+  "embedded_image_count": 21,
+  "texture_count": 21,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -9.8,
+    -3.35,
+    0.0
+  ],
+  "bbox_max_m": [
+    9.8,
+    3.35,
+    10.8
+  ],
+  "dimensions_m": [
+    19.6,
+    6.7,
+    10.8
+  ],
+  "topology": {
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

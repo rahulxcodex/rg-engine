@@ -1,0 +1,49 @@
+{
+  "asset_id": "IC47_QuiltedJacket",
+  "category": "equipment",
+  "file_path": "blender/exports/phase12_ab_assets/equipment/IC47_QuiltedJacket.glb",
+  "size_bytes": 7638848,
+  "size_mb": 7.28,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 2794,
+  "total_verts": 2498,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "IC47_QuiltedJacket"
+  ],
+  "material_count": 5,
+  "material_names": [
+    "AB_Plum_Quilted",
+    "AB_Cream_Lining",
+    "AB_Corduroy_Muted",
+    "AB_Brass_Aged",
+    "AB_Leather_Dark"
+  ],
+  "embedded_image_count": 15,
+  "texture_count": 15,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -0.396,
+    -0.161,
+    0.0
+  ],
+  "bbox_max_m": [
+    0.396,
+    0.161,
+    0.726
+  ],
+  "dimensions_m": [
+    0.792,
+    0.322,
+    0.726
+  ],
+  "topology": {
+    "non_manifold_edges": 62,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

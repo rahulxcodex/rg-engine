@@ -1,0 +1,55 @@
+{
+  "asset_id": "BLDG_B5_Needle_hut",
+  "category": "district_b",
+  "file_path": "blender/exports/phase12_ab_assets/district_b/BLDG_B5_Needle_hut.glb",
+  "size_bytes": 17368736,
+  "size_mb": 16.56,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1880,
+  "total_verts": 2140,
+  "mesh_count": 2,
+  "node_count": 2,
+  "node_names": [
+    "B5_Needle_Hut_Structure",
+    "B5_Broken_Vane"
+  ],
+  "material_count": 10,
+  "material_names": [
+    "P7_Concrete",
+    "P7_Wood_Timber",
+    "P7_Wood_Weathered",
+    "P7_Corrugated_Galv",
+    "P7_Steel_Dark",
+    "AB_Brass_Aged",
+    "AB_Copper_Aged",
+    "P7_Enamel_Green",
+    "P7_Safety_Orange",
+    "AB_Sign_b5_needle_hut"
+  ],
+  "embedded_image_count": 22,
+  "texture_count": 28,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -4.45,
+    -3.0,
+    0.0
+  ],
+  "bbox_max_m": [
+    4.45,
+    2.994,
+    5.496
+  ],
+  "dimensions_m": [
+    8.9,
+    5.994,
+    5.496
+  ],
+  "topology": {
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

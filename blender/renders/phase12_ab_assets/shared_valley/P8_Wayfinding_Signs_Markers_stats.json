@@ -1,0 +1,54 @@
+{
+  "asset_id": "P8_Wayfinding_Signs_Markers",
+  "category": "shared_valley",
+  "file_path": "blender/exports/phase12_ab_assets/shared_valley/P8_Wayfinding_Signs_Markers.glb",
+  "size_bytes": 11774916,
+  "size_mb": 11.23,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1470,
+  "total_verts": 1872,
+  "mesh_count": 4,
+  "node_count": 4,
+  "node_names": [
+    "Signpost_A1_Extractor",
+    "Signpost_B2_Lookout",
+    "Signpost_Return_Arrow",
+    "Route_Markers_Orange"
+  ],
+  "material_count": 7,
+  "material_names": [
+    "P7_Steel_Dark",
+    "P7_Concrete",
+    "AB_Sign_a1_extractor",
+    "P7_Wood_Weathered",
+    "AB_Sign_b2_lookout",
+    "AB_Sign_return_arrow",
+    "P7_Safety_Orange"
+  ],
+  "embedded_image_count": 15,
+  "texture_count": 15,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -3.31,
+    -0.445,
+    0.0
+  ],
+  "bbox_max_m": [
+    4.804,
+    0.235,
+    2.58
+  ],
+  "dimensions_m": [
+    8.114,
+    0.68,
+    2.58
+  ],
+  "topology": {
+    "non_manifold_edges": 12,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

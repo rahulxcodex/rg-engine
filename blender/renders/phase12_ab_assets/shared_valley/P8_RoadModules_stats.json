@@ -1,0 +1,56 @@
+{
+  "asset_id": "P8_RoadModules",
+  "category": "shared_valley",
+  "file_path": "blender/exports/phase12_ab_assets/shared_valley/P8_RoadModules.glb",
+  "size_bytes": 19774772,
+  "size_mb": 18.86,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1830,
+  "total_verts": 2222,
+  "mesh_count": 5,
+  "node_count": 5,
+  "node_names": [
+    "Road_Straight_Curb",
+    "Road_Puddle",
+    "Viaduct_Span",
+    "Jersey_Barrier_Chevron",
+    "Road_Washout_End"
+  ],
+  "material_count": 8,
+  "material_names": [
+    "P7_Asphalt_Ground",
+    "P7_Concrete",
+    "P7_Concrete_Damaged",
+    "P8_Water_Puddle",
+    "P7_Steel_Dark",
+    "P8_Jersey_Chevron",
+    "P7_Safety_Orange",
+    "P7_Rust_Iron"
+  ],
+  "embedded_image_count": 19,
+  "texture_count": 19,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -7.2,
+    -4.0,
+    0.0
+  ],
+  "bbox_max_m": [
+    13.4,
+    5.822,
+    3.12
+  ],
+  "dimensions_m": [
+    20.6,
+    9.822,
+    3.12
+  ],
+  "topology": {
+    "non_manifold_edges": 24,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

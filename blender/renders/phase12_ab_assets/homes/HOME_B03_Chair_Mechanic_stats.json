@@ -1,0 +1,55 @@
+{
+  "asset_id": "HOME_B03_Chair_Mechanic",
+  "category": "homes",
+  "file_path": "blender/exports/phase12_ab_assets/homes/HOME_B03_Chair_Mechanic.glb",
+  "size_bytes": 17585956,
+  "size_mb": 16.77,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 2788,
+  "total_verts": 3004,
+  "mesh_count": 2,
+  "node_count": 2,
+  "node_names": [
+    "B03_Shell",
+    "B03_Clue_HangingChair_Cupboard"
+  ],
+  "material_count": 10,
+  "material_names": [
+    "P7_Wood_Weathered",
+    "P7_Corrugated_Galv",
+    "P7_Wood_Floor",
+    "P7_Steel_Dark",
+    "P7_Glass_Clear",
+    "P7_Concrete",
+    "P7_Wood_Timber",
+    "P7_Safety_Orange",
+    "P7_Enamel_Green",
+    "AB_Red_Thread"
+  ],
+  "embedded_image_count": 18,
+  "texture_count": 28,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -3.994,
+    -3.9,
+    -0.5
+  ],
+  "bbox_max_m": [
+    3.994,
+    3.38,
+    5.95
+  ],
+  "dimensions_m": [
+    7.988,
+    7.28,
+    6.45
+  ],
+  "topology": {
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

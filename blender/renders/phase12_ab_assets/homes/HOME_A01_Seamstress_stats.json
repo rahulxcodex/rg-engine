@@ -1,0 +1,59 @@
+{
+  "asset_id": "HOME_A01_Seamstress",
+  "category": "homes",
+  "file_path": "blender/exports/phase12_ab_assets/homes/HOME_A01_Seamstress.glb",
+  "size_bytes": 30748056,
+  "size_mb": 29.32,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 6280,
+  "total_verts": 7330,
+  "mesh_count": 2,
+  "node_count": 2,
+  "node_names": [
+    "A01_Shell",
+    "A01_Clue_Sleeves_And_Last"
+  ],
+  "material_count": 14,
+  "material_names": [
+    "P7_Limestone",
+    "P7_Slate_Roof",
+    "P7_Wood_Floor",
+    "P7_Steel_Dark",
+    "P7_Glass_Clear",
+    "P7_Concrete",
+    "P7_Fabric_Olive",
+    "AB_Curtain_Teal",
+    "P7_Mattress_Linen",
+    "P7_Wood_Weathered",
+    "AB_Plum_Quilted",
+    "P7_Safety_Orange",
+    "AB_Brass_Aged",
+    "P7_Wood_Timber"
+  ],
+  "embedded_image_count": 30,
+  "texture_count": 40,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -3.994,
+    -3.9,
+    -0.5
+  ],
+  "bbox_max_m": [
+    3.994,
+    3.38,
+    5.95
+  ],
+  "dimensions_m": [
+    7.988,
+    7.28,
+    6.45
+  ],
+  "topology": {
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

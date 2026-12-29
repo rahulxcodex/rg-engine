@@ -1,0 +1,48 @@
+{
+  "asset_id": "IC43_Sling",
+  "category": "equipment",
+  "file_path": "blender/exports/phase12_ab_assets/equipment/IC43_Sling.glb",
+  "size_bytes": 3800444,
+  "size_mb": 3.62,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 2256,
+  "total_verts": 2060,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "IC43_Sling"
+  ],
+  "material_count": 4,
+  "material_names": [
+    "AB_Webbing_Olive",
+    "AB_Leather_Saddle",
+    "AB_Brass_Aged",
+    "AB_Gunmetal_Brushed"
+  ],
+  "embedded_image_count": 12,
+  "texture_count": 12,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -0.174,
+    -0.254,
+    0.0
+  ],
+  "bbox_max_m": [
+    0.174,
+    0.254,
+    0.018
+  ],
+  "dimensions_m": [
+    0.348,
+    0.508,
+    0.018
+  ],
+  "topology": {
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

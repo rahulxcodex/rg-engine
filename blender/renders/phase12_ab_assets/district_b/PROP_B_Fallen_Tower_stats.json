@@ -1,0 +1,50 @@
+{
+  "asset_id": "PROP_B_Fallen_Tower",
+  "category": "district_b",
+  "file_path": "blender/exports/phase12_ab_assets/district_b/PROP_B_Fallen_Tower.glb",
+  "size_bytes": 13085256,
+  "size_mb": 12.48,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1632,
+  "total_verts": 1966,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_B_Fallen_Tower"
+  ],
+  "material_count": 6,
+  "material_names": [
+    "P7_Concrete",
+    "P7_Wood_Weathered",
+    "P7_Wood_Dark_Stair",
+    "P7_Steel_Dark",
+    "P7_Rust_Iron",
+    "AB_Scorched_Ash"
+  ],
+  "embedded_image_count": 15,
+  "texture_count": 18,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -5.875,
+    -1.994,
+    -0.591
+  ],
+  "bbox_max_m": [
+    5.063,
+    2.463,
+    3.409
+  ],
+  "dimensions_m": [
+    10.938,
+    4.457,
+    4.001
+  ],
+  "topology": {
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

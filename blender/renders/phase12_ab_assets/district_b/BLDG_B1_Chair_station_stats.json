@@ -1,0 +1,64 @@
+{
+  "asset_id": "BLDG_B1_Chair_station",
+  "category": "district_b",
+  "file_path": "blender/exports/phase12_ab_assets/district_b/BLDG_B1_Chair_station.glb",
+  "size_bytes": 31459808,
+  "size_mb": 30.0,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 9484,
+  "total_verts": 11304,
+  "mesh_count": 6,
+  "node_count": 6,
+  "node_names": [
+    "B1_Station_Structure",
+    "B1_Moving_Platform_Deck",
+    "B1_Copper_Bullwheel",
+    "B1_Paired_Chairs",
+    "B1_Toolbox_TapeRecorder",
+    "B1_Suspended_Boot_Rack"
+  ],
+  "material_count": 15,
+  "material_names": [
+    "P7_Concrete",
+    "P7_Wood_Timber",
+    "P7_Wood_Weathered",
+    "P7_Steel_Dark",
+    "AB_Brass_Aged",
+    "P7_Corrugated_Galv",
+    "AB_Sign_b1_chair",
+    "AB_Lamp_Warm",
+    "P7_Concrete_Damaged",
+    "AB_Hazard_Stripe",
+    "AB_Copper_Aged",
+    "P7_Safety_Orange",
+    "P7_Enamel_Red",
+    "AB_Rubber",
+    "AB_Leather_Dark"
+  ],
+  "embedded_image_count": 37,
+  "texture_count": 43,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -7.3,
+    -5.43,
+    -0.7
+  ],
+  "bbox_max_m": [
+    7.3,
+    5.4,
+    5.329
+  ],
+  "dimensions_m": [
+    14.6,
+    10.83,
+    6.029
+  ],
+  "topology": {
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

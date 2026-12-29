@@ -1,0 +1,50 @@
+{
+  "asset_id": "IC22_Resin",
+  "category": "equipment",
+  "file_path": "blender/exports/phase12_ab_assets/equipment/IC22_Resin.glb",
+  "size_bytes": 8444800,
+  "size_mb": 8.05,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 7052,
+  "total_verts": 6697,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "IC22_Resin"
+  ],
+  "material_count": 6,
+  "material_names": [
+    "P7_Glass_Clear",
+    "AB_Amber_Resin_Trans",
+    "AB_Amber_Resin",
+    "P7_Steel_Dark",
+    "AB_Resin_Drip_Gloss",
+    "AB_Brass_Aged"
+  ],
+  "embedded_image_count": 13,
+  "texture_count": 13,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -0.061,
+    -0.061,
+    0.0
+  ],
+  "bbox_max_m": [
+    0.061,
+    0.061,
+    0.21
+  ],
+  "dimensions_m": [
+    0.122,
+    0.122,
+    0.21
+  ],
+  "topology": {
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

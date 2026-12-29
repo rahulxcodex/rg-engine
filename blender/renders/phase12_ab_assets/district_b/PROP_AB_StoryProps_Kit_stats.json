@@ -1,0 +1,58 @@
+{
+  "asset_id": "PROP_AB_StoryProps_Kit",
+  "category": "district_b",
+  "file_path": "blender/exports/phase12_ab_assets/district_b/PROP_AB_StoryProps_Kit.glb",
+  "size_bytes": 19995576,
+  "size_mb": 19.07,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 2920,
+  "total_verts": 2938,
+  "mesh_count": 6,
+  "node_count": 6,
+  "node_names": [
+    "PROP_A_SoupTins",
+    "PROP_A2_MinerToolRoll",
+    "PROP_A4B2_SurveyLens",
+    "PROP_B1_Sandbag",
+    "PROP_B1_Toolbox_TapeRecorder",
+    "PROP_B4_ScorchStrip"
+  ],
+  "material_count": 9,
+  "material_names": [
+    "P7_Steel_Dark",
+    "P7_Rust_Iron",
+    "AB_Cream_Lining",
+    "AB_Leather_Tan",
+    "P7_Fabric_Olive",
+    "AB_Brass_Aged",
+    "P7_Glass_Clear",
+    "P7_Enamel_Red",
+    "AB_Scorched_Ash"
+  ],
+  "embedded_image_count": 22,
+  "texture_count": 25,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -0.73,
+    -0.419,
+    -0.01
+  ],
+  "bbox_max_m": [
+    0.769,
+    0.48,
+    0.384
+  ],
+  "dimensions_m": [
+    1.499,
+    0.899,
+    0.394
+  ],
+  "topology": {
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

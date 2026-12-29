@@ -1,0 +1,54 @@
+{
+  "asset_id": "PROP_A_S18_Room_Of_Their_Own",
+  "category": "district_a",
+  "file_path": "blender/exports/phase12_ab_assets/district_a/PROP_A_S18_Room_Of_Their_Own.glb",
+  "size_bytes": 16840812,
+  "size_mb": 16.06,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 4700,
+  "total_verts": 4348,
+  "mesh_count": 3,
+  "node_count": 3,
+  "node_names": [
+    "S18_Frames_And_Curtains",
+    "S18_Clinic_Key_RedThread",
+    "S18_Communal_Key_WhiteRibbon"
+  ],
+  "material_count": 8,
+  "material_names": [
+    "P7_Steel_Dark",
+    "P7_Wood_Weathered",
+    "AB_Curtain_Teal",
+    "P7_Fabric_Olive",
+    "AB_Brass_Aged",
+    "P7_Safety_Orange",
+    "AB_Red_Thread",
+    "AB_White_Ribbon"
+  ],
+  "embedded_image_count": 15,
+  "texture_count": 24,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -2.77,
+    -0.56,
+    0.0
+  ],
+  "bbox_max_m": [
+    2.77,
+    0.17,
+    2.57
+  ],
+  "dimensions_m": [
+    5.54,
+    0.73,
+    2.57
+  ],
+  "topology": {
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

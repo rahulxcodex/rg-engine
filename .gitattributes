@@ -30,3 +30,7 @@ games/zombie-survival/blender/exports/art02_ar30_rigged.glb filter=lfs diff=lfs 
 blender/masters/phase11_map/*.blend filter=lfs diff=lfs merge=lfs -text
 blender/renders/phase11_map/*.png filter=lfs diff=lfs merge=lfs -text
 blender/renders/phase11_map/**/*.png filter=lfs diff=lfs merge=lfs -text
+blender/exports/phase12_ab_assets/**/*.glb filter=lfs diff=lfs merge=lfs -text
+blender/exports/phase12_ab_assets/**/*.png filter=lfs diff=lfs merge=lfs -text
+blender/renders/phase12_ab_assets/**/*.png filter=lfs diff=lfs merge=lfs -text
+blender/textures/phase12/*.png filter=lfs diff=lfs merge=lfs -text

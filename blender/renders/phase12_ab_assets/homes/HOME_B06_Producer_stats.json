@@ -1,0 +1,54 @@
+{
+  "asset_id": "HOME_B06_Producer",
+  "category": "homes",
+  "file_path": "blender/exports/phase12_ab_assets/homes/HOME_B06_Producer.glb",
+  "size_bytes": 15824204,
+  "size_mb": 15.09,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 2792,
+  "total_verts": 2994,
+  "mesh_count": 2,
+  "node_count": 2,
+  "node_names": [
+    "B06_Shell_Damaged",
+    "B06_Clue_AshPan_Slate"
+  ],
+  "material_count": 9,
+  "material_names": [
+    "P7_Wood_Weathered",
+    "P7_Corrugated_Rust",
+    "P7_Wood_Floor",
+    "P7_Steel_Dark",
+    "P7_Glass_Clear",
+    "P7_Concrete",
+    "P7_Wood_Timber",
+    "AB_Scorched_Ash",
+    "AB_B06_Scorched_Slate"
+  ],
+  "embedded_image_count": 19,
+  "texture_count": 23,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -3.994,
+    -3.9,
+    -0.5
+  ],
+  "bbox_max_m": [
+    3.994,
+    3.38,
+    5.95
+  ],
+  "dimensions_m": [
+    7.988,
+    7.28,
+    6.45
+  ],
+  "topology": {
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

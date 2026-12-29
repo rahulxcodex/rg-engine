@@ -1,0 +1,48 @@
+{
+  "asset_id": "P10_SPLIT_A2_CopperGrip_Hooks",
+  "category": "p10_split",
+  "file_path": "blender/exports/phase12_ab_assets/p10_split/P10_SPLIT_A2_CopperGrip_Hooks.glb",
+  "size_bytes": 4893540,
+  "size_mb": 4.67,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 720,
+  "total_verts": 756,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "P10_SPLIT_A2_CopperGrip_Hooks"
+  ],
+  "material_count": 4,
+  "material_names": [
+    "AB_Stock_Walnut",
+    "AB_Copper_Aged",
+    "P7_Steel_Dark",
+    "AB_Brass_Aged"
+  ],
+  "embedded_image_count": 12,
+  "texture_count": 12,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -0.17,
+    -0.115,
+    -0.001
+  ],
+  "bbox_max_m": [
+    0.17,
+    0.063,
+    0.072
+  ],
+  "dimensions_m": [
+    0.34,
+    0.178,
+    0.073
+  ],
+  "topology": {
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

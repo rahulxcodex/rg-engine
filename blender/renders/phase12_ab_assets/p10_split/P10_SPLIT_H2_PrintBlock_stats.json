@@ -1,0 +1,47 @@
+{
+  "asset_id": "P10_SPLIT_H2_PrintBlock",
+  "category": "p10_split",
+  "file_path": "blender/exports/phase12_ab_assets/p10_split/P10_SPLIT_H2_PrintBlock.glb",
+  "size_bytes": 2171364,
+  "size_mb": 2.07,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 604,
+  "total_verts": 672,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "P10_SPLIT_H2_PrintBlock"
+  ],
+  "material_count": 3,
+  "material_names": [
+    "AB_Stock_Walnut",
+    "AB_Gunmetal_Brushed",
+    "AB_Brass_Aged"
+  ],
+  "embedded_image_count": 9,
+  "texture_count": 9,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -0.12,
+    -0.085,
+    0.0
+  ],
+  "bbox_max_m": [
+    0.12,
+    0.085,
+    0.057
+  ],
+  "dimensions_m": [
+    0.24,
+    0.17,
+    0.057
+  ],
+  "topology": {
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

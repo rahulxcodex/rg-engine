@@ -1,0 +1,54 @@
+{
+  "asset_id": "PROP_A_R06_Short_Caster_Chair",
+  "category": "district_a",
+  "file_path": "blender/exports/phase12_ab_assets/district_a/PROP_A_R06_Short_Caster_Chair.glb",
+  "size_bytes": 11114676,
+  "size_mb": 10.6,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1892,
+  "total_verts": 1970,
+  "mesh_count": 5,
+  "node_count": 5,
+  "node_names": [
+    "R06_Chair_Upper",
+    "R06_Chair_Base",
+    "R06_Caster_Short",
+    "R06_Decal_Chalk_Scuff",
+    "R06_Decal_Empty_Recess"
+  ],
+  "material_count": 6,
+  "material_names": [
+    "P7_Steel_Dark",
+    "AB_Leather_Dark",
+    "AB_Brass_Aged",
+    "AB_Rubber",
+    "AB_Decal_Chalk_Scuff",
+    "AB_Decal_Empty_Recess"
+  ],
+  "embedded_image_count": 14,
+  "texture_count": 14,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -0.75,
+    -0.75,
+    0.001
+  ],
+  "bbox_max_m": [
+    0.85,
+    0.75,
+    1.136
+  ],
+  "dimensions_m": [
+    1.6,
+    1.5,
+    1.135
+  ],
+  "topology": {
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

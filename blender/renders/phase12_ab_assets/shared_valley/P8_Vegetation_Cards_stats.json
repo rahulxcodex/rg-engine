@@ -1,0 +1,53 @@
+{
+  "asset_id": "P8_Vegetation_Cards",
+  "category": "shared_valley",
+  "file_path": "blender/exports/phase12_ab_assets/shared_valley/P8_Vegetation_Cards.glb",
+  "size_bytes": 259496,
+  "size_mb": 0.25,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 360,
+  "total_verts": 324,
+  "mesh_count": 5,
+  "node_count": 5,
+  "node_names": [
+    "DryFescue",
+    "WetSedge",
+    "ShrubFernCards",
+    "ReedsCattails",
+    "G07_AltVegetation"
+  ],
+  "material_count": 5,
+  "material_names": [
+    "P8_Grass_Dry",
+    "P8_Grass_Sedge",
+    "P8_Fern_Frond",
+    "AB_Reeds_Cattails",
+    "AB_G07_AltVeg"
+  ],
+  "embedded_image_count": 5,
+  "texture_count": 5,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -3.766,
+    -0.451,
+    0.0
+  ],
+  "bbox_max_m": [
+    3.888,
+    0.451,
+    1.48
+  ],
+  "dimensions_m": [
+    7.654,
+    0.902,
+    1.48
+  ],
+  "topology": {
+    "non_manifold_edges": 252,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

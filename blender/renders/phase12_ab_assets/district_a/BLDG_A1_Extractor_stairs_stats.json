@@ -1,0 +1,60 @@
+{
+  "asset_id": "BLDG_A1_Extractor_stairs",
+  "category": "district_a",
+  "file_path": "blender/exports/phase12_ab_assets/district_a/BLDG_A1_Extractor_stairs.glb",
+  "size_bytes": 33564032,
+  "size_mb": 32.01,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 13368,
+  "total_verts": 15402,
+  "mesh_count": 4,
+  "node_count": 4,
+  "node_names": [
+    "BLDG_A1_Structure",
+    "A1_Fan_Rotor_L",
+    "A1_Fan_Rotor_R",
+    "A1_Grate_Inward_Pivot"
+  ],
+  "material_count": 13,
+  "material_names": [
+    "P7_Limestone",
+    "P7_Concrete",
+    "P7_Concrete_Damaged",
+    "P7_Steel_Dark",
+    "P7_Rust_Iron",
+    "P7_Corrugated_Galv",
+    "AB_Hazard_Stripe",
+    "P7_Safety_Orange",
+    "AB_Chalk_Dust",
+    "AB_White_Ribbon",
+    "AB_Lamp_Warm",
+    "AB_Sign_a1_extractor",
+    "AB_Sign_return_arrow"
+  ],
+  "embedded_image_count": 35,
+  "texture_count": 35,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -7.8,
+    -6.21,
+    -0.3
+  ],
+  "bbox_max_m": [
+    8.439,
+    9.14,
+    9.43
+  ],
+  "dimensions_m": [
+    16.239,
+    15.35,
+    9.73
+  ],
+  "topology": {
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}

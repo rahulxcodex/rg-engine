@@ -1,0 +1,46 @@
+{
+  "asset_id": "PROP_B_ForkedPine_B3",
+  "category": "district_b",
+  "file_path": "blender/exports/phase12_ab_assets/district_b/PROP_B_ForkedPine_B3.glb",
+  "size_bytes": 5659172,
+  "size_mb": 5.4,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 5464,
+  "total_verts": 5102,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_B_ForkedPine_B3"
+  ],
+  "material_count": 2,
+  "material_names": [
+    "AB_Bark_Pine",
+    "P8_Pine_Needles"
+  ],
+  "embedded_image_count": 4,
+  "texture_count": 4,
+  "has_uv": true,
+  "has_normals": true,
+  "bbox_min_m": [
+    -5.3,
+    -4.003,
+    -0.216
+  ],
+  "bbox_max_m": [
+    6.272,
+    4.583,
+    17.275
+  ],
+  "dimensions_m": [
+    11.572,
+    8.587,
+    17.492
+  ],
+  "topology": {
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  "blender_version": "4.0.2"
+}
