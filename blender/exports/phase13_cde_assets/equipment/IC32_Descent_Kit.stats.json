@@ -1,0 +1,46 @@
+{
+  "asset_id": "IC32_Descent_Kit",
+  "category": "equipment",
+  "path": "blender/exports/phase13_cde_assets/equipment/IC32_Descent_Kit.glb",
+  "dims_xyz_m": [
+    0.286,
+    0.199,
+    0.311
+  ],
+  "bounds_min": [
+    -0.133,
+    -0.095,
+    0.0
+  ],
+  "bounds_max": [
+    0.153,
+    0.104,
+    0.311
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/equipment/IC32_Descent_Kit.glb",
+  "size_bytes": 5676400,
+  "size_mb": 5.41,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1520,
+  "total_verts": 3072,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "IC32_Descent_Kit"
+  ],
+  "material_count": 3,
+  "material_names": [
+    "P13_CanvasSlate",
+    "P13_RopeOrange",
+    "P7_Rust_Iron"
+  ],
+  "embedded_image_count": 9,
+  "texture_count": 9,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/equipment/IC32_Descent_Kit/contact_sheet.png"
+}

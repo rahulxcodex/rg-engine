@@ -1,0 +1,49 @@
+{
+  "asset_id": "HOME_D05_Balcony_Scaffold",
+  "category": "homes",
+  "path": "blender/exports/phase13_cde_assets/homes/HOME_D05_Balcony_Scaffold.glb",
+  "dims_xyz_m": [
+    7.4,
+    6.42,
+    4.237
+  ],
+  "bounds_min": [
+    -3.7,
+    -3.145,
+    0.0
+  ],
+  "bounds_max": [
+    3.7,
+    3.275,
+    4.237
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/homes/HOME_D05_Balcony_Scaffold.glb",
+  "size_bytes": 10658464,
+  "size_mb": 10.16,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1108,
+  "total_verts": 2220,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "HOME_D05_Balcony_Scaffold"
+  ],
+  "material_count": 6,
+  "material_names": [
+    "P13_DamConcreteWet",
+    "P7_Plaster_Cream",
+    "P7_Wood_Dark_Stair",
+    "P7_Rust_Iron",
+    "P13_PaintYellow",
+    "P7_Glass_Clear"
+  ],
+  "embedded_image_count": 13,
+  "texture_count": 13,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/homes/HOME_D05_Balcony_Scaffold/contact_sheet.png"
+}

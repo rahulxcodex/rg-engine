@@ -1,0 +1,48 @@
+{
+  "asset_id": "BLDG_E5_Lime_weighbridge",
+  "category": "district_e",
+  "path": "blender/exports/phase13_cde_assets/district_e/BLDG_E5_Lime_weighbridge.glb",
+  "dims_xyz_m": [
+    9.86,
+    6.68,
+    3.829
+  ],
+  "bounds_min": [
+    -4.93,
+    -3.73,
+    0.0
+  ],
+  "bounds_max": [
+    4.93,
+    2.95,
+    3.829
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/district_e/BLDG_E5_Lime_weighbridge.glb",
+  "size_bytes": 7027008,
+  "size_mb": 6.7,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 2116,
+  "total_verts": 3792,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "BLDG_E5_Lime_weighbridge"
+  ],
+  "material_count": 5,
+  "material_names": [
+    "P13_ChalkLimestone",
+    "P13_DamConcreteWet",
+    "P7_Wood_Dark_Stair",
+    "P7_Rust_Iron",
+    "P13_PaintYellow"
+  ],
+  "embedded_image_count": 12,
+  "texture_count": 12,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/district_e/BLDG_E5_Lime_weighbridge/contact_sheet.png"
+}

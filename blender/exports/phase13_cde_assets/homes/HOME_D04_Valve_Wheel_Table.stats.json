@@ -1,0 +1,50 @@
+{
+  "asset_id": "HOME_D04_Valve_Wheel_Table",
+  "category": "homes",
+  "path": "blender/exports/phase13_cde_assets/homes/HOME_D04_Valve_Wheel_Table.glb",
+  "dims_xyz_m": [
+    7.4,
+    6.29,
+    4.237
+  ],
+  "bounds_min": [
+    -3.7,
+    -3.145,
+    0.0
+  ],
+  "bounds_max": [
+    3.7,
+    3.145,
+    4.237
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/homes/HOME_D04_Valve_Wheel_Table.glb",
+  "size_bytes": 10869748,
+  "size_mb": 10.37,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1208,
+  "total_verts": 2348,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "HOME_D04_Valve_Wheel_Table"
+  ],
+  "material_count": 7,
+  "material_names": [
+    "P13_DamConcreteWet",
+    "P7_Plaster_Cream",
+    "P7_Wood_Dark_Stair",
+    "P7_Rust_Iron",
+    "P13_PaintYellow",
+    "P13_ResortRed",
+    "P7_Glass_Clear"
+  ],
+  "embedded_image_count": 16,
+  "texture_count": 16,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/homes/HOME_D04_Valve_Wheel_Table/contact_sheet.png"
+}

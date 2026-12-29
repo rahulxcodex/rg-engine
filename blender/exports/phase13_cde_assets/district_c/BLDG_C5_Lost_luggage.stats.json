@@ -1,0 +1,50 @@
+{
+  "asset_id": "BLDG_C5_Lost_luggage",
+  "category": "district_c",
+  "path": "blender/exports/phase13_cde_assets/district_c/BLDG_C5_Lost_luggage.glb",
+  "dims_xyz_m": [
+    9.86,
+    7.741,
+    3.829
+  ],
+  "bounds_min": [
+    -4.93,
+    -3.73,
+    0.0
+  ],
+  "bounds_max": [
+    4.93,
+    4.011,
+    3.829
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/district_c/BLDG_C5_Lost_luggage.glb",
+  "size_bytes": 11369836,
+  "size_mb": 10.84,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 3288,
+  "total_verts": 6312,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "BLDG_C5_Lost_luggage"
+  ],
+  "material_count": 7,
+  "material_names": [
+    "P13_DamConcreteWet",
+    "P7_Plaster_Cream",
+    "P7_Wood_Dark_Stair",
+    "P7_Rust_Iron",
+    "P13_LakeBlue",
+    "P13_ResortRed",
+    "P13_CanvasSlate"
+  ],
+  "embedded_image_count": 21,
+  "texture_count": 21,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/district_c/BLDG_C5_Lost_luggage/contact_sheet.png"
+}

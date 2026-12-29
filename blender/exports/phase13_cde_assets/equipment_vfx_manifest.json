@@ -1,0 +1,281 @@
+{
+  "equipment": [
+    {
+      "asset_id": "IC32_Descent_Kit",
+      "category": "equipment",
+      "path": "blender/exports/phase13_cde_assets/equipment/IC32_Descent_Kit.glb",
+      "dims_xyz_m": [
+        0.286,
+        0.199,
+        0.311
+      ],
+      "bounds_min": [
+        -0.133,
+        -0.095,
+        0.0
+      ],
+      "bounds_max": [
+        0.153,
+        0.104,
+        0.311
+      ],
+      "file_path": "blender/exports/phase13_cde_assets/equipment/IC32_Descent_Kit.glb",
+      "size_bytes": 5676400,
+      "size_mb": 5.41,
+      "glb_magic": "glTF",
+      "gltf_version": 2,
+      "total_tris": 1520,
+      "total_verts": 3072,
+      "mesh_count": 1,
+      "node_count": 1,
+      "node_names": [
+        "IC32_Descent_Kit"
+      ],
+      "material_count": 3,
+      "material_names": [
+        "P13_CanvasSlate",
+        "P13_RopeOrange",
+        "P7_Rust_Iron"
+      ],
+      "embedded_image_count": 9,
+      "texture_count": 9,
+      "has_uv": true,
+      "has_normals": true,
+      "non_manifold_edges": 0,
+      "zero_area_faces": 0,
+      "unapplied_scale_objects": [],
+      "contact_sheet": "blender/renders/phase13_cde_assets/equipment/IC32_Descent_Kit/contact_sheet.png"
+    },
+    {
+      "asset_id": "IC36_Door_Brace",
+      "category": "equipment",
+      "path": "blender/exports/phase13_cde_assets/equipment/IC36_Door_Brace.glb",
+      "dims_xyz_m": [
+        0.912,
+        0.12,
+        0.936
+      ],
+      "bounds_min": [
+        -0.412,
+        -0.06,
+        0.0
+      ],
+      "bounds_max": [
+        0.5,
+        0.06,
+        0.936
+      ],
+      "file_path": "blender/exports/phase13_cde_assets/equipment/IC36_Door_Brace.glb",
+      "size_bytes": 4447412,
+      "size_mb": 4.24,
+      "glb_magic": "glTF",
+      "gltf_version": 2,
+      "total_tris": 208,
+      "total_verts": 384,
+      "mesh_count": 1,
+      "node_count": 1,
+      "node_names": [
+        "IC36_Door_Brace"
+      ],
+      "material_count": 2,
+      "material_names": [
+        "P7_Rust_Iron",
+        "P13_PaintYellow"
+      ],
+      "embedded_image_count": 3,
+      "texture_count": 3,
+      "has_uv": true,
+      "has_normals": true,
+      "non_manifold_edges": 0,
+      "zero_area_faces": 0,
+      "unapplied_scale_objects": [],
+      "contact_sheet": "blender/renders/phase13_cde_assets/equipment/IC36_Door_Brace/contact_sheet.png"
+    },
+    {
+      "asset_id": "IC31_Survey_Lens",
+      "category": "equipment",
+      "path": "blender/exports/phase13_cde_assets/equipment/IC31_Survey_Lens.glb",
+      "dims_xyz_m": [
+        0.164,
+        0.262,
+        0.032
+      ],
+      "bounds_min": [
+        -0.082,
+        -0.18,
+        0.0
+      ],
+      "bounds_max": [
+        0.082,
+        0.082,
+        0.032
+      ],
+      "file_path": "blender/exports/phase13_cde_assets/equipment/IC31_Survey_Lens.glb",
+      "size_bytes": 6380984,
+      "size_mb": 6.09,
+      "glb_magic": "glTF",
+      "gltf_version": 2,
+      "total_tris": 1400,
+      "total_verts": 2628,
+      "mesh_count": 1,
+      "node_count": 1,
+      "node_names": [
+        "IC31_Survey_Lens"
+      ],
+      "material_count": 4,
+      "material_names": [
+        "P13_BrassClean",
+        "P7_Rust_Iron",
+        "P7_Wood_Dark_Stair",
+        "P13_GlassLens"
+      ],
+      "embedded_image_count": 6,
+      "texture_count": 6,
+      "has_uv": true,
+      "has_normals": true,
+      "non_manifold_edges": 0,
+      "zero_area_faces": 0,
+      "unapplied_scale_objects": [],
+      "contact_sheet": "blender/renders/phase13_cde_assets/equipment/IC31_Survey_Lens/contact_sheet.png"
+    },
+    {
+      "asset_id": "IC51_Climber_Gloves",
+      "category": "equipment",
+      "path": "blender/exports/phase13_cde_assets/equipment/IC51_Climber_Gloves.glb",
+      "dims_xyz_m": [
+        0.315,
+        0.262,
+        0.047
+      ],
+      "bounds_min": [
+        -0.157,
+        -0.132,
+        0.0
+      ],
+      "bounds_max": [
+        0.157,
+        0.129,
+        0.047
+      ],
+      "file_path": "blender/exports/phase13_cde_assets/equipment/IC51_Climber_Gloves.glb",
+      "size_bytes": 2420020,
+      "size_mb": 2.31,
+      "glb_magic": "glTF",
+      "gltf_version": 2,
+      "total_tris": 544,
+      "total_verts": 1056,
+      "mesh_count": 1,
+      "node_count": 1,
+      "node_names": [
+        "IC51_Climber_Gloves"
+      ],
+      "material_count": 2,
+      "material_names": [
+        "P13_CanvasSlate",
+        "P7_Wood_Dark_Stair"
+      ],
+      "embedded_image_count": 6,
+      "texture_count": 6,
+      "has_uv": true,
+      "has_normals": true,
+      "non_manifold_edges": 0,
+      "zero_area_faces": 0,
+      "unapplied_scale_objects": [],
+      "contact_sheet": "blender/renders/phase13_cde_assets/equipment/IC51_Climber_Gloves/contact_sheet.png"
+    },
+    {
+      "asset_id": "IC53_Chalk_Pouch",
+      "category": "equipment",
+      "path": "blender/exports/phase13_cde_assets/equipment/IC53_Chalk_Pouch.glb",
+      "dims_xyz_m": [
+        0.148,
+        0.163,
+        0.205
+      ],
+      "bounds_min": [
+        -0.074,
+        -0.088,
+        0.0
+      ],
+      "bounds_max": [
+        0.074,
+        0.075,
+        0.205
+      ],
+      "file_path": "blender/exports/phase13_cde_assets/equipment/IC53_Chalk_Pouch.glb",
+      "size_bytes": 5928820,
+      "size_mb": 5.65,
+      "glb_magic": "glTF",
+      "gltf_version": 2,
+      "total_tris": 492,
+      "total_verts": 940,
+      "mesh_count": 1,
+      "node_count": 1,
+      "node_names": [
+        "IC53_Chalk_Pouch"
+      ],
+      "material_count": 4,
+      "material_names": [
+        "P13_CanvasSlate",
+        "P13_RopeOrange",
+        "P7_Rust_Iron",
+        "P13_ChalkLimestone"
+      ],
+      "embedded_image_count": 12,
+      "texture_count": 12,
+      "has_uv": true,
+      "has_normals": true,
+      "non_manifold_edges": 0,
+      "zero_area_faces": 0,
+      "unapplied_scale_objects": [],
+      "contact_sheet": "blender/renders/phase13_cde_assets/equipment/IC53_Chalk_Pouch/contact_sheet.png"
+    }
+  ],
+  "vfx_flipbooks": [
+    {
+      "asset_id": "VFX_Lake_Shore_Ripples_4x4",
+      "type": "vfx_flipbook",
+      "path": "blender/exports/phase13_cde_assets/vfx_textures/VFX_Lake_Shore_Ripples_4x4.png",
+      "resolution": "1024x1024",
+      "grid": "4x4",
+      "size_kb": 595.94,
+      "border_max_alpha": 0
+    },
+    {
+      "asset_id": "VFX_Dam_Spillway_Mist_4x4",
+      "type": "vfx_flipbook",
+      "path": "blender/exports/phase13_cde_assets/vfx_textures/VFX_Dam_Spillway_Mist_4x4.png",
+      "resolution": "1024x1024",
+      "grid": "4x4",
+      "size_kb": 414.39,
+      "border_max_alpha": 0
+    },
+    {
+      "asset_id": "VFX_Choir_Warning_Pulse_4x4",
+      "type": "vfx_flipbook",
+      "path": "blender/exports/phase13_cde_assets/vfx_textures/VFX_Choir_Warning_Pulse_4x4.png",
+      "resolution": "1024x1024",
+      "grid": "4x4",
+      "size_kb": 400.38,
+      "border_max_alpha": 0
+    },
+    {
+      "asset_id": "VFX_Chalk_Dust_Cloud_4x4",
+      "type": "vfx_flipbook",
+      "path": "blender/exports/phase13_cde_assets/vfx_textures/VFX_Chalk_Dust_Cloud_4x4.png",
+      "resolution": "1024x1024",
+      "grid": "4x4",
+      "size_kb": 398.6,
+      "border_max_alpha": 0
+    },
+    {
+      "asset_id": "VFX_Sump_Water_Bands_4x4",
+      "type": "vfx_flipbook",
+      "path": "blender/exports/phase13_cde_assets/vfx_textures/VFX_Sump_Water_Bands_4x4.png",
+      "resolution": "1024x1024",
+      "grid": "4x4",
+      "size_kb": 177.08,
+      "border_max_alpha": 0
+    }
+  ]
+}

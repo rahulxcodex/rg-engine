@@ -1,0 +1,49 @@
+{
+  "asset_id": "HOME_E05_Half_Dry_Bed",
+  "category": "homes",
+  "path": "blender/exports/phase13_cde_assets/homes/HOME_E05_Half_Dry_Bed.glb",
+  "dims_xyz_m": [
+    7.6,
+    6.29,
+    4.216
+  ],
+  "bounds_min": [
+    -3.8,
+    -3.145,
+    0.0
+  ],
+  "bounds_max": [
+    3.8,
+    3.145,
+    4.216
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/homes/HOME_E05_Half_Dry_Bed.glb",
+  "size_bytes": 7399752,
+  "size_mb": 7.06,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 856,
+  "total_verts": 1668,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "HOME_E05_Half_Dry_Bed"
+  ],
+  "material_count": 6,
+  "material_names": [
+    "P13_ChalkLimestone",
+    "P7_Wood_Dark_Stair",
+    "P7_Rust_Iron",
+    "P13_LemonPaint",
+    "P13_CanvasSlate",
+    "P13_SilverMirror"
+  ],
+  "embedded_image_count": 15,
+  "texture_count": 15,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/homes/HOME_E05_Half_Dry_Bed/contact_sheet.png"
+}

@@ -1,0 +1,9 @@
+{
+  "asset_id": "VFX_Dam_Spillway_Mist_4x4",
+  "type": "vfx_flipbook",
+  "path": "blender/exports/phase13_cde_assets/vfx_textures/VFX_Dam_Spillway_Mist_4x4.png",
+  "resolution": "1024x1024",
+  "grid": "4x4",
+  "size_kb": 414.39,
+  "border_max_alpha": 0
+}

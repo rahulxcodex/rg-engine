@@ -1,0 +1,49 @@
+{
+  "asset_id": "HOME_D03_Diversion_Clock",
+  "category": "homes",
+  "path": "blender/exports/phase13_cde_assets/homes/HOME_D03_Diversion_Clock.glb",
+  "dims_xyz_m": [
+    7.4,
+    6.29,
+    4.237
+  ],
+  "bounds_min": [
+    -3.7,
+    -3.145,
+    0.0
+  ],
+  "bounds_max": [
+    3.7,
+    3.145,
+    4.237
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/homes/HOME_D03_Diversion_Clock.glb",
+  "size_bytes": 10640236,
+  "size_mb": 10.15,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 888,
+  "total_verts": 1692,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "HOME_D03_Diversion_Clock"
+  ],
+  "material_count": 6,
+  "material_names": [
+    "P13_DamConcreteWet",
+    "P7_Plaster_Cream",
+    "P7_Wood_Dark_Stair",
+    "P7_Rust_Iron",
+    "P13_BrassClean",
+    "P7_Glass_Clear"
+  ],
+  "embedded_image_count": 13,
+  "texture_count": 13,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/homes/HOME_D03_Diversion_Clock/contact_sheet.png"
+}

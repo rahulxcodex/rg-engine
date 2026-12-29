@@ -1,0 +1,49 @@
+{
+  "asset_id": "BLDG_E2_Survey_rim",
+  "category": "district_e",
+  "path": "blender/exports/phase13_cde_assets/district_e/BLDG_E2_Survey_rim.glb",
+  "dims_xyz_m": [
+    10.4,
+    8.2,
+    3.381
+  ],
+  "bounds_min": [
+    -5.2,
+    -4.1,
+    0.0
+  ],
+  "bounds_max": [
+    5.2,
+    4.1,
+    3.381
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/district_e/BLDG_E2_Survey_rim.glb",
+  "size_bytes": 5552176,
+  "size_mb": 5.29,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 764,
+  "total_verts": 1536,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "BLDG_E2_Survey_rim"
+  ],
+  "material_count": 6,
+  "material_names": [
+    "P13_ChalkLimestone",
+    "P7_Rust_Iron",
+    "P13_LemonPaint",
+    "P13_CanvasSlate",
+    "P13_SilverMirror",
+    "P13_Decal_LongNoon"
+  ],
+  "embedded_image_count": 13,
+  "texture_count": 13,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/district_e/BLDG_E2_Survey_rim/contact_sheet.png"
+}

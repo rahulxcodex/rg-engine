@@ -1,0 +1,50 @@
+{
+  "asset_id": "PROP_E_B09_Pit_Rig_And_Clasps",
+  "category": "district_e",
+  "path": "blender/exports/phase13_cde_assets/district_e/PROP_E_B09_Pit_Rig_And_Clasps.glb",
+  "dims_xyz_m": [
+    6.6,
+    5.0,
+    3.75
+  ],
+  "bounds_min": [
+    -3.3,
+    -2.9,
+    0.0
+  ],
+  "bounds_max": [
+    3.3,
+    2.1,
+    3.75
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/district_e/PROP_E_B09_Pit_Rig_And_Clasps.glb",
+  "size_bytes": 5905704,
+  "size_mb": 5.63,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1912,
+  "total_verts": 3864,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_E_B09_Pit_Rig_And_Clasps"
+  ],
+  "material_count": 7,
+  "material_names": [
+    "P13_DamConcreteWet",
+    "P7_Rust_Iron",
+    "P13_PaintYellow",
+    "P13_LakeBlue",
+    "P13_RopeOrange",
+    "P13_ResortRed",
+    "P13_Decal_Handprint"
+  ],
+  "embedded_image_count": 16,
+  "texture_count": 16,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/district_e/PROP_E_B09_Pit_Rig_And_Clasps/contact_sheet.png"
+}

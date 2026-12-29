@@ -1,0 +1,48 @@
+{
+  "asset_id": "HOME_E02_Holiday_Survey_Maps",
+  "category": "homes",
+  "path": "blender/exports/phase13_cde_assets/homes/HOME_E02_Holiday_Survey_Maps.glb",
+  "dims_xyz_m": [
+    7.6,
+    6.29,
+    4.216
+  ],
+  "bounds_min": [
+    -3.8,
+    -3.145,
+    0.0
+  ],
+  "bounds_max": [
+    3.8,
+    3.145,
+    4.216
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/homes/HOME_E02_Holiday_Survey_Maps.glb",
+  "size_bytes": 6686480,
+  "size_mb": 6.38,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 836,
+  "total_verts": 1620,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "HOME_E02_Holiday_Survey_Maps"
+  ],
+  "material_count": 5,
+  "material_names": [
+    "P13_ChalkLimestone",
+    "P7_Wood_Dark_Stair",
+    "P7_Rust_Iron",
+    "P13_SilverMirror",
+    "P13_Decal_SurveyMap"
+  ],
+  "embedded_image_count": 10,
+  "texture_count": 10,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/homes/HOME_E02_Holiday_Survey_Maps/contact_sheet.png"
+}

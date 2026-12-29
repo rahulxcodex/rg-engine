@@ -1,0 +1,49 @@
+{
+  "asset_id": "HOME_D02_Rope_Seat_Hatch",
+  "category": "homes",
+  "path": "blender/exports/phase13_cde_assets/homes/HOME_D02_Rope_Seat_Hatch.glb",
+  "dims_xyz_m": [
+    7.4,
+    6.29,
+    4.237
+  ],
+  "bounds_min": [
+    -3.7,
+    -3.145,
+    0.0
+  ],
+  "bounds_max": [
+    3.7,
+    3.145,
+    4.237
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/homes/HOME_D02_Rope_Seat_Hatch.glb",
+  "size_bytes": 11253956,
+  "size_mb": 10.73,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1028,
+  "total_verts": 1900,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "HOME_D02_Rope_Seat_Hatch"
+  ],
+  "material_count": 6,
+  "material_names": [
+    "P13_DamConcreteWet",
+    "P7_Plaster_Cream",
+    "P7_Wood_Dark_Stair",
+    "P7_Rust_Iron",
+    "P13_RopeOrange",
+    "P7_Glass_Clear"
+  ],
+  "embedded_image_count": 16,
+  "texture_count": 16,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/homes/HOME_D02_Rope_Seat_Hatch/contact_sheet.png"
+}

@@ -1,0 +1,48 @@
+{
+  "asset_id": "PROP_D_S24_Spare_Voice",
+  "category": "district_d",
+  "path": "blender/exports/phase13_cde_assets/district_d/PROP_D_S24_Spare_Voice.glb",
+  "dims_xyz_m": [
+    1.8,
+    1.059,
+    1.608
+  ],
+  "bounds_min": [
+    -0.9,
+    -0.475,
+    0.0
+  ],
+  "bounds_max": [
+    0.9,
+    0.584,
+    1.608
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/district_d/PROP_D_S24_Spare_Voice.glb",
+  "size_bytes": 7438416,
+  "size_mb": 7.09,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 980,
+  "total_verts": 1740,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_D_S24_Spare_Voice"
+  ],
+  "material_count": 5,
+  "material_names": [
+    "P7_Wood_Dark_Stair",
+    "P7_Rust_Iron",
+    "P13_BrassClean",
+    "P13_PaintYellow",
+    "P13_EmitRed"
+  ],
+  "embedded_image_count": 9,
+  "texture_count": 9,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/district_d/PROP_D_S24_Spare_Voice/contact_sheet.png"
+}

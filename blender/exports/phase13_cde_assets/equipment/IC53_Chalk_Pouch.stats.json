@@ -1,0 +1,47 @@
+{
+  "asset_id": "IC53_Chalk_Pouch",
+  "category": "equipment",
+  "path": "blender/exports/phase13_cde_assets/equipment/IC53_Chalk_Pouch.glb",
+  "dims_xyz_m": [
+    0.148,
+    0.163,
+    0.205
+  ],
+  "bounds_min": [
+    -0.074,
+    -0.088,
+    0.0
+  ],
+  "bounds_max": [
+    0.074,
+    0.075,
+    0.205
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/equipment/IC53_Chalk_Pouch.glb",
+  "size_bytes": 5928820,
+  "size_mb": 5.65,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 492,
+  "total_verts": 940,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "IC53_Chalk_Pouch"
+  ],
+  "material_count": 4,
+  "material_names": [
+    "P13_CanvasSlate",
+    "P13_RopeOrange",
+    "P7_Rust_Iron",
+    "P13_ChalkLimestone"
+  ],
+  "embedded_image_count": 12,
+  "texture_count": 12,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/equipment/IC53_Chalk_Pouch/contact_sheet.png"
+}

@@ -1,0 +1,49 @@
+{
+  "asset_id": "BLDG_E4_Sump_shaft",
+  "category": "district_e",
+  "path": "blender/exports/phase13_cde_assets/district_e/BLDG_E4_Sump_shaft.glb",
+  "dims_xyz_m": [
+    9.22,
+    7.6,
+    5.0
+  ],
+  "bounds_min": [
+    -4.61,
+    -3.8,
+    0.0
+  ],
+  "bounds_max": [
+    4.61,
+    3.8,
+    5.0
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/district_e/BLDG_E4_Sump_shaft.glb",
+  "size_bytes": 5037432,
+  "size_mb": 4.8,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1636,
+  "total_verts": 3188,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "BLDG_E4_Sump_shaft"
+  ],
+  "material_count": 6,
+  "material_names": [
+    "P13_DamConcreteWet",
+    "P7_Rust_Iron",
+    "P13_PaintYellow",
+    "P13_ResortRed",
+    "P13_SumpWater",
+    "P13_Decal_Frog"
+  ],
+  "embedded_image_count": 10,
+  "texture_count": 10,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/district_e/BLDG_E4_Sump_shaft/contact_sheet.png"
+}

@@ -1,0 +1,718 @@
+[
+  {
+    "asset_id": "BLDG_C1_Resort_gate",
+    "category": "district_c",
+    "path": "blender/exports/phase13_cde_assets/district_c/BLDG_C1_Resort_gate.glb",
+    "dims_xyz_m": [
+      12.0,
+      5.95,
+      7.25
+    ],
+    "bounds_min": [
+      -6.0,
+      -3.35,
+      0.0
+    ],
+    "bounds_max": [
+      6.0,
+      2.6,
+      7.25
+    ],
+    "file_path": "blender/exports/phase13_cde_assets/district_c/BLDG_C1_Resort_gate.glb",
+    "size_bytes": 11810008,
+    "size_mb": 11.26,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 2692,
+    "total_verts": 5512,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "BLDG_C1_Resort_gate"
+    ],
+    "material_count": 10,
+    "material_names": [
+      "P13_DamConcreteWet",
+      "P7_Plaster_Cream",
+      "P7_Wood_Dark_Stair",
+      "P7_Rust_Iron",
+      "P13_LakeBlue",
+      "P13_ResortRed",
+      "P13_HazardYellow",
+      "P13_RopeOrange",
+      "P13_Decal_FloodGauge",
+      "P13_LemonPaint"
+    ],
+    "embedded_image_count": 28,
+    "texture_count": 28,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": [],
+    "contact_sheet": "blender/renders/phase13_cde_assets/district_c/BLDG_C1_Resort_gate/contact_sheet.png"
+  },
+  {
+    "asset_id": "BLDG_C2_Lake_infirmary",
+    "category": "district_c",
+    "path": "blender/exports/phase13_cde_assets/district_c/BLDG_C2_Lake_infirmary.glb",
+    "dims_xyz_m": [
+      11.8,
+      9.23,
+      4.41
+    ],
+    "bounds_min": [
+      -5.9,
+      -4.2,
+      0.0
+    ],
+    "bounds_max": [
+      5.9,
+      5.03,
+      4.41
+    ],
+    "file_path": "blender/exports/phase13_cde_assets/district_c/BLDG_C2_Lake_infirmary.glb",
+    "size_bytes": 11645700,
+    "size_mb": 11.11,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 1868,
+    "total_verts": 3768,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "BLDG_C2_Lake_infirmary"
+    ],
+    "material_count": 9,
+    "material_names": [
+      "P13_DamConcreteWet",
+      "P7_Plaster_Cream",
+      "P7_Wood_Dark_Stair",
+      "P7_Rust_Iron",
+      "P13_LakeBlue",
+      "P13_HazardYellow",
+      "P7_Glass_Clear",
+      "P13_CanvasSlate",
+      "P13_Decal_Room69"
+    ],
+    "embedded_image_count": 23,
+    "texture_count": 23,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": [],
+    "contact_sheet": "blender/renders/phase13_cde_assets/district_c/BLDG_C2_Lake_infirmary/contact_sheet.png"
+  },
+  {
+    "asset_id": "BLDG_C3_Drowned_hotel",
+    "category": "district_c",
+    "path": "blender/exports/phase13_cde_assets/district_c/BLDG_C3_Drowned_hotel.glb",
+    "dims_xyz_m": [
+      18.0,
+      14.0,
+      12.175
+    ],
+    "bounds_min": [
+      -9.0,
+      -7.0,
+      -0.8
+    ],
+    "bounds_max": [
+      9.0,
+      7.0,
+      11.375
+    ],
+    "file_path": "blender/exports/phase13_cde_assets/district_c/BLDG_C3_Drowned_hotel.glb",
+    "size_bytes": 12116940,
+    "size_mb": 11.56,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 9332,
+    "total_verts": 17230,
+    "mesh_count": 2,
+    "node_count": 2,
+    "node_names": [
+      "BLDG_C3_Drowned_hotel_Shell",
+      "C3_Independent_Pool_Water_Plane"
+    ],
+    "material_count": 10,
+    "material_names": [
+      "P13_DamConcreteWet",
+      "P7_Plaster_Cream",
+      "P7_Wood_Dark_Stair",
+      "P7_Rust_Iron",
+      "P13_ResortRed",
+      "P13_PoolTileAqua",
+      "P7_Glass_Clear",
+      "P13_CanvasSlate",
+      "P13_Decal_SurveyMap",
+      "P13_PoolWater"
+    ],
+    "embedded_image_count": 23,
+    "texture_count": 23,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": [],
+    "contact_sheet": "blender/renders/phase13_cde_assets/district_c/BLDG_C3_Drowned_hotel/contact_sheet.png"
+  },
+  {
+    "asset_id": "BLDG_C4_Cable_landing",
+    "category": "district_c",
+    "path": "blender/exports/phase13_cde_assets/district_c/BLDG_C4_Cable_landing.glb",
+    "dims_xyz_m": [
+      10.8,
+      7.2,
+      6.41
+    ],
+    "bounds_min": [
+      -5.4,
+      -3.6,
+      0.0
+    ],
+    "bounds_max": [
+      5.4,
+      3.6,
+      6.41
+    ],
+    "file_path": "blender/exports/phase13_cde_assets/district_c/BLDG_C4_Cable_landing.glb",
+    "size_bytes": 7892700,
+    "size_mb": 7.53,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 1740,
+    "total_verts": 3420,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "BLDG_C4_Cable_landing"
+    ],
+    "material_count": 7,
+    "material_names": [
+      "P13_DamConcreteWet",
+      "P7_Wood_Dark_Stair",
+      "P7_Rust_Iron",
+      "P13_LakeBlue",
+      "P13_ResortRed",
+      "P13_HazardYellow",
+      "P13_RopeOrange"
+    ],
+    "embedded_image_count": 21,
+    "texture_count": 21,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": [],
+    "contact_sheet": "blender/renders/phase13_cde_assets/district_c/BLDG_C4_Cable_landing/contact_sheet.png"
+  },
+  {
+    "asset_id": "BLDG_C5_Lost_luggage",
+    "category": "district_c",
+    "path": "blender/exports/phase13_cde_assets/district_c/BLDG_C5_Lost_luggage.glb",
+    "dims_xyz_m": [
+      9.86,
+      7.741,
+      3.829
+    ],
+    "bounds_min": [
+      -4.93,
+      -3.73,
+      0.0
+    ],
+    "bounds_max": [
+      4.93,
+      4.011,
+      3.829
+    ],
+    "file_path": "blender/exports/phase13_cde_assets/district_c/BLDG_C5_Lost_luggage.glb",
+    "size_bytes": 11369836,
+    "size_mb": 10.84,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 3288,
+    "total_verts": 6312,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "BLDG_C5_Lost_luggage"
+    ],
+    "material_count": 7,
+    "material_names": [
+      "P13_DamConcreteWet",
+      "P7_Plaster_Cream",
+      "P7_Wood_Dark_Stair",
+      "P7_Rust_Iron",
+      "P13_LakeBlue",
+      "P13_ResortRed",
+      "P13_CanvasSlate"
+    ],
+    "embedded_image_count": 21,
+    "texture_count": 21,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": [],
+    "contact_sheet": "blender/renders/phase13_cde_assets/district_c/BLDG_C5_Lost_luggage/contact_sheet.png"
+  },
+  {
+    "asset_id": "PROP_C_S21_Vacancy",
+    "category": "district_c",
+    "path": "blender/exports/phase13_cde_assets/district_c/PROP_C_S21_Vacancy.glb",
+    "dims_xyz_m": [
+      3.1,
+      1.542,
+      3.425
+    ],
+    "bounds_min": [
+      -1.55,
+      -0.76,
+      0.0
+    ],
+    "bounds_max": [
+      1.55,
+      0.782,
+      3.425
+    ],
+    "file_path": "blender/exports/phase13_cde_assets/district_c/PROP_C_S21_Vacancy.glb",
+    "size_bytes": 12051468,
+    "size_mb": 11.49,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 536,
+    "total_verts": 1120,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "PROP_C_S21_Vacancy"
+    ],
+    "material_count": 7,
+    "material_names": [
+      "P13_DamConcreteWet",
+      "P7_Plaster_Cream",
+      "P7_Wood_Dark_Stair",
+      "P7_Rust_Iron",
+      "P13_ResortRed",
+      "P13_CanvasSlate",
+      "P13_EmitLuminous"
+    ],
+    "embedded_image_count": 21,
+    "texture_count": 21,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": [],
+    "contact_sheet": "blender/renders/phase13_cde_assets/district_c/PROP_C_S21_Vacancy/contact_sheet.png"
+  },
+  {
+    "asset_id": "PROP_C_S22_No_Ballast",
+    "category": "district_c",
+    "path": "blender/exports/phase13_cde_assets/district_c/PROP_C_S22_No_Ballast.glb",
+    "dims_xyz_m": [
+      7.062,
+      2.34,
+      2.618
+    ],
+    "bounds_min": [
+      -3.862,
+      -0.62,
+      0.0
+    ],
+    "bounds_max": [
+      3.2,
+      1.72,
+      2.618
+    ],
+    "file_path": "blender/exports/phase13_cde_assets/district_c/PROP_C_S22_No_Ballast.glb",
+    "size_bytes": 7600320,
+    "size_mb": 7.25,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 1644,
+    "total_verts": 2988,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "PROP_C_S22_No_Ballast"
+    ],
+    "material_count": 6,
+    "material_names": [
+      "P7_Wood_Dark_Stair",
+      "P7_Rust_Iron",
+      "P13_LakeBlue",
+      "P13_ResortRed",
+      "P13_HazardYellow",
+      "P13_RopeOrange"
+    ],
+    "embedded_image_count": 18,
+    "texture_count": 18,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": [],
+    "contact_sheet": "blender/renders/phase13_cde_assets/district_c/PROP_C_S22_No_Ballast/contact_sheet.png"
+  },
+  {
+    "asset_id": "PROP_C_B05_Pool_Arena_Rig",
+    "category": "district_c",
+    "path": "blender/exports/phase13_cde_assets/district_c/PROP_C_B05_Pool_Arena_Rig.glb",
+    "dims_xyz_m": [
+      12.85,
+      10.605,
+      3.53
+    ],
+    "bounds_min": [
+      -6.425,
+      -5.11,
+      0.0
+    ],
+    "bounds_max": [
+      6.425,
+      5.495,
+      3.53
+    ],
+    "file_path": "blender/exports/phase13_cde_assets/district_c/PROP_C_B05_Pool_Arena_Rig.glb",
+    "size_bytes": 8106880,
+    "size_mb": 7.73,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 2408,
+    "total_verts": 4632,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "PROP_C_B05_Pool_Arena_Rig"
+    ],
+    "material_count": 12,
+    "material_names": [
+      "P13_DamConcreteWet",
+      "P7_Wood_Dark_Stair",
+      "P7_Rust_Iron",
+      "P13_ResortRed",
+      "P13_HazardYellow",
+      "P13_PoolTileAqua",
+      "P13_PoolTileRed",
+      "P13_RopeOrange",
+      "P13_Decal_Lane1",
+      "P13_Decal_Lane2",
+      "P13_Decal_Lane3",
+      "P13_Decal_Lane4"
+    ],
+    "embedded_image_count": 28,
+    "texture_count": 28,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": [],
+    "contact_sheet": "blender/renders/phase13_cde_assets/district_c/PROP_C_B05_Pool_Arena_Rig/contact_sheet.png"
+  },
+  {
+    "asset_id": "HOME_C01_Stair_Flood_Towels",
+    "category": "homes",
+    "path": "blender/exports/phase13_cde_assets/homes/HOME_C01_Stair_Flood_Towels.glb",
+    "dims_xyz_m": [
+      7.65,
+      8.015,
+      5.291
+    ],
+    "bounds_min": [
+      -3.825,
+      -3.265,
+      0.0
+    ],
+    "bounds_max": [
+      3.825,
+      4.75,
+      5.291
+    ],
+    "file_path": "blender/exports/phase13_cde_assets/homes/HOME_C01_Stair_Flood_Towels.glb",
+    "size_bytes": 10990940,
+    "size_mb": 10.48,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 2688,
+    "total_verts": 5340,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_C01_Stair_Flood_Towels"
+    ],
+    "material_count": 6,
+    "material_names": [
+      "P13_DamConcreteWet",
+      "P7_Plaster_Cream",
+      "P7_Wood_Dark_Stair",
+      "P7_Rust_Iron",
+      "P13_LakeBlue",
+      "P7_Glass_Clear"
+    ],
+    "embedded_image_count": 16,
+    "texture_count": 16,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": [],
+    "contact_sheet": "blender/renders/phase13_cde_assets/homes/HOME_C01_Stair_Flood_Towels/contact_sheet.png"
+  },
+  {
+    "asset_id": "HOME_C02_Boat_Painter",
+    "category": "homes",
+    "path": "blender/exports/phase13_cde_assets/homes/HOME_C02_Boat_Painter.glb",
+    "dims_xyz_m": [
+      7.65,
+      8.015,
+      5.291
+    ],
+    "bounds_min": [
+      -3.825,
+      -3.265,
+      0.0
+    ],
+    "bounds_max": [
+      3.825,
+      4.75,
+      5.291
+    ],
+    "file_path": "blender/exports/phase13_cde_assets/homes/HOME_C02_Boat_Painter.glb",
+    "size_bytes": 11499456,
+    "size_mb": 10.97,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 1792,
+    "total_verts": 3444,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_C02_Boat_Painter"
+    ],
+    "material_count": 9,
+    "material_names": [
+      "P13_DamConcreteWet",
+      "P7_Plaster_Cream",
+      "P7_Wood_Dark_Stair",
+      "P7_Rust_Iron",
+      "P13_LakeBlue",
+      "P13_ResortRed",
+      "P13_HazardYellow",
+      "P7_Glass_Clear",
+      "P13_LemonPaint"
+    ],
+    "embedded_image_count": 25,
+    "texture_count": 25,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": [],
+    "contact_sheet": "blender/renders/phase13_cde_assets/homes/HOME_C02_Boat_Painter/contact_sheet.png"
+  },
+  {
+    "asset_id": "HOME_C03_Drying_Prints",
+    "category": "homes",
+    "path": "blender/exports/phase13_cde_assets/homes/HOME_C03_Drying_Prints.glb",
+    "dims_xyz_m": [
+      7.65,
+      8.015,
+      5.291
+    ],
+    "bounds_min": [
+      -3.825,
+      -3.265,
+      0.0
+    ],
+    "bounds_max": [
+      3.825,
+      4.75,
+      5.291
+    ],
+    "file_path": "blender/exports/phase13_cde_assets/homes/HOME_C03_Drying_Prints.glb",
+    "size_bytes": 11551572,
+    "size_mb": 11.02,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 1868,
+    "total_verts": 3556,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_C03_Drying_Prints"
+    ],
+    "material_count": 8,
+    "material_names": [
+      "P13_DamConcreteWet",
+      "P7_Plaster_Cream",
+      "P7_Wood_Dark_Stair",
+      "P7_Rust_Iron",
+      "P13_LakeBlue",
+      "P7_Glass_Clear",
+      "P13_RopeOrange",
+      "P13_Decal_SurveyMap"
+    ],
+    "embedded_image_count": 20,
+    "texture_count": 20,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": [],
+    "contact_sheet": "blender/renders/phase13_cde_assets/homes/HOME_C03_Drying_Prints/contact_sheet.png"
+  },
+  {
+    "asset_id": "HOME_C04_Tea_Chest_Step",
+    "category": "homes",
+    "path": "blender/exports/phase13_cde_assets/homes/HOME_C04_Tea_Chest_Step.glb",
+    "dims_xyz_m": [
+      7.65,
+      8.015,
+      5.291
+    ],
+    "bounds_min": [
+      -3.825,
+      -3.265,
+      0.0
+    ],
+    "bounds_max": [
+      3.825,
+      4.75,
+      5.291
+    ],
+    "file_path": "blender/exports/phase13_cde_assets/homes/HOME_C04_Tea_Chest_Step.glb",
+    "size_bytes": 11123076,
+    "size_mb": 10.61,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 1792,
+    "total_verts": 3444,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_C04_Tea_Chest_Step"
+    ],
+    "material_count": 7,
+    "material_names": [
+      "P13_DamConcreteWet",
+      "P7_Plaster_Cream",
+      "P7_Wood_Dark_Stair",
+      "P7_Rust_Iron",
+      "P13_LakeBlue",
+      "P7_Glass_Clear",
+      "P13_LemonPaint"
+    ],
+    "embedded_image_count": 19,
+    "texture_count": 19,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": [],
+    "contact_sheet": "blender/renders/phase13_cde_assets/homes/HOME_C04_Tea_Chest_Step/contact_sheet.png"
+  },
+  {
+    "asset_id": "HOME_C05_Split_Paddle",
+    "category": "homes",
+    "path": "blender/exports/phase13_cde_assets/homes/HOME_C05_Split_Paddle.glb",
+    "dims_xyz_m": [
+      7.65,
+      8.015,
+      5.291
+    ],
+    "bounds_min": [
+      -3.825,
+      -3.265,
+      0.0
+    ],
+    "bounds_max": [
+      3.825,
+      4.75,
+      5.291
+    ],
+    "file_path": "blender/exports/phase13_cde_assets/homes/HOME_C05_Split_Paddle.glb",
+    "size_bytes": 11539968,
+    "size_mb": 11.01,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 1916,
+    "total_verts": 3668,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_C05_Split_Paddle"
+    ],
+    "material_count": 7,
+    "material_names": [
+      "P13_DamConcreteWet",
+      "P7_Plaster_Cream",
+      "P7_Wood_Dark_Stair",
+      "P7_Rust_Iron",
+      "P13_LakeBlue",
+      "P7_Glass_Clear",
+      "P13_RopeOrange"
+    ],
+    "embedded_image_count": 19,
+    "texture_count": 19,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": [],
+    "contact_sheet": "blender/renders/phase13_cde_assets/homes/HOME_C05_Split_Paddle/contact_sheet.png"
+  },
+  {
+    "asset_id": "HOME_C06_Tilted_Bath_Plug",
+    "category": "homes",
+    "path": "blender/exports/phase13_cde_assets/homes/HOME_C06_Tilted_Bath_Plug.glb",
+    "dims_xyz_m": [
+      7.65,
+      8.015,
+      5.291
+    ],
+    "bounds_min": [
+      -3.825,
+      -3.265,
+      0.0
+    ],
+    "bounds_max": [
+      3.825,
+      4.75,
+      5.291
+    ],
+    "file_path": "blender/exports/phase13_cde_assets/homes/HOME_C06_Tilted_Bath_Plug.glb",
+    "size_bytes": 11278288,
+    "size_mb": 10.76,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 1900,
+    "total_verts": 3604,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_C06_Tilted_Bath_Plug"
+    ],
+    "material_count": 8,
+    "material_names": [
+      "P13_DamConcreteWet",
+      "P7_Plaster_Cream",
+      "P7_Wood_Dark_Stair",
+      "P7_Rust_Iron",
+      "P13_LakeBlue",
+      "P13_PoolTileAqua",
+      "P7_Glass_Clear",
+      "P13_HazardYellow"
+    ],
+    "embedded_image_count": 22,
+    "texture_count": 22,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": [],
+    "contact_sheet": "blender/renders/phase13_cde_assets/homes/HOME_C06_Tilted_Bath_Plug/contact_sheet.png"
+  }
+]

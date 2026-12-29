@@ -1,0 +1,55 @@
+{
+  "asset_id": "PROP_C_B05_Pool_Arena_Rig",
+  "category": "district_c",
+  "path": "blender/exports/phase13_cde_assets/district_c/PROP_C_B05_Pool_Arena_Rig.glb",
+  "dims_xyz_m": [
+    12.85,
+    10.605,
+    3.53
+  ],
+  "bounds_min": [
+    -6.425,
+    -5.11,
+    0.0
+  ],
+  "bounds_max": [
+    6.425,
+    5.495,
+    3.53
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/district_c/PROP_C_B05_Pool_Arena_Rig.glb",
+  "size_bytes": 8106880,
+  "size_mb": 7.73,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 2408,
+  "total_verts": 4632,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_C_B05_Pool_Arena_Rig"
+  ],
+  "material_count": 12,
+  "material_names": [
+    "P13_DamConcreteWet",
+    "P7_Wood_Dark_Stair",
+    "P7_Rust_Iron",
+    "P13_ResortRed",
+    "P13_HazardYellow",
+    "P13_PoolTileAqua",
+    "P13_PoolTileRed",
+    "P13_RopeOrange",
+    "P13_Decal_Lane1",
+    "P13_Decal_Lane2",
+    "P13_Decal_Lane3",
+    "P13_Decal_Lane4"
+  ],
+  "embedded_image_count": 28,
+  "texture_count": 28,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/district_c/PROP_C_B05_Pool_Arena_Rig/contact_sheet.png"
+}

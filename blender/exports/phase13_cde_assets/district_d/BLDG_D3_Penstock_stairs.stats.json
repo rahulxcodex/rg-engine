@@ -1,0 +1,49 @@
+{
+  "asset_id": "BLDG_D3_Penstock_stairs",
+  "category": "district_d",
+  "path": "blender/exports/phase13_cde_assets/district_d/BLDG_D3_Penstock_stairs.glb",
+  "dims_xyz_m": [
+    12.1,
+    10.2,
+    5.78
+  ],
+  "bounds_min": [
+    -5.7,
+    -5.8,
+    0.0
+  ],
+  "bounds_max": [
+    6.4,
+    4.4,
+    5.78
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/district_d/BLDG_D3_Penstock_stairs.glb",
+  "size_bytes": 6393588,
+  "size_mb": 6.1,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 5472,
+  "total_verts": 11004,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "BLDG_D3_Penstock_stairs"
+  ],
+  "material_count": 6,
+  "material_names": [
+    "P13_DamConcreteWet",
+    "P7_Rust_Iron",
+    "P13_BrassClean",
+    "P13_PaintYellow",
+    "P13_ResortRed",
+    "P13_EmitWarmLamp"
+  ],
+  "embedded_image_count": 12,
+  "texture_count": 12,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/district_d/BLDG_D3_Penstock_stairs/contact_sheet.png"
+}
