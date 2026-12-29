@@ -11,16 +11,16 @@
     "bounds_min": [
       -11.2,
       -11.2,
-      0.013
+      0.0
     ],
     "bounds_max": [
       11.2,
       11.2,
-      5.022
+      5.01
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/district_i/BLDG_I2_Sector_07_pad.glb",
-    "size_bytes": 565824,
-    "size_mb": 0.54,
+    "size_bytes": 686012,
+    "size_mb": 0.65,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 2108,
@@ -44,8 +44,8 @@
       "IJKL_DecalHelipad",
       "IJKL_DecalI2Board"
     ],
-    "embedded_image_count": 5,
-    "texture_count": 5,
+    "embedded_image_count": 8,
+    "texture_count": 8,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -64,16 +64,16 @@
     "bounds_min": [
       -2.8,
       -2.3,
-      0.013
+      0.0
     ],
     "bounds_max": [
       2.8,
       2.3,
-      3.033
+      3.02
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/district_i/BLDG_I_Dispatch_Booth_5x4.glb",
-    "size_bytes": 394568,
-    "size_mb": 0.38,
+    "size_bytes": 703144,
+    "size_mb": 0.67,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 1180,
@@ -98,8 +98,8 @@
       "IJKL_EmitAmber",
       "IJKL_DecalI1"
     ],
-    "embedded_image_count": 4,
-    "texture_count": 4,
+    "embedded_image_count": 13,
+    "texture_count": 13,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -126,8 +126,8 @@
       5.14
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_I01_Deni_Line_Cottage.glb",
-    "size_bytes": 1564172,
-    "size_mb": 1.49,
+    "size_bytes": 1872812,
+    "size_mb": 1.79,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 3340,
@@ -150,8 +150,8 @@
       "IJKL_BlueCable",
       "IJKL_Brass"
     ],
-    "embedded_image_count": 12,
-    "texture_count": 12,
+    "embedded_image_count": 21,
+    "texture_count": 21,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -178,8 +178,8 @@
       0.31
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/district_i/PROP_I_S01_Medicine_Jar_IceTrays.glb",
-    "size_bytes": 30480,
-    "size_mb": 0.03,
+    "size_bytes": 242824,
+    "size_mb": 0.23,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 384,
@@ -197,8 +197,8 @@
       "IJKL_DarkIron",
       "IJKL_PaperCream"
     ],
-    "embedded_image_count": 0,
-    "texture_count": 0,
+    "embedded_image_count": 6,
+    "texture_count": 6,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -225,8 +225,8 @@
       1.8
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/district_i/PROP_I_S02_Visor_Photo_Washline.glb",
-    "size_bytes": 403060,
-    "size_mb": 0.38,
+    "size_bytes": 591440,
+    "size_mb": 0.56,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 536,
@@ -244,8 +244,8 @@
       "IJKL_Brass",
       "IJKL_OchreRope"
     ],
-    "embedded_image_count": 3,
-    "texture_count": 3,
+    "embedded_image_count": 9,
+    "texture_count": 9,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -272,8 +272,8 @@
       0.148
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/district_i/PROP_I_R01_Intake_Tray_Wristband.glb",
-    "size_bytes": 31952,
-    "size_mb": 0.03,
+    "size_bytes": 340648,
+    "size_mb": 0.32,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 388,
@@ -290,8 +290,8 @@
       "IJKL_PaperCream",
       "IJKL_EmitBlue"
     ],
-    "embedded_image_count": 0,
-    "texture_count": 0,
+    "embedded_image_count": 9,
+    "texture_count": 9,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -310,16 +310,16 @@
     "bounds_min": [
       -0.47,
       -0.47,
-      0.013
+      0.0
     ],
     "bounds_max": [
       0.47,
       0.475,
-      0.982
+      0.97
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/district_i/PROP_I_I3_Embroidered_Drum_Secret.glb",
-    "size_bytes": 324968,
-    "size_mb": 0.31,
+    "size_bytes": 541500,
+    "size_mb": 0.52,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 460,
@@ -338,8 +338,8 @@
       "IJKL_WhiteRing",
       "IJKL_DecalI3"
     ],
-    "embedded_image_count": 4,
-    "texture_count": 4,
+    "embedded_image_count": 10,
+    "texture_count": 10,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -358,16 +358,16 @@
     "bounds_min": [
       -0.68,
       -0.225,
-      0.013
+      0.0
     ],
     "bounds_max": [
       0.68,
       0.271,
-      1.693
+      1.68
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/district_i/PROP_I_Paper_Helicopter_Board.glb",
-    "size_bytes": 384128,
-    "size_mb": 0.37,
+    "size_bytes": 596372,
+    "size_mb": 0.57,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 128,
@@ -385,8 +385,8 @@
       "IJKL_CoachWood",
       "IJKL_DecalI2Board"
     ],
-    "embedded_image_count": 4,
-    "texture_count": 4,
+    "embedded_image_count": 10,
+    "texture_count": 10,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,

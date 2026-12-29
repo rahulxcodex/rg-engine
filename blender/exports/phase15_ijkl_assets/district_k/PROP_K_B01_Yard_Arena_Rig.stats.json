@@ -18,8 +18,8 @@
     2.3
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_B01_Yard_Arena_Rig.glb",
-  "size_bytes": 1237784,
-  "size_mb": 1.18,
+  "size_bytes": 1358024,
+  "size_mb": 1.3,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 692,
@@ -38,8 +38,8 @@
     "IJKL_EmitAmber",
     "IJKL_Concrete"
   ],
-  "embedded_image_count": 9,
-  "texture_count": 9,
+  "embedded_image_count": 12,
+  "texture_count": 12,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

@@ -11,16 +11,16 @@
     "bounds_min": [
       -8.191,
       -7.9,
-      0.013
+      0.0
     ],
     "bounds_max": [
       8.209,
       8.226,
-      8.745
+      8.733
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/district_j/BLDG_J1_Ration_hall.glb",
-    "size_bytes": 1413116,
-    "size_mb": 1.35,
+    "size_bytes": 1629664,
+    "size_mb": 1.55,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 3028,
@@ -41,8 +41,8 @@
       "IJKL_Brass",
       "IJKL_DecalJ1"
     ],
-    "embedded_image_count": 10,
-    "texture_count": 10,
+    "embedded_image_count": 16,
+    "texture_count": 16,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -61,16 +61,16 @@
     "bounds_min": [
       -6.2,
       -4.5,
-      0.013
+      0.0
     ],
     "bounds_max": [
       6.0,
       4.5,
-      6.626
+      6.614
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/district_j/BLDG_J2_Tin_alley.glb",
-    "size_bytes": 1049304,
-    "size_mb": 1.0,
+    "size_bytes": 1169504,
+    "size_mb": 1.12,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 1716,
@@ -92,8 +92,8 @@
       "IJKL_EmitAmber",
       "IJKL_DecalJ2"
     ],
-    "embedded_image_count": 10,
-    "texture_count": 10,
+    "embedded_image_count": 13,
+    "texture_count": 13,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -112,16 +112,16 @@
     "bounds_min": [
       -7.186,
       -5.3,
-      0.013
+      0.0
     ],
     "bounds_max": [
       7.19,
       5.3,
-      6.762
+      6.75
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/district_j/BLDG_J3_Cold_store.glb",
-    "size_bytes": 1083284,
-    "size_mb": 1.03,
+    "size_bytes": 1203492,
+    "size_mb": 1.15,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 1168,
@@ -143,8 +143,8 @@
       "IJKL_GalvSteel",
       "IJKL_DecalJ3"
     ],
-    "embedded_image_count": 10,
-    "texture_count": 10,
+    "embedded_image_count": 13,
+    "texture_count": 13,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -163,16 +163,16 @@
     "bounds_min": [
       -7.25,
       -4.8,
-      0.013
+      0.0
     ],
     "bounds_max": [
       7.25,
       4.8,
-      6.876
+      6.864
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/district_j/BLDG_J4_Transformer_row.glb",
-    "size_bytes": 1062368,
-    "size_mb": 1.01,
+    "size_bytes": 1277756,
+    "size_mb": 1.22,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 1928,
@@ -194,8 +194,8 @@
       "IJKL_GalvSteel",
       "IJKL_DecalJ4"
     ],
-    "embedded_image_count": 10,
-    "texture_count": 10,
+    "embedded_image_count": 16,
+    "texture_count": 16,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -222,8 +222,8 @@
       3.829
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/district_j/BLDG_J5_Milk_stop.glb",
-    "size_bytes": 1698816,
-    "size_mb": 1.62,
+    "size_bytes": 1819056,
+    "size_mb": 1.73,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 2124,
@@ -243,8 +243,8 @@
       "IJKL_AwningOrange",
       "IJKL_WhiteRing"
     ],
-    "embedded_image_count": 12,
-    "texture_count": 12,
+    "embedded_image_count": 15,
+    "texture_count": 15,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -271,8 +271,8 @@
       1.138
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/district_j/PROP_J_Bedding_Cart_Trolley.glb",
-    "size_bytes": 1052344,
-    "size_mb": 1.0,
+    "size_bytes": 1264616,
+    "size_mb": 1.21,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 676,
@@ -289,8 +289,8 @@
       "IJKL_PaperCream",
       "IJKL_AwningOrange"
     ],
-    "embedded_image_count": 6,
-    "texture_count": 6,
+    "embedded_image_count": 12,
+    "texture_count": 12,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -317,8 +317,8 @@
       1.865
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/district_j/PROP_J_S03_Linked_Shutters_Tins.glb",
-    "size_bytes": 1028748,
-    "size_mb": 0.98,
+    "size_bytes": 1245332,
+    "size_mb": 1.19,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 312,
@@ -335,8 +335,8 @@
       "IJKL_Brass",
       "IJKL_AwningOrange"
     ],
-    "embedded_image_count": 6,
-    "texture_count": 6,
+    "embedded_image_count": 12,
+    "texture_count": 12,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -363,8 +363,8 @@
       1.62
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/district_j/PROP_J_S04_Rain_Register_Rack.glb",
-    "size_bytes": 382884,
-    "size_mb": 0.37,
+    "size_bytes": 595152,
+    "size_mb": 0.57,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 96,
@@ -381,8 +381,8 @@
       "IJKL_BlueCable",
       "IJKL_DarkIron"
     ],
-    "embedded_image_count": 3,
-    "texture_count": 3,
+    "embedded_image_count": 9,
+    "texture_count": 9,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -453,8 +453,8 @@
       1.02
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/district_j/PROP_J_J1_Display_Loaf_Drawer.glb",
-    "size_bytes": 749112,
-    "size_mb": 0.71,
+    "size_bytes": 845456,
+    "size_mb": 0.81,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 176,
@@ -470,8 +470,8 @@
       "IJKL_Brass",
       "IJKL_CoachWood"
     ],
-    "embedded_image_count": 6,
-    "texture_count": 6,
+    "embedded_image_count": 9,
+    "texture_count": 9,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -490,12 +490,12 @@
     "bounds_min": [
       -0.71,
       -0.44,
-      0.022
+      0.0
     ],
     "bounds_max": [
       0.71,
       0.453,
-      1.113
+      1.09
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/district_j/PROP_J_J2_Bottle_Bin_Scorecard.glb",
     "size_bytes": 398624,
@@ -545,8 +545,8 @@
       5.14
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_J01_Baker_Flat.glb",
-    "size_bytes": 1764420,
-    "size_mb": 1.68,
+    "size_bytes": 1884660,
+    "size_mb": 1.8,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 2648,
@@ -566,8 +566,8 @@
       "IJKL_AwningOrange",
       "IJKL_Glass"
     ],
-    "embedded_image_count": 12,
-    "texture_count": 12,
+    "embedded_image_count": 15,
+    "texture_count": 15,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -594,8 +594,8 @@
       5.14
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_J02_Freezer_Mechanic.glb",
-    "size_bytes": 1301516,
-    "size_mb": 1.24,
+    "size_bytes": 1421756,
+    "size_mb": 1.36,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 2648,
@@ -614,8 +614,8 @@
       "IJKL_DarkIron",
       "IJKL_Glass"
     ],
-    "embedded_image_count": 9,
-    "texture_count": 9,
+    "embedded_image_count": 12,
+    "texture_count": 12,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -642,8 +642,8 @@
       5.14
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_J03_Bottle_Collector.glb",
-    "size_bytes": 1232948,
-    "size_mb": 1.18,
+    "size_bytes": 1353184,
+    "size_mb": 1.29,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 2648,
@@ -663,8 +663,8 @@
       "IJKL_SafetyGreen",
       "IJKL_Glass"
     ],
-    "embedded_image_count": 9,
-    "texture_count": 9,
+    "embedded_image_count": 12,
+    "texture_count": 12,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -691,8 +691,8 @@
       5.14
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_J04_Electrician_Village.glb",
-    "size_bytes": 1875404,
-    "size_mb": 1.79,
+    "size_bytes": 1995644,
+    "size_mb": 1.9,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 2648,
@@ -712,8 +712,8 @@
       "IJKL_AwningOrange",
       "IJKL_Glass"
     ],
-    "embedded_image_count": 12,
-    "texture_count": 12,
+    "embedded_image_count": 15,
+    "texture_count": 15,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -740,8 +740,8 @@
       5.14
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_J05_Market_Singer.glb",
-    "size_bytes": 1581844,
-    "size_mb": 1.51,
+    "size_bytes": 1702084,
+    "size_mb": 1.62,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 2648,
@@ -760,8 +760,8 @@
       "IJKL_AwningOrange",
       "IJKL_Glass"
     ],
-    "embedded_image_count": 9,
-    "texture_count": 9,
+    "embedded_image_count": 12,
+    "texture_count": 12,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -788,8 +788,8 @@
       5.14
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_J06_Produce_Sellers.glb",
-    "size_bytes": 1130804,
-    "size_mb": 1.08,
+    "size_bytes": 1251040,
+    "size_mb": 1.19,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 2648,
@@ -808,8 +808,8 @@
       "IJKL_DarkIron",
       "IJKL_Glass"
     ],
-    "embedded_image_count": 9,
-    "texture_count": 9,
+    "embedded_image_count": 12,
+    "texture_count": 12,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,

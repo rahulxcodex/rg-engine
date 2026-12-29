@@ -3,39 +3,40 @@
   "category": "equipment",
   "path": "blender/exports/phase15_ijkl_assets/equipment/IC46_Rain_Shell.glb",
   "dims_xyz_m": [
-    0.849,
-    0.228,
+    0.848,
+    0.232,
     0.72
   ],
   "bounds_min": [
-    -0.425,
+    -0.424,
     -0.13,
     0.0
   ],
   "bounds_max": [
-    0.425,
-    0.098,
+    0.424,
+    0.102,
     0.72
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC46_Rain_Shell.glb",
-  "size_bytes": 16448,
-  "size_mb": 0.02,
+  "size_bytes": 358816,
+  "size_mb": 0.34,
   "glb_magic": "glTF",
   "gltf_version": 2,
-  "total_tris": 188,
-  "total_verts": 408,
+  "total_tris": 508,
+  "total_verts": 1008,
   "mesh_count": 1,
   "node_count": 1,
   "node_names": [
     "IC46_Rain_Shell"
   ],
-  "material_count": 2,
+  "material_count": 3,
   "material_names": [
     "IJKL_TealShell",
-    "IJKL_DarkIron"
+    "IJKL_DarkIron",
+    "IJKL_Brass"
   ],
-  "embedded_image_count": 0,
-  "texture_count": 0,
+  "embedded_image_count": 9,
+  "texture_count": 9,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

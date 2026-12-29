@@ -10,16 +10,16 @@
   "bounds_min": [
     -8.8,
     -5.3,
-    0.013
+    0.0
   ],
   "bounds_max": [
     8.8,
     7.55,
-    4.012
+    4.0
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_l/BLDG_L2_Ferry_market.glb",
-  "size_bytes": 982044,
-  "size_mb": 0.94,
+  "size_bytes": 1102260,
+  "size_mb": 1.05,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 1836,
@@ -39,8 +39,8 @@
     "IJKL_WhiteRing",
     "IJKL_DecalL2"
   ],
-  "embedded_image_count": 10,
-  "texture_count": 10,
+  "embedded_image_count": 13,
+  "texture_count": 13,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

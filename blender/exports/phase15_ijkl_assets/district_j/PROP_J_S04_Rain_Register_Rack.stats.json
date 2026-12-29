@@ -18,8 +18,8 @@
     1.62
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_j/PROP_J_S04_Rain_Register_Rack.glb",
-  "size_bytes": 382884,
-  "size_mb": 0.37,
+  "size_bytes": 595152,
+  "size_mb": 0.57,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 96,
@@ -36,8 +36,8 @@
     "IJKL_BlueCable",
     "IJKL_DarkIron"
   ],
-  "embedded_image_count": 3,
-  "texture_count": 3,
+  "embedded_image_count": 9,
+  "texture_count": 9,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

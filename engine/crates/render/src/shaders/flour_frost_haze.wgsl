@@ -60,10 +60,11 @@ fn flour_frost_fragment(in: VertexOutput) -> @location(0) vec4f {
     let t = params.eye_time.w * max(params.params_vec.y, 0.1);
     let v = safe_normalize(params.eye_time.xyz - in.world_pos, vec3f(0.0, 0.0, 1.0));
     let n = safe_normalize(in.world_normal, vec3f(0.0, 0.0, 1.0));
-    let facing = smoothstep(0.05, 0.45, abs(dot(n, v)));
+    let soft = clamp(params.params_vec.w, 0.08, 0.45);
+    let facing = smoothstep(0.04, max(0.08, soft * 1.4), abs(dot(n, v)));
 
-    let edge_x = smoothstep(0.0, 0.22, in.uv.x) * (1.0 - smoothstep(0.78, 1.0, in.uv.x));
-    let edge_y = smoothstep(0.0, 0.25, in.uv.y) * (1.0 - smoothstep(0.75, 1.0, in.uv.y));
+    let edge_x = smoothstep(0.0, soft, in.uv.x) * (1.0 - smoothstep(1.0 - soft, 1.0, in.uv.x));
+    let edge_y = smoothstep(0.0, soft, in.uv.y) * (1.0 - smoothstep(1.0 - soft, 1.0, in.uv.y));
     let n1 = sin(in.uv.x * 7.5 + t * 0.8 + sin(in.uv.y * 5.2 - t * 0.5)) * 0.5 + 0.5;
     let n2 = cos(in.uv.y * 9.0 - t * 1.1 + in.uv.x * 3.4) * 0.5 + 0.5;
     let wisps = mix(n1, n2, 0.45);
@@ -72,7 +73,9 @@ fn flour_frost_fragment(in: VertexOutput) -> @location(0) vec4f {
         // Frost vapor retreating inward as S01 ice trays balance
         let retreat = clamp(params.params_vec.z, 0.0, 1.0);
         let dist = length(in.uv * 2.0 - vec2f(1.0, 1.0));
-        let ring = smoothstep(1.0 - retreat * 0.72, 0.25, dist);
+        let outer = max(0.28, 1.0 - retreat * 0.68);
+        let inner = min(0.25, outer - 0.03);
+        let ring = 1.0 - smoothstep(inner, outer, dist);
         let alpha = clamp(ring * wisps * params.tint_color.a * facing, 0.0, 1.0);
         return vec4f(params.tint_color.rgb, alpha);
     }

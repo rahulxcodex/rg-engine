@@ -18,8 +18,8 @@
     2.174
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_B07_Test_Wagon_Rig.glb",
-  "size_bytes": 729480,
-  "size_mb": 0.7,
+  "size_bytes": 849716,
+  "size_mb": 0.81,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 1412,
@@ -37,8 +37,8 @@
     "IJKL_RailRed",
     "IJKL_OchreRope"
   ],
-  "embedded_image_count": 6,
-  "texture_count": 6,
+  "embedded_image_count": 9,
+  "texture_count": 9,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

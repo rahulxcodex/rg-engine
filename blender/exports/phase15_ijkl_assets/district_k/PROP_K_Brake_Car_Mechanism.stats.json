@@ -18,8 +18,8 @@
     1.632
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_Brake_Car_Mechanism.glb",
-  "size_bytes": 715284,
-  "size_mb": 0.68,
+  "size_bytes": 931868,
+  "size_mb": 0.89,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 1036,
@@ -36,8 +36,8 @@
     "IJKL_RailRed",
     "IJKL_GalvSteel"
   ],
-  "embedded_image_count": 6,
-  "texture_count": 6,
+  "embedded_image_count": 12,
+  "texture_count": 12,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

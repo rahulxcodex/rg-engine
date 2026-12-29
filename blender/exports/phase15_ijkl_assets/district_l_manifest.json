@@ -19,8 +19,8 @@
       5.889
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/district_l/BLDG_L1_Boathouse.glb",
-    "size_bytes": 1194520,
-    "size_mb": 1.14,
+    "size_bytes": 1314760,
+    "size_mb": 1.25,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 1256,
@@ -41,8 +41,8 @@
       "IJKL_WhiteRing",
       "IJKL_DecalL1"
     ],
-    "embedded_image_count": 13,
-    "texture_count": 13,
+    "embedded_image_count": 16,
+    "texture_count": 16,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -61,16 +61,16 @@
     "bounds_min": [
       -8.8,
       -5.3,
-      0.013
+      0.0
     ],
     "bounds_max": [
       8.8,
       7.55,
-      4.012
+      4.0
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/district_l/BLDG_L2_Ferry_market.glb",
-    "size_bytes": 982044,
-    "size_mb": 0.94,
+    "size_bytes": 1102260,
+    "size_mb": 1.05,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 1836,
@@ -90,8 +90,8 @@
       "IJKL_WhiteRing",
       "IJKL_DecalL2"
     ],
-    "embedded_image_count": 10,
-    "texture_count": 10,
+    "embedded_image_count": 13,
+    "texture_count": 13,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -105,21 +105,21 @@
     "dims_xyz_m": [
       14.6,
       8.8,
-      7.993
+      7.992
     ],
     "bounds_min": [
       -7.3,
       -4.4,
-      0.013
+      0.0
     ],
     "bounds_max": [
       7.3,
       4.4,
-      8.005
+      7.992
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/district_l/BLDG_L3_Grounded_boat.glb",
-    "size_bytes": 628084,
-    "size_mb": 0.6,
+    "size_bytes": 844620,
+    "size_mb": 0.81,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 876,
@@ -139,8 +139,8 @@
       "IJKL_Glass",
       "IJKL_DecalL3"
     ],
-    "embedded_image_count": 7,
-    "texture_count": 7,
+    "embedded_image_count": 13,
+    "texture_count": 13,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -159,16 +159,16 @@
     "bounds_min": [
       -7.2,
       -4.9,
-      0.013
+      0.0
     ],
     "bounds_max": [
       7.2,
       4.9,
-      6.352
+      6.34
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/district_l/BLDG_L4_Eel_lock.glb",
-    "size_bytes": 807000,
-    "size_mb": 0.77,
+    "size_bytes": 1023540,
+    "size_mb": 0.98,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 984,
@@ -189,8 +189,8 @@
       "IJKL_Brass",
       "IJKL_DecalL4"
     ],
-    "embedded_image_count": 10,
-    "texture_count": 10,
+    "embedded_image_count": 16,
+    "texture_count": 16,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -217,8 +217,8 @@
       3.829
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/district_l/BLDG_L5_Bait_shop.glb",
-    "size_bytes": 1236156,
-    "size_mb": 1.18,
+    "size_bytes": 1356396,
+    "size_mb": 1.29,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 2084,
@@ -236,8 +236,8 @@
       "IJKL_DarkIron",
       "IJKL_PontoonYellow"
     ],
-    "embedded_image_count": 12,
-    "texture_count": 12,
+    "embedded_image_count": 15,
+    "texture_count": 15,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -264,8 +264,8 @@
       1.662
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/district_l/PROP_L_B02_NetMother_Arena_Rig.glb",
-    "size_bytes": 303132,
-    "size_mb": 0.29,
+    "size_bytes": 423364,
+    "size_mb": 0.4,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 1336,
@@ -283,8 +283,8 @@
       "IJKL_OchreRope",
       "IJKL_WaxRed"
     ],
-    "embedded_image_count": 3,
-    "texture_count": 3,
+    "embedded_image_count": 6,
+    "texture_count": 6,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -311,8 +311,8 @@
       5.6
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/district_l/PROP_L_B10_WaxKeeper_Deck_Rig.glb",
-    "size_bytes": 568964,
-    "size_mb": 0.54,
+    "size_bytes": 689196,
+    "size_mb": 0.66,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 156,
@@ -329,8 +329,8 @@
       "IJKL_WaxRed",
       "IJKL_TugHull"
     ],
-    "embedded_image_count": 6,
-    "texture_count": 6,
+    "embedded_image_count": 9,
+    "texture_count": 9,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -357,8 +357,8 @@
       2.0
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/district_l/PROP_L_S07_Eel_Net_Scale.glb",
-    "size_bytes": 45864,
-    "size_mb": 0.04,
+    "size_bytes": 262516,
+    "size_mb": 0.25,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 676,
@@ -374,8 +374,8 @@
       "IJKL_Brass",
       "IJKL_OchreRope"
     ],
-    "embedded_image_count": 0,
-    "texture_count": 0,
+    "embedded_image_count": 6,
+    "texture_count": 6,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -402,8 +402,8 @@
       0.152
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/district_l/PROP_L_S08_Wax_Witness_Seal.glb",
-    "size_bytes": 19688,
-    "size_mb": 0.02,
+    "size_bytes": 208144,
+    "size_mb": 0.2,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 280,
@@ -419,8 +419,8 @@
       "IJKL_Brass",
       "IJKL_PaperCream"
     ],
-    "embedded_image_count": 0,
-    "texture_count": 0,
+    "embedded_image_count": 6,
+    "texture_count": 6,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -439,16 +439,16 @@
     "bounds_min": [
       -0.575,
       -0.34,
-      0.013
+      0.0
     ],
     "bounds_max": [
       0.575,
       0.45,
-      1.383
+      1.37
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/district_l/PROP_L_R03_Compass_Drawer_Locker.glb",
-    "size_bytes": 298052,
-    "size_mb": 0.28,
+    "size_bytes": 514588,
+    "size_mb": 0.49,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 196,
@@ -466,8 +466,8 @@
       "IJKL_Brass",
       "IJKL_DarkIron"
     ],
-    "embedded_image_count": 4,
-    "texture_count": 4,
+    "embedded_image_count": 10,
+    "texture_count": 10,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -494,8 +494,8 @@
       2.28
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/district_l/PROP_L_L4_Tide_Clock_Dial.glb",
-    "size_bytes": 229556,
-    "size_mb": 0.22,
+    "size_bytes": 446132,
+    "size_mb": 0.43,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 248,
@@ -511,8 +511,8 @@
       "IJKL_PontoonYellow",
       "IJKL_Brass"
     ],
-    "embedded_image_count": 3,
-    "texture_count": 3,
+    "embedded_image_count": 9,
+    "texture_count": 9,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -539,8 +539,8 @@
       1.3
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/district_l/PROP_L_L2_Float_Test_Gates.glb",
-    "size_bytes": 227316,
-    "size_mb": 0.22,
+    "size_bytes": 347548,
+    "size_mb": 0.33,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 204,
@@ -558,8 +558,8 @@
       "IJKL_DarkIron",
       "IJKL_WaxRed"
     ],
-    "embedded_image_count": 3,
-    "texture_count": 3,
+    "embedded_image_count": 6,
+    "texture_count": 6,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -586,8 +586,8 @@
       6.474
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/district_l/PROP_L_L4_H1_Raised_Bridge.glb",
-    "size_bytes": 683992,
-    "size_mb": 0.65,
+    "size_bytes": 804228,
+    "size_mb": 0.77,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 1124,
@@ -604,8 +604,8 @@
       "IJKL_AsphaltWet",
       "IJKL_PontoonYellow"
     ],
-    "embedded_image_count": 6,
-    "texture_count": 6,
+    "embedded_image_count": 9,
+    "texture_count": 9,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -632,8 +632,8 @@
       5.14
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_L01_Dock_Witness.glb",
-    "size_bytes": 1099932,
-    "size_mb": 1.05,
+    "size_bytes": 1220172,
+    "size_mb": 1.16,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 2748,
@@ -653,8 +653,8 @@
       "IJKL_WaxRed",
       "IJKL_Glass"
     ],
-    "embedded_image_count": 9,
-    "texture_count": 9,
+    "embedded_image_count": 12,
+    "texture_count": 12,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -681,8 +681,8 @@
       5.14
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_L02_Net_Mender.glb",
-    "size_bytes": 1060948,
-    "size_mb": 1.01,
+    "size_bytes": 1181184,
+    "size_mb": 1.13,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 2748,
@@ -701,8 +701,8 @@
       "IJKL_PontoonYellow",
       "IJKL_Glass"
     ],
-    "embedded_image_count": 9,
-    "texture_count": 9,
+    "embedded_image_count": 12,
+    "texture_count": 12,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -729,8 +729,8 @@
       5.14
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_L03_Ship_Cook.glb",
-    "size_bytes": 1135444,
-    "size_mb": 1.08,
+    "size_bytes": 1255680,
+    "size_mb": 1.2,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 2748,
@@ -750,8 +750,8 @@
       "IJKL_WhiteRing",
       "IJKL_Glass"
     ],
-    "embedded_image_count": 9,
-    "texture_count": 9,
+    "embedded_image_count": 12,
+    "texture_count": 12,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -778,8 +778,8 @@
       5.14
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_L04_Lock_Assistant.glb",
-    "size_bytes": 1310116,
-    "size_mb": 1.25,
+    "size_bytes": 1430356,
+    "size_mb": 1.36,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 2748,
@@ -799,8 +799,8 @@
       "IJKL_PontoonYellow",
       "IJKL_Glass"
     ],
-    "embedded_image_count": 12,
-    "texture_count": 12,
+    "embedded_image_count": 15,
+    "texture_count": 15,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -827,8 +827,8 @@
       5.14
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_L05_Flood_Evacuees.glb",
-    "size_bytes": 850780,
-    "size_mb": 0.81,
+    "size_bytes": 971008,
+    "size_mb": 0.93,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 2748,
@@ -847,8 +847,8 @@
       "IJKL_BlueCable",
       "IJKL_Glass"
     ],
-    "embedded_image_count": 6,
-    "texture_count": 6,
+    "embedded_image_count": 9,
+    "texture_count": 9,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -875,8 +875,8 @@
       5.14
     ],
     "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_L06_Lantern_Maker.glb",
-    "size_bytes": 1135608,
-    "size_mb": 1.08,
+    "size_bytes": 1255844,
+    "size_mb": 1.2,
     "glb_magic": "glTF",
     "gltf_version": 2,
     "total_tris": 2748,
@@ -896,8 +896,8 @@
       "IJKL_EmitAmber",
       "IJKL_Glass"
     ],
-    "embedded_image_count": 9,
-    "texture_count": 9,
+    "embedded_image_count": 12,
+    "texture_count": 12,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,

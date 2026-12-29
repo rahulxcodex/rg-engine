@@ -4,26 +4,26 @@
   "path": "blender/exports/phase15_ijkl_assets/equipment/IC19_Dock_Hook.glb",
   "dims_xyz_m": [
     0.196,
-    0.168,
-    1.454
+    0.172,
+    1.456
   ],
   "bounds_min": [
     -0.05,
-    -0.084,
+    -0.086,
     0.0
   ],
   "bounds_max": [
     0.146,
-    0.084,
-    1.454
+    0.086,
+    1.456
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC19_Dock_Hook.glb",
-  "size_bytes": 386612,
-  "size_mb": 0.37,
+  "size_bytes": 520040,
+  "size_mb": 0.5,
   "glb_magic": "glTF",
   "gltf_version": 2,
-  "total_tris": 344,
-  "total_verts": 612,
+  "total_tris": 516,
+  "total_verts": 992,
   "mesh_count": 1,
   "node_count": 1,
   "node_names": [
@@ -35,8 +35,8 @@
     "IJKL_CoachWood",
     "IJKL_WhiteRing"
   ],
-  "embedded_image_count": 3,
-  "texture_count": 3,
+  "embedded_image_count": 6,
+  "texture_count": 6,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

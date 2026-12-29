@@ -3,39 +3,40 @@
   "category": "equipment",
   "path": "blender/exports/phase15_ijkl_assets/equipment/IC21_Cloth_Roll.glb",
   "dims_xyz_m": [
-    0.36,
-    0.205,
-    0.148
+    0.37,
+    0.213,
+    0.168
   ],
   "bounds_min": [
-    -0.18,
-    -0.075,
+    -0.185,
+    -0.083,
     0.0
   ],
   "bounds_max": [
-    0.18,
+    0.185,
     0.13,
-    0.148
+    0.168
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC21_Cloth_Roll.glb",
-  "size_bytes": 9080,
-  "size_mb": 0.01,
+  "size_bytes": 228356,
+  "size_mb": 0.22,
   "glb_magic": "glTF",
   "gltf_version": 2,
-  "total_tris": 116,
-  "total_verts": 192,
+  "total_tris": 612,
+  "total_verts": 1032,
   "mesh_count": 1,
   "node_count": 1,
   "node_names": [
     "IC21_Cloth_Roll"
   ],
-  "material_count": 2,
+  "material_count": 3,
   "material_names": [
     "IJKL_BlueCable",
-    "IJKL_PaperCream"
+    "IJKL_PaperCream",
+    "IJKL_Brass"
   ],
-  "embedded_image_count": 0,
-  "texture_count": 0,
+  "embedded_image_count": 6,
+  "texture_count": 6,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

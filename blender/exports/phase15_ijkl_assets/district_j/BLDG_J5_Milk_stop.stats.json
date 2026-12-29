@@ -18,8 +18,8 @@
     3.829
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_j/BLDG_J5_Milk_stop.glb",
-  "size_bytes": 1698816,
-  "size_mb": 1.62,
+  "size_bytes": 1819056,
+  "size_mb": 1.73,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 2124,
@@ -39,8 +39,8 @@
     "IJKL_AwningOrange",
     "IJKL_WhiteRing"
   ],
-  "embedded_image_count": 12,
-  "texture_count": 12,
+  "embedded_image_count": 15,
+  "texture_count": 15,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

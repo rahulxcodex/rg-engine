@@ -10,16 +10,16 @@
   "bounds_min": [
     -0.68,
     -0.225,
-    0.013
+    0.0
   ],
   "bounds_max": [
     0.68,
     0.271,
-    1.693
+    1.68
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_i/PROP_I_Paper_Helicopter_Board.glb",
-  "size_bytes": 384128,
-  "size_mb": 0.37,
+  "size_bytes": 596372,
+  "size_mb": 0.57,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 128,
@@ -37,8 +37,8 @@
     "IJKL_CoachWood",
     "IJKL_DecalI2Board"
   ],
-  "embedded_image_count": 4,
-  "texture_count": 4,
+  "embedded_image_count": 10,
+  "texture_count": 10,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

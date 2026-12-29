@@ -18,8 +18,8 @@
     5.861
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_Washout_Bridge_Vista.glb",
-  "size_bytes": 298700,
-  "size_mb": 0.28,
+  "size_bytes": 418932,
+  "size_mb": 0.4,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 364,
@@ -35,8 +35,8 @@
     "IJKL_DarkIron",
     "IJKL_RailRed"
   ],
-  "embedded_image_count": 3,
-  "texture_count": 3,
+  "embedded_image_count": 6,
+  "texture_count": 6,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

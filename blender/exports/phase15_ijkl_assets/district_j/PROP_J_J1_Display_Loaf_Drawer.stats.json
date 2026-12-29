@@ -18,8 +18,8 @@
     1.02
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_j/PROP_J_J1_Display_Loaf_Drawer.glb",
-  "size_bytes": 749112,
-  "size_mb": 0.71,
+  "size_bytes": 845456,
+  "size_mb": 0.81,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 176,
@@ -35,8 +35,8 @@
     "IJKL_Brass",
     "IJKL_CoachWood"
   ],
-  "embedded_image_count": 6,
-  "texture_count": 6,
+  "embedded_image_count": 9,
+  "texture_count": 9,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

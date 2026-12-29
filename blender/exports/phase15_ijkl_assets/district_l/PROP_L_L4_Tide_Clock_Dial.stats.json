@@ -18,8 +18,8 @@
     2.28
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_l/PROP_L_L4_Tide_Clock_Dial.glb",
-  "size_bytes": 229556,
-  "size_mb": 0.22,
+  "size_bytes": 446132,
+  "size_mb": 0.43,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 248,
@@ -35,8 +35,8 @@
     "IJKL_PontoonYellow",
     "IJKL_Brass"
   ],
-  "embedded_image_count": 3,
-  "texture_count": 3,
+  "embedded_image_count": 9,
+  "texture_count": 9,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

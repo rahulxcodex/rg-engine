@@ -67,12 +67,16 @@ fn rain_ink_fragment(in: VertexOutput) -> @location(0) vec4f {
         return vec4f(rgb, 1.0);
     }
 
-    // Mode 0: Wet bleeding ink + warm vent backlight translucency
-    let streak = sin(in.uv.x * 28.0 + sin(in.uv.y * 6.0) * 1.4) * 0.5 + 0.5;
+    // Mode 0: Wet bleeding ink + warm vent backlight translucency + wet paper sheen
+    let t = params.eye_time.w;
+    let n = safe_normalize(in.world_normal, vec3f(0.0, 0.0, 1.0));
+    let v = safe_normalize(params.eye_time.xyz - in.world_pos, vec3f(0.0, 0.0, 1.0));
+    let sheen = pow(max(1.0 - abs(dot(n, v)), 1e-4), 3.0) * wet * 0.22;
+    let streak = sin(in.uv.x * 28.0 + sin(in.uv.y * 6.0 + t * 0.35 * wet) * 1.4) * 0.5 + 0.5;
     let drip = smoothstep(0.1, 0.9, in.uv.y + bleed * 0.45 * streak) * wet;
     let ink_mask = clamp((1.0 - rows) * (0.65 - bleed * 0.25) + drip * 0.35, 0.0, 1.0);
     let backlit = params.paper_color.rgb * (1.0 + params.state.z * wet * 0.42);
-    let rgb = mix(backlit, params.ink_color.rgb, ink_mask);
+    let rgb = mix(backlit, params.ink_color.rgb, ink_mask) + vec3f(sheen);
     let alpha = mix(1.0, params.paper_color.a, wet * 0.55);
     return vec4f(rgb, clamp(alpha, 0.35, 1.0));
 }

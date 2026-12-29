@@ -18,26 +18,27 @@
     0.31
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC24_Battery_Cell.glb",
-  "size_bytes": 16988,
-  "size_mb": 0.02,
+  "size_bytes": 441184,
+  "size_mb": 0.42,
   "glb_magic": "glTF",
   "gltf_version": 2,
-  "total_tris": 192,
-  "total_verts": 360,
+  "total_tris": 468,
+  "total_verts": 912,
   "mesh_count": 1,
   "node_count": 1,
   "node_names": [
     "IC24_Battery_Cell"
   ],
-  "material_count": 4,
+  "material_count": 5,
   "material_names": [
     "IJKL_DarkIron",
     "IJKL_PaperCream",
     "IJKL_Copper",
-    "IJKL_EmitAmber"
+    "IJKL_EmitAmber",
+    "IJKL_Brass"
   ],
-  "embedded_image_count": 0,
-  "texture_count": 0,
+  "embedded_image_count": 12,
+  "texture_count": 12,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

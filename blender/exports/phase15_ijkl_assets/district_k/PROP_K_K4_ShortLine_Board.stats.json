@@ -18,8 +18,8 @@
     0.189
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_K4_ShortLine_Board.glb",
-  "size_bytes": 744204,
-  "size_mb": 0.71,
+  "size_bytes": 960780,
+  "size_mb": 0.92,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 1736,
@@ -36,8 +36,8 @@
     "IJKL_Brass",
     "IJKL_RailRed"
   ],
-  "embedded_image_count": 6,
-  "texture_count": 6,
+  "embedded_image_count": 12,
+  "texture_count": 12,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

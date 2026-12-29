@@ -18,8 +18,8 @@
     5.14
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_K02_Ticket_Inspector.glb",
-  "size_bytes": 835564,
-  "size_mb": 0.8,
+  "size_bytes": 955796,
+  "size_mb": 0.91,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 2648,
@@ -37,8 +37,8 @@
     "IJKL_RailRed",
     "IJKL_Glass"
   ],
-  "embedded_image_count": 6,
-  "texture_count": 6,
+  "embedded_image_count": 9,
+  "texture_count": 9,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

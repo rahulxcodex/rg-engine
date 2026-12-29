@@ -18,8 +18,8 @@
     6.474
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_l/PROP_L_L4_H1_Raised_Bridge.glb",
-  "size_bytes": 683992,
-  "size_mb": 0.65,
+  "size_bytes": 804228,
+  "size_mb": 0.77,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 1124,
@@ -36,8 +36,8 @@
     "IJKL_AsphaltWet",
     "IJKL_PontoonYellow"
   ],
-  "embedded_image_count": 6,
-  "texture_count": 6,
+  "embedded_image_count": 9,
+  "texture_count": 9,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,
