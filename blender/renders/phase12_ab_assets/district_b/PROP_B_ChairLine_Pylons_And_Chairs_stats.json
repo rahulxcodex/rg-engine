@@ -2,12 +2,12 @@
   "asset_id": "PROP_B_ChairLine_Pylons_And_Chairs",
   "category": "district_b",
   "file_path": "blender/exports/phase12_ab_assets/district_b/PROP_B_ChairLine_Pylons_And_Chairs.glb",
-  "size_bytes": 13886472,
-  "size_mb": 13.24,
+  "size_bytes": 5150856,
+  "size_mb": 4.91,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 6440,
-  "total_verts": 7152,
+  "total_verts": 8832,
   "mesh_count": 3,
   "node_count": 3,
   "node_names": [
@@ -50,5 +50,5 @@
     "zero_area_faces": 0,
     "unapplied_scale_objects": []
   },
-  "blender_version": "4.0.2"
+  "blender_version": "4.3.2"
 }

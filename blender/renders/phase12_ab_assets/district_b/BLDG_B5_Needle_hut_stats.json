@@ -2,12 +2,12 @@
   "asset_id": "BLDG_B5_Needle_hut",
   "category": "district_b",
   "file_path": "blender/exports/phase12_ab_assets/district_b/BLDG_B5_Needle_hut.glb",
-  "size_bytes": 17368736,
-  "size_mb": 16.56,
+  "size_bytes": 7081868,
+  "size_mb": 6.75,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 1880,
-  "total_verts": 2140,
+  "total_verts": 2356,
   "mesh_count": 2,
   "node_count": 2,
   "node_names": [
@@ -51,5 +51,5 @@
     "zero_area_faces": 0,
     "unapplied_scale_objects": []
   },
-  "blender_version": "4.0.2"
+  "blender_version": "4.3.2"
 }

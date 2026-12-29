@@ -708,8 +708,8 @@ def _compute_bounds(objs: Sequence[bpy.types.Object]) -> Tuple[Vector, Vector]:
     for o in objs:
         if o.type != "MESH":
             continue
-        for c in o.bound_box:
-            wc = o.matrix_world @ Vector(c)
+        for c in o.data.vertices:
+            wc = o.matrix_world @ c.co
             mn.x, mn.y, mn.z = min(mn.x, wc.x), min(mn.y, wc.y), min(mn.z, wc.z)
             mx.x, mx.y, mx.z = max(mx.x, wc.x), max(mx.y, wc.y), max(mx.z, wc.z)
     if mn.x > mx.x:
@@ -829,12 +829,21 @@ def export_audit_package(
     bpy.ops.object.select_all(action="DESELECT")
     for o in objs:
         o.select_set(True)
-    if objs:
+    if objs and not any(o.type == "ARMATURE" for o in objs):
         bpy.context.view_layer.objects.active = objs[0]
         bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     for o in objs:
         if o.type == "MESH" and len(o.data.uv_layers) == 0 and len(o.data.polygons) > 0:
             box_uv(o.data, scale=0.5)
+
+    # Limit decoded GPU footprint, including imported packed ART10 textures.
+    for image in {n.image for o in objs if o.type == "MESH"
+                  for m in o.data.materials if m and m.use_nodes
+                  for n in m.node_tree.nodes if n.type == "TEX_IMAGE" and n.image}:
+        w, h = image.size
+        if max(w, h) > 1024:
+            ratio = 1024 / max(w, h)
+            image.scale(max(1, round(w * ratio)), max(1, round(h * ratio)))
 
     # 1. Export GLB
     glb_path = out_dir_exp / f"{asset_id}.glb"
@@ -847,8 +856,12 @@ def export_audit_package(
         export_texcoords=True,
         export_normals=True,
         export_materials="EXPORT",
-        export_image_format="AUTO",
+        export_image_format="JPEG",
+        export_jpeg_quality=92,
     )
+
+    from blender.pipeline.glb_budget import limit_textures
+    limit_textures(glb_path)
 
     if save_blend_master:
         bpy.ops.wm.save_as_mainfile(filepath=str(out_dir_mst / f"{asset_id}.blend"), compress=True)
@@ -870,6 +883,10 @@ def export_audit_package(
     }
     stats_path = out_dir_ren / f"{asset_id}_stats.json"
     stats_path.write_text(json.dumps(stats, indent=2), encoding="utf-8")
+
+    import os
+    if os.getenv("RG_SKIP_SHEETS") == "1":
+        return
 
     # 3. Render 4-angle contact sheet (Ubuntu apt Blender 4.0.2 lacks OIDN enum)
     center = (mn + mx) * 0.5

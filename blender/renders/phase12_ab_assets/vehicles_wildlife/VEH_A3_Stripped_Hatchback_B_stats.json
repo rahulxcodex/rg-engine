@@ -2,12 +2,12 @@
   "asset_id": "VEH_A3_Stripped_Hatchback_B",
   "category": "vehicles_wildlife",
   "file_path": "blender/exports/phase12_ab_assets/vehicles_wildlife/VEH_A3_Stripped_Hatchback_B.glb",
-  "size_bytes": 61233336,
-  "size_mb": 58.4,
+  "size_bytes": 9958856,
+  "size_mb": 9.5,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 137676,
-  "total_verts": 124463,
+  "total_verts": 126658,
   "mesh_count": 17,
   "node_count": 17,
   "node_names": [
@@ -62,24 +62,24 @@
   "has_uv": true,
   "has_normals": true,
   "bbox_min_m": [
-    -0.951,
+    -0.929,
     -2.181,
-    -1.0
+    0.0
   ],
   "bbox_max_m": [
-    0.951,
+    0.929,
     2.165,
-    2.806
+    1.808
   ],
   "dimensions_m": [
-    1.902,
+    1.859,
     4.346,
-    3.806
+    1.808
   ],
   "topology": {
     "non_manifold_edges": 88726,
     "zero_area_faces": 0,
     "unapplied_scale_objects": []
   },
-  "blender_version": "4.0.2"
+  "blender_version": "4.3.2"
 }

@@ -8,18 +8,18 @@
 use second_bell::systems::terrain::anchor_elevation;
 use second_bell::valley::atlas::{landmark, outpost};
 use second_bell::valley::districts_ab::{
-    cell_of_m, AssetReadiness, LaneClass, DECISION_SPACING_MAX_M, DECISION_SPACING_MIN_M,
-    INFECTED_RULES, MAX_ACTIVE_INFECTED,
+    AssetReadiness, DECISION_SPACING_MAX_M, DECISION_SPACING_MIN_M, INFECTED_RULES, LaneClass,
+    MAX_ACTIVE_INFECTED, cell_of_m,
 };
 use second_bell::valley::districts_cde::{
+    B05_FLOAT_COUNT, B05_FLOAT_HP, B05_WHISTLE_TELEGRAPH_S, B08_CROWD_GROUP_SIZE, B08_CROWD_GROUPS,
+    B08_REVERSAL_WARNING_S, B09_CLASP_COUNT, B09_CLASP_HP, B09_POUNCE_WINDUP_S, C3_POOL_DRAINED_M,
+    C3_POOL_FULL_M, C3PoolState, C4_BASKET_DEPTH_M, C4_BASKET_FOOTPRINT_PAIRS, C4_BASKET_WIDTH_M,
+    CDE_DECISION_CADENCE, CDE_ENCOUNTERS, CDE_EQUIPMENT, CDE_HOMES, CDE_PA_CHAINS, CDE_PLACEMENTS,
+    CDE_ROUTES, CDE_SEPARATED_CROSSINGS, CDE_VEHICLES, ChairChoice, D_ARRIVAL_HUT_LAMPS,
+    E2_E3_CRADLE_ROUTE, LAKE_VELA_SURFACE_M, M37_PASSENGERS_ALLOWED_ON_TEST_CAR,
     departures_reversible, e3_encounter_suppressed, export_cde_layout, inside_lake_vela_exclusion,
-    m39_saye_interrupts, C3PoolState, ChairChoice, B05_FLOAT_COUNT, B05_FLOAT_HP,
-    B05_WHISTLE_TELEGRAPH_S, B08_CROWD_GROUPS, B08_CROWD_GROUP_SIZE, B08_REVERSAL_WARNING_S,
-    B09_CLASP_COUNT, B09_CLASP_HP, B09_POUNCE_WINDUP_S, C3_POOL_DRAINED_M, C3_POOL_FULL_M,
-    C4_BASKET_DEPTH_M, C4_BASKET_FOOTPRINT_PAIRS, C4_BASKET_WIDTH_M, CDE_DECISION_CADENCE,
-    CDE_ENCOUNTERS, CDE_EQUIPMENT, CDE_HOMES, CDE_PA_CHAINS, CDE_PLACEMENTS, CDE_ROUTES,
-    CDE_SEPARATED_CROSSINGS, CDE_VEHICLES, D_ARRIVAL_HUT_LAMPS, E2_E3_CRADLE_ROUTE,
-    LAKE_VELA_SURFACE_M, M37_PASSENGERS_ALLOWED_ON_TEST_CAR,
+    m39_saye_interrupts,
 };
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -310,7 +310,7 @@ fn cde_pool_lake_separation_bosses_and_mission_gates() {
     // C4 basket specs & M37 ballast-only rule
     assert_eq!((C4_BASKET_WIDTH_M, C4_BASKET_DEPTH_M), (3.6, 2.4));
     assert_eq!(C4_BASKET_FOOTPRINT_PAIRS, 8);
-    assert!(!M37_PASSENGERS_ALLOWED_ON_TEST_CAR);
+    const _: () = assert!(!M37_PASSENGERS_ALLOWED_ON_TEST_CAR);
 
     // D / B08 Choir & arrival hut & M38/M39/M40B reversibility
     assert_eq!(B08_REVERSAL_WARNING_S, 2.0);
@@ -395,9 +395,11 @@ fn cde_vehicles_equipment_glbs_and_json_export() {
         ("IC59", "blender/exports/phase03/P3_TraumaPad.glb"),
         ("IC15", "blender/exports/art17_rescue_bow_rigged.glb"),
     ] {
-        assert!(CDE_EQUIPMENT
-            .iter()
-            .any(|e| e.code == code && e.readiness == AssetReadiness::RealGlbOnDisk));
+        assert!(
+            CDE_EQUIPMENT
+                .iter()
+                .any(|e| e.code == code && e.readiness == AssetReadiness::RealGlbOnDisk)
+        );
         let full = repo_root.join(rel);
         let bytes = std::fs::read(&full)
             .unwrap_or_else(|e| panic!("missing equip GLB {}: {}", full.display(), e));

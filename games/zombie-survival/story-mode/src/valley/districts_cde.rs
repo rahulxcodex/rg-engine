@@ -181,8 +181,7 @@ pub const CDE_HOMES: [CdeHomeSpec; 18] = [
         condition: "Authored",
         in_lake_exclusion: true,
         raised_or_flooded_foundation: true,
-        dry_upper_connection:
-            "Upper timber walkway stitched to C2 infirmary terrace above 152 m lake datum",
+        dry_upper_connection: "Upper timber walkway stitched to C2 infirmary terrace above 152 m lake datum",
         asset_status: AssetReadiness::CatalogGenericFallback,
     },
     CdeHomeSpec {
@@ -210,8 +209,7 @@ pub const CDE_HOMES: [CdeHomeSpec; 18] = [
         condition: "Adapted",
         in_lake_exclusion: true,
         raised_or_flooded_foundation: true,
-        dry_upper_connection:
-            "Raised pilings with dry balcony bridge north to C3 hotel upper floor",
+        dry_upper_connection: "Raised pilings with dry balcony bridge north to C3 hotel upper floor",
         asset_status: AssetReadiness::CatalogGenericFallback,
     },
     CdeHomeSpec {
@@ -253,8 +251,7 @@ pub const CDE_HOMES: [CdeHomeSpec; 18] = [
         condition: "Damaged",
         in_lake_exclusion: true,
         raised_or_flooded_foundation: true,
-        dry_upper_connection:
-            "Flooded lower stone plinth with dry catwalk north-west to C3 pool rim",
+        dry_upper_connection: "Flooded lower stone plinth with dry catwalk north-west to C3 pool rim",
         asset_status: AssetReadiness::CatalogGenericFallback,
     },
     // District D · Spill Crown (Keeper cabin)
@@ -1460,8 +1457,7 @@ pub const CDE_ROUTES: [AuthoredRoute; 28] = [
         unlock_mission: 18,
         bidirectional: true,
         deliberate_vista: false,
-        note:
-            "Outer south-west quarry bench bypassing E1 to reach E4 sump shaft with ZERO crossings.",
+        note: "Outer south-west quarry bench bypassing E1 to reach E4 sump shaft with ZERO crossings.",
     },
     AuthoredRoute {
         id: "E4_E1_PumpWalk",

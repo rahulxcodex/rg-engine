@@ -2,12 +2,12 @@
   "asset_id": "BLDG_B1_Chair_station",
   "category": "district_b",
   "file_path": "blender/exports/phase12_ab_assets/district_b/BLDG_B1_Chair_station.glb",
-  "size_bytes": 31459808,
-  "size_mb": 30.0,
+  "size_bytes": 11911884,
+  "size_mb": 11.36,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 9484,
-  "total_verts": 11304,
+  "total_verts": 13208,
   "mesh_count": 6,
   "node_count": 6,
   "node_names": [
@@ -60,5 +60,5 @@
     "zero_area_faces": 0,
     "unapplied_scale_objects": []
   },
-  "blender_version": "4.0.2"
+  "blender_version": "4.3.2"
 }

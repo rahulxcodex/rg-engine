@@ -2,12 +2,12 @@
   "asset_id": "BLDG_A1_Extractor_stairs",
   "category": "district_a",
   "file_path": "blender/exports/phase12_ab_assets/district_a/BLDG_A1_Extractor_stairs.glb",
-  "size_bytes": 33564032,
-  "size_mb": 32.01,
+  "size_bytes": 11271908,
+  "size_mb": 10.75,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 13368,
-  "total_verts": 15402,
+  "total_verts": 18316,
   "mesh_count": 4,
   "node_count": 4,
   "node_names": [
@@ -32,7 +32,7 @@
     "AB_Sign_a1_extractor",
     "AB_Sign_return_arrow"
   ],
-  "embedded_image_count": 35,
+  "embedded_image_count": 32,
   "texture_count": 35,
   "has_uv": true,
   "has_normals": true,
@@ -56,5 +56,5 @@
     "zero_area_faces": 0,
     "unapplied_scale_objects": []
   },
-  "blender_version": "4.0.2"
+  "blender_version": "4.3.2"
 }

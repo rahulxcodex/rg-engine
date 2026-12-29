@@ -2,12 +2,12 @@
   "asset_id": "HOME_A01_Seamstress",
   "category": "homes",
   "file_path": "blender/exports/phase12_ab_assets/homes/HOME_A01_Seamstress.glb",
-  "size_bytes": 30748056,
-  "size_mb": 29.32,
+  "size_bytes": 11882024,
+  "size_mb": 11.33,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 6280,
-  "total_verts": 7330,
+  "total_verts": 8610,
   "mesh_count": 2,
   "node_count": 2,
   "node_names": [
@@ -55,5 +55,5 @@
     "zero_area_faces": 0,
     "unapplied_scale_objects": []
   },
-  "blender_version": "4.0.2"
+  "blender_version": "4.3.2"
 }

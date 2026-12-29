@@ -2,12 +2,12 @@
   "asset_id": "BLDG_B4_Firebreak",
   "category": "district_b",
   "file_path": "blender/exports/phase12_ab_assets/district_b/BLDG_B4_Firebreak.glb",
-  "size_bytes": 26413784,
-  "size_mb": 25.19,
+  "size_bytes": 10053252,
+  "size_mb": 9.59,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 4532,
-  "total_verts": 4464,
+  "total_verts": 5152,
   "mesh_count": 4,
   "node_count": 4,
   "node_names": [
@@ -57,5 +57,5 @@
     "zero_area_faces": 0,
     "unapplied_scale_objects": []
   },
-  "blender_version": "4.0.2"
+  "blender_version": "4.3.2"
 }

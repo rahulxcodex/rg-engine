@@ -2,12 +2,12 @@
   "asset_id": "HOME_B03_Chair_Mechanic",
   "category": "homes",
   "file_path": "blender/exports/phase12_ab_assets/homes/HOME_B03_Chair_Mechanic.glb",
-  "size_bytes": 17585956,
-  "size_mb": 16.77,
+  "size_bytes": 8118932,
+  "size_mb": 7.74,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 2788,
-  "total_verts": 3004,
+  "total_verts": 3868,
   "mesh_count": 2,
   "node_count": 2,
   "node_names": [
@@ -51,5 +51,5 @@
     "zero_area_faces": 0,
     "unapplied_scale_objects": []
   },
-  "blender_version": "4.0.2"
+  "blender_version": "4.3.2"
 }

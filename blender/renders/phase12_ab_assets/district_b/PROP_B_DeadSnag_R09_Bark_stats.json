@@ -2,12 +2,12 @@
   "asset_id": "PROP_B_DeadSnag_R09_Bark",
   "category": "district_b",
   "file_path": "blender/exports/phase12_ab_assets/district_b/PROP_B_DeadSnag_R09_Bark.glb",
-  "size_bytes": 2042292,
-  "size_mb": 1.95,
+  "size_bytes": 240320,
+  "size_mb": 0.23,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 716,
-  "total_verts": 416,
+  "total_verts": 654,
   "mesh_count": 3,
   "node_count": 3,
   "node_names": [
@@ -45,5 +45,5 @@
     "zero_area_faces": 0,
     "unapplied_scale_objects": []
   },
-  "blender_version": "4.0.2"
+  "blender_version": "4.3.2"
 }

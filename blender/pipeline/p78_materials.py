@@ -121,21 +121,20 @@ def make_cc0_pbr(
         links.new(col_out, mix_w.inputs["A"])
         col_out = mix_w.outputs["Result"]
 
-    # Multiply baked AO map into Base Color? For glTF, Blender's exporter recognizes AO only if wired cleanly
-    # into a glTF Settings node or multiplied safely; keep Base Color clean & attach AO subtly for Cycles lookdev.
-    if col_out is not None and p_ao:
-        tex_ao = nodes.new("ShaderNodeTexImage")
-        tex_ao.location = (-420, 480)
-        tex_ao.image = _load_img(p_ao, "Non-Color")
-        links.new(mapping.outputs["Vector"], tex_ao.inputs["Vector"])
-        mix_ao = nodes.new("ShaderNodeMix")
-        mix_ao.data_type = "RGBA"
-        mix_ao.blend_type = "MULTIPLY"
-        mix_ao.inputs["Factor"].default_value = 0.45
-        mix_ao.location = (140, 320)
-        links.new(col_out, mix_ao.inputs["A"])
-        links.new(tex_ao.outputs["Color"], mix_ao.inputs["B"])
-        col_out = mix_ao.outputs["Result"]
+    # The exporter combines this socket with metallic/roughness when UVs match.
+    if p_ao:
+        group = bpy.data.node_groups.get("glTF Material Output")
+        if group is None:
+            group = bpy.data.node_groups.new("glTF Material Output", "ShaderNodeTree")
+            group.interface.new_socket(name="Occlusion", in_out="INPUT", socket_type="NodeSocketFloat")
+        output = nodes.new("ShaderNodeGroup")
+        output.node_tree = group
+        output.location = (140, 520)
+        ao = nodes.new("ShaderNodeTexImage")
+        ao.location = (-420, 550)
+        ao.image = _load_img(p_ao, "Non-Color")
+        links.new(mapping.outputs["Vector"], ao.inputs["Vector"])
+        links.new(ao.outputs["Color"], output.inputs["Occlusion"])
 
     if col_out is not None:
         links.new(col_out, bsdf.inputs["Base Color"])

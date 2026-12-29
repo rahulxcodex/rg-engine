@@ -2,12 +2,12 @@
   "asset_id": "BLDG_A5_Fan_hut",
   "category": "district_a",
   "file_path": "blender/exports/phase12_ab_assets/district_a/BLDG_A5_Fan_hut.glb",
-  "size_bytes": 27357268,
-  "size_mb": 26.09,
+  "size_bytes": 10713848,
+  "size_mb": 10.22,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 5836,
-  "total_verts": 7050,
+  "total_verts": 8104,
   "mesh_count": 3,
   "node_count": 3,
   "node_names": [
@@ -54,5 +54,5 @@
     "zero_area_faces": 0,
     "unapplied_scale_objects": []
   },
-  "blender_version": "4.0.2"
+  "blender_version": "4.3.2"
 }

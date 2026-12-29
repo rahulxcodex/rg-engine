@@ -2,12 +2,12 @@
   "asset_id": "HOME_A06_Blaster",
   "category": "homes",
   "file_path": "blender/exports/phase12_ab_assets/homes/HOME_A06_Blaster.glb",
-  "size_bytes": 24792788,
-  "size_mb": 23.64,
+  "size_bytes": 9266548,
+  "size_mb": 8.84,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 3368,
-  "total_verts": 3594,
+  "total_verts": 4584,
   "mesh_count": 2,
   "node_count": 2,
   "node_names": [
@@ -51,5 +51,5 @@
     "zero_area_faces": 0,
     "unapplied_scale_objects": []
   },
-  "blender_version": "4.0.2"
+  "blender_version": "4.3.2"
 }

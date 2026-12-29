@@ -2,12 +2,12 @@
   "asset_id": "PROP_A_S17_Twelve_Left_Boots",
   "category": "district_a",
   "file_path": "blender/exports/phase12_ab_assets/district_a/PROP_A_S17_Twelve_Left_Boots.glb",
-  "size_bytes": 27007464,
-  "size_mb": 25.76,
+  "size_bytes": 10912804,
+  "size_mb": 10.41,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 15784,
-  "total_verts": 20362,
+  "total_verts": 23648,
   "mesh_count": 3,
   "node_count": 3,
   "node_names": [
@@ -29,7 +29,7 @@
     "AB_White_Ribbon",
     "P7_Fabric_Olive"
   ],
-  "embedded_image_count": 24,
+  "embedded_image_count": 27,
   "texture_count": 33,
   "has_uv": true,
   "has_normals": true,
@@ -53,5 +53,5 @@
     "zero_area_faces": 0,
     "unapplied_scale_objects": []
   },
-  "blender_version": "4.0.2"
+  "blender_version": "4.3.2"
 }

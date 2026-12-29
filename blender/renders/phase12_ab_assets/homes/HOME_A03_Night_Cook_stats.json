@@ -2,12 +2,12 @@
   "asset_id": "HOME_A03_Night_Cook",
   "category": "homes",
   "file_path": "blender/exports/phase12_ab_assets/homes/HOME_A03_Night_Cook.glb",
-  "size_bytes": 30313736,
-  "size_mb": 28.91,
+  "size_bytes": 11044648,
+  "size_mb": 10.53,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 3820,
-  "total_verts": 3952,
+  "total_verts": 4972,
   "mesh_count": 2,
   "node_count": 2,
   "node_names": [
@@ -52,5 +52,5 @@
     "zero_area_faces": 0,
     "unapplied_scale_objects": []
   },
-  "blender_version": "4.0.2"
+  "blender_version": "4.3.2"
 }

@@ -2,12 +2,12 @@
   "asset_id": "BLDG_A4_Listening_post",
   "category": "district_a",
   "file_path": "blender/exports/phase12_ab_assets/district_a/BLDG_A4_Listening_post.glb",
-  "size_bytes": 30438544,
-  "size_mb": 29.03,
+  "size_bytes": 11917444,
+  "size_mb": 11.37,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 4212,
-  "total_verts": 4712,
+  "total_verts": 5695,
   "mesh_count": 3,
   "node_count": 3,
   "node_names": [
@@ -58,5 +58,5 @@
     "zero_area_faces": 0,
     "unapplied_scale_objects": []
   },
-  "blender_version": "4.0.2"
+  "blender_version": "4.3.2"
 }

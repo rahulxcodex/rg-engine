@@ -2,12 +2,12 @@
   "asset_id": "HOME_B05_Apprentices",
   "category": "homes",
   "file_path": "blender/exports/phase12_ab_assets/homes/HOME_B05_Apprentices.glb",
-  "size_bytes": 21540572,
-  "size_mb": 20.54,
+  "size_bytes": 8209236,
+  "size_mb": 7.83,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 3252,
-  "total_verts": 3506,
+  "total_verts": 4456,
   "mesh_count": 2,
   "node_count": 2,
   "node_names": [
@@ -51,5 +51,5 @@
     "zero_area_faces": 0,
     "unapplied_scale_objects": []
   },
-  "blender_version": "4.0.2"
+  "blender_version": "4.3.2"
 }

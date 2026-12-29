@@ -3,9 +3,7 @@
 //! asset-readiness records for **District A (Crown Mine)** and
 //! **District B (Pine Line)** from the Second Bell Karst Valley master map plan.
 //!
-//! Zero placeholder policy: generic stand-in assets are explicitly flagged as
-//! [`AssetReadiness::GenericStandIn`] and uncreated hero buildings remain
-//! [`AssetReadiness::CatalogGenericFallback`] or [`AssetReadiness::NotCreated`].
+//! Phase 12 supplies dedicated A/B landmark, equipment and stripped vehicle assets.
 
 use super::{AnchorId, DistrictId};
 use crate::systems::terrain::widths_m;
@@ -437,8 +435,8 @@ pub const AB_PLACEMENTS: [AnchorPlacement; 10] = [
         elev_m: 160.0,
         expected_cell: (2, 17),
         target_reach_km2: 3.25,
-        asset_status: AssetReadiness::CatalogGenericFallback,
-        asset_note: "BLDG_A1_Extractor_stairs is generic box fallback in catalog; needs rock stair, fan duct, inward grate, 3 frayed ribbons, white dust ceiling.",
+        asset_status: AssetReadiness::RealGlbOnDisk,
+        asset_note: "blender/exports/phase12_ab_assets/district_a/BLDG_A1_Extractor_stairs.glb",
     },
     AnchorPlacement {
         id: AnchorId::new(DistrictId::A, 2),
@@ -448,8 +446,8 @@ pub const AB_PLACEMENTS: [AnchorPlacement; 10] = [
         elev_m: 160.0,
         expected_cell: (4, 18),
         target_reach_km2: 3.25,
-        asset_status: AssetReadiness::CatalogGenericFallback,
-        asset_note: "Corrected from 190 m to 160 m (synced in systems::terrain) so freight lift rises full 65 m to A3 (225 m).",
+        asset_status: AssetReadiness::RealGlbOnDisk,
+        asset_note: "blender/exports/phase12_ab_assets/district_a/BLDG_A2_Gallery_grille.glb",
     },
     AnchorPlacement {
         id: AnchorId::new(DistrictId::A, 3),
@@ -459,8 +457,8 @@ pub const AB_PLACEMENTS: [AnchorPlacement; 10] = [
         elev_m: 225.0,
         expected_cell: (3, 21),
         target_reach_km2: 3.25,
-        asset_status: AssetReadiness::CatalogGenericFallback,
-        asset_note: "BLDG_A3_Ridge_shelter is generic box fallback; needs central 65 m lift, separate descending cage & ladder, 24-bed annex, S18 bunk wing, heat outlet, flaps.",
+        asset_status: AssetReadiness::RealGlbOnDisk,
+        asset_note: "blender/exports/phase12_ab_assets/district_a/BLDG_A3_Ridge_shelter.glb",
     },
     AnchorPlacement {
         id: AnchorId::new(DistrictId::A, 4),
@@ -470,8 +468,8 @@ pub const AB_PLACEMENTS: [AnchorPlacement; 10] = [
         elev_m: 205.0,
         expected_cell: (6, 22),
         target_reach_km2: 3.25,
-        asset_status: AssetReadiness::CatalogGenericFallback,
-        asset_note: "BLDG_A4_Listening_post is generic box fallback; needs snow roof, short-caster chair & chalk scuff (R06), desk, downhill hatch, service cabin.",
+        asset_status: AssetReadiness::RealGlbOnDisk,
+        asset_note: "blender/exports/phase12_ab_assets/district_a/BLDG_A4_Listening_post.glb",
     },
     AnchorPlacement {
         id: AnchorId::new(DistrictId::A, 5),
@@ -481,8 +479,8 @@ pub const AB_PLACEMENTS: [AnchorPlacement; 10] = [
         elev_m: 162.0,
         expected_cell: (2, 17),
         target_reach_km2: 3.25,
-        asset_status: AssetReadiness::NotCreated,
-        asset_note: "A5 outpost (A1 east 180 m) has no dedicated Blender GLB; needs ribbon windsock, spare filter, fan duct, rear gap, salvage cabinet.",
+        asset_status: AssetReadiness::RealGlbOnDisk,
+        asset_note: "blender/exports/phase12_ab_assets/district_a/BLDG_A5_Fan_hut.glb",
     },
     AnchorPlacement {
         id: AnchorId::new(DistrictId::B, 1),
@@ -492,8 +490,8 @@ pub const AB_PLACEMENTS: [AnchorPlacement; 10] = [
         elev_m: 196.0,
         expected_cell: (9, 21),
         target_reach_km2: 3.55,
-        asset_status: AssetReadiness::CatalogGenericFallback,
-        asset_note: "BLDG_B1_Chair_station is generic box fallback; needs loading bay, paired numbered chairs, moving platform deck, boot rack, brass level.",
+        asset_status: AssetReadiness::RealGlbOnDisk,
+        asset_note: "blender/exports/phase12_ab_assets/district_b/BLDG_B1_Chair_station.glb",
     },
     AnchorPlacement {
         id: AnchorId::new(DistrictId::B, 2),
@@ -503,8 +501,8 @@ pub const AB_PLACEMENTS: [AnchorPlacement; 10] = [
         elev_m: 210.0,
         expected_cell: (10, 18),
         target_reach_km2: 3.55,
-        asset_status: AssetReadiness::CatalogExteriorOnly,
-        asset_note: "BLDG_B2_Lookout has sculpted exterior in catalog script (lines 311–358); missing 3 weather vanes, glass map case, signal flag, walkable cab & pine shelf.",
+        asset_status: AssetReadiness::RealGlbOnDisk,
+        asset_note: "blender/exports/phase12_ab_assets/district_b/BLDG_B2_Lookout_AAA.glb",
     },
     AnchorPlacement {
         id: AnchorId::new(DistrictId::B, 3),
@@ -514,8 +512,8 @@ pub const AB_PLACEMENTS: [AnchorPlacement; 10] = [
         elev_m: 224.0,
         expected_cell: (12, 22),
         target_reach_km2: 3.55,
-        asset_status: AssetReadiness::CatalogGenericFallback,
-        asset_note: "BLDG_B3_Radio_studio is generic box fallback; needs double-glass acoustic boundary, sound booth, reel spindles, splice lever, carousel, mirrors.",
+        asset_status: AssetReadiness::RealGlbOnDisk,
+        asset_note: "blender/exports/phase12_ab_assets/district_b/BLDG_B3_Radio_studio.glb",
     },
     AnchorPlacement {
         id: AnchorId::new(DistrictId::B, 4),
@@ -525,8 +523,8 @@ pub const AB_PLACEMENTS: [AnchorPlacement; 10] = [
         elev_m: 192.0,
         expected_cell: (14, 18),
         target_reach_km2: 3.55,
-        asset_status: AssetReadiness::CatalogGenericFallback,
-        asset_note: "BLDG_B4_Firebreak is generic box fallback; needs 3 turntable horns over scorched bowl, rear inspection plates, shed ramp, fallen tower, R09 bark snag.",
+        asset_status: AssetReadiness::RealGlbOnDisk,
+        asset_note: "blender/exports/phase12_ab_assets/district_b/BLDG_B4_Firebreak.glb",
     },
     AnchorPlacement {
         id: AnchorId::new(DistrictId::B, 5),
@@ -536,8 +534,8 @@ pub const AB_PLACEMENTS: [AnchorPlacement; 10] = [
         elev_m: 204.0,
         expected_cell: (10, 17),
         target_reach_km2: 3.55,
-        asset_status: AssetReadiness::NotCreated,
-        asset_note: "B5 outpost (B2 south 160 m) has no dedicated Blender GLB; needs broken vane, bolts, pine shelf, rear gap, salvage cabinet.",
+        asset_status: AssetReadiness::RealGlbOnDisk,
+        asset_note: "blender/exports/phase12_ab_assets/district_b/BLDG_B5_Needle_hut.glb",
     },
 ];
 
@@ -1318,8 +1316,7 @@ pub fn s18_bunk_room_accessible(sleepers_cleared: bool) -> bool {
 }
 
 /// District A & B roadside pullout vehicles (8 in A, 7 + named jeep in B).
-/// Four stripped hatchback slots use `p6_art20_stripped_wreck.glb` explicitly tagged
-/// [`AssetReadiness::GenericStandIn`] until dedicated `ART10` variants are exported.
+/// Each stripped ART10 pullout uses its own grounded Phase 12 variant.
 pub const AB_VEHICLES: [VehiclePulloutSpec; 16] = [
     // District A (8 searchable vehicles)
     VehiclePulloutSpec {
@@ -1351,9 +1348,9 @@ pub const AB_VEHICLES: [VehiclePulloutSpec; 16] = [
         east_m: 1252.0,
         north_m: 4584.0,
         rot_rad: 0.85,
-        glb_rel_path: "blender/exports/p6_art20_stripped_wreck.glb",
+        glb_rel_path: "blender/exports/phase12_ab_assets/vehicles_wildlife/VEH_A2_Stripped_Hatchback_A.glb",
         drivable: false,
-        readiness: AssetReadiness::GenericStandIn,
+        readiness: AssetReadiness::RealGlbOnDisk,
     },
     VehiclePulloutSpec {
         id: "VEH_A2_flatbed_truck",
@@ -1373,9 +1370,9 @@ pub const AB_VEHICLES: [VehiclePulloutSpec; 16] = [
         east_m: 944.0,
         north_m: 5262.0,
         rot_rad: -0.45,
-        glb_rel_path: "blender/exports/p6_art20_stripped_wreck.glb",
+        glb_rel_path: "blender/exports/phase12_ab_assets/vehicles_wildlife/VEH_A3_Stripped_Hatchback_B.glb",
         drivable: false,
-        readiness: AssetReadiness::GenericStandIn,
+        readiness: AssetReadiness::RealGlbOnDisk,
     },
     VehiclePulloutSpec {
         id: "VEH_A3_salvage_truck",
@@ -1440,9 +1437,9 @@ pub const AB_VEHICLES: [VehiclePulloutSpec; 16] = [
         east_m: 2578.0,
         north_m: 4526.0,
         rot_rad: 0.72,
-        glb_rel_path: "blender/exports/p6_art20_stripped_wreck.glb",
+        glb_rel_path: "blender/exports/phase12_ab_assets/vehicles_wildlife/VEH_B2_Stripped_Hatchback_A.glb",
         drivable: false,
-        readiness: AssetReadiness::GenericStandIn,
+        readiness: AssetReadiness::RealGlbOnDisk,
     },
     VehiclePulloutSpec {
         id: "VEH_B2_flatbed_truck",
@@ -1473,9 +1470,9 @@ pub const AB_VEHICLES: [VehiclePulloutSpec; 16] = [
         east_m: 3184.0,
         north_m: 5560.0,
         rot_rad: 0.55,
-        glb_rel_path: "blender/exports/p6_art20_stripped_wreck.glb",
+        glb_rel_path: "blender/exports/phase12_ab_assets/vehicles_wildlife/VEH_B3_Stripped_Hatchback_B.glb",
         drivable: false,
-        readiness: AssetReadiness::GenericStandIn,
+        readiness: AssetReadiness::RealGlbOnDisk,
     },
     VehiclePulloutSpec {
         id: "VEH_B3_salvage_truck",
@@ -1524,21 +1521,21 @@ pub const AB_EQUIPMENT: [EquipmentPlacement; 8] = [
         item: "resin",
         site: "A2",
         access: "local search",
-        readiness: AssetReadiness::NotCreated,
+        readiness: AssetReadiness::RealGlbOnDisk,
     },
     EquipmentPlacement {
         code: "IC43",
         item: "sling",
         site: "A3",
         access: "local search",
-        readiness: AssetReadiness::NotCreated,
+        readiness: AssetReadiness::RealGlbOnDisk,
     },
     EquipmentPlacement {
         code: "IC47",
         item: "quilted jacket",
         site: "A3",
         access: "local search",
-        readiness: AssetReadiness::NotCreated,
+        readiness: AssetReadiness::RealGlbOnDisk,
     },
     EquipmentPlacement {
         code: "IC18",
@@ -1552,14 +1549,14 @@ pub const AB_EQUIPMENT: [EquipmentPlacement; 8] = [
         item: "bolt bundle",
         site: "B2",
         access: "local search",
-        readiness: AssetReadiness::NotCreated,
+        readiness: AssetReadiness::RealGlbOnDisk,
     },
     EquipmentPlacement {
         code: "IC45",
         item: "padded stock",
         site: "B1",
         access: "local search",
-        readiness: AssetReadiness::NotCreated,
+        readiness: AssetReadiness::RealGlbOnDisk,
     },
     EquipmentPlacement {
         code: "IC57",
@@ -1573,7 +1570,7 @@ pub const AB_EQUIPMENT: [EquipmentPlacement; 8] = [
         item: "Snowglass S3",
         site: "B2",
         access: "after M21 · fire stairs",
-        readiness: AssetReadiness::NotCreated,
+        readiness: AssetReadiness::RealGlbOnDisk,
     },
 ];
 

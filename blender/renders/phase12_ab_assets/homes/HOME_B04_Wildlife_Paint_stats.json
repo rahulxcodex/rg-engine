@@ -2,12 +2,12 @@
   "asset_id": "HOME_B04_Wildlife_Paint",
   "category": "homes",
   "file_path": "blender/exports/phase12_ab_assets/homes/HOME_B04_Wildlife_Paint.glb",
-  "size_bytes": 14977412,
-  "size_mb": 14.28,
+  "size_bytes": 5558548,
+  "size_mb": 5.3,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 2744,
-  "total_verts": 2952,
+  "total_verts": 3804,
   "mesh_count": 2,
   "node_count": 2,
   "node_names": [
@@ -50,5 +50,5 @@
     "zero_area_faces": 0,
     "unapplied_scale_objects": []
   },
-  "blender_version": "4.0.2"
+  "blender_version": "4.3.2"
 }
