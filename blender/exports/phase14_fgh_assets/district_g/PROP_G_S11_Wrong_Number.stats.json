@@ -1,0 +1,46 @@
+{
+  "asset_id": "PROP_G_S11_Wrong_Number",
+  "category": "district_g",
+  "path": "blender/exports/phase14_fgh_assets/district_g/PROP_G_S11_Wrong_Number.glb",
+  "dims_xyz_m": [
+    2.14,
+    0.32,
+    0.43
+  ],
+  "bounds_min": [
+    -1.0,
+    -0.16,
+    0.0
+  ],
+  "bounds_max": [
+    1.14,
+    0.16,
+    0.43
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/district_g/PROP_G_S11_Wrong_Number.glb",
+  "size_bytes": 1131860,
+  "size_mb": 1.08,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 680,
+  "total_verts": 1128,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_G_S11_Wrong_Number"
+  ],
+  "material_count": 4,
+  "material_names": [
+    "P14_SteelDark",
+    "P14_WoodWarm",
+    "P14_Brass",
+    "P14_EmitGreen"
+  ],
+  "embedded_image_count": 3,
+  "texture_count": 3,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

@@ -1,0 +1,51 @@
+{
+  "asset_id": "HOME_F02_Miniature_Theatre",
+  "category": "homes",
+  "path": "blender/exports/phase14_fgh_assets/homes/HOME_F02_Miniature_Theatre.glb",
+  "dims_xyz_m": [
+    7.08,
+    6.4,
+    5.14
+  ],
+  "bounds_min": [
+    -3.54,
+    -3.2,
+    0.0
+  ],
+  "bounds_max": [
+    3.54,
+    3.2,
+    5.14
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/homes/HOME_F02_Miniature_Theatre.glb",
+  "size_bytes": 873016,
+  "size_mb": 0.83,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 3104,
+  "total_verts": 6714,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "HOME_F02_Miniature_Theatre"
+  ],
+  "material_count": 9,
+  "material_names": [
+    "P14_FoundryConc",
+    "P14_PlasterPlum",
+    "P14_VelvetCrimson",
+    "P14_Brass",
+    "P14_SteelDark",
+    "P14_WoodWarm",
+    "P14_WoodDark",
+    "P14_VioletFlag",
+    "P14_GlassClear"
+  ],
+  "embedded_image_count": 9,
+  "texture_count": 9,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

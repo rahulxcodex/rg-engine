@@ -1,0 +1,50 @@
+{
+  "asset_id": "BLDG_H4_Coil_store",
+  "category": "district_h",
+  "path": "blender/exports/phase14_fgh_assets/district_h/BLDG_H4_Coil_store.glb",
+  "dims_xyz_m": [
+    13.0,
+    8.8,
+    5.0
+  ],
+  "bounds_min": [
+    -6.5,
+    -4.4,
+    0.0
+  ],
+  "bounds_max": [
+    6.5,
+    4.4,
+    5.0
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/district_h/BLDG_H4_Coil_store.glb",
+  "size_bytes": 1567604,
+  "size_mb": 1.49,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 2664,
+  "total_verts": 4512,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "BLDG_H4_Coil_store"
+  ],
+  "material_count": 8,
+  "material_names": [
+    "P14_FoundryConc",
+    "P14_SteelDark",
+    "P14_SteelGalv",
+    "P14_CopperWinding",
+    "P14_PaintRed",
+    "P14_SafetyYellow",
+    "P14_EmitAmber",
+    "P14_Decal_H4Voltage"
+  ],
+  "embedded_image_count": 10,
+  "texture_count": 10,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

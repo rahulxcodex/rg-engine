@@ -1,0 +1,49 @@
+{
+  "asset_id": "BLDG_H3_Casting_floor",
+  "category": "district_h",
+  "path": "blender/exports/phase14_fgh_assets/district_h/BLDG_H3_Casting_floor.glb",
+  "dims_xyz_m": [
+    16.4,
+    11.6,
+    7.32
+  ],
+  "bounds_min": [
+    -8.2,
+    -5.8,
+    0.0
+  ],
+  "bounds_max": [
+    8.2,
+    5.8,
+    7.32
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/district_h/BLDG_H3_Casting_floor.glb",
+  "size_bytes": 2293944,
+  "size_mb": 2.19,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 2588,
+  "total_verts": 5488,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "BLDG_H3_Casting_floor"
+  ],
+  "material_count": 7,
+  "material_names": [
+    "P14_FoundryConc",
+    "P14_OxideRed",
+    "P14_SteelDark",
+    "P14_SteelGalv",
+    "P14_FoundrySlag",
+    "P14_SafetyYellow",
+    "P14_EmitSlag"
+  ],
+  "embedded_image_count": 12,
+  "texture_count": 12,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

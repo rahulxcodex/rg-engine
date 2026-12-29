@@ -1,0 +1,45 @@
+{
+  "asset_id": "PROP_H_S09_Copper_Saints",
+  "category": "district_h",
+  "path": "blender/exports/phase14_fgh_assets/district_h/PROP_H_S09_Copper_Saints.glb",
+  "dims_xyz_m": [
+    0.837,
+    0.71,
+    0.285
+  ],
+  "bounds_min": [
+    -0.43,
+    -0.12,
+    0.0
+  ],
+  "bounds_max": [
+    0.407,
+    0.59,
+    0.285
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/district_h/PROP_H_S09_Copper_Saints.glb",
+  "size_bytes": 139684,
+  "size_mb": 0.13,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 708,
+  "total_verts": 1220,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_H_S09_Copper_Saints"
+  ],
+  "material_count": 3,
+  "material_names": [
+    "P14_CopperWinding",
+    "P14_WoodWarm",
+    "P14_WoodDark"
+  ],
+  "embedded_image_count": 3,
+  "texture_count": 3,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

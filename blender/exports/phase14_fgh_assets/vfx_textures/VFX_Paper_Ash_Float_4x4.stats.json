@@ -1,0 +1,11 @@
+{
+  "asset_id": "VFX_Paper_Ash_Float_4x4",
+  "type": "vfx_flipbook",
+  "path": "blender/exports/phase14_fgh_assets/vfx_textures/VFX_Paper_Ash_Float_4x4.png",
+  "resolution": "1024x1024",
+  "grid": "4x4",
+  "size_kb": 60.78,
+  "border_max_alpha": 0,
+  "premultiplied_clean_rgb": true,
+  "seamless_loop": true
+}

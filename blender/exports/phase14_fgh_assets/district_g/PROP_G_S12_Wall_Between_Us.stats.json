@@ -1,0 +1,49 @@
+{
+  "asset_id": "PROP_G_S12_Wall_Between_Us",
+  "category": "district_g",
+  "path": "blender/exports/phase14_fgh_assets/district_g/PROP_G_S12_Wall_Between_Us.glb",
+  "dims_xyz_m": [
+    2.84,
+    2.38,
+    2.45
+  ],
+  "bounds_min": [
+    -1.42,
+    -1.19,
+    0.0
+  ],
+  "bounds_max": [
+    1.42,
+    1.19,
+    2.45
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/district_g/PROP_G_S12_Wall_Between_Us.glb",
+  "size_bytes": 381784,
+  "size_mb": 0.36,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1292,
+  "total_verts": 2556,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_G_S12_Wall_Between_Us"
+  ],
+  "material_count": 7,
+  "material_names": [
+    "P14_PlasterPeach",
+    "P14_SteelDark",
+    "P14_SteelGalv",
+    "P14_WoodWarm",
+    "P14_WoodDark",
+    "P14_Brass",
+    "P14_CreamFelt"
+  ],
+  "embedded_image_count": 3,
+  "texture_count": 3,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

@@ -1,0 +1,45 @@
+{
+  "asset_id": "IC48_Quiet_Soles",
+  "category": "equipment",
+  "path": "blender/exports/phase14_fgh_assets/equipment/IC48_Quiet_Soles.glb",
+  "dims_xyz_m": [
+    0.272,
+    0.269,
+    0.116
+  ],
+  "bounds_min": [
+    -0.136,
+    -0.144,
+    0.0
+  ],
+  "bounds_max": [
+    0.136,
+    0.125,
+    0.116
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/equipment/IC48_Quiet_Soles.glb",
+  "size_bytes": 250588,
+  "size_mb": 0.24,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 272,
+  "total_verts": 576,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "IC48_Quiet_Soles"
+  ],
+  "material_count": 3,
+  "material_names": [
+    "P14_SlateFabric",
+    "P14_CreamFelt",
+    "P14_PressedPaper"
+  ],
+  "embedded_image_count": 3,
+  "texture_count": 3,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

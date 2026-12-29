@@ -1,0 +1,48 @@
+{
+  "asset_id": "IC63_Kiln_Bell_K4",
+  "category": "equipment",
+  "path": "blender/exports/phase14_fgh_assets/equipment/IC63_Kiln_Bell_K4.glb",
+  "dims_xyz_m": [
+    1.128,
+    0.162,
+    0.231
+  ],
+  "bounds_min": [
+    -0.502,
+    -0.081,
+    0.0
+  ],
+  "bounds_max": [
+    0.626,
+    0.081,
+    0.231
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/equipment/IC63_Kiln_Bell_K4.glb",
+  "size_bytes": 522388,
+  "size_mb": 0.5,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 2260,
+  "total_verts": 4468,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "IC63_Kiln_Bell_K4"
+  ],
+  "material_count": 6,
+  "material_names": [
+    "P14_SteelDark",
+    "P14_Brass",
+    "P14_WoodWarm",
+    "P14_WoodDark",
+    "P14_CopperWinding",
+    "P14_OxideRed"
+  ],
+  "embedded_image_count": 6,
+  "texture_count": 6,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

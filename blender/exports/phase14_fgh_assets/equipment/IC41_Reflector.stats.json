@@ -1,0 +1,45 @@
+{
+  "asset_id": "IC41_Reflector",
+  "category": "equipment",
+  "path": "blender/exports/phase14_fgh_assets/equipment/IC41_Reflector.glb",
+  "dims_xyz_m": [
+    0.092,
+    0.06,
+    0.084
+  ],
+  "bounds_min": [
+    -0.046,
+    -0.03,
+    0.0
+  ],
+  "bounds_max": [
+    0.046,
+    0.03,
+    0.084
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/equipment/IC41_Reflector.glb",
+  "size_bytes": 19980,
+  "size_mb": 0.02,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 232,
+  "total_verts": 480,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "IC41_Reflector"
+  ],
+  "material_count": 3,
+  "material_names": [
+    "P14_SteelDark",
+    "P14_PaintRed",
+    "P14_GlassClear"
+  ],
+  "embedded_image_count": 0,
+  "texture_count": 0,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

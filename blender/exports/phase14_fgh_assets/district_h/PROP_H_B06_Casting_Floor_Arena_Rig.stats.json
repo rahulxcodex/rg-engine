@@ -1,0 +1,48 @@
+{
+  "asset_id": "PROP_H_B06_Casting_Floor_Arena_Rig",
+  "category": "district_h",
+  "path": "blender/exports/phase14_fgh_assets/district_h/PROP_H_B06_Casting_Floor_Arena_Rig.glb",
+  "dims_xyz_m": [
+    12.8,
+    8.6,
+    4.94
+  ],
+  "bounds_min": [
+    -6.4,
+    -4.3,
+    0.0
+  ],
+  "bounds_max": [
+    6.4,
+    4.3,
+    4.94
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/district_h/PROP_H_B06_Casting_Floor_Arena_Rig.glb",
+  "size_bytes": 527468,
+  "size_mb": 0.5,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 672,
+  "total_verts": 1248,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_H_B06_Casting_Floor_Arena_Rig"
+  ],
+  "material_count": 6,
+  "material_names": [
+    "P14_FoundryConc",
+    "P14_OxideRed",
+    "P14_SteelDark",
+    "P14_SteelGalv",
+    "P14_SafetyYellow",
+    "P14_SteamSheet"
+  ],
+  "embedded_image_count": 6,
+  "texture_count": 6,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

@@ -1,0 +1,54 @@
+{
+  "asset_id": "BLDG_G2_Phone_bank",
+  "category": "district_g",
+  "path": "blender/exports/phase14_fgh_assets/district_g/BLDG_G2_Phone_bank.glb",
+  "dims_xyz_m": [
+    12.1,
+    8.63,
+    4.8
+  ],
+  "bounds_min": [
+    -6.05,
+    -4.3,
+    0.0
+  ],
+  "bounds_max": [
+    6.05,
+    4.33,
+    4.8
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/district_g/BLDG_G2_Phone_bank.glb",
+  "size_bytes": 2225232,
+  "size_mb": 2.12,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 2152,
+  "total_verts": 4248,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "BLDG_G2_Phone_bank"
+  ],
+  "material_count": 12,
+  "material_names": [
+    "P14_FoundryConc",
+    "P14_PlasterPeach",
+    "P14_PlasterCream",
+    "P14_CeramicBlue",
+    "P14_SteelDark",
+    "P14_WoodWarm",
+    "P14_WoodDark",
+    "P14_Brass",
+    "P14_GlassClear",
+    "P14_EmitAmber",
+    "P14_Decal_G2Patch",
+    "P14_CreamFelt"
+  ],
+  "embedded_image_count": 16,
+  "texture_count": 16,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

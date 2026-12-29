@@ -1,0 +1,48 @@
+{
+  "asset_id": "HOME_H06_Ash_Boot_Prints",
+  "category": "homes",
+  "path": "blender/exports/phase14_fgh_assets/homes/HOME_H06_Ash_Boot_Prints.glb",
+  "dims_xyz_m": [
+    7.08,
+    6.4,
+    5.14
+  ],
+  "bounds_min": [
+    -3.54,
+    -3.2,
+    0.0
+  ],
+  "bounds_max": [
+    3.54,
+    3.2,
+    5.14
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/homes/HOME_H06_Ash_Boot_Prints.glb",
+  "size_bytes": 681168,
+  "size_mb": 0.65,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 2632,
+  "total_verts": 5682,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "HOME_H06_Ash_Boot_Prints"
+  ],
+  "material_count": 6,
+  "material_names": [
+    "P14_FoundryConc",
+    "P14_OxideRed",
+    "P14_SteelDark",
+    "P14_SteelGalv",
+    "P14_WoodWarm",
+    "P14_PaintRed"
+  ],
+  "embedded_image_count": 6,
+  "texture_count": 6,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

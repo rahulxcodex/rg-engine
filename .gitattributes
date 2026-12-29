@@ -38,3 +38,7 @@ blender/exports/phase13_cde_assets/**/*.glb filter=lfs diff=lfs merge=lfs -text
 blender/exports/phase13_cde_assets/**/*.png filter=lfs diff=lfs merge=lfs -text
 blender/renders/phase13_cde_assets/**/*.png filter=lfs diff=lfs merge=lfs -text
 blender/textures/phase13/*.png filter=lfs diff=lfs merge=lfs -text
+blender/exports/phase14_fgh_assets/**/*.glb filter=lfs diff=lfs merge=lfs -text
+blender/exports/phase14_fgh_assets/**/*.png filter=lfs diff=lfs merge=lfs -text
+blender/textures/phase14/*.png filter=lfs diff=lfs merge=lfs -text
+

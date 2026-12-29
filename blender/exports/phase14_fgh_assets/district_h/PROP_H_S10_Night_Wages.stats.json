@@ -1,0 +1,45 @@
+{
+  "asset_id": "PROP_H_S10_Night_Wages",
+  "category": "district_h",
+  "path": "blender/exports/phase14_fgh_assets/district_h/PROP_H_S10_Night_Wages.glb",
+  "dims_xyz_m": [
+    1.391,
+    0.38,
+    0.216
+  ],
+  "bounds_min": [
+    -0.7,
+    -0.19,
+    0.0
+  ],
+  "bounds_max": [
+    0.691,
+    0.19,
+    0.216
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/district_h/PROP_H_S10_Night_Wages.glb",
+  "size_bytes": 50736,
+  "size_mb": 0.05,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 628,
+  "total_verts": 1368,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_H_S10_Night_Wages"
+  ],
+  "material_count": 3,
+  "material_names": [
+    "P14_SteelGalv",
+    "P14_WoodDark",
+    "P14_CreamFelt"
+  ],
+  "embedded_image_count": 0,
+  "texture_count": 0,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

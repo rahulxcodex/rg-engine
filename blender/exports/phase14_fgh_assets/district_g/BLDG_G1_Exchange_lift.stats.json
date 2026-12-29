@@ -1,0 +1,47 @@
+{
+  "asset_id": "BLDG_G1_Exchange_lift",
+  "category": "district_g",
+  "path": "blender/exports/phase14_fgh_assets/district_g/BLDG_G1_Exchange_lift.glb",
+  "dims_xyz_m": [
+    10.2,
+    8.8,
+    8.5
+  ],
+  "bounds_min": [
+    -5.1,
+    -4.4,
+    0.0
+  ],
+  "bounds_max": [
+    5.1,
+    4.4,
+    8.5
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/district_g/BLDG_G1_Exchange_lift.glb",
+  "size_bytes": 1551308,
+  "size_mb": 1.48,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 3636,
+  "total_verts": 7076,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "BLDG_G1_Exchange_lift"
+  ],
+  "material_count": 5,
+  "material_names": [
+    "P14_FoundryConc",
+    "P14_SteelDark",
+    "P14_SteelGalv",
+    "P14_Brass",
+    "P14_EmitAmber"
+  ],
+  "embedded_image_count": 6,
+  "texture_count": 6,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

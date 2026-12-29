@@ -1,0 +1,44 @@
+{
+  "asset_id": "IC42_Muzzle_Brake",
+  "category": "equipment",
+  "path": "blender/exports/phase14_fgh_assets/equipment/IC42_Muzzle_Brake.glb",
+  "dims_xyz_m": [
+    0.104,
+    0.048,
+    0.047
+  ],
+  "bounds_min": [
+    -0.052,
+    -0.024,
+    0.0
+  ],
+  "bounds_max": [
+    0.052,
+    0.024,
+    0.047
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/equipment/IC42_Muzzle_Brake.glb",
+  "size_bytes": 22824,
+  "size_mb": 0.02,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 352,
+  "total_verts": 576,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "IC42_Muzzle_Brake"
+  ],
+  "material_count": 2,
+  "material_names": [
+    "P14_SteelDark",
+    "P14_WoodDark"
+  ],
+  "embedded_image_count": 0,
+  "texture_count": 0,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

@@ -1,0 +1,47 @@
+{
+  "asset_id": "IC40_Low_Optic",
+  "category": "equipment",
+  "path": "blender/exports/phase14_fgh_assets/equipment/IC40_Low_Optic.glb",
+  "dims_xyz_m": [
+    0.223,
+    0.08,
+    0.12
+  ],
+  "bounds_min": [
+    -0.109,
+    -0.033,
+    0.0
+  ],
+  "bounds_max": [
+    0.114,
+    0.047,
+    0.12
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/equipment/IC40_Low_Optic.glb",
+  "size_bytes": 28172,
+  "size_mb": 0.03,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 388,
+  "total_verts": 648,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "IC40_Low_Optic"
+  ],
+  "material_count": 5,
+  "material_names": [
+    "P14_SteelDark",
+    "P14_SteelGalv",
+    "P14_Brass",
+    "P14_WoodDark",
+    "P14_GlassClear"
+  ],
+  "embedded_image_count": 0,
+  "texture_count": 0,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

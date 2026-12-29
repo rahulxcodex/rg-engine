@@ -1,0 +1,49 @@
+{
+  "asset_id": "IC62_Rainline_R18",
+  "category": "equipment",
+  "path": "blender/exports/phase14_fgh_assets/equipment/IC62_Rainline_R18.glb",
+  "dims_xyz_m": [
+    1.137,
+    0.089,
+    0.27
+  ],
+  "bounds_min": [
+    -0.517,
+    -0.027,
+    0.0
+  ],
+  "bounds_max": [
+    0.62,
+    0.062,
+    0.27
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/equipment/IC62_Rainline_R18.glb",
+  "size_bytes": 222312,
+  "size_mb": 0.21,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 460,
+  "total_verts": 864,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "IC62_Rainline_R18"
+  ],
+  "material_count": 7,
+  "material_names": [
+    "P14_SteelDark",
+    "P14_SteelGalv",
+    "P14_Brass",
+    "P14_WoodWarm",
+    "P14_WoodDark",
+    "P14_GlassClear",
+    "P14_CeramicBlue"
+  ],
+  "embedded_image_count": 3,
+  "texture_count": 3,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

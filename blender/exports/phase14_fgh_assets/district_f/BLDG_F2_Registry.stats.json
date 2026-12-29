@@ -1,0 +1,51 @@
+{
+  "asset_id": "BLDG_F2_Registry",
+  "category": "district_f",
+  "path": "blender/exports/phase14_fgh_assets/district_f/BLDG_F2_Registry.glb",
+  "dims_xyz_m": [
+    12.4,
+    9.4,
+    5.28
+  ],
+  "bounds_min": [
+    -6.2,
+    -4.7,
+    0.0
+  ],
+  "bounds_max": [
+    6.2,
+    4.7,
+    5.28
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/district_f/BLDG_F2_Registry.glb",
+  "size_bytes": 1962336,
+  "size_mb": 1.87,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1316,
+  "total_verts": 2460,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "BLDG_F2_Registry"
+  ],
+  "material_count": 9,
+  "material_names": [
+    "P14_FoundryConc",
+    "P14_PlasterPlum",
+    "P14_PlasterCream",
+    "P14_Brass",
+    "P14_SteelDark",
+    "P14_WoodWarm",
+    "P14_WoodDark",
+    "P14_EmitGreen",
+    "P14_Decal_F2Tag"
+  ],
+  "embedded_image_count": 13,
+  "texture_count": 13,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

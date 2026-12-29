@@ -1,0 +1,49 @@
+{
+  "asset_id": "BLDG_G4_Relay_tenement",
+  "category": "district_g",
+  "path": "blender/exports/phase14_fgh_assets/district_g/BLDG_G4_Relay_tenement.glb",
+  "dims_xyz_m": [
+    12.292,
+    7.8,
+    6.4
+  ],
+  "bounds_min": [
+    -6.492,
+    -3.9,
+    0.0
+  ],
+  "bounds_max": [
+    5.8,
+    3.9,
+    6.4
+  ],
+  "file_path": "blender/exports/phase14_fgh_assets/district_g/BLDG_G4_Relay_tenement.glb",
+  "size_bytes": 1429500,
+  "size_mb": 1.36,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 6160,
+  "total_verts": 13044,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "BLDG_G4_Relay_tenement"
+  ],
+  "material_count": 7,
+  "material_names": [
+    "P14_FoundryConc",
+    "P14_PlasterPeach",
+    "P14_PlasterCream",
+    "P14_CeramicBlue",
+    "P14_SteelDark",
+    "P14_WoodDark",
+    "P14_GlassClear"
+  ],
+  "embedded_image_count": 12,
+  "texture_count": 12,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

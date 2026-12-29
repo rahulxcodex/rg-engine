@@ -1,0 +1,484 @@
+{
+  "equipment": [
+    {
+      "asset_id": "IC40_Low_Optic",
+      "category": "equipment",
+      "path": "blender/exports/phase14_fgh_assets/equipment/IC40_Low_Optic.glb",
+      "dims_xyz_m": [
+        0.223,
+        0.08,
+        0.12
+      ],
+      "bounds_min": [
+        -0.109,
+        -0.033,
+        0.0
+      ],
+      "bounds_max": [
+        0.114,
+        0.047,
+        0.12
+      ],
+      "file_path": "blender/exports/phase14_fgh_assets/equipment/IC40_Low_Optic.glb",
+      "size_bytes": 28172,
+      "size_mb": 0.03,
+      "glb_magic": "glTF",
+      "gltf_version": 2,
+      "total_tris": 388,
+      "total_verts": 648,
+      "mesh_count": 1,
+      "node_count": 1,
+      "node_names": [
+        "IC40_Low_Optic"
+      ],
+      "material_count": 5,
+      "material_names": [
+        "P14_SteelDark",
+        "P14_SteelGalv",
+        "P14_Brass",
+        "P14_WoodDark",
+        "P14_GlassClear"
+      ],
+      "embedded_image_count": 0,
+      "texture_count": 0,
+      "has_uv": true,
+      "has_normals": true,
+      "non_manifold_edges": 0,
+      "zero_area_faces": 0,
+      "unapplied_scale_objects": []
+    },
+    {
+      "asset_id": "IC48_Quiet_Soles",
+      "category": "equipment",
+      "path": "blender/exports/phase14_fgh_assets/equipment/IC48_Quiet_Soles.glb",
+      "dims_xyz_m": [
+        0.272,
+        0.269,
+        0.116
+      ],
+      "bounds_min": [
+        -0.136,
+        -0.144,
+        0.0
+      ],
+      "bounds_max": [
+        0.136,
+        0.125,
+        0.116
+      ],
+      "file_path": "blender/exports/phase14_fgh_assets/equipment/IC48_Quiet_Soles.glb",
+      "size_bytes": 250588,
+      "size_mb": 0.24,
+      "glb_magic": "glTF",
+      "gltf_version": 2,
+      "total_tris": 272,
+      "total_verts": 576,
+      "mesh_count": 1,
+      "node_count": 1,
+      "node_names": [
+        "IC48_Quiet_Soles"
+      ],
+      "material_count": 3,
+      "material_names": [
+        "P14_SlateFabric",
+        "P14_CreamFelt",
+        "P14_PressedPaper"
+      ],
+      "embedded_image_count": 3,
+      "texture_count": 3,
+      "has_uv": true,
+      "has_normals": true,
+      "non_manifold_edges": 0,
+      "zero_area_faces": 0,
+      "unapplied_scale_objects": []
+    },
+    {
+      "asset_id": "IC58_Coffee",
+      "category": "equipment",
+      "path": "blender/exports/phase14_fgh_assets/equipment/IC58_Coffee.glb",
+      "dims_xyz_m": [
+        0.144,
+        0.143,
+        0.179
+      ],
+      "bounds_min": [
+        -0.072,
+        -0.071,
+        0.0
+      ],
+      "bounds_max": [
+        0.072,
+        0.071,
+        0.179
+      ],
+      "file_path": "blender/exports/phase14_fgh_assets/equipment/IC58_Coffee.glb",
+      "size_bytes": 261392,
+      "size_mb": 0.25,
+      "glb_magic": "glTF",
+      "gltf_version": 2,
+      "total_tris": 516,
+      "total_verts": 836,
+      "mesh_count": 1,
+      "node_count": 1,
+      "node_names": [
+        "IC58_Coffee"
+      ],
+      "material_count": 4,
+      "material_names": [
+        "P14_SteelDark",
+        "P14_SteelGalv",
+        "P14_Brass",
+        "P14_PressedPaper"
+      ],
+      "embedded_image_count": 3,
+      "texture_count": 3,
+      "has_uv": true,
+      "has_normals": true,
+      "non_manifold_edges": 0,
+      "zero_area_faces": 0,
+      "unapplied_scale_objects": []
+    },
+    {
+      "asset_id": "IC41_Reflector",
+      "category": "equipment",
+      "path": "blender/exports/phase14_fgh_assets/equipment/IC41_Reflector.glb",
+      "dims_xyz_m": [
+        0.092,
+        0.06,
+        0.084
+      ],
+      "bounds_min": [
+        -0.046,
+        -0.03,
+        0.0
+      ],
+      "bounds_max": [
+        0.046,
+        0.03,
+        0.084
+      ],
+      "file_path": "blender/exports/phase14_fgh_assets/equipment/IC41_Reflector.glb",
+      "size_bytes": 19980,
+      "size_mb": 0.02,
+      "glb_magic": "glTF",
+      "gltf_version": 2,
+      "total_tris": 232,
+      "total_verts": 480,
+      "mesh_count": 1,
+      "node_count": 1,
+      "node_names": [
+        "IC41_Reflector"
+      ],
+      "material_count": 3,
+      "material_names": [
+        "P14_SteelDark",
+        "P14_PaintRed",
+        "P14_GlassClear"
+      ],
+      "embedded_image_count": 0,
+      "texture_count": 0,
+      "has_uv": true,
+      "has_normals": true,
+      "non_manifold_edges": 0,
+      "zero_area_faces": 0,
+      "unapplied_scale_objects": []
+    },
+    {
+      "asset_id": "IC55_Paint_Pot",
+      "category": "equipment",
+      "path": "blender/exports/phase14_fgh_assets/equipment/IC55_Paint_Pot.glb",
+      "dims_xyz_m": [
+        0.176,
+        0.156,
+        0.195
+      ],
+      "bounds_min": [
+        -0.088,
+        -0.078,
+        0.0
+      ],
+      "bounds_max": [
+        0.088,
+        0.078,
+        0.195
+      ],
+      "file_path": "blender/exports/phase14_fgh_assets/equipment/IC55_Paint_Pot.glb",
+      "size_bytes": 261380,
+      "size_mb": 0.25,
+      "glb_magic": "glTF",
+      "gltf_version": 2,
+      "total_tris": 516,
+      "total_verts": 836,
+      "mesh_count": 1,
+      "node_count": 1,
+      "node_names": [
+        "IC55_Paint_Pot"
+      ],
+      "material_count": 4,
+      "material_names": [
+        "P14_SteelDark",
+        "P14_SteelGalv",
+        "P14_PaintRed",
+        "P14_PressedPaper"
+      ],
+      "embedded_image_count": 3,
+      "texture_count": 3,
+      "has_uv": true,
+      "has_normals": true,
+      "non_manifold_edges": 0,
+      "zero_area_faces": 0,
+      "unapplied_scale_objects": []
+    },
+    {
+      "asset_id": "IC62_Rainline_R18",
+      "category": "equipment",
+      "path": "blender/exports/phase14_fgh_assets/equipment/IC62_Rainline_R18.glb",
+      "dims_xyz_m": [
+        1.137,
+        0.089,
+        0.27
+      ],
+      "bounds_min": [
+        -0.517,
+        -0.027,
+        0.0
+      ],
+      "bounds_max": [
+        0.62,
+        0.062,
+        0.27
+      ],
+      "file_path": "blender/exports/phase14_fgh_assets/equipment/IC62_Rainline_R18.glb",
+      "size_bytes": 222312,
+      "size_mb": 0.21,
+      "glb_magic": "glTF",
+      "gltf_version": 2,
+      "total_tris": 460,
+      "total_verts": 864,
+      "mesh_count": 1,
+      "node_count": 1,
+      "node_names": [
+        "IC62_Rainline_R18"
+      ],
+      "material_count": 7,
+      "material_names": [
+        "P14_SteelDark",
+        "P14_SteelGalv",
+        "P14_Brass",
+        "P14_WoodWarm",
+        "P14_WoodDark",
+        "P14_GlassClear",
+        "P14_CeramicBlue"
+      ],
+      "embedded_image_count": 3,
+      "texture_count": 3,
+      "has_uv": true,
+      "has_normals": true,
+      "non_manifold_edges": 0,
+      "zero_area_faces": 0,
+      "unapplied_scale_objects": []
+    },
+    {
+      "asset_id": "IC42_Muzzle_Brake",
+      "category": "equipment",
+      "path": "blender/exports/phase14_fgh_assets/equipment/IC42_Muzzle_Brake.glb",
+      "dims_xyz_m": [
+        0.104,
+        0.048,
+        0.047
+      ],
+      "bounds_min": [
+        -0.052,
+        -0.024,
+        0.0
+      ],
+      "bounds_max": [
+        0.052,
+        0.024,
+        0.047
+      ],
+      "file_path": "blender/exports/phase14_fgh_assets/equipment/IC42_Muzzle_Brake.glb",
+      "size_bytes": 22824,
+      "size_mb": 0.02,
+      "glb_magic": "glTF",
+      "gltf_version": 2,
+      "total_tris": 352,
+      "total_verts": 576,
+      "mesh_count": 1,
+      "node_count": 1,
+      "node_names": [
+        "IC42_Muzzle_Brake"
+      ],
+      "material_count": 2,
+      "material_names": [
+        "P14_SteelDark",
+        "P14_WoodDark"
+      ],
+      "embedded_image_count": 0,
+      "texture_count": 0,
+      "has_uv": true,
+      "has_normals": true,
+      "non_manifold_edges": 0,
+      "zero_area_faces": 0,
+      "unapplied_scale_objects": []
+    },
+    {
+      "asset_id": "IC50_Mechanic_Gloves",
+      "category": "equipment",
+      "path": "blender/exports/phase14_fgh_assets/equipment/IC50_Mechanic_Gloves.glb",
+      "dims_xyz_m": [
+        0.325,
+        0.262,
+        0.05
+      ],
+      "bounds_min": [
+        -0.162,
+        -0.132,
+        0.0
+      ],
+      "bounds_max": [
+        0.162,
+        0.129,
+        0.05
+      ],
+      "file_path": "blender/exports/phase14_fgh_assets/equipment/IC50_Mechanic_Gloves.glb",
+      "size_bytes": 43652,
+      "size_mb": 0.04,
+      "glb_magic": "glTF",
+      "gltf_version": 2,
+      "total_tris": 624,
+      "total_verts": 1176,
+      "mesh_count": 1,
+      "node_count": 1,
+      "node_names": [
+        "IC50_Mechanic_Gloves"
+      ],
+      "material_count": 2,
+      "material_names": [
+        "P14_SteelGalv",
+        "P14_WoodDark"
+      ],
+      "embedded_image_count": 0,
+      "texture_count": 0,
+      "has_uv": true,
+      "has_normals": true,
+      "non_manifold_edges": 0,
+      "zero_area_faces": 0,
+      "unapplied_scale_objects": []
+    },
+    {
+      "asset_id": "IC63_Kiln_Bell_K4",
+      "category": "equipment",
+      "path": "blender/exports/phase14_fgh_assets/equipment/IC63_Kiln_Bell_K4.glb",
+      "dims_xyz_m": [
+        1.128,
+        0.162,
+        0.231
+      ],
+      "bounds_min": [
+        -0.502,
+        -0.081,
+        0.0
+      ],
+      "bounds_max": [
+        0.626,
+        0.081,
+        0.231
+      ],
+      "file_path": "blender/exports/phase14_fgh_assets/equipment/IC63_Kiln_Bell_K4.glb",
+      "size_bytes": 522388,
+      "size_mb": 0.5,
+      "glb_magic": "glTF",
+      "gltf_version": 2,
+      "total_tris": 2260,
+      "total_verts": 4468,
+      "mesh_count": 1,
+      "node_count": 1,
+      "node_names": [
+        "IC63_Kiln_Bell_K4"
+      ],
+      "material_count": 6,
+      "material_names": [
+        "P14_SteelDark",
+        "P14_Brass",
+        "P14_WoodWarm",
+        "P14_WoodDark",
+        "P14_CopperWinding",
+        "P14_OxideRed"
+      ],
+      "embedded_image_count": 6,
+      "texture_count": 6,
+      "has_uv": true,
+      "has_normals": true,
+      "non_manifold_edges": 0,
+      "zero_area_faces": 0,
+      "unapplied_scale_objects": []
+    }
+  ],
+  "icons": [
+    {
+      "asset_id": "IC63_Kiln_Bell_K4_icon_512_matte",
+      "type": "icon_512_matte",
+      "path": "blender/exports/phase14_fgh_assets/icons/IC63_Kiln_Bell_K4_icon_512_matte.png",
+      "resolution": "512x512",
+      "size_kb": 32.18
+    }
+  ],
+  "vfx_flipbooks": [
+    {
+      "asset_id": "VFX_Bath_Steam_Curtain_4x4",
+      "type": "vfx_flipbook",
+      "path": "blender/exports/phase14_fgh_assets/vfx_textures/VFX_Bath_Steam_Curtain_4x4.png",
+      "resolution": "1024x1024",
+      "grid": "4x4",
+      "size_kb": 124.22,
+      "border_max_alpha": 0,
+      "premultiplied_clean_rgb": true,
+      "seamless_loop": true
+    },
+    {
+      "asset_id": "VFX_Coolant_Steam_Sheet_4x4",
+      "type": "vfx_flipbook",
+      "path": "blender/exports/phase14_fgh_assets/vfx_textures/VFX_Coolant_Steam_Sheet_4x4.png",
+      "resolution": "1024x1024",
+      "grid": "4x4",
+      "size_kb": 130.83,
+      "border_max_alpha": 0,
+      "premultiplied_clean_rgb": true,
+      "seamless_loop": true
+    },
+    {
+      "asset_id": "VFX_Slag_Ember_Glow_4x4",
+      "type": "vfx_flipbook",
+      "path": "blender/exports/phase14_fgh_assets/vfx_textures/VFX_Slag_Ember_Glow_4x4.png",
+      "resolution": "1024x1024",
+      "grid": "4x4",
+      "size_kb": 87.21,
+      "border_max_alpha": 0,
+      "premultiplied_clean_rgb": true,
+      "seamless_loop": true
+    },
+    {
+      "asset_id": "VFX_Phone_Ring_Pulse_4x4",
+      "type": "vfx_flipbook",
+      "path": "blender/exports/phase14_fgh_assets/vfx_textures/VFX_Phone_Ring_Pulse_4x4.png",
+      "resolution": "1024x1024",
+      "grid": "4x4",
+      "size_kb": 145.01,
+      "border_max_alpha": 0,
+      "premultiplied_clean_rgb": true,
+      "seamless_loop": true
+    },
+    {
+      "asset_id": "VFX_Paper_Ash_Float_4x4",
+      "type": "vfx_flipbook",
+      "path": "blender/exports/phase14_fgh_assets/vfx_textures/VFX_Paper_Ash_Float_4x4.png",
+      "resolution": "1024x1024",
+      "grid": "4x4",
+      "size_kb": 60.78,
+      "border_max_alpha": 0,
+      "premultiplied_clean_rgb": true,
+      "seamless_loop": true
+    }
+  ]
+}
