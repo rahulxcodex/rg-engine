@@ -1,0 +1,53 @@
+{
+  "asset_id": "BLDG_C1_Resort_gate",
+  "category": "district_c",
+  "path": "blender/exports/phase13_cde_assets/district_c/BLDG_C1_Resort_gate.glb",
+  "dims_xyz_m": [
+    12.0,
+    5.95,
+    7.25
+  ],
+  "bounds_min": [
+    -6.0,
+    -3.35,
+    0.0
+  ],
+  "bounds_max": [
+    6.0,
+    2.6,
+    7.25
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/district_c/BLDG_C1_Resort_gate.glb",
+  "size_bytes": 11810008,
+  "size_mb": 11.26,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 2692,
+  "total_verts": 5512,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "BLDG_C1_Resort_gate"
+  ],
+  "material_count": 10,
+  "material_names": [
+    "P13_DamConcreteWet",
+    "P7_Plaster_Cream",
+    "P7_Wood_Dark_Stair",
+    "P7_Rust_Iron",
+    "P13_LakeBlue",
+    "P13_ResortRed",
+    "P13_HazardYellow",
+    "P13_RopeOrange",
+    "P13_Decal_FloodGauge",
+    "P13_LemonPaint"
+  ],
+  "embedded_image_count": 28,
+  "texture_count": 28,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/district_c/BLDG_C1_Resort_gate/contact_sheet.png"
+}

@@ -1,0 +1,51 @@
+{
+  "asset_id": "BLDG_E1_Spoil_camp",
+  "category": "district_e",
+  "path": "blender/exports/phase13_cde_assets/district_e/BLDG_E1_Spoil_camp.glb",
+  "dims_xyz_m": [
+    11.436,
+    8.0,
+    2.89
+  ],
+  "bounds_min": [
+    -5.6,
+    -4.0,
+    0.0
+  ],
+  "bounds_max": [
+    5.836,
+    4.0,
+    2.89
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/district_e/BLDG_E1_Spoil_camp.glb",
+  "size_bytes": 8230108,
+  "size_mb": 7.85,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 816,
+  "total_verts": 1648,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "BLDG_E1_Spoil_camp"
+  ],
+  "material_count": 8,
+  "material_names": [
+    "P13_ChalkLimestone",
+    "P7_Wood_Dark_Stair",
+    "P7_Rust_Iron",
+    "P13_LemonPaint",
+    "P13_PaintYellow",
+    "P13_LakeBlue",
+    "P13_CanvasSlate",
+    "P13_RopeOrange"
+  ],
+  "embedded_image_count": 21,
+  "texture_count": 21,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/district_e/BLDG_E1_Spoil_camp/contact_sheet.png"
+}

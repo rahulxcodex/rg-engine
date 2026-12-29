@@ -1,0 +1,54 @@
+{
+  "asset_id": "BLDG_C3_Drowned_hotel",
+  "category": "district_c",
+  "path": "blender/exports/phase13_cde_assets/district_c/BLDG_C3_Drowned_hotel.glb",
+  "dims_xyz_m": [
+    18.0,
+    14.0,
+    12.175
+  ],
+  "bounds_min": [
+    -9.0,
+    -7.0,
+    -0.8
+  ],
+  "bounds_max": [
+    9.0,
+    7.0,
+    11.375
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/district_c/BLDG_C3_Drowned_hotel.glb",
+  "size_bytes": 12116940,
+  "size_mb": 11.56,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 9332,
+  "total_verts": 17230,
+  "mesh_count": 2,
+  "node_count": 2,
+  "node_names": [
+    "BLDG_C3_Drowned_hotel_Shell",
+    "C3_Independent_Pool_Water_Plane"
+  ],
+  "material_count": 10,
+  "material_names": [
+    "P13_DamConcreteWet",
+    "P7_Plaster_Cream",
+    "P7_Wood_Dark_Stair",
+    "P7_Rust_Iron",
+    "P13_ResortRed",
+    "P13_PoolTileAqua",
+    "P7_Glass_Clear",
+    "P13_CanvasSlate",
+    "P13_Decal_SurveyMap",
+    "P13_PoolWater"
+  ],
+  "embedded_image_count": 23,
+  "texture_count": 23,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/district_c/BLDG_C3_Drowned_hotel/contact_sheet.png"
+}

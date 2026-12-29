@@ -1,0 +1,48 @@
+{
+  "asset_id": "BLDG_D2_Counterweight_hall",
+  "category": "district_d",
+  "path": "blender/exports/phase13_cde_assets/district_d/BLDG_D2_Counterweight_hall.glb",
+  "dims_xyz_m": [
+    12.561,
+    9.4,
+    8.294
+  ],
+  "bounds_min": [
+    -6.278,
+    -4.7,
+    0.0
+  ],
+  "bounds_max": [
+    6.283,
+    4.7,
+    8.294
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/district_d/BLDG_D2_Counterweight_hall.glb",
+  "size_bytes": 5482616,
+  "size_mb": 5.23,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 9104,
+  "total_verts": 15868,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "BLDG_D2_Counterweight_hall"
+  ],
+  "material_count": 5,
+  "material_names": [
+    "P13_DamConcreteWet",
+    "P7_Rust_Iron",
+    "P13_BrassClean",
+    "P13_PaintYellow",
+    "P13_ResortRed"
+  ],
+  "embedded_image_count": 9,
+  "texture_count": 9,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/district_d/BLDG_D2_Counterweight_hall/contact_sheet.png"
+}

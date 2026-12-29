@@ -1,0 +1,45 @@
+{
+  "asset_id": "PROP_E_Rim_Bridge_Trestle",
+  "category": "district_e",
+  "path": "blender/exports/phase13_cde_assets/district_e/PROP_E_Rim_Bridge_Trestle.glb",
+  "dims_xyz_m": [
+    14.4,
+    3.877,
+    6.045
+  ],
+  "bounds_min": [
+    -7.2,
+    -1.938,
+    0.0
+  ],
+  "bounds_max": [
+    7.2,
+    1.938,
+    6.045
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/district_e/PROP_E_Rim_Bridge_Trestle.glb",
+  "size_bytes": 6351208,
+  "size_mb": 6.06,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1052,
+  "total_verts": 1824,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_E_Rim_Bridge_Trestle"
+  ],
+  "material_count": 2,
+  "material_names": [
+    "P7_Wood_Dark_Stair",
+    "P7_Rust_Iron"
+  ],
+  "embedded_image_count": 6,
+  "texture_count": 6,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/district_e/PROP_E_Rim_Bridge_Trestle/contact_sheet.png"
+}

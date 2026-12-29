@@ -1,0 +1,50 @@
+{
+  "asset_id": "PROP_C_S21_Vacancy",
+  "category": "district_c",
+  "path": "blender/exports/phase13_cde_assets/district_c/PROP_C_S21_Vacancy.glb",
+  "dims_xyz_m": [
+    3.1,
+    1.542,
+    3.425
+  ],
+  "bounds_min": [
+    -1.55,
+    -0.76,
+    0.0
+  ],
+  "bounds_max": [
+    1.55,
+    0.782,
+    3.425
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/district_c/PROP_C_S21_Vacancy.glb",
+  "size_bytes": 12051468,
+  "size_mb": 11.49,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 536,
+  "total_verts": 1120,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_C_S21_Vacancy"
+  ],
+  "material_count": 7,
+  "material_names": [
+    "P13_DamConcreteWet",
+    "P7_Plaster_Cream",
+    "P7_Wood_Dark_Stair",
+    "P7_Rust_Iron",
+    "P13_ResortRed",
+    "P13_CanvasSlate",
+    "P13_EmitLuminous"
+  ],
+  "embedded_image_count": 21,
+  "texture_count": 21,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/district_c/PROP_C_S21_Vacancy/contact_sheet.png"
+}

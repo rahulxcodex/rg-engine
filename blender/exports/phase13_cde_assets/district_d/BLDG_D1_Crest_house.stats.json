@@ -1,0 +1,51 @@
+{
+  "asset_id": "BLDG_D1_Crest_house",
+  "category": "district_d",
+  "path": "blender/exports/phase13_cde_assets/district_d/BLDG_D1_Crest_house.glb",
+  "dims_xyz_m": [
+    12.4,
+    9.14,
+    5.345
+  ],
+  "bounds_min": [
+    -6.2,
+    -4.37,
+    0.0
+  ],
+  "bounds_max": [
+    6.2,
+    4.77,
+    5.345
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/district_d/BLDG_D1_Crest_house.glb",
+  "size_bytes": 5802340,
+  "size_mb": 5.53,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1836,
+  "total_verts": 3444,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "BLDG_D1_Crest_house"
+  ],
+  "material_count": 8,
+  "material_names": [
+    "P13_DamConcreteWet",
+    "P7_Rust_Iron",
+    "P13_BrassClean",
+    "P13_PaintYellow",
+    "P13_CanvasSlate",
+    "P13_Decal_StillEight",
+    "P13_Decal_Muster",
+    "P7_Glass_Clear"
+  ],
+  "embedded_image_count": 12,
+  "texture_count": 12,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/district_d/BLDG_D1_Crest_house/contact_sheet.png"
+}

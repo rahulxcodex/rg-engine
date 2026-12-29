@@ -1,0 +1,47 @@
+{
+  "asset_id": "BLDG_E3_White_pit",
+  "category": "district_e",
+  "path": "blender/exports/phase13_cde_assets/district_e/BLDG_E3_White_pit.glb",
+  "dims_xyz_m": [
+    12.0,
+    9.2,
+    4.16
+  ],
+  "bounds_min": [
+    -6.0,
+    -4.6,
+    0.0
+  ],
+  "bounds_max": [
+    6.0,
+    4.6,
+    4.16
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/district_e/BLDG_E3_White_pit.glb",
+  "size_bytes": 5429900,
+  "size_mb": 5.18,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 992,
+  "total_verts": 1756,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "BLDG_E3_White_pit"
+  ],
+  "material_count": 4,
+  "material_names": [
+    "P13_ChalkLimestone",
+    "P7_Rust_Iron",
+    "P13_PaintYellow",
+    "P13_RopeOrange"
+  ],
+  "embedded_image_count": 9,
+  "texture_count": 9,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/district_e/BLDG_E3_White_pit/contact_sheet.png"
+}

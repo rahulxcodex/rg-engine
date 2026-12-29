@@ -1,0 +1,50 @@
+{
+  "asset_id": "BLDG_C4_Cable_landing",
+  "category": "district_c",
+  "path": "blender/exports/phase13_cde_assets/district_c/BLDG_C4_Cable_landing.glb",
+  "dims_xyz_m": [
+    10.8,
+    7.2,
+    6.41
+  ],
+  "bounds_min": [
+    -5.4,
+    -3.6,
+    0.0
+  ],
+  "bounds_max": [
+    5.4,
+    3.6,
+    6.41
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/district_c/BLDG_C4_Cable_landing.glb",
+  "size_bytes": 7892700,
+  "size_mb": 7.53,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1740,
+  "total_verts": 3420,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "BLDG_C4_Cable_landing"
+  ],
+  "material_count": 7,
+  "material_names": [
+    "P13_DamConcreteWet",
+    "P7_Wood_Dark_Stair",
+    "P7_Rust_Iron",
+    "P13_LakeBlue",
+    "P13_ResortRed",
+    "P13_HazardYellow",
+    "P13_RopeOrange"
+  ],
+  "embedded_image_count": 21,
+  "texture_count": 21,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/district_c/BLDG_C4_Cable_landing/contact_sheet.png"
+}

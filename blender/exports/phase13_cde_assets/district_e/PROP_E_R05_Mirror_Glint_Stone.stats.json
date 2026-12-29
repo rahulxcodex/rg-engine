@@ -1,0 +1,45 @@
+{
+  "asset_id": "PROP_E_R05_Mirror_Glint_Stone",
+  "category": "district_e",
+  "path": "blender/exports/phase13_cde_assets/district_e/PROP_E_R05_Mirror_Glint_Stone.glb",
+  "dims_xyz_m": [
+    1.943,
+    1.041,
+    0.809
+  ],
+  "bounds_min": [
+    -0.946,
+    -0.493,
+    0.0
+  ],
+  "bounds_max": [
+    0.998,
+    0.548,
+    0.809
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/district_e/PROP_E_R05_Mirror_Glint_Stone.glb",
+  "size_bytes": 338256,
+  "size_mb": 0.32,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 132,
+  "total_verts": 288,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_E_R05_Mirror_Glint_Stone"
+  ],
+  "material_count": 2,
+  "material_names": [
+    "P13_ChalkLimestone",
+    "P13_SilverMirror"
+  ],
+  "embedded_image_count": 3,
+  "texture_count": 3,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/district_e/PROP_E_R05_Mirror_Glint_Stone/contact_sheet.png"
+}

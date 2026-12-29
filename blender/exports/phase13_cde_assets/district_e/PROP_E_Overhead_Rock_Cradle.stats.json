@@ -1,0 +1,46 @@
+{
+  "asset_id": "PROP_E_Overhead_Rock_Cradle",
+  "category": "district_e",
+  "path": "blender/exports/phase13_cde_assets/district_e/PROP_E_Overhead_Rock_Cradle.glb",
+  "dims_xyz_m": [
+    11.0,
+    2.4,
+    3.91
+  ],
+  "bounds_min": [
+    -5.8,
+    -1.2,
+    0.99
+  ],
+  "bounds_max": [
+    5.2,
+    1.2,
+    4.9
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/district_e/PROP_E_Overhead_Rock_Cradle.glb",
+  "size_bytes": 6349776,
+  "size_mb": 6.06,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 920,
+  "total_verts": 1776,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_E_Overhead_Rock_Cradle"
+  ],
+  "material_count": 3,
+  "material_names": [
+    "P7_Wood_Dark_Stair",
+    "P7_Rust_Iron",
+    "P13_PaintYellow"
+  ],
+  "embedded_image_count": 6,
+  "texture_count": 6,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/district_e/PROP_E_Overhead_Rock_Cradle/contact_sheet.png"
+}

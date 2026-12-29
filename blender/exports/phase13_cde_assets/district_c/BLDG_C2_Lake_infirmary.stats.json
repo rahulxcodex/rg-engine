@@ -1,0 +1,52 @@
+{
+  "asset_id": "BLDG_C2_Lake_infirmary",
+  "category": "district_c",
+  "path": "blender/exports/phase13_cde_assets/district_c/BLDG_C2_Lake_infirmary.glb",
+  "dims_xyz_m": [
+    11.8,
+    9.23,
+    4.41
+  ],
+  "bounds_min": [
+    -5.9,
+    -4.2,
+    0.0
+  ],
+  "bounds_max": [
+    5.9,
+    5.03,
+    4.41
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/district_c/BLDG_C2_Lake_infirmary.glb",
+  "size_bytes": 11645700,
+  "size_mb": 11.11,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1868,
+  "total_verts": 3768,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "BLDG_C2_Lake_infirmary"
+  ],
+  "material_count": 9,
+  "material_names": [
+    "P13_DamConcreteWet",
+    "P7_Plaster_Cream",
+    "P7_Wood_Dark_Stair",
+    "P7_Rust_Iron",
+    "P13_LakeBlue",
+    "P13_HazardYellow",
+    "P7_Glass_Clear",
+    "P13_CanvasSlate",
+    "P13_Decal_Room69"
+  ],
+  "embedded_image_count": 23,
+  "texture_count": 23,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/district_c/BLDG_C2_Lake_infirmary/contact_sheet.png"
+}

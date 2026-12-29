@@ -11,6 +11,9 @@ Verified directly against repository files, Git LFS pointers, Blender scripts, G
 > **Quality caveat:** In Phase 12's strict 2-iteration visual audit (`PASS >= 8.2 / 10.0`, mean `4.41 → 6.09`), **3 / 56** passed (`IC43_Sling`, `P10_SPLIT_A2_BrassGrille_Present`, `VFX_SoundPulse_Square_vs_Round`). The remaining **53 / 56** exist as valid `glTF` v2 / PNG assets marked `FINAL` and are **not** missing, and the original scores predate the Crown Mine rebuild.
 >
 > The [Crown Mine rebuild](../../../../../blender/scripts/phase11_map/CROWN_MINE.md) grounds the stripped hatchbacks, restores the hind rig and repairs the mesh, and reduces embedded texture sizes across 38 GLBs. The estimated decoded footprint assumes RGBA8 and excludes mipmaps and sharing. The visual scores above have not been reassessed.
+>
+> **Generated in Phase 13 (Districts C, D & E + VFX/Shaders):**
+> All **52** District C/D/E GLBs (`14` C + `16` D + `17` E + `5` Equipment `IC31`/`IC32`/`IC36`/`IC51`/`IC53`, `98,616` tris, `391.65 MB`), **5** `1024×1024` 4×4 VFX flipbooks, and **4** WGSL shaders (`grass_bend.wgsl`, `snowdrift.wgsl`, `vfx_particles.wgsl`, `water_cde.wgsl`) have been generated in [`blender/exports/phase13_cde_assets/`](../../../../../blender/exports/phase13_cde_assets/) and audited across **2 iterations** via `cde_asset_auditor` (**mean `6.75 → 7.97 / 10.0`**, **19/61 PASS** `>= 8.2`, WGSL **4/4**, VFX **4/5**) in [`PHASE13_CDE_AUDIT_SCORECARD.md`](../../../../../blender/exports/phase13_cde_assets/PHASE13_CDE_AUDIT_SCORECARD.md) / [`phase13_cde_assets_manifest.json`](../../../../../blender/manifests/phase13_cde_assets_manifest.json). All **30** Section 5 unpulled Git LFS GLBs were also fetched and verified. *(Districts F, G, and H were intentionally left untouched.)*
 
 ---
 

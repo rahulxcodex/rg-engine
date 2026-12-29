@@ -1,0 +1,48 @@
+{
+  "asset_id": "BLDG_D_Arrival_Hut_8Lamps",
+  "category": "district_d",
+  "path": "blender/exports/phase13_cde_assets/district_d/BLDG_D_Arrival_Hut_8Lamps.glb",
+  "dims_xyz_m": [
+    8.146,
+    5.4,
+    3.756
+  ],
+  "bounds_min": [
+    -3.576,
+    -2.7,
+    0.0
+  ],
+  "bounds_max": [
+    4.57,
+    2.7,
+    3.756
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/district_d/BLDG_D_Arrival_Hut_8Lamps.glb",
+  "size_bytes": 9509728,
+  "size_mb": 9.07,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1312,
+  "total_verts": 2424,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "BLDG_D_Arrival_Hut_8Lamps"
+  ],
+  "material_count": 5,
+  "material_names": [
+    "P13_DamConcreteWet",
+    "P7_Plaster_Cream",
+    "P7_Rust_Iron",
+    "P13_BrassClean",
+    "P13_EmitWarmLamp"
+  ],
+  "embedded_image_count": 12,
+  "texture_count": 12,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/district_d/BLDG_D_Arrival_Hut_8Lamps/contact_sheet.png"
+}

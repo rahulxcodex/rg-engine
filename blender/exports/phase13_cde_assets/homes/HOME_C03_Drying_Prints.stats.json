@@ -1,0 +1,51 @@
+{
+  "asset_id": "HOME_C03_Drying_Prints",
+  "category": "homes",
+  "path": "blender/exports/phase13_cde_assets/homes/HOME_C03_Drying_Prints.glb",
+  "dims_xyz_m": [
+    7.65,
+    8.015,
+    5.291
+  ],
+  "bounds_min": [
+    -3.825,
+    -3.265,
+    0.0
+  ],
+  "bounds_max": [
+    3.825,
+    4.75,
+    5.291
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/homes/HOME_C03_Drying_Prints.glb",
+  "size_bytes": 11551572,
+  "size_mb": 11.02,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1868,
+  "total_verts": 3556,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "HOME_C03_Drying_Prints"
+  ],
+  "material_count": 8,
+  "material_names": [
+    "P13_DamConcreteWet",
+    "P7_Plaster_Cream",
+    "P7_Wood_Dark_Stair",
+    "P7_Rust_Iron",
+    "P13_LakeBlue",
+    "P7_Glass_Clear",
+    "P13_RopeOrange",
+    "P13_Decal_SurveyMap"
+  ],
+  "embedded_image_count": 20,
+  "texture_count": 20,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/homes/HOME_C03_Drying_Prints/contact_sheet.png"
+}

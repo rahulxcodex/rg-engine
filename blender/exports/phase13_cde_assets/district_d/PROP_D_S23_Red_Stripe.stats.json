@@ -1,0 +1,47 @@
+{
+  "asset_id": "PROP_D_S23_Red_Stripe",
+  "category": "district_d",
+  "path": "blender/exports/phase13_cde_assets/district_d/PROP_D_S23_Red_Stripe.glb",
+  "dims_xyz_m": [
+    4.913,
+    2.2,
+    3.379
+  ],
+  "bounds_min": [
+    -2.4,
+    -0.95,
+    0.0
+  ],
+  "bounds_max": [
+    2.513,
+    1.25,
+    3.379
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/district_d/PROP_D_S23_Red_Stripe.glb",
+  "size_bytes": 5599860,
+  "size_mb": 5.34,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 288,
+  "total_verts": 560,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_D_S23_Red_Stripe"
+  ],
+  "material_count": 4,
+  "material_names": [
+    "P7_Rust_Iron",
+    "P13_CanvasSlate",
+    "P13_RopeOrange",
+    "P13_Decal_RedStripe"
+  ],
+  "embedded_image_count": 10,
+  "texture_count": 10,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/district_d/PROP_D_S23_Red_Stripe/contact_sheet.png"
+}

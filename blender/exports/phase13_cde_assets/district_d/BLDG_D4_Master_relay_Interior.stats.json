@@ -1,0 +1,52 @@
+{
+  "asset_id": "BLDG_D4_Master_relay_Interior",
+  "category": "district_d",
+  "path": "blender/exports/phase13_cde_assets/district_d/BLDG_D4_Master_relay_Interior.glb",
+  "dims_xyz_m": [
+    12.0,
+    9.42,
+    4.5
+  ],
+  "bounds_min": [
+    -6.0,
+    -4.92,
+    0.0
+  ],
+  "bounds_max": [
+    6.0,
+    4.5,
+    4.5
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/district_d/BLDG_D4_Master_relay_Interior.glb",
+  "size_bytes": 10078384,
+  "size_mb": 9.61,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 5920,
+  "total_verts": 10378,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "BLDG_D4_Master_relay_Interior"
+  ],
+  "material_count": 9,
+  "material_names": [
+    "P13_DamConcreteWet",
+    "P7_Plaster_Cream",
+    "P7_Rust_Iron",
+    "P13_BrassClean",
+    "P13_PaintYellow",
+    "P13_ResortRed",
+    "P13_CanvasSlate",
+    "P13_RopeOrange",
+    "P13_Decal_Muster"
+  ],
+  "embedded_image_count": 19,
+  "texture_count": 19,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/district_d/BLDG_D4_Master_relay_Interior/contact_sheet.png"
+}

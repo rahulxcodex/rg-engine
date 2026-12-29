@@ -1,0 +1,47 @@
+{
+  "asset_id": "IC31_Survey_Lens",
+  "category": "equipment",
+  "path": "blender/exports/phase13_cde_assets/equipment/IC31_Survey_Lens.glb",
+  "dims_xyz_m": [
+    0.164,
+    0.262,
+    0.032
+  ],
+  "bounds_min": [
+    -0.082,
+    -0.18,
+    0.0
+  ],
+  "bounds_max": [
+    0.082,
+    0.082,
+    0.032
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/equipment/IC31_Survey_Lens.glb",
+  "size_bytes": 6380984,
+  "size_mb": 6.09,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1400,
+  "total_verts": 2628,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "IC31_Survey_Lens"
+  ],
+  "material_count": 4,
+  "material_names": [
+    "P13_BrassClean",
+    "P7_Rust_Iron",
+    "P7_Wood_Dark_Stair",
+    "P13_GlassLens"
+  ],
+  "embedded_image_count": 6,
+  "texture_count": 6,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/equipment/IC31_Survey_Lens/contact_sheet.png"
+}

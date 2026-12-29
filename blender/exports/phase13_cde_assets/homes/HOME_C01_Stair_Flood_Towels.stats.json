@@ -1,0 +1,49 @@
+{
+  "asset_id": "HOME_C01_Stair_Flood_Towels",
+  "category": "homes",
+  "path": "blender/exports/phase13_cde_assets/homes/HOME_C01_Stair_Flood_Towels.glb",
+  "dims_xyz_m": [
+    7.65,
+    8.015,
+    5.291
+  ],
+  "bounds_min": [
+    -3.825,
+    -3.265,
+    0.0
+  ],
+  "bounds_max": [
+    3.825,
+    4.75,
+    5.291
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/homes/HOME_C01_Stair_Flood_Towels.glb",
+  "size_bytes": 10990940,
+  "size_mb": 10.48,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 2688,
+  "total_verts": 5340,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "HOME_C01_Stair_Flood_Towels"
+  ],
+  "material_count": 6,
+  "material_names": [
+    "P13_DamConcreteWet",
+    "P7_Plaster_Cream",
+    "P7_Wood_Dark_Stair",
+    "P7_Rust_Iron",
+    "P13_LakeBlue",
+    "P7_Glass_Clear"
+  ],
+  "embedded_image_count": 16,
+  "texture_count": 16,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/homes/HOME_C01_Stair_Flood_Towels/contact_sheet.png"
+}

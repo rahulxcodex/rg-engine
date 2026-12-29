@@ -1,0 +1,49 @@
+{
+  "asset_id": "HOME_E01_Dated_Medical_Jars",
+  "category": "homes",
+  "path": "blender/exports/phase13_cde_assets/homes/HOME_E01_Dated_Medical_Jars.glb",
+  "dims_xyz_m": [
+    7.6,
+    6.29,
+    4.216
+  ],
+  "bounds_min": [
+    -3.8,
+    -3.145,
+    0.0
+  ],
+  "bounds_max": [
+    3.8,
+    3.145,
+    4.216
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/homes/HOME_E01_Dated_Medical_Jars.glb",
+  "size_bytes": 7110324,
+  "size_mb": 6.78,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 988,
+  "total_verts": 1860,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "HOME_E01_Dated_Medical_Jars"
+  ],
+  "material_count": 6,
+  "material_names": [
+    "P13_ChalkLimestone",
+    "P7_Wood_Dark_Stair",
+    "P7_Rust_Iron",
+    "P13_LakeBlue",
+    "P13_ResortRed",
+    "P13_SilverMirror"
+  ],
+  "embedded_image_count": 15,
+  "texture_count": 15,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/homes/HOME_E01_Dated_Medical_Jars/contact_sheet.png"
+}

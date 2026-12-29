@@ -1,0 +1,51 @@
+{
+  "asset_id": "PROP_D_B08_Choir_Gantry_Rig",
+  "category": "district_d",
+  "path": "blender/exports/phase13_cde_assets/district_d/PROP_D_B08_Choir_Gantry_Rig.glb",
+  "dims_xyz_m": [
+    10.125,
+    6.775,
+    7.242
+  ],
+  "bounds_min": [
+    -5.062,
+    -0.7,
+    0.0
+  ],
+  "bounds_max": [
+    5.062,
+    6.075,
+    7.242
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/district_d/PROP_D_B08_Choir_Gantry_Rig.glb",
+  "size_bytes": 6507732,
+  "size_mb": 6.21,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 7968,
+  "total_verts": 13932,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_D_B08_Choir_Gantry_Rig"
+  ],
+  "material_count": 8,
+  "material_names": [
+    "P13_DamConcreteWet",
+    "P7_Rust_Iron",
+    "P13_BrassClean",
+    "P13_PaintYellow",
+    "P13_ResortRed",
+    "P13_EmitRed",
+    "P13_EmitAmber",
+    "P13_Decal_ChoirBars"
+  ],
+  "embedded_image_count": 13,
+  "texture_count": 16,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/district_d/PROP_D_B08_Choir_Gantry_Rig/contact_sheet.png"
+}

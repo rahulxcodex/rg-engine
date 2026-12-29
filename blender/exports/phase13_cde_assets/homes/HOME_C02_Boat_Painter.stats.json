@@ -1,0 +1,52 @@
+{
+  "asset_id": "HOME_C02_Boat_Painter",
+  "category": "homes",
+  "path": "blender/exports/phase13_cde_assets/homes/HOME_C02_Boat_Painter.glb",
+  "dims_xyz_m": [
+    7.65,
+    8.015,
+    5.291
+  ],
+  "bounds_min": [
+    -3.825,
+    -3.265,
+    0.0
+  ],
+  "bounds_max": [
+    3.825,
+    4.75,
+    5.291
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/homes/HOME_C02_Boat_Painter.glb",
+  "size_bytes": 11499456,
+  "size_mb": 10.97,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1792,
+  "total_verts": 3444,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "HOME_C02_Boat_Painter"
+  ],
+  "material_count": 9,
+  "material_names": [
+    "P13_DamConcreteWet",
+    "P7_Plaster_Cream",
+    "P7_Wood_Dark_Stair",
+    "P7_Rust_Iron",
+    "P13_LakeBlue",
+    "P13_ResortRed",
+    "P13_HazardYellow",
+    "P7_Glass_Clear",
+    "P13_LemonPaint"
+  ],
+  "embedded_image_count": 25,
+  "texture_count": 25,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/homes/HOME_C02_Boat_Painter/contact_sheet.png"
+}

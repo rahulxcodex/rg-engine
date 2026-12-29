@@ -1,0 +1,49 @@
+{
+  "asset_id": "PROP_C_S22_No_Ballast",
+  "category": "district_c",
+  "path": "blender/exports/phase13_cde_assets/district_c/PROP_C_S22_No_Ballast.glb",
+  "dims_xyz_m": [
+    7.062,
+    2.34,
+    2.618
+  ],
+  "bounds_min": [
+    -3.862,
+    -0.62,
+    0.0
+  ],
+  "bounds_max": [
+    3.2,
+    1.72,
+    2.618
+  ],
+  "file_path": "blender/exports/phase13_cde_assets/district_c/PROP_C_S22_No_Ballast.glb",
+  "size_bytes": 7600320,
+  "size_mb": 7.25,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1644,
+  "total_verts": 2988,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_C_S22_No_Ballast"
+  ],
+  "material_count": 6,
+  "material_names": [
+    "P7_Wood_Dark_Stair",
+    "P7_Rust_Iron",
+    "P13_LakeBlue",
+    "P13_ResortRed",
+    "P13_HazardYellow",
+    "P13_RopeOrange"
+  ],
+  "embedded_image_count": 18,
+  "texture_count": 18,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": [],
+  "contact_sheet": "blender/renders/phase13_cde_assets/district_c/PROP_C_S22_No_Ballast/contact_sheet.png"
+}
