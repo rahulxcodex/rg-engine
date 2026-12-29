@@ -1,3 +1,11 @@
+import { districtCast } from './district-cast.js';
+import { inspectFitting, fittings } from './weapon-fittings.js';
+export { fittings };
+import { districtArt } from './district-art.js';
+import { supportArm, seatArm } from './support-arm.js';
+export { exposureAt } from './valley-exposure.js';
+import { bindRifle } from './rifle-animation.js';
+import { bindWheels, centerVehicle } from './fleet.js';
 import { lighting, prepareMaterial } from './lighting-p01.js';
 import { effects } from './effects-p01.js';
 import { resolve } from './resolve-p01.js';
@@ -244,9 +252,11 @@ export async function renderer(canvas, world) {
   const loader = new GLTFLoader(),
     art = {};
   let clips;
+  const riflePoses = new Map();
   const load = async (name) => {
     const { scene, animations } = await loader.loadAsync(new URL(name + '.glb', import.meta.url).href);
     if (name === 'walker') clips = animations;
+    if (name.startsWith('rifle')) riflePoses.set(scene, bindRifle(scene, animations));
     scene.traverse((o) => {
       if (o.name.startsWith('COL_') || /^ART(09|11)_Door/.test(o.name)) o.visible = false;
       if (o.isMesh) {
@@ -256,6 +266,7 @@ export async function renderer(canvas, world) {
         if (low) {
           const m = o.material;
           o.material = new T.MeshLambertMaterial({
+            name: m.name,
             color: m.color,
             map: m.map,
             side: m.side,
@@ -267,11 +278,13 @@ export async function renderer(canvas, world) {
       }
     });
     art[name] = scene;
+    return scene;
   };
   await Promise.all(
     [
       'walker',
       'rifle',
+      'FPSArms_V1_OliveField',
       'inez',
       'deni',
       'worker',
@@ -303,6 +316,8 @@ export async function renderer(canvas, world) {
       textures[name] = map;
     }),
   );
+  const updateCast = districtCast(scene, world);
+  const updateDistrict = districtArt(scene, world, load);
   const updateTerrain = terrain(scene, world, textures, low);
   const buildings = [];
   for (const s of world.sites) {
@@ -337,14 +352,9 @@ export async function renderer(canvas, world) {
     return model;
   });
   const liveTrees = new Set();
-  const cars = [art.hatchback, art.van, art.pickup];
-  const wheels = [];
-  for (const car of cars) {
-    scene.add(car);
-    car.traverse((o) => {
-      if (o.isBone && o.name.startsWith('Wheel_')) wheels.push([o, o.quaternion.clone()]);
-    });
-  }
+  const cars = [art.hatchback, art.van, art.pickup].map(centerVehicle);
+  const roll = cars.map(bindWheels);
+  scene.add(...cars);
   const pieces = world.fragments.map((f) => {
     const gem = new T.Mesh(
       new T.OctahedronGeometry(0.19),
@@ -358,7 +368,10 @@ export async function renderer(canvas, world) {
   // The master stages the rig in a lineup, 3.3 metres left of its gameplay origin.
   art.walker.getObjectByName('INF01_Walker_Rig').position.x = 0;
   const weaponScene = new T.Scene();
+  const inspection = inspectFitting(load, weaponScene);
   let gun = art.rifle;
+  const support = supportArm(art.FPSArms_V1_OliveField);
+  weaponScene.add(support);
   let streaming = false;
   function streamWeapon() {
     if (low || streaming) return;
@@ -442,6 +455,8 @@ export async function renderer(canvas, world) {
     updateStage(p, encounter, state.travel.opening);
     const { occupied, parked } = state.travel;
     updateTerrain(p);
+    updateDistrict(p, seconds, state);
+    updateCast(p, seconds, p.local?.campaign);
     const viewTick = Math.round(seconds * 60);
     const elapsedTicks = lastViewTick === undefined ? 1 : Math.max(0, viewTick - lastViewTick);
     lastViewTick = viewTick;
@@ -463,11 +478,8 @@ export async function renderer(canvas, world) {
       car.visible = Math.hypot(p.x - v.x, p.z - v.z) < (low ? 65 : 240);
       car.position.set(v.x, world.roadHeight(v.x, v.z) + 0.01, -v.z);
       car.rotation.y = Math.PI - v.yaw;
+      roll[i](state.vehicles[i].km);
     });
-    for (const [bone, rest] of wheels) {
-      bone.quaternion.copy(rest);
-      bone.rotateY((state.vehicles[0].km * 1000) / 0.315);
-    }
     pieces.forEach(
       (m, i) => (m.visible = !(encounter && i === 0) && !state.fragments.includes(world.fragments[i].index)),
     );
@@ -501,6 +513,14 @@ export async function renderer(canvas, world) {
     fx.update(weather);
     reflections(weather.day);
     drawWorld(weather);
+    const showing = inspection(encounter ? null : p.local?.inspection, viewTick);
+    gun.visible = support.visible = !showing;
+    if (showing) {
+      renderer.autoClear = false;
+      renderer.clearDepth();
+      renderer.render(weaponScene, weaponCamera);
+      renderer.autoClear = true;
+    }
     if (encounter && state.travel.opening.step > 0) {
       // Advance skipped simulation steps before applying a newly observed shot.
       for (let i = 1; i < Math.min(elapsedTicks, 60); i++) {
@@ -513,6 +533,7 @@ export async function renderer(canvas, world) {
       if (elapsedTicks) recoilRig.tick();
       handlingRig.requestState(encounter.reload > 0 ? 'Reloading' : 'Ready');
       if (elapsedTicks) handlingRig.tick();
+      riflePoses.get(gun)(encounter);
       const reload = Math.sin((encounter.reload * Math.PI) / 96);
       gun.position.set(
         blendAds(0.204, 0.0, adsWeight),
@@ -524,6 +545,7 @@ export async function renderer(canvas, world) {
         blendAds(0.18, 0.0, adsWeight) + recoilRig.weaponYawRad,
         -reload * 0.7,
       );
+      seatArm(support, gun, encounter.reload);
       renderer.autoClear = false;
       renderer.clearDepth();
       renderer.render(weaponScene, weaponCamera);

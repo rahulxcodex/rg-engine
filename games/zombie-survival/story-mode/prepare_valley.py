@@ -92,3 +92,27 @@ for surface in ('forest_floor', 'asphalt', 'gravel'):
 
 for name in ('pack', 'ring', 'shot', 'metal', 'reload', 'growl', 'grit'):
     (out / (name+'.wav')).write_bytes((here.parent/'art/deadzone'/(name+'.wav')).read_bytes())
+
+# B061 is separate from the legacy Deadzone effects.
+for name in ('breath_brisk', 'breath_exhausted', 'pain_breath', 'cold', 'cough', 'dive', 'surface'):
+    source = here / 'assets/audio/second-bell/masters' / (name + '.wav')
+    (out / source.name).write_bytes(source.read_bytes())
+
+# District assets are streamed on approach, outside the opening load.
+for source in [
+    *(assets / ('p6_art21_' + name + '.glb') for name in (
+        'grounded_tug', 'pontoon_mooring', 'rail_coach', 'rail_crossing_signals',
+        'rail_service_cart', 'rowable_skiff')),
+    assets / 'phase02_hands/FPSArms_V1_OliveField.glb',
+]:
+    target = out / source.name
+    if not target.exists() or source.stat().st_mtime > target.stat().st_mtime:
+        stage(source, target, limit=256)
+for source in sorted((here.parent / 'blender/exports/second_bell_phase1').glob('ic6[234]_*.glb')):
+    (out / source.name).write_bytes(source.read_bytes())
+
+# Stream named characters separately. Never bake the source lineup transforms into world positions.
+for source in sorted((assets / 'phase04').glob('P4_*.glb')):
+    target = out / source.name
+    if not target.exists() or source.stat().st_mtime > target.stat().st_mtime:
+        stage(source, target, limit=512)

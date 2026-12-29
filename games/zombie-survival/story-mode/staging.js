@@ -1,10 +1,25 @@
-import { fitCast } from './cast-p06.js';
+import { fitCast, fitAdult } from './cast-p06.js';
 import { castPositions } from './people-p06.js';
 import { dress, animate } from './body-p05.js';
 import * as T from 'three';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { ladder, distance } from './encounter.js';
 import stops from './opening.json';
+
+// Gestures are sampled from simulation time so seeking and pauses preserve the pose.
+export function openingPose(index, tick, step, moving, cue) {
+  const cycle = Math.sin(tick * 0.085);
+  if (index === 2) {
+    // Alternate the ladder grips while keeping the upper arms raised.
+    return { elbow: 0.34 + cycle * 0.19, left: 0.34 - cycle * 0.19, nod: -0.18 };
+  }
+  if (index === 1) {
+    const listen = cue?.id === 'hatch' ? Math.sin(Math.PI * Math.min(1, cue.cursor / 90)) : 0;
+    return { elbow: 0.16 + 0.9 * listen, left: 0.08, nod: 0.21 * listen };
+  }
+  // Inez keeps the case low. Offset the free elbow during the walk.
+  return { elbow: step >= 6 ? 0.05 : 0.18, left: moving ? 0.25 + cycle * 0.12 : 0.09, nod: 0.06 };
+}
 
 export function stage(scene, world, art, clips, actors = []) {
   const gate = new T.Group();
@@ -247,6 +262,9 @@ export function stage(scene, world, art, clips, actors = []) {
     return bones;
   });
   const faces = people.map(fitCast);
+  fitAdult(people[0], 0, false); // Inez
+  fitAdult(people[1], 1, false); // Deni
+  fitAdult(people[2], 2, true); // ladder worker
   const crowd = [];
   const smoke = new T.Mesh(
     new T.SphereGeometry(4, 20, 12),
@@ -306,7 +324,10 @@ export function stage(scene, world, art, clips, actors = []) {
         joint.bone.quaternion.copy(joint.rest);
         joint.bone.rotateX(angle);
       };
-      tilt('Head', 0.05 * Math.sin(s.ticks * 0.045 + j));
+      const pose = openingPose(j, s.ticks, i, moving, cue);
+      tilt('Forearm_R', pose.elbow);
+      tilt('Forearm_L', pose.left);
+      tilt('Head', pose.nod + 0.05 * Math.sin(s.ticks * 0.045 + j));
       tilt('Chest', fear * 0.16 + 0.02 * Math.cos(s.ticks * 0.037 + j));
       tilt('Thigh_L', swing * 0.47);
       tilt('Thigh_R', -swing * 0.47);

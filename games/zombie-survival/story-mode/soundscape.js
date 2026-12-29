@@ -124,6 +124,7 @@ export function soundscape(options = {}) {
   let muted = false;
   let speechActive = false;
   let reverbZone = REVERB_ZONES.exterior;
+  let underwater = false, cold = false, cough = false;
   let lastExertion = 'rest';
   let lastExertionTick = -1000;
   const score = createAdaptiveScore(options.bpm ?? 96, options.beatsPerBar ?? 4);
@@ -204,7 +205,19 @@ export function soundscape(options = {}) {
       return reverbZone;
     },
     score,
+    updateExposure({ submerged = false, exposed = false, coughing = false }) {
+      if (underwater !== submerged) play(submerged ? 'dive' : 'surface');
+      underwater = submerged;
+      if (!underwater && exposed && !cold) play('cold');
+      if (!underwater && coughing && !cough) play('cough');
+      cold = !underwater && exposed;
+      cough = !underwater && coughing;
+    },
     updateExertion(tick, nextState) {
+      if (tick < lastExertionTick) {
+        lastExertion = 'rest';
+        lastExertionTick = -1000;
+      }
       if (nextState === lastExertion) return null;
       if (nextState !== 'rest' && tick - lastExertionTick < 18) return null;
       lastExertion = nextState;
@@ -220,4 +233,14 @@ export function soundscape(options = {}) {
       return cue;
     },
   };
+}
+
+// Hush affects footfalls only. Respiratory cues use the normal action mix.
+export function updateLev(audio, tick, state) {
+  const { speed, exhausted, hurt, submerged } = state;
+  const exertion = submerged ? 'rest' : hurt ? 'injured' : exhausted ? 'exhausted'
+    : speed > 0 ? 'brisk' : 'rest';
+  audio.updateExertion(tick, exertion);
+  audio.updateExposure(state);
+  return state.hush > 0 ? 0 : speed > 3 ? 18 : state.crouched ? 3 : 7;
 }

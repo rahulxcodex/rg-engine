@@ -11,7 +11,7 @@ Complete the seven missing Lev sounds and supply four separate icon mattes. Then
 | --- | --- | --- |
 | [Record](#record) | 7 confirmed missing take IDs | Deliver 7 WAV masters and 7 OGG previews, 28 seconds of finished audio. |
 | [Export](#export) | 4 standalone matte files absent under the existing naming convention | Extract or render from the matching icons. |
-| [Hold](#hold) | Story ideas without final dialogue | Obtain approved wording before recording. |
+| [Supplemental dialogue](#supplemental-dialogue) | Additional district and PA scripts | Bind events and record separately. |
 | [Inspect](#inspect) | Art may be inside shared scenes, generated at build time or partly animated | Check the equipment, cast, encounters, districts and finale below. These are work checks, not a count of absent files. |
 
 ## Record
@@ -46,9 +46,12 @@ Under `games/zombie-survival/blender/renders/second_bell_phase1/`, the five colo
 
 - [ ] IC65 · `ic65_ferryman_f2/icon_512_matte.png`
 
-## Hold
+## Supplemental dialogue
 
-The audio plan reserves these lines for approved text. They have no fixed take count. Keep them outside B061 and the 1,461-take total.
+Dialogue work was authorized. The new English scripts in [district-dialogue.js](../../../district-dialogue.js) cover the B3 reel, K4 fifth stamp, L1 beached row, the 12-second PA argument and two resident replies. These are new scripts, separate from the recorded bank. Campaign actions at B3, K4, L1 and G1 play timed subtitles. Recording, performance review, PA audience selection and localized narration remain open.
+
+
+These lines have no fixed take count. Keep them outside B061 and the 1,461-take total.
 
 - B3 · Ana’s first weather report on the hidden reel.
 - K4 · Bo’s fifth-stamp practice-card joke.
@@ -104,6 +107,11 @@ Check the remaining shared-kit details before making separate exports. Reuse the
 
 ### Shared environments and vehicles
 
+**Implementation pass on main 9115de8.** Adapt the existing booth and P6 fleet. The booth now switches roof geometry, emits dust and has glass, a tethered pencil and jack rotation. Check the B3 scratch match and hand contacts in the opening. The P6 van and pickup were offset by −4.4 m and +4.4 m in their exports. Center them at runtime. Only the hatchback has wheel joints. The other two need articulated wheels and doors. The generated catalog has 66 buildings.
+
+**District pass.** Reuse the P6 rail coach twice, signals, cart, beached skiff, tug and four pontoons. The build stages these under `pkg/p6_art21_*.glb`. Placement and collision share `district-layout.js`. K4 switch and stamp progress use world deltas. C3 and L1–4 have provisional shore volumes, visible water, ripples and ladder meshes. Test progression-specific levels, pontoon traversal, climbing and navigation before accepting the full water row. The animated weapon inspections are available at G1, H3 and B2 in Survey. They exercise the parts without granting combat abilities.
+
+
 - [ ] **West Road opening** · Build a 5 × 4 m dispatch booth, wired-glass wall west toward E2, brass patch desk 78 cm high, three cream receivers on separate cradles, pivoting jack, pencil on string, clock with detachable minute hand and a roof panel with clean and punctured states. Match the desk scratch to B3 tape evidence. Use two light states and a dust card instead of requiring a flash. Keep the player’s left wrist visible.
 
 - [ ] **Road and access kit** · straight, curved and graded road pieces, shoulders, footpaths, bridge panels, trail stones, route barriers, signs, double-striped shortcuts and open, closed and failed states. Reuse Phase 7 door, window, drawer, switch, valve and lift modules. Provide interaction points, collision and usable alternate access.
@@ -118,6 +126,9 @@ Check the remaining shared-kit details before making separate exports. Reuse the
 - [ ] **Engine work** · record missing collision, water recovery volumes, safe boundaries, navigation, room audio portals, transfer markers and map overlays separately from new art.
 
 ### Characters and animation
+
+**First pass.** Adapt the shared G06 rig. Six scale combinations are available, with three used in the opening. These are provisional proportions. Inez, Deni and the ladder worker have sampled forearm and head poses. Run `node qa/cast_p06.mjs` after building to check their sockets. The build stages all 21 Phase 4 rigs with a 512 px texture cap for this web pass. Eleven witnesses stream near campaign sites. Survey adds nine principal and supporting actors. Lev stays first person. K2 displays the 72 cards in twelve-person pages. Vera and Lena are rows 17 and 25, and Ana is W24. Independent clothing, full-resolution variants, physical baggage, evacuation blocking and the actor-specific performance list remain open.
+
 
 Make six adult bases with two shoulder widths and three statures, four hairlines, three jacket lengths and independent scarf, boot and baggage sets. Fit a shared rig. Keep a stable face, tag, pronunciation and bag for each ID. Use Roster 01–24 for medical priority, 25–48 for remaining residents and W01–24 for workers. These labels are separate from fragment IDs. Ana is W24. Allocate the guard, ladder worker, courier, clerk, volunteer and foreman to rear-guard extras. Keep the two claimants to seat 17 visually distinct, one with a checked bag, one with a white kettle. They occupy different roster rows after arbitration. No double counting.
 

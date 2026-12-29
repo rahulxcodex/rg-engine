@@ -28,3 +28,9 @@ Under `blender/renders/second_bell_phase1/`, each directory below supplies `icon
 | ic65_ferryman_f2 | Pass | Pass |
 
 Reuse the five existing GLBs. Each contains a SupportSocket. Separate animation of the pointer, leaf and catching weight remains unverified. Check rig motion, reload contacts and sleeve clearance in the equipped view before approving those interactions.
+
+## Runtime follow-up against 9115de8
+
+All 1,461 IDs had matching file headers and every staged OGG matched the manifest SHA-256. The web build now stages all seven Lev WAVs. In Chromium, Clinic activated Hush with 299 ticks remaining. All seven cues advanced at nonzero volume with manually supplied player states, footfall radius was zero and sprint cancelled Hush. The opening supplies movement, stamina and damage. The valley now samples the renderer’s rain and shelter model, the four-metre slide smoke volume and the water depth at the camera. The district regression tests cover the event edges. The seven packaged masters measured −24.2 to −17.0 LUFS integrated with peaks at or below −3.0 dBFS. These technical checks leave the performance sign-off open.
+
+Run `node qa/rifle-clips.mjs` after building. The proxy and hero AR30 now play authored fire, empty reload and tactical reload clips. Both passed bolt, trigger and magazine motion checks. The P2 olive sleeve cleared the rifle along the lateral axis by at least 19 mm across all sampled ticks. A visual check of the individual fingers and magazine handoff remains open. IC62 has 13 clips including both reloads. IC61 and IC63–65 each have one fire clip. The IC62 reader contains a copper pointer primitive. The inspection rotates it at the source hinge and adds independent runtime hinges for the IC64 felt leaf and IC63 catching weight. Equipped gameplay integration remains open.

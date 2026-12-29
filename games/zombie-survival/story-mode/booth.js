@@ -32,7 +32,32 @@ export function booth() {
   box(-2.5, 0.48, 0, 0.12, 0.96, 4, wall);
   for (let j = -10; j <= 10; j++) box(-2.5, 1.9, j * 0.2, 0.035, 2, 0.012, iron);
   for (let j = 0; j < 11; j++) box(-2.5, 1 + j * 0.19, 0, 0.035, 0.012, 4, iron);
-  const roof = box(0, 2.9, 0, 5, 0.12, 4, 0x7b7964);
+  const glass = box(-2.51, 1.93, 0, 0.01, 1.94, 4, 0xa0ccd4);
+  Object.assign(glass.material, { transparent: true, opacity: 0.26, depthWrite: false });
+  const roof = new T.Group();
+  scene.add(roof);
+  const intact = box(0, 0, 0, 5, 0.12, 4, 0x7b7964, roof);
+  const panel = new T.Shape([
+    new T.Vector2(-2.5, -2), new T.Vector2(-2.5, 2),
+    new T.Vector2(2.5, 2), new T.Vector2(2.5, -2),
+  ]);
+  const tear = new T.Path();
+  for (let i = 0; i < 16; i++) {
+    const angle = i * Math.PI / 8;
+    const r = i % 2 ? 0.18 : 0.31;
+    const x = 0.08 + r * Math.cos(angle), y = 1.15 + r * Math.sin(angle);
+    if (i === 0) tear.moveTo(x, y);
+    else tear.lineTo(x, y);
+  }
+  tear.closePath();
+  panel.holes.push(tear);
+  const punctured = new T.Mesh(
+    new T.ExtrudeGeometry(panel, { depth: 0.12, bevelEnabled: false }),
+    intact.material,
+  );
+  punctured.rotation.x = -Math.PI / 2;
+  punctured.position.y = -0.06;
+  roof.add(punctured);
   box(0, 0.735, -0.92, 3.8, 0.09, 1.28, brass);
   box(0, 1.04, -1.38, 3.6, 0.5, 0.23, iron);
   const jack = box(0.74, 1, -1.2, 0.06, 0.06, 0.24, brass);
@@ -79,6 +104,29 @@ export function booth() {
   for (let j = 0; j < 8; j++) box(-0.71 + j * 0.042, 0.8, -0.52, 0.009, 0.01, 0.1, iron);
   const pencil = box(-0.41, 0.88, -0.48, 0.016, 0.21, 0.016, 0xffc464);
   pencil.rotation.z = 0.4;
+  const cord = new T.Mesh(
+    new T.TubeGeometry(new T.CatmullRomCurve3([
+      new T.Vector3(0.164, 0.177, 0.18),
+      new T.Vector3(0.055, 0.024, 0.12),
+      new T.Vector3(0, 0, 0),
+    ]), 16, 0.003, 5, false),
+    new T.MeshStandardMaterial({ color: cream }),
+  );
+
+  const eyelet = box(-0.615, 0.8, -0.66, 0.024, 0.02, 0.024, brass);
+  cord.position.copy(eyelet.position);
+  scene.add(cord);
+  const dust = new T.Group();
+  const grains = new Float32Array(240);
+  for (let i = 0; i < grains.length; i++)
+    grains[i] = Math.sin(i * 137.51) * [0.9, 0.48, 0.38][i % 3];
+  const cloud = new T.BufferGeometry();
+  cloud.setAttribute('position', new T.BufferAttribute(grains, 3));
+  const powder = new T.PointsMaterial({
+    color: 0xf4dab3, size: 0.012, transparent: true, depthWrite: false,
+  });
+  dust.add(new T.Points(cloud, powder));
+  scene.add(dust);
   const clock = new T.Mesh(
     new T.CylinderGeometry(0.32, 0.32, 0.06, 40),
     new T.MeshStandardMaterial({ color: cream }),
@@ -108,14 +156,23 @@ export function booth() {
     const t = ticks / 60;
     const motion = (start, duration) => Math.min(1, Math.max(0, (t - start) / duration));
     const fold = motion(24, 1);
+    intact.visible = t < 24;
+    punctured.visible = !intact.visible;
     roof.rotation.z = -fold * 0.22;
     roof.position.y = 2.9 - fold * 0.34;
     sun.intensity = 2.2 + motion(12, 4) * 4 - fold * 5;
     pencil.position.y = 0.88 + motion(5, 1) * 0.07;
+    // Keep the desk end of the string fixed as the pencil rises.
+    cord.scale.y = 1 + motion(5, 1) * 0.07 / 0.177;
+    const fall = motion(24, 5);
+    dust.visible = fall > 0 && fall < 1;
+    dust.position.set(0.2 * fall, 2.56 - 1.35 * fall, -0.95);
+    powder.opacity = 0.72 * Math.sin(Math.PI * fall);
     hand.position.y = 2.17 - motion(18, 0.6) * 1.36;
     hand.position.z = -1.84 + motion(18, 0.6) * 1.2;
     hand.rotation.x = motion(18, 0.6) * 1.55;
     chip.visible = t >= 32;
+    jack.rotation.x = -0.55 * Math.sin(Math.PI * motion(39, 0.35));
     jack.position.z = -1.2 + motion(39, 0.35) * 0.62;
     phones.forEach(
       (o, i) =>

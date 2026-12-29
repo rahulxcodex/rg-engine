@@ -1,6 +1,10 @@
+import { rollPage } from './evacuation.js';
+import { placements } from './district-layout.js';
+import { shorelines } from './valley-water.js';
+import { districtSubtitle } from './district-dialogue.js';
 import { issue, orders, enqueue, follow, advancePeople, castPositions } from './people-p06.js';
 import { ladder, inspectLine, encounter, restoreEncounter, combat, tick, sound, clear, getLastCombatEffect } from './encounter.js';
-import { soundscape } from './soundscape.js';
+import { soundscape, updateLev } from './soundscape.js';
 import { dispatch } from './dispatch.js';
 import {
   STAND_EYE_M,
@@ -104,7 +108,11 @@ export function landscape({ cols, rows, step, heights, sites, homes, roads, frag
   }
   // Level each building pad by smooth IDW blend across nearby sites.
   const smooth = (t) => t * t * (3 - 2 * t);
+  const water = shorelines(byId, elevation);
   function ground(x, z) {
+    return water.terrain(x, z, dryGround(x, z));
+  }
+  function dryGround(x, z) {
     // Shallow bypass east of the parking lane, with a smooth C1 return to pad level.
     const dx = smooth(Math.max(0, 1 - Math.abs(x - 983) / 10));
     const dz = smooth(Math.max(0, 1 - Math.abs(z - 975) / 16));
@@ -238,6 +246,10 @@ export function landscape({ cols, rows, step, heights, sites, homes, roads, frag
   ])
     walls.push({ x, z: z - 2.6, w: 4, d: 2.5 });
   walls.push({ x: 976, z: 977, w: 2.2, d: 4.7 });
+  for (const [id, , dx, dz, w, d] of placements) {
+    const site = byId.get(id);
+    if (site) walls.push({ x: site.x + dx, z: site.z + dz, w, d });
+  }
   const buckets = new Map();
   for (const w of walls) {
     const key = Math.floor(w.x / 32) + 256 * Math.floor(w.z / 32);
@@ -286,6 +298,7 @@ export function landscape({ cols, rows, step, heights, sites, homes, roads, frag
   return {
     sites,
     byId,
+    water,
     ground,
     elevation,
     roadHeight,
@@ -392,7 +405,7 @@ const cottage = [
 export async function openWalk(canvas, data, report, host) {
   const audio = soundscape();
   const world = landscape(data);
-  const { renderer } = await import('./pkg/valley-render.js');
+  const { renderer, exposureAt, fittings } = await import('./pkg/valley-render.js');
   const [draw, routes, stops] = await Promise.all([
     renderer(canvas, world),
     fetch('./pkg/routes.json').then((r) => r.json()),
@@ -524,10 +537,27 @@ export async function openWalk(canvas, data, report, host) {
     }
     return 'Exit obstructed';
   }
+  const local = { page: 0, event: null, start: 0 };
+  p.local = local;
+  function playScene(event) {
+    local.event = event;
+    local.start = renderTicks;
+    const line = districtSubtitle(event, 0);
+    return line.speaker + ' · ' + line.text;
+  }
   function controls(near) {
     actions.replaceChildren();
     const journal = el('walk-route');
     journal.textContent = '';
+    if (!active() && !driving() && fittings[near.id] && distance(near) <= 26) {
+      const inspect = document.createElement('button');
+      inspect.textContent = fittings[near.id][1];
+      inspect.onclick = () => {
+        local.inspection = { id: near.id, start: renderTicks };
+        canvas.focus({ preventScroll: true });
+      };
+      actions.append(inspect);
+    }
     if (!campaign) {
       drawMap(el('walk-map'), world, p, { ...state, travel: { ...state.travel, occupied: null } });
       return;
@@ -575,6 +605,31 @@ export async function openWalk(canvas, data, report, host) {
       if (Math.abs(speed) < 0.05) button('Exit vehicle [E]', exitCar);
       return;
     }
+    if (near.id === 'K2' && distance(near) <= 20)
+      button('Read next twelve roster cards', () => rollPage(local.page++ % 6));
+    const delta = key => state.world_deltas?.entries?.[key]?.Interactable?.state_code ?? 0;
+    function switchTo(key, code) {
+      const record = { Interactable: { tag: 'Switch', used: true, state_code: code } };
+      return room.world_delta_apply(key, JSON.stringify(record));
+    }
+    if (near.id === 'K4' && distance(near) <= 20)
+      button('Set track points', () => {
+        const branch = 1 - delta('K4.points');
+        if (!switchTo('K4.points', branch)) return 'Points locked';
+        return branch ? 'Siding selected' : 'Main line selected';
+      });
+    if (near.id === 'B3' && distance(near) <= 18)
+      button('Play hidden weather reel', () => playScene('B3_reel'));
+    if (near.id === 'K4' && distance(near) <= 18)
+      button('Stamp practice card', () => {
+        const count = (delta('K4.practice') + 1) % 5;
+        if (!switchTo('K4.practice', count)) return 'Card unavailable';
+        return count ? 'Practice card · ' + count + ' / 5' : playScene('K4_fifth_stamp');
+      });
+    if (near.id === 'G1' && distance(near) <= 18)
+      button('PA · play recorded argument', () => playScene('PA_buy_time'));
+    if (near.id === 'L1' && Math.hypot(p.x - near.x, p.z - near.z - 19) < 4)
+      button('Row beached skiff', () => playScene('L1_beached_row'));
     journal.textContent += ' | ' + state.vehicles[i].id + ' ' + bearing(car);
     if (distance(car) <= 3.5)
       button(state.vehicles[i].key ? 'Start vehicle [E]' : 'Take key [E]', () => room.board(i));
@@ -870,7 +925,7 @@ export async function openWalk(canvas, data, report, host) {
       const hit = [-1.32, 0, 1.32].some((offset) => {
         const a = x + offset * sin,
           b = z + offset * cos;
-        return world.blocked(a, b, 1.1) || parkedAt(a, b, i, 1.1);
+        return world.water.depth(a, b) > 0.45 || world.blocked(a, b, 1.1) || parkedAt(a, b, i, 1.1);
       });
       if (hit) {
         impact = Math.abs(speed) * 3.6;
@@ -892,7 +947,8 @@ export async function openWalk(canvas, data, report, host) {
           : allowSprint
             ? 7.8
             : 3.0;
-      const effSpeed = baseSpeed * injury.speedScale;
+      const depth = world.water.depth(p.x, p.z);
+      const effSpeed = Math.min(baseSpeed * injury.speedScale, depth > 1.15 ? 1.6 : depth > 0.45 ? 2 : 8);
       const stride = effSpeed / 60 / Math.max(1, Math.hypot(forward, side));
       p.speed = moving ? effSpeed : 0;
       const sin = Math.sin(p.yaw),
@@ -925,6 +981,7 @@ export async function openWalk(canvas, data, report, host) {
   }
   let renderTicks = 0, lastDraw = 0, lastHeight;
   function frame(now) {
+    local.campaign = campaign;
     const elapsed = Math.min(100, now - last);
     last = now;
     if (!host.paused()) {
@@ -947,13 +1004,23 @@ export async function openWalk(canvas, data, report, host) {
             }
             continue;
           }
-          if (p.speed > 0 && fight.ticks % 30 === 0) sound(fight, p, p.speed > 3 ? 18 : crouched ? 3 : 7, solid);
+          const environment = exposureAt(world, p, renderTicks / 60, posture.eyeHeightM + jump.yM,
+            fight.smoke > 0 ? stops[4] : null, false);
+          const footfall = p.speed > 0 && fight.ticks % 30 === 0;
+          const radius = updateLev(audio, fight.ticks, {
+            ...environment, speed: p.speed, crouched, exhausted: stamina.exhausted, hurt: fight.hurt,
+            hush: footfall ? JSON.parse(host.room().view()).hush : 0,
+          });
+          if (footfall && radius) sound(fight, p, radius, solid);
           tick(fight, { ...p, crouched }, world, solid, state.travel.opening.step);
           if (fight.walkers.some((w) => w.windup === 48)) audio.play('growl');
           if (fight.hurt === 42) audio.play('grit');
           const opening = state.travel.opening;
           follow(fight, opening.step, p, stops[8], world, solid);
           advancePeople(fight, castPositions(fight, opening, ladder), (a,b) => clear(a,b,solid));
+        } else {
+          audio.updateExposure(exposureAt(world, p, renderTicks / 60,
+            posture.eyeHeightM + jump.yM, null, driving()));
         }
         if (keys.size || speed || !jump.grounded) {
           step();
@@ -971,6 +1038,18 @@ export async function openWalk(canvas, data, report, host) {
           const prevEye = posture.eyeHeightM;
           stepPosture(posture, wantPosture, 2.2);
           if (Math.abs(posture.eyeHeightM - prevEye) > 1e-4) dirty = true;
+        }
+      }
+      if (local.event) {
+        const age = renderTicks - local.start;
+        const event = local.event === 'PA_buy_time' && age >= 720
+          ? age < 960 ? 'PA_reply_1' : 'PA_reply_2' : local.event;
+        const offset = event === 'PA_reply_1' ? 720 : event === 'PA_reply_2' ? 960 : 0;
+        const line = districtSubtitle(event, age - offset);
+        if (line) message.textContent = line.speaker + ' · ' + line.text;
+        else {
+          local.event = null;
+          message.textContent = '';
         }
       }
       if (dirty) {

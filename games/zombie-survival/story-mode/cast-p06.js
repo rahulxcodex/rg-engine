@@ -90,3 +90,10 @@ export function fitCast(model, index) {
     mouth.scale.x = 0.032 + 0.004 * (relief + trust);
   };
 }
+
+// The G06 mesh measures 1.84 m from sole to crown. Scale the rig root so
+// clothes, facial details and held props stay in the same coordinate frame.
+export function fitAdult(model, stature, broad) {
+  const height = [1.61, 1.75, 1.83][stature];
+  model.scale.set(broad ? 1.06 : 0.94, height / 1.84, 1);
+}
