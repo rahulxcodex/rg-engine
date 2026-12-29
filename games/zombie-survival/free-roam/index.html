@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><link rel="icon" href="data:," /><title>
+    Karst Valley • Free Roam
+  </title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #f7f5e8;
+      background: #101917;
+      font: 15px system-ui;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+    }
+    #hud,
+    #where,
+    #notice {
+      position: fixed;
+      left: 3vw;
+      padding: 12px 18px;
+      background: #101d1cda;
+      border-left: 3px solid #e0b765;
+      font-weight: 600;
+      pointer-events: none;
+    }
+    #where {
+      top: 4vh;
+    }
+    #hud {
+      bottom: 5vh;
+    }
+    #notice {
+      bottom: 14vh;
+    }
+    #notice:empty {
+      display: none;
+    }
+    #dot {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 6px;
+      height: 6px;
+      background: white;
+      box-shadow: 0 0 4px black;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    dialog {
+      width: min(445px, 95vw);
+      max-height: 95vh;
+      margin: auto auto auto 4vw;
+      padding: 28px;
+      background: #101b19f5;
+      color: inherit;
+      border: 1px solid #58615b;
+      box-shadow: 0 18px 65px #0005;
+    }
+    dialog::backdrop {
+      background: linear-gradient(90deg, #04100ecc, transparent);
+    }
+    h1 {
+      font: normal 42px Georgia;
+      margin: 5px 0 16px;
+    }
+    small {
+      color: #e6be73;
+      letter-spacing: 3px;
+      font-weight: bold;
+    }
+    button,
+    select {
+      padding: 11px;
+      background: #283733;
+      color: inherit;
+      border: 1px solid #46544d;
+      font: inherit;
+      cursor: pointer;
+    }
+    button:hover,
+    button:focus,
+    select:focus {
+      border-color: #efc779;
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+    #play {
+      width: 100%;
+      background: #ebc377;
+      color: #17231e;
+      font-weight: bold;
+    }
+    section {
+      display: flex;
+      gap: 6px;
+      margin-top: 7px;
+    }
+    section > * {
+      flex: 1;
+      min-width: 0;
+    }
+    select {
+      flex: 3;
+    }
+    label {
+      display: flex;
+      justify-content: space-between;
+      margin: 9px 0;
+      align-items: center;
+    }
+    input {
+      accent-color: #ebc377;
+      width: 50%;
+    }
+    p {
+      line-height: 1.6;
+      color: #c3cec7;
+      font-size: 14px;
+    }
+    #status {
+      color: #f4ce87;
+      min-height: 20px;
+      margin-top: 10px;
+    }
+    summary {
+      cursor: pointer;
+      margin: 16px 0;
+    }
+    #sites {
+      max-width: 285px;
+    }
+  </style>
+  <div id="where"></div>
+  <div id="hud"></div>
+  <div id="dot"></div>
+  <div id="notice"></div>
+  <dialog id="menu" open>
+    <small>RG ENGINE　 /　 FREE ROAM</small>
+    <h1>Karst Valley</h1>
+    <button id="play" disabled>Preparing terrain…</button>
+    <section>
+      <select id="sites" aria-label="Landmark"></select
+      ><button id="travel">Travel</button>
+    </section>
+    <section>
+      <select id="slots" aria-label="Save slot"></select
+      ><button id="save">Save</button><button id="load">Load</button>
+    </section>
+    <details>
+      <summary>Display, sound & controls</summary>
+      <button id="full">Toggle fullscreen　F11</button>
+      <label
+        >Resolution scale<input
+          id="scale"
+          type="range"
+          min="50"
+          max="150"
+          step="10"
+          value="100"
+      /></label>
+      <label
+        >Field of view<input
+          id="fov"
+          type="range"
+          min="55"
+          max="105"
+          value="75"
+      /></label>
+      <label
+        >Mouse sensitivity<input
+          id="sense"
+          type="range"
+          min="1"
+          max="20"
+          value="8"
+      /></label>
+      <label
+        >Effects volume<input
+          id="volume"
+          type="range"
+          min="0"
+          max="100"
+          value="50"
+      /></label>
+      <label>Sun shadows<input id="shadows" type="checkbox" checked /></label>
+      <label
+        >Peaceful mode (no combat)<input id="peace" type="checkbox" checked
+      /></label>
+      <label
+        >Autosave every minute<input id="auto" type="checkbox" checked
+      /></label>
+    </details>
+    <p>
+      WASD move · Shift sprint · Space jump · Esc pause<br />Click fire · R
+      reload · 1 / 2 rifle / pistol · H heal · E supplies<br />F5 quicksave · F9
+      quickload · F11 fullscreen
+    </p>
+    <div id="status">Loading local assets…</div>
+  </dialog>
+  <script type="module" src="game.js"></script>
+</html>

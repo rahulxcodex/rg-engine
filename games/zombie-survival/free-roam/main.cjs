@@ -1,0 +1,40 @@
+const { app, BrowserWindow, protocol, net } = require("electron");
+const path = require("node:path");
+const { pathToFileURL } = require("node:url");
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: "karst",
+    privileges: {
+      standard: true,
+      secure: true,
+      supportFetchAPI: true,
+      stream: true,
+    },
+  },
+]);
+app.whenReady().then(() => {
+  protocol.handle("karst", (request) => {
+    const url = new URL(request.url);
+    if (
+      url.host !== "valley" ||
+      !/^\/[\w.-]+\.(html|js|glb|jpg|wav|json|bin|wasm)$/.test(url.pathname)
+    )
+      return new Response(null, { status: 404 });
+    return net.fetch(pathToFileURL(path.join(__dirname, url.pathname)).href);
+  });
+  const win = new BrowserWindow({
+    width: 1440,
+    height: 900,
+    backgroundColor: "#101917",
+    webPreferences: {
+      sandbox: true,
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  });
+  win.removeMenu();
+  win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  win.webContents.on("will-navigate", (e) => e.preventDefault());
+  win.loadURL("karst://valley/index.html");
+});
+app.on("window-all-closed", () => app.quit());

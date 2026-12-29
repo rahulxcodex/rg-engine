@@ -1,0 +1,17 @@
+{
+  "name": "karst-valley-free-roam",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "main": "main.cjs",
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  },
+  "scripts": {
+    "build": "bash build.sh",
+    "test": "node --test test.mjs"
+  }
+}

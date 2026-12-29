@@ -47,6 +47,24 @@ def stage(source, target, limit=512):
     target.write_bytes(struct.pack('<4sII', b'glTF', 2, len(body)+12) + body)
 
 
+if sys.argv[1:] == ['--free-roam']:
+    dest = here.parent / 'free-roam/app'
+    world = json.loads((dest / 'world.json').read_text())
+    stage(here.parent/'blender/exports/art02_ar30_rigged.glb', dest/'rifle.glb')
+    stage(assets/'art17_flare_pistol_rigged.glb', dest/'pistol.glb')
+    names = {o['file'] for o in world['objects']}
+    names.update(['P8_Tree_Birch.glb', 'P8_Tree_ScotsPine_Hero.glb'])
+    sources = {}
+    for path in assets.rglob('*.glb'):
+        if path.name in names:
+            if path.name in sources:
+                raise ValueError(f"Ambiguous export {path.name}")
+            sources[path.name] = path
+    for name in sorted(names):
+        stage(sources[name], dest / name)
+    sys.exit(0)
+
+
 if sys.argv[1:] == ['--infected-arena']:
     rigs = sorted(assets.glob('p5_inf[0-9][0-9]_*.glb'))
     if len(rigs) != 10:

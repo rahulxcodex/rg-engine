@@ -1,5 +1,7 @@
 # Zombie Survival / Deadzone
 
+[Play the Karst Valley free-roam preview](free-roam/README.md) for Windows packaging, controls and limitations.
+
 [Games](../) · [RG Engine](../../engine/) · [Story design book](story-mode/plan/master/Second-Bell.pdf) · [Editable campaign](story-mode/plan/master/) · [Power and skill system](../../engine/docs/powers-and-skills.md)
 
 ## Play the existing game
