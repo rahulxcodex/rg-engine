@@ -26,6 +26,10 @@ export function actors(scene, world, ground, notice) {
     o.action = action;
     o.motion = name;
   }
+  // A4's main slab is three metres above its downhill service cabin.
+  // Extend the slab into the coarse terrain without burying the cabin.
+  const foundation = new T.BoxGeometry(8.45, 4, 6.65);
+  const concrete = new T.MeshStandardMaterial({ color: 0x736d62, roughness: 1 });
   async function show(o) {
     active.add(o);
     let asset = cache.get(o.file);
@@ -42,6 +46,11 @@ export function actors(scene, world, ground, notice) {
       const box = new T.Box3().setFromObject(model),
         c = box.getCenter(new T.Vector3());
       model.position.sub(new T.Vector3(c.x, box.min.y, c.z));
+      if (o.name === "A4" && model.getObjectByName("A4_Main_Post")) {
+        const base = new T.Mesh(foundation, concrete);
+        base.position.set(0, -2.65, 0);
+        model.add(base);
+      }
       model.traverse((n) => {
         if (n.isMesh) {
           n.castShadow = true;
