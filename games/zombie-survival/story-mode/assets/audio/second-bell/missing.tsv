@@ -1,8 +1,1 @@
 id	seconds	direction	speaker	text	source	use	batch	start	end
-breath_brisk	5	Close light nasal breathing after brisk walk, two ordinary cycles.				Lev	B061	0	5
-breath_exhausted	6	Three short mouth breaths after sprint, ragged inhale, declining effort.				Lev	B061	8	14
-pain_breath	3	Low swallowed pain inhale, press air out through teeth.				Lev	B061	17	20
-cold	4	Unvoiced small shiver and involuntary short breath.				Lev	B061	23	27
-cough	3	One muffled cough into green cuff.				Lev	B061	30	33
-dive	3	Full breath held, lips seal.				Lev	B061	36	39
-surface	4	Surface gasp and wet exhale.				Lev	B061	42	46
