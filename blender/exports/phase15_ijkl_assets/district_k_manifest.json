@@ -1,0 +1,909 @@
+[
+  {
+    "asset_id": "BLDG_K1_Ticket_office",
+    "category": "district_k",
+    "path": "blender/exports/phase15_ijkl_assets/district_k/BLDG_K1_Ticket_office.glb",
+    "dims_xyz_m": [
+      11.4,
+      8.975,
+      5.203
+    ],
+    "bounds_min": [
+      -5.7,
+      -4.665,
+      0.013
+    ],
+    "bounds_max": [
+      5.7,
+      4.31,
+      5.216
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/district_k/BLDG_K1_Ticket_office.glb",
+    "size_bytes": 1101008,
+    "size_mb": 1.05,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 1252,
+    "total_verts": 2424,
+    "mesh_count": 2,
+    "node_count": 2,
+    "node_names": [
+      "BLDG_K1_Ticket_office",
+      "K1_Sign"
+    ],
+    "material_count": 8,
+    "material_names": [
+      "IJKL_Concrete",
+      "IJKL_GalvSteel",
+      "IJKL_CoachWood",
+      "IJKL_DarkIron",
+      "IJKL_RailRed",
+      "IJKL_Glass",
+      "IJKL_Brass",
+      "IJKL_DecalK1"
+    ],
+    "embedded_image_count": 10,
+    "texture_count": 10,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "BLDG_K2_Coach_shed",
+    "category": "district_k",
+    "path": "blender/exports/phase15_ijkl_assets/district_k/BLDG_K2_Coach_shed.glb",
+    "dims_xyz_m": [
+      22.729,
+      12.8,
+      7.902
+    ],
+    "bounds_min": [
+      -11.362,
+      -6.4,
+      0.013
+    ],
+    "bounds_max": [
+      11.367,
+      6.4,
+      7.914
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/district_k/BLDG_K2_Coach_shed.glb",
+    "size_bytes": 2137892,
+    "size_mb": 2.04,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 7672,
+    "total_verts": 16236,
+    "mesh_count": 2,
+    "node_count": 2,
+    "node_names": [
+      "BLDG_K2_Coach_shed",
+      "K2_Sign"
+    ],
+    "material_count": 8,
+    "material_names": [
+      "IJKL_Concrete",
+      "IJKL_GalvSteel",
+      "IJKL_DarkIron",
+      "IJKL_BallastGrease",
+      "IJKL_CoachWood",
+      "IJKL_RailRed",
+      "IJKL_EmitAmber",
+      "IJKL_DecalK2"
+    ],
+    "embedded_image_count": 13,
+    "texture_count": 13,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "BLDG_K3_Baggage_room",
+    "category": "district_k",
+    "path": "blender/exports/phase15_ijkl_assets/district_k/BLDG_K3_Baggage_room.glb",
+    "dims_xyz_m": [
+      14.754,
+      10.8,
+      5.882
+    ],
+    "bounds_min": [
+      -7.375,
+      -5.4,
+      0.013
+    ],
+    "bounds_max": [
+      7.38,
+      5.4,
+      5.895
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/district_k/BLDG_K3_Baggage_room.glb",
+    "size_bytes": 1103836,
+    "size_mb": 1.05,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 1304,
+    "total_verts": 2556,
+    "mesh_count": 2,
+    "node_count": 2,
+    "node_names": [
+      "BLDG_K3_Baggage_room",
+      "K3_Sign"
+    ],
+    "material_count": 6,
+    "material_names": [
+      "IJKL_Concrete",
+      "IJKL_GalvSteel",
+      "IJKL_RailRed",
+      "IJKL_DarkIron",
+      "IJKL_CoachWood",
+      "IJKL_DecalK3"
+    ],
+    "embedded_image_count": 10,
+    "texture_count": 10,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "BLDG_K4_Dispatch_perch",
+    "category": "district_k",
+    "path": "blender/exports/phase15_ijkl_assets/district_k/BLDG_K4_Dispatch_perch.glb",
+    "dims_xyz_m": [
+      8.916,
+      8.65,
+      8.649
+    ],
+    "bounds_min": [
+      -4.3,
+      -3.6,
+      0.013
+    ],
+    "bounds_max": [
+      4.616,
+      5.05,
+      8.661
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/district_k/BLDG_K4_Dispatch_perch.glb",
+    "size_bytes": 1018060,
+    "size_mb": 0.97,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 5416,
+    "total_verts": 10332,
+    "mesh_count": 2,
+    "node_count": 2,
+    "node_names": [
+      "BLDG_K4_Dispatch_perch",
+      "K4_Sign"
+    ],
+    "material_count": 8,
+    "material_names": [
+      "IJKL_Concrete",
+      "IJKL_DarkIron",
+      "IJKL_GalvSteel",
+      "IJKL_Glass",
+      "IJKL_RailRed",
+      "IJKL_EmitAmber",
+      "IJKL_EmitGreen",
+      "IJKL_DecalK4"
+    ],
+    "embedded_image_count": 7,
+    "texture_count": 7,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "BLDG_K5_Signal_hut",
+    "category": "district_k",
+    "path": "blender/exports/phase15_ijkl_assets/district_k/BLDG_K5_Signal_hut.glb",
+    "dims_xyz_m": [
+      9.894,
+      6.68,
+      4.6
+    ],
+    "bounds_min": [
+      -4.93,
+      -3.73,
+      0.0
+    ],
+    "bounds_max": [
+      4.964,
+      2.95,
+      4.6
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/district_k/BLDG_K5_Signal_hut.glb",
+    "size_bytes": 1130292,
+    "size_mb": 1.08,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 1976,
+    "total_verts": 3552,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "BLDG_K5_Signal_hut"
+    ],
+    "material_count": 5,
+    "material_names": [
+      "IJKL_Concrete",
+      "IJKL_GalvSteel",
+      "IJKL_DarkIron",
+      "IJKL_CoachWood",
+      "IJKL_RailRed"
+    ],
+    "embedded_image_count": 9,
+    "texture_count": 9,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "PROP_K_B01_Yard_Arena_Rig",
+    "category": "district_k",
+    "path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_B01_Yard_Arena_Rig.glb",
+    "dims_xyz_m": [
+      24.0,
+      11.4,
+      2.3
+    ],
+    "bounds_min": [
+      -12.0,
+      -5.7,
+      0.0
+    ],
+    "bounds_max": [
+      12.0,
+      5.7,
+      2.3
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_B01_Yard_Arena_Rig.glb",
+    "size_bytes": 1237784,
+    "size_mb": 1.18,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 692,
+    "total_verts": 1392,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "PROP_K_B01_Yard_Arena_Rig"
+    ],
+    "material_count": 6,
+    "material_names": [
+      "IJKL_BallastGrease",
+      "IJKL_DarkIron",
+      "IJKL_CoachWood",
+      "IJKL_RailRed",
+      "IJKL_EmitAmber",
+      "IJKL_Concrete"
+    ],
+    "embedded_image_count": 9,
+    "texture_count": 9,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "PROP_K_B07_Test_Wagon_Rig",
+    "category": "district_k",
+    "path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_B07_Test_Wagon_Rig.glb",
+    "dims_xyz_m": [
+      9.92,
+      2.8,
+      2.174
+    ],
+    "bounds_min": [
+      -4.8,
+      -1.4,
+      0.0
+    ],
+    "bounds_max": [
+      5.12,
+      1.4,
+      2.174
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_B07_Test_Wagon_Rig.glb",
+    "size_bytes": 729480,
+    "size_mb": 0.7,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 1412,
+    "total_verts": 2432,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "PROP_K_B07_Test_Wagon_Rig"
+    ],
+    "material_count": 5,
+    "material_names": [
+      "IJKL_DarkIron",
+      "IJKL_GalvSteel",
+      "IJKL_WhiteRing",
+      "IJKL_RailRed",
+      "IJKL_OchreRope"
+    ],
+    "embedded_image_count": 6,
+    "texture_count": 6,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "PROP_K_Brake_Car_Mechanism",
+    "category": "district_k",
+    "path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_Brake_Car_Mechanism.glb",
+    "dims_xyz_m": [
+      4.8,
+      2.6,
+      1.632
+    ],
+    "bounds_min": [
+      -2.4,
+      -1.3,
+      0.0
+    ],
+    "bounds_max": [
+      2.4,
+      1.3,
+      1.632
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_Brake_Car_Mechanism.glb",
+    "size_bytes": 715284,
+    "size_mb": 0.68,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 1036,
+    "total_verts": 2088,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "PROP_K_Brake_Car_Mechanism"
+    ],
+    "material_count": 4,
+    "material_names": [
+      "IJKL_DarkIron",
+      "IJKL_Brass",
+      "IJKL_RailRed",
+      "IJKL_GalvSteel"
+    ],
+    "embedded_image_count": 6,
+    "texture_count": 6,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "PROP_K_Washout_Bridge_Vista",
+    "category": "district_k",
+    "path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_Washout_Bridge_Vista.glb",
+    "dims_xyz_m": [
+      26.5,
+      4.2,
+      5.861
+    ],
+    "bounds_min": [
+      -13.0,
+      -2.1,
+      0.0
+    ],
+    "bounds_max": [
+      13.5,
+      2.1,
+      5.861
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_Washout_Bridge_Vista.glb",
+    "size_bytes": 298700,
+    "size_mb": 0.28,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 364,
+    "total_verts": 792,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "PROP_K_Washout_Bridge_Vista"
+    ],
+    "material_count": 3,
+    "material_names": [
+      "IJKL_Concrete",
+      "IJKL_DarkIron",
+      "IJKL_RailRed"
+    ],
+    "embedded_image_count": 3,
+    "texture_count": 3,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "PROP_K_S05_StopMarks_Governor",
+    "category": "district_k",
+    "path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_S05_StopMarks_Governor.glb",
+    "dims_xyz_m": [
+      4.2,
+      2.4,
+      0.86
+    ],
+    "bounds_min": [
+      -2.1,
+      -1.2,
+      0.0
+    ],
+    "bounds_max": [
+      2.1,
+      1.2,
+      0.86
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_S05_StopMarks_Governor.glb",
+    "size_bytes": 280996,
+    "size_mb": 0.27,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 132,
+    "total_verts": 252,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "PROP_K_S05_StopMarks_Governor"
+    ],
+    "material_count": 4,
+    "material_names": [
+      "IJKL_Concrete",
+      "IJKL_WhiteRing",
+      "IJKL_RailRed",
+      "IJKL_Brass"
+    ],
+    "embedded_image_count": 3,
+    "texture_count": 3,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "PROP_K_S06_Green_Flags_Kit",
+    "category": "district_k",
+    "path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_S06_Green_Flags_Kit.glb",
+    "dims_xyz_m": [
+      1.14,
+      0.62,
+      1.43
+    ],
+    "bounds_min": [
+      -0.5,
+      -0.31,
+      0.0
+    ],
+    "bounds_max": [
+      0.64,
+      0.31,
+      1.43
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_S06_Green_Flags_Kit.glb",
+    "size_bytes": 377588,
+    "size_mb": 0.36,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 168,
+    "total_verts": 336,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "PROP_K_S06_Green_Flags_Kit"
+    ],
+    "material_count": 4,
+    "material_names": [
+      "IJKL_SafetyGreen",
+      "IJKL_CoachWood",
+      "IJKL_WhiteRing",
+      "IJKL_DarkIron"
+    ],
+    "embedded_image_count": 3,
+    "texture_count": 3,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "PROP_K_K3_Stamp_Carousel_Spur",
+    "category": "district_k",
+    "path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_K3_Stamp_Carousel_Spur.glb",
+    "dims_xyz_m": [
+      3.2,
+      3.253,
+      0.92
+    ],
+    "bounds_min": [
+      -1.6,
+      -1.6,
+      0.013
+    ],
+    "bounds_max": [
+      1.6,
+      1.653,
+      0.933
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_K3_Stamp_Carousel_Spur.glb",
+    "size_bytes": 662148,
+    "size_mb": 0.63,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 312,
+    "total_verts": 528,
+    "mesh_count": 2,
+    "node_count": 2,
+    "node_names": [
+      "K3_Spur",
+      "PROP_K_K3_Stamp_Carousel_Spur"
+    ],
+    "material_count": 5,
+    "material_names": [
+      "IJKL_DecalK3",
+      "IJKL_DarkIron",
+      "IJKL_RailRed",
+      "IJKL_Brass",
+      "IJKL_CoachWood"
+    ],
+    "embedded_image_count": 7,
+    "texture_count": 7,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "PROP_K_K4_ShortLine_Board",
+    "category": "district_k",
+    "path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_K4_ShortLine_Board.glb",
+    "dims_xyz_m": [
+      1.2,
+      1.2,
+      0.189
+    ],
+    "bounds_min": [
+      -0.6,
+      -0.6,
+      0.0
+    ],
+    "bounds_max": [
+      0.6,
+      0.6,
+      0.189
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_K4_ShortLine_Board.glb",
+    "size_bytes": 744204,
+    "size_mb": 0.71,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 1736,
+    "total_verts": 3120,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "PROP_K_K4_ShortLine_Board"
+    ],
+    "material_count": 4,
+    "material_names": [
+      "IJKL_CoachWood",
+      "IJKL_DarkIron",
+      "IJKL_Brass",
+      "IJKL_RailRed"
+    ],
+    "embedded_image_count": 6,
+    "texture_count": 6,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "HOME_K01_Brake_Crew",
+    "category": "homes",
+    "path": "blender/exports/phase15_ijkl_assets/homes/HOME_K01_Brake_Crew.glb",
+    "dims_xyz_m": [
+      7.08,
+      6.4,
+      5.14
+    ],
+    "bounds_min": [
+      -3.54,
+      -3.2,
+      0.0
+    ],
+    "bounds_max": [
+      3.54,
+      3.2,
+      5.14
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_K01_Brake_Crew.glb",
+    "size_bytes": 1205788,
+    "size_mb": 1.15,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 2648,
+    "total_verts": 5730,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_K01_Brake_Crew"
+    ],
+    "material_count": 6,
+    "material_names": [
+      "IJKL_Concrete",
+      "IJKL_GalvSteel",
+      "IJKL_DarkIron",
+      "IJKL_CoachWood",
+      "IJKL_RailRed",
+      "IJKL_Glass"
+    ],
+    "embedded_image_count": 9,
+    "texture_count": 9,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "HOME_K02_Ticket_Inspector",
+    "category": "homes",
+    "path": "blender/exports/phase15_ijkl_assets/homes/HOME_K02_Ticket_Inspector.glb",
+    "dims_xyz_m": [
+      7.08,
+      6.4,
+      5.14
+    ],
+    "bounds_min": [
+      -3.54,
+      -3.2,
+      0.0
+    ],
+    "bounds_max": [
+      3.54,
+      3.2,
+      5.14
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_K02_Ticket_Inspector.glb",
+    "size_bytes": 835564,
+    "size_mb": 0.8,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 2648,
+    "total_verts": 5730,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_K02_Ticket_Inspector"
+    ],
+    "material_count": 5,
+    "material_names": [
+      "IJKL_Concrete",
+      "IJKL_CoachWood",
+      "IJKL_DarkIron",
+      "IJKL_RailRed",
+      "IJKL_Glass"
+    ],
+    "embedded_image_count": 6,
+    "texture_count": 6,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "HOME_K03_Flag_Stitcher",
+    "category": "homes",
+    "path": "blender/exports/phase15_ijkl_assets/homes/HOME_K03_Flag_Stitcher.glb",
+    "dims_xyz_m": [
+      7.08,
+      6.4,
+      5.14
+    ],
+    "bounds_min": [
+      -3.54,
+      -3.2,
+      0.0
+    ],
+    "bounds_max": [
+      3.54,
+      3.2,
+      5.14
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_K03_Flag_Stitcher.glb",
+    "size_bytes": 937796,
+    "size_mb": 0.89,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 2648,
+    "total_verts": 5730,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_K03_Flag_Stitcher"
+    ],
+    "material_count": 6,
+    "material_names": [
+      "IJKL_Concrete",
+      "IJKL_GalvSteel",
+      "IJKL_DarkIron",
+      "IJKL_CoachWood",
+      "IJKL_SafetyGreen",
+      "IJKL_Glass"
+    ],
+    "embedded_image_count": 6,
+    "texture_count": 6,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "HOME_K04_Porter_Family",
+    "category": "homes",
+    "path": "blender/exports/phase15_ijkl_assets/homes/HOME_K04_Porter_Family.glb",
+    "dims_xyz_m": [
+      7.08,
+      6.4,
+      5.14
+    ],
+    "bounds_min": [
+      -3.54,
+      -3.2,
+      0.0
+    ],
+    "bounds_max": [
+      3.54,
+      3.2,
+      5.14
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_K04_Porter_Family.glb",
+    "size_bytes": 835552,
+    "size_mb": 0.8,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 2648,
+    "total_verts": 5730,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_K04_Porter_Family"
+    ],
+    "material_count": 5,
+    "material_names": [
+      "IJKL_Concrete",
+      "IJKL_DarkIron",
+      "IJKL_CoachWood",
+      "IJKL_RailRed",
+      "IJKL_Glass"
+    ],
+    "embedded_image_count": 6,
+    "texture_count": 6,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "HOME_K05_Wagon_Cleaner",
+    "category": "homes",
+    "path": "blender/exports/phase15_ijkl_assets/homes/HOME_K05_Wagon_Cleaner.glb",
+    "dims_xyz_m": [
+      7.08,
+      6.4,
+      5.14
+    ],
+    "bounds_min": [
+      -3.54,
+      -3.2,
+      0.0
+    ],
+    "bounds_max": [
+      3.54,
+      3.2,
+      5.14
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_K05_Wagon_Cleaner.glb",
+    "size_bytes": 1491144,
+    "size_mb": 1.42,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 2648,
+    "total_verts": 5730,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_K05_Wagon_Cleaner"
+    ],
+    "material_count": 6,
+    "material_names": [
+      "IJKL_Concrete",
+      "IJKL_BallastGrease",
+      "IJKL_DarkIron",
+      "IJKL_CoachWood",
+      "IJKL_GalvSteel",
+      "IJKL_Glass"
+    ],
+    "embedded_image_count": 9,
+    "texture_count": 9,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  },
+  {
+    "asset_id": "HOME_K06_Telegraph_Clerk",
+    "category": "homes",
+    "path": "blender/exports/phase15_ijkl_assets/homes/HOME_K06_Telegraph_Clerk.glb",
+    "dims_xyz_m": [
+      7.08,
+      6.4,
+      5.14
+    ],
+    "bounds_min": [
+      -3.54,
+      -3.2,
+      0.0
+    ],
+    "bounds_max": [
+      3.54,
+      3.2,
+      5.14
+    ],
+    "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_K06_Telegraph_Clerk.glb",
+    "size_bytes": 937808,
+    "size_mb": 0.89,
+    "glb_magic": "glTF",
+    "gltf_version": 2,
+    "total_tris": 2648,
+    "total_verts": 5730,
+    "mesh_count": 1,
+    "node_count": 1,
+    "node_names": [
+      "HOME_K06_Telegraph_Clerk"
+    ],
+    "material_count": 6,
+    "material_names": [
+      "IJKL_Concrete",
+      "IJKL_GalvSteel",
+      "IJKL_DarkIron",
+      "IJKL_CoachWood",
+      "IJKL_Brass",
+      "IJKL_Glass"
+    ],
+    "embedded_image_count": 6,
+    "texture_count": 6,
+    "has_uv": true,
+    "has_normals": true,
+    "non_manifold_edges": 0,
+    "zero_area_faces": 0,
+    "unapplied_scale_objects": []
+  }
+]

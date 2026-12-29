@@ -1,0 +1,49 @@
+{
+  "asset_id": "BLDG_K3_Baggage_room",
+  "category": "district_k",
+  "path": "blender/exports/phase15_ijkl_assets/district_k/BLDG_K3_Baggage_room.glb",
+  "dims_xyz_m": [
+    14.754,
+    10.8,
+    5.882
+  ],
+  "bounds_min": [
+    -7.375,
+    -5.4,
+    0.013
+  ],
+  "bounds_max": [
+    7.38,
+    5.4,
+    5.895
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_k/BLDG_K3_Baggage_room.glb",
+  "size_bytes": 1103836,
+  "size_mb": 1.05,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1304,
+  "total_verts": 2556,
+  "mesh_count": 2,
+  "node_count": 2,
+  "node_names": [
+    "BLDG_K3_Baggage_room",
+    "K3_Sign"
+  ],
+  "material_count": 6,
+  "material_names": [
+    "IJKL_Concrete",
+    "IJKL_GalvSteel",
+    "IJKL_RailRed",
+    "IJKL_DarkIron",
+    "IJKL_CoachWood",
+    "IJKL_DecalK3"
+  ],
+  "embedded_image_count": 10,
+  "texture_count": 10,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

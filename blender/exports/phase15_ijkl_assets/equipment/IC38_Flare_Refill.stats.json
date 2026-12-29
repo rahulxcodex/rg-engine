@@ -1,0 +1,45 @@
+{
+  "asset_id": "IC38_Flare_Refill",
+  "category": "equipment",
+  "path": "blender/exports/phase15_ijkl_assets/equipment/IC38_Flare_Refill.glb",
+  "dims_xyz_m": [
+    0.057,
+    0.057,
+    0.128
+  ],
+  "bounds_min": [
+    -0.029,
+    -0.029,
+    0.0
+  ],
+  "bounds_max": [
+    0.029,
+    0.029,
+    0.128
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC38_Flare_Refill.glb",
+  "size_bytes": 281564,
+  "size_mb": 0.27,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 180,
+  "total_verts": 288,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "IC38_Flare_Refill"
+  ],
+  "material_count": 3,
+  "material_names": [
+    "IJKL_RailRed",
+    "IJKL_WhiteRing",
+    "IJKL_DarkIron"
+  ],
+  "embedded_image_count": 3,
+  "texture_count": 3,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

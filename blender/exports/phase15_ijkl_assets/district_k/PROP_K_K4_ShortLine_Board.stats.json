@@ -1,0 +1,46 @@
+{
+  "asset_id": "PROP_K_K4_ShortLine_Board",
+  "category": "district_k",
+  "path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_K4_ShortLine_Board.glb",
+  "dims_xyz_m": [
+    1.2,
+    1.2,
+    0.189
+  ],
+  "bounds_min": [
+    -0.6,
+    -0.6,
+    0.0
+  ],
+  "bounds_max": [
+    0.6,
+    0.6,
+    0.189
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_K4_ShortLine_Board.glb",
+  "size_bytes": 744204,
+  "size_mb": 0.71,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1736,
+  "total_verts": 3120,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_K_K4_ShortLine_Board"
+  ],
+  "material_count": 4,
+  "material_names": [
+    "IJKL_CoachWood",
+    "IJKL_DarkIron",
+    "IJKL_Brass",
+    "IJKL_RailRed"
+  ],
+  "embedded_image_count": 6,
+  "texture_count": 6,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

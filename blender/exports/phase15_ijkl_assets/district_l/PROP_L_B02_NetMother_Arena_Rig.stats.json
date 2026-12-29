@@ -1,0 +1,47 @@
+{
+  "asset_id": "PROP_L_B02_NetMother_Arena_Rig",
+  "category": "district_l",
+  "path": "blender/exports/phase15_ijkl_assets/district_l/PROP_L_B02_NetMother_Arena_Rig.glb",
+  "dims_xyz_m": [
+    15.0,
+    11.0,
+    1.662
+  ],
+  "bounds_min": [
+    -7.5,
+    -4.6,
+    0.0
+  ],
+  "bounds_max": [
+    7.5,
+    6.4,
+    1.662
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_l/PROP_L_B02_NetMother_Arena_Rig.glb",
+  "size_bytes": 303132,
+  "size_mb": 0.29,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1336,
+  "total_verts": 2496,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_L_B02_NetMother_Arena_Rig"
+  ],
+  "material_count": 5,
+  "material_names": [
+    "IJKL_PontoonYellow",
+    "IJKL_DarkIron",
+    "IJKL_WhiteRing",
+    "IJKL_OchreRope",
+    "IJKL_WaxRed"
+  ],
+  "embedded_image_count": 3,
+  "texture_count": 3,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

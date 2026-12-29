@@ -1,0 +1,44 @@
+{
+  "asset_id": "IC23_Wire_Spool",
+  "category": "equipment",
+  "path": "blender/exports/phase15_ijkl_assets/equipment/IC23_Wire_Spool.glb",
+  "dims_xyz_m": [
+    0.352,
+    0.22,
+    0.165
+  ],
+  "bounds_min": [
+    -0.108,
+    -0.11,
+    0.0
+  ],
+  "bounds_max": [
+    0.244,
+    0.11,
+    0.165
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC23_Wire_Spool.glb",
+  "size_bytes": 25644,
+  "size_mb": 0.02,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 376,
+  "total_verts": 660,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "IC23_Wire_Spool"
+  ],
+  "material_count": 2,
+  "material_names": [
+    "IJKL_RubberBlack",
+    "IJKL_Copper"
+  ],
+  "embedded_image_count": 0,
+  "texture_count": 0,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

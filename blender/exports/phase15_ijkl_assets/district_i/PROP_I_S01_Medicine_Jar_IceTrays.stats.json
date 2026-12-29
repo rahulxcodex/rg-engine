@@ -1,0 +1,47 @@
+{
+  "asset_id": "PROP_I_S01_Medicine_Jar_IceTrays",
+  "category": "district_i",
+  "path": "blender/exports/phase15_ijkl_assets/district_i/PROP_I_S01_Medicine_Jar_IceTrays.glb",
+  "dims_xyz_m": [
+    0.95,
+    0.55,
+    0.31
+  ],
+  "bounds_min": [
+    -0.475,
+    -0.275,
+    0.0
+  ],
+  "bounds_max": [
+    0.475,
+    0.275,
+    0.31
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_i/PROP_I_S01_Medicine_Jar_IceTrays.glb",
+  "size_bytes": 30480,
+  "size_mb": 0.03,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 384,
+  "total_verts": 720,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_I_S01_Medicine_Jar_IceTrays"
+  ],
+  "material_count": 5,
+  "material_names": [
+    "IJKL_Glass",
+    "IJKL_BlueLid",
+    "IJKL_IceFrost",
+    "IJKL_DarkIron",
+    "IJKL_PaperCream"
+  ],
+  "embedded_image_count": 0,
+  "texture_count": 0,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

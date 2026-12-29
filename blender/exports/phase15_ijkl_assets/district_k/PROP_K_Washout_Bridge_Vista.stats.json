@@ -1,0 +1,45 @@
+{
+  "asset_id": "PROP_K_Washout_Bridge_Vista",
+  "category": "district_k",
+  "path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_Washout_Bridge_Vista.glb",
+  "dims_xyz_m": [
+    26.5,
+    4.2,
+    5.861
+  ],
+  "bounds_min": [
+    -13.0,
+    -2.1,
+    0.0
+  ],
+  "bounds_max": [
+    13.5,
+    2.1,
+    5.861
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_Washout_Bridge_Vista.glb",
+  "size_bytes": 298700,
+  "size_mb": 0.28,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 364,
+  "total_verts": 792,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_K_Washout_Bridge_Vista"
+  ],
+  "material_count": 3,
+  "material_names": [
+    "IJKL_Concrete",
+    "IJKL_DarkIron",
+    "IJKL_RailRed"
+  ],
+  "embedded_image_count": 3,
+  "texture_count": 3,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

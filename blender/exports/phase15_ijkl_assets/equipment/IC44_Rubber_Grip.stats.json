@@ -1,0 +1,44 @@
+{
+  "asset_id": "IC44_Rubber_Grip",
+  "category": "equipment",
+  "path": "blender/exports/phase15_ijkl_assets/equipment/IC44_Rubber_Grip.glb",
+  "dims_xyz_m": [
+    0.062,
+    0.064,
+    0.16
+  ],
+  "bounds_min": [
+    -0.031,
+    -0.032,
+    0.0
+  ],
+  "bounds_max": [
+    0.031,
+    0.032,
+    0.16
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC44_Rubber_Grip.glb",
+  "size_bytes": 6100,
+  "size_mb": 0.01,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 64,
+  "total_verts": 108,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "IC44_Rubber_Grip"
+  ],
+  "material_count": 2,
+  "material_names": [
+    "IJKL_RubberBlack",
+    "IJKL_DarkIron"
+  ],
+  "embedded_image_count": 0,
+  "texture_count": 0,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

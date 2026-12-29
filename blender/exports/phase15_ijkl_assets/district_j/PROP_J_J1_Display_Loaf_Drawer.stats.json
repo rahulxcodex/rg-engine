@@ -1,0 +1,45 @@
+{
+  "asset_id": "PROP_J_J1_Display_Loaf_Drawer",
+  "category": "district_j",
+  "path": "blender/exports/phase15_ijkl_assets/district_j/PROP_J_J1_Display_Loaf_Drawer.glb",
+  "dims_xyz_m": [
+    1.2,
+    0.83,
+    1.02
+  ],
+  "bounds_min": [
+    -0.6,
+    -0.36,
+    0.0
+  ],
+  "bounds_max": [
+    0.6,
+    0.47,
+    1.02
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_j/PROP_J_J1_Display_Loaf_Drawer.glb",
+  "size_bytes": 749112,
+  "size_mb": 0.71,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 176,
+  "total_verts": 336,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_J_J1_Display_Loaf_Drawer"
+  ],
+  "material_count": 3,
+  "material_names": [
+    "IJKL_FlourTimber",
+    "IJKL_Brass",
+    "IJKL_CoachWood"
+  ],
+  "embedded_image_count": 6,
+  "texture_count": 6,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

@@ -7,6 +7,7 @@ pub mod cottage;
 pub mod districts_ab;
 pub mod districts_cde;
 pub mod districts_fgh;
+pub mod districts_ijkl;
 pub mod homes;
 pub mod routes;
 pub mod streaming;

@@ -1,0 +1,48 @@
+{
+  "asset_id": "HOME_J05_Market_Singer",
+  "category": "homes",
+  "path": "blender/exports/phase15_ijkl_assets/homes/HOME_J05_Market_Singer.glb",
+  "dims_xyz_m": [
+    7.08,
+    6.4,
+    5.14
+  ],
+  "bounds_min": [
+    -3.54,
+    -3.2,
+    0.0
+  ],
+  "bounds_max": [
+    3.54,
+    3.2,
+    5.14
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_J05_Market_Singer.glb",
+  "size_bytes": 1581844,
+  "size_mb": 1.51,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 2648,
+  "total_verts": 5730,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "HOME_J05_Market_Singer"
+  ],
+  "material_count": 6,
+  "material_names": [
+    "IJKL_Concrete",
+    "IJKL_FlourTimber",
+    "IJKL_GalvSteel",
+    "IJKL_DarkIron",
+    "IJKL_AwningOrange",
+    "IJKL_Glass"
+  ],
+  "embedded_image_count": 9,
+  "texture_count": 9,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

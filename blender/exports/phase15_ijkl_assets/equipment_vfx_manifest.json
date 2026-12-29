@@ -1,0 +1,786 @@
+{
+  "equipment": [
+    {
+      "asset_id": "IC08_Olive_Pack",
+      "category": "equipment",
+      "path": "blender/exports/phase15_ijkl_assets/equipment/IC08_Olive_Pack.glb",
+      "dims_xyz_m": [
+        0.34,
+        0.285,
+        0.52
+      ],
+      "bounds_min": [
+        -0.17,
+        -0.13,
+        0.0
+      ],
+      "bounds_max": [
+        0.17,
+        0.155,
+        0.52
+      ],
+      "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC08_Olive_Pack.glb",
+      "size_bytes": 16564,
+      "size_mb": 0.02,
+      "glb_magic": "glTF",
+      "gltf_version": 2,
+      "total_tris": 180,
+      "total_verts": 384,
+      "mesh_count": 1,
+      "node_count": 1,
+      "node_names": [
+        "IC08_Olive_Pack"
+      ],
+      "material_count": 3,
+      "material_names": [
+        "IJKL_OliveCanvas",
+        "IJKL_DarkIron",
+        "IJKL_Brass"
+      ],
+      "embedded_image_count": 0,
+      "texture_count": 0,
+      "has_uv": true,
+      "has_normals": true,
+      "non_manifold_edges": 0,
+      "zero_area_faces": 0,
+      "unapplied_scale_objects": []
+    },
+    {
+      "asset_id": "IC09_Weapon_Case",
+      "category": "equipment",
+      "path": "blender/exports/phase15_ijkl_assets/equipment/IC09_Weapon_Case.glb",
+      "dims_xyz_m": [
+        0.96,
+        0.385,
+        0.175
+      ],
+      "bounds_min": [
+        -0.48,
+        -0.17,
+        0.0
+      ],
+      "bounds_max": [
+        0.48,
+        0.215,
+        0.175
+      ],
+      "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC09_Weapon_Case.glb",
+      "size_bytes": 12396,
+      "size_mb": 0.01,
+      "glb_magic": "glTF",
+      "gltf_version": 2,
+      "total_tris": 124,
+      "total_verts": 264,
+      "mesh_count": 1,
+      "node_count": 1,
+      "node_names": [
+        "IC09_Weapon_Case"
+      ],
+      "material_count": 3,
+      "material_names": [
+        "IJKL_DarkIron",
+        "IJKL_OliveCanvas",
+        "IJKL_Brass"
+      ],
+      "embedded_image_count": 0,
+      "texture_count": 0,
+      "has_uv": true,
+      "has_normals": true,
+      "non_manifold_edges": 0,
+      "zero_area_faces": 0,
+      "unapplied_scale_objects": []
+    },
+    {
+      "asset_id": "IC19_Dock_Hook",
+      "category": "equipment",
+      "path": "blender/exports/phase15_ijkl_assets/equipment/IC19_Dock_Hook.glb",
+      "dims_xyz_m": [
+        0.196,
+        0.168,
+        1.454
+      ],
+      "bounds_min": [
+        -0.05,
+        -0.084,
+        0.0
+      ],
+      "bounds_max": [
+        0.146,
+        0.084,
+        1.454
+      ],
+      "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC19_Dock_Hook.glb",
+      "size_bytes": 386612,
+      "size_mb": 0.37,
+      "glb_magic": "glTF",
+      "gltf_version": 2,
+      "total_tris": 344,
+      "total_verts": 612,
+      "mesh_count": 1,
+      "node_count": 1,
+      "node_names": [
+        "IC19_Dock_Hook"
+      ],
+      "material_count": 3,
+      "material_names": [
+        "IJKL_DarkIron",
+        "IJKL_CoachWood",
+        "IJKL_WhiteRing"
+      ],
+      "embedded_image_count": 3,
+      "texture_count": 3,
+      "has_uv": true,
+      "has_normals": true,
+      "non_manifold_edges": 0,
+      "zero_area_faces": 0,
+      "unapplied_scale_objects": []
+    },
+    {
+      "asset_id": "IC20_Scrap_Bundle",
+      "category": "equipment",
+      "path": "blender/exports/phase15_ijkl_assets/equipment/IC20_Scrap_Bundle.glb",
+      "dims_xyz_m": [
+        0.359,
+        0.26,
+        0.11
+      ],
+      "bounds_min": [
+        -0.178,
+        -0.13,
+        0.0
+      ],
+      "bounds_max": [
+        0.182,
+        0.13,
+        0.11
+      ],
+      "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC20_Scrap_Bundle.glb",
+      "size_bytes": 380696,
+      "size_mb": 0.36,
+      "glb_magic": "glTF",
+      "gltf_version": 2,
+      "total_tris": 112,
+      "total_verts": 240,
+      "mesh_count": 1,
+      "node_count": 1,
+      "node_names": [
+        "IC20_Scrap_Bundle"
+      ],
+      "material_count": 2,
+      "material_names": [
+        "IJKL_GalvSteel",
+        "IJKL_RubberBlack"
+      ],
+      "embedded_image_count": 3,
+      "texture_count": 3,
+      "has_uv": true,
+      "has_normals": true,
+      "non_manifold_edges": 0,
+      "zero_area_faces": 0,
+      "unapplied_scale_objects": []
+    },
+    {
+      "asset_id": "IC21_Cloth_Roll",
+      "category": "equipment",
+      "path": "blender/exports/phase15_ijkl_assets/equipment/IC21_Cloth_Roll.glb",
+      "dims_xyz_m": [
+        0.36,
+        0.205,
+        0.148
+      ],
+      "bounds_min": [
+        -0.18,
+        -0.075,
+        0.0
+      ],
+      "bounds_max": [
+        0.18,
+        0.13,
+        0.148
+      ],
+      "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC21_Cloth_Roll.glb",
+      "size_bytes": 9080,
+      "size_mb": 0.01,
+      "glb_magic": "glTF",
+      "gltf_version": 2,
+      "total_tris": 116,
+      "total_verts": 192,
+      "mesh_count": 1,
+      "node_count": 1,
+      "node_names": [
+        "IC21_Cloth_Roll"
+      ],
+      "material_count": 2,
+      "material_names": [
+        "IJKL_BlueCable",
+        "IJKL_PaperCream"
+      ],
+      "embedded_image_count": 0,
+      "texture_count": 0,
+      "has_uv": true,
+      "has_normals": true,
+      "non_manifold_edges": 0,
+      "zero_area_faces": 0,
+      "unapplied_scale_objects": []
+    },
+    {
+      "asset_id": "IC23_Wire_Spool",
+      "category": "equipment",
+      "path": "blender/exports/phase15_ijkl_assets/equipment/IC23_Wire_Spool.glb",
+      "dims_xyz_m": [
+        0.352,
+        0.22,
+        0.165
+      ],
+      "bounds_min": [
+        -0.108,
+        -0.11,
+        0.0
+      ],
+      "bounds_max": [
+        0.244,
+        0.11,
+        0.165
+      ],
+      "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC23_Wire_Spool.glb",
+      "size_bytes": 25644,
+      "size_mb": 0.02,
+      "glb_magic": "glTF",
+      "gltf_version": 2,
+      "total_tris": 376,
+      "total_verts": 660,
+      "mesh_count": 1,
+      "node_count": 1,
+      "node_names": [
+        "IC23_Wire_Spool"
+      ],
+      "material_count": 2,
+      "material_names": [
+        "IJKL_RubberBlack",
+        "IJKL_Copper"
+      ],
+      "embedded_image_count": 0,
+      "texture_count": 0,
+      "has_uv": true,
+      "has_normals": true,
+      "non_manifold_edges": 0,
+      "zero_area_faces": 0,
+      "unapplied_scale_objects": []
+    },
+    {
+      "asset_id": "IC24_Battery_Cell",
+      "category": "equipment",
+      "path": "blender/exports/phase15_ijkl_assets/equipment/IC24_Battery_Cell.glb",
+      "dims_xyz_m": [
+        0.3,
+        0.2,
+        0.31
+      ],
+      "bounds_min": [
+        -0.15,
+        -0.1,
+        0.0
+      ],
+      "bounds_max": [
+        0.15,
+        0.1,
+        0.31
+      ],
+      "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC24_Battery_Cell.glb",
+      "size_bytes": 16988,
+      "size_mb": 0.02,
+      "glb_magic": "glTF",
+      "gltf_version": 2,
+      "total_tris": 192,
+      "total_verts": 360,
+      "mesh_count": 1,
+      "node_count": 1,
+      "node_names": [
+        "IC24_Battery_Cell"
+      ],
+      "material_count": 4,
+      "material_names": [
+        "IJKL_DarkIron",
+        "IJKL_PaperCream",
+        "IJKL_Copper",
+        "IJKL_EmitAmber"
+      ],
+      "embedded_image_count": 0,
+      "texture_count": 0,
+      "has_uv": true,
+      "has_normals": true,
+      "non_manifold_edges": 0,
+      "zero_area_faces": 0,
+      "unapplied_scale_objects": []
+    },
+    {
+      "asset_id": "IC28_Patch_Lead",
+      "category": "equipment",
+      "path": "blender/exports/phase15_ijkl_assets/equipment/IC28_Patch_Lead.glb",
+      "dims_xyz_m": [
+        0.536,
+        0.044,
+        0.086
+      ],
+      "bounds_min": [
+        -0.268,
+        -0.022,
+        0.0
+      ],
+      "bounds_max": [
+        0.268,
+        0.022,
+        0.086
+      ],
+      "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC28_Patch_Lead.glb",
+      "size_bytes": 32496,
+      "size_mb": 0.03,
+      "glb_magic": "glTF",
+      "gltf_version": 2,
+      "total_tris": 444,
+      "total_verts": 832,
+      "mesh_count": 1,
+      "node_count": 1,
+      "node_names": [
+        "IC28_Patch_Lead"
+      ],
+      "material_count": 3,
+      "material_names": [
+        "IJKL_BlueCable",
+        "IJKL_CreamPhone",
+        "IJKL_Brass"
+      ],
+      "embedded_image_count": 0,
+      "texture_count": 0,
+      "has_uv": true,
+      "has_normals": true,
+      "non_manifold_edges": 0,
+      "zero_area_faces": 0,
+      "unapplied_scale_objects": []
+    },
+    {
+      "asset_id": "IC29_Striker",
+      "category": "equipment",
+      "path": "blender/exports/phase15_ijkl_assets/equipment/IC29_Striker.glb",
+      "dims_xyz_m": [
+        0.07,
+        0.066,
+        0.199
+      ],
+      "bounds_min": [
+        -0.035,
+        -0.033,
+        0.0
+      ],
+      "bounds_max": [
+        0.035,
+        0.033,
+        0.199
+      ],
+      "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC29_Striker.glb",
+      "size_bytes": 16276,
+      "size_mb": 0.02,
+      "glb_magic": "glTF",
+      "gltf_version": 2,
+      "total_tris": 224,
+      "total_verts": 396,
+      "mesh_count": 1,
+      "node_count": 1,
+      "node_names": [
+        "IC29_Striker"
+      ],
+      "material_count": 2,
+      "material_names": [
+        "IJKL_Brass",
+        "IJKL_RubberBlack"
+      ],
+      "embedded_image_count": 0,
+      "texture_count": 0,
+      "has_uv": true,
+      "has_normals": true,
+      "non_manifold_edges": 0,
+      "zero_area_faces": 0,
+      "unapplied_scale_objects": []
+    },
+    {
+      "asset_id": "IC30_Line_Launcher",
+      "category": "equipment",
+      "path": "blender/exports/phase15_ijkl_assets/equipment/IC30_Line_Launcher.glb",
+      "dims_xyz_m": [
+        0.17,
+        0.29,
+        0.27
+      ],
+      "bounds_min": [
+        -0.085,
+        -0.11,
+        0.0
+      ],
+      "bounds_max": [
+        0.085,
+        0.18,
+        0.27
+      ],
+      "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC30_Line_Launcher.glb",
+      "size_bytes": 18132,
+      "size_mb": 0.02,
+      "glb_magic": "glTF",
+      "gltf_version": 2,
+      "total_tris": 248,
+      "total_verts": 420,
+      "mesh_count": 1,
+      "node_count": 1,
+      "node_names": [
+        "IC30_Line_Launcher"
+      ],
+      "material_count": 3,
+      "material_names": [
+        "IJKL_OchreRope",
+        "IJKL_DarkIron",
+        "IJKL_WhiteRing"
+      ],
+      "embedded_image_count": 0,
+      "texture_count": 0,
+      "has_uv": true,
+      "has_normals": true,
+      "non_manifold_edges": 0,
+      "zero_area_faces": 0,
+      "unapplied_scale_objects": []
+    },
+    {
+      "asset_id": "IC33_Hooded_Lamp",
+      "category": "equipment",
+      "path": "blender/exports/phase15_ijkl_assets/equipment/IC33_Hooded_Lamp.glb",
+      "dims_xyz_m": [
+        0.18,
+        0.238,
+        0.218
+      ],
+      "bounds_min": [
+        -0.09,
+        -0.09,
+        0.0
+      ],
+      "bounds_max": [
+        0.09,
+        0.148,
+        0.218
+      ],
+      "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC33_Hooded_Lamp.glb",
+      "size_bytes": 19620,
+      "size_mb": 0.02,
+      "glb_magic": "glTF",
+      "gltf_version": 2,
+      "total_tris": 276,
+      "total_verts": 456,
+      "mesh_count": 1,
+      "node_count": 1,
+      "node_names": [
+        "IC33_Hooded_Lamp"
+      ],
+      "material_count": 3,
+      "material_names": [
+        "IJKL_DarkIron",
+        "IJKL_EmitAmber",
+        "IJKL_Brass"
+      ],
+      "embedded_image_count": 0,
+      "texture_count": 0,
+      "has_uv": true,
+      "has_normals": true,
+      "non_manifold_edges": 0,
+      "zero_area_faces": 0,
+      "unapplied_scale_objects": []
+    },
+    {
+      "asset_id": "IC38_Flare_Refill",
+      "category": "equipment",
+      "path": "blender/exports/phase15_ijkl_assets/equipment/IC38_Flare_Refill.glb",
+      "dims_xyz_m": [
+        0.057,
+        0.057,
+        0.128
+      ],
+      "bounds_min": [
+        -0.029,
+        -0.029,
+        0.0
+      ],
+      "bounds_max": [
+        0.029,
+        0.029,
+        0.128
+      ],
+      "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC38_Flare_Refill.glb",
+      "size_bytes": 281564,
+      "size_mb": 0.27,
+      "glb_magic": "glTF",
+      "gltf_version": 2,
+      "total_tris": 180,
+      "total_verts": 288,
+      "mesh_count": 1,
+      "node_count": 1,
+      "node_names": [
+        "IC38_Flare_Refill"
+      ],
+      "material_count": 3,
+      "material_names": [
+        "IJKL_RailRed",
+        "IJKL_WhiteRing",
+        "IJKL_DarkIron"
+      ],
+      "embedded_image_count": 3,
+      "texture_count": 3,
+      "has_uv": true,
+      "has_normals": true,
+      "non_manifold_edges": 0,
+      "zero_area_faces": 0,
+      "unapplied_scale_objects": []
+    },
+    {
+      "asset_id": "IC39_Shift_Token",
+      "category": "equipment",
+      "path": "blender/exports/phase15_ijkl_assets/equipment/IC39_Shift_Token.glb",
+      "dims_xyz_m": [
+        0.1,
+        0.096,
+        0.018
+      ],
+      "bounds_min": [
+        -0.048,
+        -0.048,
+        0.0
+      ],
+      "bounds_max": [
+        0.052,
+        0.048,
+        0.018
+      ],
+      "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC39_Shift_Token.glb",
+      "size_bytes": 7840,
+      "size_mb": 0.01,
+      "glb_magic": "glTF",
+      "gltf_version": 2,
+      "total_tris": 96,
+      "total_verts": 156,
+      "mesh_count": 1,
+      "node_count": 1,
+      "node_names": [
+        "IC39_Shift_Token"
+      ],
+      "material_count": 2,
+      "material_names": [
+        "IJKL_Brass",
+        "IJKL_DarkIron"
+      ],
+      "embedded_image_count": 0,
+      "texture_count": 0,
+      "has_uv": true,
+      "has_normals": true,
+      "non_manifold_edges": 0,
+      "zero_area_faces": 0,
+      "unapplied_scale_objects": []
+    },
+    {
+      "asset_id": "IC44_Rubber_Grip",
+      "category": "equipment",
+      "path": "blender/exports/phase15_ijkl_assets/equipment/IC44_Rubber_Grip.glb",
+      "dims_xyz_m": [
+        0.062,
+        0.064,
+        0.16
+      ],
+      "bounds_min": [
+        -0.031,
+        -0.032,
+        0.0
+      ],
+      "bounds_max": [
+        0.031,
+        0.032,
+        0.16
+      ],
+      "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC44_Rubber_Grip.glb",
+      "size_bytes": 6100,
+      "size_mb": 0.01,
+      "glb_magic": "glTF",
+      "gltf_version": 2,
+      "total_tris": 64,
+      "total_verts": 108,
+      "mesh_count": 1,
+      "node_count": 1,
+      "node_names": [
+        "IC44_Rubber_Grip"
+      ],
+      "material_count": 2,
+      "material_names": [
+        "IJKL_RubberBlack",
+        "IJKL_DarkIron"
+      ],
+      "embedded_image_count": 0,
+      "texture_count": 0,
+      "has_uv": true,
+      "has_normals": true,
+      "non_manifold_edges": 0,
+      "zero_area_faces": 0,
+      "unapplied_scale_objects": []
+    },
+    {
+      "asset_id": "IC46_Rain_Shell",
+      "category": "equipment",
+      "path": "blender/exports/phase15_ijkl_assets/equipment/IC46_Rain_Shell.glb",
+      "dims_xyz_m": [
+        0.849,
+        0.228,
+        0.72
+      ],
+      "bounds_min": [
+        -0.425,
+        -0.13,
+        0.0
+      ],
+      "bounds_max": [
+        0.425,
+        0.098,
+        0.72
+      ],
+      "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC46_Rain_Shell.glb",
+      "size_bytes": 16448,
+      "size_mb": 0.02,
+      "glb_magic": "glTF",
+      "gltf_version": 2,
+      "total_tris": 188,
+      "total_verts": 408,
+      "mesh_count": 1,
+      "node_count": 1,
+      "node_names": [
+        "IC46_Rain_Shell"
+      ],
+      "material_count": 2,
+      "material_names": [
+        "IJKL_TealShell",
+        "IJKL_DarkIron"
+      ],
+      "embedded_image_count": 0,
+      "texture_count": 0,
+      "has_uv": true,
+      "has_normals": true,
+      "non_manifold_edges": 0,
+      "zero_area_faces": 0,
+      "unapplied_scale_objects": []
+    },
+    {
+      "asset_id": "IC49_Wading_Boots",
+      "category": "equipment",
+      "path": "blender/exports/phase15_ijkl_assets/equipment/IC49_Wading_Boots.glb",
+      "dims_xyz_m": [
+        0.38,
+        0.287,
+        0.49
+      ],
+      "bounds_min": [
+        -0.19,
+        -0.082,
+        0.0
+      ],
+      "bounds_max": [
+        0.19,
+        0.205,
+        0.49
+      ],
+      "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC49_Wading_Boots.glb",
+      "size_bytes": 31488,
+      "size_mb": 0.03,
+      "glb_magic": "glTF",
+      "gltf_version": 2,
+      "total_tris": 416,
+      "total_verts": 808,
+      "mesh_count": 1,
+      "node_count": 1,
+      "node_names": [
+        "IC49_Wading_Boots"
+      ],
+      "material_count": 3,
+      "material_names": [
+        "IJKL_RubberBlue",
+        "IJKL_OchreRope",
+        "IJKL_RubberBlack"
+      ],
+      "embedded_image_count": 0,
+      "texture_count": 0,
+      "has_uv": true,
+      "has_normals": true,
+      "non_manifold_edges": 0,
+      "zero_area_faces": 0,
+      "unapplied_scale_objects": []
+    }
+  ],
+  "vfx_flipbooks": [
+    {
+      "asset_id": "VFX_Flour_Haze_Drift_4x4",
+      "type": "vfx_flipbook",
+      "path": "blender/exports/phase15_ijkl_assets/vfx_textures/VFX_Flour_Haze_Drift_4x4.png",
+      "resolution": "1024x1024",
+      "grid": "4x4",
+      "size_kb": 106.37,
+      "border_max_alpha": 0,
+      "premultiplied_clean_rgb": true,
+      "seamless_loop": true
+    },
+    {
+      "asset_id": "VFX_Cold_Store_Frost_4x4",
+      "type": "vfx_flipbook",
+      "path": "blender/exports/phase15_ijkl_assets/vfx_textures/VFX_Cold_Store_Frost_4x4.png",
+      "resolution": "1024x1024",
+      "grid": "4x4",
+      "size_kb": 107.78,
+      "border_max_alpha": 0,
+      "premultiplied_clean_rgb": true,
+      "seamless_loop": true
+    },
+    {
+      "asset_id": "VFX_Rail_Sparks_Steam_4x4",
+      "type": "vfx_flipbook",
+      "path": "blender/exports/phase15_ijkl_assets/vfx_textures/VFX_Rail_Sparks_Steam_4x4.png",
+      "resolution": "1024x1024",
+      "grid": "4x4",
+      "size_kb": 83.63,
+      "border_max_alpha": 0,
+      "premultiplied_clean_rgb": true,
+      "seamless_loop": true
+    },
+    {
+      "asset_id": "VFX_Reed_Wake_Ripples_4x4",
+      "type": "vfx_flipbook",
+      "path": "blender/exports/phase15_ijkl_assets/vfx_textures/VFX_Reed_Wake_Ripples_4x4.png",
+      "resolution": "1024x1024",
+      "grid": "4x4",
+      "size_kb": 136.24,
+      "border_max_alpha": 0,
+      "premultiplied_clean_rgb": true,
+      "seamless_loop": true
+    },
+    {
+      "asset_id": "VFX_Tide_Bubbles_Wader_4x4",
+      "type": "vfx_flipbook",
+      "path": "blender/exports/phase15_ijkl_assets/vfx_textures/VFX_Tide_Bubbles_Wader_4x4.png",
+      "resolution": "1024x1024",
+      "grid": "4x4",
+      "size_kb": 144.16,
+      "border_max_alpha": 0,
+      "premultiplied_clean_rgb": true,
+      "seamless_loop": true
+    },
+    {
+      "asset_id": "VFX_Wax_Seal_Ember_4x4",
+      "type": "vfx_flipbook",
+      "path": "blender/exports/phase15_ijkl_assets/vfx_textures/VFX_Wax_Seal_Ember_4x4.png",
+      "resolution": "1024x1024",
+      "grid": "4x4",
+      "size_kb": 85.64,
+      "border_max_alpha": 0,
+      "premultiplied_clean_rgb": true,
+      "seamless_loop": true
+    }
+  ]
+}

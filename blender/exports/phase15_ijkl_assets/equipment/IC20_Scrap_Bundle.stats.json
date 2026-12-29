@@ -1,0 +1,44 @@
+{
+  "asset_id": "IC20_Scrap_Bundle",
+  "category": "equipment",
+  "path": "blender/exports/phase15_ijkl_assets/equipment/IC20_Scrap_Bundle.glb",
+  "dims_xyz_m": [
+    0.359,
+    0.26,
+    0.11
+  ],
+  "bounds_min": [
+    -0.178,
+    -0.13,
+    0.0
+  ],
+  "bounds_max": [
+    0.182,
+    0.13,
+    0.11
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC20_Scrap_Bundle.glb",
+  "size_bytes": 380696,
+  "size_mb": 0.36,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 112,
+  "total_verts": 240,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "IC20_Scrap_Bundle"
+  ],
+  "material_count": 2,
+  "material_names": [
+    "IJKL_GalvSteel",
+    "IJKL_RubberBlack"
+  ],
+  "embedded_image_count": 3,
+  "texture_count": 3,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

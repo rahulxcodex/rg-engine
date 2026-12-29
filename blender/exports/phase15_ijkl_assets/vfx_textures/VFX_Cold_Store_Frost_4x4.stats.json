@@ -1,0 +1,11 @@
+{
+  "asset_id": "VFX_Cold_Store_Frost_4x4",
+  "type": "vfx_flipbook",
+  "path": "blender/exports/phase15_ijkl_assets/vfx_textures/VFX_Cold_Store_Frost_4x4.png",
+  "resolution": "1024x1024",
+  "grid": "4x4",
+  "size_kb": 107.78,
+  "border_max_alpha": 0,
+  "premultiplied_clean_rgb": true,
+  "seamless_loop": true
+}

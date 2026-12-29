@@ -1,0 +1,47 @@
+{
+  "asset_id": "BLDG_L5_Bait_shop",
+  "category": "district_l",
+  "path": "blender/exports/phase15_ijkl_assets/district_l/BLDG_L5_Bait_shop.glb",
+  "dims_xyz_m": [
+    9.86,
+    6.68,
+    3.829
+  ],
+  "bounds_min": [
+    -4.93,
+    -3.73,
+    0.0
+  ],
+  "bounds_max": [
+    4.93,
+    2.95,
+    3.829
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_l/BLDG_L5_Bait_shop.glb",
+  "size_bytes": 1236156,
+  "size_mb": 1.18,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 2084,
+  "total_verts": 3724,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "BLDG_L5_Bait_shop"
+  ],
+  "material_count": 5,
+  "material_names": [
+    "IJKL_DockTimber",
+    "IJKL_TideStripes",
+    "IJKL_GalvSteel",
+    "IJKL_DarkIron",
+    "IJKL_PontoonYellow"
+  ],
+  "embedded_image_count": 12,
+  "texture_count": 12,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

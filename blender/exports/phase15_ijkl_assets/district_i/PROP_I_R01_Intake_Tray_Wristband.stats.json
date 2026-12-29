@@ -1,0 +1,46 @@
+{
+  "asset_id": "PROP_I_R01_Intake_Tray_Wristband",
+  "category": "district_i",
+  "path": "blender/exports/phase15_ijkl_assets/district_i/PROP_I_R01_Intake_Tray_Wristband.glb",
+  "dims_xyz_m": [
+    0.68,
+    0.42,
+    0.148
+  ],
+  "bounds_min": [
+    -0.34,
+    -0.21,
+    0.0
+  ],
+  "bounds_max": [
+    0.34,
+    0.21,
+    0.148
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_i/PROP_I_R01_Intake_Tray_Wristband.glb",
+  "size_bytes": 31952,
+  "size_mb": 0.03,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 388,
+  "total_verts": 792,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_I_R01_Intake_Tray_Wristband"
+  ],
+  "material_count": 4,
+  "material_names": [
+    "IJKL_DarkIron",
+    "IJKL_Brass",
+    "IJKL_PaperCream",
+    "IJKL_EmitBlue"
+  ],
+  "embedded_image_count": 0,
+  "texture_count": 0,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

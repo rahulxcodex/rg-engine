@@ -1,0 +1,45 @@
+{
+  "asset_id": "IC09_Weapon_Case",
+  "category": "equipment",
+  "path": "blender/exports/phase15_ijkl_assets/equipment/IC09_Weapon_Case.glb",
+  "dims_xyz_m": [
+    0.96,
+    0.385,
+    0.175
+  ],
+  "bounds_min": [
+    -0.48,
+    -0.17,
+    0.0
+  ],
+  "bounds_max": [
+    0.48,
+    0.215,
+    0.175
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC09_Weapon_Case.glb",
+  "size_bytes": 12396,
+  "size_mb": 0.01,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 124,
+  "total_verts": 264,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "IC09_Weapon_Case"
+  ],
+  "material_count": 3,
+  "material_names": [
+    "IJKL_DarkIron",
+    "IJKL_OliveCanvas",
+    "IJKL_Brass"
+  ],
+  "embedded_image_count": 0,
+  "texture_count": 0,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

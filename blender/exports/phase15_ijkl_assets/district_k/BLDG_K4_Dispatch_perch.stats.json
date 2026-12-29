@@ -1,0 +1,51 @@
+{
+  "asset_id": "BLDG_K4_Dispatch_perch",
+  "category": "district_k",
+  "path": "blender/exports/phase15_ijkl_assets/district_k/BLDG_K4_Dispatch_perch.glb",
+  "dims_xyz_m": [
+    8.916,
+    8.65,
+    8.649
+  ],
+  "bounds_min": [
+    -4.3,
+    -3.6,
+    0.013
+  ],
+  "bounds_max": [
+    4.616,
+    5.05,
+    8.661
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_k/BLDG_K4_Dispatch_perch.glb",
+  "size_bytes": 1018060,
+  "size_mb": 0.97,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 5416,
+  "total_verts": 10332,
+  "mesh_count": 2,
+  "node_count": 2,
+  "node_names": [
+    "BLDG_K4_Dispatch_perch",
+    "K4_Sign"
+  ],
+  "material_count": 8,
+  "material_names": [
+    "IJKL_Concrete",
+    "IJKL_DarkIron",
+    "IJKL_GalvSteel",
+    "IJKL_Glass",
+    "IJKL_RailRed",
+    "IJKL_EmitAmber",
+    "IJKL_EmitGreen",
+    "IJKL_DecalK4"
+  ],
+  "embedded_image_count": 7,
+  "texture_count": 7,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

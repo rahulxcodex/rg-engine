@@ -1,0 +1,51 @@
+{
+  "asset_id": "BLDG_J2_Tin_alley",
+  "category": "district_j",
+  "path": "blender/exports/phase15_ijkl_assets/district_j/BLDG_J2_Tin_alley.glb",
+  "dims_xyz_m": [
+    12.2,
+    9.0,
+    6.614
+  ],
+  "bounds_min": [
+    -6.2,
+    -4.5,
+    0.013
+  ],
+  "bounds_max": [
+    6.0,
+    4.5,
+    6.626
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_j/BLDG_J2_Tin_alley.glb",
+  "size_bytes": 1049304,
+  "size_mb": 1.0,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 1716,
+  "total_verts": 2988,
+  "mesh_count": 2,
+  "node_count": 2,
+  "node_names": [
+    "BLDG_J2_Tin_alley",
+    "J2_Bottle_Score"
+  ],
+  "material_count": 8,
+  "material_names": [
+    "IJKL_Concrete",
+    "IJKL_MarketBrick",
+    "IJKL_GalvSteel",
+    "IJKL_DarkIron",
+    "IJKL_FlourTimber",
+    "IJKL_SafetyGreen",
+    "IJKL_EmitAmber",
+    "IJKL_DecalJ2"
+  ],
+  "embedded_image_count": 10,
+  "texture_count": 10,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

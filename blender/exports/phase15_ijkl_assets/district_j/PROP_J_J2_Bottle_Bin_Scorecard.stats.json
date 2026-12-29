@@ -1,0 +1,47 @@
+{
+  "asset_id": "PROP_J_J2_Bottle_Bin_Scorecard",
+  "category": "district_j",
+  "path": "blender/exports/phase15_ijkl_assets/district_j/PROP_J_J2_Bottle_Bin_Scorecard.glb",
+  "dims_xyz_m": [
+    1.42,
+    0.893,
+    1.09
+  ],
+  "bounds_min": [
+    -0.71,
+    -0.44,
+    0.022
+  ],
+  "bounds_max": [
+    0.71,
+    0.453,
+    1.113
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_j/PROP_J_J2_Bottle_Bin_Scorecard.glb",
+  "size_bytes": 398624,
+  "size_mb": 0.38,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 176,
+  "total_verts": 324,
+  "mesh_count": 2,
+  "node_count": 2,
+  "node_names": [
+    "J2_Card",
+    "PROP_J_J2_Bottle_Bin_Scorecard"
+  ],
+  "material_count": 4,
+  "material_names": [
+    "IJKL_DecalJ2",
+    "IJKL_FlourTimber",
+    "IJKL_SafetyGreen",
+    "IJKL_Glass"
+  ],
+  "embedded_image_count": 4,
+  "texture_count": 4,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

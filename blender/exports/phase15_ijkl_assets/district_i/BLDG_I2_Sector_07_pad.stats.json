@@ -1,0 +1,53 @@
+{
+  "asset_id": "BLDG_I2_Sector_07_pad",
+  "category": "district_i",
+  "path": "blender/exports/phase15_ijkl_assets/district_i/BLDG_I2_Sector_07_pad.glb",
+  "dims_xyz_m": [
+    22.4,
+    22.4,
+    5.01
+  ],
+  "bounds_min": [
+    -11.2,
+    -11.2,
+    0.013
+  ],
+  "bounds_max": [
+    11.2,
+    11.2,
+    5.022
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_i/BLDG_I2_Sector_07_pad.glb",
+  "size_bytes": 565824,
+  "size_mb": 0.54,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 2108,
+  "total_verts": 4212,
+  "mesh_count": 3,
+  "node_count": 3,
+  "node_names": [
+    "BLDG_I2_Sector_07_pad",
+    "I2_Helipad_H",
+    "I2_Weather_Board"
+  ],
+  "material_count": 9,
+  "material_names": [
+    "IJKL_AsphaltWet",
+    "IJKL_Concrete",
+    "IJKL_DarkIron",
+    "IJKL_SafetyGreen",
+    "IJKL_CreamPhone",
+    "IJKL_EmitAmber",
+    "IJKL_WhiteRing",
+    "IJKL_DecalHelipad",
+    "IJKL_DecalI2Board"
+  ],
+  "embedded_image_count": 5,
+  "texture_count": 5,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

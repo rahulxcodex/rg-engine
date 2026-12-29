@@ -1,0 +1,45 @@
+{
+  "asset_id": "IC30_Line_Launcher",
+  "category": "equipment",
+  "path": "blender/exports/phase15_ijkl_assets/equipment/IC30_Line_Launcher.glb",
+  "dims_xyz_m": [
+    0.17,
+    0.29,
+    0.27
+  ],
+  "bounds_min": [
+    -0.085,
+    -0.11,
+    0.0
+  ],
+  "bounds_max": [
+    0.085,
+    0.18,
+    0.27
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC30_Line_Launcher.glb",
+  "size_bytes": 18132,
+  "size_mb": 0.02,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 248,
+  "total_verts": 420,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "IC30_Line_Launcher"
+  ],
+  "material_count": 3,
+  "material_names": [
+    "IJKL_OchreRope",
+    "IJKL_DarkIron",
+    "IJKL_WhiteRing"
+  ],
+  "embedded_image_count": 0,
+  "texture_count": 0,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

@@ -1,0 +1,50 @@
+{
+  "asset_id": "BLDG_L4_Eel_lock",
+  "category": "district_l",
+  "path": "blender/exports/phase15_ijkl_assets/district_l/BLDG_L4_Eel_lock.glb",
+  "dims_xyz_m": [
+    14.4,
+    9.8,
+    6.34
+  ],
+  "bounds_min": [
+    -7.2,
+    -4.9,
+    0.013
+  ],
+  "bounds_max": [
+    7.2,
+    4.9,
+    6.352
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_l/BLDG_L4_Eel_lock.glb",
+  "size_bytes": 807000,
+  "size_mb": 0.77,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 984,
+  "total_verts": 1848,
+  "mesh_count": 2,
+  "node_count": 2,
+  "node_names": [
+    "BLDG_L4_Eel_lock",
+    "L4_Sign"
+  ],
+  "material_count": 7,
+  "material_names": [
+    "IJKL_Concrete",
+    "IJKL_TideStripes",
+    "IJKL_PontoonYellow",
+    "IJKL_DarkIron",
+    "IJKL_DockTimber",
+    "IJKL_Brass",
+    "IJKL_DecalL4"
+  ],
+  "embedded_image_count": 10,
+  "texture_count": 10,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}

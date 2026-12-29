@@ -1,0 +1,48 @@
+{
+  "asset_id": "PROP_K_B01_Yard_Arena_Rig",
+  "category": "district_k",
+  "path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_B01_Yard_Arena_Rig.glb",
+  "dims_xyz_m": [
+    24.0,
+    11.4,
+    2.3
+  ],
+  "bounds_min": [
+    -12.0,
+    -5.7,
+    0.0
+  ],
+  "bounds_max": [
+    12.0,
+    5.7,
+    2.3
+  ],
+  "file_path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_B01_Yard_Arena_Rig.glb",
+  "size_bytes": 1237784,
+  "size_mb": 1.18,
+  "glb_magic": "glTF",
+  "gltf_version": 2,
+  "total_tris": 692,
+  "total_verts": 1392,
+  "mesh_count": 1,
+  "node_count": 1,
+  "node_names": [
+    "PROP_K_B01_Yard_Arena_Rig"
+  ],
+  "material_count": 6,
+  "material_names": [
+    "IJKL_BallastGrease",
+    "IJKL_DarkIron",
+    "IJKL_CoachWood",
+    "IJKL_RailRed",
+    "IJKL_EmitAmber",
+    "IJKL_Concrete"
+  ],
+  "embedded_image_count": 9,
+  "texture_count": 9,
+  "has_uv": true,
+  "has_normals": true,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "unapplied_scale_objects": []
+}
