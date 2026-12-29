@@ -192,12 +192,30 @@ def build_deer_hind():
         deer_mesh.name = "ANIM_ValleyDeer_B04_Hind"
         bm = bmesh.new()
         bm.from_mesh(deer_mesh.data)
-        # Weld glTF UV/normal seams before closing the two cuts.
+        # Keep the source UV atlas for eyes, nose and hooves. A separate
+        # coat material gives the rebuilt crown and ears their own UVs.
+        detail = deer_mesh.data.materials[0].copy()
+        detail.name = "MAT_Hind_CoatMarkings"
+        # Weld glTF UV/normal seams before closing the cuts.
         bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=1e-5)
         bmesh.ops.bisect_plane(bm, geom=list(bm.verts) + list(bm.edges) + list(bm.faces),
                                plane_co=(0, 0, 1.30), plane_no=(0, 0, 1), clear_outer=True)
         caps = bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary])["faces"]
-        bmesh.ops.triangulate(bm, faces=caps)
+        for cap in caps:
+            center = cap.calc_center_median()
+            outer = abs(center.x) > .10
+            # Taper each ear and round the skull instead of a flat cut.
+            tip, = bmesh.ops.poke(bm, faces=[cap])["verts"]
+            if outer:
+                tip.co.x = math.copysign(.247, center.x)
+                tip.co.y -= .052
+                tip.co.z += .105
+            else:
+                tip.co.z += .003
+        crown = [v for v in bm.verts if v.co.z > 1.28 and abs(v.co.x)<.095]
+        for _ in range(4):
+            bmesh.ops.smooth_vert(bm, verts=crown, factor=.45, use_axis_x=True,
+                                  use_axis_y=True, use_axis_z=True)
         # Collapse sub-millimetre slivers left by intersections near a vertex.
         for _ in range(8):
             tiny = [min(f.edges, key=lambda e: e.calc_length()) for f in bm.faces if f.calc_area() < 1e-7]
@@ -207,14 +225,19 @@ def build_deer_hind():
         bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
         if any(not e.is_manifold for e in bm.edges):
             raise ValueError("Open hind mesh")
-        # Continuous bilateral coat projection. Reserve the pale upper patch for ear tips.
+        # Keep fur direction and the facial atlas continuous below the ear roots.
         uv = bm.loops.layers.uv.verify()
         for f in bm.faces:
+            c = f.calc_center_median()
+            if c.z < 1.2999 and not (abs(c.x) > .105 and c.z > 1.175 and c.y > .27):
+                f.material_index = 1
+                continue
             for loop in f.loops:
                 x, y, z = loop.vert.co
                 ear = min(1, max(0, (abs(x)-0.095)*12)) if z > 1.17 else 0
                 u = 0.49 + y*0.60 + abs(x)*0.19
-                loop[uv].uv = (u*(1-ear)+0.85*ear, 0.05+0.52*z+0.17*ear)
+                loop[uv].uv = (u*(1-ear)+0.85*ear, 0.05+0.52*z+0.125*ear)
+        deer_mesh.data.materials.append(detail)
         bm.to_mesh(deer_mesh.data)
         bm.free()
 
@@ -223,7 +246,7 @@ def build_deer_hind():
         pale_img = bpy.data.images.load(str(pale_img_path), check_existing=True) if pale_img_path.exists() else None
         if pale_img is not None:
             pale_img.colorspace_settings.name = "sRGB"
-        for m in deer_mesh.data.materials:
+        for m in list(deer_mesh.data.materials)[:-1]:
             if m is None:
                 continue
             m.name = "MAT_ValleyDeer_Hind"
