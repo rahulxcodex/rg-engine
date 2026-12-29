@@ -10,16 +10,16 @@
   "bounds_min": [
     -11.2,
     -11.2,
-    0.013
+    0.0
   ],
   "bounds_max": [
     11.2,
     11.2,
-    5.022
+    5.01
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_i/BLDG_I2_Sector_07_pad.glb",
-  "size_bytes": 565824,
-  "size_mb": 0.54,
+  "size_bytes": 686012,
+  "size_mb": 0.65,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 2108,
@@ -43,8 +43,8 @@
     "IJKL_DecalHelipad",
     "IJKL_DecalI2Board"
   ],
-  "embedded_image_count": 5,
-  "texture_count": 5,
+  "embedded_image_count": 8,
+  "texture_count": 8,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

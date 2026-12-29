@@ -18,8 +18,8 @@
     5.889
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_l/BLDG_L1_Boathouse.glb",
-  "size_bytes": 1194520,
-  "size_mb": 1.14,
+  "size_bytes": 1314760,
+  "size_mb": 1.25,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 1256,
@@ -40,8 +40,8 @@
     "IJKL_WhiteRing",
     "IJKL_DecalL1"
   ],
-  "embedded_image_count": 13,
-  "texture_count": 13,
+  "embedded_image_count": 16,
+  "texture_count": 16,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

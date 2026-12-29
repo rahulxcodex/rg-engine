@@ -18,8 +18,8 @@
     5.14
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_L05_Flood_Evacuees.glb",
-  "size_bytes": 850780,
-  "size_mb": 0.81,
+  "size_bytes": 971008,
+  "size_mb": 0.93,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 2748,
@@ -38,8 +38,8 @@
     "IJKL_BlueCable",
     "IJKL_Glass"
   ],
-  "embedded_image_count": 6,
-  "texture_count": 6,
+  "embedded_image_count": 9,
+  "texture_count": 9,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

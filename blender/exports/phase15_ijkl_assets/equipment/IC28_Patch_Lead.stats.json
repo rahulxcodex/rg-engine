@@ -18,8 +18,8 @@
     0.086
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC28_Patch_Lead.glb",
-  "size_bytes": 32496,
-  "size_mb": 0.03,
+  "size_bytes": 128912,
+  "size_mb": 0.12,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 444,
@@ -35,8 +35,8 @@
     "IJKL_CreamPhone",
     "IJKL_Brass"
   ],
-  "embedded_image_count": 0,
-  "texture_count": 0,
+  "embedded_image_count": 3,
+  "texture_count": 3,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

@@ -18,8 +18,8 @@
     5.14
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_I01_Deni_Line_Cottage.glb",
-  "size_bytes": 1564172,
-  "size_mb": 1.49,
+  "size_bytes": 1872812,
+  "size_mb": 1.79,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 3340,
@@ -42,8 +42,8 @@
     "IJKL_BlueCable",
     "IJKL_Brass"
   ],
-  "embedded_image_count": 12,
-  "texture_count": 12,
+  "embedded_image_count": 21,
+  "texture_count": 21,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

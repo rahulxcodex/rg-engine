@@ -10,16 +10,16 @@
   "bounds_min": [
     -6.2,
     -4.5,
-    0.013
+    0.0
   ],
   "bounds_max": [
     6.0,
     4.5,
-    6.626
+    6.614
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_j/BLDG_J2_Tin_alley.glb",
-  "size_bytes": 1049304,
-  "size_mb": 1.0,
+  "size_bytes": 1169504,
+  "size_mb": 1.12,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 1716,
@@ -41,8 +41,8 @@
     "IJKL_EmitAmber",
     "IJKL_DecalJ2"
   ],
-  "embedded_image_count": 10,
-  "texture_count": 10,
+  "embedded_image_count": 13,
+  "texture_count": 13,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

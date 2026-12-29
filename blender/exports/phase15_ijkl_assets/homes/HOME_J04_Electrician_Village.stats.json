@@ -18,8 +18,8 @@
     5.14
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_J04_Electrician_Village.glb",
-  "size_bytes": 1875404,
-  "size_mb": 1.79,
+  "size_bytes": 1995644,
+  "size_mb": 1.9,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 2648,
@@ -39,8 +39,8 @@
     "IJKL_AwningOrange",
     "IJKL_Glass"
   ],
-  "embedded_image_count": 12,
-  "texture_count": 12,
+  "embedded_image_count": 15,
+  "texture_count": 15,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

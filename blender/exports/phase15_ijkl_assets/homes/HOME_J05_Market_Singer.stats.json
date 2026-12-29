@@ -18,8 +18,8 @@
     5.14
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_J05_Market_Singer.glb",
-  "size_bytes": 1581844,
-  "size_mb": 1.51,
+  "size_bytes": 1702084,
+  "size_mb": 1.62,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 2648,
@@ -38,8 +38,8 @@
     "IJKL_AwningOrange",
     "IJKL_Glass"
   ],
-  "embedded_image_count": 9,
-  "texture_count": 9,
+  "embedded_image_count": 12,
+  "texture_count": 12,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

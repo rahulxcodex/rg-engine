@@ -223,11 +223,91 @@ def _make_helipad_decal() -> None:
     im.save(TEX15_DIR / "decal_i2_sector07_h.png")
 
 
+def _make_equipment_pbr_textures(res: int = 256) -> None:
+    f1 = _fbm(res, seed=611, octaves=5, base_freq=6)
+    f2 = _fbm(res, seed=612, octaves=4, base_freq=14)
+    xx = np.arange(res)[None, :]
+    yy = np.arange(res)[:, None]
+    weave = 0.5 + 0.5 * np.sin(xx * 1.1) * np.sin(yy * 1.1)
+    brush = _fbm(res, seed=621, octaves=4, base_freq=8)
+    streak_h = (brush + np.roll(brush, 1, axis=1) + np.roll(brush, 2, axis=1) + np.roll(brush, 3, axis=1)) * 0.25
+
+    # Olive canvas weave
+    oc = np.stack([
+        64 + f1 * 22 + weave * 10,
+        74 + f1 * 24 + weave * 10,
+        50 + f1 * 16 + weave * 8,
+    ], axis=-1)
+    _save_pbr_set("olive_canvas_weave", oc, np.clip(0.78 + 0.14 * f2 - 0.06 * weave, 0.58, 0.96), 0.55 * weave + 0.45 * f1, strength=2.6)
+
+    # Brushed dark iron with light edge wear
+    wear = np.clip((f2 - 0.62) * 2.5, 0.0, 0.7)
+    di = np.stack([
+        34 + streak_h * 20 + wear * 46,
+        36 + streak_h * 22 + wear * 46,
+        40 + streak_h * 24 + wear * 48,
+    ], axis=-1)
+    _save_pbr_set("brushed_dark_iron", di, np.clip(0.46 - wear * 0.18 + 0.16 * f1, 0.24, 0.72), 0.6 * streak_h + 0.4 * f2, strength=2.4)
+
+    # Aged brass with subtle patina
+    patina = np.clip((f1 - 0.68) * 2.4, 0.0, 0.6)
+    ab = np.stack([
+        (194 + streak_h * 28) * (1 - patina * 0.4) + 112 * patina * 0.4,
+        (148 + streak_h * 22) * (1 - patina * 0.2) + 132 * patina * 0.2,
+        (60 + streak_h * 16) * (1 - patina * 0.1) + 96 * patina * 0.1,
+    ], axis=-1)
+    _save_pbr_set("aged_brass_metal", ab, np.clip(0.28 + patina * 0.34 + 0.10 * f2, 0.18, 0.72), 0.55 * streak_h + 0.45 * patina, strength=2.2)
+
+    # Matte rubber black with molded micro-grain
+    rb = np.stack([
+        22 + f2 * 16 + weave * 5,
+        22 + f2 * 16 + weave * 5,
+        24 + f2 * 16 + weave * 5,
+    ], axis=-1)
+    _save_pbr_set("matte_rubber_black", rb, np.clip(0.62 + 0.18 * f1, 0.44, 0.88), 0.6 * f2 + 0.4 * weave, strength=2.0)
+
+    # Teal waterproof rain shell ripstop
+    rip = ((xx % 16) == 0) | ((yy % 16) == 0)
+    ts = np.stack([
+        34 + f1 * 18 + np.where(rip, 10, 0),
+        104 + f1 * 24 + np.where(rip, 14, 0),
+        118 + f1 * 26 + np.where(rip, 16, 0),
+    ], axis=-1)
+    _save_pbr_set("teal_rain_shell", ts, np.clip(0.38 + 0.16 * f2 - np.where(rip, 0.06, 0.0), 0.24, 0.68), 0.5 * f1 + np.where(rip, 0.35, 0.0), strength=2.4)
+
+    # Wader rubber blue with scuff marks
+    scuff = np.clip((f1 - 0.58) * 2.2, 0.0, 0.6)
+    wb = np.stack([
+        34 + f2 * 18 + scuff * 32,
+        74 + f2 * 22 + scuff * 34,
+        118 + f2 * 26 + scuff * 36,
+    ], axis=-1)
+    _save_pbr_set("wader_rubber_blue", wb, np.clip(0.36 + scuff * 0.28 + 0.10 * f2, 0.24, 0.78), 0.55 * f2 + 0.45 * scuff, strength=2.1)
+
+    # Oxidized copper
+    ox = np.clip((f1 - 0.66) * 2.6, 0.0, 0.65)
+    cp = np.stack([
+        (188 + streak_h * 24) * (1 - ox * 0.45) + 86 * ox * 0.45,
+        (98 + streak_h * 18) * (1 - ox * 0.15) + 148 * ox * 0.15,
+        (54 + streak_h * 12) * (1 - ox * 0.15) + 132 * ox * 0.15,
+    ], axis=-1)
+    _save_pbr_set("oxidized_copper", cp, np.clip(0.30 + ox * 0.36 + 0.08 * f2, 0.20, 0.78), 0.5 * streak_h + 0.5 * ox, strength=2.2)
+
+    # Cream paper grain
+    pg = np.stack([
+        224 + (f1 - 0.5) * 20,
+        214 + (f1 - 0.5) * 20,
+        188 + (f1 - 0.5) * 22,
+    ], axis=-1)
+    _save_pbr_set("cream_paper_grain", pg, np.clip(0.84 + 0.10 * f2, 0.68, 0.98), 0.6 * f1 + 0.4 * f2, strength=1.6)
+
+
 def generate_all() -> None:
     _make_district_i_textures()
     _make_district_j_textures()
     _make_district_k_textures()
     _make_district_l_textures()
+    _make_equipment_pbr_textures()
     _make_helipad_decal()
 
     _make_sign_decal("decal_i1_intake.png", (28, 86, 62), (244, 240, 226), (196, 212, 194), ["WEST ROAD CLINIC", "INTAKE I1 · R01"])

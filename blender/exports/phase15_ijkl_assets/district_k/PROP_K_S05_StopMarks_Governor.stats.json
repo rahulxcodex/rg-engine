@@ -18,8 +18,8 @@
     0.86
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_S05_StopMarks_Governor.glb",
-  "size_bytes": 280996,
-  "size_mb": 0.27,
+  "size_bytes": 377340,
+  "size_mb": 0.36,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 132,
@@ -36,8 +36,8 @@
     "IJKL_RailRed",
     "IJKL_Brass"
   ],
-  "embedded_image_count": 3,
-  "texture_count": 3,
+  "embedded_image_count": 6,
+  "texture_count": 6,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

@@ -10,16 +10,16 @@
   "bounds_min": [
     -4.3,
     -3.6,
-    0.013
+    0.0
   ],
   "bounds_max": [
     4.616,
     5.05,
-    8.661
+    8.649
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_k/BLDG_K4_Dispatch_perch.glb",
-  "size_bytes": 1018060,
-  "size_mb": 0.97,
+  "size_bytes": 1138264,
+  "size_mb": 1.09,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 5416,
@@ -41,8 +41,8 @@
     "IJKL_EmitGreen",
     "IJKL_DecalK4"
   ],
-  "embedded_image_count": 7,
-  "texture_count": 7,
+  "embedded_image_count": 10,
+  "texture_count": 10,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

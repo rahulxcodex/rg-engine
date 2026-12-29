@@ -10,12 +10,12 @@
   "bounds_min": [
     -0.71,
     -0.44,
-    0.022
+    0.0
   ],
   "bounds_max": [
     0.71,
     0.453,
-    1.113
+    1.09
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_j/PROP_J_J2_Bottle_Bin_Scorecard.glb",
   "size_bytes": 398624,

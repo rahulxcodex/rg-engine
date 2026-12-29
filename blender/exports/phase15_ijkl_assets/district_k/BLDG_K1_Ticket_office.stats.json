@@ -10,16 +10,16 @@
   "bounds_min": [
     -5.7,
     -4.665,
-    0.013
+    0.0
   ],
   "bounds_max": [
     5.7,
     4.31,
-    5.216
+    5.203
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_k/BLDG_K1_Ticket_office.glb",
-  "size_bytes": 1101008,
-  "size_mb": 1.05,
+  "size_bytes": 1317560,
+  "size_mb": 1.26,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 1252,
@@ -41,8 +41,8 @@
     "IJKL_Brass",
     "IJKL_DecalK1"
   ],
-  "embedded_image_count": 10,
-  "texture_count": 10,
+  "embedded_image_count": 16,
+  "texture_count": 16,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

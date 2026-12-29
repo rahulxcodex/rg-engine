@@ -18,8 +18,8 @@
     1.865
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_j/PROP_J_S03_Linked_Shutters_Tins.glb",
-  "size_bytes": 1028748,
-  "size_mb": 0.98,
+  "size_bytes": 1245332,
+  "size_mb": 1.19,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 312,
@@ -36,8 +36,8 @@
     "IJKL_Brass",
     "IJKL_AwningOrange"
   ],
-  "embedded_image_count": 6,
-  "texture_count": 6,
+  "embedded_image_count": 12,
+  "texture_count": 12,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

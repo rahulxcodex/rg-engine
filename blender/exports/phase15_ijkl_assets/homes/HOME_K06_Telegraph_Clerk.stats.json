@@ -18,8 +18,8 @@
     5.14
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/homes/HOME_K06_Telegraph_Clerk.glb",
-  "size_bytes": 937808,
-  "size_mb": 0.89,
+  "size_bytes": 1154400,
+  "size_mb": 1.1,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 2648,
@@ -38,8 +38,8 @@
     "IJKL_Brass",
     "IJKL_Glass"
   ],
-  "embedded_image_count": 6,
-  "texture_count": 6,
+  "embedded_image_count": 12,
+  "texture_count": 12,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

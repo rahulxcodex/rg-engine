@@ -10,16 +10,16 @@
   "bounds_min": [
     -2.8,
     -2.3,
-    0.013
+    0.0
   ],
   "bounds_max": [
     2.8,
     2.3,
-    3.033
+    3.02
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_i/BLDG_I_Dispatch_Booth_5x4.glb",
-  "size_bytes": 394568,
-  "size_mb": 0.38,
+  "size_bytes": 703144,
+  "size_mb": 0.67,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 1180,
@@ -44,8 +44,8 @@
     "IJKL_EmitAmber",
     "IJKL_DecalI1"
   ],
-  "embedded_image_count": 4,
-  "texture_count": 4,
+  "embedded_image_count": 13,
+  "texture_count": 13,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

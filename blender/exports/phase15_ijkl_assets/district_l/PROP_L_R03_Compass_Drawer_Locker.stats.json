@@ -10,16 +10,16 @@
   "bounds_min": [
     -0.575,
     -0.34,
-    0.013
+    0.0
   ],
   "bounds_max": [
     0.575,
     0.45,
-    1.383
+    1.37
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_l/PROP_L_R03_Compass_Drawer_Locker.glb",
-  "size_bytes": 298052,
-  "size_mb": 0.28,
+  "size_bytes": 514588,
+  "size_mb": 0.49,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 196,
@@ -37,8 +37,8 @@
     "IJKL_Brass",
     "IJKL_DarkIron"
   ],
-  "embedded_image_count": 4,
-  "texture_count": 4,
+  "embedded_image_count": 10,
+  "texture_count": 10,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

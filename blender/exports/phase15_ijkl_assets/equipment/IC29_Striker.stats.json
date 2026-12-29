@@ -4,26 +4,26 @@
   "path": "blender/exports/phase15_ijkl_assets/equipment/IC29_Striker.glb",
   "dims_xyz_m": [
     0.07,
-    0.066,
+    0.064,
     0.199
   ],
   "bounds_min": [
     -0.035,
-    -0.033,
+    -0.032,
     0.0
   ],
   "bounds_max": [
     0.035,
-    0.033,
+    0.032,
     0.199
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC29_Striker.glb",
-  "size_bytes": 16276,
-  "size_mb": 0.02,
+  "size_bytes": 332168,
+  "size_mb": 0.32,
   "glb_magic": "glTF",
   "gltf_version": 2,
-  "total_tris": 224,
-  "total_verts": 396,
+  "total_tris": 616,
+  "total_verts": 1168,
   "mesh_count": 1,
   "node_count": 1,
   "node_names": [
@@ -34,8 +34,8 @@
     "IJKL_Brass",
     "IJKL_RubberBlack"
   ],
-  "embedded_image_count": 0,
-  "texture_count": 0,
+  "embedded_image_count": 6,
+  "texture_count": 6,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

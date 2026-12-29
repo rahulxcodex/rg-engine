@@ -10,16 +10,16 @@
   "bounds_min": [
     -8.191,
     -7.9,
-    0.013
+    0.0
   ],
   "bounds_max": [
     8.209,
     8.226,
-    8.745
+    8.733
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_j/BLDG_J1_Ration_hall.glb",
-  "size_bytes": 1413116,
-  "size_mb": 1.35,
+  "size_bytes": 1629664,
+  "size_mb": 1.55,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 3028,
@@ -40,8 +40,8 @@
     "IJKL_Brass",
     "IJKL_DecalJ1"
   ],
-  "embedded_image_count": 10,
-  "texture_count": 10,
+  "embedded_image_count": 16,
+  "texture_count": 16,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

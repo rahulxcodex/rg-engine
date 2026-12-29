@@ -18,8 +18,8 @@
     1.43
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_S06_Green_Flags_Kit.glb",
-  "size_bytes": 377588,
-  "size_mb": 0.36,
+  "size_bytes": 497820,
+  "size_mb": 0.47,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 168,
@@ -36,8 +36,8 @@
     "IJKL_WhiteRing",
     "IJKL_DarkIron"
   ],
-  "embedded_image_count": 3,
-  "texture_count": 3,
+  "embedded_image_count": 6,
+  "texture_count": 6,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

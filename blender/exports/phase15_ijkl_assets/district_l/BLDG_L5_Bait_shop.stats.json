@@ -18,8 +18,8 @@
     3.829
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_l/BLDG_L5_Bait_shop.glb",
-  "size_bytes": 1236156,
-  "size_mb": 1.18,
+  "size_bytes": 1356396,
+  "size_mb": 1.29,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 2084,
@@ -37,8 +37,8 @@
     "IJKL_DarkIron",
     "IJKL_PontoonYellow"
   ],
-  "embedded_image_count": 12,
-  "texture_count": 12,
+  "embedded_image_count": 15,
+  "texture_count": 15,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

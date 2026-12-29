@@ -10,16 +10,16 @@
   "bounds_min": [
     -1.6,
     -1.6,
-    0.013
+    0.0
   ],
   "bounds_max": [
     1.6,
     1.653,
-    0.933
+    0.92
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_k/PROP_K_K3_Stamp_Carousel_Spur.glb",
-  "size_bytes": 662148,
-  "size_mb": 0.63,
+  "size_bytes": 878688,
+  "size_mb": 0.84,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 312,
@@ -38,8 +38,8 @@
     "IJKL_Brass",
     "IJKL_CoachWood"
   ],
-  "embedded_image_count": 7,
-  "texture_count": 7,
+  "embedded_image_count": 13,
+  "texture_count": 13,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

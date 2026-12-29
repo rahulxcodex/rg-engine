@@ -3,39 +3,40 @@
   "category": "equipment",
   "path": "blender/exports/phase15_ijkl_assets/equipment/IC39_Shift_Token.glb",
   "dims_xyz_m": [
-    0.1,
-    0.096,
-    0.018
+    0.108,
+    0.102,
+    0.017
   ],
   "bounds_min": [
-    -0.048,
-    -0.048,
+    -0.051,
+    -0.051,
     0.0
   ],
   "bounds_max": [
-    0.052,
-    0.048,
-    0.018
+    0.057,
+    0.051,
+    0.017
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC39_Shift_Token.glb",
-  "size_bytes": 7840,
-  "size_mb": 0.01,
+  "size_bytes": 352712,
+  "size_mb": 0.34,
   "glb_magic": "glTF",
   "gltf_version": 2,
-  "total_tris": 96,
-  "total_verts": 156,
+  "total_tris": 636,
+  "total_verts": 1056,
   "mesh_count": 1,
   "node_count": 1,
   "node_names": [
     "IC39_Shift_Token"
   ],
-  "material_count": 2,
+  "material_count": 3,
   "material_names": [
     "IJKL_Brass",
-    "IJKL_DarkIron"
+    "IJKL_DarkIron",
+    "IJKL_Copper"
   ],
-  "embedded_image_count": 0,
-  "texture_count": 0,
+  "embedded_image_count": 9,
+  "texture_count": 9,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

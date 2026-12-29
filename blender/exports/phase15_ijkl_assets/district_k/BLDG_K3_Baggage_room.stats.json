@@ -10,16 +10,16 @@
   "bounds_min": [
     -7.375,
     -5.4,
-    0.013
+    0.0
   ],
   "bounds_max": [
     7.38,
     5.4,
-    5.895
+    5.882
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_k/BLDG_K3_Baggage_room.glb",
-  "size_bytes": 1103836,
-  "size_mb": 1.05,
+  "size_bytes": 1224032,
+  "size_mb": 1.17,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 1304,
@@ -39,8 +39,8 @@
     "IJKL_CoachWood",
     "IJKL_DecalK3"
   ],
-  "embedded_image_count": 10,
-  "texture_count": 10,
+  "embedded_image_count": 13,
+  "texture_count": 13,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

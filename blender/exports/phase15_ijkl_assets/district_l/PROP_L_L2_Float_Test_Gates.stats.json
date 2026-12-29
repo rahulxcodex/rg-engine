@@ -18,8 +18,8 @@
     1.3
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_l/PROP_L_L2_Float_Test_Gates.glb",
-  "size_bytes": 227316,
-  "size_mb": 0.22,
+  "size_bytes": 347548,
+  "size_mb": 0.33,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 204,
@@ -37,8 +37,8 @@
     "IJKL_DarkIron",
     "IJKL_WaxRed"
   ],
-  "embedded_image_count": 3,
-  "texture_count": 3,
+  "embedded_image_count": 6,
+  "texture_count": 6,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

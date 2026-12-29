@@ -3,27 +3,27 @@
   "category": "equipment",
   "path": "blender/exports/phase15_ijkl_assets/equipment/IC08_Olive_Pack.glb",
   "dims_xyz_m": [
-    0.34,
-    0.285,
-    0.52
+    0.402,
+    0.291,
+    0.555
   ],
   "bounds_min": [
-    -0.17,
+    -0.201,
     -0.13,
     0.0
   ],
   "bounds_max": [
-    0.17,
-    0.155,
-    0.52
+    0.201,
+    0.161,
+    0.555
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC08_Olive_Pack.glb",
-  "size_bytes": 16564,
-  "size_mb": 0.02,
+  "size_bytes": 518220,
+  "size_mb": 0.49,
   "glb_magic": "glTF",
   "gltf_version": 2,
-  "total_tris": 180,
-  "total_verts": 384,
+  "total_tris": 580,
+  "total_verts": 1224,
   "mesh_count": 1,
   "node_count": 1,
   "node_names": [
@@ -35,8 +35,8 @@
     "IJKL_DarkIron",
     "IJKL_Brass"
   ],
-  "embedded_image_count": 0,
-  "texture_count": 0,
+  "embedded_image_count": 9,
+  "texture_count": 9,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

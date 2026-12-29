@@ -47,7 +47,8 @@ fn tide_water_vertex(in: VertexInput) -> VertexOutput {
     let mode = u32(round(clamp(params.tide_state.x, 0.0, 2.0)));
     if mode == 0u {
         let amp = max(params.tide_state.z, 0.0);
-        pos.y += sin(pos.x * 0.42 + t * 1.35) * cos(pos.z * 0.36 - t * 1.1) * amp;
+        let wind = clamp(0.6 + params.tide_state.w * 0.25, 0.4, 2.5);
+        pos.y += sin(pos.x * 0.42 + t * 1.35 * wind) * cos(pos.z * 0.36 - t * 1.1 * wind) * amp;
         pos.y += params.tide_state.y;
     }
     let world = (model * vec4f(pos, 1.0)).xyz;
@@ -68,6 +69,7 @@ fn tide_water_vertex(in: VertexInput) -> VertexOutput {
 fn tide_water_fragment(in: VertexOutput) -> @location(0) vec4f {
     let mode = u32(round(clamp(params.tide_state.x, 0.0, 2.0)));
     let t = params.eye_time.w;
+    let wind = clamp(0.6 + params.tide_state.w * 0.25, 0.4, 2.5);
     let n = safe_normalize(in.world_normal, vec3f(0.0, 1.0, 0.0));
     let v = safe_normalize(params.eye_time.xyz - in.world_pos, vec3f(0.0, 1.0, 0.0));
     let ndotv = clamp(dot(n, v), 0.0, 1.0);
@@ -77,7 +79,7 @@ fn tide_water_fragment(in: VertexOutput) -> @location(0) vec4f {
         // Wader bubble rings along channel
         let p = in.uv * 2.0 - vec2f(1.0, 1.0);
         let d = length(p);
-        let ring = smoothstep(0.08, 0.0, abs(fract(d * 2.0 - t * 0.9) - 0.5)) * (1.0 - smoothstep(0.45, 0.95, d));
+        let ring = (1.0 - smoothstep(0.0, 0.08, abs(fract(d * 2.0 - t * 0.9) - 0.5))) * (1.0 - smoothstep(0.45, 0.95, d));
         return vec4f(vec3f(0.84, 0.94, 0.97), clamp(ring * 0.85, 0.0, 1.0));
     }
     if mode == 2u {
@@ -89,7 +91,7 @@ fn tide_water_fragment(in: VertexOutput) -> @location(0) vec4f {
     }
 
     // Mode 0: Connected water surface
-    let ripple = sin(in.world_pos.x * 1.15 + t * 1.8) * cos(in.world_pos.z * 0.95 - t * 1.4) * 0.5 + 0.5;
+    let ripple = sin(in.world_pos.x * 1.15 + t * 1.8 * wind) * cos(in.world_pos.z * 0.95 - t * 1.4 * wind) * 0.5 + 0.5;
     let depth_t = smoothstep(-1.5, 0.5, params.tide_state.y);
     let water = mix(params.shallow_color.rgb, params.deep_color.rgb, depth_t * 0.72 + ripple * 0.28);
     let foam = smoothstep(0.84, 0.96, ripple) * params.deep_color.a;

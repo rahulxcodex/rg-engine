@@ -3,27 +3,27 @@
   "category": "equipment",
   "path": "blender/exports/phase15_ijkl_assets/equipment/IC33_Hooded_Lamp.glb",
   "dims_xyz_m": [
-    0.18,
-    0.238,
+    0.177,
+    0.236,
     0.218
   ],
   "bounds_min": [
-    -0.09,
+    -0.089,
     -0.09,
     0.0
   ],
   "bounds_max": [
-    0.09,
-    0.148,
+    0.089,
+    0.146,
     0.218
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/equipment/IC33_Hooded_Lamp.glb",
-  "size_bytes": 19620,
-  "size_mb": 0.02,
+  "size_bytes": 253888,
+  "size_mb": 0.24,
   "glb_magic": "glTF",
   "gltf_version": 2,
-  "total_tris": 276,
-  "total_verts": 456,
+  "total_tris": 564,
+  "total_verts": 952,
   "mesh_count": 1,
   "node_count": 1,
   "node_names": [
@@ -35,8 +35,8 @@
     "IJKL_EmitAmber",
     "IJKL_Brass"
   ],
-  "embedded_image_count": 0,
-  "texture_count": 0,
+  "embedded_image_count": 6,
+  "texture_count": 6,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

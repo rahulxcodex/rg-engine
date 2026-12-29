@@ -10,16 +10,16 @@
   "bounds_min": [
     -11.362,
     -6.4,
-    0.013
+    0.0
   ],
   "bounds_max": [
     11.367,
     6.4,
-    7.914
+    7.902
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_k/BLDG_K2_Coach_shed.glb",
-  "size_bytes": 2137892,
-  "size_mb": 2.04,
+  "size_bytes": 2258088,
+  "size_mb": 2.15,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 7672,
@@ -41,8 +41,8 @@
     "IJKL_EmitAmber",
     "IJKL_DecalK2"
   ],
-  "embedded_image_count": 13,
-  "texture_count": 13,
+  "embedded_image_count": 16,
+  "texture_count": 16,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

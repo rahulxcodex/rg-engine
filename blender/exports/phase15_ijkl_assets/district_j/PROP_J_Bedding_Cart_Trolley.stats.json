@@ -18,8 +18,8 @@
     1.138
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_j/PROP_J_Bedding_Cart_Trolley.glb",
-  "size_bytes": 1052344,
-  "size_mb": 1.0,
+  "size_bytes": 1264616,
+  "size_mb": 1.21,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 676,
@@ -36,8 +36,8 @@
     "IJKL_PaperCream",
     "IJKL_AwningOrange"
   ],
-  "embedded_image_count": 6,
-  "texture_count": 6,
+  "embedded_image_count": 12,
+  "texture_count": 12,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

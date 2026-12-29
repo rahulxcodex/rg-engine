@@ -18,8 +18,8 @@
     1.662
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_l/PROP_L_B02_NetMother_Arena_Rig.glb",
-  "size_bytes": 303132,
-  "size_mb": 0.29,
+  "size_bytes": 423364,
+  "size_mb": 0.4,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 1336,
@@ -37,8 +37,8 @@
     "IJKL_OchreRope",
     "IJKL_WaxRed"
   ],
-  "embedded_image_count": 3,
-  "texture_count": 3,
+  "embedded_image_count": 6,
+  "texture_count": 6,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

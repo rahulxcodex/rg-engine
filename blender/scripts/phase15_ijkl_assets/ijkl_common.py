@@ -216,22 +216,22 @@ def build_ijkl_palette() -> Dict[str, bpy.types.Material]:
         "tide_stripes": make_p15_pbr("IJKL_TideStripes", "tide_paint_stripes"),
         # Core solids & metals
         "concrete": make_solid_pbr("IJKL_Concrete", (0.50, 0.50, 0.48), roughness=0.82),
-        "dark_iron": make_solid_pbr("IJKL_DarkIron", (0.14, 0.15, 0.16), roughness=0.45, metallic=0.85),
-        "brass": make_solid_pbr("IJKL_Brass", (0.76, 0.58, 0.24), roughness=0.30, metallic=0.92),
-        "copper": make_solid_pbr("IJKL_Copper", (0.74, 0.39, 0.21), roughness=0.32, metallic=0.90),
+        "dark_iron": make_p15_pbr("IJKL_DarkIron", "brushed_dark_iron", metallic=0.85, normal_strength=1.1),
+        "brass": make_p15_pbr("IJKL_Brass", "aged_brass_metal", metallic=0.92, normal_strength=1.0),
+        "copper": make_p15_pbr("IJKL_Copper", "oxidized_copper", metallic=0.90, normal_strength=1.0),
         "glass": make_solid_pbr("IJKL_Glass", (0.62, 0.76, 0.84), roughness=0.08, metallic=0.05, alpha=0.38),
         "white_ring": make_solid_pbr("IJKL_WhiteRing", (0.92, 0.91, 0.88), roughness=0.55),
         "safety_green": make_solid_pbr("IJKL_SafetyGreen", (0.14, 0.48, 0.30), roughness=0.48),
         "wax_red": make_solid_pbr("IJKL_WaxRed", (0.62, 0.10, 0.10), roughness=0.28, metallic=0.0),
         "ochre_rope": make_solid_pbr("IJKL_OchreRope", (0.76, 0.56, 0.22), roughness=0.88),
-        "teal_shell": make_solid_pbr("IJKL_TealShell", (0.14, 0.42, 0.48), roughness=0.42),
-        "olive_canvas": make_solid_pbr("IJKL_OliveCanvas", (0.28, 0.32, 0.22), roughness=0.84),
-        "rubber_blue": make_solid_pbr("IJKL_RubberBlue", (0.14, 0.30, 0.48), roughness=0.38),
-        "rubber_black": make_solid_pbr("IJKL_RubberBlack", (0.08, 0.08, 0.09), roughness=0.65),
+        "teal_shell": make_p15_pbr("IJKL_TealShell", "teal_rain_shell", normal_strength=1.1, coat=0.18),
+        "olive_canvas": make_p15_pbr("IJKL_OliveCanvas", "olive_canvas_weave", normal_strength=1.2),
+        "rubber_blue": make_p15_pbr("IJKL_RubberBlue", "wader_rubber_blue", normal_strength=1.0, coat=0.15),
+        "rubber_black": make_p15_pbr("IJKL_RubberBlack", "matte_rubber_black", normal_strength=0.9),
         "cream_phone": make_solid_pbr("IJKL_CreamPhone", (0.86, 0.82, 0.70), roughness=0.32),
         "blue_cable": make_solid_pbr("IJKL_BlueCable", (0.16, 0.42, 0.76), roughness=0.42),
         "reed_silver": make_solid_pbr("IJKL_ReedSilver", (0.62, 0.64, 0.54), roughness=0.86),
-        "paper_cream": make_solid_pbr("IJKL_PaperCream", (0.90, 0.86, 0.76), roughness=0.86),
+        "paper_cream": make_p15_pbr("IJKL_PaperCream", "cream_paper_grain", normal_strength=0.8),
         "ice_frost": make_solid_pbr("IJKL_IceFrost", (0.78, 0.90, 0.96), roughness=0.18, alpha=0.82),
         "blue_lid": make_solid_pbr("IJKL_BlueLid", (0.16, 0.38, 0.72), roughness=0.36),
         "amber_resin": make_solid_pbr("IJKL_AmberResin", (0.82, 0.50, 0.12), roughness=0.14, alpha=0.88),
@@ -316,6 +316,7 @@ def export_ijkl_package(
 
     mesh_objs = [o for o in objs if o.type == "MESH"]
     if ground_to_z0 and mesh_objs:
+        bpy.context.view_layer.update()
         gmin, _ = _compute_bounds(mesh_objs)
         dz = -float(gmin.z)
         if abs(dz) > 1e-4:

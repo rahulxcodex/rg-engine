@@ -10,16 +10,16 @@
   "bounds_min": [
     -7.25,
     -4.8,
-    0.013
+    0.0
   ],
   "bounds_max": [
     7.25,
     4.8,
-    6.876
+    6.864
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_j/BLDG_J4_Transformer_row.glb",
-  "size_bytes": 1062368,
-  "size_mb": 1.01,
+  "size_bytes": 1277756,
+  "size_mb": 1.22,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 1928,
@@ -41,8 +41,8 @@
     "IJKL_GalvSteel",
     "IJKL_DecalJ4"
   ],
-  "embedded_image_count": 10,
-  "texture_count": 10,
+  "embedded_image_count": 16,
+  "texture_count": 16,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

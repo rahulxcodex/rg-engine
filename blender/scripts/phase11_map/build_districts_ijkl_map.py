@@ -156,22 +156,22 @@ def sample_elevation(x: float, y: float) -> float:
 def build_mountain_horizon(col):
     """Multi-octave ridged karst mountain backdrop wrapping north/east/west so zero flat tabletop edge appears."""
     bm = bmesh.new()
-    nx, ny = 96, 28
+    nx, ny = 128, 36
     verts = []
     for iy in range(ny):
         ty = iy / (ny - 1)
-        y = 1970.0 + ty * 4800.0
-        env_y = smoothstep(ty / 0.32) * (1.0 - 0.15 * max(0.0, ty - 0.7))
+        y = 1960.0 + ty * 5400.0
+        env_y = smoothstep(ty / 0.30) * (1.0 - 0.12 * max(0.0, ty - 0.72))
         for ix in range(nx):
             tx = ix / (nx - 1)
-            x = -2600.0 + tx * 13200.0
+            x = -3800.0 + tx * 16200.0
             # Ridged multi-octave profile
             r1 = 1.0 - abs(math.sin(x * 0.00055 + y * 0.00042))
             r2 = 1.0 - abs(math.sin(x * 0.0014 - y * 0.0011 + 1.3))
             r3 = 0.5 + 0.5 * math.cos(x * 0.0031 + y * 0.0024)
-            h = (r1 * 0.58 + r2 * 0.28 + r3 * 0.14) * (190.0 + 460.0 * ty) * env_y
-            # Start cleanly flush near valley elevation at y=1970
-            z = 12.0 + h
+            h = (r1 * 0.58 + r2 * 0.28 + r3 * 0.14) * (190.0 + 480.0 * ty) * env_y
+            # Start cleanly flush below valley edge at y=1960 so no floating skirt appears
+            z = 6.0 + h
             verts.append(bm.verts.new((x, y, z)))
     for iy in range(ny - 1):
         for ix in range(nx - 1):
@@ -180,8 +180,11 @@ def build_mountain_horizon(col):
     mesh = bpy.data.meshes.new("Karst_Mountain_Horizon_IJKL")
     bm.to_mesh(mesh)
     bm.free()
+    for poly in mesh.polygons:
+        poly.use_smooth = True
+    mesh.update()
     obj = bpy.data.objects.new("ENV_Karst_Mountain_Horizon", mesh)
-    obj.data.materials.append(make_mat("Karst_Horizon_Rock", (0.14, 0.16, 0.15, 1.0), roughness=0.92))
+    obj.data.materials.append(make_mat("Karst_Horizon_Rock", (0.14, 0.17, 0.15, 1.0), roughness=0.92))
     col.objects.link(obj)
     return obj
 
@@ -333,7 +336,7 @@ def render_shots(scene, cam_col, samples: int = 24):
     OUT_RENDERS.mkdir(parents=True, exist_ok=True)
     scene.cycles.samples = samples
     shots = [
-        ("ijkl_overview_3quarter.png", (4000.0, -1850.0, 1750.0), (4000.0, 1080.0, 18.0), 26.0),
+        ("ijkl_overview_3quarter.png", (4000.0, -780.0, 1280.0), (4000.0, 1200.0, 18.0), 30.0),
         ("i_west_road_3quarter.png", (760.0, 680.0, 125.0), (990.0, 1005.0, 18.0), 34.0),
         ("j_ration_row_3quarter.png", (2160.0, 960.0, 110.0), (2420.0, 1220.0, 16.0), 35.0),
         ("k_rail_end_3quarter.png", (4640.0, 820.0, 115.0), (4960.0, 1180.0, 10.0), 35.0),
