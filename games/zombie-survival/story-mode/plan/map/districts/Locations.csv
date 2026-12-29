@@ -1,0 +1,133 @@
+ID,East m,North m,Cell,Name,Reference
+I1,959,959,X03Y03,West Road clinic,ART09_I1_WestRoad_Clinic
+I2,1000,1000,X04Y04,Sector 07 pad,BLDG_I2_Sector_07_pad
+I3,480,1530,X01Y06,Blue laundry,ART12_I3_Blue_Laundry
+I4,1690,1400,X06Y05,Line cottages,ART11_I4_Deni_Cottage
+I5,660.0,1530.0,X02Y06,Garden pump ,I3 east 180 m · Garden pump / white sheets / flask tap / drain
+I01,1626,1336,X06Y05,I01 · Deni’s line cottage,I4 · 90 m southwest
+I02,620,1530,X02Y06,I02 · Clinic driver,I3 · 140 m east
+I03,1000,890,X04Y03,I03 · Airfield cleaner,I2 · 110 m south
+I04,779,959,X03Y03,I04 · Night nurse,I1 · 180 m west
+I05,480,1660,X01Y06,I05 · Plasterer,I3 · 130 m north
+I06,1803,1287,X07Y05,I06 · Retired bus driver,I4 · 160 m southeast
+J1,2360,1190,X09Y04,Ration hall,BLDG_J1_Ration_hall
+J2,2880,440,X11Y01,Tin alley,BLDG_J2_Tin_alley
+J3,3230,1560,X12Y06,Cold store,BLDG_J3_Cold_store
+J4,3700,880,X14Y03,Transformer row,BLDG_J4_Transformer_row
+J5,3395.0,1560.0,X13Y06,Milk stop ,J3 east 165 m · Milk stop / striped churn / ration / rear awning
+J01,2296,1126,X09Y04,J01 · Baker’s upstairs flat,J1 · 90 m southwest
+J02,3370,1560,X13Y06,J02 · Freezer mechanic,J3 · 140 m east
+J03,2880,330,X11Y01,J03 · Bottle collector,J2 · 110 m south
+J04,3520,880,X14Y03,J04 · Electrician,J4 · 180 m west
+J05,2360,1320,X09Y05,J05 · Market singer,J1 · 130 m north
+J06,3813,767,X15Y03,J06 · Produce sellers,J4 · 160 m southeast
+K1,4300,680,X17Y02,Ticket office,BLDG_K1_Ticket_office
+K2,4890,1190,X19Y04,Coach shed,BLDG_K2_Coach_shed
+K3,5220,1660,X20Y06,Baggage room,BLDG_K3_Baggage_room
+K4,5630,940,X22Y03,Dispatch perch,BLDG_K4_Dispatch_perch
+K5,4890.0,1050.0,X19Y04,Signal hut ,K2 south 140 m · Signal hut / crossed boards / smoke / bridge
+K01,4826,1126,X19Y04,K01 · Brake crew,K2 · 90 m southwest
+K02,4440,680,X17Y02,K02 · Ticket inspector,K1 · 140 m east
+K03,5630,830,X22Y03,K03 · Flag stitcher,K4 · 110 m south
+K04,5040,1660,X20Y06,K04 · Porter’s family,K3 · 180 m west
+K05,4890,1320,X19Y05,K05 · Wagon cleaner,K2 · 130 m north
+K06,4413,567,X17Y02,K06 · Telegraph clerk,K1 · 160 m southeast
+L1,6220,950,X24Y03,Boathouse,BLDG_L1_Boathouse
+L2,6850,1500,X27Y06,Ferry market,BLDG_L2_Ferry_market
+L3,7390,560,X29Y02,Grounded boat,BLDG_L3_Grounded_boat
+L4,7710,1280,X30Y05,Eel lock,BLDG_L4_Eel_lock
+L5,6675.0,1500.0,X26Y06,Bait shop ,L2 west 175 m · Bait shop / cork crown / filter / plank walk
+L01,6786,1436,X27Y05,L01 · Dock witness,L2 · 90 m southwest
+L02,6360,950,X25Y03,L02 · Net mender,L1 · 140 m east
+L03,7390,450,X29Y01,L03 · Ship cook,L3 · 110 m south
+L04,7530,1280,X30Y05,L04 · Lock assistant,L4 · 180 m west
+L05,6850,1630,X27Y06,L05 · Flood evacuees,L2 · 130 m north
+L06,6333,837,X25Y03,L06 · Lantern maker,L1 · 160 m southeast
+H1,6580,2460,X26Y09,Convoy gate,BLDG_H1_Convoy_gate
+H2,6430,3290,X25Y13,Paper press,BLDG_H2_Paper_press
+H3,7390,2740,X29Y10,Casting floor,BLDG_H3_Casting_floor
+H4,7660,3740,X30Y14,Coil store,BLDG_H4_Coil_store
+H5,6580.0,2580.0,X26Y10,Tire bay ,H1 north 120 m · Tire bay / red jack / plate / truck gap
+H01,6366,3226,X25Y12,H01 · Mill steward,H2 · 90 m southwest
+H02,7530,2740,X30Y10,H02 · Crane operator,H3 · 140 m east
+H03,6580,2350,X26Y09,H03 · Convoy driver,H1 · 110 m south
+H04,7480,3740,X29Y14,H04 · Battery technician,H4 · 180 m west
+H05,6430,3420,X25Y13,H05 · Printer,H2 · 130 m north
+H06,7503,2627,X30Y10,H06 · Furnace worker,H3 · 160 m southeast
+G1,5680,3050,X22Y12,Exchange lift,BLDG_G1_Exchange_lift
+G2,4640,2470,X18Y09,Phone bank,BLDG_G2_Phone_bank
+G3,4350,3660,X17Y14,Balcony flats,BLDG_G3_Balcony_flats
+G4,5240,3590,X20Y14,Relay tenement,BLDG_G4_Relay_tenement
+G5,5540.0,3050.0,X22Y12,Splice kiosk ,G1 west 140 m · Splice kiosk / hanging blue loop / wire / cage stairs
+G01,4286,3596,X17Y14,G01 · Two estranged tenants,G3 · 90 m southwest
+G02,4780,2470,X19Y09,G02 · Repair apprentice,G2 · 140 m east
+G03,5680,2940,X22Y11,G03 · Lift operator,G1 · 110 m south
+G04,5060,3590,X20Y14,G04 · Switchboard widow,G4 · 180 m west
+G05,5680,3180,X22Y12,G05 · Roof gardener,G1 · 130 m north
+G06,5353,3477,X21Y13,G06 · Late-shift journalist,G4 · 160 m southeast
+F1,3540,2680,X14Y10,Shelter hotel,BLDG_F1_Shelter_hotel
+F2,2910,3410,X11Y13,Registry,BLDG_F2_Registry
+F3,3680,3670,X14Y14,Public baths,BLDG_F3_Public_baths
+F4,2310,2940,X09Y11,Hearing hall,BLDG_F4_Hearing_hall
+F5,2910.0,3240.0,X11Y12,Copy booth ,F2 south 170 m · Copy booth / violet stamp flag / blank tags / laundry court
+F01,3476,2616,X13Y10,F01 · Volunteer teacher,F1 · 90 m southwest
+F02,2450,2940,X09Y11,F02 · Stage carpenter,F4 · 140 m east
+F03,2910,3300,X11Y13,F03 · Retired clerk,F2 · 110 m south
+F04,3500,3670,X14Y14,F04 · Sauna attendant,F3 · 180 m west
+F05,3540,2810,X14Y11,F05 · Wedding tailor,F1 · 130 m north
+F06,3023,3297,X12Y13,F06 · Post collector,F2 · 160 m southeast
+E1,670,2460,X02Y09,Spoil camp,BLDG_E1_Spoil_camp
+E2,1410,3140,X05Y12,Survey rim,BLDG_E2_Survey_rim
+E3,1670,2420,X06Y09,White pit,BLDG_E3_White_pit
+E4,510,3680,X02Y14,Sump shaft,BLDG_E4_Sump_shaft
+E5,1670.0,2570.0,X06Y10,Lime weighbridge ,E3 north 150 m · Lime weighbridge / yellow scale / chalk / scree
+E01,606,2396,X02Y09,E01 · Quarry medic,E1 · 90 m southwest
+E02,1550,3140,X06Y12,E02 · Survey assistant,E2 · 140 m east
+E03,510,3570,X02Y14,E03 · Pump crew,E4 · 110 m south
+E04,1490,2420,X05Y09,E04 · Stone cutter,E3 · 180 m west
+E05,510,3810,X02Y15,E05 · Roof repairer,E4 · 130 m north
+E06,1523,3027,X06Y12,E06 · Kennel volunteer,E2 · 160 m southeast
+A1,550,4310,X02Y17,Extractor stairs,BLDG_A1_Extractor_stairs
+A2,1230,4600,X04Y18,Gallery grille,BLDG_A2_Gallery_grille
+A3,920,5280,X03Y21,Ridge shelter,BLDG_A3_Ridge_shelter
+A4,1690,5540,X06Y22,Listening post,BLDG_A4_Listening_post
+A5,730.0,4310.0,X02Y17,Fan hut ,A1 east 180 m · Fan hut / ribbon windsock / spare filter / fan duct
+A01,856,5216,X03Y20,A01 · Shift seamstress,A3 · 90 m southwest
+A02,690,4310,X02Y17,A02 · Fan keeper,A1 · 140 m east
+A03,1230,4490,X04Y17,A03 · Night cook,A2 · 110 m south
+A04,1510,5540,X06Y22,A04 · Rock inspector,A4 · 180 m west
+A05,920,5410,X03Y21,A05 · Sisters in adjoining rooms,A3 · 130 m north
+A06,663,4197,X02Y16,A06 · Retired blaster,A1 · 160 m southeast
+B1,2250,5310,X09Y21,Chair station,BLDG_B1_Chair_station
+B2,2600,4540,X10Y18,Lookout,BLDG_B2_Lookout
+B3,3160,5570,X12Y22,Radio studio,BLDG_B3_Radio_studio
+B4,3700,4720,X14Y18,Firebreak,BLDG_B4_Firebreak
+B5,2600.0,4380.0,X10Y17,Needle hut ,B2 south 160 m · Needle hut / broken vane / bolts / pine shelf
+B01,2536,4476,X10Y17,B01 · Fire watcher,B2 · 90 m southwest
+B02,3300,5570,X13Y22,B02 · Voice actor,B3 · 140 m east
+B03,2250,5200,X09Y20,B03 · Chairlift mechanic,B1 · 110 m south
+B04,3520,4720,X14Y18,B04 · Wildlife painter,B4 · 180 m west
+B05,2600,4670,X10Y18,B05 · Twin apprentices,B2 · 130 m north
+B06,3273,5457,X13Y21,B06 · Overnight producer,B3 · 160 m southeast
+C1,4310,4550,X17Y18,Resort gate,BLDG_C1_Resort_gate
+C2,4640,5300,X18Y21,Lake infirmary,BLDG_C2_Lake_infirmary
+C3,5300,5020,X21Y20,Drowned hotel,BLDG_C3_Drowned_hotel
+C4,5740,5610,X22Y22,Cable landing,BLDG_C4_Cable_landing
+C5,4180.0,4550.0,X16Y18,Lost luggage ,C1 west 130 m · Lost luggage / red parasol / dry wrap / tram stairs
+C01,4576,5236,X18Y20,C01 · Lakeside orderly,C2 · 90 m southwest
+C02,4450,4550,X17Y18,C02 · Boat painter,C1 · 140 m east
+C03,5300,4910,X21Y19,C03 · Wedding photographer,C3 · 110 m south
+C04,5560,5610,X22Y22,C04 · Holiday porter,C4 · 180 m west
+C05,4310,4680,X17Y18,C05 · Retired lifeguard,C1 · 130 m north
+C06,5413,4907,X21Y19,C06 · Bath attendant,C3 · 160 m southeast
+D1,6330,5320,X25Y21,Crest house,BLDG_D1_Crest_house
+D2,7140,5650,X28Y22,Counterweight hall,BLDG_D2_Counterweight_hall
+D3,7610,4420,X30Y17,Penstock stairs,BLDG_D3_Penstock_stairs
+D4,6620,4650,X26Y18,Master relay,BLDG_D4_Master_relay
+D5,7420.0,4420.0,X29Y17,Gauge shed ,D3 west 190 m · Gauge shed / black float / spare battery / trench
+D01,6266,5256,X25Y21,D01 · Pressure reader,D1 · 90 m southwest
+D02,7750,4420,X31Y17,D02 · Basket operator,D3 · 140 m east
+D03,6620,4540,X26Y18,D03 · Night announcer,D4 · 110 m south
+D04,6960,5650,X27Y22,D04 · Gate mechanic,D2 · 180 m west
+D05,7610,4550,X30Y18,D05 · Window washer,D3 · 130 m north
+D06,6443,5207,X25Y20,D06 · Rescue diver,D1 · 160 m southeast
