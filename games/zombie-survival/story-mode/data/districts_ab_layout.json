@@ -1,0 +1,918 @@
+{
+  "anchors": [
+    {
+      "id": "A1",
+      "name": "Extractor stairs",
+      "east_m": 550.0,
+      "north_m": 4310.0,
+      "elev_m": 160.0,
+      "asset_status": "CatalogGenericFallback"
+    },
+    {
+      "id": "A2",
+      "name": "Gallery grille",
+      "east_m": 1230.0,
+      "north_m": 4600.0,
+      "elev_m": 160.0,
+      "asset_status": "CatalogGenericFallback"
+    },
+    {
+      "id": "A3",
+      "name": "Ridge shelter",
+      "east_m": 920.0,
+      "north_m": 5280.0,
+      "elev_m": 225.0,
+      "asset_status": "CatalogGenericFallback"
+    },
+    {
+      "id": "A4",
+      "name": "Listening post",
+      "east_m": 1690.0,
+      "north_m": 5540.0,
+      "elev_m": 205.0,
+      "asset_status": "CatalogGenericFallback"
+    },
+    {
+      "id": "A5",
+      "name": "Fan hut",
+      "east_m": 730.0,
+      "north_m": 4310.0,
+      "elev_m": 162.0,
+      "asset_status": "NotCreated"
+    },
+    {
+      "id": "B1",
+      "name": "Chair station",
+      "east_m": 2250.0,
+      "north_m": 5310.0,
+      "elev_m": 196.0,
+      "asset_status": "CatalogGenericFallback"
+    },
+    {
+      "id": "B2",
+      "name": "Lookout",
+      "east_m": 2600.0,
+      "north_m": 4540.0,
+      "elev_m": 210.0,
+      "asset_status": "CatalogExteriorOnly"
+    },
+    {
+      "id": "B3",
+      "name": "Radio studio",
+      "east_m": 3160.0,
+      "north_m": 5570.0,
+      "elev_m": 224.0,
+      "asset_status": "CatalogGenericFallback"
+    },
+    {
+      "id": "B4",
+      "name": "Firebreak",
+      "east_m": 3700.0,
+      "north_m": 4720.0,
+      "elev_m": 192.0,
+      "asset_status": "CatalogGenericFallback"
+    },
+    {
+      "id": "B5",
+      "name": "Needle hut",
+      "east_m": 2600.0,
+      "north_m": 4380.0,
+      "elev_m": 204.0,
+      "asset_status": "NotCreated"
+    }
+  ],
+  "routes": [
+    {
+      "id": "E4_A1_dry_shaft",
+      "from": "E4",
+      "to": "A1",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 510.0,
+          "north_m": 3680.0,
+          "elev_m": 52.0
+        },
+        {
+          "east_m": 470.0,
+          "north_m": 3860.0,
+          "elev_m": 80.0
+        },
+        {
+          "east_m": 530.0,
+          "north_m": 4020.0,
+          "elev_m": 112.0
+        },
+        {
+          "east_m": 515.0,
+          "north_m": 4170.0,
+          "elev_m": 138.0
+        },
+        {
+          "east_m": 550.0,
+          "north_m": 4310.0,
+          "elev_m": 160.0
+        }
+      ]
+    },
+    {
+      "id": "A1_A2_fan_tunnel",
+      "from": "A1",
+      "to": "A2",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 550.0,
+          "north_m": 4310.0,
+          "elev_m": 160.0
+        },
+        {
+          "east_m": 730.0,
+          "north_m": 4310.0,
+          "elev_m": 162.0
+        },
+        {
+          "east_m": 910.0,
+          "north_m": 4410.0,
+          "elev_m": 161.0
+        },
+        {
+          "east_m": 1080.0,
+          "north_m": 4510.0,
+          "elev_m": 160.0
+        },
+        {
+          "east_m": 1230.0,
+          "north_m": 4600.0,
+          "elev_m": 160.0
+        }
+      ]
+    },
+    {
+      "id": "A2_A3_lift_65m",
+      "from": "A2",
+      "to": "A3",
+      "kind": "lift",
+      "width_m": 4.0,
+      "points": [
+        {
+          "east_m": 1230.0,
+          "north_m": 4600.0,
+          "elev_m": 160.0
+        },
+        {
+          "east_m": 1060.0,
+          "north_m": 4940.0,
+          "elev_m": 160.0
+        },
+        {
+          "east_m": 920.0,
+          "north_m": 5280.0,
+          "elev_m": 225.0
+        }
+      ]
+    },
+    {
+      "id": "A3_A4_roof_spine",
+      "from": "A3",
+      "to": "A4",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 920.0,
+          "north_m": 5280.0,
+          "elev_m": 225.0
+        },
+        {
+          "east_m": 1120.0,
+          "north_m": 5340.0,
+          "elev_m": 222.0
+        },
+        {
+          "east_m": 1320.0,
+          "north_m": 5410.0,
+          "elev_m": 217.0
+        },
+        {
+          "east_m": 1510.0,
+          "north_m": 5480.0,
+          "elev_m": 211.0
+        },
+        {
+          "east_m": 1690.0,
+          "north_m": 5540.0,
+          "elev_m": 205.0
+        }
+      ]
+    },
+    {
+      "id": "A4_A1_supply_return",
+      "from": "A4",
+      "to": "A1",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 1690.0,
+          "north_m": 5540.0,
+          "elev_m": 205.0
+        },
+        {
+          "east_m": 1710.0,
+          "north_m": 5200.0,
+          "elev_m": 192.0
+        },
+        {
+          "east_m": 1660.0,
+          "north_m": 4820.0,
+          "elev_m": 176.0
+        },
+        {
+          "east_m": 1490.0,
+          "north_m": 4440.0,
+          "elev_m": 164.0
+        },
+        {
+          "east_m": 1210.0,
+          "north_m": 4180.0,
+          "elev_m": 160.0
+        },
+        {
+          "east_m": 860.0,
+          "north_m": 4160.0,
+          "elev_m": 159.0
+        },
+        {
+          "east_m": 550.0,
+          "north_m": 4310.0,
+          "elev_m": 160.0
+        }
+      ]
+    },
+    {
+      "id": "A1_A3_extractor_climb",
+      "from": "A1",
+      "to": "A3",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 550.0,
+          "north_m": 4310.0,
+          "elev_m": 160.0
+        },
+        {
+          "east_m": 480.0,
+          "north_m": 4580.0,
+          "elev_m": 175.0
+        },
+        {
+          "east_m": 520.0,
+          "north_m": 4860.0,
+          "elev_m": 193.0
+        },
+        {
+          "east_m": 690.0,
+          "north_m": 5110.0,
+          "elev_m": 210.0
+        },
+        {
+          "east_m": 920.0,
+          "north_m": 5280.0,
+          "elev_m": 225.0
+        }
+      ]
+    },
+    {
+      "id": "A4_B1_high_path",
+      "from": "A4",
+      "to": "B1",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 1690.0,
+          "north_m": 5540.0,
+          "elev_m": 205.0
+        },
+        {
+          "east_m": 1890.0,
+          "north_m": 5470.0,
+          "elev_m": 203.0
+        },
+        {
+          "east_m": 2080.0,
+          "north_m": 5390.0,
+          "elev_m": 200.0
+        },
+        {
+          "east_m": 2250.0,
+          "north_m": 5310.0,
+          "elev_m": 196.0
+        }
+      ]
+    },
+    {
+      "id": "E1_A3_quarry_lift",
+      "from": "E1",
+      "to": "A3",
+      "kind": "lift",
+      "width_m": 4.0,
+      "points": [
+        {
+          "east_m": 670.0,
+          "north_m": 2460.0,
+          "elev_m": 120.0
+        },
+        {
+          "east_m": 310.0,
+          "north_m": 3420.0,
+          "elev_m": 150.0
+        },
+        {
+          "east_m": 290.0,
+          "north_m": 4460.0,
+          "elev_m": 180.0
+        },
+        {
+          "east_m": 340.0,
+          "north_m": 5060.0,
+          "elev_m": 208.0
+        },
+        {
+          "east_m": 920.0,
+          "north_m": 5280.0,
+          "elev_m": 225.0
+        }
+      ]
+    },
+    {
+      "id": "B1_B2_fire_road",
+      "from": "B1",
+      "to": "B2",
+      "kind": "road",
+      "width_m": 8.0,
+      "points": [
+        {
+          "east_m": 2250.0,
+          "north_m": 5310.0,
+          "elev_m": 196.0
+        },
+        {
+          "east_m": 2320.0,
+          "north_m": 5150.0,
+          "elev_m": 199.0
+        },
+        {
+          "east_m": 2390.0,
+          "north_m": 4990.0,
+          "elev_m": 202.0
+        },
+        {
+          "east_m": 2460.0,
+          "north_m": 4830.0,
+          "elev_m": 205.0
+        },
+        {
+          "east_m": 2530.0,
+          "north_m": 4680.0,
+          "elev_m": 208.0
+        },
+        {
+          "east_m": 2600.0,
+          "north_m": 4540.0,
+          "elev_m": 210.0
+        }
+      ]
+    },
+    {
+      "id": "B1_B2_chair_line",
+      "from": "B1",
+      "to": "B2",
+      "kind": "overhead",
+      "width_m": 2.5,
+      "points": [
+        {
+          "east_m": 2250.0,
+          "north_m": 5310.0,
+          "elev_m": 212.0
+        },
+        {
+          "east_m": 2425.0,
+          "north_m": 4925.0,
+          "elev_m": 224.0
+        },
+        {
+          "east_m": 2600.0,
+          "north_m": 4540.0,
+          "elev_m": 228.0
+        }
+      ]
+    },
+    {
+      "id": "B2_B3_pine_shelf",
+      "from": "B2",
+      "to": "B3",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 2600.0,
+          "north_m": 4540.0,
+          "elev_m": 210.0
+        },
+        {
+          "east_m": 2780.0,
+          "north_m": 4660.0,
+          "elev_m": 213.0
+        },
+        {
+          "east_m": 2920.0,
+          "north_m": 4840.0,
+          "elev_m": 216.0
+        },
+        {
+          "east_m": 3020.0,
+          "north_m": 5060.0,
+          "elev_m": 219.0
+        },
+        {
+          "east_m": 3100.0,
+          "north_m": 5320.0,
+          "elev_m": 222.0
+        },
+        {
+          "east_m": 3160.0,
+          "north_m": 5570.0,
+          "elev_m": 224.0
+        }
+      ]
+    },
+    {
+      "id": "B3_B4_telephone_forest",
+      "from": "B3",
+      "to": "B4",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 3160.0,
+          "north_m": 5570.0,
+          "elev_m": 224.0
+        },
+        {
+          "east_m": 3310.0,
+          "north_m": 5410.0,
+          "elev_m": 218.0
+        },
+        {
+          "east_m": 3440.0,
+          "north_m": 5230.0,
+          "elev_m": 211.0
+        },
+        {
+          "east_m": 3550.0,
+          "north_m": 5050.0,
+          "elev_m": 204.0
+        },
+        {
+          "east_m": 3635.0,
+          "north_m": 4880.0,
+          "elev_m": 198.0
+        },
+        {
+          "east_m": 3700.0,
+          "north_m": 4720.0,
+          "elev_m": 192.0
+        }
+      ]
+    },
+    {
+      "id": "B4_B1_perimeter_road",
+      "from": "B4",
+      "to": "B1",
+      "kind": "road",
+      "width_m": 8.0,
+      "points": [
+        {
+          "east_m": 3700.0,
+          "north_m": 4720.0,
+          "elev_m": 192.0
+        },
+        {
+          "east_m": 3520.0,
+          "north_m": 4540.0,
+          "elev_m": 196.0
+        },
+        {
+          "east_m": 3260.0,
+          "north_m": 4400.0,
+          "elev_m": 200.0
+        },
+        {
+          "east_m": 2940.0,
+          "north_m": 4330.0,
+          "elev_m": 203.0
+        },
+        {
+          "east_m": 2600.0,
+          "north_m": 4380.0,
+          "elev_m": 204.0
+        },
+        {
+          "east_m": 2300.0,
+          "north_m": 4590.0,
+          "elev_m": 202.0
+        },
+        {
+          "east_m": 2190.0,
+          "north_m": 4940.0,
+          "elev_m": 199.0
+        },
+        {
+          "east_m": 2250.0,
+          "north_m": 5310.0,
+          "elev_m": 196.0
+        }
+      ]
+    },
+    {
+      "id": "B1_B3_chair_service_trail",
+      "from": "B1",
+      "to": "B3",
+      "kind": "foot",
+      "width_m": 2.0,
+      "points": [
+        {
+          "east_m": 2250.0,
+          "north_m": 5310.0,
+          "elev_m": 196.0
+        },
+        {
+          "east_m": 2470.0,
+          "north_m": 5420.0,
+          "elev_m": 203.0
+        },
+        {
+          "east_m": 2710.0,
+          "north_m": 5500.0,
+          "elev_m": 211.0
+        },
+        {
+          "east_m": 2940.0,
+          "north_m": 5550.0,
+          "elev_m": 218.0
+        },
+        {
+          "east_m": 3160.0,
+          "north_m": 5570.0,
+          "elev_m": 224.0
+        }
+      ]
+    },
+    {
+      "id": "B4_C1_firebreak",
+      "from": "B4",
+      "to": "C1",
+      "kind": "service",
+      "width_m": 3.5,
+      "points": [
+        {
+          "east_m": 3700.0,
+          "north_m": 4720.0,
+          "elev_m": 192.0
+        },
+        {
+          "east_m": 3910.0,
+          "north_m": 4660.0,
+          "elev_m": 179.0
+        },
+        {
+          "east_m": 4120.0,
+          "north_m": 4600.0,
+          "elev_m": 165.0
+        },
+        {
+          "east_m": 4310.0,
+          "north_m": 4550.0,
+          "elev_m": 152.0
+        }
+      ]
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "VEH_A1_delivery_van",
+      "anchor": "A1",
+      "east_m": 572.0,
+      "north_m": 4294.0,
+      "rot_rad": 0.25,
+      "glb_rel_path": "blender/exports/p6_art20_delivery_van.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_A1_ambulance",
+      "anchor": "A1",
+      "east_m": 526.0,
+      "north_m": 4326.0,
+      "rot_rad": -0.6,
+      "glb_rel_path": "blender/exports/p6_art20_ambulance.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_A2_car_a_stripped",
+      "anchor": "A2",
+      "east_m": 1252.0,
+      "north_m": 4584.0,
+      "rot_rad": 0.85,
+      "glb_rel_path": "blender/exports/p6_art20_stripped_wreck.glb",
+      "readiness": "GenericStandIn"
+    },
+    {
+      "id": "VEH_A2_flatbed_truck",
+      "anchor": "A2",
+      "east_m": 1208.0,
+      "north_m": 4618.0,
+      "rot_rad": 0.1,
+      "glb_rel_path": "blender/exports/p6_art20_flatbed_truck.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_A3_car_b_stripped",
+      "anchor": "A3",
+      "east_m": 944.0,
+      "north_m": 5262.0,
+      "rot_rad": -0.45,
+      "glb_rel_path": "blender/exports/p6_art20_stripped_wreck.glb",
+      "readiness": "GenericStandIn"
+    },
+    {
+      "id": "VEH_A3_salvage_truck",
+      "anchor": "A3",
+      "east_m": 896.0,
+      "north_m": 5298.0,
+      "rot_rad": 1.15,
+      "glb_rel_path": "blender/exports/p6_art20_salvage_truck.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_A4_taxi",
+      "anchor": "A4",
+      "east_m": 1712.0,
+      "north_m": 5522.0,
+      "rot_rad": 0.35,
+      "glb_rel_path": "blender/exports/p6_art20_taxi.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_A4_maintenance_jeep",
+      "anchor": "A4",
+      "east_m": 1668.0,
+      "north_m": 5556.0,
+      "rot_rad": -0.8,
+      "glb_rel_path": "blender/exports/p6_art20_maintenance_jeep.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_B1_delivery_van",
+      "anchor": "B1",
+      "east_m": 2274.0,
+      "north_m": 5296.0,
+      "rot_rad": 0.4,
+      "glb_rel_path": "blender/exports/p6_art20_delivery_van.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_B1_ambulance",
+      "anchor": "B1",
+      "east_m": 2228.0,
+      "north_m": 5328.0,
+      "rot_rad": -0.35,
+      "glb_rel_path": "blender/exports/p6_art20_ambulance.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_B2_car_a_stripped",
+      "anchor": "B2",
+      "east_m": 2578.0,
+      "north_m": 4526.0,
+      "rot_rad": 0.72,
+      "glb_rel_path": "blender/exports/p6_art20_stripped_wreck.glb",
+      "readiness": "GenericStandIn"
+    },
+    {
+      "id": "VEH_B2_flatbed_truck",
+      "anchor": "B2",
+      "east_m": 2624.0,
+      "north_m": 4520.0,
+      "rot_rad": -0.15,
+      "glb_rel_path": "blender/exports/p6_art20_flatbed_truck.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_B2_maintenance_jeep",
+      "anchor": "B2",
+      "east_m": 2620.0,
+      "north_m": 4544.0,
+      "rot_rad": -0.4,
+      "glb_rel_path": "blender/exports/p6_art20_maintenance_jeep.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_B3_car_b_stripped",
+      "anchor": "B3",
+      "east_m": 3184.0,
+      "north_m": 5560.0,
+      "rot_rad": 0.55,
+      "glb_rel_path": "blender/exports/p6_art20_stripped_wreck.glb",
+      "readiness": "GenericStandIn"
+    },
+    {
+      "id": "VEH_B3_salvage_truck",
+      "anchor": "B3",
+      "east_m": 3138.0,
+      "north_m": 5588.0,
+      "rot_rad": -0.95,
+      "glb_rel_path": "blender/exports/p6_art20_salvage_truck.glb",
+      "readiness": "RealGlbOnDisk"
+    },
+    {
+      "id": "VEH_B4_taxi",
+      "anchor": "B4",
+      "east_m": 3674.0,
+      "north_m": 4710.0,
+      "rot_rad": 0.2,
+      "glb_rel_path": "blender/exports/p6_art20_taxi.glb",
+      "readiness": "RealGlbOnDisk"
+    }
+  ],
+  "encounters": [
+    {
+      "site": "A1",
+      "beat": "M19C",
+      "cue": "fan",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF08",
+          2
+        ]
+      ]
+    },
+    {
+      "site": "A2",
+      "beat": "M20A",
+      "cue": "token",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF07",
+          1
+        ],
+        [
+          "INF08",
+          1
+        ],
+        [
+          "INF01",
+          2
+        ]
+      ]
+    },
+    {
+      "site": "A3",
+      "beat": "M34C",
+      "cue": "winter",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF06",
+          1
+        ],
+        [
+          "INF02",
+          1
+        ],
+        [
+          "INF01",
+          2
+        ]
+      ]
+    },
+    {
+      "site": "A4",
+      "beat": "M21B",
+      "cue": "chair",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF07",
+          2
+        ],
+        [
+          "INF01",
+          2
+        ]
+      ]
+    },
+    {
+      "site": "A3",
+      "beat": "S18",
+      "cue": "winter",
+      "is_side_story": true,
+      "units": [
+        [
+          "INF07",
+          3
+        ]
+      ]
+    },
+    {
+      "site": "B1",
+      "beat": "M21C",
+      "cue": "radio",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF06",
+          1
+        ],
+        [
+          "INF01",
+          3
+        ]
+      ]
+    },
+    {
+      "site": "B2",
+      "beat": "M35A",
+      "cue": "wind",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF08",
+          1
+        ],
+        [
+          "INF01",
+          3
+        ]
+      ]
+    },
+    {
+      "site": "B3",
+      "beat": "M22C",
+      "cue": "carousel",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF06",
+          2
+        ],
+        [
+          "INF01",
+          3
+        ]
+      ]
+    },
+    {
+      "site": "B4",
+      "beat": "M35C",
+      "cue": "false_horn",
+      "is_side_story": false,
+      "units": [
+        [
+          "INF01",
+          6
+        ],
+        [
+          "INF02",
+          2
+        ]
+      ]
+    }
+  ],
+  "deer_pair": [
+    [
+      3722.0,
+      4738.0
+    ],
+    [
+      3727.5,
+      4742.0
+    ]
+  ],
+  "pa_chains": [
+    [
+      "A3",
+      "A4"
+    ],
+    [
+      "B2",
+      "B3"
+    ]
+  ]
+}

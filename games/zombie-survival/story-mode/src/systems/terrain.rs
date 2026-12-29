@@ -232,9 +232,13 @@ pub fn district_elevation(d: DistrictId) -> ElevationRange {
 pub fn anchor_elevation(anchor: AnchorId) -> f64 {
     match (anchor.district, anchor.number) {
         (DistrictId::A, 1) => 160.0,
-        (DistrictId::A, 2) => 190.0,
+        (DistrictId::A, 2) => 160.0,
         (DistrictId::A, 3) => 225.0,
         (DistrictId::A, 4) => 205.0,
+        (DistrictId::B, 1) => 196.0,
+        (DistrictId::B, 2) => 210.0,
+        (DistrictId::B, 3) => 224.0,
+        (DistrictId::B, 4) => 192.0,
         (DistrictId::E, 1) | (DistrictId::E, 2) => 120.0,
         (DistrictId::E, 3) => 86.0,
         (DistrictId::E, 4) => 52.0,

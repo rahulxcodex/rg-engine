@@ -4,6 +4,7 @@
 
 pub mod atlas;
 pub mod cottage;
+pub mod districts_ab;
 pub mod homes;
 pub mod routes;
 pub mod streaming;
