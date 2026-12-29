@@ -2,12 +2,12 @@
   "asset_id": "HOME_B06_Producer",
   "category": "homes",
   "file_path": "blender/exports/phase12_ab_assets/homes/HOME_B06_Producer.glb",
-  "size_bytes": 15824204,
-  "size_mb": 15.09,
+  "size_bytes": 5595408,
+  "size_mb": 5.34,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 2792,
-  "total_verts": 2994,
+  "total_verts": 3864,
   "mesh_count": 2,
   "node_count": 2,
   "node_names": [
@@ -50,5 +50,5 @@
     "zero_area_faces": 0,
     "unapplied_scale_objects": []
   },
-  "blender_version": "4.0.2"
+  "blender_version": "4.3.2"
 }

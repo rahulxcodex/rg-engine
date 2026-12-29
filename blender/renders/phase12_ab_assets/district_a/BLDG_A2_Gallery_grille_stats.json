@@ -2,12 +2,12 @@
   "asset_id": "BLDG_A2_Gallery_grille",
   "category": "district_a",
   "file_path": "blender/exports/phase12_ab_assets/district_a/BLDG_A2_Gallery_grille.glb",
-  "size_bytes": 33609520,
-  "size_mb": 32.05,
+  "size_bytes": 12794868,
+  "size_mb": 12.2,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 5888,
-  "total_verts": 6802,
+  "total_verts": 7958,
   "mesh_count": 4,
   "node_count": 4,
   "node_names": [
@@ -57,5 +57,5 @@
     "zero_area_faces": 0,
     "unapplied_scale_objects": []
   },
-  "blender_version": "4.0.2"
+  "blender_version": "4.3.2"
 }

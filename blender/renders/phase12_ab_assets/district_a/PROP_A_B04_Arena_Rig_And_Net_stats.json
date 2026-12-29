@@ -2,12 +2,12 @@
   "asset_id": "PROP_A_B04_Arena_Rig_And_Net",
   "category": "district_a",
   "file_path": "blender/exports/phase12_ab_assets/district_a/PROP_A_B04_Arena_Rig_And_Net.glb",
-  "size_bytes": 19823136,
-  "size_mb": 18.9,
+  "size_bytes": 7859252,
+  "size_mb": 7.5,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 15720,
-  "total_verts": 16070,
+  "total_verts": 20120,
   "mesh_count": 4,
   "node_count": 4,
   "node_names": [
@@ -50,5 +50,5 @@
     "zero_area_faces": 0,
     "unapplied_scale_objects": []
   },
-  "blender_version": "4.0.2"
+  "blender_version": "4.3.2"
 }

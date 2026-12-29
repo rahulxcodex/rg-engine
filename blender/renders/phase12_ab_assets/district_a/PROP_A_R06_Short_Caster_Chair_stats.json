@@ -2,12 +2,12 @@
   "asset_id": "PROP_A_R06_Short_Caster_Chair",
   "category": "district_a",
   "file_path": "blender/exports/phase12_ab_assets/district_a/PROP_A_R06_Short_Caster_Chair.glb",
-  "size_bytes": 11114676,
-  "size_mb": 10.6,
+  "size_bytes": 4115188,
+  "size_mb": 3.92,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 1892,
-  "total_verts": 1970,
+  "total_verts": 2206,
   "mesh_count": 5,
   "node_count": 5,
   "node_names": [
@@ -50,5 +50,5 @@
     "zero_area_faces": 0,
     "unapplied_scale_objects": []
   },
-  "blender_version": "4.0.2"
+  "blender_version": "4.3.2"
 }

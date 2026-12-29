@@ -2,12 +2,12 @@
   "asset_id": "PROP_B_ForkedPine_B3",
   "category": "district_b",
   "file_path": "blender/exports/phase12_ab_assets/district_b/PROP_B_ForkedPine_B3.glb",
-  "size_bytes": 5659172,
-  "size_mb": 5.4,
+  "size_bytes": 2552200,
+  "size_mb": 2.43,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 5464,
-  "total_verts": 5102,
+  "total_verts": 9126,
   "mesh_count": 1,
   "node_count": 1,
   "node_names": [
@@ -42,5 +42,5 @@
     "zero_area_faces": 0,
     "unapplied_scale_objects": []
   },
-  "blender_version": "4.0.2"
+  "blender_version": "4.3.2"
 }

@@ -2,12 +2,12 @@
   "asset_id": "BLDG_A3_Ridge_shelter",
   "category": "district_a",
   "file_path": "blender/exports/phase12_ab_assets/district_a/BLDG_A3_Ridge_shelter.glb",
-  "size_bytes": 37117776,
-  "size_mb": 35.4,
+  "size_bytes": 15538424,
+  "size_mb": 14.82,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 32196,
-  "total_verts": 42260,
+  "total_verts": 48449,
   "mesh_count": 3,
   "node_count": 3,
   "node_names": [
@@ -58,5 +58,5 @@
     "zero_area_faces": 0,
     "unapplied_scale_objects": []
   },
-  "blender_version": "4.0.2"
+  "blender_version": "4.3.2"
 }

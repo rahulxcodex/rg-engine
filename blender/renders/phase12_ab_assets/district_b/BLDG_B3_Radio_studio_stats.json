@@ -2,12 +2,12 @@
   "asset_id": "BLDG_B3_Radio_studio",
   "category": "district_b",
   "file_path": "blender/exports/phase12_ab_assets/district_b/BLDG_B3_Radio_studio.glb",
-  "size_bytes": 21496752,
-  "size_mb": 20.5,
+  "size_bytes": 7832128,
+  "size_mb": 7.47,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 4868,
-  "total_verts": 5340,
+  "total_verts": 6492,
   "mesh_count": 2,
   "node_count": 2,
   "node_names": [
@@ -34,7 +34,7 @@
     "P7_Safety_Orange",
     "AB_Red_Thread"
   ],
-  "embedded_image_count": 31,
+  "embedded_image_count": 30,
   "texture_count": 40,
   "has_uv": true,
   "has_normals": true,
@@ -58,5 +58,5 @@
     "zero_area_faces": 0,
     "unapplied_scale_objects": []
   },
-  "blender_version": "4.0.2"
+  "blender_version": "4.3.2"
 }

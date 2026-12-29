@@ -2,12 +2,12 @@
   "asset_id": "PROP_A_S18_Room_Of_Their_Own",
   "category": "district_a",
   "file_path": "blender/exports/phase12_ab_assets/district_a/PROP_A_S18_Room_Of_Their_Own.glb",
-  "size_bytes": 16840812,
-  "size_mb": 16.06,
+  "size_bytes": 6814048,
+  "size_mb": 6.5,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 4700,
-  "total_verts": 4348,
+  "total_verts": 5060,
   "mesh_count": 3,
   "node_count": 3,
   "node_names": [
@@ -50,5 +50,5 @@
     "zero_area_faces": 0,
     "unapplied_scale_objects": []
   },
-  "blender_version": "4.0.2"
+  "blender_version": "4.3.2"
 }

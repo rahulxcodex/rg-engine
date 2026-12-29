@@ -2,12 +2,12 @@
   "asset_id": "BLDG_B2_Lookout_AAA",
   "category": "district_b",
   "file_path": "blender/exports/phase12_ab_assets/district_b/BLDG_B2_Lookout_AAA.glb",
-  "size_bytes": 19014628,
-  "size_mb": 18.13,
+  "size_bytes": 6819076,
+  "size_mb": 6.5,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 8070,
-  "total_verts": 9649,
+  "total_verts": 12046,
   "mesh_count": 4,
   "node_count": 4,
   "node_names": [
@@ -34,7 +34,7 @@
     "AB_Copper_Aged",
     "AB_Note_Roofer"
   ],
-  "embedded_image_count": 28,
+  "embedded_image_count": 27,
   "texture_count": 37,
   "has_uv": true,
   "has_normals": true,
@@ -58,5 +58,5 @@
     "zero_area_faces": 0,
     "unapplied_scale_objects": []
   },
-  "blender_version": "4.0.2"
+  "blender_version": "4.3.2"
 }

@@ -2,12 +2,12 @@
   "asset_id": "HOME_B01_Fire_Watcher",
   "category": "homes",
   "file_path": "blender/exports/phase12_ab_assets/homes/HOME_B01_Fire_Watcher.glb",
-  "size_bytes": 17339904,
-  "size_mb": 16.54,
+  "size_bytes": 6969588,
+  "size_mb": 6.65,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 2960,
-  "total_verts": 3116,
+  "total_verts": 3952,
   "mesh_count": 2,
   "node_count": 2,
   "node_names": [
@@ -50,5 +50,5 @@
     "zero_area_faces": 0,
     "unapplied_scale_objects": []
   },
-  "blender_version": "4.0.2"
+  "blender_version": "4.3.2"
 }

@@ -2,12 +2,12 @@
   "asset_id": "HOME_B02_Voice_Actor",
   "category": "homes",
   "file_path": "blender/exports/phase12_ab_assets/homes/HOME_B02_Voice_Actor.glb",
-  "size_bytes": 24441912,
-  "size_mb": 23.31,
+  "size_bytes": 9864440,
+  "size_mb": 9.41,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 4812,
-  "total_verts": 4426,
+  "total_verts": 5302,
   "mesh_count": 2,
   "node_count": 2,
   "node_names": [
@@ -51,5 +51,5 @@
     "zero_area_faces": 0,
     "unapplied_scale_objects": []
   },
-  "blender_version": "4.0.2"
+  "blender_version": "4.3.2"
 }

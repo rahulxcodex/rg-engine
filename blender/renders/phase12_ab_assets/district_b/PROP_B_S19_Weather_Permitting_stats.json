@@ -2,12 +2,12 @@
   "asset_id": "PROP_B_S19_Weather_Permitting",
   "category": "district_b",
   "file_path": "blender/exports/phase12_ab_assets/district_b/PROP_B_S19_Weather_Permitting.glb",
-  "size_bytes": 14658720,
-  "size_mb": 13.98,
+  "size_bytes": 5082980,
+  "size_mb": 4.85,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 2124,
-  "total_verts": 2016,
+  "total_verts": 2328,
   "mesh_count": 1,
   "node_count": 1,
   "node_names": [
@@ -48,5 +48,5 @@
     "zero_area_faces": 0,
     "unapplied_scale_objects": []
   },
-  "blender_version": "4.0.2"
+  "blender_version": "4.3.2"
 }

@@ -2,16 +2,33 @@
   "asset_id": "ANIM_ValleyDeer_B04_Hind",
   "category": "vehicles_wildlife",
   "file_path": "blender/exports/phase12_ab_assets/vehicles_wildlife/ANIM_ValleyDeer_B04_Hind.glb",
-  "size_bytes": 1574884,
-  "size_mb": 1.5,
+  "size_bytes": 736812,
+  "size_mb": 0.7,
   "glb_magic": "glTF",
   "gltf_version": 2,
-  "total_tris": 17761,
-  "total_verts": 9793,
+  "total_tris": 16354,
+  "total_verts": 8179,
   "mesh_count": 1,
-  "node_count": 1,
+  "node_count": 18,
   "node_names": [
-    "ANIM_ValleyDeer_B04_Hind"
+    "Back_L_Lower",
+    "Back_L_Upper",
+    "Back_R_Lower",
+    "Back_R_Upper",
+    "Tail_1",
+    "Tail_0",
+    "Pelvis",
+    "Front_L_Lower",
+    "Front_L_Upper",
+    "Front_R_Lower",
+    "Front_R_Upper",
+    "Head",
+    "Neck",
+    "Chest",
+    "Spine_Mid",
+    "Root",
+    "ANIM_ValleyDeer_B04_Hind",
+    "ANIM_ValleyDeer_Rig"
   ],
   "material_count": 1,
   "material_names": [
@@ -22,24 +39,24 @@
   "has_uv": true,
   "has_normals": true,
   "bbox_min_m": [
-    -0.182,
+    -0.188,
     -0.612,
     0.0
   ],
   "bbox_max_m": [
-    0.182,
+    0.188,
     0.612,
-    1.108
+    1.144
   ],
   "dimensions_m": [
-    0.363,
+    0.376,
     1.224,
-    1.108
+    1.144
   ],
   "topology": {
-    "non_manifold_edges": 1489,
+    "non_manifold_edges": 0,
     "zero_area_faces": 0,
     "unapplied_scale_objects": []
   },
-  "blender_version": "4.0.2"
+  "blender_version": "4.3.2"
 }
