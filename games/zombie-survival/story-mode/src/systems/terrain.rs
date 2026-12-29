@@ -258,6 +258,7 @@ pub fn anchor_elevation(anchor: AnchorId) -> f64 {
         (DistrictId::G, 2) => 49.0,
         (DistrictId::G, 3) => 57.0,
         (DistrictId::G, 4) => 66.0,
+        (DistrictId::H, 1) | (DistrictId::H, 2) | (DistrictId::H, 3) | (DistrictId::H, 4) => 32.0,
         _ => {
             let r = district_elevation(anchor.district);
             (r.low_m + r.high_m) * 0.5
