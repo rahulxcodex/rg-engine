@@ -11,7 +11,7 @@ export function populateCampaign(T,scene,world) {
   }, {
     height:heightAt, routeDistance:world.roadDist,
     exclude(x,z,pad) {
-      return world.water.depth(x,z)>0 || (x>910 && x<1725 && z>900 && z<1430) ||
+      return world.scenery?.some(t=>Math.abs(t.x-x)<pad+4 && Math.abs(t.z-z)<pad+4) || world.water.depth(x,z)>0 || (x>910 && x<1725 && z>900 && z<1430) ||
         world.trees.some(t=>Math.abs(t.x-x)<pad && Math.abs(t.z-z)<pad);
     },
     normalAt(x,z,r) {

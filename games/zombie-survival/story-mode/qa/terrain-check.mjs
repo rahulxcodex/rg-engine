@@ -1,3 +1,4 @@
+import {terrainSpacing} from '../terrain-grid.js';
 /**
  * Compare visual mesh height (matching valley-render.js triangle sampling) against
  * collision ground height every 0.25 m along road edges, thresholds, and stair landings.
@@ -5,6 +6,7 @@
  */
 
 export function sampleMeshHeight(x, z, groundFn, cellSizeM = 2.5) {
+  cellSizeM = terrainSpacing(x, z, cellSizeM);
   const gx = Math.floor(x / cellSizeM) * cellSizeM;
   const gz = Math.floor(z / cellSizeM) * cellSizeM;
   const u = (x - gx) / cellSizeM;
@@ -20,13 +22,13 @@ export function checkTerrainSeams(world, { stepM = 0.25, maxGapM = 0.05, cellSiz
   const gaps = [];
   let checked = 0;
 
-  // Check both edges of the opening West Road lanes.
-  for (const lane of world.lanes.slice(0, 6)) {
+  // Sample the terrain under both shoulders of every lane, including West Road.
+  for (const lane of world.lanes) {
     const len = Math.max(0.25, lane.len);
     const nx = lane.dz / len;
     const nz = -lane.dx / len;
-    for (let d = 0; d <= Math.min(len, 40); d += stepM) {
-      for (const side of [-3.2, 3.2]) {
+    for (let d = 0; d <= len; d += stepM) {
+      for (const side of [-0.4*(lane.width??8),0.4*(lane.width??8)]) {
         const x = lane.x + (lane.dx * d) / len + nx * side;
         const z = lane.z + (lane.dz * d) / len + nz * side;
         const visualY = sampleMeshHeight(x, z, world.ground, cellSizeM);
@@ -59,7 +61,7 @@ export function checkTerrainSeams(world, { stepM = 0.25, maxGapM = 0.05, cellSiz
     }
   }
 
-  // Check I01 stair landings (bottom & top edges) against continuous floor ramp.
+  // Check terrain beneath I01 landing positions. Interior heights are tested separately.
   const i01 = world.byId.get('I01');
   if (i01) {
     for (const zOff of [-1.35, 2.7]) {

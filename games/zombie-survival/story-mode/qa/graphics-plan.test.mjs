@@ -290,3 +290,29 @@ test('240 m neighborhood cells preserve door indices, expose timber door lookup,
     assert.equal(seam.ok, true, `cellSizeM=${cellSizeM}: ${JSON.stringify(seam.gaps.slice(0, 5))}`);
   }
 });
+
+test('Deni cottage uses independent shooter and target elevations', async () => {
+  const {roomHeight} = await import('../valley.js');
+  const site = {id:'I01', x:10, z:20, y:100, floor:0.32};
+  const actor = {x:12.15, z:20.675};
+  assert.equal(roomHeight(site, actor), 100.32);
+  assert.equal(roomHeight(site, {...actor, upstairs:true}), 103.05);
+  assert.ok(Math.abs(roomHeight(site, {...actor, stairs:true}) - 101.685) < 1e-8);
+});
+
+test('off-centre cliff stays inside the rock collider at both detail levels', async () => {
+  const {createTreeBatches} = await import('../tree-batches.js');
+  const scene = new T.Scene();
+  const rocks = new T.Mesh(new T.BoxGeometry(42, 10, 49).translate(0, 5, -13));
+  const rock = {type:'rocks', x:16, y:10, z:16, angle:4.22, size:0.42};
+  const batches = createTreeBatches(T, scene, {trees:[rock]}, {rocks});
+  for (const x of [16, 120, 16]) {
+    batches.update({x,z:16});
+    const bounds = new T.Box3().setFromObject(scene);
+    assert.ok(!bounds.isEmpty());
+    assert.ok(bounds.min.x >= 14.499 && bounds.max.x <= 17.501);
+    assert.ok(bounds.min.z >= -17.501 && bounds.max.z <= -14.499);
+    assert.ok(bounds.min.y < 10 && bounds.max.y > 11);
+  }
+  batches.dispose();
+});

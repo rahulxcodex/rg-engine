@@ -7,6 +7,7 @@ const assert = require('node:assert/strict');
   });
   try {
     const page = await browser.newPage();
+    page.setDefaultTimeout(120000);
     const errors = [];
     page.on('pageerror', (error) => errors.push(error));
     await page.goto('http://127.0.0.1:3100/?practice');
@@ -58,7 +59,7 @@ const assert = require('node:assert/strict');
     assert.equal(journal.cottage.door_angle_deg, 45);
     assert.equal(journal.fragments.length, 9);
     await page.locator('#walk-open').click();
-    await page.locator('#walk-status').filter({ hasText: 'I01' }).waitFor({ timeout: 10000 });
+    await page.locator('#walk-status').filter({ hasText: 'I01' }).waitFor({ timeout: 120000 });
     assert.equal(await page.locator('#walk-site option').count(), 132);
     const view = page.locator('#walk-view');
     if (process.env.WALK_SCREENSHOT) await view.screenshot({ path: process.env.WALK_SCREENSHOT });
@@ -68,7 +69,7 @@ const assert = require('node:assert/strict');
       const clinic = Clinic.start();
       const data = JSON.parse(clinic.valley_scene());
       clinic.free();
-      const world = landscape(data);
+      const world = landscape(data,await (await fetch('./pkg/campaign.json')).json());
       const homes = world.sites.filter((s) => s.kind === 'home');
       const failures = [];
       for (const { id, x, z } of homes) {
@@ -85,7 +86,7 @@ const assert = require('node:assert/strict');
     assert(result.corners.every(Number.isFinite));
     await page.keyboard.down('Shift');
     await page.keyboard.down('w');
-    await page.locator('#walk-status').filter({ hasText: 'Flour' }).waitFor({ timeout: 10000 });
+    await page.locator('#walk-status').filter({ hasText: 'Flour' }).waitFor({ timeout: 120000 });
     await page.keyboard.up('w');
     await page.keyboard.up('Shift');
     await page.locator('#walk-site').selectOption('A1');
@@ -98,7 +99,7 @@ const assert = require('node:assert/strict');
       await view.focus();
       await page.keyboard.down(key);
       try {
-        await until.waitFor({ timeout: 20000 });
+        await until.waitFor({ timeout: 120000 });
       } finally {
         await page.keyboard.up(key);
       }

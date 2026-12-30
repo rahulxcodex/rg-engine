@@ -61,3 +61,11 @@ The five weapon GLBs now attach the body to the animated root and expose all six
 | Ferryman | 2,328 | 1 |
 
 Only Rainline reaches the proposed first-person triangle range and clip count. The other four have a fire clip only. Retargeting, grip alignment in first person, wet lighting, collision, LOD transitions and the full valley release walk still require production review.
+
+### Story map build and checks
+
+The campaign build now runs `prepare_campaign.py` after `prepare_valley.py`. Include the GLBs referenced by the anchors, homes, extra structures and vehicles in `data/karst_valley_layout.json`, plus `blender/exports/p5_inf*.glb`. Fetch their Git LFS contents before building. The district and infected models are prepared under `pkg/districts`. Keep that folder and `pkg/campaign.json` with the executable.
+
+Run `node qa/story-map-audit.mjs`, `node qa/field-wasm.mjs`, `node qa/campaign-integration.mjs` and `python3 qa/validate_glbs.py` after building. With the server on port 3100, `node qa/district-browser.cjs` places a test checkpoint at J3 and checks for the cold store and Runner. This fixture does not use the player's save slot.
+
+The opening uses its scripted encounters. Starting with M03, an eligible site can activate a nearby encounter. Cleared waves persist in the journey. Retreating beyond 125 m releases an unfinished wave and allows it to respawn. Building interiors continue to use the existing enterable shells near doors. The streamed exterior models use the same footprints.

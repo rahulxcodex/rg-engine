@@ -215,6 +215,36 @@ mod tests {
         );
     }
     #[test]
+    fn field_knock_and_hush_commit_and_enter_cooldown() {
+        for (id, windup) in [(KNOCK, 6), (HUSH, 12)] {
+            let mut r = Room::new(1);
+            assert!(r.discover(1));
+            assert!(r.discover(2));
+            let input = |command| Observation {
+                command,
+                car: Some((20, 4., 1.)),
+                ..Default::default()
+            };
+            assert_eq!(step(&mut r, input(id))["winding"], id);
+            for _ in 1..windup {
+                assert_eq!(step(&mut r, input(0))["power"], 0);
+            }
+            let result = step(&mut r, input(0));
+            assert_eq!(result["power"], id);
+            assert!(result["wait"][id as usize - 1].as_u64().unwrap() > 0);
+            if id == KNOCK {
+                assert_eq!(result["targets"], serde_json::json!([20]));
+                assert_eq!(result["noise"], 18.0);
+            } else {
+                assert!(result["hush"].as_u64().unwrap() > 0);
+                let mut sprint = input(0);
+                sprint.sprint = true;
+                assert_eq!(step(&mut r, sprint)["hush"], 0);
+            }
+        }
+    }
+
+    #[test]
     fn field_casts_require_unlocks_and_revalidate_real_targets() {
         let mut r = Room::new(1);
         let cast = |command| Observation {

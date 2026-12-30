@@ -18,3 +18,4 @@ if [ ! -s pkg/worker.glb ] || [ "$cast" -nt pkg/worker.glb ] || [ export_cast.py
     blender -b --factory-startup --python-exit-code 1 -P export_cast.py
 fi
 python3 prepare_valley.py
+python3 prepare_campaign.py

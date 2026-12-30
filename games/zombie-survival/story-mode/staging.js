@@ -1,3 +1,4 @@
+import {specs} from './infected-p05.js';
 import { fitCast, fitAdult } from './cast-p06.js';
 import { castPositions } from './people-p06.js';
 import { dress, animate } from './body-p05.js';
@@ -21,7 +22,7 @@ export function openingPose(index, tick, step, moving, cue) {
   return { elbow: step >= 6 ? 0.05 : 0.18, left: moving ? 0.25 + cycle * 0.12 : 0.09, nod: 0.06 };
 }
 
-export function stage(scene, world, art, clips, actors = []) {
+export function stage(scene, world, art, clips, actors = [], stream) {
   const gate = new T.Group();
   scene.add(gate);
   gate.position.set(1688, world.ground(1688, 1385), -1385);
@@ -266,6 +267,18 @@ export function stage(scene, world, art, clips, actors = []) {
   fitAdult(people[1], 1, false); // Deni
   fitAdult(people[2], 2, true); // ladder worker
   const crowd = [];
+  const kinds=Object.keys(specs);
+  const requested=new Map();
+  function unload(c) {
+    c.mixer.stopAllAction();
+    c.mixer.uncacheRoot(c.m);
+    c.m.removeFromParent();
+    actors.splice(actors.indexOf(c.m),1);
+    c.m.traverse(o=>{
+      if(o.isSkinnedMesh) o.skeleton.dispose();
+      if(o.isMesh && /Garment|Body/.test(o.name)) o.material.dispose();
+    });
+  }
   const smoke = new T.Mesh(
     new T.SphereGeometry(4, 20, 12),
     new T.MeshBasicMaterial({
@@ -342,13 +355,26 @@ export function stage(scene, world, art, clips, actors = []) {
       m.rotation.y += Math.max(-dt*4, Math.min(dt*4, turn));
       faces[j](s,i,turn);
     });
+    const needed=new Set(s.walkers.map(w=>w.kind).filter(k=>k && k!=='Walker'));
+    while(crowd.length>s.walkers.length) unload(crowd.pop());
+    for(const kind of needed){
+      const key='districts/INF'+String(kinds.indexOf(kind)+1).padStart(2,'0');
+      if(!requested.has(kind)){
+        requested.set(kind,key);
+        stream.request(key,'wave',p).then(asset=>{
+          if(!asset) requested.delete(kind);
+        }).catch(error=>{requested.delete(kind); console.warn('Infected asset unavailable',error);});
+      }
+    }
     s.walkers.forEach((w, j) => {
-      if (!crowd[j]) {
-        const m = clone(art.walker);
+      const source=stream?.get(requested.get(w.kind))??art.walker;
+      if (crowd[j]?.source!==source) {
+        if(crowd[j]) unload(crowd[j]);
+        const m = clone(source);
         dress(m, j);
         actors.push(m);
         set.add(m);
-        crowd[j] = { m, mixer: new T.AnimationMixer(m) };
+        crowd[j] = { m, source, mixer: new T.AnimationMixer(m) };
       }
       const c = crowd[j];
       c.m.visible = distance(p, w) < 52;
@@ -361,7 +387,8 @@ export function stage(scene, world, art, clips, actors = []) {
         return;
       }
       if (c.body) {
-        const rig = c.m.getObjectByName('INF01_Walker_Rig');
+        const rig = c.m.getObjectByName('pelvis')?.parent?.parent;
+        if (!rig || !c.origin) return;
         rig.position.copy(c.origin);
         rig.quaternion.identity();
         c.body = null;
@@ -369,7 +396,7 @@ export function stage(scene, world, art, clips, actors = []) {
         c.pose = null;
       }
       if (c.pose !== w.pose) {
-        const clip = clips.find((a) => a.name.endsWith('_' + w.pose));
+        const clip = (source===art.walker?clips:source.animations).find((a) => a.name.endsWith('_' + w.pose));
         if (clip) {
           c.action?.fadeOut(0.12);
           c.action = c.mixer.clipAction(clip);
@@ -379,5 +406,9 @@ export function stage(scene, world, art, clips, actors = []) {
       }
       animate(c, w, dt);
     });
+    for(const [kind,key] of requested) if(!needed.has(kind)){
+      stream.release(key,'wave');
+      requested.delete(kind);
+    }
   };
 }

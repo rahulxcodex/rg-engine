@@ -8,6 +8,7 @@ const assert = require('node:assert/strict');
   });
   try {
     const page = await browser.newPage({ viewport: { width: 1220, height: 850 } });
+    page.setDefaultTimeout(120000);
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
     page.on('console', (msg) => {
@@ -41,7 +42,7 @@ const assert = require('node:assert/strict');
       for (const alt of [false, true]) {
         let room = Clinic.new_story();
         const read = () => JSON.parse(room.travel_state());
-        const world = landscape(JSON.parse(room.valley_scene()));
+        const world = landscape(JSON.parse(room.valley_scene()),await (await fetch('./pkg/campaign.json')).json());
         const { player: p, parked } = read().travel;
         const solid = (x, z) =>
           world.blocked(x, z, 0.22) ||

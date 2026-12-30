@@ -1,3 +1,5 @@
+import {authoredLanes,indexLanes} from './campaign-map.js';
+import {districtWave} from './campaign-encounters.js';
 import { rollPage } from './evacuation.js';
 import { placements } from './district-layout.js';
 import { shorelines } from './valley-water.js';
@@ -18,7 +20,7 @@ import {
 import { ADS_SENSITIVITY_SCALE } from './combat-p04.js';
 // Metres, +X east, +Z north. Sample the same diagonal as the rendered mesh.
 const clamp = (x, max) => Math.max(0, Math.min(max, x));
-export function landscape({ cols, rows, step, heights, sites, homes, roads, fragments }) {
+export function landscape({ cols, rows, step, heights, sites, homes, roads, fragments }, layout = null) {
   const width = (cols - 1) * step,
     depth = (rows - 1) * step;
   function elevation(x, z) {
@@ -113,6 +115,14 @@ export function landscape({ cols, rows, step, heights, sites, homes, roads, frag
   const smooth = (t) => t * t * (3 - 2 * t);
   const water = shorelines(byId, elevation);
   function ground(x, z) {
+    // Sample the same one-metre triangles as the steep shoreline mesh.
+    if ((!Number.isInteger(x) || !Number.isInteger(z)) && water.pools.some(pool=>
+        Math.abs(pool.x-x)<pool.width/2+6 && Math.abs(pool.z-z)<pool.length/2+6)) {
+      const a=Math.floor(x), b=Math.floor(z), u=x-a, v=z-b;
+      const se=ground(a+1,b), nw=ground(a,b+1);
+      return u+v<=1 ? ground(a,b)*(1-u-v)+se*u+nw*v :
+        ground(a+1,b+1)*(u+v-1)+nw*(1-u)+se*(1-v);
+    }
     return water.terrain(x, z, dryGround(x, z));
   }
   function dryGround(x, z) {
@@ -166,16 +176,10 @@ export function landscape({ cols, rows, step, heights, sites, homes, roads, frag
   ]) {
     lanes.push({ x, z, dx, dz, len: Math.hypot(dx, dz), mission: 0 });
   }
-  const roadDist = (x, z) => {
-    let min = Infinity;
-    for (const l of lanes) {
-      const t = clamp(((x - l.x) * l.dx + (z - l.z) * l.dz) / (l.len * l.len), 1);
-      const d = Math.hypot(x - l.x - l.dx * t, z - l.z - l.dz * t);
-      if (d < min) min = d;
-    }
-    return min;
-  };
-  const onRoad = (x, z, halfWidth = 4) => roadDist(x, z) < halfWidth;
+  if (layout) lanes.splice(0, links.length, ...authoredLanes(layout));
+  const routes = indexLanes(lanes);
+  const roadDist = routes.distance;
+  const onRoad = (x,z,halfWidth=4) => roadDist(x,z)<halfWidth;
   // Shared crowned road surface height (6 m asphalt + 1 m shoulders each side).
   const roadHeight = (x, z) => {
     const d = roadDist(x, z);
@@ -253,6 +257,19 @@ export function landscape({ cols, rows, step, heights, sites, homes, roads, frag
     const site = byId.get(id);
     if (site) walls.push({ x: site.x + dx, z: site.z + dz, w, d });
   }
+  const scenery = [];
+  if (layout) for (const item of [...layout.vehicles,...layout.extra_structures]) {
+    // The hatchback, utility van and pickup have movable, save-owned models.
+    if (['VEH_I1_WestRoad_Hatchback','VEH_H1_UtilityVan_Named','VEH_E1_ServicePickup'].includes(item.id)) continue;
+    const x=item.east_m,z=item.north_m;
+    const name=item.glb_rel_path.split('/').pop().slice(0,-4);
+    if (!item.model && placements.some(([id,type])=>id===item.anchor && name==='p6_art21_'+type)) continue;
+    const yaw=item.rot_rad??0;
+    const length=item.anchor ? 4.6 : 8, width=item.anchor ? 2 : 8;
+    scenery.push({x,z,yaw,length,width,name:item.model??name,id:item.id});
+    const c=Math.abs(Math.cos(yaw)),s=Math.abs(Math.sin(yaw));
+    walls.push({x,z,w:width*c+length*s,d:length*c+width*s});
+  }
   const buckets = new Map();
   for (const w of walls) {
     const key = Math.floor(w.x / 32) + 256 * Math.floor(w.z / 32);
@@ -316,7 +333,7 @@ export function landscape({ cols, rows, step, heights, sites, homes, roads, frag
     Object.assign(f, { x: s.x, z: s.z - 12, y: s.y });
   }
   return {
-    sites,
+    sites, layout, scenery, deck:routes.deck,
     byId,
     water,
     ground,
@@ -337,6 +354,17 @@ export function landscape({ cols, rows, step, heights, sites, homes, roads, frag
     width,
     depth,
   };
+}
+
+// Camera and ballistics must sample each actor's own landing or stair tread.
+export function roomHeight(site, actor) {
+  const base = site.y + site.floor;
+  if (site.id !== 'I01') return base;
+  if (actor.upstairs) return site.y + 3.05;
+  const z = actor.z - site.z;
+  if (actor.stairs && Math.abs(actor.x - site.x - 2.15) < 0.59 && z >= -1.35 && z <= 2.7)
+    return base + (2.73 * (z + 1.35)) / 4.05;
+  return base;
 }
 
 // North-up local road map. Show nearby fragments only inside the atlas hint radius.
@@ -428,7 +456,9 @@ const cottage = [
 
 export async function openWalk(canvas, data, report, host) {
   const audio = soundscape();
-  const world = landscape(data);
+  const response = await fetch('./pkg/campaign.json');
+  if (!response.ok) throw Error('Campaign map missing');
+  const world = landscape(data, await response.json());
   const { renderer, exposureAt, fittings } = await import('./pkg/valley-render.js');
   const [draw, routes, stops] = await Promise.all([
     renderer(canvas, world),
@@ -496,13 +526,13 @@ export async function openWalk(canvas, data, report, host) {
     if (result.fired) {
       const aim={...p,yaw:p.yaw+result.spread[0],pitch:p.pitch+result.spread[1]};
       fight.rounds=result.rounds+1;
-      const surfaceAt = (x, z) => {
+      const surfaceAt = (x, z, actor) => {
         for (const s of world.sites) {
           if (s.room && Math.abs(x - s.x) < s.w / 2 && Math.abs(z - s.z) < s.d / 2) {
-            return s.y + (s === deni && p.upstairs ? 3.05 : s.floor);
+            return roomHeight(s, actor);
           }
         }
-        return world.neighborhood?.floorAt?.(x, z) ?? world.ground(x, z);
+        return world.neighborhood?.floorAt?.(x, z) ?? world.ground(x, z)+(actor.deck??0);
       };
       message.textContent=combat(fight,aim,'KeyF',solid,false,posture.eyeHeightM+jump.yM,result,surfaceAt) ?? '';
       audio.play('shot');
@@ -529,6 +559,7 @@ export async function openWalk(canvas, data, report, host) {
     if (request || result.fired || result.power || result.reload || prev?.reload || fight.shot) dirty=true;
   }
   function flush() {
+    fight.deck = p.deck??0;
     fight.openPanels = world.neighborhood.openPanels();
     fight.closedDoors = world.doors.flatMap((d,i)=>d.open ? [] : [i]);
     if (campaign && !host.room().save_encounter(JSON.stringify(fight)))
@@ -538,6 +569,7 @@ export async function openWalk(canvas, data, report, host) {
     if (loading) {
       fieldState = null;
       fight = restoreEncounter(read().travel.opening.encounter);
+      p.deck = fight.deck??0;
       world.neighborhood.restorePanels(fight.openPanels);
       const closed = new Set(Array.isArray(fight.closedDoors) ? fight.closedDoors : []);
       world.doors.forEach((d,i)=>{d.open = !closed.has(i);});
@@ -560,7 +592,7 @@ export async function openWalk(canvas, data, report, host) {
   }
   function visit() {
     const site = world.byId.get(select.value);
-    Object.assign(p, { x: site.x, z: site.z - 16, upstairs: false, stairs: false, yaw: 0, pitch: 0.09 });
+    Object.assign(p, { deck:0, x: site.x, z: site.z - 16, upstairs: false, stairs: false, yaw: 0, pitch: 0.09 });
     dirty = true;
     canvas.focus({ preventScroll: true });
   }
@@ -690,6 +722,11 @@ export async function openWalk(canvas, data, report, host) {
       if (distance(car)<=3.5 && !dispatching() && fight.hp>0)
         journal.title='G · Take key or start vehicle';
       fieldControls(room, journal);
+      return;
+    }
+    if (!fight.hp) {
+      journal.textContent='Overrun · Regroup or restore journey';
+      button('Regroup [E]',()=>{ fight.hp=100; fight.hurt=180; return 'Regrouped'; });
       return;
     }
     const row = routes[state.mission - 1],
@@ -956,6 +993,11 @@ export async function openWalk(canvas, data, report, host) {
       flush();
       return;
     }
+    if (campaign && !active() && !driving() && e.code==='Space' && armed() && !e.repeat) {
+      e.preventDefault();
+      combat(fight,p,'Space',solid,true,posture.eyeHeightM+jump.yM);
+      return;
+    }
     if (active() && !driving() && ['KeyE', 'KeyQ', 'Space', 'KeyP', 'KeyM'].includes(e.code)) {
       e.preventDefault();
       if (e.repeat || host.paused()) return;
@@ -1058,7 +1100,7 @@ export async function openWalk(canvas, data, report, host) {
     if (driving()) {
       const i = state.travel.occupied,
         limit = state.vehicles[i].max / 3.6;
-      const paved = world.onRoad(p.x, p.z);
+      const paved = world.roadDist(p.x,p.z,true)<4;
       const brake = held('Space') || forward * speed < 0;
       const desired = brake ? 0 : forward * (forward < 0 ? 4 : limit) * (paved ? 1 : 0.72);
       const rate = brake ? (paved ? 9 : 6) : forward ? 3.8 : 2.5;
@@ -1115,6 +1157,7 @@ export async function openWalk(canvas, data, report, host) {
         p.upstairs = false;
       }
     }
+    p.deck=world.deck(p.x,p.z,p.deck);
     if (campaign) {
       try {
         host.room().travel_move(p.x, p.z, p.yaw, p.upstairs, speed < 0, impact);
@@ -1172,10 +1215,20 @@ export async function openWalk(canvas, data, report, host) {
           advancePeople(fight, castPositions(fight, opening, ladder), (a,b) => clear(a,b,solid));
         } else {
           if (campaign) {
+            if (fight.hp<=0) continue;
+            if (!driving()) districtWave(fight,state,p,world,solid);
             fieldStep();
-            fight.ticks++;
-            if (fight.shot) fight.shot--;
-            if (fight.cooldown) fight.cooldown--;
+            if (driving()) {
+              fight.ticks++;
+              if (fight.shot) fight.shot--;
+              if (fight.cooldown) fight.cooldown--;
+            } else {
+              if (p.speed>0 && !fieldState.hush && fight.ticks%30===0)
+                sound(fight,p,p.speed>3?18:crouched?3:7,solid);
+              tick(fight,{...p,crouched,moving:p.speed>0,quiet:fieldState.hush>0,
+                deep:world.water.depth(p.x,p.z)>0.45},world,solid,-1,true);
+              if(fight.wave || fight.hurt) dirty=true;
+            }
           }
           audio.updateExposure(exposureAt(world, p, renderTicks / 60,
             posture.eyeHeightM + jump.yM, null, driving()));
@@ -1213,24 +1266,19 @@ export async function openWalk(canvas, data, report, host) {
       if (dirty) {
         if (campaign && (!active() || driving())) state = read();
         el('field').hidden = !campaign || driving();
-        if (!active()) { el('readout').textContent=''; el('caption').textContent=''; }
+        if (!active()) { el('readout').textContent=campaign ? 'HP '+fight.hp+(fight.wave?' · '+fight.walkers.filter(w=>w.hp>0).length+' infected':'') : ''; el('caption').textContent=''; }
         el('walk-map').hidden = dispatching();
         const near = nearest(world.sites);
         const x = p.x - near.x,
           z = p.z - near.z;
         const inside = near.room && Math.abs(x) < near.w / 2 && Math.abs(z) < near.d / 2;
-        let ground = inside
-          ? near.y + near.floor
+        const ground = inside
+          ? roomHeight(near, p)
           : driving()
             ? world.roadHeight(p.x, p.z)
             : world.neighborhood.floorAt(p.x,p.z) ?? world.ground(p.x, p.z);
-        if (near === deni && inside) {
-          if (p.upstairs) ground = near.y + 3.05;
-          else if (p.stairs && Math.abs(x - 2.15) < 0.59 && z >= -1.35 && z <= 2.7)
-            ground += (2.73 * (z + 1.35)) / 4.05;
-        }
         lastDraw = renderTicks;
-        lastHeight = ground + posture.eyeHeightM + jump.yM;
+        lastHeight = ground + (p.deck??0) + posture.eyeHeightM + jump.yM;
         draw(
           p,
           lastHeight,

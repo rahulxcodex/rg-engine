@@ -21,7 +21,7 @@ assert.ok(step(5).reload);
 for(let t=0;t<90;t++) step();
 assert.equal(step().reserve,89);
 assert.equal(step().rounds,30);
-const world=landscape(JSON.parse(room.valley_scene()));
+const world=landscape(JSON.parse(room.valley_scene()),JSON.parse(readFileSync(new URL('../pkg/campaign.json',import.meta.url))));
 room.free();
 const scene=new T.Scene();
 populateCampaign(T,scene,world);
@@ -56,3 +56,41 @@ for(const door of world.doors){
   door.open=true;
 }
 console.log('Campaign inventory and reload passed.', world.doors.length,'authored entrances,',neighborhood.doorCount,'infill entrances,',neighborhood.cellCount,'240m cells,',world.trees.length,'tree and rock placements.');
+
+// Exercise the real field bindings after collecting fragments at their sites.
+// Use an independent checkpoint for each power to isolate charge and cooldown.
+room=Clinic.start();
+const data=JSON.parse(room.valley_scene());
+for(const f of data.fragments.slice(1,4)){
+  const snapshot=JSON.parse(new TextDecoder().decode(room.save()));
+  const site=data.sites.find(s=>s.id===f.anchor);
+  snapshot.valley.travel.player={x:site.x,z:site.z-12,yaw:0};
+  room.free();
+  room=Clinic.load(new TextEncoder().encode(JSON.stringify(snapshot)));
+  room.inspect_site(f.id);
+}
+const unlocked=room.save();
+room.free();
+for(const [id,ticks] of [[1,6],[2,12],[3,18]]){
+  room=Clinic.load(unlocked);
+  const tick=(command=0,extra={})=>JSON.parse(room.field_tick(JSON.stringify({
+    command,car:[20,4,1],walkers:[[7,2,1],[8,2,-1]],...extra
+  })));
+  assert.equal(tick(id).winding,id);
+  for(let i=1;i<ticks;i++) assert.equal(tick().power,0);
+  const result=tick();
+  assert.equal(result.power,id);
+  assert.ok(result.wait[id-1]>0);
+  if(id===1){
+    assert.deepEqual(result.targets,[20]);
+    assert.equal(result.noise,18);
+  } else if(id===2){
+    assert.ok(result.hush>0);
+    assert.equal(tick(0,{sprint:true}).hush,0);
+  } else {
+    assert.deepEqual(result.targets,[7]);
+    assert.equal(result.stun,60);
+  }
+  room.free();
+}
+console.log('Knock, Hush and Recoil passed after discovery and save/load.');

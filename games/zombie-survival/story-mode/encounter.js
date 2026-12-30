@@ -1,5 +1,5 @@
 import { restorePeople } from './people-p06.js';
-import { spawn, advance, hear, bins, impact, mobility, waypoint } from './infected-p05.js';
+import { specs, spawn, advance, hear, bins, impact, mobility, waypoint } from './infected-p05.js';
 // Metres, north positive. All countdowns use 60 Hz simulation ticks.
 import {
   applyDamage,
@@ -91,12 +91,14 @@ export function restoreEncounter(data) {
     !matches(data, fresh) ||
     !point(data.noise) ||
     !Array.isArray(data.walkers) ||
-    data.walkers.length !== spawns.length ||
+    (data.clearedWaves ? (!Array.isArray(data.clearedWaves) || data.walkers.length>18 ||
+      (data.walkers.length && !point(data.wave))) : data.walkers.length !== spawns.length) ||
     !data.walkers.every(
       (w) =>
         w &&
         matches({ kind: 'Walker', id: 0, ...w }, fresh.walkers[0]) &&
-        (w.kind == null || w.kind === 'Walker') &&
+        (data.clearedWaves ? (Object.hasOwn(specs,w.kind) && Array.isArray(w.home) &&
+          w.home.length===2 && w.home.every(Number.isFinite)) : (w.kind == null || w.kind === 'Walker')) &&
         point(w.goal) &&
         (!w.memory || w.goal),
     )
@@ -197,7 +199,7 @@ export function combat(s, p, key, solid, unlocked, eyeHeightM = 1.6, engine = nu
     fx.lastMuzzle = fx.muzzle.emit(null);
     return 'R · Reload';
   }
-  const shooterGroundY = typeof targetGroundFn === 'function' ? targetGroundFn(p.x, p.z) : (p.y ?? 0);
+  const shooterGroundY = typeof targetGroundFn === 'function' ? targetGroundFn(p.x, p.z, p) : (p.y ?? 0);
   const range = shot ? 65 : knock ? 14 : 2.4;
   if (!shot && !knock) fx.melee.beginSwing();
   const shotVelocity = shot
@@ -224,7 +226,7 @@ export function combat(s, p, key, solid, unlocked, eyeHeightM = 1.6, engine = nu
       hit,
     };
   };
-  const targetGroundAt = (w) => (typeof targetGroundFn === 'function' ? targetGroundFn(w.x, w.z) : (w.y ?? 0));
+  const targetGroundAt = (w) => (typeof targetGroundFn === 'function' ? targetGroundFn(w.x, w.z, w) : (w.y ?? 0));
   const energies = new Map();
   const targets = s.walkers
     .filter((w) => {
@@ -321,16 +323,28 @@ export function tick(s, p, world, solid, step, engine = false) {
   }
   const occupied = bins(s.walkers);
   const player = { ...p, smoke: s.smoke };
+  // Reserve attack slots for actors already winding up before admitting new ones.
+  const attackers = s.wave ? s.walkers.filter(w=>w.hp>0 && !w.stun)
+    .sort((a,b)=>Number(!!(b.windup||b.dash))-Number(!!(a.windup||a.dash)) ||
+      distance(a,p)-distance(b,p)) : null;
+  const nearby = attackers?.filter(w=>distance(w,p)<=6).slice(0,2);
+  const special = attackers?.find(w=>w.kind!=='Walker' && distance(w,p)>6);
   for (const [i, w] of s.walkers.entries()) {
     if (w.hp <= 0) continue;
     if (distance(w, p) > 65 && !w.memory && !w.stun && !w.windup) continue;
+    if (attackers && !w.stun && !w.windup && !w.dash &&
+        (distance(w,p)<=6 ? !nearby.includes(w) : w.kind!=='Walker' && w!==special)) {
+      w.pose='Idle';
+      continue;
+    }
     const { visible: sees, damage, target } = advance(w, player, s.walkers, solid);
+    if(w.kind==='Sleeper' && !w.awake && !w.windup) continue;
     if (damage && !s.hurt) {
       s.hp = Math.max(0, s.hp - damage);
       s.hurt = 42;
     }
     if (!target && (w.stun || w.windup)) continue;
-    const [x, z] = spawns[i];
+    const [x, z] = w.home ?? spawns[i];
     const atLadder = i >= 7 && step === 16 && !w.memory;
     if (atLadder && distance(w, ladder) < 2) s.danger++;
     let destination = sees
@@ -349,7 +363,7 @@ export function tick(s, p, world, solid, step, engine = false) {
     w.pose = len < 0.35 ? 'Idle' : 'Walk';
     if (len < 0.35) continue;
     w.yaw = Math.atan2(q.x - w.x, q.z - w.z);
-    const speed = ((sees || w.memory || atLadder ? 1.34 : 0.55) * mobility(w)) / 60;
+    const speed = ((sees || w.memory || atLadder ? specs[w.kind??"Walker"].speed : 0.55) * mobility(w)) / 60;
     world.move(
       w,
       ((q.x - w.x) * speed) / len,

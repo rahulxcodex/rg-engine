@@ -191,6 +191,27 @@ export function createTreeBatches(T, scene, world, art, { low = true, bakedCrown
     speciesHeight[name] = Math.max(2, box.max.y - box.min.y);
   }
 
+  // The source is an off-centre cliff assembly. Fit its rotated footprint
+  // inside the 3 m collider, and put its base just below the terrain.
+  function placeRock(t) {
+    const box = rockBounds;
+    const c = Math.abs(Math.cos(t.angle)), s = Math.abs(Math.sin(t.angle));
+    const span = Math.max(c * box.width + s * box.depth, s * box.width + c * box.depth);
+    const scale = Math.min(t.size, 3 / span);
+    dummy.position.set(t.x, t.y - 0.06, -t.z);
+    dummy.rotation.set(0, t.angle, 0);
+    dummy.scale.set(scale, Math.min(t.size, 1.2 / box.height), scale);
+    dummy.updateMatrix();
+    dummy.matrix.multiply(box.recenter);
+  }
+  const rockBounds = art.rocks && (() => {
+    const b = new T.Box3().setFromObject(art.rocks);
+    const size = b.getSize(new T.Vector3());
+    const mid = b.getCenter(new T.Vector3());
+    return {width:size.x, depth:size.z, height:size.y,
+      recenter:new T.Matrix4().makeTranslation(-mid.x, -b.min.y, -mid.z)};
+  })();
+
   const atlasTex = createCrownAtlasTexture(T, bakedCrownAtlas);
   const impostorMat = new T.MeshLambertMaterial({
     map: atlasTex,
@@ -251,10 +272,13 @@ export function createTreeBatches(T, scene, world, art, { low = true, bakedCrown
         mesh.receiveShadow = part.receiveShadow;
         for (let i = 0; i < list.length; i++) {
           const t = list[i];
-          dummy.position.set(t.x, t.y - (species === 'rocks' ? 1.1 : 0.1), -t.z);
-          dummy.rotation.set(0, t.angle, 0);
-          dummy.scale.setScalar(t.size);
-          dummy.updateMatrix();
+          if (species === 'rocks') placeRock(t);
+          else {
+            dummy.position.set(t.x, t.y - 0.1, -t.z);
+            dummy.rotation.set(0, t.angle, 0);
+            dummy.scale.setScalar(t.size);
+            dummy.updateMatrix();
+          }
           mat4.multiplyMatrices(dummy.matrix, part.localMatrix);
           mesh.setMatrixAt(i, mat4);
         }
@@ -297,10 +321,7 @@ export function createTreeBatches(T, scene, world, art, { low = true, bakedCrown
         const mesh = new T.InstancedMesh(part.geometry, part.material, rocks.length);
         for (let i = 0; i < rocks.length; i++) {
           const t = rocks[i];
-          dummy.position.set(t.x, t.y - 1.1, -t.z);
-          dummy.rotation.set(0, t.angle, 0);
-          dummy.scale.setScalar(t.size);
-          dummy.updateMatrix();
+          placeRock(t);
           mat4.multiplyMatrices(dummy.matrix, part.localMatrix);
           mesh.setMatrixAt(i, mat4);
         }

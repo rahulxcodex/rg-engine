@@ -1,8 +1,9 @@
+import {terrainSpacing} from './terrain-grid.js';
 import { populateCampaign } from './neighborhood.js';
 import { districtCast } from './district-cast.js';
 import { inspectFitting, fittings } from './weapon-fittings.js';
 export { fittings };
-import { districtArt } from './district-art.js';
+import { streamDistricts, districtArt } from './district-art.js';
 import { supportArm, seatArm } from './support-arm.js';
 export { exposureAt } from './valley-exposure.js';
 import { bindRifle } from './rifle-animation.js';
@@ -153,20 +154,22 @@ function terrain(scene, world, textures, low, options = {}) {
       for (let i = start; i <= end; i++) {
         const k = points.length / 3;
         for (let o = 0; o < stride; o++) {
-          const side = roadOffsets[o];
+          const side = roadOffsets[o] * (l.width??8)/8;
           const x = l.x + (l.dx * i) / steps + (side * l.dz) / l.len,
             z = l.z + (l.dz * i) / steps - (side * l.dx) / l.len;
-          const absSide = Math.abs(side);
+          const absSide = Math.abs(roadOffsets[o]);
           // Match valley.js world.roadHeight() crown formula exactly.
           const crown =
             absSide <= 3 ? 0.08 - 0.06 * (absSide / 3) * (absSide / 3) : 0.02 * Math.max(0, 1 - (absSide - 3));
           // U maps laterally [0..1] for feathered shoulder alpha, V scrolls continuously along world length.
-          uv.push((side + 4.0) / 8.0, ((l.len * i) / steps) / 6);
-          points.push(x, ground(x, z) + crown, -z);
+          uv.push((roadOffsets[o] + 4.0) / 8.0, ((l.len * i) / steps) / 6);
+          points.push(x, ground(x, z) + crown + (l.rise?.(i/steps)??0), -z);
           const n = sampleGroundNormal(x, z, 1.5);
           normals.push(n[0], n[1], n[2]);
           // Blend road center -> worn lane -> gravel shoulder -> soil edge.
-          if (absSide >= 3.9) colors.push(0.68, 0.66, 0.56);
+          if (l.kind==='foot' || l.kind==='service') colors.push(1.35,1.07,0.78);
+          else if (l.kind==='rail' || l.kind==='lift' || l.kind==='overhead') colors.push(0.6,0.65,0.68);
+          else if (absSide >= 3.9) colors.push(0.68, 0.66, 0.56);
           else if (absSide >= 2.9) colors.push(0.76, 0.72, 0.62);
           else if (absSide === 0) colors.push(0.92, 0.9, 0.85);
           else colors.push(0.79, 0.79, 0.77);
@@ -230,7 +233,7 @@ function terrain(scene, world, textures, low, options = {}) {
   ];
   function tile(x, z, lodLevel = 1) {
     // Adaptive near sampling from source elevation (64 segs = 2.5 m near, 40 = 4 m mid, 20 = 8 m far).
-    const segs = lodLevel === 0 ? 64 : lodLevel === 1 ? 40 : 20;
+    const segs = 160 / terrainSpacing(x, z, [2.5, 4, 8][lodLevel]);
     const geo = new T.PlaneGeometry(160, 160, segs, segs);
     geo.rotateX(-Math.PI / 2);
     const pos = geo.attributes.position,
@@ -304,7 +307,8 @@ function terrain(scene, world, textures, low, options = {}) {
           const t1 = vi;
           const b0 = start + i - 1;
           const b1 = start + i;
-          idx.push(t0, b0, t1, t1, b0, b1);
+          // The perimeter runs clockwise from above. Face the skirt outwards.
+          idx.push(t0, t1, b0, t1, b1, b0);
         }
       }
     };
@@ -429,6 +433,7 @@ export async function renderer(canvas, world) {
   const loadRaw = async (name) => {
     const { scene, animations } = await loader.loadAsync(new URL(name + '.glb', import.meta.url).href);
     if (name === 'walker') clips = animations;
+    if (name.startsWith('districts/INF')) scene.animations=animations;
     if (name.startsWith('rifle')) riflePoses.set(scene, bindRifle(scene, animations));
     scene.traverse((o) => {
       if (o.name.startsWith('COL_') || /^ART(09|11)_Door/.test(o.name)) o.visible = false;
@@ -530,6 +535,7 @@ export async function renderer(canvas, world) {
     model.userData.damageSite = s.id;
     buildings.push(model);
   }
+  const streamDistrict=streamDistricts(scene,world,buildings,assetStream);
   populateCampaign(T, scene, world);
   const panelMaterial = new T.MeshLambertMaterial({ color: 0x65412a });
   const panelGeometry = new T.BoxGeometry(1, 2.18, 0.12);
@@ -596,7 +602,7 @@ export async function renderer(canvas, world) {
   fill.position.set(2, 1, 2);
   weaponScene.add(gun, fill, key, rim, new T.HemisphereLight(0xe7f2ff, 0x8e8f88, 1.65));
   const actors = [];
-  const updateStage = stage(scene, world, art, clips, actors);
+  const updateStage = stage(scene, world, art, clips, actors, assetStream);
   const sky = lighting(scene, camera, world, low);
   const fx = effects(scene, camera, world);
   const drawWorld = resolve(renderer, scene, camera, sky.lights, world, low);
@@ -704,12 +710,13 @@ export async function renderer(canvas, world) {
       model.visible = Math.hypot(model.position.x - p.x, -model.position.z - p.z) < (low ? 130 : 360);
       if (model.visible) visibleBuildings++;
     }
+    streamDistrict(p);
     updateDoors();
     treeBatches.update(p);
     cars.forEach((car, i) => {
       const v = parked[i];
       car.visible = Math.hypot(p.x - v.x, p.z - v.z) < (low ? 65 : 240);
-      car.position.set(v.x, world.roadHeight(v.x, v.z) + 0.01, -v.z);
+      car.position.set(v.x, world.roadHeight(v.x, v.z) + (occupied===i?p.deck??0:0) + 0.01, -v.z);
       car.rotation.y = Math.PI - v.yaw;
       roll[i](state.vehicles[i].km);
     });

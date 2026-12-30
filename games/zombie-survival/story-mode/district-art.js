@@ -102,3 +102,63 @@ export function districtArt(scene, world, load, release = null) {
     }
   };
 }
+
+// Keep collision and the enterable version of each home stable during a stream.
+// Authored exteriors hand back to the furnished interior before the threshold.
+export function streamDistricts(scene,world,buildings,stream) {
+  const layout=world.layout;
+  if(!layout) return ()=>{};
+  const records=[...world.scenery];
+  for(const item of [...layout.anchors,...layout.homes]){
+    if(!item.model) continue;
+    const base=buildings.find(m=>m.userData.damageSite===item.id);
+    const site=world.byId.get(item.id);
+    if(!base || !site) continue;
+    records.push({base,site,id:item.id,x:site.x,z:site.z,name:item.model,
+      width:site.w??site.hx*2,length:site.d??site.hz*2,yaw:0});
+  }
+  function mount(r,model){
+    const mesh=model.clone();
+    const box=new T.Box3().setFromObject(mesh);
+    const size=box.getSize(new T.Vector3()), mid=box.getCenter(new T.Vector3());
+    if(box.isEmpty() || !size.x || !size.z) return;
+    const root=new T.Group();
+    const body=new T.Group();
+    mesh.position.set(-mid.x,-box.min.y,-mid.z);
+    body.add(mesh);
+    const scale=Math.min(r.width/size.x,r.length/size.z);
+    body.scale.set(r.width/size.x,Math.min(scale,1.4),r.length/size.z);
+    root.add(body);
+    root.rotation.y=-r.yaw;
+    root.position.set(r.x,r.site?.y??world.ground(r.x,r.z),-r.z);
+    root.visible=false;
+    root.userData.damageSite=r.id;
+    scene.add(root);
+    r.root=root;
+  }
+  return p=>{
+    for(const r of records){
+      const distance=Math.hypot(p.x-r.x,p.z-r.z);
+      if(distance>205 && r.ticket){
+        r.root?.removeFromParent();
+        r.root=null;
+        r.ticket=null;
+        stream.release(r.name,r.id);
+      }
+      if(distance<165 && !r.ticket){
+        const ticket=r.ticket=stream.request(r.name,r.id,r);
+        ticket.then(model=>{
+          if(ticket!==r.ticket) return;
+          if(model) mount(r,model);
+          else r.ticket=null;
+        }).catch(error=>{
+          if(ticket===r.ticket) r.ticket=null;
+          console.warn('District stream failed',r.name,error);
+        });
+      }
+      if(!r.root) continue;
+      r.root.visible=(r.base?r.base.visible:distance<150) && (!r.site?.room || distance>24);
+      if(r.root.visible && r.base) r.base.visible=false;
+    }
+  };
+}
