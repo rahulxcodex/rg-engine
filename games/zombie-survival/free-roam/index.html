@@ -56,6 +56,24 @@
     #notice:empty {
       display: none;
     }
+    #prompt {
+      position: fixed;
+      bottom: 20vh;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 8px 18px;
+      background: rgba(14, 24, 22, 0.90);
+      border: 1px solid #e0b765;
+      color: #f7e4b2;
+      font: 700 13px/1.3 system-ui, -apple-system, Segoe UI, sans-serif;
+      letter-spacing: 0.03em;
+      pointer-events: none;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+    }
+    #prompt:empty {
+      display: none;
+    }
     #dot {
       position: fixed;
       top: 50%;
@@ -190,6 +208,7 @@
   <div id="where"></div>
   <div id="perf"></div>
   <div id="hud"></div>
+  <div id="prompt"></div>
   <div id="dot"></div>
   <div id="notice"></div>
   <dialog id="menu" open>
@@ -292,16 +311,16 @@
       /></label>
       <label>Show FPS overlay<input id="showPerf" type="checkbox" /></label>
       <label
-        >Peaceful mode (no combat)<input id="peace" type="checkbox" checked
+        >Peaceful mode (P to toggle)<input id="peace" type="checkbox"
       /></label>
       <label
         >Autosave every minute<input id="auto" type="checkbox" checked
       /></label>
     </details>
     <p>
-      WASD move · Shift sprint · Space jump · F flashlight · Esc pause<br />Click
-      fire · R reload · 1 / 2 rifle / pistol · H heal · E supplies<br />F5
-      quicksave · F9 quickload · F11 fullscreen
+      WASD move/drive · Shift sprint · Space jump/brake · F lights · Esc pause<br />
+      Click fire · R reload · 1 / 2 rifle / pistol · H heal · P peaceful toggle<br />
+      E doors / drive car / supplies · V vehicle cam · F5/F9 save/load · F11 full
     </p>
     <div id="status">Loading local assets…</div>
   </dialog>

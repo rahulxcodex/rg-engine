@@ -6,6 +6,7 @@ import { createSkyWeather } from "./sky_weather.js";
 import { createWater } from "./water.js";
 import { buildStructures } from "./structures.js";
 import { createFX } from "./fx.js";
+import { buildSettlements } from "./settlement.js";
 
 const $ = (id) => document.getElementById(id);
 const menu = $("menu");
@@ -21,54 +22,62 @@ const QUALITY_PRESETS = {
     shadowSpan: 34,
     foliageDensity: 0.35,
     grassDist: 105,
-    treeDist: 205,
+    treeDist: 280,
     tileRadius: 2,
     nearStep: 4,
     anisotropy: 2,
     effects: 0,
-    streamRadius: 145,
+    streamRadius: 135,
+    colorMax: 256,
+    dataMax: 128,
     farClip: 15000,
   },
   medium: {
     scale: 100,
-    shadowSize: 2048,
-    shadowSpan: 48,
-    foliageDensity: 0.6,
-    grassDist: 135,
-    treeDist: 260,
+    shadowSize: 1536,
+    shadowSpan: 44,
+    foliageDensity: 0.65,
+    grassDist: 140,
+    treeDist: 360,
     tileRadius: 3,
     nearStep: 2,
     anisotropy: 4,
     effects: 1,
-    streamRadius: 185,
+    streamRadius: 165,
+    colorMax: 384,
+    dataMax: 256,
     farClip: 15000,
   },
   high: {
     scale: 100,
     shadowSize: 2048,
-    shadowSpan: 56,
-    foliageDensity: 0.85,
-    grassDist: 165,
-    treeDist: 310,
-    tileRadius: 2,
+    shadowSpan: 54,
+    foliageDensity: 0.9,
+    grassDist: 175,
+    treeDist: 440,
+    tileRadius: 3,
     nearStep: 2,
-    anisotropy: 8,
+    anisotropy: 4,
     effects: 2,
-    streamRadius: 215,
+    streamRadius: 195,
+    colorMax: 512,
+    dataMax: 256,
     farClip: 15000,
   },
   ultra: {
     scale: 100,
-    shadowSize: 4096,
-    shadowSpan: 72,
+    shadowSize: 2048,
+    shadowSpan: 68,
     foliageDensity: 1.0,
-    grassDist: 195,
-    treeDist: 420,
-    tileRadius: 3,
+    grassDist: 210,
+    treeDist: 560,
+    tileRadius: 4,
     nearStep: 2,
-    anisotropy: 16,
+    anisotropy: 8,
     effects: 3,
-    streamRadius: 270,
+    streamRadius: 240,
+    colorMax: 768,
+    dataMax: 384,
     farClip: 15000,
   },
 };
@@ -164,7 +173,10 @@ async function start() {
     baseSunIntensity = wp.sunIntensity;
 
     if (ground) ground.applyPreset(activePreset);
-    if (population) population.setStreamRadius(activePreset.streamRadius);
+    if (population) {
+      population.setStreamRadius(activePreset.streamRadius);
+      population.setTextureBudget(activePreset.colorMax || 512, activePreset.dataMax || 256);
+    }
     if (!$("showPerf").checked) $("perf").textContent = "";
   }
 
@@ -211,7 +223,7 @@ async function start() {
       shadows: true,
       reducedFlash: false,
       showPerf: false,
-      peace: true,
+      peace: false,
       auto: true,
     };
     for (const [id, val] of Object.entries(defaults)) {
@@ -248,12 +260,13 @@ async function start() {
   ground.applyPreset(activePreset);
   const water = createWater(scene, ground.field);
   const structures = buildStructures(scene, world, ground.field, ground.groundTextures, ground.tileOccTex);
+  const settlements = buildSettlements(scene, world, ground.field, ground.groundTextures);
 
   const weaponCamera = new T.PerspectiveCamera(58, camera.aspect, 0.025, 3);
   const hands = new T.Scene();
-  const keyLight = new T.DirectionalLight(0xffedcf, 2.2);
+  const keyLight = new T.DirectionalLight(0xffedcf, 2.8);
   keyLight.position.set(-1, 2, 1);
-  hands.add(keyLight, new T.HemisphereLight(0xdceaff, 0x6c6860, 1.35));
+  hands.add(keyLight, new T.HemisphereLight(0xe6f0ff, 0x7c786e, 1.65));
   const weapons = await Promise.all(
     ["rifle", "pistol"].map(async (name) => {
       const { scene: model } = await new GLTFLoader().loadAsync(name + ".glb");
@@ -262,7 +275,7 @@ async function start() {
     }),
   );
   function drawWeapon() {
-    if ($("peace").checked || menu.open) return;
+    if ($("peace").checked || menu.open || population?.isDriving?.()) return;
     weaponCamera.aspect = camera.aspect;
     weaponCamera.updateProjectionMatrix();
     const reload = Math.sin((Math.PI * rg.reloading()) / (rg.gun() ? 65 : 87));
@@ -282,12 +295,14 @@ async function start() {
     renderer.autoClear = true;
   }
 
-  population = actors(scene, world, ground, notice, renderer);
+  population = actors(scene, world, ground, notice, renderer, settlements);
   population.setStreamRadius(activePreset.streamRadius);
+  population.setTextureBudget(activePreset.colorMax || 512, activePreset.dataMax || 256);
   const enemies = population.enemies;
 
-  const p = { x: 0, z: 0, yaw: 0, pitch: 0 };
+  const p = { x: 0, y: null, z: 0, yaw: 0, pitch: 0 };
   const keys = new Set();
+  let driveState = null;
   const sounds = Object.fromEntries(
     ["shot", "reload", "growl"].map((n) => [n, new Audio(n + ".wav")]),
   );
@@ -323,12 +338,13 @@ async function start() {
     firing = false;
     jump = vy = 0;
     qaPose = null;
+    p.y = ground.height(p.x, p.z);
     ground.update(p, 99);
     population.update(p);
   }
   function travel() {
     const a = world.sites.find((a) => a.id === sites.value);
-    Object.assign(p, { x: a.east_m, z: a.north_m - 32, yaw: 0, pitch: 0 });
+    Object.assign(p, { x: a.east_m, y: ground.height(a.east_m, a.north_m - 32), z: a.north_m - 32, yaw: 0, pitch: 0 });
     refresh();
     notice(a.name);
   }
@@ -377,7 +393,7 @@ async function start() {
     ];
     const data = {
       date: new Date().toLocaleString(),
-      p,
+      p: { x: p.x, z: p.z, yaw: p.yaw, pitch: p.pitch },
       stats,
       site: sites.value,
       actors: enemies.map((o) => [o.x, o.z, o.hp]),
@@ -411,7 +427,7 @@ async function start() {
         !rg.restore_roam(...stats, savedActors.filter((a) => a[2]).length)
       )
         throw Error();
-      Object.assign(p, { x: q.x, z: q.z, pitch: q.pitch, yaw: q.yaw });
+      Object.assign(p, { x: q.x, y: ground.height(q.x, q.z), z: q.z, pitch: q.pitch, yaw: q.yaw });
       sites.value = site;
       enemies.forEach((o, i) => {
         [o.x, o.z, o.hp] = savedActors[i];
@@ -450,13 +466,18 @@ async function start() {
   });
   addEventListener("mousemove", (e) => {
     if (menu.open || !document.pointerLockElement) return;
+    if (population.isDriving()) return;
     const sensitivity = +$("sense").value * 0.00025;
     p.yaw -= e.movementX * sensitivity;
     p.pitch = T.MathUtils.clamp(p.pitch - e.movementY * sensitivity, -1.5, 1.5);
   });
   renderer.domElement.onmousedown = (e) => {
     if (!document.pointerLockElement) renderer.domElement.requestPointerLock();
-    else if (e.button === 0) firing = true;
+    else if (e.button === 0) {
+      if (population.isDriving()) return;
+      if ($("peace").checked) notice("Peaceful mode on — press P to draw weapon");
+      else firing = true;
+    }
   };
   addEventListener("mouseup", () => (firing = false));
   addEventListener("keyup", (e) => keys.delete(e.code));
@@ -472,7 +493,15 @@ async function start() {
         break;
       case "KeyF":
         flashOn = !flashOn;
-        notice(flashOn ? "Flashlight on" : "Flashlight off");
+        notice(flashOn ? (population.isDriving() ? "Headlights on" : "Flashlight on") : (population.isDriving() ? "Headlights off" : "Flashlight off"));
+        break;
+      case "KeyP":
+        $("peace").checked = !$("peace").checked;
+        try { localStorage.setItem(key + "peace", JSON.stringify($("peace").checked)); } catch {}
+        notice($("peace").checked ? "Peaceful mode on (weapon holstered)" : "Combat enabled (weapon drawn)");
+        break;
+      case "KeyV":
+        population.toggleVehicleCam();
         break;
       case "F5":
         save("Quick");
@@ -481,7 +510,7 @@ async function start() {
         load("Quick");
         break;
       case "KeyE":
-        population.supply(p, rg);
+        population.interact(p, rg);
         break;
       case "KeyH":
         rg.consume(1);
@@ -496,7 +525,7 @@ async function start() {
         if (rg.reload()) sound("reload");
         break;
       case "Space":
-        if (!jump) vy = 5;
+        if (!population.isDriving() && !jump) vy = 5;
         break;
     }
   });
@@ -505,20 +534,36 @@ async function start() {
   const forwardVec = new T.Vector3();
 
   function tick() {
+    if (population.isDriving()) {
+      driveState = population.updateDriving(1 / 60, keys, p);
+      if (rg.ticks() % 18 === 0) {
+        ground.update(p, 2);
+        population.update(p);
+      }
+      if (rg.ticks() % 3600 === 0 && $("auto").checked && rg.health()) save("Auto");
+      return;
+    }
+    driveState = null;
+
     const f = down("KeyW") - down("KeyS");
     const r = down("KeyD") - down("KeyA");
     const sprint = rg.step(!!(f || r) && keys.has("ShiftLeft"), false);
+    if (p.y == null) p.y = ground.height(p.x, p.z);
     if (f || r) {
-      const speed = (sprint ? 8 : 4) / 60 / Math.hypot(f, r);
+      const speed = (sprint ? 8.2 : 4.2) / 60 / Math.hypot(f, r);
       const s = Math.sin(p.yaw);
       const c = Math.cos(p.yaw);
       const dx = (r * c - f * s) * speed;
       const dz = (f * c + r * s) * speed;
-      if (!population.blocked(p.x, p.z, dx, 0))
+      if (!population.blocked(p.x, p.z, dx, 0, p.y))
         p.x = T.MathUtils.clamp(p.x + dx, 1, 7999);
-      if (!population.blocked(p.x, p.z, 0, dz))
+      if (!population.blocked(p.x, p.z, 0, dz, p.y))
         p.z = T.MathUtils.clamp(p.z + dz, 1, 5999);
     }
+    // Smoothly step up stairs, porches, thresholds, decks & bridges!
+    const targetY = population.walkHeight(p.x, p.z, p.y);
+    p.y += (targetY - p.y) * Math.min(1, 0.35);
+
     jump = Math.max(0, jump + vy / 60);
     vy = jump ? vy - 12 / 60 : 0;
     if (firing && !$("peace").checked && rg.fire()) {
@@ -542,11 +587,14 @@ async function start() {
   }
 
   function updatePresentation(dt) {
-    const h = ground.height(p.x, p.z);
     if (qaPose) {
       camera.position.set(qaPose.x, ground.height(qaPose.x, qaPose.z) + (qaPose.dy ?? 1.72), -qaPose.z);
       camera.rotation.set(qaPose.pitch ?? 0, qaPose.yaw ?? 0, 0, "YXZ");
+    } else if (driveState) {
+      camera.position.lerp(driveState.camPos, Math.min(1, dt * 8.5 + 0.15));
+      camera.lookAt(driveState.lookAt);
     } else {
+      const h = p.y == null ? ground.height(p.x, p.z) : p.y;
       camera.position.set(p.x, h + 1.72 + jump, -p.z);
       camera.rotation.set(p.pitch, p.yaw, 0, "YXZ");
     }
@@ -559,11 +607,19 @@ async function start() {
     sun.target.position.set(sx, camera.position.y, sz);
     sun.position.copy(sun.target.position).addScaledVector(sky.state.sunDir, 95);
 
-    // Flashlight updates
+    // Flashlight / vehicle headlights
     camera.getWorldDirection(forwardVec);
-    flashlight.intensity = flashOn ? 42 : 0;
-    flashlight.position.copy(camera.position);
-    flashlight.target.position.copy(camera.position).addScaledVector(forwardVec, 12);
+    if (driveState) {
+      flashlight.intensity = flashOn ? 85 : 0;
+      flashlight.distance = 85;
+      flashlight.position.set(p.x + driveState.forward.x * 1.9, (p.y ?? ground.height(p.x, p.z)) + 0.9, -p.z + driveState.forward.z * 1.9);
+      flashlight.target.position.copy(flashlight.position).addScaledVector(driveState.forward, 26);
+    } else {
+      flashlight.intensity = flashOn ? 42 : 0;
+      flashlight.distance = 56;
+      flashlight.position.copy(camera.position);
+      flashlight.target.position.copy(camera.position).addScaledVector(forwardVec, 12);
+    }
 
     sky.update(dt, camera.position, sun, baseSunIntensity);
     ground.setEnvironment(dt, qaPose || p, sky.state.sunDir, sky.state.wetness);
@@ -583,24 +639,38 @@ async function start() {
       " E　" +
       Math.round(refPos.z) +
       " N";
-    $("hud").textContent =
-      "HP " +
-      rg.health() +
-      "　 Armor " +
-      rg.shield() +
-      "　 Stamina " +
-      Math.round(rg.stamina() / 3.6) +
-      "%　 + " +
-      rg.bag(1) +
-      (flashOn ? "　 [F] Light" : "") +
-      "　 |　" +
-      (rg.gun() ? "Pistol" : "Rifle") +
-      "　" +
-      (rg.reloading() ? "Reloading" : rg.ammo() + " / " + (rg.gun() ? "∞" : rg.bag(0)));
+
+    const promptEl = $("prompt");
+    if (menu.open || qaPose) {
+      promptEl.textContent = "";
+    } else {
+      const it = population.findNearestInteractable(p);
+      promptEl.textContent = it ? it.label : "";
+    }
+
+    if (driveState) {
+      $("hud").textContent =
+        `Driving · ${driveState.name}　|　${driveState.speedKmh} km/h　|　[W/S] Drive　[A/D] Steer　[Space] Brake　[V] Cam　[F] Lights　[E] Exit`;
+    } else {
+      $("hud").textContent =
+        "HP " +
+        rg.health() +
+        "　 Armor " +
+        rg.shield() +
+        "　 Stamina " +
+        Math.round(rg.stamina() / 3.6) +
+        "%　 + " +
+        rg.bag(1) +
+        (flashOn ? "　 [F] Light" : "") +
+        ($("peace").checked ? "　 |　Peaceful [P]" :
+        "　 |　" +
+        (rg.gun() ? "Pistol" : "Rifle") +
+        "　" +
+        (rg.reloading() ? "Reloading" : rg.ammo() + " / " + (rg.gun() ? "∞" : rg.bag(0))));
+    }
     if ($("showPerf").checked) {
-      const info = renderer.info.render;
       $("perf").textContent =
-        `${Math.round(fpsSmoothed)} FPS · ${info.calls} draws · ${Math.round(info.triangles / 1000)}k tris · ${sky.state.preset}`;
+        `${Math.round(fpsSmoothed)} FPS · ${lastSceneStats.calls} draws · ${Math.round(lastSceneStats.triangles / 1000)}k tris · VRAM ~${population.estimatedTextureMB()} MB · ${sky.state.preset}`;
     }
   }
 
@@ -628,6 +698,10 @@ async function start() {
     updatePresentation(dt);
     renderer.render(scene, camera);
     lastSceneStats = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
+    if ($("showPerf").checked) {
+      $("perf").textContent =
+        `${Math.round(fpsSmoothed)} FPS · ${lastSceneStats.calls} draws · ${Math.round(lastSceneStats.triangles / 1000)}k tris · VRAM ~${population.estimatedTextureMB()} MB · ${sky.state.preset}`;
+    }
     drawWeapon();
   }
 
@@ -648,6 +722,7 @@ async function start() {
         qaPose = { ...pose };
         p.x = pose.x;
         p.z = pose.z;
+        p.y = ground.height(pose.x, pose.z);
         p.yaw = pose.yaw ?? 0;
         p.pitch = pose.pitch ?? 0;
         ground.update(p, 99);
@@ -657,11 +732,16 @@ async function start() {
       }
     },
     waitReady: () => population.ready(),
+    interact: () => population.interact(p, rg),
     renderOnce: () => {
       population.frame(0.016, p);
       updatePresentation(0.016);
       renderer.render(scene, camera);
       lastSceneStats = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
+      if ($("showPerf").checked) {
+        $("perf").textContent =
+          `${Math.round(fpsSmoothed)} FPS · ${lastSceneStats.calls} draws · ${Math.round(lastSceneStats.triangles / 1000)}k tris · VRAM ~${population.estimatedTextureMB()} MB · ${sky.state.preset}`;
+      }
       drawWeapon();
     },
     triBreakdown: () => {
@@ -686,6 +766,8 @@ async function start() {
     stats: () => ({
       draw_calls: lastSceneStats.calls,
       triangles: lastSceneStats.triangles,
+      est_vram_mb: population.estimatedTextureMB(),
+      house_infill: settlements.houseCount,
       geometries: renderer.info.memory.geometries,
       textures: renderer.info.memory.textures,
       preset: $("preset").value,
