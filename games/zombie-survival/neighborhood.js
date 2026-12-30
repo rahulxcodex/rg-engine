@@ -199,15 +199,79 @@ export function buildNeighborhood(T, scene, world, field, textures) {
     }
   }
 
-  // Reuse the terrain concrete texture.
+  // Neutral plaster/masonry wall grain so windows are never smeared onto slabs, roofs, or narrow edges.
+  function createPlasterTexture() {
+    if (typeof document === "undefined") return null;
+    const W = 256;
+    const H = 256;
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#c8c4bc";
+    ctx.fillRect(0, 0, W, H);
+    let nSeed = 9187;
+    const nRand = () => ((nSeed = (Math.imul(nSeed, 1664525) + 1013904223) >>> 0) / 4294967296);
+    for (let i = 0; i < 2400; i++) {
+      const v = Math.round(180 + (nRand() - 0.5) * 42);
+      ctx.fillStyle = `rgba(${v},${v},${v - 2},0.2)`;
+      ctx.fillRect(nRand() * W, nRand() * H, 2 + nRand() * 6, 2 + nRand() * 4);
+    }
+    const tex = new T.CanvasTexture(canvas);
+    tex.colorSpace = T.SRGBColorSpace;
+    tex.wrapS = tex.wrapT = T.RepeatWrapping;
+    tex.anisotropy = 4;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  // Single shared trim atlas for nearest-LOD recessed window overlays only.
+  function createWindowTrimAtlas() {
+    if (typeof document === "undefined") return null;
+    const W = 256;
+    const H = 256;
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+    // Recessed dark reveal
+    ctx.fillStyle = "#3f3e3b";
+    ctx.fillRect(0, 0, W, H);
+    // Painted timber frame
+    ctx.fillStyle = "#7a6f62";
+    ctx.fillRect(10, 10, W - 20, H - 20);
+    // Deep glass panes
+    const grad = ctx.createLinearGradient(0, 18, 0, H - 18);
+    grad.addColorStop(0, "#1c272e");
+    grad.addColorStop(0.55, "#273741");
+    grad.addColorStop(1, "#162027");
+    ctx.fillStyle = grad;
+    ctx.fillRect(22, 22, W - 44, H - 44);
+    // Mullions
+    ctx.fillStyle = "#6e6457";
+    ctx.fillRect(W / 2 - 4, 22, 8, H - 44);
+    ctx.fillRect(22, H * 0.48, W - 44, 7);
+    const tex = new T.CanvasTexture(canvas);
+    tex.colorSpace = T.SRGBColorSpace;
+    tex.anisotropy = 4;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
   const wallMat = new T.MeshStandardMaterial({
-    map: textures.concrete?.color || null,
-    roughness: 0.92,
+    map: textures.concrete?.color || createPlasterTexture() || null,
+    roughness: 0.9,
     metalness: 0.0,
   });
+  const windowMat = new T.MeshStandardMaterial({
+    map: createWindowTrimAtlas() || null,
+    color: 0xffffff,
+    roughness: 0.38,
+    metalness: 0.15,
+  });
   const roofMat = new T.MeshStandardMaterial({
-    roughness: 0.86,
-    metalness: 0.08,
+    roughness: 0.84,
+    metalness: 0.1,
   });
   const shedMat = new T.MeshStandardMaterial({
     color: 0x62503e,
@@ -221,57 +285,221 @@ export function buildNeighborhood(T, scene, world, field, textures) {
     color: 0x7e807a,
     roughness: 0.95,
   });
+  const trimGeoMat = new T.MeshStandardMaterial({
+    color: 0xc8c0b2,
+    roughness: 0.82,
+    metalness: 0.08,
+  });
+  const handleMat = new T.MeshStandardMaterial({
+    color: 0xbfa064,
+    roughness: 0.35,
+    metalness: 0.72,
+  });
 
+  // Partition all static infill batches by 240 m spatial cells for frustum culling.
+  const CELL_SIZE = 240;
   const group = new T.Group();
   group.name = "SettlementInfill";
+  const renderCells = new Map();
+  const tmpPos = new T.Vector3();
+  const getRenderCell = (matrix) => {
+    tmpPos.setFromMatrixPosition(matrix);
+    const cx = Math.floor(tmpPos.x / CELL_SIZE);
+    const cz = Math.floor(-tmpPos.z / CELL_SIZE);
+    const ck = `${cx},${cz}`;
+    if (!renderCells.has(ck)) {
+      renderCells.set(ck, {
+        key: ck,
+        cx: (cx + 0.5) * CELL_SIZE,
+        cz: (cz + 0.5) * CELL_SIZE,
+        walls: [],
+        roofs: [],
+        doors: [],
+        crates: [],
+        barriers: [],
+        posts: [],
+        windows: [],
+        sills: [],
+        handles: [],
+      });
+    }
+    return renderCells.get(ck);
+  };
 
-  if (walls.length) {
-    const wallGeo = new T.BoxGeometry(1, 1, 1);
-    const mesh = new T.InstancedMesh(wallGeo, wallMat, walls.length);
-    walls.forEach((w, i) => {
-      mesh.setMatrixAt(i, w.m);
-      mesh.setColorAt(i, w.c);
-    });
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    group.add(mesh);
+  for (const w of walls) getRenderCell(w.m).walls.push(w);
+  for (const r of roofs) getRenderCell(r.m).roofs.push(r);
+  for (const m of crates) getRenderCell(m).crates.push(m);
+  for (const m of barriers) getRenderCell(m).barriers.push(m);
+  for (const m of posts) getRenderCell(m).posts.push(m);
+
+  const doorSlots = new Array(panels.length);
+  const panelMatrix = (m, open) =>
+    open
+      ? m.clone().multiply(new T.Matrix4().makeTranslation(0, 1, 0).scale(new T.Vector3(1, 0.01, 1)))
+      : m;
+  const hiddenMatrix = new T.Matrix4().makeScale(0, 0, 0);
+
+  // Build world-meter lever handle matrix relative to the building doorway.
+  function makeHandleMatrix(b) {
+    const yaw = Math.atan2(b.s, b.c);
+    const u = 0.56;
+    const v = b.d / 2 + 0.08;
+    dummy.position.set(b.x + b.c * u + b.s * v, b.floor + 1.04, -b.z - b.s * u + b.c * v);
+    dummy.rotation.set(0, yaw, 0);
+    dummy.scale.set(0.14, 0.035, 0.05);
+    dummy.updateMatrix();
+    return dummy.matrix.clone();
   }
-  if (roofs.length) {
-    // 4-sided pyramid stretched horizontally forms a crisp pitched gable roof in 8 tris!
-    const roofGeo = new T.ConeGeometry(0.71, 1, 4);
-    roofGeo.rotateY(Math.PI * 0.25);
-    const mesh = new T.InstancedMesh(roofGeo, roofMat, roofs.length);
-    roofs.forEach((r, i) => {
-      mesh.setMatrixAt(i, r.m);
-      mesh.setColorAt(i, r.c);
-    });
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    group.add(mesh);
-  }
-  const panelMatrix = (m,open) => open ? m.clone().multiply(new T.Matrix4().makeTranslation(0, 1, 0).scale(new T.Vector3(1, 0.01, 1))) : m;
-  const doors = new T.InstancedMesh(new T.BoxGeometry(), shedMat, panels.length);
-  panels.forEach(({m}, i) => doors.setMatrixAt(i, m));
-  doors.castShadow = doors.receiveShadow = true;
-  group.add(doors);
-  if (crates.length) {
-    const mesh = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), crateMat, crates.length);
-    crates.forEach((m, i) => mesh.setMatrixAt(i, m));
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    group.add(mesh);
-  }
-  if (barriers.length) {
-    const mesh = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), barrierMat, barriers.length);
-    barriers.forEach((m, i) => mesh.setMatrixAt(i, m));
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    group.add(mesh);
-  }
-  if (posts.length) {
-    const mesh = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), shedMat, posts.length);
-    posts.forEach((m, i) => mesh.setMatrixAt(i, m));
-    group.add(mesh);
+
+  panels.forEach((p, i) => {
+    const b = p.building;
+    const rc = getRenderCell(p.m);
+    const localIndex = rc.doors.length;
+    const handleMatrix = makeHandleMatrix(b);
+    const handleLocalIndex = rc.handles.length;
+    rc.doors.push({ ...p, globalIndex: i });
+    rc.handles.push(handleMatrix);
+    doorSlots[i] = {
+      cell: rc,
+      localIndex,
+      handleLocalIndex,
+      mesh: null,
+      handleMesh: null,
+      matrix: p.m,
+      handleMatrix,
+      building: b,
+    };
+
+    // Nearest-LOD recessed windows, lintels, and matching sills on inhabited cottages only (not sheds).
+    if (b.w >= 7) {
+      const yaw = Math.atan2(b.s, b.c);
+      const placeWindow = (u, y, v, faceYaw) => {
+        // Window recess + trim atlas pane
+        dummy.position.set(b.x + b.c * u + b.s * v, b.floor + y, -b.z - b.s * u + b.c * v);
+        dummy.rotation.set(0, faceYaw, 0);
+        dummy.scale.set(1.2, 1.35, 0.08);
+        dummy.updateMatrix();
+        rc.windows.push(dummy.matrix.clone());
+        // Matching protruding stone sill immediately beneath the window
+        dummy.position.y = b.floor + y - 0.7;
+        dummy.scale.set(1.36, 0.1, 0.18);
+        dummy.updateMatrix();
+        rc.sills.push(dummy.matrix.clone());
+        // Matching concrete lintel immediately above the window
+        dummy.position.y = b.floor + y + 0.72;
+        dummy.scale.set(1.34, 0.12, 0.14);
+        dummy.updateMatrix();
+        rc.sills.push(dummy.matrix.clone());
+      };
+      for (const side of [-1, 1]) {
+        // Side wall windows centered vertically at 1.9 m above floor.
+        placeWindow(side * (b.w / 2 + 0.02), 1.9, 0, yaw + side * Math.PI * 0.5);
+        // Front flanking windows if wide enough to clear the 1.8 m door frame.
+        if (b.w / 2 - 0.9 >= 1.6) {
+          placeWindow(side * (0.9 + (b.w / 2 - 0.9) * 0.5), 1.9, b.d / 2 + 0.02, yaw);
+        }
+      }
+    }
+  });
+
+  const sharedBoxGeo = new T.BoxGeometry(1, 1, 1);
+  // 4-sided pyramid stretched horizontally forms a crisp pitched gable roof in 8 tris.
+  const sharedRoofGeo = new T.ConeGeometry(0.71, 1, 4);
+  sharedRoofGeo.rotateY(Math.PI * 0.25);
+
+  // Subtle warm/cool facade modulation across buildings without extra textures.
+  const cMod = new T.Color();
+  for (const rc of renderCells.values()) {
+    const cellGroup = new T.Group();
+    cellGroup.name = `Cell_${rc.key}`;
+    rc.group = cellGroup;
+    rc.trimGroup = new T.Group();
+    rc.trimGroup.name = `Trim_${rc.key}`;
+
+    if (rc.walls.length) {
+      const mesh = new T.InstancedMesh(sharedBoxGeo, wallMat, rc.walls.length);
+      rc.walls.forEach((w, i) => {
+        mesh.setMatrixAt(i, w.m);
+        const shift = ((i * 29) % 7) - 3;
+        cMod.copy(w.c).offsetHSL(shift * 0.008, 0.02, shift * 0.012);
+        mesh.setColorAt(i, cMod);
+      });
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.computeBoundingSphere();
+      cellGroup.add(mesh);
+    }
+    if (rc.roofs.length) {
+      const mesh = new T.InstancedMesh(sharedRoofGeo, roofMat, rc.roofs.length);
+      rc.roofs.forEach((r, i) => {
+        mesh.setMatrixAt(i, r.m);
+        cMod.copy(r.c).offsetHSL(((i * 17) % 5 - 2) * 0.01, 0, ((i * 13) % 5 - 2) * 0.014);
+        mesh.setColorAt(i, cMod);
+      });
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.computeBoundingSphere();
+      cellGroup.add(mesh);
+    }
+    if (rc.doors.length) {
+      const mesh = new T.InstancedMesh(sharedBoxGeo, shedMat, rc.doors.length);
+      mesh.name = `Doors_${rc.key}`;
+      rc.doors.forEach((d, i) => {
+        mesh.setMatrixAt(i, d.m);
+        doorSlots[d.globalIndex].mesh = mesh;
+      });
+      mesh.castShadow = mesh.receiveShadow = true;
+      mesh.computeBoundingSphere();
+      rc.doorMesh = mesh;
+      cellGroup.add(mesh);
+    }
+    if (rc.handles.length) {
+      const mesh = new T.InstancedMesh(sharedBoxGeo, handleMat, rc.handles.length);
+      mesh.name = `Handles_${rc.key}`;
+      rc.handles.forEach((m, i) => mesh.setMatrixAt(i, m));
+      rc.doors.forEach((d) => {
+        doorSlots[d.globalIndex].handleMesh = mesh;
+      });
+      mesh.computeBoundingSphere();
+      rc.trimGroup.add(mesh);
+    }
+    if (rc.crates.length) {
+      const mesh = new T.InstancedMesh(sharedBoxGeo, crateMat, rc.crates.length);
+      rc.crates.forEach((m, i) => mesh.setMatrixAt(i, m));
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.computeBoundingSphere();
+      cellGroup.add(mesh);
+    }
+    if (rc.barriers.length) {
+      const mesh = new T.InstancedMesh(sharedBoxGeo, barrierMat, rc.barriers.length);
+      rc.barriers.forEach((m, i) => mesh.setMatrixAt(i, m));
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.computeBoundingSphere();
+      cellGroup.add(mesh);
+    }
+    if (rc.posts.length) {
+      const mesh = new T.InstancedMesh(sharedBoxGeo, shedMat, rc.posts.length);
+      rc.posts.forEach((m, i) => mesh.setMatrixAt(i, m));
+      mesh.computeBoundingSphere();
+      cellGroup.add(mesh);
+    }
+    if (rc.windows.length) {
+      const mesh = new T.InstancedMesh(sharedBoxGeo, windowMat, rc.windows.length);
+      mesh.name = `Windows_${rc.key}`;
+      rc.windows.forEach((m, i) => mesh.setMatrixAt(i, m));
+      mesh.computeBoundingSphere();
+      rc.trimGroup.add(mesh);
+    }
+    if (rc.sills.length) {
+      const mesh = new T.InstancedMesh(sharedBoxGeo, trimGeoMat, rc.sills.length);
+      rc.sills.forEach((m, i) => mesh.setMatrixAt(i, m));
+      mesh.computeBoundingSphere();
+      rc.trimGroup.add(mesh);
+    }
+    if (rc.trimGroup.children.length) cellGroup.add(rc.trimGroup);
+    group.add(cellGroup);
   }
 
   scene.add(group);
@@ -295,25 +523,56 @@ export function buildNeighborhood(T, scene, world, field, textures) {
       Math.abs((x-b.x)*b.c + (z-b.z)*b.s) <= b.w/2+1.6 &&
       Math.abs((x-b.x)*b.s - (z-b.z)*b.c) <= b.d/2+1.6);
   }
+  function setDoorMatrix(globalIndex, open) {
+    const slot = doorSlots[globalIndex];
+    if (!slot?.mesh) return;
+    slot.mesh.setMatrixAt(slot.localIndex, panelMatrix(slot.matrix, open));
+    slot.mesh.instanceMatrix.needsUpdate = true;
+    slot.mesh.boundingSphere = null;
+    if (slot.handleMesh) {
+      slot.handleMesh.setMatrixAt(slot.handleLocalIndex, open ? hiddenMatrix : slot.handleMatrix);
+      slot.handleMesh.instanceMatrix.needsUpdate = true;
+      slot.handleMesh.boundingSphere = null;
+    }
+  }
   return {
     houseCount: colliders.length - shedCount,
     shedCount,
+    cellCount: renderCells.size,
+    cellSizeM: CELL_SIZE,
+    doorThicknessM: 0.12,
     footprints: placed,
+    doorCount: panels.length,
+    getDoorMatrix(i) {
+      return doorSlots[i]?.matrix.clone() ?? null;
+    },
+    isDoorAt(x, z, radius = 0.08) {
+      const b = nearby(x, z);
+      if (!b || b.open) return false;
+      const u = Math.abs((x - b.x) * b.c + (z - b.z) * b.s);
+      const v = (x - b.x) * b.s - (z - b.z) * b.c;
+      return u <= 0.9 + radius && Math.abs(v - b.d / 2) <= 0.06 + radius;
+    },
+    updateLod(p, nearRadius = 140) {
+      for (const rc of renderCells.values()) {
+        if (!rc.trimGroup) continue;
+        // Hide nearest-LOD windows/sills/handles outside the requested radius.
+        const dist = Math.max(0, Math.hypot(rc.cx - p.x, rc.cz - p.z) - CELL_SIZE * 0.5);
+        rc.trimGroup.visible = dist <= nearRadius;
+      }
+    },
     openPanels: () => panels.flatMap(({building},i)=>building.open ? [i] : []),
     restorePanels(indices) {
       const opened = new Set(Array.isArray(indices) ? indices : []);
-      panels.forEach(({building:b,m},i)=>{
+      panels.forEach(({building:b},i)=>{
         b.open=opened.has(i);
-        doors.setMatrixAt(i,panelMatrix(m,b.open));
+        setDoorMatrix(i, b.open);
       });
-      doors.instanceMatrix.needsUpdate=true;
-      doors.boundingSphere=null;
     },
     nearest(p) {
       let best;
       cells.get(key(p.x,p.z))?.forEach(b => {
         const i = b.index;
-        const m = panels[i].m;
         const distance = Math.hypot(p.x-b.dx, p.z-b.dz);
         if (distance > 3 || distance >= (best?.distance ?? Infinity)) return;
         best = {
@@ -323,9 +582,7 @@ export function buildNeighborhood(T, scene, world, field, textures) {
             if (b.open && Math.abs((p.x-b.x)*b.s-(p.z-b.z)*b.c-b.d/2) < 0.6 &&
                 Math.abs((p.x-b.x)*b.c+(p.z-b.z)*b.s) < 1.35) return false;
             b.open = !b.open;
-            doors.setMatrixAt(i, panelMatrix(m,b.open));
-            doors.instanceMatrix.needsUpdate = true;
-            doors.boundingSphere = null;
+            setDoorMatrix(i, b.open);
             return true;
           },
         };

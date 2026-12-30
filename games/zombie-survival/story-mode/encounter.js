@@ -138,7 +138,51 @@ export function shotEnergy(a, b, solid) {
   return resolveSurfacePenetration(layer, thickness, 0, 0.32).retainedEnergyRatio;
 }
 
-export function combat(s, p, key, solid, unlocked, eyeHeightM = 1.6, engine = null) {
+// World-space target bone intervals matching combat-p04.js classifyHitZone (metres above foot ground).
+export const TARGET_BONES = {
+  standing: { feet: 0.0, legsTop: 0.85, torsoTop: 1.5, headTop: 1.9 },
+  staggered: { feet: 0.0, legsTop: 0.85 * 0.92, torsoTop: 1.5 * 0.92, headTop: 1.9 * 0.92 },
+};
+
+/**
+ * Measure crosshair-to-impact offset (metres and vertical pixels) at slant or horizontal
+ * rangeM on level or sloped ground (slopeHeightM = target ground - shooter ground).
+ */
+export function measureCrosshairOffset(
+  rangeM,
+  slopeHeightM = 0,
+  {
+    sightHeightM = AR30_SIGHT_HEIGHT_M,
+    zeroDistM = AR30_ZERO_DIST_M,
+    muzzleSpeedMps = AR30_MUZZLE_SPEED_MPS,
+    eyeHeightM = 1.6,
+    vFovDeg = 48,
+    viewportHeightPx = 720,
+    isSlantRange = false,
+  } = {},
+) {
+  const horizRangeM = isSlantRange
+    ? Math.max(0.01, Math.sqrt(Math.max(0, rangeM * rangeM - slopeHeightM * slopeHeightM)))
+    : Math.max(0.01, rangeM);
+  const aimPitch = Math.atan2(slopeHeightM, horizRangeM);
+  const zeroPitch = opticZeroPitchBallisticRad(sightHeightM, zeroDistM, muzzleSpeedMps);
+  const borePitch = aimPitch + zeroPitch;
+  const origin = { x: 0, y: eyeHeightM - sightHeightM, z: 0 };
+  const velocity = {
+    x: 0,
+    y: muzzleSpeedMps * Math.sin(borePitch),
+    z: muzzleSpeedMps * Math.cos(borePitch),
+  };
+  const hit = sweepBallisticToDistance(origin, velocity, horizRangeM, 4);
+  const lineOfSightY = eyeHeightM + Math.tan(aimPitch) * horizRangeM;
+  const offsetM = hit ? hit.y - lineOfSightY : 0;
+  const vFovRad = (vFovDeg * Math.PI) / 180;
+  const offsetPx =
+    (Math.tan(Math.atan2(offsetM, horizRangeM)) / Math.tan(vFovRad * 0.5)) * (viewportHeightPx * 0.5);
+  return { rangeM, horizRangeM, slopeHeightM, aimPitchRad: aimPitch, offsetM, offsetPx, vFovDeg, viewportHeightPx };
+}
+
+export function combat(s, p, key, solid, unlocked, eyeHeightM = 1.6, engine = null, targetGroundFn = null) {
   if (s.hp <= 0 || (!engine?.fired && (s.reload || s.cooldown))) return;
   const fx = getTransient(s);
   if (key === 'KeyR') {
@@ -153,6 +197,7 @@ export function combat(s, p, key, solid, unlocked, eyeHeightM = 1.6, engine = nu
     fx.lastMuzzle = fx.muzzle.emit(null);
     return 'R · Reload';
   }
+  const shooterGroundY = typeof targetGroundFn === 'function' ? targetGroundFn(p.x, p.z) : (p.y ?? 0);
   const range = shot ? 65 : knock ? 14 : 2.4;
   if (!shot && !knock) fx.melee.beginSwing();
   const shotVelocity = shot
@@ -166,18 +211,20 @@ export function combat(s, p, key, solid, unlocked, eyeHeightM = 1.6, engine = nu
         };
       })()
     : null;
-  const shotOrigin = shot ? { x: p.x, y: eyeHeightM - AR30_SIGHT_HEIGHT_M, z: p.z } : null;
+  const shotOrigin = shot ? { x: p.x, y: shooterGroundY + eyeHeightM - AR30_SIGHT_HEIGHT_M, z: p.z } : null;
   const ballisticAt = (distM) => {
     if (!shot || distM <= 0) return null;
     const hit = sweepBallisticToDistance(shotOrigin, shotVelocity, distM, 4);
     if (!hit) return null;
+    const lineOfSightY = shooterGroundY + eyeHeightM + Math.tan(p.pitch) * distM;
     return {
       distanceM: distM,
       impactY: hit.y,
-      dropM: hit.y - (shotOrigin.y + Math.tan(p.pitch) * distM),
+      dropM: hit.y - lineOfSightY,
       hit,
     };
   };
+  const targetGroundAt = (w) => (typeof targetGroundFn === 'function' ? targetGroundFn(w.x, w.z) : (w.y ?? 0));
   const energies = new Map();
   const targets = s.walkers
     .filter((w) => {
@@ -193,9 +240,12 @@ export function combat(s, p, key, solid, unlocked, eyeHeightM = 1.6, engine = nu
       }
       if (shot) {
         const arc = ballisticAt(d);
-        const yOff = arc ? arc.impactY - 0.9 : Math.tan(p.pitch) * d + 0.7;
-        const zone = classifyHitZone(Math.abs(Math.sin(angle))*d, yOff+0.9,
-          w.windup ? 'staggered' : 'standing');
+        const targetBaseY = targetGroundAt(w);
+        // Convert world-space impact height into target-local bone space.
+        const localImpactY = arc
+          ? arc.impactY - targetBaseY
+          : shooterGroundY + eyeHeightM + Math.tan(p.pitch) * d - targetBaseY;
+        const zone = classifyHitZone(Math.abs(Math.sin(angle)) * d, localImpactY, w.windup ? 'staggered' : 'standing');
         if (zone === 'Miss') return false;
         const energy = shotEnergy(p, w, solid);
         energies.set(w, energy);
@@ -236,18 +286,21 @@ export function combat(s, p, key, solid, unlocked, eyeHeightM = 1.6, engine = nu
         continue;
       }
     }
+    const wasWindup = Boolean(w.windup);
+    const bones = wasWindup ? TARGET_BONES.staggered : TARGET_BONES.standing;
     const energy = energies.get(w) ?? 1;
-    const base = shot ? (engine?.damage ?? (w.windup ? 82 : 42)) * energy : knock ? 28 : 8;
+    const base = shot ? (engine?.damage ?? (wasWindup ? 82 : 42)) * energy : knock ? 28 : 8;
     const d = distance(w, p);
-    const height = shot ? (ballisticAt(d)?.impactY ?? 1.2) : 1.2;
+    const targetBaseY = targetGroundAt(w);
+    const localHeight = shot ? (ballisticAt(d)?.impactY ?? targetBaseY + 1.2) - targetBaseY : 1.2;
     const offset = Math.abs(Math.sin(Math.atan2(w.x - p.x, w.z - p.z) - p.yaw)) * d;
-    const zone = shot ? classifyHitZone(offset, height, w.windup ? 'staggered' : 'standing') : 'Torso';
+    const zone = shot ? classifyHitZone(offset, localHeight, wasWindup ? 'staggered' : 'standing') : 'Torso';
     if (shot) feedback = (energy < 1 ? 'Through cover · ' : '') + (zone === 'Head' ? 'Headshot · ' : '');
     const outcome = applyDamage(base, zone, 0, 0, w.hp, false);
     w.hp = Math.round(outcome.healthRemaining);
     w.stun = shot ? 14 : knock ? 120 : 50;
     w.windup = 0;
-    impact(w, p, base, zone === 'Limb' ? (height < 0.85 ? 'leg' : 'arm') : null);
+    impact(w, p, base, zone === 'Limb' ? (localHeight < bones.legsTop ? 'leg' : 'arm') : null);
   }
   return targets.length
     ? feedback + 'Hit · ' + Math.max(0, targets[0].hp) + ' HP'

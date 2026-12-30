@@ -9,6 +9,18 @@ done
 mkdir "$out"
 mkdir "$out/pkg"
 cp ./*.js index.html opening.json ../free-roam/main.cjs "$out/"
-cp pkg/*.{js,wasm,glb,jpg,json,wav} "$out/pkg/"
+for ext in js wasm glb jpg png json wav ktx2; do
+  if compgen -G "pkg/*.$ext" > /dev/null; then
+    cp pkg/*."$ext" "$out/pkg/"
+  fi
+done
+if [ -d pkg/basis ]; then
+  mkdir -p "$out/pkg/basis"
+  cp pkg/basis/* "$out/pkg/basis/"
+fi
+if [ -d pkg/districts ]; then
+  mkdir -p "$out/pkg/districts"
+  cp pkg/districts/*.glb "$out/pkg/districts/" 2>/dev/null || true
+fi
 cp node_modules/three/LICENSE "$out/THREE-LICENSE.txt"
 printf '%s\n' '{"name":"second-bell","version":"0.1.0","private":true,"main":"main.cjs"}' > "$out/package.json"

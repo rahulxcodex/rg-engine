@@ -27,12 +27,10 @@ const scene=new T.Scene();
 populateCampaign(T,scene,world);
 assert.equal(world.sites.length,132);
 const neighborhood=world.neighborhood;
-const panels=scene.getObjectByName('SettlementInfill').children[2];
-assert.equal(panels.count,neighborhood.houseCount+neighborhood.shedCount);
-const matrix=new T.Matrix4();
+assert.equal(neighborhood.doorCount,neighborhood.houseCount+neighborhood.shedCount);
 const failures=[];
-for(let i=0;i<panels.count;i++){
-  panels.getMatrixAt(i,matrix);
+for(let i=0;i<neighborhood.doorCount;i++){
+  const matrix=neighborhood.getDoorMatrix(i);
   const pos=new T.Vector3().setFromMatrixPosition(matrix);
   const forward=new T.Vector3(0,0,1).transformDirection(matrix);
   const p={x:pos.x+forward.x,z:-pos.z-forward.z};
@@ -50,11 +48,11 @@ const open=neighborhood.openPanels();
 neighborhood.restorePanels([]);
 assert.deepEqual(neighborhood.openPanels(),[]);
 neighborhood.restorePanels(open);
-assert.equal(neighborhood.openPanels().length,panels.count);
+assert.equal(neighborhood.openPanels().length,neighborhood.doorCount);
 for(const door of world.doors){
   assert.ok(!world.blocked(door.x,door.z,0.22),'blocked doorway '+JSON.stringify(door));
   door.open=false;
   assert.ok(world.blocked(door.x,door.z,0.22));
   door.open=true;
 }
-console.log('Campaign inventory and reload passed.', world.doors.length,'authored entrances,',panels.count,'infill entrances,',world.trees.length,'tree and rock placements.');
+console.log('Campaign inventory and reload passed.', world.doors.length,'authored entrances,',neighborhood.doorCount,'infill entrances,',neighborhood.cellCount,'240m cells,',world.trees.length,'tree and rock placements.');
