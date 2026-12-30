@@ -206,14 +206,20 @@ export function stage(scene, world, art, clips, actors = [], stream) {
       continue;
     }
     if (q.id === 'car' || q.id === 'horn') continue;
-    if (q.id === 'pack') {
-      box(g, 0, 0.36, 0, 0.55, 0.72, 0.34, 0x52624c);
-      box(g, 0, 0.26, 0.2, 0.46, 0.32, 0.11, 0x68775c);
-      for (const x of [-0.18, 0.18]) {
-        box(g, x, 0.42, 0.257, 0.046, 0.45, 0.025, iron);
-        box(g, x, 0.46, 0.28, 0.067, 0.06, 0.015, brass);
+    if (q.id === 'pack' || q.id === 'case') {
+      const pack = q.id === 'pack';
+      if (!pack) {
+        box(g, 0, 0.4, 0, 0.12, 0.8, 0.12, iron);
+        box(g, 0, 0.8, 0, 0.8, 0.06, 0.52, 0x665041);
       }
-      box(g, 0, 0.54, 0.21, 0.16, 0.1, 0.025, cream);
+      const prop = art[pack ? 'pack-v1' : 'medkit-v1'];
+      const bounds = new T.Box3().setFromObject(prop);
+      const size = bounds.getSize(new T.Vector3());
+      const scale = (pack ? 0.72 : 0.46) / Math.max(size.x, size.y, size.z);
+      prop.scale.multiplyScalar(scale);
+      const center = bounds.getCenter(new T.Vector3());
+      prop.position.set(-center.x * scale, (pack ? 0 : 0.83) - bounds.min.y * scale, -center.z * scale);
+      g.add(prop);
       continue;
     }
     if (q.id === 'band') {
@@ -223,12 +229,8 @@ export function stage(scene, world, art, clips, actors = [], stream) {
     }
     box(g, 0, 0.4, 0, 0.12, 0.8, 0.12, iron);
     box(g, 0, 0.8, 0, 0.8, 0.06, 0.52, 0x665041);
-    box(g, 0, 0.96, 0, 0.45, 0.26, 0.27, q.id === 'case' ? cream : iron);
+    box(g, 0, 0.96, 0, 0.45, 0.26, 0.27, iron);
     box(g, 0, 1.12, 0, 0.34, 0.06, 0.1, brass);
-    if (q.id === 'case') {
-      box(g, 0, 0.96, 0.14, 0.14, 0.04, 0.01, red);
-      box(g, 0, 0.96, 0.14, 0.04, 0.14, 0.01, red);
-    }
     if (q.id === 'phone')
       for (let i = -1; i <= 1; i++) box(g, i * 0.11, 0.97, 0.15, 0.05, 0.05, 0.05, cream);
   }

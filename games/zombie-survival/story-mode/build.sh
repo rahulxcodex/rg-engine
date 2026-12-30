@@ -19,3 +19,13 @@ if [ ! -s pkg/worker.glb ] || [ "$cast" -nt pkg/worker.glb ] || [ export_cast.py
 fi
 python3 prepare_valley.py
 python3 prepare_campaign.py
+
+# Load the independent West Road map only when the player opens Survival.
+(
+    cd ../web/outbreak
+    if [ ! -x node_modules/.bin/esbuild ] || [ ! -d node_modules/lucide ]; then
+        npm install --no-save --ignore-scripts --no-audit --no-fund
+    fi
+    npm run portable
+)
+cp ../target/Deadzone.html pkg/Deadzone.html

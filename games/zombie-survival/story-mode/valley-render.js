@@ -1,3 +1,4 @@
+import { adaptiveSize } from './adaptive-size.js';
 import {terrainSpacing} from './terrain-grid.js';
 import { populateCampaign } from './neighborhood.js';
 import { districtCast } from './district-cast.js';
@@ -6,6 +7,7 @@ export { fittings };
 import { streamDistricts, districtArt } from './district-art.js';
 import { supportArm, seatArm } from './support-arm.js';
 export { exposureAt } from './valley-exposure.js';
+export { shelter } from './lighting-p01.js';
 import { bindRifle } from './rifle-animation.js';
 import { bindWheels, centerVehicle } from './fleet.js';
 import { lighting, prepareMaterial } from './lighting-p01.js';
@@ -469,6 +471,8 @@ export async function renderer(canvas, world) {
   });
   await Promise.all(
     [
+      'pack-v1',
+      'medkit-v1',
       'walker',
       'rifle',
       'FPSArms_V1_OliveField',
@@ -683,7 +687,9 @@ export async function renderer(canvas, world) {
   if (typeof window !== 'undefined') {
     window.addEventListener('beforeunload', () => treeBatches.dispose(), { once: true });
   }
-  return (p, height, state, encounter, intro, seconds = 0, combatEffect = null) => {
+  const adapt = adaptiveSize(canvas.width, drawWorld.resize);
+  return (p, height, state, encounter, intro, seconds = 0, combatEffect = null, frameMs = 0) => {
+    adapt(frameMs);
     if (encounter) streamWeapon();
     const opening = [1, 2].includes(state.mission);
     if (opening && encounter && !state.travel.opening.dispatch_seen) return dispatch(renderer, intro);

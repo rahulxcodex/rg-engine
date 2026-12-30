@@ -3,6 +3,7 @@ import csv
 import io
 import json
 import struct
+import wave
 import sys
 from pathlib import Path
 
@@ -157,8 +158,20 @@ for surface in ('forest_floor', 'asphalt', 'gravel'):
     path = assets.parent/'textures/cc0'/surface/'color.jpg'
     (out/(surface+'.jpg')).write_bytes(path.read_bytes())
 
-for name in ('pack', 'ring', 'shot', 'metal', 'reload', 'growl', 'grit'):
+for name in ('pack-v1.glb', 'medkit-v1.glb'):
+    (out/name).write_bytes((here.parent/'web/outbreak/assets'/name).read_bytes())
+
+for name in ('pack', 'ring', 'shot', 'metal', 'reload', 'growl', 'grit',
+             'wind', 'room', 'hiss'):
     (out / (name+'.wav')).write_bytes((here.parent/'art/deadzone'/(name+'.wav')).read_bytes())
+
+# Deadzone stores four equal takes per surface. Stage individual HTML Audio clips.
+for surface in ('asphalt', 'tile', 'gravel'):
+    with wave.open(str(here.parent/'art/deadzone'/(surface+'.wav')), 'rb') as source:
+        for take in range(4):
+            with wave.open(str(out/f'{surface}-{take}.wav'), 'wb') as clip:
+                clip.setparams(source.getparams())
+                clip.writeframes(source.readframes(source.getnframes() // 4))
 
 # B061 is separate from the legacy Deadzone effects.
 for name in ('breath_brisk', 'breath_exhausted', 'pain_breath', 'cold', 'cough', 'dive', 'surface'):

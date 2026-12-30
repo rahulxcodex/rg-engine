@@ -3,13 +3,13 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 out=${1:?Supply a new app directory}
-for asset in second_bell.js second_bell_bg.wasm valley-render.js catalog.glb worker.glb rifle.glb routes.json; do
+for asset in second_bell.js second_bell_bg.wasm valley-render.js catalog.glb worker.glb rifle.glb Deadzone.html pack-v1.glb medkit-v1.glb routes.json; do
   test -s "pkg/$asset" || { echo "Missing pkg/$asset. Run story-mode/build.sh first." >&2; exit 1; }
 done
 mkdir "$out"
 mkdir "$out/pkg"
 cp ./*.js index.html opening.json ../free-roam/main.cjs "$out/"
-for ext in js wasm glb jpg png json wav ktx2; do
+for ext in html js wasm glb jpg png json wav ktx2; do
   if compgen -G "pkg/*.$ext" > /dev/null; then
     cp pkg/*."$ext" "$out/pkg/"
   fi

@@ -4,6 +4,10 @@ Launch KarstValley.exe or open the local server at `/` to start the campaign. Th
 
 Walk with WASD, turn with the arrow keys or drag, and hold Shift to run. E uses the primary interaction and Q uses the alternate. Click in the field or press F to fire. R reloads and Space shoves. Once discovered, V activates Knock, H activates Hush and B activates Recoil. T toggles a nearby supported door and G takes a key or starts a supported vehicle. P pauses and M mutes the opening. Select **Restore journey** to resume an existing story slot. Beat transitions save automatically. The clinic practice slot remains separate.
 
+Choose **West Road · Survival** to pause the campaign and play Deadzone’s five waves on its original clinic and helipad map. Press Escape to release the mouse. **Return to Second Bell** ends that run and resumes the same campaign. Survival loadouts, pickups, scores and wave progression stay separate from the story save. The game loads the survival bundle only when you open it.
+
+The campaign uses Deadzone’s pack and medical case for the existing opening objectives, plus its surface footsteps, room tone, wind and smoke hiss. Both graphics presets automatically lower render resolution under sustained load and recover toward their original size when performance improves. The HUD and 60 Hz simulation stay independent of that change.
+
 Low graphics are the default. Request higher detail with `/?high` on supported hardware. The 2 GB VRAM target awaits hardware validation. See the [graphics and integration plan](GEMINI_GRAPHICS_PLAN.md).
 
 ## Build and verification
@@ -12,13 +16,9 @@ After the browser build, run `node qa/field-wasm.mjs` for campaign inventory and
 
 Run `cargo test --locked -p rg-abilities -p second-bell` at the workspace root. The room tests use the same 60 Hz host as the browser. Each call to `tick` consumes one post-motion input and publishes committed events. Frame rate and audio output have no simulation authority.
 
-For a browser build, install the wasm32-unknown-unknown Rust target, wasm-bindgen-cli 0.2.130, Node with npm, Python 3 with Pillow, Blender (tested on 4.3.2) and Git LFS. Include the repository’s blender/scripts, blender/pipeline, blender/textures, blender/exports/phase07_buildings and blender/exports/phase08_nature in a sparse checkout. Also include the game’s art/deadzone, blender/scripts and blender/pipeline directories. Retrieve the three drivable models, AR-30 and walker from the repository root.
+For a browser build, install the wasm32-unknown-unknown Rust target, wasm-bindgen-cli 0.2.130, Node with npm, Python 3 with Pillow, Blender (tested on 4.3.2) and Git LFS. Use a checkout with the engine, game, and Blender source and asset folders, including `web/outbreak` and `web/resolution.mjs`. Fetch the campaign models from the repository root with `git lfs pull -I 'blender/exports/**/*.glb,games/zombie-survival/blender/exports/**/*.glb'`. The build also compiles the survival WebAssembly example and embeds the portable game with its credits in `pkg/Deadzone.html`.
 
-```sh
-git lfs pull -I 'blender/exports/p5_inf01_walker.glb,games/zombie-survival/blender/exports/art02_ar30_rigged.glb,blender/exports/p6_art10_west_road_hatchback.glb,blender/exports/p6_art20_utility_van.glb,blender/exports/p6_art20_service_pickup.glb'
-```
-
-Run `sh build.sh` here and serve this directory on a local HTTP server. The generated pkg directory stays local. With Playwright installed and Chromium available, serve on port 3100 and run `node opening.cjs`, `node clinic.cjs` and `node valley.cjs`. Run `node --test encounter.test.mjs` for the isolated combat checks. Set CHROMIUM to override the executable path.
+Run `sh build.sh` here and serve this directory on a local HTTP server. The generated pkg directory stays local. With Playwright installed and Chromium available, serve on port 3100 and run `node qa/survival.cjs`, `node opening.cjs`, `node clinic.cjs` and `node valley.cjs`. Run `node --test encounter.test.mjs` for the isolated combat checks. Set CHROMIUM to override the executable path.
 
 The clinic practice room starts after intake and M02. Try Activate, then compare the horn. The closed door hides the street and blocks a pending strike. Inspect the gutter for R02, cycle to Hush and compare a rank at the bench. The browser persists one Story slot in IndexedDB. Restore before overwriting an existing slot. The native adapter accepts an engine slot store and write lease.
 

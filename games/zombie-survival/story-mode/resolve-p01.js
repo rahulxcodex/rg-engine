@@ -81,7 +81,7 @@ void main(){
 export function resolve(renderer, scene, camera, lights, world, low) {
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.06;
-  const { width, height } = renderer.domElement;
+  let { width, height } = renderer.domElement;
   const hdr = !low && renderer.extensions.has('EXT_color_buffer_float');
   const target = () =>
     new T.WebGLRenderTarget(width, height, {
@@ -170,5 +170,15 @@ export function resolve(renderer, scene, camera, lights, world, low) {
   draw.worldCalls = 0;
   draw.worldTriangles = 0;
   draw.renderTargets = [frame, previous, next];
+  draw.resize = (w, h) => {
+    width = w;
+    height = h;
+    renderer.setSize(w, h, false);
+    for (const target of draw.renderTargets) target.setSize(w, h);
+    u.pixel.value.set(1 / w, 1 / h);
+    fxaa.uniforms.resolution.value.copy(u.pixel.value);
+    u.valid.value = 0;
+    phase = 0;
+  };
   return draw;
 }

@@ -122,6 +122,7 @@ export function soundscape(options = {}) {
   const sounds = new Map();
   const mix = { ...DEFAULT_MIX, ...(options.mix ?? {}) };
   let muted = false;
+  let ambience = null;
   let speechActive = false;
   let reverbZone = REVERB_ZONES.exterior;
   let underwater = false, cold = false, cough = false;
@@ -178,9 +179,21 @@ export function soundscape(options = {}) {
 
   return {
     play,
+    ambience(name) {
+      if (muted || typeof globalThis.Audio !== 'function' ||
+          globalThis.navigator?.userActivation?.hasBeenActive === false) return;
+      if (ambience === name) return;
+      if (ambience) sounds.get(ambience).pause();
+      ambience = name;
+      if (name) {
+        play(name, 0.55, 'ambience');
+        sounds.get(name).loop = true;
+      }
+    },
     voice: (cue) => voice(muted ? null : cue),
     toggle() {
       muted = !muted;
+      ambience = null;
       if (muted) for (const sample of sounds.values()) sample.pause();
       updateBusGains();
       return muted;

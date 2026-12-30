@@ -459,7 +459,7 @@ export async function openWalk(canvas, data, report, host) {
   const response = await fetch('./pkg/campaign.json');
   if (!response.ok) throw Error('Campaign map missing');
   const world = landscape(data, await response.json());
-  const { renderer, exposureAt, fittings } = await import('./pkg/valley-render.js');
+  const { renderer, exposureAt, fittings, shelter } = await import('./pkg/valley-render.js');
   const [draw, routes, stops] = await Promise.all([
     renderer(canvas, world),
     fetch('./pkg/routes.json').then((r) => r.json()),
@@ -850,7 +850,10 @@ export async function openWalk(canvas, data, report, host) {
     const failed = fight.danger > 360;
     if (!room.opening_action(q.id, alt, failed)) return 'Check your position';
     if ((q.id === 'car' && !alt) || q.id === 'horn' || (q.id === 'garden' && !alt)) sound(fight, q, q.id === 'horn' ? 80 : 27, solid);
-    if (q.id === 'slide' && !alt) fight.smoke = 420;
+    if (q.id === 'slide' && !alt) {
+      fight.smoke = 420;
+      audio.play('hiss');
+    }
     if (q.id.startsWith('window') && alt) fight.crawl = 105;
     if (q.id === 'west' || q.id === 'east') {
       fight.speaker = '';
@@ -1168,10 +1171,19 @@ export async function openWalk(canvas, data, report, host) {
     }
     dirty = true;
   }
+  let take = 0;
+  function footstep(radius) {
+    sound(fight, p, radius, solid);
+    if (!jump.grounded || driving() || world.water.depth(p.x,p.z) > 0.1) return;
+    const inside = shelter(world.sites, p.x, p.z);
+    const surface = inside ? 'tile' : world.roadDist(p.x,p.z)<3 ? 'asphalt' : 'gravel';
+    audio.play(surface + '-' + (take++ % 4), crouched ? 0.12 : p.speed > 3 ? 0.36 : 0.24);
+  }
   let renderTicks = 0, lastDraw = 0, lastHeight;
   function frame(now) {
     local.campaign = campaign;
-    const elapsed = Math.min(100, now - last);
+    const frameMs = now - last;
+    const elapsed = Math.min(100, frameMs);
     last = now;
     if (!host.paused()) {
       credit += elapsed * 0.06;
@@ -1206,7 +1218,7 @@ export async function openWalk(canvas, data, report, host) {
             ...environment, speed: p.speed, crouched, exhausted: stamina.exhausted, hurt: fight.hurt,
             hush: fieldState.hush,
           });
-          if (footfall && radius) sound(fight, p, radius, solid);
+          if (footfall && radius) footstep(radius);
           if (!driving()) tick(fight, { ...p, crouched }, world, solid, state.travel.opening.step, true);
           if (fight.walkers.some((w) => w.windup === 48)) audio.play('growl');
           if (fight.hurt === 42) audio.play('grit');
@@ -1224,7 +1236,7 @@ export async function openWalk(canvas, data, report, host) {
               if (fight.cooldown) fight.cooldown--;
             } else {
               if (p.speed>0 && !fieldState.hush && fight.ticks%30===0)
-                sound(fight,p,p.speed>3?18:crouched?3:7,solid);
+                footstep(p.speed>3?18:crouched?3:7);
               tick(fight,{...p,crouched,moving:p.speed>0,quiet:fieldState.hush>0,
                 deep:world.water.depth(p.x,p.z)>0.45},world,solid,-1,true);
               if(fight.wave || fight.hurt) dirty=true;
@@ -1287,6 +1299,7 @@ export async function openWalk(canvas, data, report, host) {
           intro,
           renderTicks / 60,
           campaign && !driving() ? getLastCombatEffect(fight) : null,
+          frameMs,
         );
         el('walk-status').hidden = dispatching();
         el('walk-status').textContent = [
@@ -1314,6 +1327,8 @@ export async function openWalk(canvas, data, report, host) {
         draw(p,lastHeight,view,campaign && !driving()?fight:null,intro,renderTicks/60,getLastCombatEffect(fight));
       }
     }
+    audio.ambience(!campaign || paused || host.paused() || fight.hp <= 0 ? null :
+      shelter(world.sites, p.x, p.z) || driving() ? 'room' : 'wind');
     audio.voice(active() && !paused && !host.paused() && !fight.hurt && fight.hp > 0 ? fight.cues?.[0] : null);
     requestAnimationFrame(frame);
   }

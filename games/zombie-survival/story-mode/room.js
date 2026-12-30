@@ -10,7 +10,24 @@ const view = () => JSON.parse(room.view());
 const sysView = () => JSON.parse(room.systems_view());
 const bench = el('bench');
 if (story) el('walk-checkpoint').after(bench);
-const paused = () => bench.open || document.hidden || saving;
+const survival = el('survival');
+const paused = () => survival.open || bench.open || document.hidden || saving;
+el('survival-open').onclick = () => {
+  document.exitPointerLock?.();
+  survival.showModal();
+  const game = document.createElement('iframe');
+  game.title = 'Deadzone · West Road';
+  game.src = './pkg/Deadzone.html';
+  survival.append(game);
+  game.focus();
+};
+// Escape releases Deadzone's pointer lock and pauses the run. Only Return ends it.
+survival.oncancel = event => event.preventDefault();
+el('survival-close').onclick = () => survival.close();
+survival.onclose = () => {
+  survival.querySelector('iframe')?.remove();
+  el('walk-view').focus();
+};
 const actions = [
   ['activate','Activate','v'], ['next','Next','x'], ['confirm','Confirm','c'],
   ['cancel','Cancel','Escape'], ['horn','Horn','h'], ['door','Toggle door','d'],
@@ -255,7 +272,7 @@ el('walk-open').onclick = async function() {
       vVx = Math.sign(dx)*3;
       vVy = Math.sign(dz)*3;
       renderValley();
-    }, {room:()=>room, paused:()=>saving || document.hidden || bench.open, changed:drawSystems, autosave:()=>checkpoint(true)});
+    }, {room:()=>room, paused, changed:drawSystems, autosave:()=>checkpoint(true)});
     for (const [id,write] of [['walk-save',true],['walk-load',false]]) {
       el(id).onclick = async () => {
         await checkpoint(write);

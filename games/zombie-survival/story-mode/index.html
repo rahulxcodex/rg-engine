@@ -15,6 +15,9 @@ body.story{max-width:1200px;margin:1vh auto}
 #caption{bottom:4%;white-space:pre-line;max-width:81%}
 #caption:empty{display:none}
 #reticle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:22px monospace}
+#survival{background:#132225;color:inherit;padding:0;border:0;width:100vw;height:100vh;max-width:none;max-height:none}
+#survival[open]{display:flex;flex-direction:column;align-items:start}
+#survival iframe{border:0;width:100%;flex:1;min-height:0}
 #walk-route{padding:.5em;color:#ffd783;font-weight:600}
 #walk-actions{min-height:3em}
 #walk-message{white-space:pre-line}
@@ -76,6 +79,10 @@ summary{cursor:pointer;color:#ffd783;font-weight:600}
 <button id="walk-mode">Resume campaign</button>
 <span id="walk-survey"><label>Survey site <select id="walk-site" style="max-width:100%"></select></label>
 <button id="walk-reset">Return to approach</button></span>
+<button id="survival-open" aria-haspopup="dialog">West Road · Survival</button>
+<dialog id="survival" aria-label="Deadzone survival">
+<button id="survival-close">Return to Second Bell (Esc releases mouse)</button>
+</dialog>
 <span id="walk-checkpoint" hidden><button id="walk-save">Save journey</button><button id="walk-load">Restore journey</button></span>
 <div id="walk-route"></div>
 <div style="position:relative"><canvas id="walk-view" width="960" height="480" tabindex="0" aria-label="Karst Valley" aria-describedby="walk-help" style="width:100%;display:block;touch-action:none"></canvas>
