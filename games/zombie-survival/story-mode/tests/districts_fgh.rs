@@ -9,18 +9,18 @@
 use second_bell::systems::terrain::anchor_elevation;
 use second_bell::valley::atlas::{landmark, outpost};
 use second_bell::valley::districts_ab::{
-    cell_of_m, AssetReadiness, LaneClass, DECISION_SPACING_MAX_M, DECISION_SPACING_MIN_M,
-    MAX_ACTIVE_INFECTED,
+    AssetReadiness, DECISION_SPACING_MAX_M, DECISION_SPACING_MIN_M, LaneClass, MAX_ACTIVE_INFECTED,
+    cell_of_m,
 };
 use second_bell::valley::districts_fgh::{
-    export_fgh_layout, B03UsherState, B06ApronState, CrewBrakeChoice, B03_DASH_TELEGRAPH_S,
-    B03_PHASE2_PACK_SIZE, B03_PHASE2_WALKER_PACKS, B03_ROPE_BUCKLE_COUNT, B03_ROPE_BUCKLE_HP,
-    B06_COOLING_BAY_COUNT, B06_RIVET_CLUSTER_DAMAGE, B06_SWEEP_TELEGRAPH_S,
-    F1_HOOK_GROUPS, F1_HOTEL_KEY_HOOK_COUNT, F2_DISPUTED_TAG_NUMBER, F4_CROW_POS,
-    FGH_DECISION_CADENCE, FGH_ENCOUNTERS, FGH_EQUIPMENT, FGH_EXTRA_ROUTES, FGH_HOMES,
-    FGH_MIN_OVERHEAD_CLEARANCE_M, FGH_PA_CHAINS, FGH_PLACEMENTS, FGH_REFUGES, FGH_ROUTES,
-    FGH_SEPARATED_CROSSINGS, FGH_VEHICLES, G_S11_BELL_CUP_COUNT, G_S11_DEAD_CUP_INDEX,
-    H1_CROW_POS, H1_G4_DIRECT_BORDER_GATE_ALLOWED, H_S10_PACKET_COUNT,
+    B03_DASH_TELEGRAPH_S, B03_PHASE2_PACK_SIZE, B03_PHASE2_WALKER_PACKS, B03_ROPE_BUCKLE_COUNT,
+    B03_ROPE_BUCKLE_HP, B03UsherState, B06_COOLING_BAY_COUNT, B06_RIVET_CLUSTER_DAMAGE,
+    B06_SWEEP_TELEGRAPH_S, B06ApronState, CrewBrakeChoice, F1_HOOK_GROUPS, F1_HOTEL_KEY_HOOK_COUNT,
+    F2_DISPUTED_TAG_NUMBER, F4_CROW_POS, FGH_DECISION_CADENCE, FGH_ENCOUNTERS, FGH_EQUIPMENT,
+    FGH_EXTRA_ROUTES, FGH_HOMES, FGH_MIN_OVERHEAD_CLEARANCE_M, FGH_PA_CHAINS, FGH_PLACEMENTS,
+    FGH_REFUGES, FGH_ROUTES, FGH_SEPARATED_CROSSINGS, FGH_VEHICLES, G_S11_BELL_CUP_COUNT,
+    G_S11_DEAD_CUP_INDEX, H_S10_PACKET_COUNT, H1_CROW_POS, H1_G4_DIRECT_BORDER_GATE_ALLOWED,
+    export_fgh_layout,
 };
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -131,13 +131,17 @@ fn fgh_anchors_cells_atlas_terrain_and_home_check() {
         .collect();
     assert_eq!(
         mismatches,
-        vec!["F02", "F03", "F04", "G01", "G03", "G06", "H01", "H02", "H03", "H05", "H06"],
+        vec![
+            "F02", "F03", "F04", "G01", "G03", "G06", "H01", "H02", "H03", "H05", "H06"
+        ],
         "must reconcile all 11 F/G/H disagreements from Home-check.csv"
     );
     // Double-check against actual Home-check.csv file on disk
     let csv = include_str!("../plan/map/districts/Home-check.csv");
     for h in &FGH_HOMES {
-        let found = csv.lines().any(|line| line.starts_with(&format!("{},", h.id)));
+        let found = csv
+            .lines()
+            .any(|line| line.starts_with(&format!("{},", h.id)));
         assert_eq!(
             found,
             h.phase11_anchor_mismatch.is_some(),
@@ -150,7 +154,7 @@ fn fgh_anchors_cells_atlas_terrain_and_home_check() {
     assert_eq!(FGH_REFUGES, ["F1", "G2", "H1"]);
 
     // M29 invariant: no direct H1-G4 border gate allowed
-    assert!(!H1_G4_DIRECT_BORDER_GATE_ALLOWED);
+    const { assert!(!H1_G4_DIRECT_BORDER_GATE_ALLOWED) };
     for r in FGH_ROUTES.iter().chain(FGH_EXTRA_ROUTES.iter()) {
         assert!(
             !((r.from == "H1" && r.to == "G4") || (r.from == "G4" && r.to == "H1")),
@@ -252,7 +256,11 @@ fn fgh_routes_have_no_accidental_crossings_and_legal_grades() {
 
     // Check clearances and non-junction rule on every declared separated crossing
     for sc in &FGH_SEPARATED_CROSSINGS {
-        assert!(!sc.creates_junction, "crossing {} must not create a junction", sc.id);
+        assert!(
+            !sc.creates_junction,
+            "crossing {} must not create a junction",
+            sc.id
+        );
         assert!(
             sc.clearance_m >= FGH_MIN_OVERHEAD_CLEARANCE_M,
             "insufficient clearance on {} over {}: {} m",
@@ -292,10 +300,19 @@ fn fgh_encounters_bosses_story_constants_and_pa_chains() {
     assert_eq!(FGH_ENCOUNTERS.len(), 12);
     for enc in &FGH_ENCOUNTERS {
         let computed = enc.computed_points().expect("valid INF codes");
-        assert_eq!(computed, enc.total_points, "point mismatch for {} {}", enc.site, enc.beat);
+        assert_eq!(
+            computed, enc.total_points,
+            "point mismatch for {} {}",
+            enc.site, enc.beat
+        );
         let units = enc.total_bodies();
         assert!(units > 0 && units <= MAX_ACTIVE_INFECTED);
-        assert!(computed <= 12, "encounter {} {} exceeds budget ({computed})", enc.site, enc.beat);
+        assert!(
+            computed <= 12,
+            "encounter {} {} exceeds budget ({computed})",
+            enc.site,
+            enc.beat
+        );
     }
 
     // B03 The Usher rules
@@ -303,16 +320,26 @@ fn fgh_encounters_bosses_story_constants_and_pa_chains() {
     assert_eq!(B03_ROPE_BUCKLE_COUNT, 2);
     assert_eq!(B03_ROPE_BUCKLE_HP, 100);
     assert_eq!(B03_PHASE2_WALKER_PACKS * B03_PHASE2_PACK_SIZE, 6);
-    let mut b03 = B03UsherState::default();
-    b03.stage_catches_tripped = 2;
-    assert!(!b03.curtain_can_drop(), "curtain MUST wait on occupied seat");
+    let mut b03 = B03UsherState {
+        stage_catches_tripped: 2,
+        ..Default::default()
+    };
+    assert!(
+        !b03.curtain_can_drop(),
+        "curtain MUST wait on occupied seat"
+    );
     assert!(!b03.is_resolved());
     b03.seat_occupied = false;
     assert!(b03.curtain_can_drop());
     assert!(b03.is_resolved());
-    let mut b03_alt = B03UsherState::default();
-    b03_alt.rope_buckles_broken = 2;
-    assert!(b03_alt.is_resolved(), "two rope buckles resolve B03 even with occupied seat");
+    let b03_alt = B03UsherState {
+        rope_buckles_broken: 2,
+        ..Default::default()
+    };
+    assert!(
+        b03_alt.is_resolved(),
+        "two rope buckles resolve B03 even with occupied seat"
+    );
 
     // B06 The Apron rules
     assert_eq!(B06_SWEEP_TELEGRAPH_S, 1.7);
@@ -361,7 +388,7 @@ fn fgh_vehicles_wildlife_equipment_and_json_export() {
             .expect("vehicle anchor exists");
         let dist_to_anchor = (v.east_m - anchor.east_m).hypot(v.north_m - anchor.north_m);
         assert!(
-            dist_to_anchor >= 18.0 && dist_to_anchor <= 55.0,
+            (18.0..=55.0).contains(&dist_to_anchor),
             "vehicle {} distance {dist_to_anchor:.1} m outside pullout band",
             v.id
         );
@@ -395,8 +422,8 @@ fn fgh_vehicles_wildlife_equipment_and_json_export() {
     assert_eq!(
         real_codes,
         BTreeSet::from([
-            "IC03", "IC13", "IC14", "IC40", "IC41", "IC42", "IC48", "IC50", "IC55", "IC58",
-            "IC60", "IC62", "IC63",
+            "IC03", "IC13", "IC14", "IC40", "IC41", "IC42", "IC48", "IC50", "IC55", "IC58", "IC60",
+            "IC62", "IC63",
         ])
     );
 

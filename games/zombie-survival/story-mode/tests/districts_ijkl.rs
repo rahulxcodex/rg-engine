@@ -241,10 +241,12 @@ fn ijkl_encounters_bosses_choices_and_tide() {
 
     // Boss B10
     assert_eq!(B10_SLEEVE_TELEGRAPH_S, 1.4);
-    let mut b10 = B10WaxKeeperState::default();
-    b10.blank_docket_slipped = true;
-    b10.trolley_under_mast = true;
-    b10.stamp_board_damage = B10_STAMP_BOARD_DAMAGE;
+    let b10 = B10WaxKeeperState {
+        blank_docket_slipped: true,
+        trolley_under_mast: true,
+        stamp_board_damage: B10_STAMP_BOARD_DAMAGE,
+        ..Default::default()
+    };
     assert!(b10.is_resolved());
 
     // Reed Port tide invariants
