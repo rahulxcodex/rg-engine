@@ -122,16 +122,16 @@ export function prepareMaterial(m, hero = false) {
 }
 
 export function lighting(scene, camera, world, low) {
-  const fill = new T.HemisphereLight(0xe7f2ff, 0xc6b490);
-  const lamp = new T.PointLight(0xffc788, 0, 10);
+  const fill = new T.HemisphereLight(0xc1d8eb, 0x9e9b83);
+  const lamp = new T.PointLight(0xffad68, 0, 10);
   scene.add(fill, lamp);
   const clinic = world.sites.find((s) => s.id === 'I1');
-  const entrance = new T.PointLight(0xffd196, 0, 5);
+  const entrance = new T.PointLight(0xff9050, 0, 5);
   if (clinic) {
     entrance.position.set(clinic.x, clinic.y + 2.66, -clinic.z + clinic.d / 2 + 0.85);
     scene.add(entrance);
   }
-  scene.fog = new T.FogExp2(0xcbd4cf, 0.011);
+  scene.fog = new T.FogExp2(0x829b99, 0.014);
   const params = new URLSearchParams(globalThis.location?.search ?? '');
   const forceShadows1024 = params.has('shadows1024');
   const shadowSize = forceShadows1024 ? 1024 : 2048;
@@ -161,12 +161,13 @@ export function lighting(scene, camera, world, low) {
         sun: { value: new T.Vector3() },
         day: { value: 1 },
         storm: { value: 0 },
+        haze: { value: scene.fog.color },
         time: { value: 0 },
       },
       vertexShader: `varying vec3 dir;
       void main(){dir=position;gl_Position=(projectionMatrix*modelViewMatrix*vec4(position,1.)).xyww;}`,
       fragmentShader: `varying vec3 dir;
-      uniform vec3 sun;
+      uniform vec3 sun,haze;
       uniform float day,storm,time;
       float hashCloud(vec2 p){
         vec3 q=fract(vec3(p.xyx)*.1031);
@@ -187,18 +188,18 @@ export function lighting(scene, camera, world, low) {
           density+=cloudNoise(p)*(.52*exp2(-float(i)));
           p=mat2(1.6,1.25,-1.25,1.6)*p;
         }
-        float clouds=smoothstep(.45-storm*.28,.7-storm*.2,density)*smoothstep(.01,.18,d.y);
+        float clouds=smoothstep(.34-storm*.22,.64-storm*.2,density)*smoothstep(.01,.18,d.y);
         float altitude=sqrt(clamp(d.y,0.,1.));
-        vec3 sky=mix(vec3(.68,.77,.82),vec3(.035,.16,.39),altitude);
+        vec3 sky=mix(vec3(.25,.35,.36),vec3(.018,.056,.092),altitude);
         float dusk=1.-smoothstep(.0,.32,abs(sun.y));
         float glow=pow(max(dot(d,sun),0.),4.);
-        sky+=vec3(1.,.36,.11)*glow*(.15+dusk);
-        vec3 cloud=mix(vec3(.38,.44,.52),vec3(1.2,1.16,1.08),density+glow*.25);
+        sky+=vec3(.84,.19,.07)*glow*(.04+dusk);
+        vec3 cloud=mix(vec3(.085,.12,.15),vec3(.53,.57,.52),density+glow*.25);
         sky=mix(sky,cloud,clouds);
         sky=mix(vec3(.012,.021,.053)*(1.3-altitude+.2*clouds),sky,day);
         sky+=vec3(3.,2.4,1.6)*pow(max(dot(d,sun),0.),800.)*(1.-clouds);
         sky+=vec3(.8)*pow(max(dot(d,-sun),0.),1800.)*(1.-clouds);
-        gl_FragColor=vec4(sky*(1.-storm*.6),1.);
+        gl_FragColor=vec4(mix(haze,sky*(1.-storm*.6),smoothstep(0.,.19,d.y)),1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
@@ -243,13 +244,16 @@ export function lighting(scene, camera, world, low) {
       u.day.value = day;
       u.storm.value = rain;
       u.time.value = seconds;
-      fill.intensity = 0.34 + day * 0.94 + flash * 3;
-      scene.fog.color.set(0xcbd4cf).multiplyScalar((0.065 + 0.935 * day) * (1 - 0.5 * rain));
-      scene.fog.density = 0.009 + 0.009 * rain;
+      fill.intensity = 0.38 + day * 0.65 + flash * 3;
+      scene.fog.color.set(0x829b99).multiplyScalar((0.09 + 0.91 * day) * (1 - 0.5 * rain));
+      // Broad banks drift across district boundaries independently of enemy perception.
+      const mist = Math.sin(camera.position.x / 95 + seconds / 31) *
+        Math.cos(camera.position.z / 72 - seconds / 43);
+      scene.fog.density = 0.014 + 0.003 * mist + 0.006 * rain + 0.002 * (1 - day);
       const direction = sun.clone().multiplyScalar(sun.y >= 0 ? 1 : -1);
       for (const l of lights) {
-        l.color.set(sun.y >= 0 ? 0xffe6bf : 0x94baff);
-        l.intensity = (sun.y >= 0 ? 2.45 : 0.4) * smooth(Math.abs(sun.y), 0, 0.32) * (1 - 0.7 * rain);
+        l.color.set(sun.y >= 0 ? 0xf3e0c9 : 0x94baff);
+        l.intensity = (sun.y >= 0 ? 1.65 : 0.48) * smooth(Math.abs(sun.y), 0, 0.32) * (1 - 0.7 * rain);
       }
       camera.updateMatrixWorld();
       if (csm) {
@@ -264,7 +268,10 @@ export function lighting(scene, camera, world, low) {
         (s) => s.room && Math.hypot(s.x - camera.position.x, s.z + camera.position.z) < 14,
       );
       entrance.intensity = 1.5 + 13 * (1 - day) + 2 * rain;
-      lamp.intensity = near ? 3 + 16 * (1 - day) : 0;
+      // A slow, uneven brownout, offset by building. Keep a steady light floor.
+      const phase = seconds + (near?.x ?? 0);
+      const dip = Math.max(0, Math.sin(phase * 0.83)) ** 12;
+      lamp.intensity = near ? (5 + 14 * (1 - day)) * (1 - 0.38 * dip) : 0;
       if (near) lamp.position.set(near.x, near.y + 2.5, -near.z);
       // Reduce skylight inside rooms continuously over the doorway.
       const cover = near
