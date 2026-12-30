@@ -1,19 +1,42 @@
 {
-  "blender_version": "4.0.2",
+  "blender_version": "4.3.2",
   "items": [
     {
       "asset_id": "ic61_tram_clerk_t6",
       "label": "IC61 \u00b7 TRAM CLERK T6",
       "blend": "/home/antigravity/rahulxcodex/rg-engine/games/zombie-survival/blender/masters/second_bell_phase1/ic61_tram_clerk_t6.blend",
       "glb": "/home/antigravity/rahulxcodex/rg-engine/games/zombie-survival/blender/exports/second_bell_phase1/ic61_tram_clerk_t6.glb",
-      "glb_bytes": 115720,
-      "fp_tris": 3436,
-      "pickup_tris": 3036,
+      "glb_bytes": 661964,
+      "fp_tris": 18724,
+      "pickup_tris": 6000,
       "distant_tris": 1500,
+      "sockets": [
+        "GripSocket",
+        "SupportSocket",
+        "ADSAnchor",
+        "Muzzle",
+        "Eject",
+        "MagazineSocket"
+      ],
+      "clips": [
+        "draw",
+        "idle",
+        "aim_in",
+        "aim_out",
+        "fire",
+        "last_round",
+        "empty_press",
+        "reload_partial",
+        "reload_empty",
+        "interrupt",
+        "sprint",
+        "lower",
+        "inspect"
+      ],
       "measured_dims_cm_lwh": [
-        27.0,
-        5.8,
-        17.5
+        28.4,
+        6.1,
+        18.9
       ],
       "target_dims_cm_lwh": [
         29.0,
@@ -26,14 +49,37 @@
       "label": "IC63 \u00b7 KILN BELL K4",
       "blend": "/home/antigravity/rahulxcodex/rg-engine/games/zombie-survival/blender/masters/second_bell_phase1/ic63_kiln_bell_k4.blend",
       "glb": "/home/antigravity/rahulxcodex/rg-engine/games/zombie-survival/blender/exports/second_bell_phase1/ic63_kiln_bell_k4.glb",
-      "glb_bytes": 140716,
-      "fp_tris": 4264,
-      "pickup_tris": 3888,
+      "glb_bytes": 652728,
+      "fp_tris": 18760,
+      "pickup_tris": 6000,
       "distant_tris": 1500,
+      "sockets": [
+        "GripSocket",
+        "SupportSocket",
+        "ADSAnchor",
+        "Muzzle",
+        "Eject",
+        "MagazineSocket"
+      ],
+      "clips": [
+        "draw",
+        "idle",
+        "aim_in",
+        "aim_out",
+        "fire",
+        "last_round",
+        "empty_press",
+        "reload_partial",
+        "reload_empty",
+        "interrupt",
+        "sprint",
+        "lower",
+        "inspect"
+      ],
       "measured_dims_cm_lwh": [
-        82.3,
-        12.1,
-        24.2
+        82.9,
+        14.3,
+        24.5
       ],
       "target_dims_cm_lwh": [
         82.0,
@@ -46,14 +92,37 @@
       "label": "IC64 \u00b7 SNOWGLASS S3",
       "blend": "/home/antigravity/rahulxcodex/rg-engine/games/zombie-survival/blender/masters/second_bell_phase1/ic64_snowglass_s3.blend",
       "glb": "/home/antigravity/rahulxcodex/rg-engine/games/zombie-survival/blender/exports/second_bell_phase1/ic64_snowglass_s3.glb",
-      "glb_bytes": 121784,
-      "fp_tris": 3648,
-      "pickup_tris": 3460,
+      "glb_bytes": 647292,
+      "fp_tris": 18344,
+      "pickup_tris": 6000,
       "distant_tris": 1500,
+      "sockets": [
+        "GripSocket",
+        "SupportSocket",
+        "ADSAnchor",
+        "Muzzle",
+        "Eject",
+        "MagazineSocket"
+      ],
+      "clips": [
+        "draw",
+        "idle",
+        "aim_in",
+        "aim_out",
+        "fire",
+        "last_round",
+        "empty_press",
+        "reload_partial",
+        "reload_empty",
+        "interrupt",
+        "sprint",
+        "lower",
+        "inspect"
+      ],
       "measured_dims_cm_lwh": [
-        126.0,
-        6.5,
-        23.5
+        122.3,
+        9.8,
+        24.8
       ],
       "target_dims_cm_lwh": [
         112.0,
@@ -66,14 +135,37 @@
       "label": "IC65 \u00b7 FERRYMAN F2",
       "blend": "/home/antigravity/rahulxcodex/rg-engine/games/zombie-survival/blender/masters/second_bell_phase1/ic65_ferryman_f2.blend",
       "glb": "/home/antigravity/rahulxcodex/rg-engine/games/zombie-survival/blender/exports/second_bell_phase1/ic65_ferryman_f2.glb",
-      "glb_bytes": 76508,
-      "fp_tris": 2328,
-      "pickup_tris": 1000,
-      "distant_tris": 1000,
+      "glb_bytes": 728536,
+      "fp_tris": 21260,
+      "pickup_tris": 6000,
+      "distant_tris": 1500,
+      "sockets": [
+        "GripSocket",
+        "SupportSocket",
+        "ADSAnchor",
+        "Muzzle",
+        "Eject",
+        "MagazineSocket"
+      ],
+      "clips": [
+        "draw",
+        "idle",
+        "aim_in",
+        "aim_out",
+        "fire",
+        "last_round",
+        "empty_press",
+        "reload_partial",
+        "reload_empty",
+        "interrupt",
+        "sprint",
+        "lower",
+        "inspect"
+      ],
       "measured_dims_cm_lwh": [
-        44.7,
-        11.5,
-        19.0
+        45.8,
+        12.2,
+        21.3
       ],
       "target_dims_cm_lwh": [
         48.0,
@@ -86,10 +178,14 @@
       "label": "RESONANCE CERAMIC READER",
       "blend": "/home/antigravity/rahulxcodex/rg-engine/games/zombie-survival/blender/masters/second_bell_phase1/resonance_ceramic_reader.blend",
       "glb": "/home/antigravity/rahulxcodex/rg-engine/games/zombie-survival/blender/exports/second_bell_phase1/resonance_ceramic_reader.glb",
-      "glb_bytes": 45028,
-      "fp_tris": 1188,
-      "pickup_tris": 1000,
-      "distant_tris": 1000,
+      "glb_bytes": 42808,
+      "fp_tris": 1108,
+      "pickup_tris": 920,
+      "distant_tris": 920,
+      "sockets": [],
+      "clips": [
+        "fire"
+      ],
       "measured_dims_cm_lwh": [
         5.5,
         1.3,

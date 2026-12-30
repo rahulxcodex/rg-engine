@@ -31,6 +31,15 @@ for image in bpy.data.images:
         ratio = 512 / max(image.size)
         image.scale(*(max(1, round(s * ratio)) for s in image.size))
         image.pack()
+for mat in bpy.data.materials:
+    if not mat.use_nodes or not mat.node_tree:
+        continue
+    for node in mat.node_tree.nodes:
+        if node.type == 'BSDF_PRINCIPLED':
+            for sock_name in ('Roughness', 'Metallic'):
+                sock = node.inputs.get(sock_name)
+                if sock and not sock.is_linked and isinstance(sock.default_value, (int, float)):
+                    sock.default_value = max(0.0, min(1.0, float(sock.default_value)))
 
 # Build stable catalog metadata: node names, local origins, floor markers, facadeOnly flags.
 hero_interiors = {

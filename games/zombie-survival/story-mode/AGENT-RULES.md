@@ -2,6 +2,8 @@
 
 This document governs all campaign phase agents (`phase1`, `phase2`, `phase3`, and later phases) and atlas owners (`A1`, `A2`, `A3`) working in `games/zombie-survival/story-mode/`.
 
+> **Execution priority:** See [`BACKLOG-SEPARATION.md`](BACKLOG-SEPARATION.md) — implement every remaining software-solvable task before producing another audit report. Hardware certification and genuinely unavailable artistic/human resources are tracked separately and must not halt unrelated development.
+
 ---
 
 ## 1. Non-Negotiable Rules

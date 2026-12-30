@@ -54,6 +54,55 @@ export async function attachKtx2Loader(gltfLoader, renderer, { baseUrl = './pkg/
   }
 }
 
+/**
+ * Load pkg/ktx2/ktx2_staging_report.json if present and return a Set of relative
+ * GLB paths (without leading "./" or "ktx2/") that compressed cleanly.
+ */
+export async function loadKtx2Manifest(baseUrl = './pkg/ktx2/ktx2_staging_report.json', fetchFn = globalThis.fetch) {
+  if (typeof fetchFn !== 'function') return new Set();
+  try {
+    const res = await fetchFn(baseUrl);
+    if (!res?.ok) return new Set();
+    const rows = await res.json();
+    const available = new Set();
+    if (Array.isArray(rows)) {
+      for (const row of rows) {
+        if (row && !row.error && row.ktx2_bytes > 0 && typeof row.file === 'string') {
+          available.add(row.file.replace(/\\/g, '/'));
+        }
+      }
+    }
+    return available;
+  } catch {
+    return new Set();
+  }
+}
+
+/**
+ * Pick the KTX2 URL when transcoder support is active and the staged report lists the file;
+ * otherwise return the original uncompressed GLB URL.
+ */
+export function resolveGlbUrl(name, baseMetaUrl, { enabled = false, availableFiles = null } = {}) {
+  const rel = `${name}.glb`.replace(/^\/+/, '');
+  const fallback = new URL(rel, baseMetaUrl).href;
+  if (enabled && availableFiles && availableFiles.has(rel)) {
+    return { url: new URL(`ktx2/${rel}`, baseMetaUrl).href, fallback, isKtx2: true };
+  }
+  return { url: fallback, fallback, isKtx2: false };
+}
+
+export async function loadGlbWithKtx2Fallback(gltfLoader, name, baseMetaUrl, ktx2State = {}) {
+  const resolved = resolveGlbUrl(name, baseMetaUrl, ktx2State);
+  if (resolved.isKtx2) {
+    try {
+      return await gltfLoader.loadAsync(resolved.url);
+    } catch {
+      // Transcode or network failure falls back cleanly to the uncompressed GLB.
+    }
+  }
+  return gltfLoader.loadAsync(resolved.fallback);
+}
+
 export function disposeObject3D(root) {
   if (!root) return;
   const geos = new Set();

@@ -71,11 +71,35 @@ def main():
     render_species_card(exports / 'P8_Tree_ScotsPine_Hero.glb', pine_tmp, 256)
     render_species_card(exports / 'P8_Tree_Birch.glb', birch_tmp, 256)
 
-    from PIL import Image
-    atlas = Image.new('RGBA', (512, 256), (0, 0, 0, 0))
-    atlas.paste(Image.open(pine_tmp).convert('RGBA'), (0, 0))
-    atlas.paste(Image.open(birch_tmp).convert('RGBA'), (256, 0))
-    atlas.save(out_path, optimize=True)
+    try:
+        from PIL import Image
+        atlas = Image.new('RGBA', (512, 256), (0, 0, 0, 0))
+        atlas.paste(Image.open(pine_tmp).convert('RGBA'), (0, 0))
+        atlas.paste(Image.open(birch_tmp).convert('RGBA'), (256, 0))
+        atlas.save(out_path, optimize=True)
+    except ImportError:
+        pine_img = bpy.data.images.load(str(pine_tmp), check_existing=False)
+        birch_img = bpy.data.images.load(str(birch_tmp), check_existing=False)
+        pw, ph = pine_img.size
+        bw, bh = birch_img.size
+        atlas_w = pw + bw
+        atlas_h = max(ph, bh)
+        atlas_img = bpy.data.images.new('CrownAtlas', width=atlas_w, height=atlas_h, alpha=True)
+        pine_px = list(pine_img.pixels[:])
+        birch_px = list(birch_img.pixels[:])
+        dst = [0.0] * (atlas_w * atlas_h * 4)
+        for row in range(ph):
+            src_start = row * pw * 4
+            dst_start = row * atlas_w * 4
+            dst[dst_start : dst_start + pw * 4] = pine_px[src_start : src_start + pw * 4]
+        for row in range(bh):
+            src_start = row * bw * 4
+            dst_start = (row * atlas_w + pw) * 4
+            dst[dst_start : dst_start + bw * 4] = birch_px[src_start : src_start + bw * 4]
+        atlas_img.pixels[:] = dst
+        atlas_img.filepath_raw = str(out_path)
+        atlas_img.file_format = 'PNG'
+        atlas_img.save()
     pine_tmp.unlink(missing_ok=True)
     birch_tmp.unlink(missing_ok=True)
     print(f'Baked crown atlas to {out_path}')

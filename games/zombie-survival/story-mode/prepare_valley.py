@@ -58,6 +58,13 @@ def stage(source, target, limit=512, prefer_jpeg=False, jpeg_quality=88):
         binary.extend(bytes(-len(binary) % 4))
         view.update(byteOffset=len(binary), byteLength=len(data))
         binary.extend(data)
+    for mat in model.get("materials", []):
+        pbr = mat.get("pbrMetallicRoughness")
+        if isinstance(pbr, dict):
+            for key in ("roughnessFactor", "metallicFactor"):
+                val = pbr.get(key)
+                if isinstance(val, (int, float)) and not (0.0 <= val <= 1.0):
+                    pbr[key] = max(0.0, min(1.0, float(val)))
     model['buffers'][0]['byteLength'] = len(binary)
     body = chunk(b'JSON', json.dumps(model).encode(), b' ') + chunk(b'BIN\0', binary, b'\0')
     target.write_bytes(struct.pack('<4sII', b'glTF', 2, len(body)+12) + body)
@@ -264,6 +271,25 @@ if not crown_atlas.exists():
     generate_crown_atlas_fallback(crown_atlas)
 
 
+def stage_basis_transcoder():
+    """Stage local Three.js Basis transcoder JS/WASM into pkg/basis/ for offline KTX2 support."""
+    import shutil
+    basis_src = here / 'node_modules/three/examples/jsm/libs/basis'
+    if not basis_src.exists():
+        print(f'Basis transcoder source not found at {basis_src}')
+        return False
+    basis_dst = out / 'basis'
+    basis_dst.mkdir(exist_ok=True)
+    staged = 0
+    for fname in ('basis_transcoder.js', 'basis_transcoder.wasm'):
+        src = basis_src / fname
+        if src.exists():
+            shutil.copy2(src, basis_dst / fname)
+            staged += 1
+    print(f'Staged {staged} Basis transcoder file(s) into {basis_dst}.')
+    return staged == 2
+
+
 def maybe_compress_ktx2():
     """Optional post-staging KTX2 pass via glTF Transform / KTX-Software when installed.
 
@@ -272,6 +298,7 @@ def maybe_compress_ktx2():
     """
     import shutil
     import subprocess
+    stage_basis_transcoder()
     gltf_transform = shutil.which('gltf-transform')
     toktx = shutil.which('toktx')
     if not gltf_transform or not toktx:

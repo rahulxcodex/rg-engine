@@ -58,13 +58,13 @@ The five weapon GLBs now attach the body to the animated root and expose all six
 
 | Export | Triangles | Clips |
 | --- | ---: | ---: |
-| Tram Clerk | 3,436 | 1 |
+| Tram Clerk | 18,724 | 13 |
 | Rainline | 21,196 | 13 |
-| Kiln Bell | 4,264 | 1 |
-| Snowglass | 3,648 | 1 |
-| Ferryman | 2,328 | 1 |
+| Kiln Bell | 18,760 | 13 |
+| Snowglass | 18,344 | 13 |
+| Ferryman | 21,260 | 13 |
 
-Only Rainline reaches the proposed first-person triangle range and clip count. The other four have a fire clip only. Retargeting, grip alignment in first person, wet lighting, collision, LOD transitions and the full valley release walk still require production review.
+All five Phase 1 weapons (IC61–IC65) now meet the 18k+ first-person triangle range and full 13-clip set (`draw`, `idle`, `aim_in`, `aim_out`, `fire`, `last_round`, `empty_press`, `reload_partial`, `reload_empty`, `interrupt`, `sprint`, `lower`, `inspect`), with `readyForSwap: true` in `weapon-profiles.js`. Among the legacy exports, `AR30` (IC10), `S8` (IC11), `CoilCarbine` (IC14), `RescueBow` (IC15), and `FlarePistol` (IC16) carry full `Fire`/`Reload_Empty`/`Reload_Tactical` clips and are swap-ready; `P15` (IC12, missing `Reload_Empty`) and `ServiceRifle` (IC13, missing both reload clips) stay gated honestly until their clips are authored. Physical GPU lighting, collision, LOD transitions, and human blind review remain tracked separately from software implementation.
 
 ### Story map build and checks
 

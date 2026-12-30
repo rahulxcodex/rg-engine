@@ -7,7 +7,14 @@ import {
   formatDiagnosticsCsvRow,
   measureUniqueGeometryBytes,
 } from '../valley-diagnostics.js';
-import { attachKtx2Loader, createAssetStream, getKtx2Policy } from '../asset-streaming.js';
+import {
+  attachKtx2Loader,
+  createAssetStream,
+  getKtx2Policy,
+  loadGlbWithKtx2Fallback,
+  loadKtx2Manifest,
+  resolveGlbUrl,
+} from '../asset-streaming.js';
 import { nextTreeLod, TREE_CELL_SIZE_M, TREE_HYSTERESIS_M, treeCellKey } from '../tree-batches.js';
 import { combat, encounter, measureCrosshairOffset, TARGET_BONES } from '../encounter.js';
 import { canExposeSwapKey, resolveWeaponProfile } from '../weapon-profiles.js';
@@ -151,6 +158,39 @@ test('asset streaming ranks same-tick requests nearest/velocity first, caps conc
   assert.equal(detected, true);
   assert.equal(pathSet, './pkg/basis/');
   assert.equal(attached, true);
+
+  const manifest = await loadKtx2Manifest('./pkg/ktx2/ktx2_staging_report.json', async () => ({
+    ok: true,
+    json: async () => [
+      { file: 'rifle.glb', raw_bytes: 1000, ktx2_bytes: 400 },
+      { file: 'broken.glb', raw_bytes: 1000, error: 'toktx failed' },
+    ],
+  }));
+  assert.equal(manifest.has('rifle.glb'), true);
+  assert.equal(manifest.has('broken.glb'), false);
+
+  const base = 'http://127.0.0.1:3100/pkg/valley-render.js';
+  assert.equal(resolveGlbUrl('rifle', base, { enabled: true, availableFiles: manifest }).isKtx2, true);
+  assert.equal(resolveGlbUrl('broken', base, { enabled: true, availableFiles: manifest }).isKtx2, false);
+  assert.equal(resolveGlbUrl('rifle', base, { enabled: false, availableFiles: manifest }).isKtx2, false);
+
+  const tried = [];
+  const fallbackResult = await loadGlbWithKtx2Fallback(
+    {
+      loadAsync: async (url) => {
+        tried.push(url);
+        if (url.includes('/ktx2/')) throw new Error('transcode failed');
+        return { scene: 'raw-fallback' };
+      },
+    },
+    'rifle',
+    base,
+    { enabled: true, availableFiles: manifest },
+  );
+  assert.equal(tried.length, 2);
+  assert.ok(tried[0].includes('/ktx2/rifle.glb'));
+  assert.ok(tried[1].endsWith('/pkg/rifle.glb'));
+  assert.equal(fallbackResult.scene, 'raw-fallback');
 });
 
 test('32 m tree LOD uses 8 m hysteresis and never drops an active obstacle from both LODs', () => {
@@ -207,8 +247,13 @@ test('elevation-aware combat aligns bones with classifyHitZone and reports cross
 test('weapon profile registry gates swap key honestly and encounter director uses maxActive and elevationOffsetM', () => {
   assert.equal(resolveWeaponProfile('IC10').id, 'AR30');
   assert.equal(resolveWeaponProfile('IC61').id, 'TramClerk');
-  assert.equal(canExposeSwapKey(['AR30', 'Rainline']), false);
-  assert.equal(canExposeSwapKey(['AR30', 'KilnBell']), false);
+  // IC61–IC65 now have full 13-clip coverage and 18k+ tri meshes.
+  assert.equal(canExposeSwapKey(['AR30', 'Rainline']), true);
+  assert.equal(canExposeSwapKey(['AR30', 'KilnBell']), true);
+  assert.equal(canExposeSwapKey(['TramClerk', 'Snowglass', 'Ferryman']), true);
+  // Weapons missing dedicated reload clips remain honestly gated.
+  assert.equal(canExposeSwapKey(['AR30', 'ServiceRifle']), false);
+  assert.equal(canExposeSwapKey(['AR30', 'P15']), false);
 
   const world = {
     byId: new Map([['E3', { x: 1330, z: 3040, y: 20 }]]),

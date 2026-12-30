@@ -42,6 +42,13 @@ def compact(src, dst):
         binary.extend(bytes(-len(binary)%4))
         view.update(byteOffset=len(binary),byteLength=len(buf))
         binary.extend(buf)
+    for mat in gltf.get('materials', []):
+        pbr = mat.get('pbrMetallicRoughness')
+        if isinstance(pbr, dict):
+            for key in ('roughnessFactor', 'metallicFactor'):
+                val = pbr.get(key)
+                if isinstance(val, (int, float)) and not (0.0 <= val <= 1.0):
+                    pbr[key] = max(0.0, min(1.0, float(val)))
     gltf['buffers'][0]['byteLength'] = len(binary)
     body = chunk(b'JSON',json.dumps(gltf).encode(),b' ') + chunk(b'BIN\0',bytes(binary),b'\0')
     dst.write_bytes(struct.pack('<4sII',b'glTF',2,len(body)+12)+body)

@@ -16,7 +16,13 @@ import { lighting, prepareMaterial } from './lighting-p01.js';
 import { effects } from './effects-p01.js';
 import { resolve } from './resolve-p01.js';
 import { createDiagnostics } from './valley-diagnostics.js';
-import { attachKtx2Loader, createAssetStream, getKtx2Policy } from './asset-streaming.js';
+import {
+  attachKtx2Loader,
+  createAssetStream,
+  getKtx2Policy,
+  loadGlbWithKtx2Fallback,
+  loadKtx2Manifest,
+} from './asset-streaming.js';
 import { createTreeBatches } from './tree-batches.js';
 // glTF uses +Y up and -Z north. All simulation positions use metres north.
 import { booth } from './booth.js';
@@ -431,11 +437,15 @@ export async function renderer(canvas, world) {
     art = {};
   const ktx2Policy = getKtx2Policy(low);
   const ktx2State = await attachKtx2Loader(loader, renderer, { baseUrl: ktx2Policy.transcoderPath });
+  const ktx2Available = ktx2State.enabled
+    ? await loadKtx2Manifest(new URL('ktx2/ktx2_staging_report.json', import.meta.url).href)
+    : new Set();
+  const ktx2Config = { enabled: ktx2State.enabled, availableFiles: ktx2Available };
   const diag = createDiagnostics({ sampleIntervalSec: 0.5, enabled: diagEnabled });
   let clips;
   const riflePoses = new WeakMap();
   const loadRaw = async (name) => {
-    const { scene, animations } = await loader.loadAsync(new URL(name + '.glb', import.meta.url).href);
+    const { scene, animations } = await loadGlbWithKtx2Fallback(loader, name, import.meta.url, ktx2Config);
     if (name === 'walker') clips = animations;
     if (name.startsWith('districts/INF')) scene.animations=animations;
     const weapon = /^(rifle|ic6[1-5]_|art(?:03|04|17)_|pistol)/.test(name);
@@ -476,8 +486,47 @@ export async function renderer(canvas, world) {
     maxConcurrent: low ? 2 : 4,
     prefetchSeconds: 2.0,
   });
-  await Promise.all(
-    [
+  let catalogManifest = null;
+  let splitCatalogRoot = null;
+  const loadSplitCatalog = async () => {
+    try {
+      const res = await fetch(new URL('catalog_manifest.json', import.meta.url).href);
+      if (!res?.ok) return;
+      const manifest = await res.json();
+      catalogManifest = manifest;
+      const neededDistricts = new Set();
+      let needHomes = false;
+      for (const s of world.sites) {
+        if (s.id === 'I01' || s.id === 'I1' || s.id === 'D4') continue;
+        if (s.model?.startsWith('HOME_')) needHomes = true;
+        else {
+          const parts = (s.model ?? '').split('_');
+          const code = (parts[1]?.[0] || s.id?.[0] || '').toUpperCase();
+          if (code && manifest.districts?.[code]?.length) neededDistricts.add(code);
+        }
+      }
+      const chunks = [];
+      if (needHomes) chunks.push('districts/homes_shared');
+      for (const code of [...neededDistricts].sort()) chunks.push(`districts/district_${code}`);
+      if (!chunks.length) return;
+      const root = new T.Group();
+      root.name = 'SplitCatalogRoot';
+      const settled = await Promise.allSettled(chunks.map((chunkName) => loadRaw(chunkName)));
+      let loadedCount = 0;
+      for (const r of settled) {
+        if (r.status === 'fulfilled' && r.value) {
+          root.add(r.value);
+          loadedCount++;
+        }
+      }
+      if (loadedCount > 0) splitCatalogRoot = root;
+    } catch {
+      splitCatalogRoot = null;
+    }
+  };
+  await Promise.all([
+    loadSplitCatalog(),
+    ...[
       'pack-v1',
       'medkit-v1',
       'walker',
@@ -487,7 +536,6 @@ export async function renderer(canvas, world) {
       'inez',
       'deni',
       'worker',
-      'catalog',
       'clinic',
       'cottage',
       'relay',
@@ -498,7 +546,7 @@ export async function renderer(canvas, world) {
       'van',
       'pickup',
     ].map(load),
-  );
+  ]);
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(64, canvas.width / canvas.height, 0.06, 480);
   const textures = {};
@@ -522,6 +570,20 @@ export async function renderer(canvas, world) {
     (name, owner) => assetStream.release(name, owner),
   );
   const updateTerrain = terrain(scene, world, textures, low, { lodDebug, disableDecals });
+  const findCatalogObject = (root, s) => {
+    if (!root) return null;
+    const direct = root.getObjectByName(s.model);
+    if (direct) return direct;
+    const prefix = 'BLDG_' + s.id + '_';
+    for (const child of root.children) {
+      if (child.name.startsWith(prefix)) return child;
+      if (child.name !== 'SplitCatalogRoot' && child.children?.length) {
+        const nested = child.children.find((o) => o.name.startsWith(prefix));
+        if (nested) return nested;
+      }
+    }
+    return null;
+  };
   const buildings = [];
   for (const s of world.sites) {
     let model;
@@ -530,9 +592,11 @@ export async function renderer(canvas, world) {
     else if (s.id === 'D4') {
       model = art.relay.getObjectByName('BLDG_D4_Master_relay');
     } else {
-      const source =
-        art.catalog.getObjectByName(s.model) ??
-        art.catalog.children.find((o) => o.name.startsWith('BLDG_' + s.id + '_'));
+      let source = findCatalogObject(splitCatalogRoot, s);
+      if (!source) {
+        if (!art.catalog) await load('catalog');
+        source = findCatalogObject(art.catalog, s);
+      }
       if (!source) throw Error('Missing building ' + s.model);
       model = source.clone();
       if (s.room) model.scale.set(s.w / s.size[0], 1, s.d / s.size[1]);

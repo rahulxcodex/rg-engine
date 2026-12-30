@@ -22,5 +22,14 @@ if [ -d pkg/districts ]; then
   mkdir -p "$out/pkg/districts"
   cp pkg/districts/*.glb "$out/pkg/districts/" 2>/dev/null || true
 fi
+if [ -d pkg/ktx2 ]; then
+  mkdir -p "$out/pkg/ktx2"
+  cp pkg/ktx2/*.glb "$out/pkg/ktx2/" 2>/dev/null || true
+  cp pkg/ktx2/*.json "$out/pkg/ktx2/" 2>/dev/null || true
+  if [ -d pkg/ktx2/districts ]; then
+    mkdir -p "$out/pkg/ktx2/districts"
+    cp pkg/ktx2/districts/*.glb "$out/pkg/ktx2/districts/" 2>/dev/null || true
+  fi
+fi
 cp node_modules/three/LICENSE "$out/THREE-LICENSE.txt"
 printf '%s\n' '{"name":"second-bell","version":"0.1.0","private":true,"main":"main.cjs"}' > "$out/package.json"
