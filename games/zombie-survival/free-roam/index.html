@@ -231,9 +231,9 @@
       </div>
       <label
         >Graphics preset<select id="preset">
-          <option value="low">Low</option>
+          <option value="low" selected>Low (2 GB target)</option>
           <option value="medium">Medium</option>
-          <option value="high" selected>High</option>
+          <option value="high">High</option>
           <option value="ultra">Ultra</option>
         </select></label
       >
@@ -255,7 +255,7 @@
           min="50"
           max="150"
           step="10"
-          value="100"
+          value="80"
       /></label>
       <label
         >Field of view<input
@@ -276,9 +276,9 @@
       /></label>
       <label
         >Effects &amp; weather FX<select id="effects">
-          <option value="0">Off</option>
+          <option value="0" selected>Off</option>
           <option value="1">Low</option>
-          <option value="2" selected>High</option>
+          <option value="2">High</option>
           <option value="3">Ultra</option>
         </select></label
       >
@@ -305,7 +305,7 @@
           max="100"
           value="50"
       /></label>
-      <label>Sun shadows<input id="shadows" type="checkbox" checked /></label>
+      <label>Sun shadows<input id="shadows" type="checkbox" /></label>
       <label
         >Reduced flash (lightning)<input id="reducedFlash" type="checkbox"
       /></label>

@@ -17,7 +17,7 @@ app.whenReady().then(() => {
     const url = new URL(request.url);
     if (
       url.host !== "valley" ||
-      !/^\/[\w.-]+\.(html|js|glb|jpg|png|wav|json|bin|wasm|css)$/.test(url.pathname)
+      !/^\/(?:pkg\/)?[\w.-]+\.(html|js|glb|jpg|png|wav|json|bin|wasm|css)$/.test(url.pathname)
     )
       return new Response(null, { status: 404 });
     return net.fetch(pathToFileURL(path.join(__dirname, url.pathname)).href);

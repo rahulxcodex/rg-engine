@@ -80,3 +80,27 @@ test('a level shot clears a nearby walker while airborne but hits when crouched'
     assert.equal(w.hp < hp, height === 1.05);
   }
 });
+
+test('headshots, grazing misses and one-layer timber penetration', () => {
+  const shoot = (offset, cover, material) => {
+    const {s,p,w} = setup();
+    p.z -= 4;
+    p.x += offset;
+    s.walkers = [w];
+    const solid = (x,z) => cover(z-p.z);
+    solid.material = () => material;
+    const result = combat(s,p,'KeyF',solid,false);
+    return [result,w.hp];
+  };
+  const thin = d => d > 1 && d < 1.18;
+  const [label,hp] = shoot(0,()=>false);
+  assert.match(label,/Headshot/);
+  assert.equal(hp,0);
+  assert.equal(shoot(0.4,()=>false)[1],82);
+  const [through,remaining] = shoot(0,thin,'timber');
+  assert.match(through,/Through cover.*Headshot/);
+  assert.ok(remaining>0 && remaining<82);
+  assert.equal(shoot(0,thin,'concrete')[1],82);
+  assert.equal(shoot(0,d=>thin(d)||thin(d-1),'timber')[1],82);
+  assert.equal(shoot(0,d=>d>1 && d<2,'timber')[1],82);
+});

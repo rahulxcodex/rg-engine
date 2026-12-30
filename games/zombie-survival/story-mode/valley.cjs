@@ -9,7 +9,7 @@ const assert = require('node:assert/strict');
     const page = await browser.newPage();
     const errors = [];
     page.on('pageerror', (error) => errors.push(error));
-    await page.goto('http://127.0.0.1:3100/');
+    await page.goto('http://127.0.0.1:3100/?practice');
     await page.getByText('Knock · 20 charge').waitFor();
     // Move a checkpoint fixture to each route approach to isolate campaign logic from driving.
     const journal = await page.evaluate(async () => {

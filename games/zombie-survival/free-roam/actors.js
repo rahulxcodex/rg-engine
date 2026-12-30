@@ -1,4 +1,6 @@
 import * as T from "three";
+import { resolveShot, hitDamage } from "./combat.js";
+import { MeshBVH, acceleratedRaycast } from "three-mesh-bvh";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 
@@ -12,19 +14,18 @@ import { clone } from "three/addons/utils/SkeletonUtils.js";
  * - Real drivable vehicles ([E] enter/exit, WASD, Space brake, slope align, wheel spin)
  * - Exact A4 elevated-post foundation pier, foundation plinth skirts, & contact discs
  */
-export function actors(scene, world, ground, notice, renderer, settlements = null) {
+export function actors(scene, world, ground, notice, renderer, settlements = null, structures = null) {
   const loader = new GLTFLoader();
   const cache = new Map();
   const active = new Set();
   const doors = []; // { obj, pivot, group, meshes, open, targetAngle, currentAngle, sign, label, worldPos }
   const maxAniso = Math.min(renderer?.capabilities?.getMaxAnisotropy?.() || 4, 8);
 
-  let texCaps = { colorMax: 512, dataMax: 256 }; // Safe for 2 GB GPUs by default (High preset)
-  const scaledTexSet = new WeakSet();
+  let texCaps = { colorMax: 512, dataMax: 256 };
 
   function capTexture(tex, maxDim) {
-    if (!tex || scaledTexSet.has(tex)) return;
-    scaledTexSet.add(tex);
+    if (!tex) return;
+
     const img = tex.image;
     if (!img) return;
     const w = img.width || img.videoWidth || 0;
@@ -101,7 +102,7 @@ export function actors(scene, world, ground, notice, renderer, settlements = nul
     !o.file?.includes("pontoon") &&
     !o.file?.includes("skiff") &&
     !o.file?.includes("crossing_signals") &&
-    !o.file?.includes("railcar");
+    !/railcar|rail_coach|grounded_tug|stripped_wreck/i.test(o.file);
 
   function vehicleLabel(o) {
     const nm = (o.name || o.file || "Vehicle").replace(/^VEH_[A-Z]\d+_/i, "").replace(/_/g, " ");
@@ -229,7 +230,7 @@ export function actors(scene, world, ground, notice, renderer, settlements = nul
           box.expandByPoint(_tmpVec);
         }
       } else {
-        n.geometry.computeBoundingBox();
+        if (!n.geometry.boundingBox) n.geometry.computeBoundingBox();
         if (n.geometry.boundingBox) {
           _tmpBox.copy(n.geometry.boundingBox).applyMatrix4(n.matrixWorld);
           box.union(_tmpBox);
@@ -362,7 +363,7 @@ export function actors(scene, world, ground, notice, renderer, settlements = nul
         alignVehicleToSlope(root, o.x, o.z, o.angle || 0, baseY);
         o.wheels = [];
         model.traverse((c) => {
-          if (c.name && /Wheel_[FR][LR]$/i.test(c.name) && !c.name.includes("Steering")) {
+          if (c.name && /Wheel_[FR][LR](?:_LOD0)?$/i.test(c.name) && !c.name.includes("Steering")) {
             o.wheels.push(c);
           }
         });
@@ -387,9 +388,21 @@ export function actors(scene, world, ground, notice, renderer, settlements = nul
 
       o.meshes = [];
       model.traverse((n) => {
-        if (n.isMesh && n.visible) o.meshes.push(n);
+        if (!n.isMesh || !n.visible) return;
+        // Index rigid triangle data once per shared geometry. The door and car
+        // transforms can still move independently of their local-space index.
+        if (!animated(o) && !n.isSkinnedMesh && !n.morphTargetInfluences &&
+            n.geometry.attributes.position.count >= 500) {
+          n.geometry.boundsTree ??= new MeshBVH(n.geometry, { indirect: true });
+          n.raycast = acceleratedRaycast;
+        }
+        o.meshes.push(n);
       });
 
+      if (o.max) {
+        o.head = model.getObjectByName("head");
+        o.height = box.max.y - box.min.y;
+      }
       o.root = root;
       o.flash = 0;
       scene.add(root);
@@ -405,7 +418,8 @@ export function actors(scene, world, ground, notice, renderer, settlements = nul
     const up = new T.Vector3(0, 1, 0);
     const normal = new T.Vector3(n[0], n[1], n[2]).normalize();
     const tiltQ = new T.Quaternion().setFromUnitVectors(up, normal);
-    const yawQ = new T.Quaternion().setFromAxisAngle(up, yaw);
+    // Fleet GLBs face +Z (Blender -Y). Gameplay and cameras face -Z.
+    const yawQ = new T.Quaternion().setFromAxisAngle(up, yaw + Math.PI);
     root.quaternion.multiplyQuaternions(tiltQ, yawQ);
     root.position.set(x, baseY - 0.04, -z);
   }
@@ -421,8 +435,15 @@ export function actors(scene, world, ground, notice, renderer, settlements = nul
       }
       o.doorRecs = null;
     }
-    if (o.root) scene.remove(o.root);
-    o.root = o.box = o.action = o.mixer = o.motion = o.ring = o.meshes = o.wheels = null;
+    if (o.root) {
+      scene.remove(o.root);
+      // Generated foundation meshes are unique to this placement, outside the GLB cache.
+      for (const child of o.root.children) {
+        if (child.material === plinthMat) child.geometry.dispose();
+      }
+      o.root.traverse(node => node.skeleton?.dispose());
+    }
+    o.head = o.root = o.box = o.action = o.mixer = o.motion = o.ring = o.meshes = o.wheels = null;
     const asset = cache.get(o.file);
     if (asset && --asset.refs === 0) {
       cache.delete(o.file);
@@ -450,7 +471,7 @@ export function actors(scene, world, ground, notice, renderer, settlements = nul
     const refY = curY == null ? th : curY;
     ray.set(new T.Vector3(x, refY + 0.92, -z), downDir);
     ray.far = 4.6;
-    let bestY = th;
+    let bestY = settlements?.floorAt(x, z) ?? th;
     for (const o of active) {
       if (!o.box || !o.meshes || animated(o) || isDrivable(o)) continue;
       if (x < o.box.min.x - 0.5 || x > o.box.max.x + 0.5 || -z < o.box.min.z - 0.5 || -z > o.box.max.z + 0.5) continue;
@@ -468,11 +489,12 @@ export function actors(scene, world, ground, notice, renderer, settlements = nul
         }
       }
     }
-    return bestY;
+    return structures?.surfaceHeight(x, z, refY, bestY) ?? bestY;
   }
 
   function wall(origin, direction, limit, ignoreObj = null) {
     ray.set(origin, direction);
+    if (settlements && settlements.shotDistance(ray.ray, limit) < limit) return true;
     ray.far = limit;
     const point = new T.Vector3();
     for (const o of active) {
@@ -506,15 +528,15 @@ export function actors(scene, world, ground, notice, renderer, settlements = nul
     if (len < 1e-6) return false;
     dir.normalize();
     // Cast at chest height (base + 1.32) so low steps/stairs/curbs are NEVER treated as walls!
-    return wall(new T.Vector3(x, base + 1.32, -z), dir, len + 0.36);
+    return wall(new T.Vector3(x, Math.max(base, nextSurfY) + 1.32, -z), dir, len + 0.36);
   }
 
   function findNearestInteractable(p) {
     if (drivingObj) {
       return { kind: "exit", label: `[E] Exit ${vehicleLabel(drivingObj)}`, obj: drivingObj };
     }
-    let best = null;
-    let bestDist = 4.5;
+    let best = settlements?.nearest(p) ?? null;
+    let bestDist = best?.distance ?? 4.5;
 
     // 1. Check nearby doors first (priority within 3.6 m so clinic doors are effortless to trigger!)
     for (const d of doors) {
@@ -556,7 +578,7 @@ export function actors(scene, world, ground, notice, renderer, settlements = nul
   function toggleDoorPair(doorRec) {
     const nextOpen = !doorRec.open;
     for (const d of doors) {
-      if (d.pairKey === doorRec.pairKey) {
+      if (d.obj === doorRec.obj && d.pairKey === doorRec.pairKey) {
         d.open = nextOpen;
         d.targetAngle = nextOpen ? d.sign * Math.PI * 0.54 : 0;
         for (const m of d.meshes) m.userData.openDoor = nextOpen;
@@ -575,8 +597,8 @@ export function actors(scene, world, ground, notice, renderer, settlements = nul
     notice(`Driving ${vehicleLabel(o)} · WASD drive · Space brake · V cam · F lights · E exit`);
   }
 
-  function exitVehicle(p) {
-    if (!drivingObj) return;
+  function exitPosition(p) {
+    if (!drivingObj) return p;
     const o = drivingObj;
     const yaw = o.angle || 0;
     // Try driver-left, passenger-right, rear, then front for safe clear exit spot
@@ -586,20 +608,32 @@ export function actors(scene, world, ground, notice, renderer, settlements = nul
       [Math.sin(yaw) * 3.2, -Math.cos(yaw) * 3.2],
       [-Math.sin(yaw) * 3.2, Math.cos(yaw) * 3.2],
     ];
-    let ex = o.x, ez = o.z;
     for (const [ox, oz] of offsets) {
-      if (!ground.blocked(o.x + ox, o.z + oz) && !settlements?.blocked(o.x + ox, o.z + oz, 0.5)) {
-        ex = o.x + ox;
-        ez = o.z + oz;
-        break;
+      const origin = new T.Vector3(o.x, ground.height(o.x, o.z) + 1.1, -o.z);
+      const direction = new T.Vector3(ox, 0, -oz).normalize();
+      if (!wall(origin, direction, Math.hypot(ox, oz) + 0.4, o) &&
+          !ground.blocked(o.x + ox, o.z + oz) && !settlements?.blocked(o.x + ox, o.z + oz, 0.5)) {
+        return {
+          x: T.MathUtils.clamp(o.x + ox, 1, 7999),
+          z: T.MathUtils.clamp(o.z + oz, 1, 5999),
+        };
       }
+    }
+    return null;
+  }
+
+  function exitVehicle(p) {
+    const o = drivingObj;
+    const exit = exitPosition(p);
+    if (!exit) {
+      notice("Exit blocked · move the vehicle");
+      return;
     }
     drivingObj = null;
     vehicleSpeed = 0;
     vehicleSteer = 0;
-    p.x = T.MathUtils.clamp(ex, 1, 7999);
-    p.z = T.MathUtils.clamp(ez, 1, 5999);
-    p.y = walkHeight(p.x, p.z, ground.height(p.x, p.z));
+    Object.assign(p, exit);
+    p.y = walkHeight(p.x, p.z, p.y);
     notice(`Exited ${vehicleLabel(o)}`);
   }
 
@@ -615,6 +649,10 @@ export function actors(scene, world, ground, notice, renderer, settlements = nul
     }
     if (it.kind === "vehicle") {
       enterVehicle(it.obj, p);
+      return true;
+    }
+    if (it.kind === "panel") {
+      if (!it.toggle()) notice("Step clear of the doorway");
       return true;
     }
     if (it.kind === "door") {
@@ -678,7 +716,8 @@ export function actors(scene, world, ground, notice, renderer, settlements = nul
       vehicleSpeed *= -0.22;
     }
 
-    const by = ground.height(o.x, o.z);
+    const terrainY = ground.height(o.x, o.z);
+    const by = structures?.surfaceHeight(o.x, o.z, p.y ?? terrainY, terrainY) ?? terrainY;
     alignVehicleToSlope(o.root, o.x, o.z, o.angle || 0, by);
     if (o.wheels?.length) {
       const spin = (vehicleSpeed * dt) / 0.36;
@@ -715,9 +754,15 @@ export function actors(scene, world, ground, notice, renderer, settlements = nul
       if (drivingObj) notice(vehicleHoodCam ? "Hood camera" : "Chase camera");
     },
     isDriving: () => !!drivingObj,
+    exitPosition,
     estimatedTextureMB,
     setTextureBudget(colorMax, dataMax) {
+      if (colorMax === texCaps.colorMax && dataMax === texCaps.dataMax) return;
       texCaps = { colorMax, dataMax };
+      // Existing clones share texture sources. Apply smaller caps immediately.
+      for (const asset of cache.values()) {
+        asset.promise.then(g => optimizeModelVRAM(g.scene)).catch(() => {});
+      }
     },
     setStreamRadius(r) {
       currentStreamRadius = r;
@@ -727,6 +772,10 @@ export function actors(scene, world, ground, notice, renderer, settlements = nul
     },
     supply(p, rg) {
       return interact(p, rg);
+    },
+    leaveVehicle() {
+      drivingObj = null;
+      vehicleSpeed = vehicleSteer = 0;
     },
     reset() {
       drivingObj = null;
@@ -740,6 +789,7 @@ export function actors(scene, world, ground, notice, renderer, settlements = nul
       }
       while (dying.length) {
         const d = dying.pop();
+        d.mesh.traverse(node => node.skeleton?.dispose());
         scene.remove(d.mesh);
       }
     },
@@ -790,46 +840,56 @@ export function actors(scene, world, ground, notice, renderer, settlements = nul
           d.mesh.rotation.x = Math.min(Math.PI * 0.48, d.t * 2.4);
           d.mesh.position.y -= dt * 0.45;
         } else if (d.t > 2.8) {
+          d.mesh.traverse(node => node.skeleton?.dispose());
           scene.remove(d.mesh);
           dying.splice(i, 1);
         }
       }
     },
     shoot(camera, rg) {
-      ray.setFromCamera(new T.Vector2(), camera);
+      const rifle = rg.gun() === 0;
+      const dir = camera.getWorldDirection(new T.Vector3());
+      ray.set(camera.position, dir);
       ray.far = 110;
-      let target = null;
-      let hitPoint = null;
-      let nearest = Infinity;
+      const hits = [];
+      const solid = settlements?.shotDistance(ray.ray, ray.far, hits) ?? ray.far;
+      if (solid < ray.far) hits.push({distance: solid, point: ray.ray.at(solid,new T.Vector3())});
       for (const o of active) {
-        if (o.root && o.meshes && o.hp !== 0) {
-          const hit = ray.intersectObjects(o.meshes, false)[0];
-          if (hit && hit.distance < nearest) {
-            nearest = hit.distance;
-            target = o;
-            hitPoint = hit.point.clone();
-          }
+        if (!o.root || !o.meshes || o.hp === 0) continue;
+        for (const h of ray.intersectObjects(o.meshes, false)) {
+          if (h.distance >= solid) break;
+          const material = [].concat(h.object.material)[h.face?.materialIndex || 0];
+          const thin = !o.hp && /glass/i.test(material?.name || "");
+          hits.push({ ...h, owner: o, thin });
+          if (!thin) break;
         }
       }
+      const { hit, penetrated } = resolveShot(hits, rifle);
+      const target = hit?.owner;
+      const hitPoint = hit?.point;
       if (target?.hp) {
-        target.hp -= 1;
+        const head = target.head
+          ? target.head.getWorldPosition(_tmpVec).distanceTo(hitPoint) < target.height * 0.145
+          : hitPoint.y > target.root.position.y + target.height * 0.84;
+        const tag = (penetrated ? "Through cover · " : "") + (head ? "Headshot · " : "");
+        target.hp = Math.max(0, target.hp - hitDamage(head, rifle, penetrated));
         target.flash = 1.0;
         if (!target.hp) {
           if (target.root) {
-            const corpse = target.root.clone();
+            const corpse = clone(target.root);
             scene.add(corpse);
             dying.push({ mesh: corpse, t: 0 });
           }
           rg.kill();
           hide(target);
           rg.take(0);
-          notice("Eliminated · " + target.name);
+          notice(tag + "Eliminated · " + target.name);
         } else {
-          notice(target.name + "　" + target.hp + " / " + target.max);
+          notice(tag + target.name + "　" + target.hp + " / " + target.max);
         }
-        return { hitPoint, isEnemy: true };
+        return { hitPoint, dir, isEnemy: true };
       }
-      return { hitPoint, isEnemy: false };
+      return { hitPoint, dir, isEnemy: false };
     },
     tick(p, rg, peace, sound) {
       for (const o of active) {

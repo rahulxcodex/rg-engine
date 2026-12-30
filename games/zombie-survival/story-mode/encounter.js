@@ -3,6 +3,7 @@ import { spawn, advance, hear, bins, impact, mobility, waypoint } from './infect
 // Metres, north positive. All countdowns use 60 Hz simulation ticks.
 import {
   applyDamage,
+  resolveSurfacePenetration,
   classifyHitZone,
   createMeleeSwingTracker,
   createMuzzleEffectEmitter,
@@ -114,8 +115,31 @@ export function sound(s, pos, radius, solid) {
   s.pulse = 180;
   hear(s.walkers, pos, radius, solid);
 }
-export function combat(s, p, key, solid, unlocked, eyeHeightM = 1.6) {
-  if (s.hp <= 0 || s.reload || s.cooldown) return;
+// Trace one connected, explicitly tagged timber barrier. Unknown solids,
+// vehicles and multiple barriers always stop a round. The sampled path
+// already accounts for oblique incidence through a thin wall.
+export function shotEnergy(a, b, solid) {
+  const d = distance(a, b);
+  const steps = Math.ceil(d / 0.04);
+  let thickness = 0, layer, exited = false;
+  for (let i=1; i<steps; i++) {
+    const x = a.x + (b.x-a.x)*i/steps, z = a.z + (b.z-a.z)*i/steps;
+    if (!solid(x,z)) {
+      if (layer) exited = true;
+      continue;
+    }
+    const material = solid.material?.(x,z);
+    if (exited || !['timber','glass'].includes(material) || (layer && layer !== material)) return 0;
+    layer = material;
+    thickness += d/steps;
+    if (thickness > 0.4) return 0;
+  }
+  if (!layer) return 1;
+  return resolveSurfacePenetration(layer, thickness, 0, 0.32).retainedEnergyRatio;
+}
+
+export function combat(s, p, key, solid, unlocked, eyeHeightM = 1.6, engine = null) {
+  if (s.hp <= 0 || (!engine?.fired && (s.reload || s.cooldown))) return;
   const fx = getTransient(s);
   if (key === 'KeyR') {
     if (s.rounds >= 30 || !s.reserve) return;
@@ -154,6 +178,7 @@ export function combat(s, p, key, solid, unlocked, eyeHeightM = 1.6) {
       hit,
     };
   };
+  const energies = new Map();
   const targets = s.walkers
     .filter((w) => {
       const d = distance(w, p),
@@ -169,25 +194,31 @@ export function combat(s, p, key, solid, unlocked, eyeHeightM = 1.6) {
       if (shot) {
         const arc = ballisticAt(d);
         const yOff = arc ? arc.impactY - 0.9 : Math.tan(p.pitch) * d + 0.7;
-        if (Math.abs(yOff) >= 1) return false;
+        const zone = classifyHitZone(Math.abs(Math.sin(angle))*d, yOff+0.9,
+          w.windup ? 'staggered' : 'standing');
+        if (zone === 'Miss') return false;
+        const energy = shotEnergy(p, w, solid);
+        energies.set(w, energy);
+        return energy > 0;
       }
       return clear(p, w, solid);
     })
     .sort((a, b) => distance(a, p) - distance(b, p));
   if (shot) {
-    s.rounds--;
+    if (!engine) s.rounds--;
     s.shot = 6;
     fx.shotSeq += 1;
     fx.lastMuzzle = fx.muzzle.emit(fx.shotSeq);
     fx.lastImpact = targets.length ? lookupImpactResponse('flesh') : null;
     fx.lastBallistic = ballisticAt(targets.length ? distance(targets[0], p) : AR30_ZERO_DIST_M);
-    sound(s, p, 32, solid);
+    sound(s, p, engine?.noise ?? 32, solid);
   }
   if (knock) {
     s.charge -= 20;
     sound(s, p, 18, solid);
   }
   s.cooldown = shot ? 9 : knock ? 48 : 30;
+  let feedback = '';
   for (const w of knock ? targets : targets.slice(0, 1)) {
     if (!shot && !knock) {
       const id = String(s.walkers.indexOf(w));
@@ -205,30 +236,32 @@ export function combat(s, p, key, solid, unlocked, eyeHeightM = 1.6) {
         continue;
       }
     }
-    const base = shot ? (w.windup ? 82 : 42) : knock ? 28 : 8;
+    const energy = energies.get(w) ?? 1;
+    const base = shot ? (engine?.damage ?? (w.windup ? 82 : 42)) * energy : knock ? 28 : 8;
     const d = distance(w, p);
     const height = shot ? (ballisticAt(d)?.impactY ?? 1.2) : 1.2;
     const offset = Math.abs(Math.sin(Math.atan2(w.x - p.x, w.z - p.z) - p.yaw)) * d;
     const zone = shot ? classifyHitZone(offset, height, w.windup ? 'staggered' : 'standing') : 'Torso';
-    const outcome = applyDamage(base, zone === 'Miss' ? 'Torso' : zone, 0, 0, w.hp, false);
+    if (shot) feedback = (energy < 1 ? 'Through cover · ' : '') + (zone === 'Head' ? 'Headshot · ' : '');
+    const outcome = applyDamage(base, zone, 0, 0, w.hp, false);
     w.hp = Math.round(outcome.healthRemaining);
     w.stun = shot ? 14 : knock ? 120 : 50;
     w.windup = 0;
     impact(w, p, base, zone === 'Limb' ? (height < 0.85 ? 'leg' : 'arm') : null);
   }
   return targets.length
-    ? 'Hit · ' + Math.max(0, targets[0].hp) + ' HP'
+    ? feedback + 'Hit · ' + Math.max(0, targets[0].hp) + ' HP'
     : shot
       ? 'Shot'
       : knock
         ? 'Knock'
         : 'Shove';
 }
-export function tick(s, p, world, solid, step) {
+export function tick(s, p, world, solid, step, engine = false) {
   if (s.hp <= 0) return;
   s.ticks++;
   for (const k of ['cooldown', 'crawl', 'hurt', 'smoke', 'shot', 'pulse']) if (s[k]) s[k]--;
-  if (s.reload && !--s.reload) {
+  if (!engine && s.reload && !--s.reload) {
     const n = Math.min(30 - s.rounds, s.reserve);
     s.rounds += n;
     s.reserve -= n;

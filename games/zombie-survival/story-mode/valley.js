@@ -37,6 +37,7 @@ export function landscape({ cols, rows, step, heights, sites, homes, roads, frag
       ? sw + (se - sw) * a + (nw - sw) * b
       : ne + (nw - ne) * (1 - a) + (se - ne) * (1 - b);
   }
+  const doors = [];
   const walls = [],
     trees = [],
     lanes = [];
@@ -57,7 +58,7 @@ export function landscape({ cols, rows, step, heights, sites, homes, roads, frag
     s.model = homes[id] ?? (kind === 'outpost' ? 'HOME_Keeper_Cabin_Adapted' : s.name);
     s.room = kind !== 'anchor' || clinic;
     s.floor = clinic ? 0.24 : deni ? 0.32 : 0.5;
-    const wall = (dx, dz, w, d, level) => walls.push({ x: x + dx, z: z + dz, w, d, level });
+    const wall = (dx, dz, w, d, level) => walls.push({ x: x + dx, z: z + dz, w, d, level, timber: !clinic && Math.min(w,d) <= 0.2 });
     if (!s.room) continue;
     s.size = sizes[s.model.split('_')[1]];
     s.w = clinic ? 16 : 10;
@@ -73,6 +74,8 @@ export function landscape({ cols, rows, step, heights, sites, homes, roads, frag
       wall((left + right) / 2, at, right - left, 0.18, level);
     }
     for (const sign of [-1, 1]) {
+      doors.push({x:x+(deni && sign>0 ? 1.2 : 0), z:z+sign*(hz-0.1),
+        width:clinic ? 2 : 1.06, floor:s.y+s.floor, open:true});
       wall(sign * (hx - 0.1), 0, 0.2, s.d);
       across(sign * (hz - 0.1), -hx, hx, [[deni && sign > 0 ? 1.2 : 0, clinic ? 2 : 1.06]]);
     }
@@ -184,7 +187,7 @@ export function landscape({ cols, rows, step, heights, sites, homes, roads, frag
   let seed = 71;
   const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   for (const s of sites)
-    for (let i = 0; i < 28; i++) {
+    for (let i = 0; i < 38; i++) {
       const a = rand() * Math.PI * 2,
         r = 15 + rand() * 90;
       const x = s.x + r * Math.cos(a),
@@ -256,7 +259,24 @@ export function landscape({ cols, rows, step, heights, sites, homes, roads, frag
     if (!buckets.has(key)) buckets.set(key, []);
     buckets.get(key).push(w);
   }
+  function doorAt(x,z,r) {
+    return doors.find(d => !d.open && Math.abs(d.x-x)<d.width/2+r && Math.abs(d.z-z)<0.06+r);
+  }
+  function material(x,z) {
+    if (doorAt(x,z,0.05)) return 'timber';
+    const key = Math.floor(x/32)+256*Math.floor(z/32);
+    for (let i=-1;i<=1;i++) for(let j=-1;j<=1;j++) {
+      for(const w of buckets.get(key+i+j*256) ?? []) {
+        if (!w.level && Math.abs(x-w.x)<w.w/2+0.05 && Math.abs(z-w.z)<w.d/2+0.05)
+          return w.timber ? 'timber' : 'solid';
+      }
+    }
+    return 'solid';
+  }
+  let neighborhood;
   function blocked(x, z, r = 0.26, upstairs = false) {
+    if (neighborhood?.blocked(x,z,r)) return true;
+    if (!upstairs && doorAt(x,z,r)) return true;
     if (x < 0 || x > width || z < 0 || z > depth) return true;
     const key = Math.floor(x / 32) + 256 * Math.floor(z / 32);
     for (let j = -1; j <= 1; j++)
@@ -304,6 +324,10 @@ export function landscape({ cols, rows, step, heights, sites, homes, roads, frag
     roadHeight,
     roadDist,
     blocked,
+    doors,
+    set neighborhood(value) { neighborhood=value; },
+    get neighborhood() { return neighborhood; },
+    material,
     move,
     trees,
     walls,
@@ -439,17 +463,82 @@ export async function openWalk(canvas, data, report, host) {
   const dispatching = () => active() && !state.travel.opening.dispatch_seen;
   const fence = (x, z) => active() && Math.abs(x - 1690) < 2.22 && Math.abs(z - 1385) < 0.26;
   const solid = (x, z) => fence(x, z) || world.blocked(x, z, 0.05) || parkedAt(x, z, undefined, 0.05);
+  solid.material = (x,z) => fence(x,z) || parkedAt(x,z,undefined,0.05) ? 'solid' : world.material(x,z);
+  let command = 0, heldFire = false, fieldState = null;
+  const armed = () => campaign && !driving() && !dispatching() && !paused && !host.paused() && fight.hp > 0;
+  function fieldStep() {
+    const request = command || (heldFire ? 4 : 0);
+    command = 0;
+    const cast = fieldState?.winding || request;
+    const input = {command: request, aimed: !!p.ads, moving:p.speed>0, sprint:p.speed>5,
+      hurt:fight.hurt===42, disabled:driving() || fight.hp<=0};
+    const dot = q => Math.cos(Math.atan2(q.x-p.x,q.z-p.z)-p.yaw);
+    if (cast===1) {
+      let best=19;
+      state.travel.parked.forEach((car,i)=>{
+        const d=distance(car);
+        if (d<best && dot(car)>0 && Math.abs(Math.sin(Math.atan2(car.x-p.x,car.z-p.z)-p.yaw))*d<1.6 &&
+            clear(p,car,(x,z)=>world.blocked(x,z,0.05)||parkedAt(x,z,i,0.05))) {
+          input.car=[i+1,d,dot(car)];
+          best=d;
+        }
+      });
+    }
+    if (cast===3) {
+      input.walkers=[];
+      fight.walkers.forEach((w,i)=>{
+        if (w.hp>0 && !(w.resistUntil>fight.ticks) && distance(w)<=5 && clear(p,w,solid))
+          input.walkers.push([i+1,distance(w),dot(w)]);
+      });
+    }
+    const prev=fieldState;
+    const result=fieldState=JSON.parse(host.room().field_tick(JSON.stringify(input)));
+    if (result.fired) {
+      const aim={...p,yaw:p.yaw+result.spread[0],pitch:p.pitch+result.spread[1]};
+      fight.rounds=result.rounds+1;
+      message.textContent=combat(fight,aim,'KeyF',solid,false,posture.eyeHeightM+jump.yM,result) ?? '';
+      audio.play('shot');
+    } else if (request===4 && !result.rounds && !result.reload) message.textContent='R · Reload';
+    if (result.reload && !prev?.reload) audio.play('reload');
+    Object.assign(fight,{rounds:result.rounds,reserve:result.reserve,reload:result.reload,charge:result.charge});
+    if (result.power<0) message.textContent='Power unavailable · check unlock, aim, charge and cooldown';
+    if (result.power===1) {
+      sound(fight,state.travel.parked[result.targets[0]-1],result.noise,solid);
+      message.textContent='Knock · metal struck';
+      audio.play('metal');
+    }
+    if (result.power===2) message.textContent='Hush · quiet steps';
+    if (result.power===3) {
+      sound(fight,p,result.noise,solid);
+      for (const id of result.targets) {
+        const w=fight.walkers[id-1];
+        w.stun=result.stun;
+        w.windup=0;
+        w.resistUntil=fight.ticks+result.resistance;
+      }
+      message.textContent='Recoil · staggered '+result.targets.length;
+    }
+    if (request || result.fired || result.power || result.reload || prev?.reload || fight.shot) dirty=true;
+  }
   function flush() {
-    if (active() && !host.room().save_encounter(JSON.stringify(fight)))
+    fight.openPanels = world.neighborhood.openPanels();
+    fight.closedDoors = world.doors.flatMap((d,i)=>d.open ? [] : [i]);
+    if (campaign && !host.room().save_encounter(JSON.stringify(fight)))
       throw Error('Encounter save failed');
   }
   function restore(loading = false) {
     if (loading) {
+      fieldState = null;
       fight = restoreEncounter(read().travel.opening.encounter);
+      world.neighborhood.restorePanels(fight.openPanels);
+      const closed = new Set(Array.isArray(fight.closedDoors) ? fight.closedDoors : []);
+      world.doors.forEach((d,i)=>{d.open = !closed.has(i);});
       paused = false;
       intro = 0;
       el('caption').textContent = '';
     }
+    heldFire = false;
+    command = 0;
     keys.clear();
     speed = 0;
     state = read();
@@ -566,7 +655,32 @@ export async function openWalk(canvas, data, report, host) {
       cars = state.travel.parked;
     const car = nearest(cars),
       i = cars.indexOf(car);
-    if (active()) {
+    if (!driving() && !p.upstairs) {
+      const door = nearest(world.doors);
+      const panel = world.neighborhood.nearest(p);
+      if (panel || distance(door)<1.8) {
+        const toggle = document.createElement('button');
+        toggle.dataset.door='true';
+        toggle.textContent=(panel ? panel.label.replace('[E] ', '') : door.open?'Close door':'Open door')+' [T]';
+        toggle.onclick=()=>{
+          if (!armed()) return;
+          if (panel) {
+            message.textContent=panel.toggle() ? 'Door moved' : 'Step clear of the doorway';
+          } else if (door.open && Math.abs(p.z-door.z)<0.4 && Math.abs(p.x-door.x)<door.width/2+0.25) {
+            message.textContent='Step clear of the doorway';
+          } else {
+            door.open=!door.open;
+            message.textContent=door.open?'Door opened':'Door closed';
+          }
+          dirty=true;
+          canvas.focus();
+        };
+        actions.append(toggle);
+      }
+    }
+    if (active() && !driving()) {
+      if (distance(car)<=3.5 && !dispatching() && fight.hp>0)
+        journal.title='G · Take key or start vehicle';
       fieldControls(room, journal);
       return;
     }
@@ -813,13 +927,28 @@ export async function openWalk(canvas, data, report, host) {
   canvas.onkeydown = (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     e.stopPropagation();
+    if (campaign && e.code==='KeyG' && !e.repeat && !paused && !host.paused() && !dispatching() && fight.hp>0) {
+      if (driving() && Math.abs(speed)>0.05) return;
+      const cars=state.travel.parked;
+      message.textContent=driving()?exitCar():host.room().board(cars.indexOf(nearest(cars)));
+      stop();
+      restore();
+      return;
+    }
+    if (e.code==='KeyT' && !e.repeat) return actions.querySelector('[data-door]')?.click();
+    const cmd = {KeyV:1,KeyH:2,KeyB:3,KeyF:4,KeyR:5}[e.code];
+    if (cmd && campaign) {
+      e.preventDefault();
+      if (!e.repeat && armed()) command=cmd;
+      return;
+    }
     if (active() && !paused && !host.paused() && !e.repeat && fight.hp > 0 &&
         /^Digit[1-4]$/.test(e.code) && issue(fight, orders[Number(e.code.slice(-1))-1], state.travel.opening.step)) {
       e.preventDefault();
       flush();
       return;
     }
-    if (active() && ['KeyE', 'KeyQ', 'KeyF', 'KeyV', 'KeyR', 'Space', 'KeyP', 'KeyM'].includes(e.code)) {
+    if (active() && !driving() && ['KeyE', 'KeyQ', 'Space', 'KeyP', 'KeyM'].includes(e.code)) {
       e.preventDefault();
       if (e.repeat || host.paused()) return;
       if (e.code === 'KeyM') {
@@ -832,7 +961,7 @@ export async function openWalk(canvas, data, report, host) {
         return;
       }
       if (paused) return;
-      if (e.code === 'KeyE' || e.code === 'KeyQ') actions.children[e.code === 'KeyQ' ? 1 : 0]?.click();
+      if (e.code === 'KeyE' || e.code === 'KeyQ') actions.querySelectorAll('button:not([data-door])')[e.code === 'KeyQ' ? 1 : 0]?.click();
       else if (!dispatching()) {
         message.textContent = combat(fight, p, e.code, solid, state.fragments.includes(1), posture.eyeHeightM + jump.yM) ?? '';
         if (fight.shot === 6) audio.play('shot');
@@ -842,7 +971,9 @@ export async function openWalk(canvas, data, report, host) {
       return;
     }
     if (e.code === 'KeyE') {
-      if (!e.repeat && actions.childElementCount === 1) actions.firstChild.click();
+      const choices=actions.querySelectorAll('button:not([data-door])');
+      if (!e.repeat && choices.length===1) choices[0].click();
+      else if (!e.repeat && !choices.length) actions.querySelector('[data-door]')?.click();
       return;
     }
     if (e.code === 'KeyC' && !e.repeat && !driving()) {
@@ -872,6 +1003,8 @@ export async function openWalk(canvas, data, report, host) {
   };
   canvas.onkeyup = (e) => keys.delete(e.code);
   function stop() {
+    heldFire = false;
+    command = 0;
     keys.clear();
     p.ads = false;
     speed = 0;
@@ -886,12 +1019,17 @@ export async function openWalk(canvas, data, report, host) {
   };
   // Mouse events report each button change even while another button is down.
   canvas.onmousedown = (e) => {
-    if (e.button === 2 && active() && !paused && !dispatching() && !driving()) p.ads = true;
+    if (!armed()) return;
+    if (e.button === 0) { heldFire=true; command=4; }
+    if (e.button === 2) p.ads = true;
+    dirty=true;
   };
   canvas.onmouseup = (e) => {
-    if (e.button === 2) p.ads = false;
+    if (e.button === 0) heldFire=false;
+    if (e.button === 2) {p.ads = false; dirty=true;}
   };
   canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = () => {
+    heldFire=false;
     p.ads = false;
   };
   canvas.onpointermove = (e) => {
@@ -1004,21 +1142,33 @@ export async function openWalk(canvas, data, report, host) {
             }
             continue;
           }
+          fieldStep();
+          if (driving()) {
+            fight.ticks++;
+            if (fight.cooldown) fight.cooldown--;
+            if (fight.shot) fight.shot--;
+          }
           const environment = exposureAt(world, p, renderTicks / 60, posture.eyeHeightM + jump.yM,
             fight.smoke > 0 ? stops[4] : null, false);
           const footfall = p.speed > 0 && fight.ticks % 30 === 0;
           const radius = updateLev(audio, fight.ticks, {
             ...environment, speed: p.speed, crouched, exhausted: stamina.exhausted, hurt: fight.hurt,
-            hush: footfall ? JSON.parse(host.room().view()).hush : 0,
+            hush: fieldState.hush,
           });
           if (footfall && radius) sound(fight, p, radius, solid);
-          tick(fight, { ...p, crouched }, world, solid, state.travel.opening.step);
+          if (!driving()) tick(fight, { ...p, crouched }, world, solid, state.travel.opening.step, true);
           if (fight.walkers.some((w) => w.windup === 48)) audio.play('growl');
           if (fight.hurt === 42) audio.play('grit');
           const opening = state.travel.opening;
           follow(fight, opening.step, p, stops[8], world, solid);
           advancePeople(fight, castPositions(fight, opening, ladder), (a,b) => clear(a,b,solid));
         } else {
+          if (campaign) {
+            fieldStep();
+            fight.ticks++;
+            if (fight.shot) fight.shot--;
+            if (fight.cooldown) fight.cooldown--;
+          }
           audio.updateExposure(exposureAt(world, p, renderTicks / 60,
             posture.eyeHeightM + jump.yM, null, driving()));
         }
@@ -1053,8 +1203,9 @@ export async function openWalk(canvas, data, report, host) {
         }
       }
       if (dirty) {
-        if (campaign && !active()) state = read();
-        el('field').hidden = !active();
+        if (campaign && (!active() || driving())) state = read();
+        el('field').hidden = !campaign || driving();
+        if (!active()) { el('readout').textContent=''; el('caption').textContent=''; }
         el('walk-map').hidden = dispatching();
         const near = nearest(world.sites);
         const x = p.x - near.x,
@@ -1064,7 +1215,7 @@ export async function openWalk(canvas, data, report, host) {
           ? near.y + near.floor
           : driving()
             ? world.roadHeight(p.x, p.z)
-            : world.ground(p.x, p.z);
+            : world.neighborhood.floorAt(p.x,p.z) ?? world.ground(p.x, p.z);
         if (near === deni && inside) {
           if (p.upstairs) ground = near.y + 3.05;
           else if (p.stairs && Math.abs(x - 2.15) < 0.59 && z >= -1.35 && z <= 2.7)
@@ -1076,10 +1227,10 @@ export async function openWalk(canvas, data, report, host) {
           p,
           lastHeight,
           campaign ? state : { ...state, travel: { ...state.travel, occupied: null } },
-          active() ? fight : null,
+          campaign && !driving() ? fight : null,
           intro,
           renderTicks / 60,
-          active() ? getLastCombatEffect(fight) : null,
+          campaign && !driving() ? getLastCombatEffect(fight) : null,
         );
         el('walk-status').hidden = dispatching();
         el('walk-status').textContent = [
@@ -1089,6 +1240,11 @@ export async function openWalk(canvas, data, report, host) {
           Math.round(ground) + ' m ASL',
           Math.round(((((p.yaw * 180) / Math.PI) % 360) + 360) % 360) + '°',
           inside && near.detail,
+          campaign && !driving() && distance(nearest(state.travel.parked))<=3.5 && 'G · Key / drive',
+          campaign && !driving() && !active() && (fight.reload?'Reloading':fight.rounds+' / '+fight.reserve),
+          campaign && !driving() && state.fragments.length > 0 && fieldState &&
+            'Charge '+fight.charge+' · '+['V Knock','H Hush','B Recoil'].filter((_,i)=>state.fragments.length>=[1,2,4][i])
+              .map((name,i)=>name+(fieldState.wait[i]?' '+Math.ceil(fieldState.wait[i]/60)+'s':'')).join(' · '),
         ]
           .filter(Boolean)
           .join(' · ');
@@ -1099,7 +1255,7 @@ export async function openWalk(canvas, data, report, host) {
         // Weather animates while idle without reporting a movement or advancing gameplay.
         lastDraw = renderTicks;
         const view = campaign ? state : { ...state, travel: { ...state.travel, occupied: null } };
-        draw(p, lastHeight, view, null, intro, renderTicks / 60);
+        draw(p,lastHeight,view,campaign && !driving()?fight:null,intro,renderTicks/60,getLastCombatEffect(fight));
       }
     }
     audio.voice(active() && !paused && !host.paused() && !fight.hurt && fight.hp > 0 ? fight.cues?.[0] : null);

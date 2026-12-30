@@ -1,3 +1,4 @@
+import { populateCampaign } from './neighborhood.js';
 import { districtCast } from './district-cast.js';
 import { inspectFitting, fittings } from './weapon-fittings.js';
 export { fittings };
@@ -243,7 +244,8 @@ export async function renderer(canvas, world) {
   const gl = canvas.getContext('webgl2', { antialias: false });
   if (!gl) throw Error('WebGL 2 unavailable');
   const info = gl.getExtension('WEBGL_debug_renderer_info');
-  const low = info && /swiftshader|llvmpipe/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
+  const low = !new URLSearchParams(location.search).has('high') ||
+    (info && /swiftshader|llvmpipe/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)));
   if (low) {
     canvas.width = 720;
     canvas.height = 360;
@@ -344,14 +346,35 @@ export async function renderer(canvas, world) {
     model.userData.damageSite = s.id;
     buildings.push(model);
   }
-  const groves = world.trees.map((t) => {
+  populateCampaign(T,scene,world);
+  const panelMaterial = new T.MeshLambertMaterial({color:0x65412a});
+  const panelGeometry = new T.BoxGeometry(1,2.18,0.12);
+  const panels = new Map();
+  function updateDoors() {
+    for (const d of world.doors) {
+      if (d.open) {
+        panels.get(d)?.removeFromParent();
+        continue;
+      }
+      if (!panels.has(d)) {
+        const panel = new T.Mesh(panelGeometry,panelMaterial);
+        panel.scale.x=d.width;
+        panel.position.set(d.x,d.floor+1.09,-d.z);
+        panel.castShadow=true;
+        panels.set(d,panel);
+      }
+      const mesh = panels.get(d);
+      if (!mesh.parent) scene.add(mesh);
+    }
+  }
+  function makeTree(t) {
     const model = art[t.type].clone();
     model.position.set(t.x, t.y - (t.type === 'rocks' ? 1.1 : 0.1), -t.z);
     model.scale.setScalar(t.size);
     model.rotation.y = t.angle;
     return model;
-  });
-  const liveTrees = new Set();
+  }
+  const liveTrees = new Map();
   const cars = [art.hatchback, art.van, art.pickup].map(centerVehicle);
   const roll = cars.map(bindWheels);
   scene.add(...cars);
@@ -387,7 +410,9 @@ export async function renderer(canvas, world) {
   const weaponCamera = new T.PerspectiveCamera(58, camera.aspect, 0.025, 3);
   const key = new T.DirectionalLight(0xffecd2, 2.1);
   key.position.set(-1, 3, -2);
-  weaponScene.add(gun, key, new T.HemisphereLight(0xe7f2ff, 0xb1b1ab, 1.8));
+  const fill = new T.DirectionalLight(0xc7e1ff,1.8);
+  fill.position.set(2,1,2);
+  weaponScene.add(gun, fill, key, new T.HemisphereLight(0xe7f2ff, 0xb1b1ab, 1.8));
   const actors = [];
   const updateStage = stage(scene, world, art, clips, actors);
   const sky = lighting(scene, camera, world, low);
@@ -451,7 +476,8 @@ export async function renderer(canvas, world) {
   let lastMuzzle;
   return (p, height, state, encounter, intro, seconds = 0, combatEffect = null) => {
     if (encounter) streamWeapon();
-    if (encounter && !state.travel.opening.dispatch_seen) return dispatch(renderer, intro);
+    const opening = [1,2].includes(state.mission);
+    if (opening && encounter && !state.travel.opening.dispatch_seen) return dispatch(renderer, intro);
     updateStage(p, encounter, state.travel.opening);
     const { occupied, parked } = state.travel;
     updateTerrain(p);
@@ -463,15 +489,21 @@ export async function renderer(canvas, world) {
     p02.update(p, height, state, viewTick);
     for (const model of buildings)
       model.visible = Math.hypot(model.position.x - p.x, -model.position.z - p.z) < (low ? 130 : 360);
-    for (let i = 0; i < groves.length; i++) {
-      const t = world.trees[i],
-        mesh = groves[i];
-      const visible = Math.hypot(t.x - p.x, t.z - p.z) < (low ? 45 : 135);
-      if (visible && !liveTrees.has(i)) {
-        scene.add(mesh);
-        liveTrees.add(i);
+    updateDoors();
+    for (let i = 0; i < world.trees.length; i++) {
+      const t = world.trees[i];
+      const dx=t.x-p.x, dz=t.z-p.z;
+      const radius = (low ? 65 : 135) + (liveTrees.has(i) ? 8 : 0);
+      if (dx*dx+dz*dz < radius*radius) {
+        if (!liveTrees.has(i)) {
+          const tree=makeTree(t);
+          liveTrees.set(i,tree);
+          scene.add(tree);
+        }
+      } else if (liveTrees.has(i)) {
+        scene.remove(liveTrees.get(i));
+        liveTrees.delete(i);
       }
-      if (!visible && liveTrees.delete(i)) scene.remove(mesh);
     }
     cars.forEach((car, i) => {
       const v = parked[i];
@@ -481,7 +513,7 @@ export async function renderer(canvas, world) {
       roll[i](state.vehicles[i].km);
     });
     pieces.forEach(
-      (m, i) => (m.visible = !(encounter && i === 0) && !state.fragments.includes(world.fragments[i].index)),
+      (m, i) => (m.visible = !(opening && encounter && i === 0) && !state.fragments.includes(world.fragments[i].index)),
     );
     const back = occupied === null ? 0 : 6.8;
     const adsTarget = back === 0 && encounter && p.ads ? 1 : 0;
@@ -509,11 +541,11 @@ export async function renderer(canvas, world) {
     const muzzle = combatEffect?.lastMuzzle;
     const fired = muzzle && muzzle !== lastMuzzle;
     if (muzzle) lastMuzzle = muzzle;
-    if (fired && !combatEffect.lastImpact) fx.fire(seconds);
+    if (fired) fx.fire(seconds);
     fx.update(weather);
     reflections(weather.day);
     drawWorld(weather);
-    const showing = inspection(encounter ? null : p.local?.inspection, viewTick);
+    const showing = inspection(opening && encounter ? null : p.local?.inspection, viewTick);
     gun.visible = support.visible = !showing;
     if (showing) {
       renderer.autoClear = false;
@@ -521,7 +553,7 @@ export async function renderer(canvas, world) {
       renderer.render(weaponScene, weaponCamera);
       renderer.autoClear = true;
     }
-    if (encounter && state.travel.opening.step > 0) {
+    if (encounter && !showing) {
       // Advance skipped simulation steps before applying a newly observed shot.
       for (let i = 1; i < Math.min(elapsedTicks, 60); i++) {
         recoilRig.tick();

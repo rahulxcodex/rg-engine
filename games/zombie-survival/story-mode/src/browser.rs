@@ -14,6 +14,11 @@ fn parse_district(code: &str) -> Option<DistrictId> {
 pub struct Clinic(Room, crate::save::CampaignSaveData);
 #[wasm_bindgen]
 impl Clinic {
+    pub fn field_tick(&mut self, observations: &str) -> Result<String, JsValue> {
+        let input = serde_json::from_str(observations)
+            .map_err(|_| JsValue::from_str("Invalid field observation"))?;
+        Ok(self.0.field_step(input))
+    }
     pub fn new_story() -> Self {
         Self(Room::new(1), Default::default())
     }
