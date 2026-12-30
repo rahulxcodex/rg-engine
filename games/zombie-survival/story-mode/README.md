@@ -2,6 +2,8 @@
 
 Launch KarstValley.exe or open the local server at `/` to start the campaign. The developer-only `/?practice` route isolates clinic tests. Follow the gold marker from West Road through the clinic to the helipad, then follow Deni’s line to the cottages. The journal switches to M03 after the local loop is isolated. See the [opening quality checklist](audits/opening.md) for tested paths and remaining production work.
 
+Press **N** with the game view focused to switch between the local map and all twelve districts of Karst Valley. North is up. The turquoise arrow shows your heading and the gold ring marks your objective. The overview stays live while you move. Opening it does not pause combat or unlock story objectives.
+
 Walk with WASD, turn with the arrow keys or drag, and hold Shift to run. E uses the primary interaction and Q uses the alternate. Click in the field or press F to fire. R reloads, Y cycles equipped weapons and Space shoves. X selects a carried throwable and Z throws it. See the [interaction audit](audits/field-interactions.md) for controls and limitations. Once discovered, V activates Knock, H activates Hush and B activates Recoil. T toggles a nearby door or yard gate and G takes a key or starts a supported vehicle. P pauses and M mutes the opening. Select **Restore journey** to resume an existing story slot. Beat transitions save automatically. The clinic practice slot remains separate.
 
 Choose **West Road · Survival** to pause the campaign and play Deadzone’s five waves on its original clinic and helipad map. Press Escape to release the mouse. **Return to Second Bell** ends that run and resumes the same campaign. Survival loadouts, pickups, scores and wave progression stay separate from the story save. The game loads the survival bundle only when you open it.
@@ -12,7 +14,9 @@ Low graphics are the default. Request higher detail with `/?high` on supported h
 
 ## Build and verification
 
-After the browser build, run `node qa/field-wasm.mjs` for campaign inventory and entrance checks. From this directory, `bash ../free-roam/package-win.sh` rebuilds and packages the campaign for Windows x64. It replaces the previous KarstValley output and ZIP in free-roam.
+After the browser build, run `node qa/story-map-audit.mjs` to check site coordinates, routes and terrain seams. Run `node qa/walk-valley.mjs` to walk from West Road to within 18 m of every landmark, outpost and home and visit all 768 streaming sectors in one continuous trip. This checks on-foot movement with the campaign geometry, neighborhood collisions and WebAssembly travel limits. It does not simulate fights, check interiors or prove every road is drivable.
+
+Run `node qa/field-wasm.mjs` for campaign inventory and entrance checks. From this directory, `bash ../free-roam/package-win.sh` rebuilds and packages the campaign for Windows x64. It replaces the previous KarstValley output and ZIP in free-roam.
 
 Run `cargo test --locked -p rg-abilities -p second-bell` at the workspace root. The room tests use the same 60 Hz host as the browser. Each call to `tick` consumes one post-motion input and publishes committed events. Frame rate and audio output have no simulation authority.
 

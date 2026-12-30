@@ -378,9 +378,65 @@ export function roomHeight(site, actor) {
   return base;
 }
 
+// North-up valley overview. Follow world coordinates even across district seams.
+function drawAtlas(canvas, world, player, target) {
+  const ctx = canvas.getContext('2d');
+  const scale = canvas.width / world.width;
+  const x = east => east * scale;
+  const y = north => canvas.height - north * scale;
+  ctx.fillStyle = '#0c181bf5';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.strokeStyle = '#526866';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (const lane of world.lanes) {
+    ctx.moveTo(x(lane.x), y(lane.z));
+    ctx.lineTo(x(lane.x + lane.dx), y(lane.z + lane.dz));
+  }
+  ctx.stroke();
+  ctx.font = 'bold 17px system-ui';
+  for (const {id, name, bounds_m: [west, south, east, north]} of world.layout.districts) {
+    ctx.strokeStyle = '#879689';
+    ctx.strokeRect(x(west), y(north), x(east-west), x(north-south));
+    ctx.fillStyle = '#e1dbc2';
+    ctx.fillText(id + '  ' + name, x(west)+9, y(north)+22, x(east-west)-18);
+  }
+  ctx.font = 'bold 13px system-ui';
+  for (const site of world.sites) {
+    if (site.kind !== 'anchor') continue;
+    ctx.fillStyle = '#bbd2c8';
+    ctx.fillRect(x(site.x)-3, y(site.z)-3, 6, 6);
+    const offset = site.id === 'I1' ? -26 : 6;
+    ctx.fillText(site.id, x(site.x)+offset, y(site.z)+4);
+  }
+  if (target) {
+    ctx.strokeStyle = '#ffd783';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(x(target.x), y(target.z), 12, 0, Math.PI*2);
+    ctx.stroke();
+  }
+  ctx.save();
+  ctx.translate(x(player.x), y(player.z));
+  ctx.rotate(player.yaw);
+  ctx.fillStyle = '#62fff1';
+  ctx.strokeStyle = '#091517';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0,-11);
+  ctx.lineTo(8,8);
+  ctx.lineTo(0,5);
+  ctx.lineTo(-8,8);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
 // North-up local road map. Show nearby fragments only inside the atlas hint radius.
 function drawMap(canvas, world, p, state, target, fight) {
   const ctx = canvas.getContext('2d');
+  if (canvas.dataset.overview) return drawAtlas(canvas, world, p, target);
   const zoom = state.travel.occupied === null ? 1.2 : 0.62;
   const x = (q) => 90 + (q.x - p.x) * zoom,
     y = (q) => 90 - (q.z - p.z) * zoom;
@@ -1013,6 +1069,17 @@ export async function openWalk(canvas, data, report, host) {
   canvas.onkeydown = (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     e.stopPropagation();
+    if (e.code === 'KeyN' && !e.repeat && !dispatching()) {
+      const map = el('walk-map');
+      const overview = !map.dataset.overview;
+      map.dataset.overview = overview ? 'yes' : '';
+      map.width = overview ? 800 : 180;
+      map.height = overview ? 600 : 180;
+      map.style.width = overview ? 'min(60%, 720px)' : 'min(26%, 160px)';
+      map.setAttribute('aria-label', overview ? 'Karst Valley districts A to L' : 'North-up road map');
+      dirty = true;
+      return;
+    }
     if (campaign && e.code==='KeyG' && !e.repeat && !paused && !host.paused() && !dispatching() && fight.hp>0) {
       if (driving() && Math.abs(speed)>0.05) return;
       const cars=state.travel.parked;
