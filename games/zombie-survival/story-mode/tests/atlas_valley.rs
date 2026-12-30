@@ -33,51 +33,206 @@ use second_bell::valley_bridge::{
 };
 use std::collections::BTreeSet;
 
-fn parse_simple_csv_ids(path: &str) -> Vec<String> {
+fn parse_csv_rows(path: &str) -> Vec<Vec<String>> {
     let text = std::fs::read_to_string(path).unwrap_or_else(|e| panic!("read {path}: {e}"));
-    text.lines()
-        .skip(1)
-        .filter(|l| !l.trim().is_empty())
-        .map(|l| {
-            let first = l.split(',').next().unwrap_or("");
-            first.trim().trim_matches('"').to_string()
-        })
-        .collect()
+    let mut rows = Vec::new();
+    let mut row = Vec::new();
+    let mut field = String::new();
+    let mut in_quotes = false;
+    let mut chars = text.chars().peekable();
+    while let Some(c) = chars.next() {
+        match c {
+            '"' if in_quotes => {
+                if chars.peek() == Some(&'"') {
+                    chars.next();
+                    field.push('"');
+                } else {
+                    in_quotes = false;
+                }
+            }
+            '"' => in_quotes = true,
+            ',' if !in_quotes => {
+                row.push(std::mem::take(&mut field));
+            }
+            '\n' if !in_quotes => {
+                row.push(std::mem::take(&mut field));
+                if row.iter().any(|s| !s.trim().is_empty()) {
+                    rows.push(std::mem::take(&mut row));
+                } else {
+                    row.clear();
+                }
+            }
+            '\r' if !in_quotes => {
+                if chars.peek() == Some(&'\n') {
+                    chars.next();
+                }
+                row.push(std::mem::take(&mut field));
+                if row.iter().any(|s| !s.trim().is_empty()) {
+                    rows.push(std::mem::take(&mut row));
+                } else {
+                    row.clear();
+                }
+            }
+            _ => field.push(c),
+        }
+    }
+    if !field.is_empty() || !row.is_empty() {
+        row.push(field);
+        if row.iter().any(|s| !s.trim().is_empty()) {
+            rows.push(row);
+        }
+    }
+    rows
+}
+
+fn parse_offset(text: &str) -> (f64, second_bell::valley::CompassDir) {
+    use second_bell::valley::CompassDir::*;
+    let parts: Vec<&str> = text.split_whitespace().collect();
+    assert_eq!(parts.len(), 3, "expected '<m> m <dir>', got '{text}'");
+    assert_eq!(parts[1], "m");
+    let meters: f64 = parts[0].parse().expect("offset meters");
+    let dir = match parts[2] {
+        "north" => North,
+        "northeast" => NorthEast,
+        "east" => East,
+        "southeast" => SouthEast,
+        "south" => South,
+        "southwest" => SouthWest,
+        "west" => West,
+        "northwest" => NorthWest,
+        other => panic!("unexpected offset direction '{other}'"),
+    };
+    (meters, dir)
 }
 
 #[test]
 fn atlas_csv_crosscheck_districts_landmarks_and_homes() {
-    let csv_districts = parse_simple_csv_ids("plan/master/Districts.csv");
-    assert_eq!(csv_districts.len(), 12);
+    use second_bell::valley::homes::HouseholdArchetype;
+    use std::collections::BTreeMap;
+
+    // Districts.csv mapped: District, Name, Refuge.
+    // Unmapped prose columns: Landform and palette, Blockout and sight lines, Change and local risk.
+    let d_rows = parse_csv_rows("plan/master/Districts.csv");
+    assert_eq!(
+        d_rows[0],
+        vec![
+            "District",
+            "Name",
+            "Refuge",
+            "Landform and palette",
+            "Blockout and sight lines",
+            "Change and local risk"
+        ]
+    );
+    let d_body = &d_rows[1..];
+    assert_eq!(d_body.len(), 12);
     assert_eq!(DISTRICTS.len(), 12);
-    for (spec, code) in DISTRICTS.iter().zip(csv_districts.iter()) {
-        assert_eq!(spec.id.code(), code.as_str());
+    let mut seen_d = BTreeSet::new();
+    let d_map: BTreeMap<_, _> = DISTRICTS.iter().map(|d| (d.id.code(), d)).collect();
+    for row in d_body {
+        let code = row[0].as_str();
+        assert!(seen_d.insert(code), "duplicate district {code}");
+        let spec = d_map
+            .get(code)
+            .unwrap_or_else(|| panic!("missing district {code}"));
+        assert_eq!(spec.name, row[1], "district {code} name");
+        let refuge = format!("{}{}", spec.refuge.district.code(), spec.refuge.number);
+        assert_eq!(refuge, row[2], "district {code} refuge");
     }
+    assert_eq!(seen_d.len(), d_map.len(), "extra districts in code");
 
-    let csv_locations = parse_simple_csv_ids("plan/master/Locations.csv");
-    assert_eq!(csv_locations.len(), 48);
+    // Locations.csv mapped: ID, East km, North km, Entry and alternate, Signature interaction, Find.
+    // Unmapped column: Landmark (display name stored in p7_source identifier format).
+    let l_rows = parse_csv_rows("plan/master/Locations.csv");
+    assert_eq!(
+        l_rows[0],
+        vec![
+            "ID",
+            "Landmark",
+            "East km",
+            "North km",
+            "Entry and alternate",
+            "Signature interaction",
+            "Find"
+        ]
+    );
+    let l_body = &l_rows[1..];
+    assert_eq!(l_body.len(), 48);
     assert_eq!(LANDMARKS.len(), 48);
-    let lm_ids: BTreeSet<String> = LANDMARKS
+    let mut seen_l = BTreeSet::new();
+    let l_map: BTreeMap<String, _> = LANDMARKS
         .iter()
-        .map(|lm| format!("{}{}", lm.id.district.code(), lm.id.number))
+        .map(|lm| (format!("{}{}", lm.id.district.code(), lm.id.number), lm))
         .collect();
-    for id in &csv_locations {
-        assert!(
-            lm_ids.contains(id),
-            "missing landmark {id} from Locations.csv"
-        );
+    for row in l_body {
+        let id = row[0].as_str();
+        assert!(seen_l.insert(id), "duplicate landmark {id}");
+        let lm = l_map
+            .get(id)
+            .unwrap_or_else(|| panic!("missing landmark {id}"));
+        let east: f64 = row[2].parse().expect("east km");
+        let north: f64 = row[3].parse().expect("north km");
+        assert!((lm.coord.east - east).abs() < 1e-6, "landmark {id} east");
+        assert!((lm.coord.north - north).abs() < 1e-6, "landmark {id} north");
+        assert_eq!(lm.access, row[4], "landmark {id} access");
+        assert_eq!(lm.action, row[5], "landmark {id} action");
+        assert_eq!(lm.find, row[6], "landmark {id} find");
     }
+    assert_eq!(seen_l.len(), l_map.len(), "extra landmarks in code");
 
-    let csv_homes = parse_simple_csv_ids("plan/master/Homes.csv");
-    assert_eq!(csv_homes.len(), 72);
+    // Homes.csv mapped: Home, Near, Household, Evidence of life, Interaction and consequence,
+    // Floor plan, Condition, Place in relation to anchor entrance. (All 8 columns mapped.)
+    let h_rows = parse_csv_rows("plan/master/Homes.csv");
+    assert_eq!(
+        h_rows[0],
+        vec![
+            "Home",
+            "Near",
+            "Household",
+            "Evidence of life",
+            "Interaction and consequence",
+            "Floor plan",
+            "Condition",
+            "Place in relation to anchor entrance"
+        ]
+    );
+    let h_body = &h_rows[1..];
+    assert_eq!(h_body.len(), 72);
     assert_eq!(HOMES.len(), 72);
-    let home_ids: BTreeSet<&str> = HOMES.iter().map(|h| h.id).collect();
-    for id in &csv_homes {
-        assert!(
-            home_ids.contains(id.as_str()),
-            "missing home {id} from Homes.csv"
-        );
+    let mut seen_h = BTreeSet::new();
+    let h_map: BTreeMap<_, _> = HOMES.iter().map(|h| (h.id, h)).collect();
+    for row in h_body {
+        let id = row[0].as_str();
+        assert!(seen_h.insert(id), "duplicate home {id}");
+        let h = h_map.get(id).unwrap_or_else(|| panic!("missing home {id}"));
+        let near = format!("{}{}", h.near.district.code(), h.near.number);
+        assert_eq!(near, row[1], "home {id} near");
+        assert_eq!(h.household, row[2], "home {id} household");
+        assert_eq!(h.evidence, row[3], "home {id} evidence");
+        assert_eq!(h.interaction, row[4], "home {id} interaction");
+        let arch = match row[5].as_str() {
+            "Two-up cottage" => HouseholdArchetype::TwoUpCottage,
+            "Rail lodging" => HouseholdArchetype::RailLodging,
+            "Flood house" => HouseholdArchetype::FloodHouse,
+            "Walk-up" => HouseholdArchetype::WalkUpFlat,
+            "Quarry terrace" => HouseholdArchetype::QuarryTerrace,
+            "Keeper cabin" => HouseholdArchetype::KeeperCabin,
+            other => panic!("home {id} unexpected floor plan '{other}'"),
+        };
+        assert_eq!(h.archetype, arch, "home {id} archetype");
+        let cond = match row[6].as_str() {
+            "Authored" => HomeCondition::Authored,
+            "Adapted" => HomeCondition::Adapted,
+            "Damaged" => HomeCondition::Damaged,
+            other => panic!("home {id} unexpected condition '{other}'"),
+        };
+        assert_eq!(h.condition, cond, "home {id} condition");
+        let (offset_m, offset_dir) = parse_offset(&row[7]);
+        assert!((h.offset_m - offset_m).abs() < 1e-6, "home {id} offset_m");
+        assert_eq!(h.offset_dir, offset_dir, "home {id} offset_dir");
     }
+    assert_eq!(seen_h.len(), h_map.len(), "extra homes in code");
+    assert_eq!(OUTPOSTS.len(), 12);
 }
 
 #[test]

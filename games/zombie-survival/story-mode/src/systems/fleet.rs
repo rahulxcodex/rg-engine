@@ -473,6 +473,38 @@ impl VehicleState {
         true
     }
 
+    /// Toggles the driver door open/closed.
+    pub fn toggle_door(&mut self) -> bool {
+        self.door_open = !self.door_open;
+        self.door_open
+    }
+
+    /// Toggles the engine hood open/closed.
+    pub fn toggle_hood(&mut self) -> bool {
+        self.hood_open = !self.hood_open;
+        self.hood_open
+    }
+
+    /// Toggles hazard flashers (requires battery in car).
+    pub fn toggle_hazards(&mut self) -> bool {
+        if self.battery != BatteryLocation::InCar {
+            self.hazards_on = false;
+            return false;
+        }
+        self.hazards_on = !self.hazards_on;
+        self.hazards_on
+    }
+
+    /// Toggles windshield wipers (requires battery in car).
+    pub fn toggle_wipers(&mut self) -> bool {
+        if self.battery != BatteryLocation::InCar {
+            self.wipers_on = false;
+            return false;
+        }
+        self.wipers_on = !self.wipers_on;
+        self.wipers_on
+    }
+
     /// Attempts to start the engine, returning a specific failure reason if unable.
     pub fn try_start(&self) -> Result<(), StartFailure> {
         if !self.has_key {

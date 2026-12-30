@@ -595,3 +595,242 @@ fn release_walk_four_points() {
     assert_eq!(round_trip.fleet.vehicles.len(), 3);
     assert_eq!(round_trip.fragments.facets_earned, MAX_FACETS);
 }
+
+#[test]
+fn certificate_all_eight_combinations_and_duplicate_rules() {
+    use second_bell::registry::{
+        CampaignFlags, Certificate, FavorFaction, SideOutcome, SideStoryId,
+    };
+    for mask in 0u8..8 {
+        let mut flags = CampaignFlags::default();
+        let has_line = mask & 1 != 0;
+        let has_brake = mask & 2 != 0;
+        let has_witness = mask & 4 != 0;
+        if has_line {
+            assert!(flags.record_side_outcome(SideStoryId::new(9).unwrap(), SideOutcome::ChoiceA));
+        }
+        if has_brake {
+            assert!(flags.record_side_outcome(SideStoryId::new(5).unwrap(), SideOutcome::ChoiceA));
+        }
+        if has_witness {
+            assert!(flags.record_side_outcome(SideStoryId::new(8).unwrap(), SideOutcome::ChoiceA));
+        }
+        // Favor never unlocks cable departure.
+        flags.add_favor(FavorFaction::Clinic, 10);
+        flags.add_favor(FavorFaction::Rail, 10);
+        flags.add_favor(FavorFaction::Ridge, 10);
+        flags.add_favor(FavorFaction::Dock, 10);
+        let unlocked = mask == 7;
+        assert_eq!(flags.cable_departure_unlocked(), unlocked, "mask={mask}");
+        let missing = flags.missing_certificates();
+        assert_eq!(missing.contains(&Certificate::Line), !has_line);
+        assert_eq!(missing.contains(&Certificate::Brake), !has_brake);
+        assert_eq!(missing.contains(&Certificate::Witness), !has_witness);
+        if has_line {
+            // Duplicate Choice A awards 10 tickets without adding extra certificates.
+            assert!(flags.record_side_outcome(SideStoryId::new(19).unwrap(), SideOutcome::ChoiceA));
+            assert_eq!(
+                flags.duplicate_cert_tickets,
+                CampaignFlags::DUPLICATE_CERT_TICKETS
+            );
+            assert_eq!(
+                flags.certificates.len(),
+                usize::from(has_line) + usize::from(has_brake) + usize::from(has_witness)
+            );
+        }
+    }
+}
+
+#[test]
+fn horn_battery_gate_wildlife_persistence_and_terrain_continuity() {
+    use second_bell::Goal;
+    use second_bell::valley::KmCoord;
+
+    // Horn with battery disconnected must produce FlatClick and NO walker Investigate stimulus.
+    let mut room = Room::new(1);
+    assert!(room.valley.west_road_car.move_battery_to_pa());
+    assert_eq!(
+        room.valley.west_road_car.press_horn(),
+        HornOutcome::FlatClick
+    );
+    let _ = room.tick(Frame {
+        horn: true,
+        ..Default::default()
+    });
+    let now = room.actor().now();
+    assert!(
+        room.world
+            .walkers
+            .iter()
+            .all(|w| !matches!(w.goal(now), Goal::Investigate(_))),
+        "FlatClick must not alert walkers"
+    );
+    // Refit battery: horn sounds once and alerts walkers.
+    room.valley.west_road_car.install_battery_in_car();
+    assert!(matches!(
+        room.valley.west_road_car.press_horn(),
+        HornOutcome::Sounded { radius_m: 80 }
+    ));
+    let _ = room.tick(Frame {
+        horn: true,
+        ..Default::default()
+    });
+    let now = room.actor().now();
+    assert!(
+        room.world
+            .walkers
+            .iter()
+            .any(|w| matches!(w.goal(now), Goal::Investigate(_))),
+        "connected horn must alert walkers"
+    );
+
+    // B3: both may_spawn branches, midpoint terrain continuity, authored steep link, wildlife persist.
+    let mut ws = WildlifeState::default();
+    assert!(ws.may_spawn(false));
+    assert!(!ws.may_spawn(true));
+    let a1 = landmark(AnchorId::new(DistrictId::A, 1)).expect("A1");
+    let a3 = landmark(AnchorId::new(DistrictId::A, 3)).expect("A3");
+    let mid = KmCoord {
+        east: (a1.coord.east + a3.coord.east) * 0.5,
+        north: (a1.coord.north + a3.coord.north) * 0.5,
+    };
+    let elev_mid = elevation_at(mid);
+    assert!(elev_mid.is_finite() && (150.0..=230.0).contains(&elev_mid));
+    assert!(
+        cross_district_grade_reports()
+            .iter()
+            .any(|r| r.needs_viaduct_or_switchback),
+        "at least one authored cross-district link must require viaduct/switchback"
+    );
+    ws.dog_heard_at_e3 = true;
+    ws.m35_started = true;
+    ws.react_to_skiff(true);
+    let mut v = ValleyWorldState::new();
+    v.wildlife = ws;
+    v.water_weather.trigger_spill_release();
+    let rt = ValleyWorldState::from_bytes(&v.to_bytes().expect("ser")).expect("de");
+    assert!(rt.wildlife.dog_heard_at_e3);
+    assert!(rt.wildlife.m35_started);
+    assert!(rt.wildlife.trout_darting);
+    assert_eq!(rt.water_weather.spill_stage, SpillStage::Released);
+}
+
+#[test]
+fn fleet_toggles_failures_and_fragment_reload_per_grant() {
+    // B4: toggle helpers + all 5 StartFailure variants + 17 fleet assignments without dup save vehicles.
+    assert_eq!(
+        FLEET_ASSIGNMENTS
+            .iter()
+            .filter(|a| a.notes.contains("Four") || a.notes.contains("four"))
+            .count(),
+        1
+    );
+    assert_eq!(FleetRegistry::with_drivables().vehicles.len(), 3);
+    let mut v = VehicleState::from_kind(DrivableKind::Hatchback);
+    assert!(v.toggle_door());
+    assert!(!v.toggle_door());
+    assert!(v.toggle_hood());
+    assert!(!v.toggle_hood());
+    assert!(v.toggle_hazards());
+    assert!(v.toggle_wipers());
+    assert!(v.move_battery_to_pa());
+    assert!(!v.toggle_hazards());
+    assert!(!v.toggle_wipers());
+    assert!(!v.hazards_on && !v.wipers_on);
+
+    assert_eq!(v.try_start(), Err(StartFailure::MissingKey));
+    v.has_key = true;
+    assert_eq!(v.try_start(), Err(StartFailure::DeadBattery));
+    v.install_battery_in_car();
+    v.belt_intact = false;
+    assert_eq!(v.try_start(), Err(StartFailure::MissingBelt));
+    v.belt_intact = true;
+    v.fuel_units = 0.0;
+    assert_eq!(v.try_start(), Err(StartFailure::EmptyTank));
+    v.fuel_units = 10.0;
+    v.engine_heat = 100.0;
+    assert_eq!(v.try_start(), Err(StartFailure::EngineOverheated));
+
+    // B5: reload after every single Room::discover grant R01..=R09 and verify repeat => false.
+    let mut room = Room::new(2);
+    for premature in 2..=9 {
+        assert!(!room.discover(premature));
+    }
+    assert_eq!(room.valley.fragments.facets_earned, 0);
+    for idx in 1..=9u32 {
+        assert!(room.discover(idx), "grant R{idx:02}");
+        assert!(!room.discover(idx), "repeat R{idx:02} rejected");
+        let bytes = room.checkpoint(false).expect("save");
+        room = Room::restore(2, &bytes).expect("restore");
+        assert!(room.valley.fragments.is_empty_recess(idx as u8));
+        assert_eq!(room.valley.fragments.facets_earned, (idx - 1) as u8);
+        assert!(!room.discover(idx), "post-restore repeat R{idx:02}");
+    }
+    assert_eq!(room.valley.fragments.facets_earned, MAX_FACETS);
+}
+
+#[test]
+fn pa_all_48_nodes_eggs_all_12_and_shortline_outcomes() {
+    // B6: trigger, cool, and restore all 48 PA nodes.
+    let mut room = Room::new(3);
+    let keys: Vec<AnchorId> = DISTRICTS
+        .iter()
+        .flat_map(|d| d.walking_loop.into_iter())
+        .collect();
+    assert_eq!(keys.len(), 48);
+    for (i, &src) in keys.iter().enumerate() {
+        let dst = keys[(i + 1) % keys.len()];
+        assert!(room.valley.secrets.trigger_pa(src, dst, 2));
+        assert!(!room.valley.secrets.trigger_pa(src, dst, 2));
+    }
+    let _ = room.tick(Frame::default());
+    let _ = room.tick(Frame::default());
+    let restored = Room::restore(3, &room.checkpoint(false).expect("save")).expect("restore");
+    for (i, &src) in keys.iter().enumerate() {
+        let dst = keys[(i + 1) % keys.len()];
+        let key = SecretsState::anchor_key(src);
+        assert!(!restored.valley.secrets.pa_nodes[&key].needle_warm);
+        assert_eq!(restored.valley.secrets.crowd_destination(src), Some(dst));
+    }
+
+    // Premature next_visit does not flip Tavi boot flag; all 12 eggs reach Solved after required steps.
+    let mut s = SecretsState::default();
+    s.on_next_visit();
+    assert!(!s.tavi_turned_boot_backward);
+    for d in DistrictId::ALL {
+        let need = egg_required_steps(d);
+        for step in 1..need {
+            assert_eq!(s.advance_egg_step(d), ClueState::Untouched, "{d:?} {step}");
+        }
+        assert_eq!(s.advance_egg_step(d), ClueState::Solved, "{d:?} final");
+        assert_eq!(s.advance_egg_step(d), ClueState::Solved, "{d:?} duplicate");
+    }
+    s.on_next_visit();
+    assert!(s.tavi_turned_boot_backward);
+
+    // B7: ShortLine W-E win, N-S win, and incomplete path.
+    let incomplete = ShortLineGame::default();
+    assert_eq!(incomplete.outcome(), None);
+    // W->E: (0,0)[W,S] -> (1,0)[N,E] -> (1,1)[W,S] -> (2,1)[N,E] -> (2,2)[W,N] -> (1,2)[S,E]
+    let we_path = ShortLineGame {
+        board: [
+            [ElbowRot::SW, ElbowRot::NE, ElbowRot::NE],
+            [ElbowRot::NE, ElbowRot::SW, ElbowRot::ES],
+            [ElbowRot::NE, ElbowRot::NE, ElbowRot::WN],
+        ],
+        ..Default::default()
+    };
+    assert!(we_path.has_west_east_path());
+    assert_eq!(we_path.outcome(), Some(ShortLineOutcome::PlayerWestEast));
+    // N->S: (0,0)[N,E] -> (0,1)[W,S] -> (1,1)[N,E] -> (1,2)[W,S] -> (2,2)[N,W] -> (2,1)[E,S]
+    let ns_path = ShortLineGame {
+        board: [
+            [ElbowRot::NE, ElbowRot::SW, ElbowRot::NE],
+            [ElbowRot::NE, ElbowRot::NE, ElbowRot::SW],
+            [ElbowRot::NE, ElbowRot::ES, ElbowRot::WN],
+        ],
+        ..Default::default()
+    };
+    assert!(ns_path.has_north_south_path());
+    assert_eq!(ns_path.outcome(), Some(ShortLineOutcome::BoNorthSouth));
+}

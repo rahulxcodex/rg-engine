@@ -186,10 +186,10 @@ impl Clinic {
             }
             "swap" => f.input.swap = Some(12),
             "horn" => {
-                f.horn = true;
                 cue = match r.valley.west_road_car.press_horn() {
                     systems::fleet::HornOutcome::FlatClick => "Battery disconnected",
-                    _ => {
+                    systems::fleet::HornOutcome::Sounded { .. } => {
+                        f.horn = true;
                         r.valley.wildlife.react_to_horn();
                         "Car horn"
                     }
@@ -299,10 +299,13 @@ impl Clinic {
                     .set_cosmetic_weather(look, v.water_weather.cosmetic_rain);
                 format!("Look set to {look:?} (spill stage unchanged)")
             }
-            "weather_rain" => unreachable!(),
             "water_vent_f3" => {
                 v.water_weather.vent_f3_steam();
                 "F3 steam vented".into()
+            }
+            "water_spill_release" => {
+                v.water_weather.trigger_spill_release();
+                "Spill released (independent of cosmetic weather)".into()
             }
             "water_m11" => {
                 v.water_weather.complete_m11_lock();
@@ -338,6 +341,18 @@ impl Clinic {
             "wild_cup_rhythm" => {
                 let n = v.wildlife.react_to_noise(true);
                 format!("Cup rhythm ignored by crows · {n}/3 airborne")
+            }
+            "wild_settle_crows" => {
+                v.wildlife.settle_crows();
+                "Crows resettled on K2/H1/F4 perches · 0/3 airborne".into()
+            }
+            "wild_e3_bark" => {
+                v.wildlife.dog_heard_at_e3 = true;
+                "Distant bark heard above E3".into()
+            }
+            "wild_m35" => {
+                v.wildlife.m35_started = true;
+                "M35 started · B4 deer pair clears route".into()
             }
             "wild_s15" => {
                 v.wildlife.s15_completed = true;
@@ -416,6 +431,34 @@ impl Clinic {
                 v.west_road_car.open_glovebox();
                 "Glovebox opened · duty card read (address in I3)".into()
             }
+            "car_door" => if v.west_road_car.toggle_door() {
+                "Driver door opened"
+            } else {
+                "Driver door closed"
+            }
+            .into(),
+            "car_hood" => if v.west_road_car.toggle_hood() {
+                "Hood propped open"
+            } else {
+                "Hood closed"
+            }
+            .into(),
+            "car_hazards" => if v.west_road_car.toggle_hazards() {
+                "Hazards ON"
+            } else if v.west_road_car.battery == systems::fleet::BatteryLocation::InCar {
+                "Hazards OFF"
+            } else {
+                "Hazards unavailable · battery disconnected"
+            }
+            .into(),
+            "car_wipers" => if v.west_road_car.toggle_wipers() {
+                "Wipers ON"
+            } else if v.west_road_car.battery == systems::fleet::BatteryLocation::InCar {
+                "Wipers OFF"
+            } else {
+                "Wipers unavailable · battery disconnected"
+            }
+            .into(),
             "car_headlights" => {
                 if v.west_road_car.toggle_headlights() {
                     format!("Headlights ON (charge {:.0}%)", v.west_road_car.charge_pct)
@@ -492,9 +535,14 @@ impl Clinic {
                 let Some(d) = parse_district(arg) else {
                     return "Unknown district".into();
                 };
+                let status = match v.secrets.secret_state(d) {
+                    systems::secrets::ClueState::Untouched => "unsolved",
+                    systems::secrets::ClueState::Solved => "solved",
+                    systems::secrets::ClueState::Collected => "collected",
+                };
                 match systems::secrets::reward_card_for(d) {
                     Some(c) => format!(
-                        "{} ({}x{} cm) · {}",
+                        "{} [{status}] ({}x{} cm) · {}",
                         c.front_title, c.width_cm, c.height_cm, c.inspect_back_note
                     ),
                     None => "No reward card".into(),
@@ -519,6 +567,41 @@ impl Clinic {
                 v.two_taps
                     .submit_round(&target, &[systems::minigames::TapSymbol::Short]);
                 format!("Missed · {}/2 misses", v.two_taps.misses)
+            }
+            "tt_symbol_mode" => {
+                v.two_taps.symbol_mode = !v.two_taps.symbol_mode;
+                if v.two_taps.symbol_mode {
+                    "Two taps symbol mode ON"
+                } else {
+                    "Two taps symbol mode OFF (timing mode)"
+                }
+                .into()
+            }
+            "tt_custom" => {
+                use systems::minigames::TapSymbol;
+                let parsed: Option<Vec<TapSymbol>> = arg
+                    .split(',')
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .map(|tok| match tok.to_ascii_lowercase().as_str() {
+                        "s" | "short" | "." => Some(TapSymbol::Short),
+                        "l" | "long" | "-" => Some(TapSymbol::Long),
+                        _ => None,
+                    })
+                    .collect();
+                let Some(input) = parsed else {
+                    return "Invalid tap sequence (use S/L or short/long separated by commas)"
+                        .into();
+                };
+                if !systems::minigames::TwoTapsGame::is_valid_sequence(&input) {
+                    return "Enter 2 to 5 taps".into();
+                }
+                let target = v.two_taps.current_target().to_vec();
+                if v.two_taps.submit_round(&target, &input) {
+                    v.two_taps.onlooker_reaction().into()
+                } else {
+                    format!("Missed · {}/2 misses", v.two_taps.misses)
+                }
             }
             "tt_replay" => {
                 v.two_taps.replay();
@@ -605,11 +688,56 @@ impl Clinic {
                 })
             })
             .collect();
+        let site_statuses: Vec<_> = [
+            systems::water_weather::WaterSiteId::IFPuddles,
+            systems::water_weather::WaterSiteId::LDelta,
+            systems::water_weather::WaterSiteId::E4Sump,
+            systems::water_weather::WaterSiteId::CLakeAndPool,
+            systems::water_weather::WaterSiteId::DSpillway,
+        ]
+        .into_iter()
+        .map(|site| v.water_weather.site_status(site))
+        .collect();
+        let pa_status: std::collections::BTreeMap<_, _> = v
+            .secrets
+            .pa_nodes
+            .iter()
+            .map(|(k, n)| {
+                (
+                    k.as_str(),
+                    serde_json::json!({
+                        "warm": n.needle_warm,
+                        "cooling_ticks": n.cooling_ticks,
+                        "dest": n.last_crowd_destination.map(|a| format!("{}{}", a.district.code(), a.number)),
+                        "wired_to": n.wired_to.map(|a| format!("{}{}", a.district.code(), a.number)),
+                    }),
+                )
+            })
+            .collect();
+        let secret_states: std::collections::BTreeMap<_, _> = DistrictId::ALL
+            .into_iter()
+            .map(|d| (d.code(), format!("{:?}", v.secrets.secret_state(d))))
+            .collect();
+        let tt_target: Vec<&str> = v
+            .two_taps
+            .current_target()
+            .iter()
+            .map(|t| match t {
+                systems::minigames::TapSymbol::Short => "S",
+                systems::minigames::TapSymbol::Long => "L",
+            })
+            .collect();
         serde_json::json!({
             "terrain": {
                 "datum_m": systems::terrain::DATUM_L2_TIDE_M,
                 "rail_gauge_m": systems::terrain::RAIL_GAUGE_M,
                 "steep_links_needing_viaduct": steep_links,
+                "assets": systems::terrain::TERRAIN_ASSETS.iter().map(|a| a.asset_id).collect::<Vec<_>>(),
+                "grass": {
+                    "bend_near_feet_only": systems::terrain::GRASS_INTERACTION.bend_near_feet_only,
+                    "bend_radius_m": systems::terrain::GRASS_INTERACTION.bend_radius_m,
+                    "disable_distant_response": systems::terrain::GRASS_INTERACTION.disable_distant_response,
+                },
                 "districts": terrain,
             },
             "water": {
@@ -622,6 +750,7 @@ impl Clinic {
                 "c3_pool_drained": v.water_weather.c3_pool_drained,
                 "lake_vela_filled": v.water_weather.lake_vela_filled(),
                 "d_lamps_on": v.water_weather.d_warning_lamps_on,
+                "site_statuses": site_statuses,
             },
             "wildlife": {
                 "dog_stage": format!("{:?}", v.wildlife.rescue_dog_stage()),
@@ -635,6 +764,12 @@ impl Clinic {
                 "count": systems::fleet::FLEET_ASSIGNMENTS.len(),
                 "has_key": v.west_road_car.has_key,
                 "battery": format!("{:?}", v.west_road_car.battery),
+                "door_open": v.west_road_car.door_open,
+                "hood_open": v.west_road_car.hood_open,
+                "headlights_on": v.west_road_car.headlights_on,
+                "hazards_on": v.west_road_car.hazards_on,
+                "wipers_on": v.west_road_car.wipers_on,
+                "flat_tire_side": v.west_road_car.flat_tire_side,
                 "fuel": v.west_road_car.fuel_units,
                 "damage": v.west_road_car.chassis_damage,
                 "heat": v.west_road_car.engine_heat,
@@ -651,6 +786,8 @@ impl Clinic {
             },
             "secrets": {
                 "pa_nodes": v.secrets.pa_nodes.len(),
+                "pa_status": pa_status,
+                "secret_states": secret_states,
                 "i1_warm": v.secrets.pa_nodes.get("I1").is_some_and(|n| n.needle_warm),
                 "i1_cooling_ticks": v.secrets.pa_nodes.get("I1").map_or(0, |n| n.cooling_ticks),
                 "i1_last_crowd_dest": v.secrets.pa_nodes.get("I1").and_then(|n| n.last_crowd_destination).map(|a| format!("{}{}", a.district.code(), a.number)),
@@ -663,6 +800,8 @@ impl Clinic {
                 "two_taps": {
                     "wins": v.two_taps.wins,
                     "misses": v.two_taps.misses,
+                    "symbol_mode": v.two_taps.symbol_mode,
+                    "target": tt_target,
                     "cup_decorated": v.two_taps.cup_decorated,
                     "reaction": v.two_taps.onlooker_reaction(),
                 },

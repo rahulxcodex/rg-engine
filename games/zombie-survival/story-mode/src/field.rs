@@ -148,7 +148,10 @@ mod tests {
     #[test]
     fn field_swap_preserves_separate_magazines() {
         let mut room = Room::new(1);
-        let input = |command| Observation { command, ..Default::default() };
+        let input = |command| Observation {
+            command,
+            ..Default::default()
+        };
         assert_eq!(step(&mut room, input(6))["weapon_id"], "IC12");
         for _ in 0..20 {
             step(&mut room, input(0));
