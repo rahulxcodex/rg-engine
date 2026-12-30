@@ -68,8 +68,8 @@ if sys.argv[1:] == ['--free-roam']:
 
     dest = here.parent / 'free-roam/app'
     dest.mkdir(parents=True, exist_ok=True)
-    tex_limit = int(os.environ.get('KARST_TEX_LIMIT', '1024'))
-    hero_limit = int(os.environ.get('KARST_HERO_TEX_LIMIT', '1536'))
+    tex_limit = int(os.environ.get('KARST_TEX_LIMIT', '512'))
+    hero_limit = int(os.environ.get('KARST_HERO_TEX_LIMIT', '1024'))
     force = os.environ.get('KARST_FORCE_RESTAGE', '0') == '1'
     script_mtime = Path(__file__).stat().st_mtime
 
@@ -94,7 +94,7 @@ if sys.argv[1:] == ['--free-roam']:
             if path.name in sources:
                 raise ValueError(f"Ambiguous export {path.name}")
             sources[path.name] = path
-    hero_prefixes = ('ART09_', 'BLDG_A1_', 'BLDG_A4_', 'BLDG_C1_', 'BLDG_D1_', 'BLDG_L2_', 'p6_art10_')
+    hero_prefixes = ('ART09_', 'BLDG_A1_', 'BLDG_A4_', 'BLDG_C1_', 'BLDG_D1_', 'BLDG_L2_')
     for name in sorted(names):
         if name not in sources:
             raise FileNotFoundError(f"Missing source GLB for {name}")

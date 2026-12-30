@@ -317,6 +317,11 @@ export function createSkyWeather(scene, renderer) {
       scene.environment = envCache.get(presetKey).texture;
       return;
     }
+    if (envCache.size >= 2) {
+      const oldest = envCache.keys().next().value;
+      envCache.get(oldest)?.dispose();
+      envCache.delete(oldest);
+    }
     const envScene = new T.Scene();
     const dome = new T.Mesh(
       new T.SphereGeometry(20, 16, 8),

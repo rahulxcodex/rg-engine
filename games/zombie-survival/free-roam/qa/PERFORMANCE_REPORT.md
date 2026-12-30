@@ -21,9 +21,10 @@
 
 | Metric | Baseline (`a90bdb9`) | Upgraded (`graphics-upgrade`) | Delta |
 |---|---|---|---|
-| Staged `app/` size (`du -sh`) | **968 MB** (`994.1 MB` GLBs, 512 px PNG) | **639 MB** (1024–1536 px JPEG q=88 + 10 PBR sets + 5 foliage PNGs + 3 civil/rock GLBs) | **−34% smaller** while **2–3× higher** texture resolution |
-| Cold load ready (`1280×720`, `high`) | `49,945 ms` (`81,606 ms` @ `960×540`) | **`8,504–10,406 ms`** (median `8,750 ms`) | **~83% faster** |
-| Automated unit/parity tests | `2/2` pass | **`4/4` pass** (`211–363 ms`) + save/UI CDP test pass | +2 coverage tests |
+| Staged `app/` size (`du -sh`) | **968 MB** (`994.1 MB` GLBs, 512 px PNG) | **418 MB** (v2: 512 px / 1024 px hero JPEG q=88 + PBR + foliage + 3 GLBs) | **−57% smaller** |
+| Decoded GLB GPU VRAM at `I1` spawn | `~1,846 MB` (v1 1024/1536 px) | **`~252–359 MB`** (v2 `high`, runtime color/data caps) | **−80.6% VRAM** (2 GB GPU-safe) |
+| Cold load ready (`1280×720`, `high`) | `49,945 ms` (`81,606 ms` @ `960×540`) | **`6,047 ms`** (v2; v1 was `8,504–10,406 ms`) | **~88% faster** |
+| Automated unit/parity tests | `2/2` pass | **`4/4` pass** (`181–379 ms`) + save/UI CDP + v2 gameplay checks | All pass (`0` errors) |
 | Native `rg-render` reference suite | `4/4` pass (no mipmaps/aniso) | **`4/4` pass** (`4.86 s`, linear mipmaps + 8× aniso) | Aliasing eliminated |
 
 Key cold-load optimizations implemented:

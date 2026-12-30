@@ -1,0 +1,22 @@
+{
+  "cold_load_ms": 6047,
+  "checks": {
+    "peace_default_off": true,
+    "hud_shows_rifle": true,
+    "high_vram_mb": 359,
+    "door_test": {
+      "open_ok": true,
+      "open_msg": "Double Doors opened — walk inside",
+      "close_ok": true,
+      "close_msg": "Double Doors closed"
+    },
+    "vehicle_test": {
+      "enterOk": true,
+      "enterMsg": "Driving Hatchback · WASD drive · Space brake · V cam · F lights · E exit",
+      "exitOk": true,
+      "exitMsg": "Exited Hatchback"
+    },
+    "low_vram_mb": 317
+  },
+  "console_errors": []
+}

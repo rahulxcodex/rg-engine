@@ -328,27 +328,88 @@ export async function landscape(scene, world, renderer) {
   }
 
   const foliageDefs = [
-    { key: "dry", geo: makeClumpGeo(1.25, 0.72, 0.05), mat: makeFoliageMat(grassDryTex, 0.085, 0xcac29a) },
-    { key: "meadow", geo: makeClumpGeo(1.22, 0.76, 0.05), mat: makeFoliageMat(grassMeadowTex, 0.09, 0xa8be8e) },
-    { key: "sedge", geo: makeClumpGeo(1.32, 0.92, 0.06), mat: makeFoliageMat(grassSedgeTex, 0.11, 0x9ab48f) },
-    { key: "fern", geo: makeClumpGeo(1.55, 0.84, 0.06), mat: makeFoliageMat(fernTex, 0.06, 0x8aab7c) },
-    { key: "shrub", geo: makeClumpGeo(2.05, 1.55, 0.09), mat: makeFoliageMat(shrubTex, 0.04, 0x94a67e) },
+    { key: "dry", geo: makeClumpGeo(1.42, 0.76, 0.05), mat: makeFoliageMat(grassDryTex, 0.085, 0xcac29a) },
+    { key: "meadow", geo: makeClumpGeo(1.40, 0.80, 0.05), mat: makeFoliageMat(grassMeadowTex, 0.09, 0xa8be8e) },
+    { key: "sedge", geo: makeClumpGeo(1.48, 0.98, 0.06), mat: makeFoliageMat(grassSedgeTex, 0.11, 0x9ab48f) },
+    { key: "fern", geo: makeClumpGeo(1.68, 0.90, 0.06), mat: makeFoliageMat(fernTex, 0.06, 0x8aab7c) },
+    { key: "shrub", geo: makeClumpGeo(2.25, 1.72, 0.09), mat: makeFoliageMat(shrubTex, 0.04, 0x94a67e) },
   ];
+
+  // Soft organic painterly pine impostor (only shown beyond 120m; close trees are 100% real 3D GLBs!)
+  const impCanvas = document.createElement("canvas");
+  impCanvas.width = 128; impCanvas.height = 192;
+  const ictx = impCanvas.getContext("2d");
+  ictx.clearRect(0, 0, 128, 192);
+  // Subtle bark trunk
+  const tgrad = ictx.createLinearGradient(56, 0, 72, 0);
+  tgrad.addColorStop(0, "#3a2d22");
+  tgrad.addColorStop(0.5, "#6b5540");
+  tgrad.addColorStop(1, "#33281e");
+  ictx.fillStyle = tgrad;
+  ictx.fillRect(58, 92, 12, 100);
+  // Organic layered needle clusters (irregular soft brush tufts, zero cartoon triangles!)
+  let iseed = 1337;
+  const irand = () => ((iseed = (Math.imul(iseed, 1664525) + 1013904223) >>> 0) / 4294967296);
+  const shades = ["#1f331e", "#284225", "#32522d", "#3d6136", "#233a21"];
+  for (let row = 0; row < 12; row++) {
+    const t = row / 11;
+    const cy = 22 + t * 102;
+    const spread = 14 + Math.sin(t * Math.PI * 0.85) * 44;
+    const blobs = 5 + Math.round(t * 7);
+    for (let b = 0; b < blobs; b++) {
+      const ox = (irand() - 0.5) * 2 * spread;
+      const oy = (irand() - 0.5) * 14;
+      const r = 7 + irand() * 9;
+      ictx.fillStyle = shades[Math.floor(irand() * shades.length)];
+      ictx.globalAlpha = 0.82 + irand() * 0.18;
+      ictx.beginPath();
+      ictx.ellipse(64 + ox, cy + oy, r * 1.25, r * 0.72, (irand() - 0.5) * 0.6, 0, Math.PI * 2);
+      ictx.fill();
+    }
+  }
+  ictx.globalAlpha = 1;
+  const impTex = new T.CanvasTexture(impCanvas);
+  impTex.colorSpace = T.SRGBColorSpace;
+  impTex.anisotropy = 2;
+  const impGeo = (() => {
+    const pos = [], nrm = [], uv = [], idx = [];
+    for (let k = 0; k < 2; k++) {
+      const a = (k * Math.PI) / 2;
+      const cx = Math.cos(a) * 3.9, cz = Math.sin(a) * 3.9, b = k * 4;
+      pos.push(-cx, -0.2, -cz, cx, -0.2, cz, cx, 11.4, cz, -cx, 11.4, -cz);
+      for (let i = 0; i < 4; i++) nrm.push(0, 1, 0);
+      uv.push(0, 0, 1, 0, 1, 1, 0, 1);
+      idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+    g.setAttribute("normal", new T.Float32BufferAttribute(nrm, 3));
+    g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    return g;
+  })();
+  const impMat = new T.MeshStandardMaterial({
+    map: impTex,
+    alphaTest: 0.4,
+    side: T.DoubleSide,
+    roughness: 0.94,
+    metalness: 0.0,
+  });
 
   const TILE = 120;
   const tiles = new Map();
   let presetCfg = {
     foliageDensity: 0.85,
-    grassDist: 165,
-    treeDist: 310,
-    tileRadius: 2,
-    anisotropy: 8,
+    grassDist: 175,
+    treeDist: 420,
+    tileRadius: 3,
+    anisotropy: 4,
     nearStep: 2,
   };
 
-  // Anti-aliased per-tile CanvasTexture route mask (zero diagonal sawtooth striping!)
+  // Anti-aliased per-tile CanvasTexture route mask (256px cuts VRAM 4x while staying smooth per-pixel!)
   function makeRouteMaskTexture(ox, oz) {
-    const S = 512;
+    const S = 256;
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = S;
     const ctx = canvas.getContext("2d");
@@ -588,33 +649,39 @@ export async function landscape(scene, world, renderer) {
       };
     }
 
-    // Deterministic forest trees & snags (preserved identical across presets for collision parity!)
-    for (let i = 0; i < 42; i++) {
+    // Dense deterministic woodland (100% real 3D GLBs close up, soft painterly 4-tri impostors beyond 135m!)
+    const impMats = [];
+    const impFillMats = [];
+    for (let i = 0; i < 72; i++) {
       const a = ox + TILE * rand();
       const b = oz + TILE * rand();
+      // Keep West Road Clinic spawn sightline completely unobstructed
+      if (Math.abs(a - 959) < 12 && b > 910 && b < 965) continue;
       const s = sampleGrid(a, b);
-      if (s.road > 0.06 || s.rail > 0.06 || s.ballast > 0.65 || s.apron > 0.25 || s.ny < 0.78) continue;
+      if (s.road > 0.06 || s.rail > 0.06 || s.ballast > 0.65 || s.apron > 0.28 || s.ny < 0.78) continue;
       if ((a > 6020 && b < 2050 && s.z < 0.05) || (b > 4400 && s.z < field.lake.z + 0.1 && field.lakeDist(a, b) < 1.04)) continue;
       if (
         nearby.some(
           (o) =>
             Math.hypot(o.x - a, o.z - b) <
-            ({ anchors: 21, homes: 12, vehicles: 5, extra_structures: 12 }[o.role] || 2.0),
+            ({ anchors: 20, homes: 11, vehicles: 4.5, extra_structures: 11 }[o.role] || 1.8),
         )
       )
         continue;
-      if (trunks.some((t) => Math.hypot(t.x - a, t.z - b) < 6.4)) continue;
-      const densityRoll = s.forest ? 0.68 : 0.30;
+      if (trunks.some((t) => Math.hypot(t.x - a, t.z - b) < 5.4)) continue;
+      const densityRoll = s.forest ? 0.85 : 0.46;
       if (rand() > densityRoll) continue;
       trunks.push({ x: a, z: b });
 
-      const scale = 0.58 + rand() * 0.7;
+      const scale = 0.65 + rand() * 0.72;
       dummy.position.set(a, s.z - 0.14, -b);
       dummy.rotation.set((rand() - 0.5) * 0.05, rand() * Math.PI * 2, (rand() - 0.5) * 0.05);
       dummy.scale.setScalar(scale);
       dummy.updateMatrix();
+      impMats.push(dummy.matrix.clone());
+      // Use real 3D trees up close (zero cardboard trees in player's face!)
       const pRoll = rand();
-      const kind = snagGltf && pRoll > 0.87 ? 2 : pRoll > 0.62 ? 1 : 0;
+      const kind = snagGltf && pRoll > 0.88 ? 2 : pRoll > 0.58 ? 1 : 0;
       forestMats[kind].push(dummy.matrix.clone());
     }
 
@@ -639,7 +706,7 @@ export async function landscape(scene, world, renderer) {
     }
 
     // Lush layered understory vegetation cards (dry grass, meadow grass, sedge, ferns, shrubs)
-    const maxClumps = step <= 2 ? 2200 : step <= 4 ? 750 : 0;
+    const maxClumps = step <= 2 ? 3000 : step <= 4 ? 950 : 0;
     for (let i = 0; i < maxClumps; i++) {
       const a = ox + TILE * rand();
       const b = oz + TILE * rand();
@@ -659,11 +726,11 @@ export async function landscape(scene, world, renderer) {
       const rr = rand();
       if (s.drainage > 0.45 && rr < 0.62) species = 2; // sedge near damp/water
       else if (s.moss > 0.32 && rr < 0.30) species = 3; // fern in shaded forest
-      else if (s.forest && rr > 0.90) species = 4; // shrub spray
+      else if (s.forest && rr > 0.88) species = 4; // shrub spray
       else if (s.litter > 0.35 && rr < 0.64) species = 1; // meadow
       else species = 0; // dry grass
 
-      const sc = species === 4 ? 0.68 + rand() * 0.58 : 0.78 + rand() * 0.68;
+      const sc = species === 4 ? 0.74 + rand() * 0.64 : 0.86 + rand() * 0.72;
       dummy.position.set(a, s.z - 0.03, -b);
       dummy.rotation.set(0, rand() * Math.PI * 2, 0);
       dummy.scale.set(sc * (0.85 + rand() * 0.3), sc * (0.8 + rand() * 0.45), sc * (0.85 + rand() * 0.3));
@@ -692,7 +759,7 @@ export async function landscape(scene, world, renderer) {
       foliageBatches.push(inst);
     });
 
-    // Build instanced trees & snags
+    // Build instanced trees & snags (shown up close!)
     const canopyBatches = [];
     treeProtos.forEach((root, ti) => {
       const mats = forestMats[ti];
@@ -713,6 +780,24 @@ export async function landscape(scene, world, renderer) {
       });
     });
 
+    // Build lightweight 4-tri conifer impostor forest batch (fills mid/far woodland cleanly!)
+    let impBatch = null;
+    if (impMats.length) {
+      impBatch = new T.InstancedMesh(impGeo, impMat, impMats.length);
+      impMats.forEach((m, k) => impBatch.setMatrixAt(k, m));
+      impBatch.castShadow = false;
+      impBatch.receiveShadow = false;
+      group.add(impBatch);
+    }
+    let impFillBatch = null;
+    if (impFillMats.length) {
+      impFillBatch = new T.InstancedMesh(impGeo, impMat, impFillMats.length);
+      impFillMats.forEach((m, k) => impFillBatch.setMatrixAt(k, m));
+      impFillBatch.castShadow = false;
+      impFillBatch.receiveShadow = false;
+      group.add(impFillBatch);
+    }
+
     // Build instanced rocks
     rockProtos.forEach((rp, ri) => {
       const mats = rockMats[ri];
@@ -732,6 +817,8 @@ export async function landscape(scene, world, renderer) {
       trunks,
       foliageBatches,
       canopyBatches,
+      impBatch,
+      impFillBatch,
       dispose() {
         scene.remove(group);
         group.traverse((c) => {
@@ -851,9 +938,16 @@ export async function landscape(scene, world, renderer) {
         } else {
           const dist = Math.hypot(t.ox + 60 - p.x, t.oz + 60 - p.z);
           for (const f of t.foliageBatches) f.visible = dist < presetCfg.grassDist && f.count > 0;
+          const useHero = dist < 145;
           for (const b of t.canopyBatches) {
-            b.visible = dist < presetCfg.treeDist;
-            b.castShadow = dist < 110;
+            b.visible = useHero && dist < presetCfg.treeDist;
+            b.castShadow = dist < 95;
+          }
+          if (t.impBatch) {
+            t.impBatch.visible = !useHero && dist < presetCfg.treeDist + 160;
+          }
+          if (t.impFillBatch) {
+            t.impFillBatch.visible = useHero && dist < presetCfg.treeDist;
           }
         }
       }

@@ -14,26 +14,28 @@ Extract the entire `KarstValley` folder from the ZIP to any path (paths with spa
 | `Mouse` | Look (click scene to capture cursor) |
 | `Shift` | Sprint (consumes stamina) |
 | `Space` | Jump |
-| `F` | Toggle tactical LED flashlight |
-| `Left Click` | Fire (when Peaceful mode is unchecked) |
+| `F` | Toggle tactical LED flashlight / vehicle headlights |
+| `Left Click` | Fire (combat is enabled by default; press `P` to toggle Peaceful mode) |
+| `P` | Toggle Peaceful mode (holsters/draws weapon) |
 | `R` | Reload |
 | `1` / `2` | Switch between Rifle and Sidearm |
 | `H` | Use medkit |
-| `E` | Request supplies from a nearby survivor (within 4.5 m) |
+| `E` | Open/close building doors, enter/exit vehicles, or request supplies from a nearby survivor |
+| `V` | Toggle Chase / Hood camera while driving |
 | `F5` / `F9` | Quicksave / Quickload |
 | `F11` | Toggle fullscreen |
 | `Esc` | Pause / open settings menu |
 | `Alt+F4` | Exit |
 
-## Graphics Presets & Settings
-| Preset | Resolution Scale | Shadow Map | Foliage Density | Effects / Weather FX | Anisotropy |
+## Graphics Presets & Settings (2 GB VRAM-Safe)
+| Preset | Resolution Scale | Shadow Map | Foliage Density | Color / Data Tex Cap | Tile Radius |
 |---|---|---|---|---|---|
-| Low | 80% | 1024 | 35% | Off | 2× |
-| Medium | 100% | 2048 | 60% | Low | 4× |
-| High (default) | 100% | 2048 | 85% | High | 8× |
-| Ultra | 100% | 4096 | 100% | Ultra | 16× |
+| Low | 80% | 1024 | 35% | 256 / 128 px | 2 |
+| Medium | 100% | 1536 | 65% | 384 / 256 px | 3 |
+| High (default) | 100% | 2048 | 90% | 512 / 256 px | 3 |
+| Ultra | 100% | 2048 | 100% | 768 / 384 px | 4 |
 
-Additional options in **Display, weather & controls**: Time & Weather selector (`Midday Sun`, `Golden Sunset`, `Cold Dawn`, `Overcast`, `Moonlit Night`, `Valley Fog`, `Thunderstorm`), Field of View (`55–105`), Brightness (`70–150%`), Frame Cap (`Uncapped / 60 / 30`), Sun Shadows toggle, **Reduced flash (lightning)** accessibility option, Show FPS overlay, Peaceful mode toggle, Autosave toggle, and **Reset defaults**.
+Additional options in **Display, weather & controls**: Time & Weather selector (`Midday Sun`, `Golden Sunset`, `Cold Dawn`, `Overcast`, `Moonlit Night`, `Valley Fog`, `Thunderstorm`), Field of View (`55–105`), Brightness (`70–150%`), Frame Cap (`Uncapped / 60 / 30`), Sun Shadows toggle, **Reduced flash (lightning)** accessibility option, Show FPS & VRAM overlay, Peaceful mode toggle (`P`), Autosave toggle, and **Reset defaults**.
 
 ## Save Path & Compatibility
 All free-roam saves and display settings use `localStorage` keys prefixed `karst.roam.v1.*` stored inside the Windows user's Electron profile directory:
