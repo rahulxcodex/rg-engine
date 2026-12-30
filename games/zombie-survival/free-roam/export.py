@@ -38,7 +38,18 @@ for i,e in enumerate(world['encounters']):
             j+=1
 out=Path('app')
 out.mkdir(exist_ok=True)
-(out/'world.json').write_text(json.dumps(dict(objects=objects,sites=world['anchors'],routes=world['routes'],districts=world['districts'])))
+extra_assets=[
+    dict(role='civil', name='STRUCT_D3_P9_Spillway', file='P9_Water_Systems.glb', x=6860.0, z=5020.0, angle=0.0),
+]
+(out/'world.json').write_text(json.dumps(dict(
+    objects=objects,
+    sites=world['anchors'],
+    routes=world['routes'],
+    districts=world['districts'],
+    features=world.get('features', {}),
+    separated_crossings=world.get('separated_crossings', []),
+    extra_assets=extra_assets,
+)))
 with (out/'height.bin').open('wb') as f:
     for z in range(0,6001,10):
         array('f',(b.sample_elevation(x,z) for x in range(0,8001,10))).tofile(f)

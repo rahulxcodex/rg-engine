@@ -308,6 +308,8 @@ impl Renderer {
             address_mode_v: wgpu::AddressMode::Repeat,
             mag_filter: wgpu::FilterMode::Linear,
             min_filter: wgpu::FilterMode::Linear,
+            mipmap_filter: wgpu::MipmapFilterMode::Linear,
+            anisotropy_clamp: 8,
             ..Default::default()
         });
         let white = upload_texture(&device, &queue, None, true);
@@ -1137,6 +1139,55 @@ fn bind(
     })
 }
 
+fn srgb_to_linear(c: f32) -> f32 {
+    if c <= 0.04045 {
+        c / 12.92
+    } else {
+        ((c + 0.055) / 1.055).powf(2.4)
+    }
+}
+
+fn downsample_rgba8(src: &[u8], w: u32, h: u32, srgb: bool) -> (u32, u32, Vec<u8>) {
+    let nw = (w / 2).max(1);
+    let nh = (h / 2).max(1);
+    let mut dst = vec![0u8; (nw * nh * 4) as usize];
+    for y in 0..nh {
+        for x in 0..nw {
+            let sx = (x * 2).min(w - 1);
+            let sy = (y * 2).min(h - 1);
+            let sx1 = (sx + 1).min(w - 1);
+            let sy1 = (sy + 1).min(h - 1);
+            let mut acc = [0.0f32; 4];
+            for (px, py) in [(sx, sy), (sx1, sy), (sx, sy1), (sx1, sy1)] {
+                let i = ((py * w + px) * 4) as usize;
+                for c in 0..3 {
+                    let v = f32::from(src[i + c]) / 255.0;
+                    acc[c] += if srgb { srgb_to_linear(v) } else { v };
+                }
+                acc[3] += f32::from(src[i + 3]) / 255.0;
+            }
+            for v in &mut acc {
+                *v *= 0.25;
+            }
+            let out = ((y * nw + x) * 4) as usize;
+            if srgb {
+                for c in 0..3 {
+                    dst[out + c] = (linear_to_srgb(acc[c]).clamp(0.0, 1.0) * 255.0).round() as u8;
+                }
+            } else {
+                // Re-normalize tangent-space normal maps to prevent specular flattening.
+                let n = Vec3::new(acc[0] * 2.0 - 1.0, acc[1] * 2.0 - 1.0, acc[2] * 2.0 - 1.0);
+                let u = n.try_normalize().unwrap_or(Vec3::Z);
+                dst[out] = ((u.x * 0.5 + 0.5).clamp(0.0, 1.0) * 255.0).round() as u8;
+                dst[out + 1] = ((u.y * 0.5 + 0.5).clamp(0.0, 1.0) * 255.0).round() as u8;
+                dst[out + 2] = ((u.z * 0.5 + 0.5).clamp(0.0, 1.0) * 255.0).round() as u8;
+            }
+            dst[out + 3] = (acc[3].clamp(0.0, 1.0) * 255.0).round() as u8;
+        }
+    }
+    (nw, nh, dst)
+}
+
 fn upload_texture(
     device: &wgpu::Device,
     queue: &wgpu::Queue,
@@ -1151,6 +1202,7 @@ fn upload_texture(
     let (width, height, bytes) = source.map_or((1, 1, &fallback[..]), |tex| {
         (tex.width, tex.height, tex.rgba8.as_slice())
     });
+    let mip_level_count = 32 - width.max(height).leading_zeros();
     let size = wgpu::Extent3d {
         width,
         height,
@@ -1159,7 +1211,7 @@ fn upload_texture(
     let texture = device.create_texture(&wgpu::TextureDescriptor {
         label: Some("material map"),
         size,
-        mip_level_count: 1,
+        mip_level_count,
         sample_count: 1,
         dimension: wgpu::TextureDimension::D2,
         format: if srgb {
@@ -1170,16 +1222,37 @@ fn upload_texture(
         usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
         view_formats: &[],
     });
-    queue.write_texture(
-        texture.as_image_copy(),
-        bytes,
-        wgpu::TexelCopyBufferLayout {
-            offset: 0,
-            bytes_per_row: Some(width * 4),
-            rows_per_image: Some(height),
-        },
-        size,
-    );
+    let mut mip_w = width;
+    let mut mip_h = height;
+    let mut level_owned: Option<Vec<u8>> = None;
+    for level in 0..mip_level_count {
+        let data = level_owned.as_deref().unwrap_or(bytes);
+        queue.write_texture(
+            wgpu::TexelCopyTextureInfo {
+                texture: &texture,
+                mip_level: level,
+                origin: wgpu::Origin3d::ZERO,
+                aspect: wgpu::TextureAspect::All,
+            },
+            data,
+            wgpu::TexelCopyBufferLayout {
+                offset: 0,
+                bytes_per_row: Some(mip_w * 4),
+                rows_per_image: Some(mip_h),
+            },
+            wgpu::Extent3d {
+                width: mip_w,
+                height: mip_h,
+                depth_or_array_layers: 1,
+            },
+        );
+        if level + 1 < mip_level_count {
+            let (nw, nh, next) = downsample_rgba8(data, mip_w, mip_h, srgb);
+            mip_w = nw;
+            mip_h = nh;
+            level_owned = Some(next);
+        }
+    }
     texture.create_view(&Default::default())
 }
 

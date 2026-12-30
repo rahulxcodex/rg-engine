@@ -1,0 +1,38 @@
+{
+  "loaded": true,
+  "manual_save_load": {
+    "Manual 1_save": "Saved · Manual 1",
+    "Manual 1_schema_ok": true,
+    "Manual 2_save": "Saved · Manual 2",
+    "Manual 2_schema_ok": true,
+    "Manual 3_save": "Saved · Manual 3",
+    "Manual 3_schema_ok": true,
+    "manual1_load": "Loaded · Manual 1",
+    "auto_save_disabled": true
+  },
+  "corrupt_reject": {
+    "bad_json": "Invalid save · choose another slot",
+    "out_of_bounds": "Invalid save · choose another slot"
+  },
+  "reloaded": true,
+  "settings_persisted": {
+    "preset": "medium",
+    "weather": "sunset",
+    "fov": "90",
+    "reducedFlash": true,
+    "manual1_survives_reload": true
+  },
+  "after_reset": {
+    "preset": "high",
+    "weather": "midday",
+    "fov": "75",
+    "reducedFlash": false
+  },
+  "quick_and_legacy": {
+    "f5Status": "Saved · Quick",
+    "f9Status": "Loaded · Quick",
+    "quick_exists": true,
+    "hasNoStoryOverwrite": true
+  },
+  "console_errors": []
+}

@@ -11,7 +11,7 @@
       margin: 0;
       color: #f7f5e8;
       background: #101917;
-      font: 15px system-ui;
+      font: 14px/1.4 system-ui, -apple-system, Segoe UI, sans-serif;
       overflow: hidden;
     }
     canvas {
@@ -19,23 +19,39 @@
     }
     #hud,
     #where,
-    #notice {
+    #notice,
+    #perf {
       position: fixed;
-      left: 3vw;
-      padding: 12px 18px;
-      background: #101d1cda;
+      left: 2.5vw;
+      padding: 10px 16px;
+      background: rgba(14, 24, 22, 0.84);
       border-left: 3px solid #e0b765;
+      backdrop-filter: blur(6px);
       font-weight: 600;
       pointer-events: none;
+      letter-spacing: 0.02em;
     }
     #where {
-      top: 4vh;
+      top: 3.5vh;
+    }
+    #perf {
+      top: 3.5vh;
+      left: auto;
+      right: 2.5vw;
+      border-left: none;
+      border-right: 3px solid #7fa89b;
+      font: 600 12px/1.4 ui-monospace, SFMono-Regular, monospace;
+      color: #c9ddd5;
+    }
+    #perf:empty {
+      display: none;
     }
     #hud {
-      bottom: 5vh;
+      bottom: 4.5vh;
     }
     #notice {
-      bottom: 14vh;
+      bottom: 12.5vh;
+      color: #f4d28b;
     }
     #notice:empty {
       display: none;
@@ -44,42 +60,46 @@
       position: fixed;
       top: 50%;
       left: 50%;
-      width: 6px;
-      height: 6px;
-      background: white;
-      box-shadow: 0 0 4px black;
+      width: 5px;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 4px rgba(0, 0, 0, 0.85);
       border-radius: 50%;
       transform: translate(-50%, -50%);
       pointer-events: none;
     }
     dialog {
-      width: min(445px, 95vw);
-      max-height: 95vh;
-      margin: auto auto auto 4vw;
-      padding: 28px;
-      background: #101b19f5;
+      width: min(470px, 95vw);
+      max-height: 94vh;
+      overflow-y: auto;
+      margin: auto auto auto 3.5vw;
+      padding: 24px 26px;
+      background: rgba(13, 23, 21, 0.94);
       color: inherit;
-      border: 1px solid #58615b;
-      box-shadow: 0 18px 65px #0005;
+      border: 1px solid #4c5a53;
+      box-shadow: 0 22px 72px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(10px);
     }
     dialog::backdrop {
-      background: linear-gradient(90deg, #04100ecc, transparent);
+      background: linear-gradient(90deg, rgba(4, 14, 12, 0.78), rgba(4, 14, 12, 0.14));
     }
     h1 {
-      font: normal 42px Georgia;
-      margin: 5px 0 16px;
+      font: normal 40px Georgia, serif;
+      margin: 4px 0 14px;
+      letter-spacing: 0.01em;
     }
     small {
       color: #e6be73;
       letter-spacing: 3px;
       font-weight: bold;
+      font-size: 11px;
     }
     button,
     select {
-      padding: 11px;
-      background: #283733;
+      padding: 9px 11px;
+      background: #23332f;
       color: inherit;
-      border: 1px solid #46544d;
+      border: 1px solid #44534b;
       font: inherit;
       cursor: pointer;
     }
@@ -87,15 +107,19 @@
     button:focus,
     select:focus {
       border-color: #efc779;
+      outline: none;
     }
     button:disabled {
       opacity: 0.5;
+      cursor: default;
     }
     #play {
       width: 100%;
       background: #ebc377;
-      color: #17231e;
-      font-weight: bold;
+      color: #14201b;
+      font-weight: 700;
+      padding: 12px;
+      font-size: 15px;
     }
     section {
       display: flex;
@@ -106,38 +130,65 @@
       flex: 1;
       min-width: 0;
     }
-    select {
+    section select {
       flex: 3;
     }
     label {
       display: flex;
       justify-content: space-between;
-      margin: 9px 0;
+      margin: 8px 0;
       align-items: center;
+      gap: 10px;
     }
-    input {
+    label > input[type="range"],
+    label > select {
+      width: 52%;
       accent-color: #ebc377;
-      width: 50%;
+    }
+    label > input[type="checkbox"] {
+      width: auto;
+      accent-color: #ebc377;
+      transform: scale(1.15);
     }
     p {
-      line-height: 1.6;
-      color: #c3cec7;
-      font-size: 14px;
+      line-height: 1.55;
+      color: #bdcac2;
+      font-size: 13px;
+      margin: 12px 0 8px;
     }
     #status {
       color: #f4ce87;
-      min-height: 20px;
-      margin-top: 10px;
+      min-height: 18px;
+      margin-top: 8px;
+      font-size: 13px;
     }
     summary {
       cursor: pointer;
-      margin: 16px 0;
+      margin: 14px 0 8px;
+      color: #e6be73;
+      font-weight: 600;
+    }
+    .row2 {
+      display: flex;
+      gap: 6px;
+      margin: 8px 0;
+    }
+    .row2 button {
+      flex: 1;
     }
     #sites {
-      max-width: 285px;
+      max-width: 295px;
+    }
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at center, transparent 58%, rgba(4, 9, 8, 0.34) 100%);
     }
   </style>
+  <div class="vignette"></div>
   <div id="where"></div>
+  <div id="perf"></div>
   <div id="hud"></div>
   <div id="dot"></div>
   <div id="notice"></div>
@@ -154,8 +205,30 @@
       ><button id="save">Save</button><button id="load">Load</button>
     </section>
     <details>
-      <summary>Display, sound & controls</summary>
-      <button id="full">Toggle fullscreen　F11</button>
+      <summary>Display, weather &amp; controls</summary>
+      <div class="row2">
+        <button id="full">Fullscreen (F11)</button>
+        <button id="resetSettings" type="button">Reset defaults</button>
+      </div>
+      <label
+        >Graphics preset<select id="preset">
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high" selected>High</option>
+          <option value="ultra">Ultra</option>
+        </select></label
+      >
+      <label
+        >Time &amp; weather<select id="weather">
+          <option value="midday" selected>Midday Sun</option>
+          <option value="sunset">Golden Sunset</option>
+          <option value="dawn">Cold Dawn</option>
+          <option value="overcast">Overcast</option>
+          <option value="night">Moonlit Night</option>
+          <option value="fog">Valley Fog</option>
+          <option value="rain">Thunderstorm</option>
+        </select></label
+      >
       <label
         >Resolution scale<input
           id="scale"
@@ -174,6 +247,30 @@
           value="75"
       /></label>
       <label
+        >Brightness<input
+          id="brightness"
+          type="range"
+          min="70"
+          max="150"
+          step="5"
+          value="100"
+      /></label>
+      <label
+        >Effects &amp; weather FX<select id="effects">
+          <option value="0">Off</option>
+          <option value="1">Low</option>
+          <option value="2" selected>High</option>
+          <option value="3">Ultra</option>
+        </select></label
+      >
+      <label
+        >Frame cap<select id="fpscap">
+          <option value="0" selected>Uncapped</option>
+          <option value="60">60 FPS</option>
+          <option value="30">30 FPS</option>
+        </select></label
+      >
+      <label
         >Mouse sensitivity<input
           id="sense"
           type="range"
@@ -191,6 +288,10 @@
       /></label>
       <label>Sun shadows<input id="shadows" type="checkbox" checked /></label>
       <label
+        >Reduced flash (lightning)<input id="reducedFlash" type="checkbox"
+      /></label>
+      <label>Show FPS overlay<input id="showPerf" type="checkbox" /></label>
+      <label
         >Peaceful mode (no combat)<input id="peace" type="checkbox" checked
       /></label>
       <label
@@ -198,9 +299,9 @@
       /></label>
     </details>
     <p>
-      WASD move · Shift sprint · Space jump · Esc pause<br />Click fire · R
-      reload · 1 / 2 rifle / pistol · H heal · E supplies<br />F5 quicksave · F9
-      quickload · F11 fullscreen
+      WASD move · Shift sprint · Space jump · F flashlight · Esc pause<br />Click
+      fire · R reload · 1 / 2 rifle / pistol · H heal · E supplies<br />F5
+      quicksave · F9 quickload · F11 fullscreen
     </p>
     <div id="status">Loading local assets…</div>
   </dialog>

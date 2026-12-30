@@ -19,7 +19,7 @@ def chunk(tag, data, pad):
     return struct.pack("<I", len(data)) + tag + data
 
 
-def stage(source, target, limit=512):
+def stage(source, target, limit=512, prefer_jpeg=False, jpeg_quality=88):
     raw = source.read_bytes()
     if raw[:4] != b'glTF':
         raise ValueError(f"Run git lfs pull for {source}")
@@ -33,10 +33,25 @@ def stage(source, target, limit=512):
         data = buf[start:start+view["byteLength"]]
         if i in images:
             im = Image.open(io.BytesIO(data))
+            resized = False
             if max(im.size) > limit:
                 im.thumbnail((limit, limit), Image.Resampling.LANCZOS)
+                resized = True
+            has_alpha = im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info)
+            if has_alpha:
+                # Only keep alpha channel if any pixel is actually transparent
+                alpha_min = im.convert("RGBA").getchannel("A").getextrema()[0]
+                if alpha_min == 255:
+                    has_alpha = False
+            if prefer_jpeg and not has_alpha and (resized or images[i].get("mimeType") == "image/png" or len(data) > 120_000):
                 stream = io.BytesIO()
-                im.save(stream, format="PNG")
+                rgb = im.convert("RGB")
+                rgb.save(stream, format="JPEG", quality=jpeg_quality, optimize=True)
+                images[i]["mimeType"] = "image/jpeg"
+                data = stream.getvalue()
+            elif resized:
+                stream = io.BytesIO()
+                im.save(stream, format="PNG", optimize=True)
                 images[i]["mimeType"] = "image/png"
                 data = stream.getvalue()
         binary.extend(bytes(-len(binary) % 4))
@@ -48,20 +63,54 @@ def stage(source, target, limit=512):
 
 
 if sys.argv[1:] == ['--free-roam']:
+    import os
+    from concurrent.futures import ThreadPoolExecutor
+
     dest = here.parent / 'free-roam/app'
+    dest.mkdir(parents=True, exist_ok=True)
+    tex_limit = int(os.environ.get('KARST_TEX_LIMIT', '1024'))
+    hero_limit = int(os.environ.get('KARST_HERO_TEX_LIMIT', '1536'))
+    force = os.environ.get('KARST_FORCE_RESTAGE', '0') == '1'
+    script_mtime = Path(__file__).stat().st_mtime
+
     world = json.loads((dest / 'world.json').read_text())
-    stage(here.parent/'blender/exports/art02_ar30_rigged.glb', dest/'rifle.glb')
-    stage(assets/'art17_flare_pistol_rigged.glb', dest/'pistol.glb')
+    jobs = [
+        (here.parent/'blender/exports/art02_ar30_rigged.glb', dest/'rifle.glb', hero_limit),
+        (assets/'art17_flare_pistol_rigged.glb', dest/'pistol.glb', hero_limit),
+    ]
     names = {o['file'] for o in world['objects']}
-    names.update(['P8_Tree_Birch.glb', 'P8_Tree_ScotsPine_Hero.glb'])
+    names.update([
+        'P8_Tree_Birch.glb',
+        'P8_Tree_ScotsPine_Hero.glb',
+        'P8_Karst_Rocks.glb',
+        'PROP_B_DeadSnag_R09_Bark.glb',
+        'P9_Water_Systems.glb',
+    ])
+    for ea in world.get('extra_assets', []):
+        names.add(ea['file'])
     sources = {}
     for path in assets.rglob('*.glb'):
         if path.name in names:
             if path.name in sources:
                 raise ValueError(f"Ambiguous export {path.name}")
             sources[path.name] = path
+    hero_prefixes = ('ART09_', 'BLDG_A1_', 'BLDG_A4_', 'BLDG_C1_', 'BLDG_D1_', 'BLDG_L2_', 'p6_art10_')
     for name in sorted(names):
-        stage(sources[name], dest / name)
+        if name not in sources:
+            raise FileNotFoundError(f"Missing source GLB for {name}")
+        lim = hero_limit if name.startswith(hero_prefixes) else tex_limit
+        jobs.append((sources[name], dest / name, lim))
+
+    def run_job(job):
+        src, dst, lim = job
+        if not force and dst.exists() and dst.stat().st_mtime >= max(src.stat().st_mtime, script_mtime):
+            return False
+        stage(src, dst, limit=lim, prefer_jpeg=True, jpeg_quality=88)
+        return True
+
+    with ThreadPoolExecutor(max_workers=min(4, os.cpu_count() or 2)) as pool:
+        results = list(pool.map(run_job, jobs))
+    print(f"Staged {sum(results)}/{len(jobs)} GLBs (limit={tex_limit}, hero={hero_limit}, jpeg_q=88)")
     sys.exit(0)
 
 
