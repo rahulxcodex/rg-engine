@@ -1,14 +1,16 @@
+import { resolveWeaponProfile } from './weapon-profiles.js';
+import { entrances, utilityEffects } from './field-render.js';
 import { adaptiveSize } from './adaptive-size.js';
 import {terrainSpacing} from './terrain-grid.js';
 import { populateCampaign } from './neighborhood.js';
 import { districtCast } from './district-cast.js';
-import { inspectFitting, fittings } from './weapon-fittings.js';
+import { inspectFitting, fittings, restoreFinish } from './weapon-fittings.js';
 export { fittings };
 import { streamDistricts, districtArt } from './district-art.js';
 import { supportArm, seatArm } from './support-arm.js';
 export { exposureAt } from './valley-exposure.js';
 export { shelter } from './lighting-p01.js';
-import { bindRifle } from './rifle-animation.js';
+import { bindRifle, orientWeapon } from './rifle-animation.js';
 import { bindWheels, centerVehicle } from './fleet.js';
 import { lighting, prepareMaterial } from './lighting-p01.js';
 import { effects } from './effects-p01.js';
@@ -431,19 +433,24 @@ export async function renderer(canvas, world) {
   const ktx2State = await attachKtx2Loader(loader, renderer, { baseUrl: ktx2Policy.transcoderPath });
   const diag = createDiagnostics({ sampleIntervalSec: 0.5, enabled: diagEnabled });
   let clips;
-  const riflePoses = new Map();
+  const riflePoses = new WeakMap();
   const loadRaw = async (name) => {
     const { scene, animations } = await loader.loadAsync(new URL(name + '.glb', import.meta.url).href);
     if (name === 'walker') clips = animations;
     if (name.startsWith('districts/INF')) scene.animations=animations;
-    if (name.startsWith('rifle')) riflePoses.set(scene, bindRifle(scene, animations));
+    const weapon = /^(rifle|ic6[1-5]_|art(?:03|04|17)_|pistol)/.test(name);
+    if (weapon) {
+      restoreFinish(scene);
+      orientWeapon(scene,name);
+      riflePoses.set(scene, bindRifle(scene, animations));
+    }
     scene.traverse((o) => {
       if (o.name.startsWith('COL_') || /^ART(09|11)_Door/.test(o.name)) o.visible = false;
       if (o.isMesh) {
         o.castShadow = true;
         o.receiveShadow = true;
-        prepareMaterial(o.material, name.startsWith('rifle') || name === 'inez');
-        if (low) {
+        prepareMaterial(o.material, weapon || name === 'inez');
+        if (low && !weapon && name !== 'FPSArms_V1_OliveField') {
           const m = o.material;
           o.material = new T.MeshLambertMaterial({
             name: m.name,
@@ -475,6 +482,7 @@ export async function renderer(canvas, world) {
       'medkit-v1',
       'walker',
       'rifle',
+      'art04_p15_sidearm_rigged',
       'FPSArms_V1_OliveField',
       'inez',
       'deni',
@@ -541,26 +549,8 @@ export async function renderer(canvas, world) {
   }
   const streamDistrict=streamDistricts(scene,world,buildings,assetStream);
   populateCampaign(T, scene, world);
-  const panelMaterial = new T.MeshLambertMaterial({ color: 0x65412a });
-  const panelGeometry = new T.BoxGeometry(1, 2.18, 0.12);
-  const panels = new Map();
-  function updateDoors() {
-    for (const d of world.doors) {
-      if (d.open) {
-        panels.get(d)?.removeFromParent();
-        continue;
-      }
-      if (!panels.has(d)) {
-        const panel = new T.Mesh(panelGeometry, panelMaterial);
-        panel.scale.x = d.width;
-        panel.position.set(d.x, d.floor + 1.09, -d.z);
-        panel.castShadow = true;
-        panels.set(d, panel);
-      }
-      const mesh = panels.get(d);
-      if (!mesh.parent) scene.add(mesh);
-    }
-  }
+  const updateDoors = entrances(scene,world.doors);
+  const updateUtilities = utilityEffects(scene,loadRaw);
   // Per-species instanced tree batches in 32 m cells with crown-atlas impostors & 8 m hysteresis.
   const treeBatches = createTreeBatches(T, scene, world, art, { low, bakedCrownAtlas });
   const cars = [art.hatchback, art.van, art.pickup].map(centerVehicle);
@@ -582,19 +572,35 @@ export async function renderer(canvas, world) {
   const inspection = inspectFitting(load, weaponScene);
   let gun = art.rifle;
   const support = supportArm(art.FPSArms_V1_OliveField);
-  weaponScene.add(support);
-  let streaming = false;
-  function streamWeapon() {
-    if (low || streaming) return;
-    streaming = true;
-    load('rifle-hero')
-      .then(() => {
-        weaponScene.remove(gun);
-        gun = art['rifle-hero'];
-        weaponScene.add(gun);
-      })
-      .catch((error) => console.warn('Keeping rifle proxy', error));
+  const grip = support.clone();
+  grip.scale.x = -1;
+  weaponScene.add(support,grip);
+  const heldModels = new Map([['rifle',gun],['art04_p15_sidearm_rigged',art.art04_p15_sidearm_rigged]]);
+  const pending = new Set();
+  const retryAfter = new Map();
+  function streamWeapon(encounter) {
+    const profile = resolveWeaponProfile(encounter.weaponId);
+    const name = low ? profile.model : profile.heroModel;
+    if (!heldModels.has(name) && !pending.has(name) && !(retryAfter.get(name) > encounter.ticks)) {
+      pending.add(name);
+      // Keep inspection and field poses independent, including their animation mixers.
+      loadRaw(name).then(model => heldModels.set(name,model)).catch(error => {
+        retryAfter.set(name,encounter.ticks+600);
+        console.warn('Weapon model unavailable',name,error);
+      }).finally(() => pending.delete(name));
+    }
+    const next = heldModels.get(name) ?? (profile.model === 'rifle' ? art.rifle : null);
+    if (!next) return false;
+    if (next !== gun) {
+      weaponScene.remove(gun);
+      gun = next;
+      weaponScene.add(gun);
+    }
+    return true;
   }
+  const flash = new T.PointLight(0xffbb69,0,1.6);
+  flash.position.set(0.08,0.12,-0.9);
+  weaponScene.add(flash);
   const weaponCamera = new T.PerspectiveCamera(58, camera.aspect, 0.025, 3);
   // Dedicated weapon key, cool rim, and fill lights keep AR-30 receiver & sights legible
   // across shade, bright sky, and night without washing out world exposure.
@@ -627,9 +633,8 @@ export async function renderer(canvas, world) {
         .filter(Boolean);
   let outside;
   function reflections(day) {
-    if (low) return;
     if (!outside) {
-      outside = new T.WebGLCubeRenderTarget(128, {
+      outside = new T.WebGLCubeRenderTarget(low ? 32 : 128, {
         generateMipmaps: true,
         minFilter: T.LinearMipmapLinearFilter,
       });
@@ -638,6 +643,10 @@ export async function renderer(canvas, world) {
       capture.position.y += 12;
       capture.update(renderer, scene);
       weaponScene.environment = outside.texture;
+    }
+    if (low) {
+      weaponScene.environmentIntensity = 0.32 + day*0.55;
+      return;
     }
     scene.environment = outside.texture;
     scene.environmentIntensity = weaponScene.environmentIntensity = 0.22 + day * 0.55;
@@ -690,7 +699,7 @@ export async function renderer(canvas, world) {
   const adapt = adaptiveSize(canvas.width, drawWorld.resize);
   return (p, height, state, encounter, intro, seconds = 0, combatEffect = null, frameMs = 0) => {
     adapt(frameMs);
-    if (encounter) streamWeapon();
+    const ready = encounter && streamWeapon(encounter);
     const opening = [1, 2].includes(state.mission);
     if (opening && encounter && !state.travel.opening.dispatch_seen) return dispatch(renderer, intro);
     const dt = Math.max(1 / 60, seconds - prevSec);
@@ -717,7 +726,8 @@ export async function renderer(canvas, world) {
       if (model.visible) visibleBuildings++;
     }
     streamDistrict(p);
-    updateDoors();
+    updateDoors(p,elapsedTicks);
+    updateUtilities(encounter,p.local?.utility);
     treeBatches.update(p);
     cars.forEach((car, i) => {
       const v = parked[i];
@@ -757,6 +767,7 @@ export async function renderer(canvas, world) {
     const fired = muzzle && muzzle !== lastMuzzle;
     if (muzzle) lastMuzzle = muzzle;
     if (fired) fx.fire(seconds);
+    flash.intensity = fired ? 1.8 : flash.intensity * 0.32 ** elapsedTicks;
     fx.update(weather);
     reflections(weather.day);
     drawWorld(weather);
@@ -764,6 +775,7 @@ export async function renderer(canvas, world) {
     const worldTriangles = drawWorld.worldTriangles ?? 0;
     const showing = inspection(opening && encounter ? null : p.local?.inspection, viewTick);
     gun.visible = support.visible = !showing;
+    grip.visible = false;
     let weaponCalls = 0;
     let weaponTriangles = 0;
     if (showing) {
@@ -774,7 +786,7 @@ export async function renderer(canvas, world) {
       weaponTriangles += renderer.info?.render?.triangles ?? 0;
       renderer.autoClear = true;
     }
-    if (encounter && !showing) {
+    if (ready && !showing) {
       // Advance skipped simulation steps before applying a newly observed shot.
       for (let i = 1; i < Math.min(elapsedTicks, 60); i++) {
         recoilRig.tick();
@@ -787,18 +799,29 @@ export async function renderer(canvas, world) {
       handlingRig.requestState(encounter.reload > 0 ? 'Reloading' : 'Ready');
       if (elapsedTicks) handlingRig.tick();
       riflePoses.get(gun)(encounter);
-      const reload = Math.sin((encounter.reload * Math.PI) / 96);
+      const reload = Math.sin(Math.PI * Math.min(1,encounter.reload / (encounter.reloadDuration || 96)));
+      const stride = Math.min(1,(p.speed ?? 0)/4) * (1-adsWeight) * (1-reload);
+      const cycle = encounter.ticks * 0.17;
+      const sway = stride * Math.sin(cycle);
+      const compact = ['IC12','IC16','IC61'].includes(encounter.weaponId);
+      const draw = T.MathUtils.clamp(1-(encounter.ticks-(encounter.swapTick ?? -18))/18,0,1);
+      const longStock = ['IC13','IC63','IC64'].includes(encounter.weaponId);
       gun.position.set(
-        blendAds(0.204, 0.0, adsWeight),
-        blendAds(-0.21, -0.145, adsWeight) - reload * 0.12 + Math.sin(encounter.ticks * 0.04) * 0.003 * (1 - adsWeight),
-        blendAds(-0.33, -0.26, adsWeight) + recoilRig.weaponKickRad * 0.5,
+        blendAds(compact ? 0.145 : 0.204, 0.0, adsWeight) + sway*0.012,
+        blendAds(compact ? -0.155 : -0.21, compact ? -0.065 : -0.145, adsWeight) - draw*draw*0.35 - stride*Math.cos(cycle*2)*0.007 - reload * 0.12 + Math.sin(encounter.ticks * 0.04) * 0.003 * (1 - adsWeight),
+        blendAds(compact ? -0.44 : -0.33, compact ? -0.4 : -0.26, adsWeight) - (longStock ? 0.15 : 0) + recoilRig.weaponKickRad * 0.5,
       );
       gun.rotation.set(
         0.095 + opticZeroPitch * adsWeight + recoilRig.weaponKickRad,
         blendAds(0.18, 0.0, adsWeight) + recoilRig.weaponYawRad,
-        -reload * 0.7,
+        -reload * 0.7 - sway*0.022,
       );
-      seatArm(support, gun, encounter.reload);
+      seatArm(support, gun, encounter.reload, encounter.reloadDuration);
+      grip.visible = compact;
+      if (compact) {
+        grip.quaternion.copy(gun.quaternion);
+        grip.position.set(0.018,-0.022,0.005).applyQuaternion(gun.quaternion).add(gun.position);
+      }
       renderer.autoClear = false;
       renderer.clearDepth();
       renderer.render(weaponScene, weaponCamera);

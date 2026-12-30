@@ -205,7 +205,8 @@ test('elevation-aware combat aligns bones with classifyHitZone and reports cross
 });
 
 test('weapon profile registry gates swap key honestly and encounter director uses maxActive and elevationOffsetM', () => {
-  assert.equal(resolveWeaponProfile('IC61').id, 'AR30');
+  assert.equal(resolveWeaponProfile('IC10').id, 'AR30');
+  assert.equal(resolveWeaponProfile('IC61').id, 'TramClerk');
   assert.equal(canExposeSwapKey(['AR30', 'Rainline']), false);
   assert.equal(canExposeSwapKey(['AR30', 'KilnBell']), false);
 

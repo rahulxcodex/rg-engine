@@ -1,3 +1,4 @@
+import { selectUtility, releaseItem, stepItems, utilities } from './field-items.js';
 import {authoredLanes,indexLanes} from './campaign-map.js';
 import {districtWave} from './campaign-encounters.js';
 import { rollPage } from './evacuation.js';
@@ -77,7 +78,7 @@ export function landscape({ cols, rows, step, heights, sites, homes, roads, frag
     }
     for (const sign of [-1, 1]) {
       doors.push({x:x+(deni && sign>0 ? 1.2 : 0), z:z+sign*(hz-0.1),
-        width:clinic ? 2 : 1.06, floor:s.y+s.floor, open:true});
+        sign, width:clinic ? 2 : 1.06, floor:s.y+s.floor, open:true});
       wall(sign * (hx - 0.1), 0, 0.2, s.d);
       across(sign * (hz - 0.1), -hx, hx, [[deni && sign > 0 ? 1.2 : 0, clinic ? 2 : 1.06]]);
     }
@@ -269,6 +270,16 @@ export function landscape({ cols, rows, step, heights, sites, homes, roads, frag
     scenery.push({x,z,yaw,length,width,name:item.model??name,id:item.id});
     const c=Math.abs(Math.cos(yaw)),s=Math.abs(Math.sin(yaw));
     walls.push({x,z,w:width*c+length*s,d:length*c+width*s});
+  }
+  // Append after all entrances so older saves retain their door indices.
+  for (const site of sites) {
+    if (!site.room || !homes[site.id]) continue;
+    const x = site.x, z = site.z - site.d/2 - 3;
+    if (roadDist(x,z) < 4 || walls.some(w => Math.abs(w.x-x)<w.w/2+3 && Math.abs(w.z-z)<w.d/2+0.6)) continue;
+    const floor = ground(x,z);
+    if ([-2.7,2.7].some(dx => Math.abs(ground(x+dx,z)-floor)>0.2)) continue;
+    doors.push({x,z,floor,width:1.8,sign:-1,gate:true,open:true});
+    for (const side of [-1,1]) walls.push({x:x+side*1.8,z,w:1.8,d:0.12,timber:true});
   }
   const buckets = new Map();
   for (const w of walls) {
@@ -496,7 +507,22 @@ export async function openWalk(canvas, data, report, host) {
   solid.material = (x,z) => fence(x,z) || parkedAt(x,z,undefined,0.05) ? 'solid' : world.material(x,z);
   let command = 0, heldFire = false, fieldState = null;
   const armed = () => campaign && !driving() && !dispatching() && !paused && !host.paused() && fight.hp > 0;
+  let selected;
+  const surfaceAt = (x, z, actor = {x,z}) => {
+    for (const s of world.sites) {
+      if (s.room && Math.abs(x - s.x) < s.w / 2 && Math.abs(z - s.z) < s.d / 2) {
+        return roomHeight(s, actor);
+      }
+    }
+    return world.neighborhood?.floorAt?.(x, z) ?? world.ground(x, z)+(actor.deck??0);
+  };
   function fieldStep() {
+    const impact = stepItems(fight, solid, surfaceAt);
+    if (impact) {
+      audio.play(impact === 'IC05' ? 'shot' : 'metal');
+      dirty = true;
+    }
+    if (fight.projectile || fight.utilities?.length) dirty = true;
     const request = command || (heldFire ? 4 : 0);
     command = 0;
     const cast = fieldState?.winding || request;
@@ -526,18 +552,20 @@ export async function openWalk(canvas, data, report, host) {
     if (result.fired) {
       const aim={...p,yaw:p.yaw+result.spread[0],pitch:p.pitch+result.spread[1]};
       fight.rounds=result.rounds+1;
-      const surfaceAt = (x, z, actor) => {
-        for (const s of world.sites) {
-          if (s.room && Math.abs(x - s.x) < s.w / 2 && Math.abs(z - s.z) < s.d / 2) {
-            return roomHeight(s, actor);
-          }
-        }
-        return world.neighborhood?.floorAt?.(x, z) ?? world.ground(x, z)+(actor.deck??0);
-      };
       message.textContent=combat(fight,aim,'KeyF',solid,false,posture.eyeHeightM+jump.yM,result,surfaceAt) ?? '';
       audio.play('shot');
     } else if (request===4 && !result.rounds && !result.reload) message.textContent='R · Reload';
-    if (result.reload && !prev?.reload) audio.play('reload');
+    if (result.reload && !prev?.reload) {
+      fight.reloadDuration = result.reload_duration || result.reload;
+      audio.play('reload');
+    }
+    if (fight.weaponId !== result.weapon_id) {
+      fight.weaponId = result.weapon_id;
+      fight.weaponName = result.weapon_name;
+      fight.swapTick = fight.ticks;
+      fight.shot = 0;
+      dirty = true;
+    }
     Object.assign(fight,{rounds:result.rounds,reserve:result.reserve,reload:result.reload,charge:result.charge});
     if (result.power<0) message.textContent='Power unavailable · check unlock, aim, charge and cooldown';
     if (result.power===1) {
@@ -567,6 +595,8 @@ export async function openWalk(canvas, data, report, host) {
   }
   function restore(loading = false) {
     if (loading) {
+      selected = null;
+      local.utility = null;
       fieldState = null;
       fight = restoreEncounter(read().travel.opening.encounter);
       p.deck = fight.deck??0;
@@ -652,13 +682,20 @@ export async function openWalk(canvas, data, report, host) {
       return Math.abs(a * c - b * s) < 1.12 + r && Math.abs(a * s + b * c) < 2.4 + r;
     });
   }
+  function board(i) {
+    const car = state.travel.parked[i];
+    if (!clear(p, car, (x,z) => world.blocked(x,z,0.08) || fence(x,z) || parkedAt(x,z,i,0.08)))
+      return 'Vehicle access obstructed';
+    return host.room().board(i);
+  }
   function exitCar() {
     for (const offset of [Math.PI / 2, -Math.PI / 2, Math.PI]) {
       const d = offset === Math.PI ? 3.2 : 2;
       const x = p.x + d * Math.sin(p.yaw + offset),
         z = p.z + d * Math.cos(p.yaw + offset);
       if (
-        !world.blocked(x, z) &&
+        !world.blocked(x, z) && !fence(x,z) &&
+        clear(p, {x,z}, (a,b) => world.blocked(a,b,0.2) || fence(a,b) || parkedAt(a,b,state.travel.occupied)) &&
         !parkedAt(x, z, state.travel.occupied) &&
         host.room().leave_car(x, z, p.yaw)
       )
@@ -697,11 +734,12 @@ export async function openWalk(canvas, data, report, host) {
       i = cars.indexOf(car);
     if (!driving() && !p.upstairs) {
       const door = nearest(world.doors);
-      const panel = world.neighborhood.nearest(p);
+      const nearby = world.neighborhood.nearest(p);
+      const panel = nearby && (distance(door) >= 1.8 || nearby.distance < distance(door)) ? nearby : null;
       if (panel || distance(door)<1.8) {
         const toggle = document.createElement('button');
         toggle.dataset.door='true';
-        toggle.textContent=(panel ? panel.label.replace('[E] ', '') : door.open?'Close door':'Open door')+' [T]';
+        toggle.textContent=(panel ? panel.label.replace('[E] ', '') : (door.open?'Close ':'Open ')+(door.gate?'gate':'door'))+' [T]';
         toggle.onclick=()=>{
           if (!armed()) return;
           if (panel) {
@@ -710,7 +748,7 @@ export async function openWalk(canvas, data, report, host) {
             message.textContent='Step clear of the doorway';
           } else {
             door.open=!door.open;
-            message.textContent=door.open?'Door opened':'Door closed';
+            message.textContent=(door.gate?'Gate':'Door')+(door.open?' opened':' closed');
           }
           dirty=true;
           canvas.focus();
@@ -791,7 +829,7 @@ export async function openWalk(canvas, data, report, host) {
       button('Row beached skiff', () => playScene('L1_beached_row'));
     journal.textContent += ' | ' + state.vehicles[i].id + ' ' + bearing(car);
     if (distance(car) <= 3.5)
-      button(state.vehicles[i].key ? 'Start vehicle [E]' : 'Take key [E]', () => room.board(i));
+      button(state.vehicles[i].key ? 'Start vehicle [E]' : 'Take key [E]', () => board(i));
     const fragment = nearest(world.fragments);
     if (distance(fragment) <= 1.8 && !state.fragments.includes(fragment.index))
       button(fragment.id + ' · ' + fragment.action, () => room.inspect_site(fragment.id));
@@ -926,7 +964,7 @@ export async function openWalk(canvas, data, report, host) {
       'HP ' +
       fight.hp +
       '   /   ' +
-      (fight.reload ? 'RELOADING' : fight.rounds + ' · ' + fight.reserve) +
+      (fight.reload ? 'RELOADING' : fight.rounds + ' · ' + (fight.reserve === 4294967295 ? '∞' : fight.reserve)) +
       (opening.step >= 7 ? '   /   KNOCK ' + fight.charge : '') +
       (fight.walkers.some((w) => w.windup) ? '   ⚠ REACH · DODGE' : '');
     const row = routes[state.mission - 1];
@@ -978,13 +1016,32 @@ export async function openWalk(canvas, data, report, host) {
     if (campaign && e.code==='KeyG' && !e.repeat && !paused && !host.paused() && !dispatching() && fight.hp>0) {
       if (driving() && Math.abs(speed)>0.05) return;
       const cars=state.travel.parked;
-      message.textContent=driving()?exitCar():host.room().board(cars.indexOf(nearest(cars)));
+      message.textContent=driving()?exitCar():board(cars.indexOf(nearest(cars)));
       stop();
       restore();
       return;
     }
+    if (armed() && !e.repeat && ['KeyX','KeyZ'].includes(e.code)) {
+      if (e.code === 'KeyX' || !selected) selected = selectUtility(host.room(), selected?.ic_id);
+      if (!selected) message.textContent = 'No throwable supplies';
+      else if (e.code === 'KeyZ') {
+        message.textContent = releaseItem(host.room(), fight, p, selected.ic_id, solid,
+          surfaceAt(p.x,p.z,p) + posture.eyeHeightM + jump.yM - 0.15);
+        if (!fight.projectile) selected = selectUtility(host.room());
+        else {
+          const id = selected.ic_id;
+          const row = JSON.parse(host.room().inv_view()).register.find(item=>item.ic_id===id);
+          selected = row?.carried ? row : selectUtility(host.room());
+        }
+        flush();
+        host.changed();
+      }
+      local.utility = selected?.ic_id;
+      dirty = true;
+      return;
+    }
     if (e.code==='KeyT' && !e.repeat) return actions.querySelector('[data-door]')?.click();
-    const cmd = {KeyV:1,KeyH:2,KeyB:3,KeyF:4,KeyR:5}[e.code];
+    const cmd = {KeyV:1,KeyH:2,KeyB:3,KeyF:4,KeyR:5,KeyY:6}[e.code];
     if (cmd && campaign) {
       e.preventDefault();
       if (!e.repeat && armed()) command=cmd;
@@ -1309,8 +1366,10 @@ export async function openWalk(canvas, data, report, host) {
           Math.round(ground) + ' m ASL',
           Math.round(((((p.yaw * 180) / Math.PI) % 360) + 360) % 360) + '°',
           inside && near.detail,
+          campaign && !driving() && fight.weaponName && fight.weaponName + ' · Y Swap',
+          campaign && !driving() && selected && 'X · ' + utilities[selected.ic_id] + ' ×' + selected.carried + ' · Z Throw',
           campaign && !driving() && distance(nearest(state.travel.parked))<=3.5 && 'G · Key / drive',
-          campaign && !driving() && !active() && (fight.reload?'Reloading':fight.rounds+' / '+fight.reserve),
+          campaign && !driving() && !active() && (fight.reload?'Reloading':fight.rounds+' / '+(fight.reserve === 4294967295 ? '∞' : fight.reserve)),
           campaign && !driving() && state.fragments.length > 0 && fieldState &&
             'Charge '+fight.charge+' · '+['V Knock','H Hush','B Recoil'].filter((_,i)=>state.fragments.length>=[1,2,4][i])
               .map((name,i)=>name+(fieldState.wait[i]?' '+Math.ceil(fieldState.wait[i]/60)+'s':'')).join(' · '),

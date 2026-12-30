@@ -126,7 +126,30 @@ if '--infected-arena' in sys.argv[1:]:
 
 rifle = here.parent/'blender/exports/art02_ar30_rigged.glb'
 if not (out/'rifle.glb').exists() or (out/'rifle.glb').stat().st_mtime < max(rifle.stat().st_mtime, Path(__file__).stat().st_mtime):
-    stage(rifle, out/'rifle.glb')
+    stage(rifle, out/'rifle.glb', limit=1024)
+
+for item, model in {
+    'IC05': 'phase03/P3_FragGrenade',
+    'IC06': 'phase03/P3_SmokeGrenade',
+    'IC07': 'phase03/P3_StunGrenade',
+    'IC34': 'phase03/P3_TinDecoy',
+    'IC52': 'phase03/P3_GlassBottle',
+    'IC53': 'phase13_cde_assets/equipment/IC53_Chalk_Pouch',
+    'IC54': 'phase03/P3_RoadFlare',
+    'IC55': 'phase14_fgh_assets/equipment/IC55_Paint_Pot',
+}.items():
+    stage(assets/(model+'.glb'), out/(item+'.glb'), limit=256)
+
+# Other equipped models are fetched only when selected in the field.
+for source in [
+    here.parent/'blender/exports/art03_s8_breacher_rigged.glb',
+    here.parent/'blender/exports/art04_p15_sidearm_rigged.glb',
+    *(assets / f'art17_{name}_rigged.glb' for name in
+      ('service_rifle', 'coil_carbine', 'rescue_bow', 'flare_pistol')),
+]:
+    target = out / source.name
+    if not target.exists() or source.stat().st_mtime > target.stat().st_mtime:
+        stage(source, target, limit=1024)
 
 # Keep the small proxy available while the first-person maps stream.
 hero = out / 'rifle-hero.glb'
@@ -188,7 +211,7 @@ for source in [
     target = out / source.name
     if not target.exists() or source.stat().st_mtime > target.stat().st_mtime:
         stage(source, target, limit=256)
-for source in sorted((here.parent / 'blender/exports/second_bell_phase1').glob('ic6[2345]_*.glb')):
+for source in sorted((here.parent / 'blender/exports/second_bell_phase1').glob('ic6[12345]_*.glb')):
     raw = source.read_bytes()
     if raw[:4] != b'glTF':
         raise ValueError(f"Unresolved LFS pointer or invalid GLB: {source}")

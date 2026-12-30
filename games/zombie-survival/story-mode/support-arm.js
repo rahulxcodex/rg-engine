@@ -44,9 +44,12 @@ export function supportArm(source) {
   return arm;
 }
 
-export function seatArm(arm, rifle, reload) {
-  const socket = rifle.getObjectByName('ART02_AR30_Socket_SupportGripSocket');
-  const release = Math.sin(Math.PI * reload / 96);
+export function seatArm(arm, rifle, reload, duration = 96) {
+  const socket = rifle.getObjectByName('ART02_AR30_Socket_SupportGripSocket') ??
+    rifle.getObjectByName('SupportSocket');
+  arm.visible = !!socket;
+  if (!socket) return;
+  const release = Math.sin(Math.PI * Math.min(1,reload / (duration || 96)));
   socket.getWorldPosition(arm.position);
   rifle.getWorldQuaternion(arm.quaternion);
   arm.position.add(new T.Vector3(-0.038 - release * 0.105, -0.032 - release * 0.095,

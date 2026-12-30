@@ -1,3 +1,4 @@
+import { resolveWeaponProfile } from './weapon-profiles.js';
 import { restorePeople } from './people-p06.js';
 import { specs, spawn, advance, hear, bins, impact, mobility, waypoint } from './infected-p05.js';
 // Metres, north positive. All countdowns use 60 Hz simulation ticks.
@@ -15,12 +16,6 @@ import {
 const AR30_MUZZLE_SPEED_MPS = 850;
 const AR30_SIGHT_HEIGHT_M = 0.06;
 const AR30_ZERO_DIST_M = 50;
-const AR30_ZERO_PITCH_RAD = opticZeroPitchBallisticRad(
-  AR30_SIGHT_HEIGHT_M,
-  AR30_ZERO_DIST_M,
-  AR30_MUZZLE_SPEED_MPS,
-);
-
 const transientByEncounter = new WeakMap();
 function getTransient(s) {
   let t = transientByEncounter.get(s);
@@ -104,6 +99,12 @@ export function restoreEncounter(data) {
     )
   )
     return fresh;
+  const validItem = q => q && /^IC(05|06|07|34|52|53|54|55)$/.test(q.id) &&
+    [q.x,q.y,q.z].every(Number.isFinite);
+  if (!Array.isArray(data.utilities)) delete data.utilities;
+  else data.utilities = data.utilities.filter(e => validItem(e) && Number.isInteger(e.life) && e.life > 0 && e.life <= 1800).slice(-24);
+  const q = data.projectile;
+  if (!validItem(q) || ![q.vx,q.vy,q.vz,q.age].every(Number.isFinite)) delete data.projectile;
   return restorePeople(data);
 }
 export function clear(a, b, solid) {
@@ -200,20 +201,24 @@ export function combat(s, p, key, solid, unlocked, eyeHeightM = 1.6, engine = nu
     return 'R · Reload';
   }
   const shooterGroundY = typeof targetGroundFn === 'function' ? targetGroundFn(p.x, p.z, p) : (p.y ?? 0);
-  const range = shot ? 65 : knock ? 14 : 2.4;
+  const profile = resolveWeaponProfile(engine?.weapon_id);
+  const muzzleSpeed = profile.muzzleSpeedMps ?? AR30_MUZZLE_SPEED_MPS;
+  const sightHeight = profile.sightHeightM ?? AR30_SIGHT_HEIGHT_M;
+  const zero = profile.zeroDistM ?? AR30_ZERO_DIST_M;
+  const range = shot ? Math.max(65,engine?.range ?? 0) : knock ? 14 : 2.4;
   if (!shot && !knock) fx.melee.beginSwing();
   const shotVelocity = shot
     ? (() => {
-        const borePitch = p.pitch + AR30_ZERO_PITCH_RAD;
-        const horiz = AR30_MUZZLE_SPEED_MPS * Math.cos(borePitch);
+        const borePitch = p.pitch + opticZeroPitchBallisticRad(sightHeight,zero,muzzleSpeed);
+        const horiz = muzzleSpeed * Math.cos(borePitch);
         return {
           x: Math.sin(p.yaw) * horiz,
-          y: AR30_MUZZLE_SPEED_MPS * Math.sin(borePitch),
+          y: muzzleSpeed * Math.sin(borePitch),
           z: Math.cos(p.yaw) * horiz,
         };
       })()
     : null;
-  const shotOrigin = shot ? { x: p.x, y: shooterGroundY + eyeHeightM - AR30_SIGHT_HEIGHT_M, z: p.z } : null;
+  const shotOrigin = shot ? { x: p.x, y: shooterGroundY + eyeHeightM - sightHeight, z: p.z } : null;
   const ballisticAt = (distM) => {
     if (!shot || distM <= 0) return null;
     const hit = sweepBallisticToDistance(shotOrigin, shotVelocity, distM, 4);
@@ -262,7 +267,7 @@ export function combat(s, p, key, solid, unlocked, eyeHeightM = 1.6, engine = nu
     fx.shotSeq += 1;
     fx.lastMuzzle = fx.muzzle.emit(fx.shotSeq);
     fx.lastImpact = targets.length ? lookupImpactResponse('flesh') : null;
-    fx.lastBallistic = ballisticAt(targets.length ? distance(targets[0], p) : AR30_ZERO_DIST_M);
+    fx.lastBallistic = ballisticAt(targets.length ? distance(targets[0], p) : zero);
     sound(s, p, engine?.noise ?? 32, solid);
   }
   if (knock) {
@@ -291,7 +296,11 @@ export function combat(s, p, key, solid, unlocked, eyeHeightM = 1.6, engine = nu
     const wasWindup = Boolean(w.windup);
     const bones = wasWindup ? TARGET_BONES.staggered : TARGET_BONES.standing;
     const energy = energies.get(w) ?? 1;
-    const base = shot ? (engine?.damage ?? (wasWindup ? 82 : 42)) * energy : knock ? 28 : 8;
+    // Approximate the pellet group that stays on target as its spread grows.
+    const pellets = engine?.pellets ?? 1;
+    const hits = pellets > 1 ? Math.max(1,Math.round(pellets*Math.min(1,6/distance(w,p))**2)) : 1;
+    const count = hits * (engine?.rounds_fired || 1);
+    const base = shot ? (engine?.damage ?? (wasWindup ? 82 : 42)) * energy * count : knock ? 28 : 8;
     const d = distance(w, p);
     const targetBaseY = targetGroundAt(w);
     const localHeight = shot ? (ballisticAt(d)?.impactY ?? targetBaseY + 1.2) - targetBaseY : 1.2;
@@ -322,7 +331,8 @@ export function tick(s, p, world, solid, step, engine = false) {
     s.reserve -= n;
   }
   const occupied = bins(s.walkers);
-  const player = { ...p, smoke: s.smoke };
+  const player = { ...p, smoke: s.smoke || s.utilities?.some(e =>
+    e.id === 'IC06' && distance(p,e) < 4 && clear(p,e,solid)) };
   // Reserve attack slots for actors already winding up before admitting new ones.
   const attackers = s.wave ? s.walkers.filter(w=>w.hp>0 && !w.stun)
     .sort((a,b)=>Number(!!(b.windup||b.dash))-Number(!!(a.windup||a.dash)) ||

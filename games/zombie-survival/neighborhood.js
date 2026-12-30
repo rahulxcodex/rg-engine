@@ -333,11 +333,15 @@ export function buildNeighborhood(T, scene, world, field, textures) {
   for (const m of posts) getRenderCell(m).posts.push(m);
 
   const doorSlots = new Array(panels.length);
-  const panelMatrix = (m, open) =>
-    open
-      ? m.clone().multiply(new T.Matrix4().makeTranslation(0, 1, 0).scale(new T.Vector3(1, 0.01, 1)))
-      : m;
-  const hiddenMatrix = new T.Matrix4().makeScale(0, 0, 0);
+  // Slide parallel to the exterior wall. Apply the same world-space offset
+  // to the handle, whose local scale differs from the panel's.
+  function panelMatrix(m, open, b) {
+    if (!open) return m;
+    const result = m.clone();
+    result.elements[12] += b.c * 1.87 + b.s * 0.10;
+    result.elements[14] += -b.s * 1.87 + b.c * 0.10;
+    return result;
+  }
 
   // Build world-meter lever handle matrix relative to the building doorway.
   function makeHandleMatrix(b) {
@@ -526,11 +530,11 @@ export function buildNeighborhood(T, scene, world, field, textures) {
   function setDoorMatrix(globalIndex, open) {
     const slot = doorSlots[globalIndex];
     if (!slot?.mesh) return;
-    slot.mesh.setMatrixAt(slot.localIndex, panelMatrix(slot.matrix, open));
+    slot.mesh.setMatrixAt(slot.localIndex, panelMatrix(slot.matrix, open, panels[globalIndex].building));
     slot.mesh.instanceMatrix.needsUpdate = true;
     slot.mesh.boundingSphere = null;
     if (slot.handleMesh) {
-      slot.handleMesh.setMatrixAt(slot.handleLocalIndex, open ? hiddenMatrix : slot.handleMatrix);
+      slot.handleMesh.setMatrixAt(slot.handleLocalIndex, panelMatrix(slot.handleMatrix, open, panels[globalIndex].building));
       slot.handleMesh.instanceMatrix.needsUpdate = true;
       slot.handleMesh.boundingSphere = null;
     }

@@ -46,6 +46,7 @@ impl Room {
             cast: (1..=3).contains(&obs.command).then_some(obs.command),
             fire: (obs.command == 4).then_some(1),
             reload: (obs.command == 5).then_some(1),
+            swap: (obs.command == 6).then(|| gear::swap_ticks_for(self.equipped(), 18).into()),
             disabled: obs.disabled,
             ..Input::default()
         };
@@ -55,6 +56,7 @@ impl Room {
             self.actor.end(HUSH);
         }
         let mut fired = false;
+        let mut rounds_fired = 0;
         let mut power = 0_i32;
         let mut sound = 0.;
         let mut stun = 0;
@@ -62,10 +64,12 @@ impl Room {
         let mut ids = Vec::new();
         for event in self.actor.step(&self.catalog, input, &FieldView(&obs)) {
             match event {
+                Event::Gear(Gear::Swap) => self.loadout.swap(),
                 Event::Gear(Gear::Reload) => self.loadout.reload(now),
                 Event::Gear(Gear::Fire) => {
                     if let Some(shot) = self.loadout.fire(now) {
                         fired = true;
+                        rounds_fired = shot.rounds_fired;
                         sound = shot.noise_m;
                         self.actor.end(HUSH);
                     }
@@ -123,7 +127,8 @@ impl Room {
         });
         serde_json::json!({
             "fired":fired,"spread":[spread.x,spread.y],"damage":def.damage,"noise":sound,
-            "weapon_id":def.ic_id,
+            "weapon_id":def.ic_id,"rounds_fired":rounds_fired,"pellets":def.pellets,
+            "reload_duration":def.reload_ticks,"range":def.useful_range_m,
             "weapon_name":atlas::find_pickup(def.ic_id).map(|entry| entry.name),
             "rounds":weapon.mag,"reserve":self.loadout.reserve().1,"reload":reload,
             "power":power,"targets":ids,"stun":stun,"resistance":resistance,
@@ -139,6 +144,22 @@ mod tests {
     use super::*;
     fn step(room: &mut Room, obs: Observation) -> serde_json::Value {
         serde_json::from_str(&room.field_step(obs)).unwrap()
+    }
+    #[test]
+    fn field_swap_preserves_separate_magazines() {
+        let mut room = Room::new(1);
+        let input = |command| Observation { command, ..Default::default() };
+        assert_eq!(step(&mut room, input(6))["weapon_id"], "IC12");
+        for _ in 0..20 {
+            step(&mut room, input(0));
+        }
+        assert_eq!(step(&mut room, input(4))["rounds"], 14);
+        for _ in 0..20 {
+            step(&mut room, input(0));
+        }
+        let rifle = step(&mut room, input(6));
+        assert_eq!(rifle["weapon_id"], "IC10");
+        assert_eq!(rifle["rounds"], 30);
     }
     #[test]
     fn field_firing_and_reload_use_campaign_inventory() {

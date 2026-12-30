@@ -7,7 +7,7 @@ export const fittings = {
 };
 
 // Attach to the weapon root, keeping the optic axis and authored feed tracks free.
-export function fitMechanism(model, id) {
+export function restoreFinish(model) {
   // The Blender procedural colours export as white in GLTF. Restore the source palette.
   const palette = {
     Mat_DarkBlueSteel: 0x303b42, Mat_ParkedSteel: 0x1e252a, Mat_WornEnamel: 0xd4c8a7,
@@ -21,6 +21,11 @@ export function fitMechanism(model, id) {
     if (!material.map) material.color.setHex(palette[material.name]);
     if (material.name === 'Mat_CopperPointer') pointer = node;
   });
+  return pointer;
+}
+
+export function fitMechanism(model, id) {
+  const pointer = restoreFinish(model);
   const pivot = new T.Group();
   pivot.name = { G1: 'CopperPointer', H3: 'CatchingWeight', B2: 'FeltLeaf' }[id];
   model.add(pivot);

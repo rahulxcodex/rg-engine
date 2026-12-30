@@ -1,3 +1,5 @@
+import {selectUtility,releaseItem} from '../field-items.js';
+import {encounter} from '../encounter.js';
 // Run after build.sh to test the actual campaign bindings and generated map.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -21,6 +23,15 @@ assert.ok(step(5).reload);
 for(let t=0;t<90;t++) step();
 assert.equal(step().reserve,89);
 assert.equal(step().rounds,30);
+assert.equal(step(6).weapon_id,'IC12');
+for(let t=0;t<20;t++) step();
+assert.equal(step(4).rounds,14);
+for(let t=0;t<20;t++) step();
+assert.equal(step(6).rounds,30);
+for(let t=0;t<20;t++) step();
+assert.equal(selectUtility(room).carried,2);
+assert.equal(releaseItem(room,encounter(),{x:0,z:0,pitch:0,yaw:0},'IC05',()=>false,1.6),'Frag thrown');
+assert.equal(selectUtility(room).carried,1);
 const world=landscape(JSON.parse(room.valley_scene()),JSON.parse(readFileSync(new URL('../pkg/campaign.json',import.meta.url))));
 room.free();
 const scene=new T.Scene();
@@ -49,6 +60,7 @@ neighborhood.restorePanels([]);
 assert.deepEqual(neighborhood.openPanels(),[]);
 neighborhood.restorePanels(open);
 assert.equal(neighborhood.openPanels().length,neighborhood.doorCount);
+assert.ok(world.doors.some(d=>d.gate));
 for(const door of world.doors){
   assert.ok(!world.blocked(door.x,door.z,0.22),'blocked doorway '+JSON.stringify(door));
   door.open=false;
