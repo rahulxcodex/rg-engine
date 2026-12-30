@@ -591,170 +591,526 @@ pub const FGH_PLACEMENTS: [AnchorPlacement; 15] = [
 
 // ===== District F · Civic Steps Routes (zero accidental ground crossings) =====
 const F1_F2_PTS: &[RoutePoint] = &[
-    RoutePoint { east_m: 3540.0, north_m: 2680.0, elev_m: 45.0 },
-    RoutePoint { east_m: 3340.0, north_m: 2880.0, elev_m: 47.8 },
-    RoutePoint { east_m: 3120.0, north_m: 3140.0, elev_m: 51.0 },
-    RoutePoint { east_m: 2910.0, north_m: 3410.0, elev_m: 54.0 },
+    RoutePoint {
+        east_m: 3540.0,
+        north_m: 2680.0,
+        elev_m: 45.0,
+    },
+    RoutePoint {
+        east_m: 3340.0,
+        north_m: 2880.0,
+        elev_m: 47.8,
+    },
+    RoutePoint {
+        east_m: 3120.0,
+        north_m: 3140.0,
+        elev_m: 51.0,
+    },
+    RoutePoint {
+        east_m: 2910.0,
+        north_m: 3410.0,
+        elev_m: 54.0,
+    },
 ];
 
 const F2_F3_PTS: &[RoutePoint] = &[
-    RoutePoint { east_m: 2910.0, north_m: 3410.0, elev_m: 54.0 },
-    RoutePoint { east_m: 3200.0, north_m: 3560.0, elev_m: 58.2 },
-    RoutePoint { east_m: 3460.0, north_m: 3630.0, elev_m: 61.0 },
-    RoutePoint { east_m: 3680.0, north_m: 3670.0, elev_m: 63.0 },
+    RoutePoint {
+        east_m: 2910.0,
+        north_m: 3410.0,
+        elev_m: 54.0,
+    },
+    RoutePoint {
+        east_m: 3200.0,
+        north_m: 3560.0,
+        elev_m: 58.2,
+    },
+    RoutePoint {
+        east_m: 3460.0,
+        north_m: 3630.0,
+        elev_m: 61.0,
+    },
+    RoutePoint {
+        east_m: 3680.0,
+        north_m: 3670.0,
+        elev_m: 63.0,
+    },
 ];
 
 const F3_F4_PTS: &[RoutePoint] = &[
-    RoutePoint { east_m: 3680.0, north_m: 3670.0, elev_m: 63.0 },
-    RoutePoint { east_m: 3360.0, north_m: 3820.0, elev_m: 65.5 },
-    RoutePoint { east_m: 2780.0, north_m: 3780.0, elev_m: 68.5 },
-    RoutePoint { east_m: 2430.0, north_m: 3420.0, elev_m: 70.6 },
-    RoutePoint { east_m: 2310.0, north_m: 2940.0, elev_m: 72.0 },
+    RoutePoint {
+        east_m: 3680.0,
+        north_m: 3670.0,
+        elev_m: 63.0,
+    },
+    RoutePoint {
+        east_m: 3360.0,
+        north_m: 3820.0,
+        elev_m: 65.5,
+    },
+    RoutePoint {
+        east_m: 2780.0,
+        north_m: 3780.0,
+        elev_m: 68.5,
+    },
+    RoutePoint {
+        east_m: 2430.0,
+        north_m: 3420.0,
+        elev_m: 70.6,
+    },
+    RoutePoint {
+        east_m: 2310.0,
+        north_m: 2940.0,
+        elev_m: 72.0,
+    },
 ];
 
 const F4_F1_PTS: &[RoutePoint] = &[
-    RoutePoint { east_m: 2310.0, north_m: 2940.0, elev_m: 72.0 },
-    RoutePoint { east_m: 2620.0, north_m: 2620.0, elev_m: 63.0 },
-    RoutePoint { east_m: 3060.0, north_m: 2560.0, elev_m: 53.0 },
-    RoutePoint { east_m: 3540.0, north_m: 2680.0, elev_m: 45.0 },
+    RoutePoint {
+        east_m: 2310.0,
+        north_m: 2940.0,
+        elev_m: 72.0,
+    },
+    RoutePoint {
+        east_m: 2620.0,
+        north_m: 2620.0,
+        elev_m: 63.0,
+    },
+    RoutePoint {
+        east_m: 3060.0,
+        north_m: 2560.0,
+        elev_m: 53.0,
+    },
+    RoutePoint {
+        east_m: 3540.0,
+        north_m: 2680.0,
+        elev_m: 45.0,
+    },
 ];
 
 // F1 <-> F3 shortcut: eastern colonnade service gallery & interior laundry lift to baths
 const F1_F3_SHORTCUT_PTS: &[RoutePoint] = &[
-    RoutePoint { east_m: 3540.0, north_m: 2680.0, elev_m: 45.0 },
-    RoutePoint { east_m: 3730.0, north_m: 2950.0, elev_m: 50.0 },
-    RoutePoint { east_m: 3760.0, north_m: 3320.0, elev_m: 57.0 },
-    RoutePoint { east_m: 3680.0, north_m: 3670.0, elev_m: 63.0 },
+    RoutePoint {
+        east_m: 3540.0,
+        north_m: 2680.0,
+        elev_m: 45.0,
+    },
+    RoutePoint {
+        east_m: 3730.0,
+        north_m: 2950.0,
+        elev_m: 50.0,
+    },
+    RoutePoint {
+        east_m: 3760.0,
+        north_m: 3320.0,
+        elev_m: 57.0,
+    },
+    RoutePoint {
+        east_m: 3680.0,
+        north_m: 3670.0,
+        elev_m: 63.0,
+    },
 ];
 
 const F2_F5_SPUR_PTS: &[RoutePoint] = &[
-    RoutePoint { east_m: 2910.0, north_m: 3410.0, elev_m: 54.0 },
-    RoutePoint { east_m: 2910.0, north_m: 3240.0, elev_m: 52.0 },
+    RoutePoint {
+        east_m: 2910.0,
+        north_m: 3410.0,
+        elev_m: 54.0,
+    },
+    RoutePoint {
+        east_m: 2910.0,
+        north_m: 3240.0,
+        elev_m: 52.0,
+    },
 ];
 
 // ===== District G · Crosswire Routes (street loop + overhead figure-eight balcony conduit) =====
 const G1_G2_PTS: &[RoutePoint] = &[
-    RoutePoint { east_m: 5680.0, north_m: 3050.0, elev_m: 40.0 },
-    RoutePoint { east_m: 5410.0, north_m: 2660.0, elev_m: 43.2 },
-    RoutePoint { east_m: 5020.0, north_m: 2450.0, elev_m: 46.5 },
-    RoutePoint { east_m: 4640.0, north_m: 2470.0, elev_m: 49.0 },
+    RoutePoint {
+        east_m: 5680.0,
+        north_m: 3050.0,
+        elev_m: 40.0,
+    },
+    RoutePoint {
+        east_m: 5410.0,
+        north_m: 2660.0,
+        elev_m: 43.2,
+    },
+    RoutePoint {
+        east_m: 5020.0,
+        north_m: 2450.0,
+        elev_m: 46.5,
+    },
+    RoutePoint {
+        east_m: 4640.0,
+        north_m: 2470.0,
+        elev_m: 49.0,
+    },
 ];
 
 const G2_G3_PTS: &[RoutePoint] = &[
-    RoutePoint { east_m: 4640.0, north_m: 2470.0, elev_m: 49.0 },
-    RoutePoint { east_m: 4360.0, north_m: 2820.0, elev_m: 52.2 },
-    RoutePoint { east_m: 4280.0, north_m: 3240.0, elev_m: 55.0 },
-    RoutePoint { east_m: 4350.0, north_m: 3660.0, elev_m: 57.0 },
+    RoutePoint {
+        east_m: 4640.0,
+        north_m: 2470.0,
+        elev_m: 49.0,
+    },
+    RoutePoint {
+        east_m: 4360.0,
+        north_m: 2820.0,
+        elev_m: 52.2,
+    },
+    RoutePoint {
+        east_m: 4280.0,
+        north_m: 3240.0,
+        elev_m: 55.0,
+    },
+    RoutePoint {
+        east_m: 4350.0,
+        north_m: 3660.0,
+        elev_m: 57.0,
+    },
 ];
 
 const G3_G4_PTS: &[RoutePoint] = &[
-    RoutePoint { east_m: 4350.0, north_m: 3660.0, elev_m: 57.0 },
-    RoutePoint { east_m: 4650.0, north_m: 3740.0, elev_m: 60.5 },
-    RoutePoint { east_m: 4960.0, north_m: 3710.0, elev_m: 63.5 },
-    RoutePoint { east_m: 5240.0, north_m: 3590.0, elev_m: 66.0 },
+    RoutePoint {
+        east_m: 4350.0,
+        north_m: 3660.0,
+        elev_m: 57.0,
+    },
+    RoutePoint {
+        east_m: 4650.0,
+        north_m: 3740.0,
+        elev_m: 60.5,
+    },
+    RoutePoint {
+        east_m: 4960.0,
+        north_m: 3710.0,
+        elev_m: 63.5,
+    },
+    RoutePoint {
+        east_m: 5240.0,
+        north_m: 3590.0,
+        elev_m: 66.0,
+    },
 ];
 
 const G4_G1_PTS: &[RoutePoint] = &[
-    RoutePoint { east_m: 5240.0, north_m: 3590.0, elev_m: 66.0 },
-    RoutePoint { east_m: 5520.0, north_m: 3420.0, elev_m: 56.0 },
-    RoutePoint { east_m: 5660.0, north_m: 3230.0, elev_m: 46.5 },
-    RoutePoint { east_m: 5680.0, north_m: 3050.0, elev_m: 40.0 },
+    RoutePoint {
+        east_m: 5240.0,
+        north_m: 3590.0,
+        elev_m: 66.0,
+    },
+    RoutePoint {
+        east_m: 5520.0,
+        north_m: 3420.0,
+        elev_m: 56.0,
+    },
+    RoutePoint {
+        east_m: 5660.0,
+        north_m: 3230.0,
+        elev_m: 46.5,
+    },
+    RoutePoint {
+        east_m: 5680.0,
+        north_m: 3050.0,
+        elev_m: 40.0,
+    },
 ];
 
 // Ground cross-court spur G2 <-> G4 (central north-south street alley)
 const G2_G4_STREET_PTS: &[RoutePoint] = &[
-    RoutePoint { east_m: 4640.0, north_m: 2470.0, elev_m: 49.0 },
-    RoutePoint { east_m: 4860.0, north_m: 2880.0, elev_m: 54.5 },
-    RoutePoint { east_m: 5060.0, north_m: 3280.0, elev_m: 60.5 },
-    RoutePoint { east_m: 5240.0, north_m: 3590.0, elev_m: 66.0 },
+    RoutePoint {
+        east_m: 4640.0,
+        north_m: 2470.0,
+        elev_m: 49.0,
+    },
+    RoutePoint {
+        east_m: 4860.0,
+        north_m: 2880.0,
+        elev_m: 54.5,
+    },
+    RoutePoint {
+        east_m: 5060.0,
+        north_m: 3280.0,
+        elev_m: 60.5,
+    },
+    RoutePoint {
+        east_m: 5240.0,
+        north_m: 3590.0,
+        elev_m: 66.0,
+    },
 ];
 
 // Overhead G1 <-> G3 shortcut: elevated balcony/conduit figure-eight bridge passing OVER G2_G4_STREET_PTS!
 // Intersection in 2D at (4971.6, 3103.3): street is 57.85 m, overhead deck is 67.82 m (+9.97 m clearance).
 const G1_G3_BALCONY_OVERHEAD_PTS: &[RoutePoint] = &[
-    RoutePoint { east_m: 5680.0, north_m: 3050.0, elev_m: 50.0 },
-    RoutePoint { east_m: 5260.0, north_m: 3010.0, elev_m: 64.0 },
-    RoutePoint { east_m: 4920.0, north_m: 3120.0, elev_m: 68.5 },
-    RoutePoint { east_m: 4580.0, north_m: 3390.0, elev_m: 69.0 },
-    RoutePoint { east_m: 4350.0, north_m: 3660.0, elev_m: 67.0 },
+    RoutePoint {
+        east_m: 5680.0,
+        north_m: 3050.0,
+        elev_m: 50.0,
+    },
+    RoutePoint {
+        east_m: 5260.0,
+        north_m: 3010.0,
+        elev_m: 64.0,
+    },
+    RoutePoint {
+        east_m: 4920.0,
+        north_m: 3120.0,
+        elev_m: 68.5,
+    },
+    RoutePoint {
+        east_m: 4580.0,
+        north_m: 3390.0,
+        elev_m: 69.0,
+    },
+    RoutePoint {
+        east_m: 4350.0,
+        north_m: 3660.0,
+        elev_m: 67.0,
+    },
 ];
 
 const G1_G5_SPUR_PTS: &[RoutePoint] = &[
-    RoutePoint { east_m: 5680.0, north_m: 3050.0, elev_m: 40.0 },
-    RoutePoint { east_m: 5540.0, north_m: 3050.0, elev_m: 42.0 },
+    RoutePoint {
+        east_m: 5680.0,
+        north_m: 3050.0,
+        elev_m: 40.0,
+    },
+    RoutePoint {
+        east_m: 5540.0,
+        north_m: 3050.0,
+        elev_m: 42.0,
+    },
 ];
 
 // ===== District H · East Works Routes (loop + grade-separated truck underpass shortcut) =====
 const H1_H2_PTS: &[RoutePoint] = &[
-    RoutePoint { east_m: 6580.0, north_m: 2460.0, elev_m: 32.0 },
-    RoutePoint { east_m: 6420.0, north_m: 2740.0, elev_m: 32.0 },
-    RoutePoint { east_m: 6370.0, north_m: 3020.0, elev_m: 32.0 },
-    RoutePoint { east_m: 6430.0, north_m: 3290.0, elev_m: 32.0 },
+    RoutePoint {
+        east_m: 6580.0,
+        north_m: 2460.0,
+        elev_m: 32.0,
+    },
+    RoutePoint {
+        east_m: 6420.0,
+        north_m: 2740.0,
+        elev_m: 32.0,
+    },
+    RoutePoint {
+        east_m: 6370.0,
+        north_m: 3020.0,
+        elev_m: 32.0,
+    },
+    RoutePoint {
+        east_m: 6430.0,
+        north_m: 3290.0,
+        elev_m: 32.0,
+    },
 ];
 
 const H2_H3_PTS: &[RoutePoint] = &[
-    RoutePoint { east_m: 6430.0, north_m: 3290.0, elev_m: 32.0 },
-    RoutePoint { east_m: 6680.0, north_m: 2980.0, elev_m: 32.0 },
-    RoutePoint { east_m: 6860.0, north_m: 2680.0, elev_m: 32.0 },
-    RoutePoint { east_m: 6980.0, north_m: 2490.0, elev_m: 32.0 },
-    RoutePoint { east_m: 7200.0, north_m: 2620.0, elev_m: 32.0 },
-    RoutePoint { east_m: 7390.0, north_m: 2740.0, elev_m: 32.0 },
+    RoutePoint {
+        east_m: 6430.0,
+        north_m: 3290.0,
+        elev_m: 32.0,
+    },
+    RoutePoint {
+        east_m: 6680.0,
+        north_m: 2980.0,
+        elev_m: 32.0,
+    },
+    RoutePoint {
+        east_m: 6860.0,
+        north_m: 2680.0,
+        elev_m: 32.0,
+    },
+    RoutePoint {
+        east_m: 6980.0,
+        north_m: 2490.0,
+        elev_m: 32.0,
+    },
+    RoutePoint {
+        east_m: 7200.0,
+        north_m: 2620.0,
+        elev_m: 32.0,
+    },
+    RoutePoint {
+        east_m: 7390.0,
+        north_m: 2740.0,
+        elev_m: 32.0,
+    },
 ];
 
 const H3_H4_PTS: &[RoutePoint] = &[
-    RoutePoint { east_m: 7390.0, north_m: 2740.0, elev_m: 32.0 },
-    RoutePoint { east_m: 7580.0, north_m: 3040.0, elev_m: 32.0 },
-    RoutePoint { east_m: 7680.0, north_m: 3400.0, elev_m: 32.0 },
-    RoutePoint { east_m: 7660.0, north_m: 3740.0, elev_m: 32.0 },
+    RoutePoint {
+        east_m: 7390.0,
+        north_m: 2740.0,
+        elev_m: 32.0,
+    },
+    RoutePoint {
+        east_m: 7580.0,
+        north_m: 3040.0,
+        elev_m: 32.0,
+    },
+    RoutePoint {
+        east_m: 7680.0,
+        north_m: 3400.0,
+        elev_m: 32.0,
+    },
+    RoutePoint {
+        east_m: 7660.0,
+        north_m: 3740.0,
+        elev_m: 32.0,
+    },
 ];
 
 const H4_H1_PTS: &[RoutePoint] = &[
-    RoutePoint { east_m: 7660.0, north_m: 3740.0, elev_m: 32.0 },
-    RoutePoint { east_m: 7860.0, north_m: 3380.0, elev_m: 32.0 },
-    RoutePoint { east_m: 7860.0, north_m: 2780.0, elev_m: 32.0 },
-    RoutePoint { east_m: 7600.0, north_m: 2320.0, elev_m: 32.0 },
-    RoutePoint { east_m: 7080.0, north_m: 2280.0, elev_m: 32.0 },
-    RoutePoint { east_m: 6580.0, north_m: 2460.0, elev_m: 32.0 },
+    RoutePoint {
+        east_m: 7660.0,
+        north_m: 3740.0,
+        elev_m: 32.0,
+    },
+    RoutePoint {
+        east_m: 7860.0,
+        north_m: 3380.0,
+        elev_m: 32.0,
+    },
+    RoutePoint {
+        east_m: 7860.0,
+        north_m: 2780.0,
+        elev_m: 32.0,
+    },
+    RoutePoint {
+        east_m: 7600.0,
+        north_m: 2320.0,
+        elev_m: 32.0,
+    },
+    RoutePoint {
+        east_m: 7080.0,
+        north_m: 2280.0,
+        elev_m: 32.0,
+    },
+    RoutePoint {
+        east_m: 6580.0,
+        north_m: 2460.0,
+        elev_m: 32.0,
+    },
 ];
 
 // Grade-separated truck underpass shortcut H1 <-> H3 crossing cleanly BELOW H2_H3_FoundryRoad
 // at (6921.3, 2583.0) at 25.5 m (surface H2_H3 stays at 32.0 m -> exact 6.50 m clearance, max grade 3.07%).
 const H1_H3_UNDERPASS_PTS: &[RoutePoint] = &[
-    RoutePoint { east_m: 6580.0, north_m: 2460.0, elev_m: 32.0 },
-    RoutePoint { east_m: 6780.0, north_m: 2530.0, elev_m: 25.5 },
-    RoutePoint { east_m: 7060.0, north_m: 2635.0, elev_m: 25.5 },
-    RoutePoint { east_m: 7390.0, north_m: 2740.0, elev_m: 32.0 },
+    RoutePoint {
+        east_m: 6580.0,
+        north_m: 2460.0,
+        elev_m: 32.0,
+    },
+    RoutePoint {
+        east_m: 6780.0,
+        north_m: 2530.0,
+        elev_m: 25.5,
+    },
+    RoutePoint {
+        east_m: 7060.0,
+        north_m: 2635.0,
+        elev_m: 25.5,
+    },
+    RoutePoint {
+        east_m: 7390.0,
+        north_m: 2740.0,
+        elev_m: 32.0,
+    },
 ];
 
 const H1_H5_SPUR_PTS: &[RoutePoint] = &[
-    RoutePoint { east_m: 6580.0, north_m: 2460.0, elev_m: 32.0 },
-    RoutePoint { east_m: 6580.0, north_m: 2580.0, elev_m: 32.0 },
+    RoutePoint {
+        east_m: 6580.0,
+        north_m: 2460.0,
+        elev_m: 32.0,
+    },
+    RoutePoint {
+        east_m: 6580.0,
+        north_m: 2580.0,
+        elev_m: 32.0,
+    },
 ];
 
 // ===== Cross-district links within F-G-H corridor =====
 // M15: G2 -> F1 (Hotel shutters, south civic approach)
 const G2_F1_LINK_PTS: &[RoutePoint] = &[
-    RoutePoint { east_m: 4640.0, north_m: 2470.0, elev_m: 49.0 },
-    RoutePoint { east_m: 4220.0, north_m: 2420.0, elev_m: 47.5 },
-    RoutePoint { east_m: 3820.0, north_m: 2520.0, elev_m: 46.2 },
-    RoutePoint { east_m: 3540.0, north_m: 2680.0, elev_m: 45.0 },
+    RoutePoint {
+        east_m: 4640.0,
+        north_m: 2470.0,
+        elev_m: 49.0,
+    },
+    RoutePoint {
+        east_m: 4220.0,
+        north_m: 2420.0,
+        elev_m: 47.5,
+    },
+    RoutePoint {
+        east_m: 3820.0,
+        north_m: 2520.0,
+        elev_m: 46.2,
+    },
+    RoutePoint {
+        east_m: 3540.0,
+        north_m: 2680.0,
+        elev_m: 45.0,
+    },
 ];
 
 // M30: G3 -> F3 (Witness route, northern upper street)
 const G3_F3_LINK_PTS: &[RoutePoint] = &[
-    RoutePoint { east_m: 4350.0, north_m: 3660.0, elev_m: 57.0 },
-    RoutePoint { east_m: 4040.0, north_m: 3740.0, elev_m: 60.2 },
-    RoutePoint { east_m: 3830.0, north_m: 3720.0, elev_m: 62.0 },
-    RoutePoint { east_m: 3680.0, north_m: 3670.0, elev_m: 63.0 },
+    RoutePoint {
+        east_m: 4350.0,
+        north_m: 3660.0,
+        elev_m: 57.0,
+    },
+    RoutePoint {
+        east_m: 4040.0,
+        north_m: 3740.0,
+        elev_m: 60.2,
+    },
+    RoutePoint {
+        east_m: 3830.0,
+        north_m: 3720.0,
+        elev_m: 62.0,
+    },
+    RoutePoint {
+        east_m: 3680.0,
+        north_m: 3670.0,
+        elev_m: 63.0,
+    },
 ];
 
 // M14: H3 -> G1 (Rooftop cable walk, OVERHEAD spanning H/G industrial border)
 const H3_G1_OVERHEAD_PTS: &[RoutePoint] = &[
-    RoutePoint { east_m: 7390.0, north_m: 2740.0, elev_m: 46.0 },
-    RoutePoint { east_m: 6960.0, north_m: 2940.0, elev_m: 54.0 },
-    RoutePoint { east_m: 6420.0, north_m: 3030.0, elev_m: 56.0 },
-    RoutePoint { east_m: 5980.0, north_m: 3060.0, elev_m: 55.0 },
-    RoutePoint { east_m: 5680.0, north_m: 3050.0, elev_m: 50.0 },
+    RoutePoint {
+        east_m: 7390.0,
+        north_m: 2740.0,
+        elev_m: 46.0,
+    },
+    RoutePoint {
+        east_m: 6960.0,
+        north_m: 2940.0,
+        elev_m: 54.0,
+    },
+    RoutePoint {
+        east_m: 6420.0,
+        north_m: 3030.0,
+        elev_m: 56.0,
+    },
+    RoutePoint {
+        east_m: 5980.0,
+        north_m: 3060.0,
+        elev_m: 55.0,
+    },
+    RoutePoint {
+        east_m: 5680.0,
+        north_m: 3050.0,
+        elev_m: 50.0,
+    },
 ];
 
 /// Note: Ground/street routes inside F, G, H plus cross-district links G2-F1 & G3-F3.
@@ -1051,23 +1407,108 @@ pub const FGH_SEPARATED_CROSSINGS: [SeparatedCrossing; 4] = [
 
 /// Decision-spacing POIs (strictly 120–220 m) along every non-vista ground route in F, G, H.
 pub const FGH_DECISION_CADENCE: [RouteDecisionCadence; 17] = [
-    RouteDecisionCadence { route_id: "F1_F2_Colonnade", total_length_m: 965.5, decision_intervals: 6, summary: "Colonnade bays, shuttered kiosks, and laundry detour markers" },
-    RouteDecisionCadence { route_id: "F2_F3_UpperTerrace", total_length_m: 819.4, decision_intervals: 5, summary: "Terrace stairs, steam vents, and copy-booth signage" },
-    RouteDecisionCadence { route_id: "F3_F4_NorthArc", total_length_m: 1931.7, decision_intervals: 11, summary: "Bath arches, covered walkways, and hearing-hall poster walls" },
-    RouteDecisionCadence { route_id: "F4_F1_SouthMarket", total_length_m: 1384.4, decision_intervals: 8, summary: "Covered market awnings, shuttered side alleys, and civic plaza steps" },
-    RouteDecisionCadence { route_id: "F1_F3_LaundryLift", total_length_m: 1060.4, decision_intervals: 6, summary: "Service gallery hatches, trolley alcoves, and lift call landings" },
-    RouteDecisionCadence { route_id: "G1_G2_SouthStreet", total_length_m: 1297.8, decision_intervals: 8, summary: "Exchange alleyways, splice booths, and ringing kiosk turns" },
-    RouteDecisionCadence { route_id: "G2_G3_WestStreet", total_length_m: 1301.6, decision_intervals: 8, summary: "Collapsed courtyard turns, fire-escape shadows, and escape arrows" },
-    RouteDecisionCadence { route_id: "G3_G4_NorthStreet", total_length_m: 926.6, decision_intervals: 5, summary: "Overhead washing lines, insulator poles, and stairwell cut-throughs" },
-    RouteDecisionCadence { route_id: "G4_G1_EastStreet", total_length_m: 744.7, decision_intervals: 4, summary: "Relay tenement stairwells, conduit boxes, and exchange lift signage" },
-    RouteDecisionCadence { route_id: "G2_G4_CrossCourtAlley", total_length_m: 1271.0, decision_intervals: 7, summary: "Central ground alley under overhead balcony figure-eight span" },
-    RouteDecisionCadence { route_id: "H1_H2_PaperLane", total_length_m: 883.5, decision_intervals: 5, summary: "Pressed-paper stacks, convoy lamps, and puddle reflections" },
-    RouteDecisionCadence { route_id: "H2_H3_FoundryRoad", total_length_m: 1453.1, decision_intervals: 9, summary: "Roller sheds, bridge deck over underpass, cooling islands, and slag fences" },
-    RouteDecisionCadence { route_id: "H3_H4_CoilService", total_length_m: 1069.3, decision_intervals: 6, summary: "Crane stairways, battery racks, and penstock warning beacons" },
-    RouteDecisionCadence { route_id: "H4_H1_PerimeterLoop", total_length_m: 2593.2, decision_intervals: 15, summary: "Outer industrial fence line, drainage culverts, and convoy turnouts" },
-    RouteDecisionCadence { route_id: "H1_H3_TruckUnderpass", total_length_m: 857.2, decision_intervals: 5, summary: "Sunken portal ramps, sodium underpass lights, and drainage grates" },
-    RouteDecisionCadence { route_id: "G2_F1_HotelShutters", total_length_m: 1157.8, decision_intervals: 7, summary: "Cross-district hotel shutters approach and civic checkpoint signs" },
-    RouteDecisionCadence { route_id: "G3_F3_WitnessRoute", total_length_m: 689.2, decision_intervals: 4, summary: "Witness route markers toward public baths delivery hatch" },
+    RouteDecisionCadence {
+        route_id: "F1_F2_Colonnade",
+        total_length_m: 965.5,
+        decision_intervals: 6,
+        summary: "Colonnade bays, shuttered kiosks, and laundry detour markers",
+    },
+    RouteDecisionCadence {
+        route_id: "F2_F3_UpperTerrace",
+        total_length_m: 819.4,
+        decision_intervals: 5,
+        summary: "Terrace stairs, steam vents, and copy-booth signage",
+    },
+    RouteDecisionCadence {
+        route_id: "F3_F4_NorthArc",
+        total_length_m: 1931.7,
+        decision_intervals: 11,
+        summary: "Bath arches, covered walkways, and hearing-hall poster walls",
+    },
+    RouteDecisionCadence {
+        route_id: "F4_F1_SouthMarket",
+        total_length_m: 1384.4,
+        decision_intervals: 8,
+        summary: "Covered market awnings, shuttered side alleys, and civic plaza steps",
+    },
+    RouteDecisionCadence {
+        route_id: "F1_F3_LaundryLift",
+        total_length_m: 1060.4,
+        decision_intervals: 6,
+        summary: "Service gallery hatches, trolley alcoves, and lift call landings",
+    },
+    RouteDecisionCadence {
+        route_id: "G1_G2_SouthStreet",
+        total_length_m: 1297.8,
+        decision_intervals: 8,
+        summary: "Exchange alleyways, splice booths, and ringing kiosk turns",
+    },
+    RouteDecisionCadence {
+        route_id: "G2_G3_WestStreet",
+        total_length_m: 1301.6,
+        decision_intervals: 8,
+        summary: "Collapsed courtyard turns, fire-escape shadows, and escape arrows",
+    },
+    RouteDecisionCadence {
+        route_id: "G3_G4_NorthStreet",
+        total_length_m: 926.6,
+        decision_intervals: 5,
+        summary: "Overhead washing lines, insulator poles, and stairwell cut-throughs",
+    },
+    RouteDecisionCadence {
+        route_id: "G4_G1_EastStreet",
+        total_length_m: 744.7,
+        decision_intervals: 4,
+        summary: "Relay tenement stairwells, conduit boxes, and exchange lift signage",
+    },
+    RouteDecisionCadence {
+        route_id: "G2_G4_CrossCourtAlley",
+        total_length_m: 1271.0,
+        decision_intervals: 7,
+        summary: "Central ground alley under overhead balcony figure-eight span",
+    },
+    RouteDecisionCadence {
+        route_id: "H1_H2_PaperLane",
+        total_length_m: 883.5,
+        decision_intervals: 5,
+        summary: "Pressed-paper stacks, convoy lamps, and puddle reflections",
+    },
+    RouteDecisionCadence {
+        route_id: "H2_H3_FoundryRoad",
+        total_length_m: 1453.1,
+        decision_intervals: 9,
+        summary: "Roller sheds, bridge deck over underpass, cooling islands, and slag fences",
+    },
+    RouteDecisionCadence {
+        route_id: "H3_H4_CoilService",
+        total_length_m: 1069.3,
+        decision_intervals: 6,
+        summary: "Crane stairways, battery racks, and penstock warning beacons",
+    },
+    RouteDecisionCadence {
+        route_id: "H4_H1_PerimeterLoop",
+        total_length_m: 2593.2,
+        decision_intervals: 15,
+        summary: "Outer industrial fence line, drainage culverts, and convoy turnouts",
+    },
+    RouteDecisionCadence {
+        route_id: "H1_H3_TruckUnderpass",
+        total_length_m: 857.2,
+        decision_intervals: 5,
+        summary: "Sunken portal ramps, sodium underpass lights, and drainage grates",
+    },
+    RouteDecisionCadence {
+        route_id: "G2_F1_HotelShutters",
+        total_length_m: 1157.8,
+        decision_intervals: 7,
+        summary: "Cross-district hotel shutters approach and civic checkpoint signs",
+    },
+    RouteDecisionCadence {
+        route_id: "G3_F3_WitnessRoute",
+        total_length_m: 689.2,
+        decision_intervals: 4,
+        summary: "Witness route markers toward public baths delivery hatch",
+    },
 ];
 
 /// All 12 proposed first encounters across Districts F, G, and H (exact plan budgets).

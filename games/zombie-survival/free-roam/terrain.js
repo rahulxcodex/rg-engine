@@ -610,7 +610,7 @@ export async function landscape(scene, world, renderer) {
     surface.receiveShadow = true;
     group.add(surface);
 
-    const nearby = world.objects.filter(
+    const nearby = world.objects.concat(footprints).filter(
       (o) => Math.abs(o.x - (ox + 60)) < 105 && Math.abs(o.z - (oz + 60)) < 105,
     );
     const trunks = [];
@@ -651,8 +651,7 @@ export async function landscape(scene, world, renderer) {
 
     // Dense deterministic woodland (100% real 3D GLBs close up, soft painterly 4-tri impostors beyond 135m!)
     const impMats = [];
-    const impFillMats = [];
-    for (let i = 0; i < 72; i++) {
+    for (let i = 0; i < 88; i++) {
       const a = ox + TILE * rand();
       const b = oz + TILE * rand();
       // Keep West Road Clinic spawn sightline completely unobstructed
@@ -664,7 +663,7 @@ export async function landscape(scene, world, renderer) {
         nearby.some(
           (o) =>
             Math.hypot(o.x - a, o.z - b) <
-            ({ anchors: 20, homes: 11, vehicles: 4.5, extra_structures: 11 }[o.role] || 1.8),
+            ({ anchors: 20, homes: 11, vehicles: 4.5, extra_structures: 11 }[o.role] || (o.r ? o.r + 2 : 1.8)),
         )
       )
         continue;
@@ -682,7 +681,7 @@ export async function landscape(scene, world, renderer) {
       // Use real 3D trees up close (zero cardboard trees in player's face!)
       const pRoll = rand();
       const kind = snagGltf && pRoll > 0.88 ? 2 : pRoll > 0.58 ? 1 : 0;
-      forestMats[kind].push(dummy.matrix.clone());
+      forestMats[kind].push(impMats.at(-1));
     }
 
     // Karst boulders (P8_Karst_Rocks is an 8,392-tri cliff formation; scatter sparsely for crisp framing & performance!)
@@ -717,7 +716,7 @@ export async function landscape(scene, world, renderer) {
         nearby.some(
           (o) =>
             Math.hypot(o.x - a, o.z - b) <
-            ({ anchors: 9.5, homes: 6.5, vehicles: 2.5, extra_structures: 7.5 }[o.role] || 0.7),
+            ({ anchors: 9.5, homes: 6.5, vehicles: 2.5, extra_structures: 7.5 }[o.role] || (o.r ? o.r + 1 : 0.7)),
         )
       )
         continue;
@@ -776,7 +775,7 @@ export async function landscape(scene, world, renderer) {
         batch.castShadow = true;
         batch.receiveShadow = true;
         group.add(batch);
-        canopyBatches.push(batch);
+        canopyBatches.push({ batch, mats, local: m.matrixWorld });
       });
     });
 
@@ -789,13 +788,45 @@ export async function landscape(scene, world, renderer) {
       impBatch.receiveShadow = false;
       group.add(impBatch);
     }
-    let impFillBatch = null;
-    if (impFillMats.length) {
-      impFillBatch = new T.InstancedMesh(impGeo, impMat, impFillMats.length);
-      impFillMats.forEach((m, k) => impFillBatch.setMatrixAt(k, m));
-      impFillBatch.castShadow = false;
-      impFillBatch.receiveShadow = false;
-      group.add(impFillBatch);
+    // Keep the same trees at every quality. Change representation per trunk
+    // with hysteresis so a tile boundary never swaps a whole forest at once.
+    const detailed = new Set();
+    const transform = new T.Matrix4();
+    function updateTrees(p, dist) {
+      if (!impBatch) return;
+      const radius = presetCfg.treeDist <= 280 ? 62 : presetCfg.treeDist <= 360 ? 95 : 145;
+      let dirty = false;
+      for (const matrix of impMats) {
+        const dx = matrix.elements[12] - p.x;
+        const dz = matrix.elements[14] + p.z;
+        const wasNear = detailed.has(matrix);
+        const near = dx*dx + dz*dz < (radius + (wasNear ? 10 : 0)) ** 2;
+        if (near === wasNear) continue;
+        dirty = true;
+        if (near) detailed.add(matrix);
+        else detailed.delete(matrix);
+      }
+      if (dirty) {
+        let farCount = 0;
+        for (const m of impMats) if (!detailed.has(m)) impBatch.setMatrixAt(farCount++, m);
+        impBatch.count = farCount;
+        impBatch.instanceMatrix.needsUpdate = true;
+        impBatch.boundingSphere = null;
+      }
+      impBatch.visible = dist < presetCfg.treeDist + 160 && impBatch.count > 0;
+      for (const {batch, mats, local} of canopyBatches) {
+        if (dirty) {
+          let count = 0;
+          for (const m of mats) {
+            if (detailed.has(m)) batch.setMatrixAt(count++, transform.multiplyMatrices(m, local));
+          }
+          batch.count = count;
+          batch.instanceMatrix.needsUpdate = true;
+          batch.boundingSphere = null;
+        }
+        batch.visible = detailed.size > 0 && batch.count > 0;
+        batch.castShadow = dist < 95;
+      }
     }
 
     // Build instanced rocks
@@ -816,9 +847,7 @@ export async function landscape(scene, world, renderer) {
       step,
       trunks,
       foliageBatches,
-      canopyBatches,
-      impBatch,
-      impFillBatch,
+      updateTrees,
       dispose() {
         scene.remove(group);
         group.traverse((c) => {
@@ -873,8 +902,10 @@ export async function landscape(scene, world, renderer) {
     tileOccTex.needsUpdate = true;
   }
 
+  let footprints = [];
   return {
     field,
+    setFootprints(items) { footprints = items; },
     groundTextures,
     tileOccTex,
     height: field.height,
@@ -938,17 +969,7 @@ export async function landscape(scene, world, renderer) {
         } else {
           const dist = Math.hypot(t.ox + 60 - p.x, t.oz + 60 - p.z);
           for (const f of t.foliageBatches) f.visible = dist < presetCfg.grassDist && f.count > 0;
-          const useHero = dist < 145;
-          for (const b of t.canopyBatches) {
-            b.visible = useHero && dist < presetCfg.treeDist;
-            b.castShadow = dist < 95;
-          }
-          if (t.impBatch) {
-            t.impBatch.visible = !useHero && dist < presetCfg.treeDist + 160;
-          }
-          if (t.impFillBatch) {
-            t.impFillBatch.visible = useHero && dist < presetCfg.treeDist;
-          }
+          t.updateTrees(p, dist);
         }
       }
       if (changed) syncTileOccupancy();

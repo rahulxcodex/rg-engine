@@ -186,6 +186,20 @@ export function buildStructures(scene, world, field, textures, tileOccTex = null
   scene.add(dam);
 
   // 3. Grade-separated crossings (6 canonical crossings with exact recorded clearances)
+  // Index the rendered deck rectangles by map cell. A low route can pass
+  // beneath an elevated crossing without snapping up to the bridge.
+  const surfaces = new Map();
+  function addSurface(x, z, yaw, width, depth, y) {
+    const r = Math.hypot(width, depth) / 2;
+    const surface = { x, z, c: Math.cos(yaw), s: Math.sin(yaw), width, depth, y };
+    for (let i = Math.floor((x-r)/32); i <= Math.floor((x+r)/32); i++) {
+      for (let j = Math.floor((z-r)/32); j <= Math.floor((z+r)/32); j++) {
+        const key = i*1024 + j;
+        if (!surfaces.has(key)) surfaces.set(key, []);
+        surfaces.get(key).push(surface);
+      }
+    }
+  }
   const crossings = world.separated_crossings || [];
   const deckGeo = new T.BoxGeometry(1, 0.55, 1);
   const pillarGeo = new T.BoxGeometry(0.9, 1, 0.9);
@@ -208,6 +222,7 @@ export function buildStructures(scene, world, field, textures, tileOccTex = null
     deck.castShadow = true;
     deck.receiveShadow = true;
     group.add(deck);
+    addSurface(sc.east_m, sc.north_m, group.rotation.y, width, span, deckY + 0.275);
 
     // Side guardrails
     for (const sx of [-width * 0.48, width * 0.48]) {
@@ -286,7 +301,9 @@ export function buildStructures(scene, world, field, textures, tileOccTex = null
         ) {
           dummy.position.set(x, waterY + 0.35, -z);
           dummy.rotation.set(0, -yaw, 0);
-          dummy.scale.set(1, 1, r.width_m / 2.2);
+          const length = len / count + 0.02;
+          dummy.scale.set(length / 2.55, 1, r.width_m / 2.2);
+          addSurface(x, z, -yaw, length, r.width_m, waterY + 0.46);
           dummy.updateMatrix();
           boardwalkMatrices.push(dummy.matrix.clone());
         }
@@ -308,7 +325,11 @@ export function buildStructures(scene, world, field, textures, tileOccTex = null
   }
 
   // 6. Practical landmark lamps (sodium amber + safety orange beacons) activated by weather/night
+  // The landmarks are spaced farther apart than the lights' 28 m range.
+  // Reuse one light so every fragment avoids evaluating 14 distant lamps.
   const practicalLights = [];
+  const nearestLamp = new T.PointLight(0xffad52, 0, 28, 1.8);
+  scene.add(nearestLamp);
   const lampGroup = new T.Group();
   const poleGeo = new T.CylinderGeometry(0.06, 0.09, 5.2, 6);
   const bulbGeo = new T.SphereGeometry(0.19, 8, 6);
@@ -331,23 +352,33 @@ export function buildStructures(scene, world, field, textures, tileOccTex = null
     const bulb = new T.Mesh(bulbGeo, bulbMat);
     bulb.position.set(lx, ly + 5.25, -lz);
     lampGroup.add(bulb);
-    const pl = new T.PointLight(0xffad52, 0, 28, 1.8);
-    pl.position.set(lx, ly + 5.1, -lz);
-    lampGroup.add(pl);
-    practicalLights.push({ light: pl, x: lx, z: lz });
+    practicalLights.push(new T.Vector3(lx, ly + 5.1, -lz));
   }
   scene.add(lampGroup);
 
   return {
+    surfaceHeight(x, z, feet, base) {
+      const candidates = surfaces.get(Math.floor(x/32)*1024 + Math.floor(z/32));
+      if (!candidates) return base;
+      for (const b of candidates) {
+        if (b.y <= base || b.y > feet + 0.88) continue;
+        const dx = x-b.x, dz = z-b.z;
+        if (Math.abs(dx*b.c + dz*b.s) <= b.width/2 &&
+            Math.abs(dx*b.s - dz*b.c) <= b.depth/2) base = b.y;
+      }
+      return base;
+    },
     update(camPos, boost) {
       bulbMat.emissiveIntensity = 0.25 + boost * 3.8;
-      // Only activate nearest 4 point lights to keep shader light cost crisp
-      const ranked = practicalLights
-        .map((p) => ({ p, d: Math.hypot(p.x - camPos.x, -p.z - camPos.z) }))
-        .sort((a, b) => a.d - b.d);
-      ranked.forEach(({ p, d }, idx) => {
-        p.light.intensity = idx < 4 && d < 160 ? boost * 18.0 : 0;
-      });
+      let nearest = 160 * 160;
+      for (const position of practicalLights) {
+        const dist = position.distanceToSquared(camPos);
+        if (dist < nearest) {
+          nearest = dist;
+          nearestLamp.position.copy(position);
+        }
+      }
+      nearestLamp.intensity = nearest < 160 * 160 ? boost * 18 : 0;
     },
   };
 }

@@ -20,8 +20,8 @@ const QUALITY_PRESETS = {
     scale: 80,
     shadowSize: 1024,
     shadowSpan: 34,
-    foliageDensity: 0.35,
-    grassDist: 105,
+    foliageDensity: 0.55,
+    grassDist: 125,
     treeDist: 280,
     tileRadius: 2,
     nearStep: 4,
@@ -95,7 +95,10 @@ async function start() {
 
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(75, 1, 0.25, 15000);
-  const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  // WebGL multisampling is fixed at context creation.
+  let initialPreset = $("preset").value;
+  try { initialPreset = JSON.parse(localStorage.getItem(key + "preset")) || initialPreset; } catch {}
+  const renderer = new T.WebGLRenderer({ antialias: initialPreset !== "low", powerPreference: "high-performance" });
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.outputColorSpace = T.SRGBColorSpace;
@@ -154,9 +157,13 @@ async function start() {
     const presetName = $("preset").value || "high";
     activePreset = QUALITY_PRESETS[presetName] || QUALITY_PRESETS.high;
     const scale = Math.max(0.5, Math.min(1.5, +$("scale").value / 100));
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * scale);
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, presetName === "low" ? 1 : 2) * scale);
     renderer.setSize(innerWidth, innerHeight);
     renderer.shadowMap.enabled = $("shadows").checked;
+    if (!renderer.shadowMap.enabled && sun.shadow.map) {
+      sun.shadow.map.dispose();
+      sun.shadow.map = null;
+    }
     applyShadowSize(activePreset.shadowSize, activePreset.shadowSpan);
 
     camera.aspect = innerWidth / innerHeight;
@@ -194,7 +201,9 @@ async function start() {
         if (p) {
           $("scale").value = p.scale;
           $("effects").value = p.effects;
+          $("shadows").checked = el.value !== "low";
           try {
+            localStorage.setItem(key + "shadows", JSON.stringify($("shadows").checked));
             localStorage.setItem(key + "scale", JSON.stringify(String(p.scale)));
             localStorage.setItem(key + "effects", JSON.stringify(String(p.effects)));
           } catch {}
@@ -211,16 +220,16 @@ async function start() {
 
   $("resetSettings").onclick = () => {
     const defaults = {
-      preset: "high",
+      preset: "low",
       weather: "midday",
-      scale: "100",
+      scale: "80",
       fov: "75",
       brightness: "100",
-      effects: "2",
+      effects: "0",
       fpscap: "0",
       sense: "8",
       volume: "50",
-      shadows: true,
+      shadows: false,
       reducedFlash: false,
       showPerf: false,
       peace: false,
@@ -262,11 +271,15 @@ async function start() {
   const structures = buildStructures(scene, world, ground.field, ground.groundTextures, ground.tileOccTex);
   const settlements = buildSettlements(scene, world, ground.field, ground.groundTextures);
 
+  ground.setFootprints(settlements.footprints);
+
   const weaponCamera = new T.PerspectiveCamera(58, camera.aspect, 0.025, 3);
   const hands = new T.Scene();
   const keyLight = new T.DirectionalLight(0xffedcf, 2.8);
   keyLight.position.set(-1, 2, 1);
-  hands.add(keyLight, new T.HemisphereLight(0xe6f0ff, 0x7c786e, 1.65));
+  const rim = new T.DirectionalLight(0xc1ddff, 3);
+  rim.position.set(1, 1, -2);
+  hands.add(rim, keyLight, new T.HemisphereLight(0xe6f0ff, 0x7c786e, 1.65));
   const weapons = await Promise.all(
     ["rifle", "pistol"].map(async (name) => {
       const { scene: model } = await new GLTFLoader().loadAsync(name + ".glb");
@@ -295,7 +308,7 @@ async function start() {
     renderer.autoClear = true;
   }
 
-  population = actors(scene, world, ground, notice, renderer, settlements);
+  population = actors(scene, world, ground, notice, renderer, settlements, structures);
   population.setStreamRadius(activePreset.streamRadius);
   population.setTextureBudget(activePreset.colorMax || 512, activePreset.dataMax || 256);
   const enemies = population.enemies;
@@ -316,6 +329,7 @@ async function start() {
   let jump = 0;
   let vy = 0;
   let firing = false;
+  let pendingShot = false;
   let elapsed = 0;
   let last = performance.now();
   let lastRender = 0;
@@ -325,7 +339,7 @@ async function start() {
 
   function pause() {
     keys.clear();
-    firing = false;
+    pendingShot = firing = false;
     document.exitPointerLock();
     if (!menu.open) menu.showModal();
   }
@@ -334,8 +348,10 @@ async function start() {
     play.click();
   };
   function refresh() {
+    population.leaveVehicle();
+    driveState = null;
     keys.clear();
-    firing = false;
+    pendingShot = firing = false;
     jump = vy = 0;
     qaPose = null;
     p.y = ground.height(p.x, p.z);
@@ -379,6 +395,8 @@ async function start() {
 
   function save(slot) {
     if (!rg.health()) return notice("Respawn or load a save");
+    const spawn = population.exitPosition(p);
+    if (!spawn) return notice("Save skipped · move the vehicle clear of obstacles");
     const stats = [
       rg.health(),
       rg.shield(),
@@ -393,7 +411,7 @@ async function start() {
     ];
     const data = {
       date: new Date().toLocaleString(),
-      p: { x: p.x, z: p.z, yaw: p.yaw, pitch: p.pitch },
+      p: { x: spawn.x, z: spawn.z, yaw: p.yaw, pitch: p.pitch },
       stats,
       site: sites.value,
       actors: enemies.map((o) => [o.x, o.z, o.hp]),
@@ -476,10 +494,10 @@ async function start() {
     else if (e.button === 0) {
       if (population.isDriving()) return;
       if ($("peace").checked) notice("Peaceful mode on — press P to draw weapon");
-      else firing = true;
+      else pendingShot = firing = true;
     }
   };
-  addEventListener("mouseup", () => (firing = false));
+  addEventListener("mouseup", (e) => { if (e.button === 0) firing = false; });
   addEventListener("keyup", (e) => keys.delete(e.code));
   addEventListener("keydown", (e) => {
     if (["F5", "F9", "F11"].includes(e.code)) e.preventDefault();
@@ -511,6 +529,10 @@ async function start() {
         break;
       case "KeyE":
         population.interact(p, rg);
+        if (population.isDriving()) {
+          pendingShot = firing = false;
+          jump = vy = 0;
+        } else driveState = null;
         break;
       case "KeyH":
         rg.consume(1);
@@ -535,6 +557,7 @@ async function start() {
 
   function tick() {
     if (population.isDriving()) {
+      rg.step(false, false);
       driveState = population.updateDriving(1 / 60, keys, p);
       if (rg.ticks() % 18 === 0) {
         ground.update(p, 2);
@@ -566,7 +589,12 @@ async function start() {
 
     jump = Math.max(0, jump + vy / 60);
     vy = jump ? vy - 12 / 60 : 0;
-    if (firing && !$("peace").checked && rg.fire()) {
+    const trigger = pendingShot || firing;
+    pendingShot = false;
+    if (trigger && !$("peace").checked && rg.fire()) {
+      camera.position.set(p.x, p.y + 1.72 + jump, -p.z);
+      camera.rotation.set(p.pitch, p.yaw, 0, "YXZ");
+      camera.updateMatrixWorld();
       sound("shot");
       const hit = population.shoot(camera, rg);
       camera.getWorldDirection(forwardVec);
@@ -668,17 +696,14 @@ async function start() {
         "　" +
         (rg.reloading() ? "Reloading" : rg.ammo() + " / " + (rg.gun() ? "∞" : rg.bag(0))));
     }
-    if ($("showPerf").checked) {
-      $("perf").textContent =
-        `${Math.round(fpsSmoothed)} FPS · ${lastSceneStats.calls} draws · ${Math.round(lastSceneStats.triangles / 1000)}k tris · VRAM ~${population.estimatedTextureMB()} MB · ${sky.state.preset}`;
-    }
   }
 
   let lastSceneStats = { calls: 0, triangles: 0 };
 
+  let perfUpdateAt = 0;
   function frame(now) {
     requestAnimationFrame(frame);
-    const cap = +$("fpscap").value;
+    const cap = menu.open ? 15 : +$("fpscap").value;
     if (cap > 0 && now - lastRender < 1000 / cap - 1) return;
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
@@ -698,9 +723,10 @@ async function start() {
     updatePresentation(dt);
     renderer.render(scene, camera);
     lastSceneStats = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
-    if ($("showPerf").checked) {
+    if ($("showPerf").checked && now >= perfUpdateAt) {
+      perfUpdateAt = now + 500;
       $("perf").textContent =
-        `${Math.round(fpsSmoothed)} FPS · ${lastSceneStats.calls} draws · ${Math.round(lastSceneStats.triangles / 1000)}k tris · VRAM ~${population.estimatedTextureMB()} MB · ${sky.state.preset}`;
+        `${Math.round(fpsSmoothed)} FPS · ${lastSceneStats.calls} draws · ${Math.round(lastSceneStats.triangles / 1000)}k tris · Material textures ~${population.estimatedTextureMB()} MB · ${sky.state.preset}`;
     }
     drawWeapon();
   }
@@ -713,6 +739,7 @@ async function start() {
         const cfg = QUALITY_PRESETS[preset];
         $("scale").value = cfg.scale;
         $("effects").value = cfg.effects;
+        $("shadows").checked = preset !== "low";
       }
       if (env) $("weather").value = env;
       if (typeof peace === "boolean") $("peace").checked = peace;
@@ -740,7 +767,7 @@ async function start() {
       lastSceneStats = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
       if ($("showPerf").checked) {
         $("perf").textContent =
-          `${Math.round(fpsSmoothed)} FPS · ${lastSceneStats.calls} draws · ${Math.round(lastSceneStats.triangles / 1000)}k tris · VRAM ~${population.estimatedTextureMB()} MB · ${sky.state.preset}`;
+          `${Math.round(fpsSmoothed)} FPS · ${lastSceneStats.calls} draws · ${Math.round(lastSceneStats.triangles / 1000)}k tris · Material textures ~${population.estimatedTextureMB()} MB · ${sky.state.preset}`;
       }
       drawWeapon();
     },

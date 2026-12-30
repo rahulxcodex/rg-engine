@@ -62,6 +62,7 @@ done
 cp ../art/deadzone/{shot,reload,growl}.wav app/
 cp index.html main.cjs package.json app/
 cp node_modules/three/LICENSE app/THREE-LICENSE.txt
+cp node_modules/three-mesh-bvh/LICENSE app/THREE-MESH-BVH-LICENSE.txt
 cp ../../../blender/docs/*LICENCES*.md app/
 node_modules/.bin/esbuild game.js --bundle --minify --outfile=app/game.js
 npm test

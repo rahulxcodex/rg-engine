@@ -1,8 +1,8 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
-cargo build --target-dir ../target --locked --target wasm32-unknown-unknown -p second-bell
-wasm-bindgen ../target/wasm32-unknown-unknown/debug/second_bell.wasm --target web --out-dir pkg
+cargo build --target-dir ../../../target --locked --release --target wasm32-unknown-unknown -p second-bell
+wasm-bindgen ../../../target/wasm32-unknown-unknown/release/second_bell.wasm --target web --out-dir pkg
 
 # Compile the local renderer and stage the repository art for the same-origin server.
 if [ ! -x node_modules/.bin/esbuild ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then

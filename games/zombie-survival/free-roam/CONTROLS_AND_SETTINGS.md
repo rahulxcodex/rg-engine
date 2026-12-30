@@ -1,3 +1,5 @@
+Developer stress scene only. See [campaign controls](../story-mode/README.md) for the Windows build.
+
 # Karst Valley • Free Roam — Controls, Settings & Save Guide
 
 ## Launch & Offline Use
@@ -27,15 +29,17 @@ Extract the entire `KarstValley` folder from the ZIP to any path (paths with spa
 | `Esc` | Pause / open settings menu |
 | `Alt+F4` | Exit |
 
-## Graphics Presets & Settings (2 GB VRAM-Safe)
+## Graphics Presets & Settings
 | Preset | Resolution Scale | Shadow Map | Foliage Density | Color / Data Tex Cap | Tile Radius |
 |---|---|---|---|---|---|
-| Low | 80% | 1024 | 35% | 256 / 128 px | 2 |
+| Low (default) | 80% | Off (1024 when enabled) | 55% | 256 / 128 px | 2 |
 | Medium | 100% | 1536 | 65% | 384 / 256 px | 3 |
-| High (default) | 100% | 2048 | 90% | 512 / 256 px | 3 |
+| High | 100% | 2048 | 90% | 512 / 256 px | 3 |
 | Ultra | 100% | 2048 | 100% | 768 / 384 px | 4 |
 
-Additional options in **Display, weather & controls**: Time & Weather selector (`Midday Sun`, `Golden Sunset`, `Cold Dawn`, `Overcast`, `Moonlit Night`, `Valley Fog`, `Thunderstorm`), Field of View (`55–105`), Brightness (`70–150%`), Frame Cap (`Uncapped / 60 / 30`), Sun Shadows toggle, **Reduced flash (lightning)** accessibility option, Show FPS & VRAM overlay, Peaceful mode toggle (`P`), Autosave toggle, and **Reset defaults**.
+On existing profiles, choose Low or reset defaults, then relaunch to disable multisampling. Low caps device pixel ratio at 1 before applying the resolution scale. Restart after increasing quality to reload full textures. Material texture estimates exclude render targets, geometry and driver overhead. Actual 2 GB performance needs hardware verification.
+
+Additional options in **Display, weather & controls**: Time & Weather selector (`Midday Sun`, `Golden Sunset`, `Cold Dawn`, `Overcast`, `Moonlit Night`, `Valley Fog`, `Thunderstorm`), Field of View (`55–105`), Brightness (`70–150%`), Frame Cap (`Uncapped / 60 / 30`), Sun Shadows toggle, **Reduced flash (lightning)** accessibility option, Show FPS and approximate material texture memory, Peaceful mode toggle (`P`), Autosave toggle, and **Reset defaults**.
 
 ## Save Path & Compatibility
 All free-roam saves and display settings use `localStorage` keys prefixed `karst.roam.v1.*` stored inside the Windows user's Electron profile directory:

@@ -1,6 +1,6 @@
 import init, {Clinic, MissionHost} from './pkg/second_bell.js';
 await init();
-const story = new URLSearchParams(location.search).has('story');
+const story = !new URLSearchParams(location.search).has('practice');
 document.body.classList.toggle('story',story);
 let room = story ? Clinic.new_story() : Clinic.start(), generation = 0, pending = '', aiming = false, saving = false;
 const el = id => document.getElementById(id);
@@ -9,6 +9,7 @@ const sysCue = text => { el('sys-cue').textContent = text };
 const view = () => JSON.parse(room.view());
 const sysView = () => JSON.parse(room.systems_view());
 const bench = el('bench');
+if (story) el('walk-checkpoint').after(bench);
 const paused = () => bench.open || document.hidden || saving;
 const actions = [
   ['activate','Activate','v'], ['next','Next','x'], ['confirm','Confirm','c'],
@@ -46,7 +47,7 @@ for (const action of actions) {
   el('keys').append(field);
 }
 window.addEventListener('keydown', e => {
-  if (e.repeat || e.target.matches('input,select') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (story || e.repeat || e.target.matches('input,select') || e.ctrlKey || e.metaKey || e.altKey) return;
   const action = actions.find(a => a[2] === e.key);
   if (action) { e.preventDefault(); command(action[0]); }
 });

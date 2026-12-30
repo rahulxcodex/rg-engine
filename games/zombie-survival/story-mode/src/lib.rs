@@ -5,6 +5,8 @@ mod build;
 pub mod contracts;
 pub mod dialogue;
 pub mod engine_bridge;
+#[cfg(any(test, target_arch = "wasm32"))]
+mod field;
 pub mod fixtures;
 pub mod gear;
 mod loadout;

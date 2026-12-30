@@ -16,7 +16,7 @@ await new Promise((r) => srv.listen(0, "127.0.0.1", r));
 const port = srv.address().port;
 const dbgPort = 9700 + Math.floor(Math.random() * 200);
 const ud = fs.mkdtempSync("/tmp/kvs-");
-const ch = spawn("/usr/bin/google-chrome", [
+const ch = spawn(process.env.CHROME || "/usr/bin/google-chrome", [
   "--headless=new", "--no-sandbox", "--disable-gpu-sandbox", "--ignore-gpu-blocklist",
   "--use-gl=angle", "--use-angle=swiftshader-webgl", "--enable-unsafe-swiftshader",
   "--window-size=960,540", `--remote-debugging-port=${dbgPort}`, `--user-data-dir=${ud}`, "--mute-audio", "about:blank",

@@ -1,10 +1,14 @@
 # Second Bell · West Road
 
-Choose **Play Second Bell** on the start page or open `/?story` on the local server. Follow the gold marker from West Road through the clinic to the helipad, then follow Deni’s line to the cottages. The journal switches to M03 after the local loop is isolated. See the [opening quality checklist](audits/opening.md) for tested paths and remaining production work.
+Launch KarstValley.exe or open the local server at `/` to start the campaign. The developer-only `/?practice` route isolates clinic tests. Follow the gold marker from West Road through the clinic to the helipad, then follow Deni’s line to the cottages. The journal switches to M03 after the local loop is isolated. See the [opening quality checklist](audits/opening.md) for tested paths and remaining production work.
 
-Walk with WASD, turn with the arrow keys or drag, and hold Shift to run. E uses the primary interaction and Q uses the alternate. Use F to fire, R to reload, Space to shove and V for Knock after R01. P pauses and M mutes the opening. Select **Restore journey** to resume an existing story slot. Beat transitions save automatically. The clinic practice slot remains separate.
+Walk with WASD, turn with the arrow keys or drag, and hold Shift to run. E uses the primary interaction and Q uses the alternate. Click in the field or press F to fire. R reloads and Space shoves. Once discovered, V activates Knock, H activates Hush and B activates Recoil. T toggles a nearby supported door and G takes a key or starts a supported vehicle. P pauses and M mutes the opening. Select **Restore journey** to resume an existing story slot. Beat transitions save automatically. The clinic practice slot remains separate.
+
+Low graphics are the default. Request higher detail with `/?high` on supported hardware. The 2 GB VRAM target awaits hardware validation. See the [graphics and integration plan](GEMINI_GRAPHICS_PLAN.md).
 
 ## Build and verification
+
+After the browser build, run `node qa/field-wasm.mjs` for campaign inventory and entrance checks. From this directory, `bash ../free-roam/package-win.sh` rebuilds and packages the campaign for Windows x64. It replaces the previous KarstValley output and ZIP in free-roam.
 
 Run `cargo test --locked -p rg-abilities -p second-bell` at the workspace root. The room tests use the same 60 Hz host as the browser. Each call to `tick` consumes one post-motion input and publishes committed events. Frame rate and audio output have no simulation authority.
 
