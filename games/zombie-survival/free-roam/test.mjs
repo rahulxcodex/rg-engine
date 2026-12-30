@@ -72,3 +72,55 @@ test("RG survival restores magazines, rejects corrupt snapshots and advances at 
   r.select(2);
   assert.equal(r.ammo(), 9);
 });
+test("upgraded PBR ground maps, Phase 08 foliage cards, civil GLBs, and crossings are staged", async () => {
+  for (const name of ["P8_Karst_Rocks.glb", "PROP_B_DeadSnag_R09_Bark.glb", "P9_Water_Systems.glb"]) {
+    const fd = openSync(file(name), "r"),
+      header = Buffer.alloc(12);
+    readSync(fd, header);
+    closeSync(fd);
+    assert.equal(header.toString("ascii", 0, 4), "glTF", name);
+    assert.equal(header.readUInt32LE(8), statSync(file(name)).size, name);
+  }
+  for (const tex of [
+    "tex_limestone_color.jpg", "tex_limestone_normal.jpg",
+    "tex_sand_color.jpg", "tex_forest_color.jpg", "tex_forest_normal.jpg", "tex_forest_roughness.jpg",
+    "tex_moss_color.jpg", "tex_mud_color.jpg", "tex_apron_color.jpg",
+    "tex_gravel_color.jpg", "tex_road_color.jpg", "tex_road_normal.jpg",
+    "tex_concrete_color.jpg", "tex_concrete_normal.jpg",
+  ]) {
+    assert.equal(readFileSync(file(tex)).readUInt16BE(), 0xffd8, tex);
+  }
+  for (const png of [
+    "grass_clump_dry.png", "grass_clump_meadow.png", "grass_clump_sedge.png",
+    "fern_frond.png", "shrub_spray.png",
+  ]) {
+    const hdr = readFileSync(file(png));
+    assert.equal(hdr.readUInt32BE(0), 0x89504e47, png);
+  }
+  assert.equal(world.separated_crossings.length, 6);
+  const mainSrc = readFileSync("main.cjs", "utf8");
+  assert.match(mainSrc, /png/, "main.cjs must allow .png foliage textures");
+});
+test("world_field.js matches height.bin exactly across all 12 districts with seamless boundaries", async () => {
+  const { createWorldField } = await import("./world_field.js");
+  const field = createWorldField(world);
+  const heights = new Float32Array(readFileSync(file("height.bin")).buffer);
+  let maxErr = 0;
+  for (let z = 0; z <= 6000; z += 200) {
+    for (let x = 0; x <= 8000; x += 200) {
+      const ref = heights[(z / 10) * 801 + x / 10];
+      const err = Math.abs(ref - field.baseElevation(x, z));
+      if (err > maxErr) maxErr = err;
+    }
+  }
+  assert.ok(maxErr < 0.001, `height parity error ${maxErr} m`);
+  // Verify block boundaries are continuous
+  for (const bx of [2000, 4000, 6000]) {
+    for (let z = 0; z <= 6000; z += 500) {
+      assert.ok(Math.abs(field.baseElevation(bx - 0.01, z) - field.baseElevation(bx + 0.01, z)) < 0.05);
+    }
+  }
+  // Verify I1 road orientation matches layout (no flipped axes)
+  assert.ok(field.sampleFull(978, 978).road > 0.5, "I1->I2 road must be masked");
+  assert.ok(field.sampleFull(959, 927).road < 0.05, "I1 spawn south of clinic must be off-road");
+});

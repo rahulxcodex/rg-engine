@@ -1,0 +1,218 @@
+{
+  "needed_glbs": 246,
+  "missing_source": [],
+  "missing_staged": [],
+  "lfs_pointers_in_source": [],
+  "assets_with_col_or_ucx_nodes": [
+    {
+      "file": "ART09_I1_WestRoad_Clinic.glb",
+      "nodes": [
+        "COL_ART09_Clinic_Shell"
+      ]
+    },
+    {
+      "file": "ART11_I4_Deni_Cottage.glb",
+      "nodes": [
+        "COL_ART11_Cottage"
+      ]
+    },
+    {
+      "file": "ART12_I3_Blue_Laundry.glb",
+      "nodes": [
+        "COL_ART12_Blue_Laundry"
+      ]
+    },
+    {
+      "file": "ART13_I5_Garden_Pump.glb",
+      "nodes": [
+        "COL_ART13_Garden_Pump"
+      ]
+    },
+    {
+      "file": "ART14_I02_Clinic_Driver_Home.glb",
+      "nodes": [
+        "COL_ART14_I02_Clinic_Driver_Home"
+      ]
+    },
+    {
+      "file": "ART15_I03_Airfield_Cleaner_Home.glb",
+      "nodes": [
+        "COL_ART15_I03_Airfield_Cleaner_Home"
+      ]
+    },
+    {
+      "file": "ART16_I04_Night_Nurse_Home.glb",
+      "nodes": [
+        "COL_ART16_I04_Night_Nurse_Home"
+      ]
+    },
+    {
+      "file": "ART17_I05_Plasterer_Home.glb",
+      "nodes": [
+        "COL_ART17_I05_Plasterer_Home"
+      ]
+    },
+    {
+      "file": "ART18_I06_Bus_Driver_Home.glb",
+      "nodes": [
+        "COL_ART18_I06_Bus_Driver_Home"
+      ]
+    }
+  ],
+  "standin_vehicles": [
+    {
+      "id": "VEH_F2_CarA",
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "readiness": "GenericStandIn"
+    },
+    {
+      "id": "VEH_F3_CarB",
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "readiness": "GenericStandIn"
+    },
+    {
+      "id": "VEH_G2_CarA",
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "readiness": "GenericStandIn"
+    },
+    {
+      "id": "VEH_G3_CarB",
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "readiness": "GenericStandIn"
+    },
+    {
+      "id": "VEH_H2_CarA",
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "readiness": "GenericStandIn"
+    },
+    {
+      "id": "VEH_H3_CarB",
+      "glb_rel_path": "blender/exports/p6_art10_west_road_hatchback.glb",
+      "readiness": "GenericStandIn"
+    }
+  ],
+  "total_source_mb": 2031.8,
+  "total_staged_mb": 994.1,
+  "largest_staged": [
+    {
+      "file": "p6_art10_west_road_hatchback.glb",
+      "src_mb": 64.77,
+      "app_mb": 18.27,
+      "images": 71,
+      "animations": 6,
+      "col_nodes": 0
+    },
+    {
+      "file": "ART17_I05_Plasterer_Home.glb",
+      "src_mb": 35.59,
+      "app_mb": 14.6,
+      "images": 37,
+      "animations": 2,
+      "col_nodes": 1
+    },
+    {
+      "file": "P4_Bela_Ilyan.glb",
+      "src_mb": 20.38,
+      "app_mb": 14.22,
+      "images": 22,
+      "animations": 3,
+      "col_nodes": 0
+    },
+    {
+      "file": "P4_Bo_Ender.glb",
+      "src_mb": 20.21,
+      "app_mb": 14.05,
+      "images": 24,
+      "animations": 3,
+      "col_nodes": 0
+    },
+    {
+      "file": "ART11_I4_Deni_Cottage.glb",
+      "src_mb": 30.56,
+      "app_mb": 13.86,
+      "images": 32,
+      "animations": 2,
+      "col_nodes": 1
+    },
+    {
+      "file": "P4_Mira_Kale.glb",
+      "src_mb": 19.35,
+      "app_mb": 13.79,
+      "images": 21,
+      "animations": 3,
+      "col_nodes": 0
+    },
+    {
+      "file": "P4_Yara_Severn.glb",
+      "src_mb": 19.85,
+      "app_mb": 13.69,
+      "images": 22,
+      "animations": 3,
+      "col_nodes": 0
+    },
+    {
+      "file": "P4_Ana_Orra.glb",
+      "src_mb": 19.55,
+      "app_mb": 13.61,
+      "images": 21,
+      "animations": 3,
+      "col_nodes": 0
+    },
+    {
+      "file": "P4_Pavel_Din.glb",
+      "src_mb": 19.75,
+      "app_mb": 13.59,
+      "images": 22,
+      "animations": 3,
+      "col_nodes": 0
+    },
+    {
+      "file": "ART18_I06_Bus_Driver_Home.glb",
+      "src_mb": 32.27,
+      "app_mb": 13.44,
+      "images": 35,
+      "animations": 2,
+      "col_nodes": 1
+    },
+    {
+      "file": "P4_Eda_Noll.glb",
+      "src_mb": 17.16,
+      "app_mb": 13.07,
+      "images": 18,
+      "animations": 3,
+      "col_nodes": 0
+    },
+    {
+      "file": "VEH_A2_Stripped_Hatchback_A.glb",
+      "src_mb": 11.3,
+      "app_mb": 12.93,
+      "images": 69,
+      "animations": 0,
+      "col_nodes": 0
+    },
+    {
+      "file": "P4_Min_Roe.glb",
+      "src_mb": 19.42,
+      "app_mb": 12.88,
+      "images": 20,
+      "animations": 3,
+      "col_nodes": 0
+    },
+    {
+      "file": "P4_Nara_Pham.glb",
+      "src_mb": 16.91,
+      "app_mb": 12.82,
+      "images": 18,
+      "animations": 3,
+      "col_nodes": 0
+    },
+    {
+      "file": "ART09_I1_WestRoad_Clinic.glb",
+      "src_mb": 29.8,
+      "app_mb": 12.72,
+      "images": 34,
+      "animations": 3,
+      "col_nodes": 1
+    }
+  ]
+}

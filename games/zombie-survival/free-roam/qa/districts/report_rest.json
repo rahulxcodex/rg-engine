@@ -1,0 +1,88 @@
+{
+  "backend": "Chrome Headless / WebGL2 SwiftShader (CPU software rasterizer)",
+  "resolution": "960x540",
+  "cold_load_ms": 8750,
+  "captures": [
+    {
+      "label": "I_WestRoad",
+      "site": "I1",
+      "file": "I_WestRoad.png",
+      "render_ms": 88160,
+      "stats": {
+        "draw_calls": 1094,
+        "triangles": 4483666,
+        "geometries": 295,
+        "textures": 626,
+        "preset": "high",
+        "weather": "midday",
+        "tiles": 22,
+        "visible_foliage_clumps": 7719
+      }
+    },
+    {
+      "label": "J_RationRow",
+      "site": "J1",
+      "file": "J_RationRow.png",
+      "render_ms": 63881,
+      "stats": {
+        "draw_calls": 658,
+        "triangles": 3285068,
+        "geometries": 217,
+        "textures": 655,
+        "preset": "high",
+        "weather": "midday",
+        "tiles": 21,
+        "visible_foliage_clumps": 9151
+      }
+    },
+    {
+      "label": "K_RailEnd",
+      "site": "K2",
+      "file": "K_RailEnd.png",
+      "render_ms": 55023,
+      "stats": {
+        "draw_calls": 626,
+        "triangles": 2376944,
+        "geometries": 247,
+        "textures": 819,
+        "preset": "high",
+        "weather": "midday",
+        "tiles": 21,
+        "visible_foliage_clumps": 8971
+      }
+    },
+    {
+      "label": "K4_Bridge",
+      "site": "K4",
+      "file": "K4_Bridge.png",
+      "render_ms": 17800,
+      "stats": {
+        "draw_calls": 472,
+        "triangles": 1738788,
+        "geometries": 190,
+        "textures": 736,
+        "preset": "high",
+        "weather": "midday",
+        "tiles": 20,
+        "visible_foliage_clumps": 7806
+      }
+    },
+    {
+      "label": "L_ReedPort",
+      "site": "L2",
+      "file": "L_ReedPort.png",
+      "render_ms": 65424,
+      "stats": {
+        "draw_calls": 556,
+        "triangles": 1770250,
+        "geometries": 246,
+        "textures": 974,
+        "preset": "high",
+        "weather": "midday",
+        "tiles": 20,
+        "visible_foliage_clumps": 127
+      }
+    }
+  ],
+  "console_errors": []
+}

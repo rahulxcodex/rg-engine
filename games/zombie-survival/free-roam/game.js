@@ -1,69 +1,230 @@
 import * as T from "three";
-import { landscape } from "./terrain.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { landscape } from "./terrain.js";
 import { actors } from "./actors.js";
+import { createSkyWeather } from "./sky_weather.js";
+import { createWater } from "./water.js";
+import { buildStructures } from "./structures.js";
+import { createFX } from "./fx.js";
+
 const $ = (id) => document.getElementById(id);
-const menu = $("menu"),
-  play = $("play"),
-  slots = $("slots"),
-  sites = $("sites");
+const menu = $("menu");
+const play = $("play");
+const slots = $("slots");
+const sites = $("sites");
 const key = "karst.roam.v1.";
+
+const QUALITY_PRESETS = {
+  low: {
+    scale: 80,
+    shadowSize: 1024,
+    shadowSpan: 34,
+    foliageDensity: 0.35,
+    grassDist: 105,
+    treeDist: 205,
+    tileRadius: 2,
+    nearStep: 4,
+    anisotropy: 2,
+    effects: 0,
+    streamRadius: 145,
+    farClip: 15000,
+  },
+  medium: {
+    scale: 100,
+    shadowSize: 2048,
+    shadowSpan: 48,
+    foliageDensity: 0.6,
+    grassDist: 135,
+    treeDist: 260,
+    tileRadius: 3,
+    nearStep: 2,
+    anisotropy: 4,
+    effects: 1,
+    streamRadius: 185,
+    farClip: 15000,
+  },
+  high: {
+    scale: 100,
+    shadowSize: 2048,
+    shadowSpan: 56,
+    foliageDensity: 0.85,
+    grassDist: 165,
+    treeDist: 310,
+    tileRadius: 2,
+    nearStep: 2,
+    anisotropy: 8,
+    effects: 2,
+    streamRadius: 215,
+    farClip: 15000,
+  },
+  ultra: {
+    scale: 100,
+    shadowSize: 4096,
+    shadowSpan: 72,
+    foliageDensity: 1.0,
+    grassDist: 195,
+    treeDist: 420,
+    tileRadius: 3,
+    nearStep: 2,
+    anisotropy: 16,
+    effects: 3,
+    streamRadius: 270,
+    farClip: 15000,
+  },
+};
+
 let timer;
 function notice(text) {
   $("status").textContent = $("notice").textContent = text;
   clearTimeout(timer);
   timer = setTimeout(() => ($("notice").textContent = ""), 2500);
 }
+
 async function start() {
   menu.close();
   menu.showModal();
-  const scene = new T.Scene(),
-    camera = new T.PerspectiveCamera(75, 1, 0.06, 450);
-  const renderer = new T.WebGLRenderer({ antialias: true });
-  const canvas = renderer.domElement;
-  document.body.append(canvas);
-  scene.background = new T.Color(0xb6cbd2);
-  scene.fog = new T.FogExp2(scene.background, 0.009);
-  const sun = new T.DirectionalLight(0xffedcd, 2.15);
+
+  const scene = new T.Scene();
+  const camera = new T.PerspectiveCamera(75, 1, 0.25, 15000);
+  const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  renderer.outputColorSpace = T.SRGBColorSpace;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  document.body.append(renderer.domElement);
+
+  const sun = new T.DirectionalLight(0xfff3dc, 2.85);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(1536, 1536);
+  sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, {
-    left: -42,
-    right: 42,
-    top: 42,
-    bottom: -42,
+    left: -56,
+    right: 56,
+    top: 56,
+    bottom: -56,
     near: 1,
-    far: 165,
+    far: 240,
   });
-  sun.shadow.normalBias = 0.045;
-  scene.add(new T.HemisphereLight(0xe1efff, 0x887861, 1.6), sun, sun.target);
-  const settings = [...menu.querySelectorAll("input")];
-  function resize() {
-    renderer.setPixelRatio(+$("scale").value / 100);
+  sun.shadow.normalBias = 0.04;
+  sun.shadow.bias = -0.00025;
+  const hemi = new T.HemisphereLight(0xd9ecff, 0x6f6350, 1.15);
+  scene.add(hemi, sun, sun.target);
+
+  // Tactical LED flashlight (toggle with F)
+  const flashlight = new T.SpotLight(0xfff1d6, 0, 56, Math.PI / 5.2, 0.45, 1.5);
+  flashlight.castShadow = false;
+  scene.add(flashlight, flashlight.target);
+  let flashOn = false;
+
+  const sky = createSkyWeather(scene, renderer);
+  const fx = createFX(scene);
+
+  const settingsEls = [...menu.querySelectorAll("input, select")].filter(
+    (el) => el.id !== "sites" && el.id !== "slots",
+  );
+  let activePreset = QUALITY_PRESETS.high;
+  let baseSunIntensity = 2.85;
+
+  function applyShadowSize(size, span) {
+    if (sun.shadow.mapSize.x !== size) {
+      sun.shadow.mapSize.set(size, size);
+      sun.shadow.map?.dispose();
+      sun.shadow.map = null;
+    }
+    sun.shadow.camera.left = -span;
+    sun.shadow.camera.right = span;
+    sun.shadow.camera.top = span;
+    sun.shadow.camera.bottom = -span;
+    sun.shadow.camera.updateProjectionMatrix();
+  }
+
+  let ground = null;
+  let population = null;
+
+  function applyAllSettings() {
+    const presetName = $("preset").value || "high";
+    activePreset = QUALITY_PRESETS[presetName] || QUALITY_PRESETS.high;
+    const scale = Math.max(0.5, Math.min(1.5, +$("scale").value / 100));
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * scale);
     renderer.setSize(innerWidth, innerHeight);
     renderer.shadowMap.enabled = $("shadows").checked;
-    renderer.shadowMap.type = T.PCFSoftShadowMap;
+    applyShadowSize(activePreset.shadowSize, activePreset.shadowSpan);
+
     camera.aspect = innerWidth / innerHeight;
     camera.fov = +$("fov").value;
+    camera.far = activePreset.farClip;
     camera.updateProjectionMatrix();
+
+    sky.state.effectsLevel = +$("effects").value;
+    sky.state.reducedFlash = $("reducedFlash").checked;
+    fx.setReducedFlash($("reducedFlash").checked);
+    fx.setEnabled(+$("effects").value > 0);
+
+    const wp = sky.apply($("weather").value, sun, hemi, +$("brightness").value / 100, true);
+    baseSunIntensity = wp.sunIntensity;
+
+    if (ground) ground.applyPreset(activePreset);
+    if (population) population.setStreamRadius(activePreset.streamRadius);
+    if (!$("showPerf").checked) $("perf").textContent = "";
   }
-  addEventListener("resize", resize);
-  for (const input of settings) {
-    const field = input.type === "checkbox" ? "checked" : "value";
+
+  addEventListener("resize", applyAllSettings);
+
+  for (const el of settingsEls) {
+    const field = el.type === "checkbox" ? "checked" : "value";
     try {
-      const saved = JSON.parse(localStorage.getItem(key + input.id));
-      if (saved != null) input[field] = saved;
+      const saved = JSON.parse(localStorage.getItem(key + el.id));
+      if (saved != null) el[field] = saved;
     } catch {}
-    input.onchange = () => {
-      resize();
+    el.onchange = () => {
+      if (el.id === "preset") {
+        const p = QUALITY_PRESETS[el.value];
+        if (p) {
+          $("scale").value = p.scale;
+          $("effects").value = p.effects;
+          try {
+            localStorage.setItem(key + "scale", JSON.stringify(String(p.scale)));
+            localStorage.setItem(key + "effects", JSON.stringify(String(p.effects)));
+          } catch {}
+        }
+      }
+      applyAllSettings();
       try {
-        localStorage.setItem(key + input.id, JSON.stringify(input[field]));
+        localStorage.setItem(key + el.id, JSON.stringify(el[field]));
       } catch {
         notice("Settings storage unavailable");
       }
     };
   }
-  resize();
+
+  $("resetSettings").onclick = () => {
+    const defaults = {
+      preset: "high",
+      weather: "midday",
+      scale: "100",
+      fov: "75",
+      brightness: "100",
+      effects: "2",
+      fpscap: "0",
+      sense: "8",
+      volume: "50",
+      shadows: true,
+      reducedFlash: false,
+      showPerf: false,
+      peace: true,
+      auto: true,
+    };
+    for (const [id, val] of Object.entries(defaults)) {
+      const el = $(id);
+      if (!el) continue;
+      if (el.type === "checkbox") el.checked = val;
+      else el.value = val;
+      try { localStorage.removeItem(key + id); } catch {}
+    }
+    applyAllSettings();
+    notice("Display & gameplay settings reset");
+  };
+
   $("full").onclick = async () => {
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
@@ -72,19 +233,27 @@ async function start() {
       notice("Fullscreen unavailable");
     }
   };
+
+  applyAllSettings();
+
   const [world, wasm] = await Promise.all([
     fetch("world.json").then((r) => r.json()),
     fetch("rg.wasm")
       .then((r) => r.arrayBuffer())
       .then((b) => WebAssembly.instantiate(b)),
   ]);
-  const rg = wasm.instance.exports,
-    ground = await landscape(scene, world);
+  const rg = wasm.instance.exports;
+
+  ground = await landscape(scene, world, renderer);
+  ground.applyPreset(activePreset);
+  const water = createWater(scene, ground.field);
+  const structures = buildStructures(scene, world, ground.field, ground.groundTextures, ground.tileOccTex);
+
   const weaponCamera = new T.PerspectiveCamera(58, camera.aspect, 0.025, 3);
-  const hands = new T.Scene(),
-    keyLight = new T.DirectionalLight(0xffedcf, 2);
+  const hands = new T.Scene();
+  const keyLight = new T.DirectionalLight(0xffedcf, 2.2);
   keyLight.position.set(-1, 2, 1);
-  hands.add(keyLight, new T.HemisphereLight(0xffffff, 0x808080, 1.35));
+  hands.add(keyLight, new T.HemisphereLight(0xdceaff, 0x6c6860, 1.35));
   const weapons = await Promise.all(
     ["rifle", "pistol"].map(async (name) => {
       const { scene: model } = await new GLTFLoader().loadAsync(name + ".glb");
@@ -112,10 +281,13 @@ async function start() {
     renderer.render(hands, weaponCamera);
     renderer.autoClear = true;
   }
-  const population = actors(scene, world, ground, notice),
-    enemies = population.enemies;
-  const p = { x: 0, z: 0, yaw: 0, pitch: 0 },
-    keys = new Set();
+
+  population = actors(scene, world, ground, notice, renderer);
+  population.setStreamRadius(activePreset.streamRadius);
+  const enemies = population.enemies;
+
+  const p = { x: 0, z: 0, yaw: 0, pitch: 0 };
+  const keys = new Set();
   const sounds = Object.fromEntries(
     ["shot", "reload", "growl"].map((n) => [n, new Audio(n + ".wav")]),
   );
@@ -125,12 +297,17 @@ async function start() {
     a.currentTime = 0;
     a.play().catch(() => {});
   }
-  let jump = 0,
-    vy = 0,
-    firing = false,
-    elapsed = 0,
-    last = performance.now(),
-    moving = false;
+
+  let jump = 0;
+  let vy = 0;
+  let firing = false;
+  let elapsed = 0;
+  let last = performance.now();
+  let lastRender = 0;
+  let moving = false;
+  let qaPose = null;
+  let fpsSmoothed = 60;
+
   function pause() {
     keys.clear();
     firing = false;
@@ -145,7 +322,8 @@ async function start() {
     keys.clear();
     firing = false;
     jump = vy = 0;
-    ground.update(p);
+    qaPose = null;
+    ground.update(p, 99);
     population.update(p);
   }
   function travel() {
@@ -159,8 +337,7 @@ async function start() {
     population.reset();
     travel();
   }
-  for (const a of world.sites)
-    sites.add(new Option(a.id + "　" + a.name, a.id));
+  for (const a of world.sites) sites.add(new Option(a.id + "　" + a.name, a.id));
   sites.value = "I1";
   reset();
   $("travel").onclick = () => {
@@ -168,6 +345,7 @@ async function start() {
     else travel();
     play.click();
   };
+
   function labels() {
     for (const opt of slots.options) {
       let date = "";
@@ -182,6 +360,7 @@ async function start() {
     slots.add(new Option(name, name));
   slots.onchange = labels;
   labels();
+
   function save(slot) {
     if (!rg.health()) return notice("Respawn or load a save");
     const stats = [
@@ -215,35 +394,29 @@ async function start() {
     try {
       const data = JSON.parse(localStorage.getItem(key + slot));
       if (!data) return notice("Empty slot");
-      const { stats, actors, site, p: q } = data;
+      const { stats, actors: savedActors, site, p: q } = data;
       const valid = (x, z) =>
-        Number.isFinite(x) &&
-        Number.isFinite(z) &&
-        x >= 0 &&
-        x <= 8000 &&
-        z >= 0 &&
-        z <= 6000;
+        Number.isFinite(x) && Number.isFinite(z) && x >= 0 && x <= 8000 && z >= 0 && z <= 6000;
       if (
         !valid(q.x, q.z) ||
         !Number.isFinite(q.yaw) ||
         !Number.isFinite(q.pitch) ||
         !world.sites.some((a) => a.id === site) ||
-        actors.length !== enemies.length ||
-        !actors.every(
-          ([x, z, h], i) =>
-            valid(x, z) && Number.isInteger(h) && h >= 0 && h <= enemies[i].max,
+        savedActors.length !== enemies.length ||
+        !savedActors.every(
+          ([x, z, h], i) => valid(x, z) && Number.isInteger(h) && h >= 0 && h <= enemies[i].max,
         ) ||
         stats.length !== 10 ||
         !stats.every((n) => Number.isInteger(n) && n >= 0 && n <= 360) ||
-        !rg.restore_roam(...stats, actors.filter((a) => a[2]).length)
+        !rg.restore_roam(...stats, savedActors.filter((a) => a[2]).length)
       )
         throw Error();
       Object.assign(p, { x: q.x, z: q.z, pitch: q.pitch, yaw: q.yaw });
       sites.value = site;
       enemies.forEach((o, i) => {
-        [o.x, o.z, o.hp] = actors[i];
+        [o.x, o.z, o.hp] = savedActors[i];
         o.wait = 0;
-        o.root?.position.set(o.x, ground.height(o.x, o.z), -o.z);
+        o.root?.position.set(o.x, population.objectElevation(o), -o.z);
       });
       refresh();
       notice("Loaded · " + slot);
@@ -253,21 +426,25 @@ async function start() {
   }
   $("save").onclick = () => save(slots.value);
   $("load").onclick = () => load(slots.value);
+
   await population.ready();
   play.disabled = false;
   play.textContent = "Explore valley";
   play.onclick = () => {
     if (!rg.health()) reset();
     menu.close();
-    canvas
-      .requestPointerLock()
-      ?.catch(() => notice("Click the scene to capture mouse"));
+    renderer.domElement
+      .requestPointerLock?.()
+      ?.catch?.(() => notice("Click the scene to capture mouse"));
     play.textContent = "Resume";
   };
+
   document.addEventListener("pointerlockchange", () => {
-    if (!document.pointerLockElement) pause();
+    if (!document.pointerLockElement && !qaPose) pause();
   });
-  addEventListener("blur", pause);
+  addEventListener("blur", () => {
+    if (!qaPose) pause();
+  });
   addEventListener("pagehide", () => {
     if (moving && $("auto").checked && rg.health()) save("Auto");
   });
@@ -277,8 +454,8 @@ async function start() {
     p.yaw -= e.movementX * sensitivity;
     p.pitch = T.MathUtils.clamp(p.pitch - e.movementY * sensitivity, -1.5, 1.5);
   });
-  canvas.onmousedown = (e) => {
-    if (!document.pointerLockElement) canvas.requestPointerLock();
+  renderer.domElement.onmousedown = (e) => {
+    if (!document.pointerLockElement) renderer.domElement.requestPointerLock();
     else if (e.button === 0) firing = true;
   };
   addEventListener("mouseup", () => (firing = false));
@@ -292,6 +469,10 @@ async function start() {
     switch (e.code) {
       case "Escape":
         pause();
+        break;
+      case "KeyF":
+        flashOn = !flashOn;
+        notice(flashOn ? "Flashlight on" : "Flashlight off");
         break;
       case "F5":
         save("Quick");
@@ -319,17 +500,20 @@ async function start() {
         break;
     }
   });
+
   const down = (k) => Number(keys.has(k));
+  const forwardVec = new T.Vector3();
+
   function tick() {
-    const f = down("KeyW") - down("KeyS"),
-      r = down("KeyD") - down("KeyA");
+    const f = down("KeyW") - down("KeyS");
+    const r = down("KeyD") - down("KeyA");
     const sprint = rg.step(!!(f || r) && keys.has("ShiftLeft"), false);
     if (f || r) {
-      const speed = (sprint ? 8 : 4) / 60 / Math.hypot(f, r),
-        s = Math.sin(p.yaw),
-        c = Math.cos(p.yaw);
-      const dx = (r * c - f * s) * speed,
-        dz = (f * c + r * s) * speed;
+      const speed = (sprint ? 8 : 4) / 60 / Math.hypot(f, r);
+      const s = Math.sin(p.yaw);
+      const c = Math.cos(p.yaw);
+      const dx = (r * c - f * s) * speed;
+      const dz = (f * c + r * s) * speed;
       if (!population.blocked(p.x, p.z, dx, 0))
         p.x = T.MathUtils.clamp(p.x + dx, 1, 7999);
       if (!population.blocked(p.x, p.z, 0, dz))
@@ -339,7 +523,10 @@ async function start() {
     vy = jump ? vy - 12 / 60 : 0;
     if (firing && !$("peace").checked && rg.fire()) {
       sound("shot");
-      population.shoot(camera, rg);
+      const hit = population.shoot(camera, rg);
+      camera.getWorldDirection(forwardVec);
+      fx.fireShot(camera.position.clone().addScaledVector(forwardVec, 0.4), forwardVec, hit?.hitPoint, hit?.isEnemy);
+      p.pitch = Math.min(1.5, p.pitch + 0.004);
     }
     population.tick(p, rg, $("peace").checked, sound);
     if (!rg.health()) {
@@ -347,40 +534,54 @@ async function start() {
       play.textContent = "Respawn";
       notice("You fell · load or respawn");
     }
-    if (rg.ticks() % 30 === 0) {
-      ground.update(p);
+    if (rg.ticks() % 20 === 0) {
+      ground.update(p, 2);
       population.update(p);
     }
-    if (rg.ticks() % 3600 === 0 && $("auto").checked && rg.health())
-      save("Auto");
+    if (rg.ticks() % 3600 === 0 && $("auto").checked && rg.health()) save("Auto");
   }
-  function frame(now) {
-    const dt = Math.min(0.1, (now - last) / 1000);
-    last = now;
-    if (!menu.open) {
-      moving = true;
-      elapsed += dt;
-      while (elapsed >= 1 / 60 && !menu.open) {
-        tick();
-        elapsed -= 1 / 60;
-      }
-      population.frame(dt);
-    }
+
+  function updatePresentation(dt) {
     const h = ground.height(p.x, p.z);
-    camera.position.set(p.x, h + 1.72 + jump, -p.z);
-    camera.rotation.set(p.pitch, p.yaw, 0, "YXZ");
-    sun.target.position.copy(camera.position);
-    sun.position.copy(camera.position).add(new T.Vector3(-40, 62, 28));
+    if (qaPose) {
+      camera.position.set(qaPose.x, ground.height(qaPose.x, qaPose.z) + (qaPose.dy ?? 1.72), -qaPose.z);
+      camera.rotation.set(qaPose.pitch ?? 0, qaPose.yaw ?? 0, 0, "YXZ");
+    } else {
+      camera.position.set(p.x, h + 1.72 + jump, -p.z);
+      camera.rotation.set(p.pitch, p.yaw, 0, "YXZ");
+    }
+
+    // Texel-snapped directional sun shadow camera eliminates shimmer while moving
+    const span = activePreset.shadowSpan;
+    const texel = (span * 2) / activePreset.shadowSize;
+    const sx = Math.round(camera.position.x / texel) * texel;
+    const sz = Math.round(camera.position.z / texel) * texel;
+    sun.target.position.set(sx, camera.position.y, sz);
+    sun.position.copy(sun.target.position).addScaledVector(sky.state.sunDir, 95);
+
+    // Flashlight updates
+    camera.getWorldDirection(forwardVec);
+    flashlight.intensity = flashOn ? 42 : 0;
+    flashlight.position.copy(camera.position);
+    flashlight.target.position.copy(camera.position).addScaledVector(forwardVec, 12);
+
+    sky.update(dt, camera.position, sun, baseSunIntensity);
+    ground.setEnvironment(dt, qaPose || p, sky.state.sunDir, sky.state.wetness);
+    population.setWetness(sky.state.wetness);
+    water.update(dt, sky.state);
+    structures.update(camera.position, sky.state.practicalBoost);
+    fx.update(dt, camera.position, sky.state.fogDensity * 80);
+
+    const refPos = qaPose || p;
     const district = world.districts.find(
-      ({ bounds_m: [a, b, c, d] }) =>
-        p.x >= a && p.z >= b && p.x < c && p.z < d,
+      ({ bounds_m: [a, b, c, d] }) => refPos.x >= a && refPos.z >= b && refPos.x < c && refPos.z < d,
     );
     $("where").textContent =
-      district.name +
+      (district?.name || "Karst Valley") +
       "　 /　" +
-      Math.round(p.x) +
+      Math.round(refPos.x) +
       " E　" +
-      Math.round(p.z) +
+      Math.round(refPos.z) +
       " N";
     $("hud").textContent =
       "HP " +
@@ -391,18 +592,111 @@ async function start() {
       Math.round(rg.stamina() / 3.6) +
       "%　 + " +
       rg.bag(1) +
+      (flashOn ? "　 [F] Light" : "") +
       "　 |　" +
       (rg.gun() ? "Pistol" : "Rifle") +
       "　" +
-      (rg.reloading()
-        ? "Reloading"
-        : rg.ammo() + " / " + (rg.gun() ? "∞" : rg.bag(0)));
-    renderer.render(scene, camera);
-    drawWeapon();
-    requestAnimationFrame(frame);
+      (rg.reloading() ? "Reloading" : rg.ammo() + " / " + (rg.gun() ? "∞" : rg.bag(0)));
+    if ($("showPerf").checked) {
+      const info = renderer.info.render;
+      $("perf").textContent =
+        `${Math.round(fpsSmoothed)} FPS · ${info.calls} draws · ${Math.round(info.triangles / 1000)}k tris · ${sky.state.preset}`;
+    }
   }
-  frame(performance.now());
+
+  let lastSceneStats = { calls: 0, triangles: 0 };
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const cap = +$("fpscap").value;
+    if (cap > 0 && now - lastRender < 1000 / cap - 1) return;
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    lastRender = now;
+    if (dt > 0) fpsSmoothed = fpsSmoothed * 0.9 + (1 / dt) * 0.1;
+
+    if (!menu.open) {
+      moving = true;
+      elapsed += dt;
+      while (elapsed >= 1 / 60 && !menu.open) {
+        tick();
+        elapsed -= 1 / 60;
+      }
+      population.frame(dt, p);
+    }
+
+    updatePresentation(dt);
+    renderer.render(scene, camera);
+    lastSceneStats = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
+    drawWeapon();
+  }
+
+  // Deterministic QA hook used by qa/capture.mjs for matched before/after captures & metrics
+  window.__karstQA = {
+    setState({ preset, env, flash, peace, pose }) {
+      if (preset && preset in QUALITY_PRESETS) {
+        $("preset").value = preset;
+        const cfg = QUALITY_PRESETS[preset];
+        $("scale").value = cfg.scale;
+        $("effects").value = cfg.effects;
+      }
+      if (env) $("weather").value = env;
+      if (typeof peace === "boolean") $("peace").checked = peace;
+      if (typeof flash === "boolean") flashOn = flash;
+      applyAllSettings();
+      if (pose) {
+        qaPose = { ...pose };
+        p.x = pose.x;
+        p.z = pose.z;
+        p.yaw = pose.yaw ?? 0;
+        p.pitch = pose.pitch ?? 0;
+        ground.update(p, 99);
+        population.update(p);
+      } else {
+        qaPose = null;
+      }
+    },
+    waitReady: () => population.ready(),
+    renderOnce: () => {
+      population.frame(0.016, p);
+      updatePresentation(0.016);
+      renderer.render(scene, camera);
+      lastSceneStats = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
+      drawWeapon();
+    },
+    triBreakdown: () => {
+      let instTris = 0, meshTris = 0;
+      const top = [];
+      scene.traverse((o) => {
+        if (!o.visible || !o.geometry) return;
+        const idx = o.geometry.index;
+        const per = idx ? idx.count / 3 : (o.geometry.attributes.position?.count || 0) / 3;
+        if (o.isInstancedMesh) {
+          const t = per * o.count;
+          instTris += t;
+          if (t > 20000) top.push({ kind: "inst", name: o.name || o.parent?.name || "", count: o.count, per: Math.round(per), tris: Math.round(t) });
+        } else if (o.isMesh) {
+          meshTris += per;
+          if (per > 20000) top.push({ kind: "mesh", name: o.name || o.parent?.name || "", tris: Math.round(per) });
+        }
+      });
+      top.sort((a, b) => b.tris - a.tris);
+      return { instTris: Math.round(instTris), meshTris: Math.round(meshTris), top: top.slice(0, 12) };
+    },
+    stats: () => ({
+      draw_calls: lastSceneStats.calls,
+      triangles: lastSceneStats.triangles,
+      geometries: renderer.info.memory.geometries,
+      textures: renderer.info.memory.textures,
+      preset: $("preset").value,
+      weather: $("weather").value,
+      ...ground.stats(),
+    }),
+  };
+
+  requestAnimationFrame(frame);
 }
+
 start().catch((e) => {
   console.error(e);
   notice("Startup failed · " + e.message);

@@ -1,0 +1,105 @@
+{
+  "preset": "ultra",
+  "cold_load_ms": 8504,
+  "render_ms": 80603,
+  "stats": {
+    "draw_calls": 1062,
+    "triangles": 5524296,
+    "geometries": 316,
+    "textures": 575,
+    "preset": "ultra",
+    "weather": "midday",
+    "tiles": 40,
+    "visible_foliage_clumps": 10554
+  },
+  "tri_breakdown": {
+    "instTris": 4792408,
+    "meshTris": 1062998,
+    "top": [
+      {
+        "kind": "inst",
+        "name": "",
+        "count": 23,
+        "per": 4144,
+        "tris": 95312
+      },
+      {
+        "kind": "inst",
+        "name": "",
+        "count": 23,
+        "per": 4144,
+        "tris": 95312
+      },
+      {
+        "kind": "inst",
+        "name": "",
+        "count": 21,
+        "per": 4144,
+        "tris": 87024
+      },
+      {
+        "kind": "inst",
+        "name": "",
+        "count": 20,
+        "per": 4144,
+        "tris": 82880
+      },
+      {
+        "kind": "inst",
+        "name": "",
+        "count": 19,
+        "per": 4144,
+        "tris": 78736
+      },
+      {
+        "kind": "inst",
+        "name": "",
+        "count": 19,
+        "per": 4144,
+        "tris": 78736
+      },
+      {
+        "kind": "inst",
+        "name": "",
+        "count": 18,
+        "per": 4144,
+        "tris": 74592
+      },
+      {
+        "kind": "inst",
+        "name": "",
+        "count": 18,
+        "per": 4144,
+        "tris": 74592
+      },
+      {
+        "kind": "inst",
+        "name": "",
+        "count": 18,
+        "per": 4144,
+        "tris": 74592
+      },
+      {
+        "kind": "inst",
+        "name": "",
+        "count": 18,
+        "per": 4144,
+        "tris": 74592
+      },
+      {
+        "kind": "inst",
+        "name": "",
+        "count": 17,
+        "per": 4144,
+        "tris": 70448
+      },
+      {
+        "kind": "inst",
+        "name": "",
+        "count": 17,
+        "per": 4144,
+        "tris": 70448
+      }
+    ]
+  }
+}

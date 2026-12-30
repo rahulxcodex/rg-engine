@@ -1,0 +1,164 @@
+{
+  "mode": "westroad",
+  "preset": "high",
+  "resolution": "1280x720",
+  "backend": "Chrome Headless / WebGL2 SwiftShader (CPU software rasterizer)",
+  "cold_load_ms": 8781,
+  "captures": [
+    {
+      "file": "00_menu.png",
+      "render_ms": 88995,
+      "stats": {
+        "draw_calls": 953,
+        "triangles": 4048376,
+        "geometries": 302,
+        "textures": 568,
+        "preset": "high",
+        "weather": "midday",
+        "tiles": 20,
+        "visible_foliage_clumps": 7735
+      }
+    },
+    {
+      "file": "01_I1_spawn.png",
+      "render_ms": 42316,
+      "stats": {
+        "draw_calls": 953,
+        "triangles": 4048376,
+        "geometries": 302,
+        "textures": 568,
+        "preset": "high",
+        "weather": "midday",
+        "tiles": 20,
+        "visible_foliage_clumps": 7735
+      }
+    },
+    {
+      "file": "02_I1_closeup_ground.png",
+      "render_ms": 32896,
+      "stats": {
+        "draw_calls": 982,
+        "triangles": 3976502,
+        "geometries": 314,
+        "textures": 568,
+        "preset": "high",
+        "weather": "midday",
+        "tiles": 20,
+        "visible_foliage_clumps": 6463
+      }
+    },
+    {
+      "file": "03_I1_rooftop.png",
+      "render_ms": 32502,
+      "stats": {
+        "draw_calls": 1118,
+        "triangles": 4446486,
+        "geometries": 319,
+        "textures": 593,
+        "preset": "high",
+        "weather": "midday",
+        "tiles": 21,
+        "visible_foliage_clumps": 7719
+      }
+    },
+    {
+      "file": "04_I1_aerial_500m.png",
+      "render_ms": 34344,
+      "stats": {
+        "draw_calls": 908,
+        "triangles": 3679960,
+        "geometries": 325,
+        "textures": 619,
+        "preset": "high",
+        "weather": "midday",
+        "tiles": 20,
+        "visible_foliage_clumps": 7153
+      }
+    },
+    {
+      "file": "05_I1_vehicle_contact.png",
+      "render_ms": 43805,
+      "stats": {
+        "draw_calls": 782,
+        "triangles": 3535974,
+        "geometries": 368,
+        "textures": 771,
+        "preset": "high",
+        "weather": "midday",
+        "tiles": 20,
+        "visible_foliage_clumps": 7083
+      }
+    },
+    {
+      "file": "06_I1_sunset.png",
+      "render_ms": 47704,
+      "stats": {
+        "draw_calls": 955,
+        "triangles": 4214136,
+        "geometries": 366,
+        "textures": 802,
+        "preset": "high",
+        "weather": "sunset",
+        "tiles": 20,
+        "visible_foliage_clumps": 10198
+      }
+    },
+    {
+      "file": "07_I1_night_flashlight.png",
+      "render_ms": 41465,
+      "stats": {
+        "draw_calls": 953,
+        "triangles": 4048376,
+        "geometries": 366,
+        "textures": 803,
+        "preset": "high",
+        "weather": "night",
+        "tiles": 20,
+        "visible_foliage_clumps": 10198
+      }
+    },
+    {
+      "file": "08_I1_fog.png",
+      "render_ms": 33501,
+      "stats": {
+        "draw_calls": 953,
+        "triangles": 4048376,
+        "geometries": 366,
+        "textures": 804,
+        "preset": "high",
+        "weather": "fog",
+        "tiles": 20,
+        "visible_foliage_clumps": 10198
+      }
+    },
+    {
+      "file": "09_I1_rain_storm.png",
+      "render_ms": 33116,
+      "stats": {
+        "draw_calls": 954,
+        "triangles": 4048376,
+        "geometries": 367,
+        "textures": 805,
+        "preset": "high",
+        "weather": "rain",
+        "tiles": 20,
+        "visible_foliage_clumps": 10198
+      }
+    },
+    {
+      "file": "10_I1_combat.png",
+      "render_ms": 34055,
+      "stats": {
+        "draw_calls": 32,
+        "triangles": 60520,
+        "geometries": 383,
+        "textures": 827,
+        "preset": "high",
+        "weather": "midday",
+        "tiles": 20,
+        "visible_foliage_clumps": 10198
+      }
+    }
+  ],
+  "console_errors": []
+}
