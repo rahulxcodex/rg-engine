@@ -505,6 +505,16 @@ impl VehicleState {
         self.wipers_on
     }
 
+    /// Sets or clears which side has a flat tire (steering-pull tuning left unspecified).
+    pub fn set_flat_tire(&mut self, side: Option<&str>) {
+        self.flat_tire_side = side.map(str::to_owned);
+    }
+
+    /// Repairs any flat tire, clearing `flat_tire_side`.
+    pub fn repair_flat_tire(&mut self) -> bool {
+        self.flat_tire_side.take().is_some()
+    }
+
     /// Attempts to start the engine, returning a specific failure reason if unable.
     pub fn try_start(&self) -> Result<(), StartFailure> {
         if !self.has_key {

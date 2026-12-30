@@ -834,3 +834,173 @@ fn pa_all_48_nodes_eggs_all_12_and_shortline_outcomes() {
     assert!(ns_path.has_north_south_path());
     assert_eq!(ns_path.outcome(), Some(ShortLineOutcome::BoNorthSouth));
 }
+
+#[test]
+fn evacuation_manifests_all_routes_certs_and_reload() {
+    use second_bell::registry::{
+        CampaignFlags, Certificate, DecisionBranch, DecisionFlag, SideOutcome, SideStoryId,
+    };
+    use second_bell::systems::evacuation::{
+        BoardingManifest, DepartureRoute, DepartureState, ManifestError, TOTAL_CARDS,
+        canonical_roll, check_route_eligibility,
+    };
+
+    assert_eq!(canonical_roll().len(), TOTAL_CARDS);
+
+    // Exercise all 8 LINE/BRAKE/WITNESS combinations across all 3 routes.
+    for mask in 0u8..8 {
+        let mut flags = CampaignFlags::default();
+        flags.set_decision(
+            DecisionFlag::Power,
+            if mask & 1 == 0 {
+                DecisionBranch::A
+            } else {
+                DecisionBranch::B
+            },
+        );
+        if mask & 1 != 0 {
+            flags.record_side_outcome(SideStoryId::new(9).unwrap(), SideOutcome::ChoiceA);
+        }
+        if mask & 2 != 0 {
+            flags.record_side_outcome(SideStoryId::new(5).unwrap(), SideOutcome::ChoiceA);
+        }
+        if mask & 4 != 0 {
+            flags.record_side_outcome(SideStoryId::new(8).unwrap(), SideOutcome::ChoiceA);
+        }
+        assert!(check_route_eligibility(DepartureRoute::TheList, &flags).is_ok());
+        assert!(check_route_eligibility(DepartureRoute::TheSwap, &flags).is_ok());
+        match check_route_eligibility(DepartureRoute::SecondBell, &flags) {
+            Ok(()) => assert_eq!(mask, 7),
+            Err(missing) => {
+                assert_ne!(mask, 7);
+                assert_eq!(missing.contains(&Certificate::Line), mask & 1 == 0);
+                assert_eq!(missing.contains(&Certificate::Brake), mask & 2 == 0);
+                assert_eq!(missing.contains(&Certificate::Witness), mask & 4 == 0);
+            }
+        }
+    }
+
+    // Validate all three canonical manifests strictly.
+    for route in [
+        DepartureRoute::TheList,
+        DepartureRoute::TheSwap,
+        DepartureRoute::SecondBell,
+    ] {
+        let m = BoardingManifest::for_route(route);
+        assert_eq!(m.validate(), Ok(()));
+    }
+
+    // Reject duplicate, missing, overcapacity, and forbidden passenger manifests before mutation.
+    let mut flags = CampaignFlags::default();
+    flags.record_side_outcome(SideStoryId::new(9).unwrap(), SideOutcome::ChoiceA);
+    flags.record_side_outcome(SideStoryId::new(5).unwrap(), SideOutcome::ChoiceA);
+    flags.record_side_outcome(SideStoryId::new(8).unwrap(), SideOutcome::ChoiceA);
+    let mut water = WaterWeatherState::default();
+    let mut state = DepartureState::default();
+
+    let mut dup = BoardingManifest::for_route(DepartureRoute::SecondBell);
+    dup.train_bays[0][1] = dup.train_bays[0][0].clone();
+    assert!(matches!(
+        state.stamp(&dup, &mut flags, &water),
+        Err(ManifestError::DuplicateCard(_))
+    ));
+    assert!(!flags.departure_committed);
+
+    let mut over = BoardingManifest::for_route(DepartureRoute::TheList);
+    over.train_bays[0].push("W01".into());
+    assert!(matches!(
+        state.stamp(&over, &mut flags, &water),
+        Err(ManifestError::Overcapacity { .. })
+    ));
+
+    let mut lev = BoardingManifest::for_route(DepartureRoute::TheList);
+    lev.train_bays[0][0] = "LEV".into();
+    assert!(matches!(
+        state.stamp(&lev, &mut flags, &water),
+        Err(ManifestError::ForbiddenPassenger(_))
+    ));
+
+    // Cancel before stamp causes zero mutation.
+    assert_eq!(state.cancel_before_stamp(), Ok(()));
+    assert!(!flags.departure_committed);
+    assert_eq!(state.committed_route, None);
+
+    // Stamp SecondBell, serialize/reload between each of the 3 cable loads of 8,
+    // verify power transfer flips west_road_winter_power_lost ONLY on SecondBell.
+    let sb = BoardingManifest::for_route(DepartureRoute::SecondBell);
+    water.complete_m11_lock();
+    water.complete_m18_pump();
+    let snap0 = state.stamp(&sb, &mut flags, &water).expect("stamp sb");
+    assert!(!snap0.west_road_winter_power_lost);
+    assert_eq!(
+        state.cancel_before_stamp(),
+        Err(ManifestError::AlreadyCommitted)
+    );
+    assert_eq!(
+        state.stamp(&sb, &mut flags, &water),
+        Err(ManifestError::AlreadyCommitted)
+    );
+    for load_idx in 1..=3 {
+        let json = serde_json::to_string(&state).expect("ser");
+        state = serde_json::from_str(&json).expect("de");
+        let snap = state.advance_transfer(&water, &flags).expect("transfer");
+        assert_eq!(state.completed_transfers, load_idx);
+        assert!(snap.west_road_winter_power_lost);
+        assert!(snap.cable_feed_transferred);
+        assert!(snap.l_tide_low_m11);
+        assert_eq!(snap.e4_pump_stage, 3);
+    }
+    assert_eq!(
+        state.advance_transfer(&water, &flags),
+        Err(ManifestError::TransferComplete)
+    );
+
+    // TheList never loses West Road winter power on transfer.
+    let mut list_flags = CampaignFlags::default();
+    let mut list_state = DepartureState::default();
+    list_state
+        .stamp(
+            &BoardingManifest::for_route(DepartureRoute::TheList),
+            &mut list_flags,
+            &water,
+        )
+        .expect("stamp list");
+    let list_snap = list_state
+        .advance_transfer(&water, &list_flags)
+        .expect("list xfer");
+    assert!(!list_snap.west_road_winter_power_lost);
+    assert!(!list_snap.cable_feed_transferred);
+}
+
+#[test]
+fn fleet_flat_tire_and_float_test_modes() {
+    let mut car = VehicleState::from_kind(DrivableKind::Hatchback);
+    assert!(!car.repair_flat_tire());
+    car.set_flat_tire(Some("left"));
+    assert_eq!(car.flat_tire_side.as_deref(), Some("left"));
+    assert!(car.repair_flat_tire());
+    assert_eq!(car.flat_tire_side, None);
+
+    // Float test timed vs untimed mode behavior & no repeat skiff name loss.
+    let mut timed = FloatTestGame {
+        untimed_mode: false,
+        ..Default::default()
+    };
+    timed.toggle_gate(0);
+    timed.toggle_gate(1);
+    assert!(timed.run_cycle());
+    assert_eq!(timed.step, 0);
+    assert_eq!(timed.skiff_name(), Some("LOW BELL"));
+
+    let mut untimed = FloatTestGame {
+        untimed_mode: true,
+        ..Default::default()
+    };
+    untimed.toggle_gate(0);
+    untimed.toggle_gate(1);
+    assert!(untimed.run_cycle());
+    assert_eq!(untimed.step, 1);
+    assert_eq!(untimed.skiff_name(), Some("LOW BELL"));
+    untimed.replay();
+    assert_eq!(untimed.skiff_name(), Some("LOW BELL"));
+}

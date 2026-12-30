@@ -2,6 +2,7 @@
 
 pub mod audio_p08;
 pub mod combat_p04;
+pub mod evacuation;
 pub mod fleet;
 pub mod fragments;
 pub mod minigames;

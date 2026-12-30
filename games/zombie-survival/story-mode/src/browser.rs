@@ -468,6 +468,26 @@ impl Clinic {
                     "Headlights unavailable · battery disconnected".into()
                 }
             }
+            "car_reverse" => {
+                let next = !v.west_road_car.reverse_lamps_on;
+                v.west_road_car.set_reverse(next);
+                if v.west_road_car.reverse_lamps_on {
+                    "Reverse lamps ON".into()
+                } else {
+                    "Reverse lamps OFF".into()
+                }
+            }
+            "car_flat" => {
+                let side = if arg == "right" { "right" } else { "left" };
+                v.west_road_car.set_flat_tire(Some(side));
+                format!("Flat tire set on {side} side (pull tuning unspecified)")
+            }
+            "car_repair_flat" => if v.west_road_car.repair_flat_tire() {
+                "Flat tire repaired"
+            } else {
+                "No flat tire to repair"
+            }
+            .into(),
             // Fragments R01-R09: route atomically through Room::discover so valley.fragments,
             // progress.sites, and progress.ledger can never desync.
             "frag_collect" => {
@@ -492,11 +512,24 @@ impl Clinic {
             }
             // PA speakers, secrets, easter eggs
             "pa_trigger" => {
-                let Some(d) = parse_district(arg) else {
+                let trimmed = arg.trim();
+                let (d_str, num) = if trimmed.len() >= 2 {
+                    let (a, b) = trimmed.split_at(1);
+                    (
+                        a,
+                        b.parse::<u8>()
+                            .ok()
+                            .filter(|n| (1..=4).contains(n))
+                            .unwrap_or(1),
+                    )
+                } else {
+                    (trimmed, 1)
+                };
+                let Some(d) = parse_district(d_str) else {
                     return "Unknown district".into();
                 };
-                let src = AnchorId::new(d, 1);
-                let dst = AnchorId::new(d, 2);
+                let src = AnchorId::new(d, num);
+                let dst = AnchorId::new(d, (num % 4) + 1);
                 if v.secrets.trigger_pa(src, dst, 60) {
                     format!("PA {src:?} fired toward {dst:?} · needle warm")
                 } else {
@@ -633,8 +666,16 @@ impl Clinic {
                     "Invalid gate".into()
                 }
             }
+            "ft_untimed" => {
+                v.float_test.untimed_mode = !v.float_test.untimed_mode;
+                if v.float_test.untimed_mode {
+                    "Float test untimed mode ON"
+                } else {
+                    "Float test timed mode ON"
+                }
+                .into()
+            }
             "ft_run" => {
-                v.float_test.untimed_mode = true;
                 let won = v.float_test.run_cycle();
                 if won {
                     format!(
@@ -769,7 +810,10 @@ impl Clinic {
                 "headlights_on": v.west_road_car.headlights_on,
                 "hazards_on": v.west_road_car.hazards_on,
                 "wipers_on": v.west_road_car.wipers_on,
+                "reverse_lamps_on": v.west_road_car.reverse_lamps_on,
                 "flat_tire_side": v.west_road_car.flat_tire_side,
+                "cargo_secured": v.west_road_car.cargo_secured(),
+                "odometer_km": v.west_road_car.odometer_km,
                 "fuel": v.west_road_car.fuel_units,
                 "damage": v.west_road_car.chassis_damage,
                 "heat": v.west_road_car.engine_heat,
@@ -814,6 +858,7 @@ impl Clinic {
                 },
                 "float_test": {
                     "gates": v.float_test.gates,
+                    "untimed_mode": v.float_test.untimed_mode,
                     "step": v.float_test.step,
                     "slip_labels": systems::minigames::FLOAT_SLIP_LABELS,
                     "matched": v.float_test.matched_floats,
