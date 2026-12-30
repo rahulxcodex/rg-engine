@@ -132,18 +132,22 @@ export function lighting(scene, camera, world, low) {
     scene.add(entrance);
   }
   scene.fog = new T.FogExp2(0xcbd4cf, 0.011);
-  const csm = low
-    ? null
-    : new CSM({
-        camera,
-        parent: scene,
-        cascades: 2,
-        maxFar: 85,
-        shadowMapSize: 2048,
-        shadowBias: -0.000035,
-        lightMargin: 100,
-        lightFar: 320,
-      });
+  const params = new URLSearchParams(globalThis.location?.search ?? '');
+  const forceShadows1024 = params.has('shadows1024');
+  const shadowSize = forceShadows1024 ? 1024 : 2048;
+  const csm =
+    low && !forceShadows1024
+      ? null
+      : new CSM({
+          camera,
+          parent: scene,
+          cascades: forceShadows1024 ? 1 : 2,
+          maxFar: forceShadows1024 ? 65 : 85,
+          shadowMapSize: shadowSize,
+          shadowBias: -0.000035,
+          lightMargin: 100,
+          lightFar: 320,
+        });
   const fittedProjection = camera.projectionMatrix.clone();
   const lights = csm?.lights ?? [new T.DirectionalLight()];
   if (!csm) scene.add(lights[0], lights[0].target);

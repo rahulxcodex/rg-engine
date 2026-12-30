@@ -1,0 +1,11 @@
+route,preset,base_sha,os,gpu_adapter,resolution,median_frame_ms,p95_frame_ms,peak_dedicated_mib,settled_delta_c2_c5_mib,status,notes
+unit_node_suite,n/a,40c6749,Linux 6.18.65 x86_64,n/a (headless Node),n/a,n/a,n/a,n/a,n/a,PASS,npm test includes diagnostics/streaming/trees/combat/cells/seams
+unit_rust_second_bell,n/a,40c6749,Linux 6.18.65 x86_64,n/a (CPU),n/a,n/a,n/a,n/a,n/a,PASS,cargo test --locked -p second-bell --lib incl. reload cancel save
+spawn_west_road_approach,low,40c6749,Linux 6.18.65 x86_64,UNTESTED (no physical 2GB GPU),720x360,UNTESTED,UNTESTED,UNTESTED,UNTESTED,UNTESTED,Requires physical 2GB GPU + git-lfs pull + Blender build
+i1_clinic_interior_doors_fire_reload,low,40c6749,Linux 6.18.65 x86_64,UNTESTED (no physical 2GB GPU),720x360,UNTESTED,UNTESTED,UNTESTED,UNTESTED,UNTESTED,Requires physical 2GB GPU + PresentMon/WPR/GPUView
+i01_cottage_stairs_landings,low,40c6749,Linux 6.18.65 x86_64,UNTESTED (no physical 2GB GPU),720x360,UNTESTED,UNTESTED,UNTESTED,UNTESTED,UNTESTED,Requires physical 2GB GPU + staged GLBs
+west_road_hatchback_streaming_boundaries,low,40c6749,Linux 6.18.65 x86_64,UNTESTED (no physical 2GB GPU),720x360,UNTESTED,UNTESTED,UNTESTED,UNTESTED,UNTESTED,Requires physical 2GB GPU + staged GLBs
+ten_minute_repeat_loop,low,40c6749,Linux 6.18.65 x86_64,UNTESTED (no physical 2GB GPU),1280x720,UNTESTED,UNTESTED,UNTESTED,UNTESTED,UNTESTED,Proposed gate: <=1600 MiB peak / <=33.3 ms median / <=50 ms p95 / <50 MiB C2->C5
+high_preset_comparison,high,40c6749,Linux 6.18.65 x86_64,UNTESTED (no physical 2GB GPU),1280x720,UNTESTED,UNTESTED,UNTESTED,UNTESTED,UNTESTED,Requires same physical GPU comparison run
+shadows1024_comparison,low+shadows1024,40c6749,Linux 6.18.65 x86_64,UNTESTED (no physical 2GB GPU),720x360,UNTESTED,UNTESTED,UNTESTED,UNTESTED,UNTESTED,Toggle wired in lighting-p01.js via ?shadows1024
+windows_offline_package_karstvalley,low,40c6749,Windows x64 (untested on Linux VM),UNTESTED,1280x720,UNTESTED,UNTESTED,UNTESTED,UNTESTED,UNTESTED,main.cjs allowlist + stage-desktop.sh updated; Windows binary test pending

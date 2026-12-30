@@ -2,8 +2,7 @@ import * as T from 'three';
 
 import { placements } from './district-layout.js';
 
-export function districtArt(scene, world, load) {
-  const cache = new Map();
+export function districtArt(scene, world, load, release = null) {
   const props = placements.flatMap(([id, name, dx, dz]) => {
     const site = world.byId.get(id);
     if (!site) return [];
@@ -11,7 +10,7 @@ export function districtArt(scene, world, load) {
     const root = new T.Group();
     root.position.set(x, world.ground(x, z) + world.water.depth(x, z), -z);
     scene.add(root);
-    return [{ root, name, x, z }];
+    return [{ root, name, x, z, owner: `district:${id}:${name}:${x.toFixed(0)},${z.toFixed(0)}`, instance: null }];
   });
   const surfaces = world.water.pools.map(pool => {
     const group = new T.Group();
@@ -68,21 +67,38 @@ export function districtArt(scene, world, load) {
       });
     }
     for (const prop of props) {
-      const { root, name, x, z } = prop;
-      root.visible = Math.hypot(p.x - x, p.z - z) < 150;
-      if (!root.visible) continue;
+      const { root, name, x, z, owner } = prop;
+      const dist = Math.hypot(p.x - x, p.z - z);
+      root.visible = dist < 150;
+      if (!root.visible) {
+        if (prop.requested && dist > 180) {
+          if (prop.instance) {
+            root.remove(prop.instance);
+            prop.instance = null;
+          }
+          prop.requested = false;
+          release?.('p6_art21_' + name, owner);
+        }
+        continue;
+      }
       if (name === 'rowable_skiff')
         root.rotation.z = p.local?.event === 'L1_beached_row' ? 0.04 * Math.sin(seconds * 5) : 0;
       if (prop.requested) continue;
       prop.requested = true;
-      if (!cache.has(name)) cache.set(name, load('p6_art21_' + name));
-      cache.get(name).then(model => {
-        const instance = model.clone();
-        const bounds = new T.Box3().setFromObject(instance);
-        const centre = bounds.getCenter(new T.Vector3());
-        instance.position.set(-centre.x, -bounds.min.y, -centre.z);
-        root.add(instance);
-      }).catch(error => console.warn('District model unavailable', name, error));
+      Promise.resolve(load('p6_art21_' + name, { x, z, owner }))
+        .then((model) => {
+          if (!model || !prop.requested) return;
+          const instance = model.clone();
+          const bounds = new T.Box3().setFromObject(instance);
+          const centre = bounds.getCenter(new T.Vector3());
+          instance.position.set(-centre.x, -bounds.min.y, -centre.z);
+          prop.instance = instance;
+          root.add(instance);
+        })
+        .catch((error) => {
+          prop.requested = false;
+          console.warn('District model unavailable', name, error);
+        });
     }
   };
 }

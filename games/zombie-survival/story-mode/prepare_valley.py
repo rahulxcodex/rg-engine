@@ -62,7 +62,7 @@ def stage(source, target, limit=512, prefer_jpeg=False, jpeg_quality=88):
     target.write_bytes(struct.pack('<4sII', b'glTF', 2, len(body)+12) + body)
 
 
-if sys.argv[1:] == ['--free-roam']:
+if '--free-roam' in sys.argv[1:]:
     import os
     from concurrent.futures import ThreadPoolExecutor
 
@@ -114,7 +114,7 @@ if sys.argv[1:] == ['--free-roam']:
     sys.exit(0)
 
 
-if sys.argv[1:] == ['--infected-arena']:
+if '--infected-arena' in sys.argv[1:]:
     rigs = sorted(assets.glob('p5_inf[0-9][0-9]_*.glb'))
     if len(rigs) != 10:
         raise ValueError("Expected ten P5 infected rigs")
@@ -175,11 +175,104 @@ for source in [
     target = out / source.name
     if not target.exists() or source.stat().st_mtime > target.stat().st_mtime:
         stage(source, target, limit=256)
-for source in sorted((here.parent / 'blender/exports/second_bell_phase1').glob('ic6[234]_*.glb')):
-    (out / source.name).write_bytes(source.read_bytes())
+for source in sorted((here.parent / 'blender/exports/second_bell_phase1').glob('ic6[2345]_*.glb')):
+    raw = source.read_bytes()
+    if raw[:4] != b'glTF':
+        raise ValueError(f"Unresolved LFS pointer or invalid GLB: {source}")
+    (out / source.name).write_bytes(raw)
 
 # Stream named characters separately. Never bake the source lineup transforms into world positions.
 for source in sorted((assets / 'phase04').glob('P4_*.glb')):
     target = out / source.name
     if not target.exists() or source.stat().st_mtime > target.stat().st_mtime:
         stage(source, target, limit=512)
+
+
+def generate_crown_atlas_fallback(target: Path):
+    """Generate a deterministic 256x128 RGBA pine/birch crown atlas when Blender bake isn't present."""
+    from PIL import ImageDraw
+    W, H = 256, 128
+    img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    # Deterministic LCG
+    state = 1337
+    def rnd():
+        nonlocal state
+        state = (state * 1664525 + 1013904223) & 0xFFFFFFFF
+        return state / 4294967296.0
+    # Left half: Scots pine
+    draw.rectangle([60, 48, 67, 127], fill=(92, 65, 45, 255))
+    for cx, cy, rx, ry in [(64, 26, 18, 12), (46, 42, 16, 11), (82, 42, 16, 11), (64, 52, 22, 13), (50, 62, 18, 10), (78, 62, 18, 10)]:
+        for _ in range(18):
+            x = cx + (rnd() * 2 - 1) * rx
+            y = cy + (rnd() * 2 - 1) * ry
+            r = 4 + rnd() * 6
+            s = 0.78 + (1 - y / 96) * 0.28
+            draw.ellipse([x - r, y - r * 0.7, x + r, y + r * 0.7], fill=(int(48 * s), int(78 * s), int(46 * s), 255))
+    # Right half: silver birch
+    draw.rectangle([189, 58, 194, 127], fill=(212, 206, 194, 255))
+    for y in range(66, 124, 9):
+        draw.rectangle([189, y, 193, y + 2], fill=(54, 50, 45, 255))
+    for cx, cy, rx, ry in [(192, 34, 20, 16), (174, 48, 14, 13), (210, 48, 14, 13), (186, 62, 16, 12), (200, 62, 16, 12)]:
+        for _ in range(20):
+            x = cx + (rnd() * 2 - 1) * rx
+            y = cy + (rnd() * 2 - 1) * ry
+            r = 3.5 + rnd() * 5.5
+            s = 0.8 + (1 - y / 96) * 0.25
+            draw.ellipse([x - r, y - r, x + r, y + r], fill=(int(92 * s), int(124 * s), int(62 * s), 255))
+    img.save(target, format='PNG', optimize=True)
+
+
+crown_atlas = out / 'crown-atlas.png'
+if not crown_atlas.exists():
+    generate_crown_atlas_fallback(crown_atlas)
+
+
+def maybe_compress_ktx2():
+    """Optional post-staging KTX2 pass via glTF Transform / KTX-Software when installed.
+
+    Writes compressed copies to pkg/ktx2/ so uncompressed fallback GLBs stay intact.
+    Uses ETC1S for opaque albedo (baseColorTexture) and UASTC for normal/ORM/emissive data.
+    """
+    import shutil
+    import subprocess
+    gltf_transform = shutil.which('gltf-transform')
+    toktx = shutil.which('toktx')
+    if not gltf_transform or not toktx:
+        print('KTX2 tools (gltf-transform/toktx) not installed; keeping uncompressed GLB fallback.')
+        return
+    ktx_out = out / 'ktx2'
+    ktx_out.mkdir(exist_ok=True)
+    targets = sorted(out.glob('*.glb'))
+    districts_dir = out / 'districts'
+    if districts_dir.exists():
+        targets.extend(sorted(districts_dir.glob('*.glb')))
+    report = []
+    for glb in targets:
+        before = glb.stat().st_size
+        rel_name = glb.relative_to(out)
+        dst = ktx_out / rel_name
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        mid = dst.with_suffix('.mid.glb')
+        # First pass: ETC1S for opaque albedo only; second pass: UASTC for linear data & cutout slots.
+        r1 = subprocess.run(
+            [gltf_transform, 'etc1s', str(glb), str(mid), '--slots', 'baseColorTexture', '--quality', '128'],
+            capture_output=True, text=True,
+        )
+        src_for_uastc = mid if r1.returncode == 0 and mid.exists() else glb
+        r2 = subprocess.run(
+            [gltf_transform, 'uastc', str(src_for_uastc), str(dst), '--slots', 'normalTexture,metallicRoughnessTexture,occlusionTexture,emissiveTexture', '--level', '2'],
+            capture_output=True, text=True,
+        )
+        mid.unlink(missing_ok=True)
+        if r2.returncode == 0 and dst.exists():
+            report.append({'file': str(rel_name), 'raw_bytes': before, 'ktx2_bytes': dst.stat().st_size})
+        else:
+            dst.unlink(missing_ok=True)
+            report.append({'file': str(rel_name), 'raw_bytes': before, 'error': r2.stderr.strip()[:200]})
+    (ktx_out / 'ktx2_staging_report.json').write_text(json.dumps(report, indent=2), encoding='utf8')
+    print(f'KTX2 processed {len(report)} GLB(s) into {ktx_out}.')
+
+
+if '--ktx2' in sys.argv[1:]:
+    maybe_compress_ktx2()

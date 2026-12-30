@@ -123,6 +123,8 @@ impl Room {
         });
         serde_json::json!({
             "fired":fired,"spread":[spread.x,spread.y],"damage":def.damage,"noise":sound,
+            "weapon_id":def.ic_id,
+            "weapon_name":atlas::find_pickup(def.ic_id).map(|entry| entry.name),
             "rounds":weapon.mag,"reserve":self.loadout.reserve().1,"reload":reload,
             "power":power,"targets":ids,"stun":stun,"resistance":resistance,
             "charge":charge-held,"hush":self.actor.active(HUSH),"wait":wait,
@@ -145,7 +147,9 @@ mod tests {
             command: 4,
             ..Default::default()
         };
-        assert_eq!(step(&mut r, fire())["rounds"], 29);
+        let shot = step(&mut r, fire());
+        assert_eq!(shot["rounds"], 29);
+        assert!(shot["weapon_id"].is_string());
         assert_eq!(step(&mut r, fire())["fired"], false);
         for _ in 0..6 {
             r.field_step(Observation::default());
@@ -159,6 +163,56 @@ mod tests {
         }
         assert_eq!(r.equipped().mag, 30);
         assert_eq!(r.loadout.reserve().1, 89);
+    }
+    #[test]
+    fn reload_cancel_and_save_preserve_inventory() {
+        let mut r = Room::new(1);
+        // Spend 3 rounds, then begin reload mid-flight.
+        for _ in 0..3 {
+            step(
+                &mut r,
+                Observation {
+                    command: 4,
+                    ..Default::default()
+                },
+            );
+            for _ in 0..8 {
+                r.field_step(Observation::default());
+            }
+        }
+        let before_reload = r.equipped().mag;
+        let before_reserve = r.loadout.reserve().1;
+        assert_eq!(before_reload, 27);
+        step(
+            &mut r,
+            Observation {
+                command: 5,
+                ..Default::default()
+            },
+        );
+        for _ in 0..10 {
+            r.field_step(Observation::default());
+        }
+        // Save and restore while reloading: mag/reserve remain authoritative and
+        // reload state stays consistent (no lost or duplicated rounds).
+        let bytes = r.checkpoint_v2(true, Default::default(), None).unwrap();
+        let (mut restored, _, _, _) = Room::restore_v2(1, &bytes).unwrap();
+        assert_eq!(restored.equipped().mag, before_reload);
+        assert_eq!(restored.loadout.reserve().1, before_reserve);
+        assert!(matches!(
+            restored.equipped().reload,
+            weapons::ReloadState::InProgress { .. }
+        ));
+        // Completing the restored reload tops up 3 rounds from reserve (zero lost or duplicated).
+        for _ in 0..90 {
+            restored.field_step(Observation::default());
+        }
+        assert_eq!(restored.equipped().mag, 30);
+        assert_eq!(restored.loadout.reserve().1, before_reserve - 3);
+        assert_eq!(
+            u32::from(restored.equipped().mag) + restored.loadout.reserve().1,
+            u32::from(before_reload) + before_reserve
+        );
     }
     #[test]
     fn field_casts_require_unlocks_and_revalidate_real_targets() {

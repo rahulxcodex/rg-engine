@@ -263,7 +263,7 @@ export function landscape({ cols, rows, step, heights, sites, homes, roads, frag
     return doors.find(d => !d.open && Math.abs(d.x-x)<d.width/2+r && Math.abs(d.z-z)<0.06+r);
   }
   function material(x,z) {
-    if (doorAt(x,z,0.05)) return 'timber';
+    if (doorAt(x,z,0.05) || neighborhood?.isDoorAt?.(x,z,0.05)) return 'timber';
     const key = Math.floor(x/32)+256*Math.floor(z/32);
     for (let i=-1;i<=1;i++) for(let j=-1;j<=1;j++) {
       for(const w of buckets.get(key+i+j*256) ?? []) {
@@ -496,7 +496,15 @@ export async function openWalk(canvas, data, report, host) {
     if (result.fired) {
       const aim={...p,yaw:p.yaw+result.spread[0],pitch:p.pitch+result.spread[1]};
       fight.rounds=result.rounds+1;
-      message.textContent=combat(fight,aim,'KeyF',solid,false,posture.eyeHeightM+jump.yM,result) ?? '';
+      const surfaceAt = (x, z) => {
+        for (const s of world.sites) {
+          if (s.room && Math.abs(x - s.x) < s.w / 2 && Math.abs(z - s.z) < s.d / 2) {
+            return s.y + (s === deni && p.upstairs ? 3.05 : s.floor);
+          }
+        }
+        return world.neighborhood?.floorAt?.(x, z) ?? world.ground(x, z);
+      };
+      message.textContent=combat(fight,aim,'KeyF',solid,false,posture.eyeHeightM+jump.yM,result,surfaceAt) ?? '';
       audio.play('shot');
     } else if (request===4 && !result.rounds && !result.reload) message.textContent='R · Reload';
     if (result.reload && !prev?.reload) audio.play('reload');

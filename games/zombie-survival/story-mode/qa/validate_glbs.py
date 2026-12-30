@@ -63,6 +63,23 @@ def validate_glb(path: Path) -> dict:
                 if pos_idx < len(accessors):
                     tris += accessors[pos_idx]["count"] // 3
 
+    khronos_errors = None
+    import shutil
+    import subprocess
+    kv = shutil.which("gltf-validator") or shutil.which("gltf_validator")
+    if kv:
+        kv_res = subprocess.run([kv, "-o", str(path)], capture_output=True, text=True)
+        try:
+            kv_doc = json.loads(kv_res.stdout)
+            khronos_errors = kv_doc.get("issues", {}).get("numErrors", 0)
+            if khronos_errors:
+                issues.append(f"gltf-validator reported {khronos_errors} error(s)")
+            elif kv_res.returncode != 0:
+                issues.append(f"gltf-validator exited with status {kv_res.returncode}")
+        except Exception as exc:
+            khronos_errors = -1
+            issues.append(f"gltf-validator failed to parse output (exit {kv_res.returncode}): {exc}")
+
     ok = len(issues) == 0
     return {
         "path": str(path.relative_to(repo_root)),
@@ -74,6 +91,7 @@ def validate_glb(path: Path) -> dict:
         "missing_mat_prims": missing_mat_prims,
         "negative_scale_nodes": neg_scales,
         "triangles": tris,
+        "khronos_errors": khronos_errors if khronos_errors is not None else "UNTESTED",
         "issues": issues,
     }
 
@@ -83,6 +101,9 @@ def main():
     pkg = story_dir / "pkg"
     if pkg.exists():
         targets.extend(sorted(pkg.glob("*.glb")))
+        districts = pkg / "districts"
+        if districts.exists():
+            targets.extend(sorted(districts.glob("*.glb")))
     for rel in [
         "blender/exports/phase07_buildings/ART09_I1_WestRoad_Clinic.glb",
         "blender/exports/phase07_buildings/ART11_I4_Deni_Cottage.glb",

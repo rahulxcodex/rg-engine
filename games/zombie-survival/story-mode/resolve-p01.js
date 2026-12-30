@@ -130,7 +130,7 @@ export function resolve(renderer, scene, camera, lights, world, low) {
   // shadow fits, or the independently rendered weapon and HUD.
   let phase = 0,
     lastTime = -Infinity;
-  return ({ day, seconds }) => {
+  const draw = ({ day, seconds }) => {
     const projection = camera.projectionMatrix.elements;
     const x = projection[8],
       y = projection[9];
@@ -141,6 +141,8 @@ export function resolve(renderer, scene, camera, lights, world, low) {
     }
     renderer.setRenderTarget(frame);
     renderer.render(scene, camera);
+    draw.worldCalls = renderer.info?.render?.calls ?? 0;
+    draw.worldTriangles = renderer.info?.render?.triangles ?? 0;
     vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     u.inverseVP.value.copy(camera.projectionMatrix).invert();
     u.inverseVP.value.premultiply(rotation.copy(camera.matrixWorld).setPosition(0, 0, 0));
@@ -165,4 +167,8 @@ export function resolve(renderer, scene, camera, lights, world, low) {
     output.render(renderer);
     [previous, next] = [next, previous];
   };
+  draw.worldCalls = 0;
+  draw.worldTriangles = 0;
+  draw.renderTargets = [frame, previous, next];
+  return draw;
 }
