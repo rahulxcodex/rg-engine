@@ -344,7 +344,7 @@ def bm_corrugated_roof(bm: bmesh.types.BMesh, center: Sequence[float], width_x: 
     # Adding pitch_y around X pitches front-to-back along Y; adding pitch_x tilts side-to-side around world Y (local Z after X=pi/2).
     bm_corrugated_panel(
         bm, center, width=width_x, height=depth_y,
-        rot=(math.pi * 0.5 + pitch_y, 0.0, pitch_x),
+        rot=(math.pi * 0.5 + pitch_y, pitch_x, 0.0),
         ribs=ribs, depth=depth, thickness=thickness, mat_idx=mat_idx,
     )
 

@@ -422,6 +422,8 @@ def _build_body_shell(col, mats: dict) -> bpy.types.Object:
             row.append((xx, yy, zz))
         roof_rows.append(row)
     _bm_panel_curved(bm, roof_rows, thickness=0.028, mat_idx=0, edge_mat_idx=1)
+    # Guaranteed solid watertight roof deck slab beneath crown rails (prevents hollow roof visibility)
+    _bm_box(bm, (1.38, 2.02, 0.042), loc=(0, 0.67, 1.422), bevel=0.014, seg=2, mat_idx=0)
     # Roof rails & whip radio antenna
     for sx in (-1, 1):
         _bm_box(bm, (0.028, 1.56, 0.032), loc=(sx * 0.54, 0.68, 1.465), bevel=0.008, seg=2, mat_idx=1)
@@ -436,8 +438,8 @@ def _build_body_shell(col, mats: dict) -> bpy.types.Object:
         _bm_tube(bm, [(sx * 0.77, -0.94, 0.86), (sx * 0.71, -0.63, 1.15), (sx * 0.655, -0.32, 1.425)], 0.036, segs=12, mat_idx=0)
         # B-pillar (between front & rear door, overlapping sill & roof rail)
         _bm_tube(bm, [(sx * 0.79, 0.12, 0.85), (sx * 0.725, 0.14, 1.15), (sx * 0.67, 0.16, 1.425)], 0.042, segs=12, mat_idx=1)
-        # C-pillar (wide sloped hatchback rear quarter seated flush into rear roof rail)
-        _bm_box(bm, (0.082, 0.28, 0.66), loc=(sx * 0.685, 1.54, 1.14), rot=(0.50, sx * 0.18, 0), bevel=0.018, seg=2, mat_idx=0)
+        # C-pillar (wide sloped hatchback rear quarter seated flush along rear hatch glass & roof rail!)
+        _bm_box(bm, (0.088, 0.24, 0.62), loc=(sx * 0.66, 1.72, 1.15), rot=(0.48, -sx * 0.14, 0), bevel=0.018, seg=2, mat_idx=0)
         # Door jamb sill weatherstrip bar along bottom of openings
         _bm_box(bm, (0.048, 1.76, 0.028), loc=(sx * 0.79, 0.03, 0.275), bevel=0.006, seg=1, mat_idx=1)
 
@@ -445,50 +447,50 @@ def _build_body_shell(col, mats: dict) -> bpy.types.Object:
     fb_rows = []
     for ix in range(17):
         tx = (ix / 16.0) * 2.0 - 1.0
-        xx = tx * 0.86
-        yy = -2.09 + 0.22 * (tx ** 2)
-        fb_rows.append([(xx, yy + 0.03, 0.22), (xx, yy - 0.035, 0.34), (xx, yy - 0.04, 0.49), (xx, yy + 0.02, 0.56)])
-    _bm_panel_curved(bm, fb_rows, thickness=0.055, mat_idx=0, edge_mat_idx=1)
+        xx = tx * 0.84
+        yy = -2.05 + 0.18 * (tx ** 2)
+        fb_rows.append([(xx, yy + 0.03, 0.22), (xx, yy - 0.025, 0.34), (xx, yy - 0.03, 0.48), (xx, yy + 0.01, 0.56)])
+    _bm_panel_curved(bm, fb_rows, thickness=0.048, mat_idx=0, edge_mat_idx=1)
     # Matte black bumper rub strip & lower intake grille
-    _bm_box(bm, (1.42, 0.09, 0.055), loc=(0, -2.08, 0.44), bevel=0.012, seg=2, mat_idx=1)
-    _bm_box(bm, (0.94, 0.07, 0.13), loc=(0, -2.05, 0.29), bevel=0.008, seg=2, mat_idx=1)
+    _bm_box(bm, (1.42, 0.085, 0.052), loc=(0, -2.055, 0.44), bevel=0.012, seg=2, mat_idx=1)
+    _bm_box(bm, (0.94, 0.07, 0.13), loc=(0, -2.035, 0.29), bevel=0.008, seg=2, mat_idx=1)
     # Upper slatted front grille + visible aluminum radiator behind it
-    _bm_box(bm, (0.88, 0.04, 0.145), loc=(0, -2.03, 0.62), bevel=0.008, seg=2, mat_idx=1)
+    _bm_box(bm, (0.88, 0.045, 0.155), loc=(0, -2.025, 0.625), bevel=0.008, seg=2, mat_idx=1)
     for gz in (0.58, 0.615, 0.65):
-        _bm_box(bm, (0.84, 0.045, 0.014), loc=(0, -2.05, gz), bevel=0.003, seg=1, mat_idx=4)
+        _bm_box(bm, (0.84, 0.050, 0.014), loc=(0, -2.045, gz), bevel=0.003, seg=1, mat_idx=4)
     _bm_box(bm, (0.82, 0.04, 0.36), loc=(0, -1.94, 0.46), bevel=0.006, mat_idx=5)
 
     # Rear Bumper + Exhaust Muffler + Chrome Tailpipe + Rear Licence Plate Recess
     rb_rows = []
     for ix in range(17):
         tx = (ix / 16.0) * 2.0 - 1.0
-        xx = tx * 0.86
-        yy = 2.09 - 0.16 * (tx ** 2)
-        rb_rows.append([(xx, yy - 0.02, 0.24), (xx, yy + 0.035, 0.36), (xx, yy + 0.04, 0.50), (xx, yy - 0.02, 0.56)])
-    _bm_panel_curved(bm, rb_rows, thickness=0.055, mat_idx=0, edge_mat_idx=1)
-    _bm_box(bm, (1.46, 0.08, 0.052), loc=(0, 2.08, 0.46), bevel=0.012, seg=2, mat_idx=1)
+        xx = tx * 0.85
+        yy = 2.07 - 0.16 * (tx ** 2)
+        rb_rows.append([(xx, yy - 0.02, 0.24), (xx, yy + 0.03, 0.36), (xx, yy + 0.035, 0.50), (xx, yy - 0.02, 0.56)])
+    _bm_panel_curved(bm, rb_rows, thickness=0.050, mat_idx=0, edge_mat_idx=1)
+    _bm_box(bm, (1.46, 0.08, 0.052), loc=(0, 2.065, 0.46), bevel=0.012, seg=2, mat_idx=1)
     # Exhaust pipe + muffler underbody
     _bm_tube(bm, [(0.08, -1.10, 0.18), (0.08, 0.45, 0.17), (0.34, 1.35, 0.18), (0.36, 2.13, 0.20)], 0.028, segs=12, mat_idx=6)
     _bm_cyl(bm, 0.072, 0.072, 0.46, seg=16, loc=(0.35, 1.62, 0.20), rot=(math.pi / 2, 0, 0), mat_idx=6)
     # Chrome tip protruding past rear bumper
     _bm_cyl(bm, 0.034, 0.034, 0.11, seg=18, loc=(0.36, 2.11, 0.20), rot=(math.pi / 2, 0, 0), mat_idx=4)
 
-    # Multi-Element Headlights (left & right parabolic reflectors + outer lens cover + amber turn!)
+    # Multi-Element Headlights (flush with front fascia + glowing parabolic reflectors + lens cover + amber turn!)
     for sx in (-1, 1):
-        _bm_box(bm, (0.34, 0.14, 0.145), loc=(sx * 0.61, -1.96, 0.62), rot=(0, 0, sx * 0.18), bevel=0.018, seg=2, mat_idx=1)
-        _bm_cyl(bm, 0.056, 0.036, 0.05, seg=20, loc=(sx * 0.56, -2.01, 0.62), rot=(math.pi / 2, 0, sx * 0.18), mat_idx=7)
-        _bm_cyl(bm, 0.044, 0.030, 0.04, seg=18, loc=(sx * 0.67, -1.99, 0.62), rot=(math.pi / 2, 0, sx * 0.18), mat_idx=4)
-        _bm_box(bm, (0.085, 0.09, 0.125), loc=(sx * 0.76, -1.93, 0.62), rot=(0, 0, sx * 0.26), bevel=0.012, seg=2, mat_idx=9)
+        _bm_box(bm, (0.34, 0.14, 0.148), loc=(sx * 0.61, -1.97, 0.625), rot=(0, 0, sx * 0.16), bevel=0.016, seg=2, mat_idx=1)
+        _bm_cyl(bm, 0.058, 0.038, 0.055, seg=20, loc=(sx * 0.56, -2.025, 0.625), rot=(math.pi / 2, 0, sx * 0.16), mat_idx=7)
+        _bm_cyl(bm, 0.045, 0.032, 0.045, seg=18, loc=(sx * 0.67, -2.005, 0.625), rot=(math.pi / 2, 0, sx * 0.16), mat_idx=7)
+        _bm_box(bm, (0.085, 0.09, 0.125), loc=(sx * 0.76, -1.945, 0.625), rot=(0, 0, sx * 0.24), bevel=0.012, seg=2, mat_idx=9)
         # Clear polycarbonate headlamp lens cover seated flush over bezel
-        _bm_box(bm, (0.33, 0.016, 0.132), loc=(sx * 0.615, -2.035, 0.62), rot=(0, 0, sx * 0.18), bevel=0.006, seg=2, mat_idx=10)
+        _bm_box(bm, (0.33, 0.014, 0.132), loc=(sx * 0.615, -2.048, 0.625), rot=(0, 0, sx * 0.16), bevel=0.005, seg=2, mat_idx=10)
         # Lower fog lamp
-        _bm_cyl(bm, 0.042, 0.036, 0.045, seg=18, loc=(sx * 0.58, -2.04, 0.30), rot=(math.pi / 2, 0, 0), mat_idx=7)
+        _bm_cyl(bm, 0.042, 0.036, 0.045, seg=18, loc=(sx * 0.58, -2.02, 0.30), rot=(math.pi / 2, 0, 0), mat_idx=7)
         # Multi-chamber Taillight cluster (red brake + amber indicator + reverse)
         _bm_box(bm, (0.26, 0.11, 0.22), loc=(sx * 0.66, 1.98, 0.74), rot=(0, 0, -sx * 0.10), bevel=0.018, seg=2, mat_idx=1)
         _bm_box(bm, (0.23, 0.06, 0.11), loc=(sx * 0.66, 2.025, 0.785), rot=(0, 0, -sx * 0.10), bevel=0.010, seg=2, mat_idx=8)
         _bm_box(bm, (0.23, 0.06, 0.068), loc=(sx * 0.66, 2.025, 0.685), rot=(0, 0, -sx * 0.10), bevel=0.010, seg=2, mat_idx=9)
         # Reflectors in rear bumper
-        _bm_box(bm, (0.14, 0.03, 0.036), loc=(sx * 0.62, 2.09, 0.34), bevel=0.005, mat_idx=8)
+        _bm_box(bm, (0.14, 0.03, 0.036), loc=(sx * 0.62, 2.08, 0.34), bevel=0.005, mat_idx=8)
 
     # Cowl panel & curved Windshield glass (recessed cleanly inside A-pillars!)
     ws_rows = []
@@ -517,7 +519,7 @@ def _build_body_shell(col, mats: dict) -> bpy.types.Object:
         v2 = bm_p.verts.new((pw * 0.5, 0, ph * 0.5)); v3 = bm_p.verts.new((-pw * 0.5, 0, ph * 0.5))
         f = bm_p.faces.new((v0, v1, v2, v3) if rz == 0.0 else (v1, v0, v3, v2))
         uvl = bm_p.loops.layers.uv.new("UVMap")
-        uvs = [(0, 0), (1, 0), (1, 1), (0, 1)]
+        uvs = [(1, 0), (0, 0), (0, 1), (1, 1)]
         for loop, uv in zip(f.loops, uvs):
             loop[uvl].uv = uv
         me_p = bpy.data.meshes.new(f"ART10_Plate_{tag}")
@@ -903,10 +905,10 @@ def build_hatchback(do_video: bool = False) -> Dict:
     body = _build_body_shell(col, mats)
     hood = _build_hood(col, mats)
     hatch = _build_hatch(col, mats)
-    door_fl = _build_door("ART10_Door_FL_LOD0", col, mats, -1, -0.82, 0.08, has_window_glass=False, cracked_mirror=True, is_front=True)
-    door_fr = _build_door("ART10_Door_FR_LOD0", col, mats, 1, -0.82, 0.08, has_window_glass=True, cracked_mirror=False, is_front=True)
-    door_rl = _build_door("ART10_Door_RL_LOD0", col, mats, -1, 0.14, 0.88, has_window_glass=True, is_front=False)
-    door_rr = _build_door("ART10_Door_RR_LOD0", col, mats, 1, 0.14, 0.88, has_window_glass=True, is_front=False)
+    door_fl = _build_door("ART10_Door_FL_LOD0", col, mats, -1, -0.82, 0.115, has_window_glass=False, cracked_mirror=True, is_front=True)
+    door_fr = _build_door("ART10_Door_FR_LOD0", col, mats, 1, -0.82, 0.115, has_window_glass=True, cracked_mirror=False, is_front=True)
+    door_rl = _build_door("ART10_Door_RL_LOD0", col, mats, -1, 0.120, 0.88, has_window_glass=True, is_front=False)
+    door_rr = _build_door("ART10_Door_RR_LOD0", col, mats, 1, 0.120, 0.88, has_window_glass=True, is_front=False)
     engine = _build_engine_bay(col, mats)
     interior_objs = _build_interior(col, mats)
 

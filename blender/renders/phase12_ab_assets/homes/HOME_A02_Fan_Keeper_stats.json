@@ -2,12 +2,12 @@
   "asset_id": "HOME_A02_Fan_Keeper",
   "category": "homes",
   "file_path": "blender/exports/phase12_ab_assets/homes/HOME_A02_Fan_Keeper.glb",
-  "size_bytes": 11683572,
-  "size_mb": 11.14,
+  "size_bytes": 11672596,
+  "size_mb": 11.13,
   "glb_magic": "glTF",
   "gltf_version": 2,
-  "total_tris": 3304,
-  "total_verts": 4828,
+  "total_tris": 3540,
+  "total_verts": 4360,
   "mesh_count": 2,
   "node_count": 2,
   "node_names": [
@@ -33,18 +33,18 @@
   "has_uv": true,
   "has_normals": true,
   "bbox_min_m": [
-    -3.994,
-    -3.9,
+    -3.95,
+    -4.603,
     -0.5
   ],
   "bbox_max_m": [
-    3.994,
+    3.95,
     3.38,
     5.95
   ],
   "dimensions_m": [
-    7.988,
-    7.28,
+    7.9,
+    7.983,
     6.45
   ],
   "topology": {
@@ -52,5 +52,5 @@
     "zero_area_faces": 0,
     "unapplied_scale_objects": []
   },
-  "blender_version": "4.3.2"
+  "blender_version": "4.0.2"
 }

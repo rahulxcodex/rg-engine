@@ -2,12 +2,12 @@
   "asset_id": "HOME_A04_Rock_Inspector",
   "category": "homes",
   "file_path": "blender/exports/phase12_ab_assets/homes/HOME_A04_Rock_Inspector.glb",
-  "size_bytes": 8835692,
-  "size_mb": 8.43,
+  "size_bytes": 8639224,
+  "size_mb": 8.24,
   "glb_magic": "glTF",
   "gltf_version": 2,
-  "total_tris": 3052,
-  "total_verts": 4272,
+  "total_tris": 3900,
+  "total_verts": 4434,
   "mesh_count": 2,
   "node_count": 2,
   "node_names": [
@@ -28,23 +28,23 @@
     "AB_Chalk_Dust",
     "AB_Brass_Aged"
   ],
-  "embedded_image_count": 27,
-  "texture_count": 31,
+  "embedded_image_count": 21,
+  "texture_count": 25,
   "has_uv": true,
   "has_normals": true,
   "bbox_min_m": [
-    -3.994,
-    -3.9,
+    -3.95,
+    -4.603,
     -0.5
   ],
   "bbox_max_m": [
-    3.994,
+    3.95,
     3.38,
     5.95
   ],
   "dimensions_m": [
-    7.988,
-    7.28,
+    7.9,
+    7.983,
     6.45
   ],
   "topology": {
@@ -52,5 +52,5 @@
     "zero_area_faces": 0,
     "unapplied_scale_objects": []
   },
-  "blender_version": "4.3.2"
+  "blender_version": "4.0.2"
 }
