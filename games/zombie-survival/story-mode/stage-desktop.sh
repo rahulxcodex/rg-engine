@@ -31,5 +31,10 @@ if [ -d pkg/ktx2 ]; then
     cp pkg/ktx2/districts/*.glb "$out/pkg/ktx2/districts/" 2>/dev/null || true
   fi
 fi
+# The runtime reads this manifest even when all textures use standard GLB.
+if [[ ! -f "$out/pkg/ktx2/ktx2_staging_report.json" ]]; then
+  mkdir -p "$out/pkg/ktx2"
+  printf '[]\n' > "$out/pkg/ktx2/ktx2_staging_report.json"
+fi
 cp node_modules/three/LICENSE "$out/THREE-LICENSE.txt"
 printf '%s\n' '{"name":"second-bell","version":"0.1.0","private":true,"main":"main.cjs"}' > "$out/package.json"
