@@ -82,7 +82,7 @@ def _add_card_uv(bm, uv_layer, cx, cy, cz, w, h, mat_idx):
         lp[uv_layer].uv = uv
 
 
-def _add_all_4_windows(bm, w, d, z_start, floors, fh, mat_frame, mat_sill, mat_glass, mat_lit, cols=3, side_cols=2, seed=0):
+def _add_all_4_windows(bm, w, d, z_start, floors, fh, mat_frame, mat_sill, mat_glass, mat_lit, cols=3, side_cols=2, seed=0, entrance=False):
     rng = random.Random(seed)
     for fl in range(floors):
         wz = z_start + fl * fh + 1.55
@@ -91,9 +91,10 @@ def _add_all_4_windows(bm, w, d, z_start, floors, fh, mat_frame, mat_sill, mat_g
         for c in range(cols):
             wx = -w * 0.34 + (c / max(1, cols - 1)) * (w * 0.68) if cols > 1 else 0.0
             lit = rng.random() < 0.22
-            bm_detailed_window(bm, (wx, -d * 0.5 - 0.04, wz), min(1.32, w * 0.19), 1.24, 0.0, 0.18,
-                               mat_frame=mat_frame, mat_sill=mat_sill, mat_glass=mat_lit if lit else mat_glass,
-                               mullions_x=2, mullions_y=2)
+            if not (entrance and fl == 0 and abs(wx) < 1.65):
+                bm_detailed_window(bm, (wx, -d * 0.5 - 0.04, wz), min(1.32, w * 0.19), 1.24, 0.0, 0.18,
+                                   mat_frame=mat_frame, mat_sill=mat_sill, mat_glass=mat_lit if lit else mat_glass,
+                                   mullions_x=2, mullions_y=2)
             bm_detailed_window(bm, (wx, d * 0.5 + 0.04, wz), min(1.32, w * 0.19), 1.24, math.pi, 0.18,
                                mat_frame=mat_frame, mat_sill=mat_sill, mat_glass=mat_glass,
                                mullions_x=2, mullions_y=2)
@@ -565,8 +566,22 @@ def _add_landmark_mesh(lid: str, lname: str, mats, col, idx: int) -> bpy.types.O
         elif dist == "L":
             bm_box(bm, (0, -d * 0.5 - 1.6, 0.42), (w + 1.0, 3.2, 0.22), bevel=0.02, segments=1, mat_idx=26)
 
+    # Cap each storey with a shadow line. Keep the entrance below the first band.
+    for floor in range(1, floors):
+        z = 0.56 + floor * fh
+        for side in (-1, 1):
+            bm_box(bm, (0, side*d/2, z), (w+.26, .22, .14), mat_idx=6)
+            bm_box(bm, (side*w/2, 0, z), (.22, d+.26, .14), mat_idx=6)
+    # Service louvres with a folded rain hood on the blank side-wall bay.
+    for side in (-1, 1):
+        x = side * (w/2 + .045)
+        bm_box(bm, (x, 0, 2.22), (.11, 1.12, .82), mat_idx=5)
+        bm_box(bm, (x+side*.10, 0, 2.66), (.30, 1.22, .06), mat_idx=12)
+        for row in range(6):
+            bm_box(bm, (x+side*.085, 0, 1.93+row*.115), (.14, .98, .045),
+                   rot=(0, side*.38, 0), mat_idx=13)
     _add_doorway(bm, 0.0, -d * 0.5 - 0.02, 0.56, 1.38, 2.22, 12, 15 if dist == "I" else 10, 4, 17, 12, stripe=True, awning=(dist != "J"))
-    _add_all_4_windows(bm, w, d, 0.56, floors, fh, 12 if dist in ("H", "K", "D", "A") else 10, 4, 19, 19, cols=max(2, int(w / 3.4)), side_cols=max(1, int(d / 3.8)), seed=idx)
+    _add_all_4_windows(bm, w, d, 0.56, floors, fh, 12 if dist in ("H", "K", "D", "A") else 10, 4, 19, 19, cols=max(2, int(w / 3.4)), side_cols=max(1, int(d / 3.8)), seed=idx, entrance=True)
     bm_gutter_and_downpipe(bm, -w * 0.5 - 0.3, w * 0.5 + 0.3, -d * 0.5 - 0.44, 0.56 + h, -w * 0.5 + 0.35, 0.0, -1.0, mat_idx=12)
     return finalize_bm(bm, f"BLDG_{lid}_{lname}", col, mats, uv_scale=0.45, apply_auto_smooth_angle_deg=35.0)
 
@@ -611,6 +626,10 @@ def _add_home_archetype(fname: str, wmat: int, rmat: int, w: float, d: float, h:
     elif fname == "WalkUp_Flat":
         for bz in (3.6, 6.6):
             bm_box(bm, (0, -d * 0.5 - 0.62, bz), (w * 0.72, 1.22, 0.14), bevel=0.015, segments=1, mat_idx=4)
+            for post in range(17):
+                bm_box(bm, ((post-8)*w*.044, -d/2-1.18, bz+.47), (.045, .045, .90), mat_idx=12)
+            for side in (-1, 1):
+                bm_box(bm, (side*w*.352, -d/2-.59, bz+.92), (.06, 1.18, .06), mat_idx=12)
             bm_box(bm, (0, -d * 0.5 - 1.18, bz + 0.92), (w * 0.72, 0.06, 0.06), bevel=0.004, segments=1, mat_idx=12)
         bm_box(bm, (0, 0, 0.50 + h + 0.28), (w + 0.32, d + 0.32, 0.56), bevel=0.02, segments=1, mat_idx=5)
     elif fname == "Quarry_Terrace":
@@ -621,6 +640,23 @@ def _add_home_archetype(fname: str, wmat: int, rmat: int, w: float, d: float, h:
     if fname != "WalkUp_Flat":
         bm_pitched_shingle_roof(bm, 0, 0, 0.50 + h, w - 0.04, d - 0.04, 1.85, 0.44, 0.44, 11, rmat, 12, 10, eff_wmat, tile_courses=6, corrugated=(rmat == 8))
     _add_chimney(bm, -w * 0.28, d * 0.18, 0.50 + h, 1.85, d * 0.5, 3, 4, 12, broken=(cond == "Damaged"))
+
+    # Shutters fold against the front wall, clear of the centre aisle and downpipe.
+    if cond != "Damaged":
+        for side in (-1, 1):
+            x = side * (.34*w - 1.04)
+            y = -d/2 - .075
+            timber = 15 if cond == "Authored" else 11
+            for plank in range(4):
+                bm_box(bm, (x+(plank-1.5)*.135, y, 2.05), (.126, .08, 1.32), mat_idx=timber)
+            for z in (1.58, 2.52):
+                bm_box(bm, (x, y-.052, z), (.56, .035, .08), mat_idx=12)
+                bm_cyl(bm, (x+side*.25, y-.08, z), .035, .035, .16, segments=8, mat_idx=13)
+    # Recessed lintel and stone jambs make the playable rear exit legible.
+    if walkable:
+        for side in (-1, 1):
+            bm_box(bm, (side*.65, d/2, 1.56), (.14, .25, 2.12), mat_idx=6)
+        bm_box(bm, (0, d/2, 2.72), (1.62, .30, .20), mat_idx=6)
 
     # Full doorways + ALL 4 facades windowed!
     boarded = (cond == "Damaged")

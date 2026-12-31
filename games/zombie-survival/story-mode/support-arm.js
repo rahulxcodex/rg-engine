@@ -1,3 +1,4 @@
+import { reloadPose } from './field-motion.js';
 import * as T from 'three';
 
 // Bake just the olive field support arm out of the P2 lineup in bind pose.
@@ -44,14 +45,30 @@ export function supportArm(source) {
   return arm;
 }
 
-export function seatArm(arm, rifle, reload, duration = 96) {
+export function seatArm(arm, rifle, reload, duration = 96, castKick = 0, pose = reloadPose(reload,duration)) {
   const socket = rifle.getObjectByName('ART02_AR30_Socket_SupportGripSocket') ??
     rifle.getObjectByName('SupportSocket');
   arm.visible = !!socket;
   if (!socket) return;
-  const release = Math.sin(Math.PI * Math.min(1,reload / (duration || 96)));
+  const { reach, seat, catchBolt } = pose;
   socket.getWorldPosition(arm.position);
   rifle.getWorldQuaternion(arm.quaternion);
-  arm.position.add(new T.Vector3(-0.038 - release * 0.105, -0.032 - release * 0.095,
-    release * 0.17).applyQuaternion(arm.quaternion));
+  arm.position.add(new T.Vector3(
+    -.038 - pose.tilt*.028 - reach*.11 - catchBolt*.075 - castKick*.14,
+    -.032 - reach*.14 + seat*.045 + catchBolt*.06 + castKick*.13,
+    reach*.19 + catchBolt*.12 - castKick*.09,
+  ).applyQuaternion(arm.quaternion));
+  // Follow the animated feed instead of leaving the palm behind when the
+  // magazine travels away from its rest socket. These rigs use different pivots.
+  if (reach > 0) {
+    const pistol = rifle.getObjectByName('service_pistol_magazine_loaded');
+    const magazine = pistol ?? (socket.name.startsWith('ART02_') && rifle.getObjectByName('Magazine'));
+    if (magazine) {
+      const target = magazine.getWorldPosition(new T.Vector3());
+      const palmOffset = pistol ? new T.Vector3(-.029,-.018,0) : new T.Vector3(-.062,-.092,-.042);
+      target.add(palmOffset.applyQuaternion(arm.quaternion));
+      arm.position.lerp(target,reach);
+    }
+  }
+  arm.rotateZ(.16*reach - .12*catchBolt + .24*castKick);
 }

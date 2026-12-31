@@ -1,3 +1,4 @@
+import { recordCast } from './cast-state.js';
 import { notes, loseCase, recoverCase } from './west-road.js';
 import { selectUtility, releaseItem, stepItems, utilities } from './field-items.js';
 import {authoredLanes,indexLanes} from './campaign-map.js';
@@ -624,6 +625,9 @@ export async function openWalk(canvas, data, report, host) {
       dirty = true;
     }
     Object.assign(fight,{rounds:result.rounds,reserve:result.reserve,reload:result.reload,charge:result.charge});
+    // Only read training ranks on Recoil commits, never per-frame.
+    const extended = result.power === 3 && JSON.parse(host.room().view()).levels[2] > 0;
+    recordCast(local,result,fight,p,state.travel.parked,extended ? 5 : 4);
     if (result.power<0) message.textContent='Power unavailable · check unlock, aim, charge and cooldown';
     if (result.power===1) {
       sound(fight,state.travel.parked[result.targets[0]-1],result.noise,solid);
@@ -654,6 +658,10 @@ export async function openWalk(canvas, data, report, host) {
     if (loading) {
       selected = null;
       local.utility = null;
+      local.shoveTick = undefined;
+      local.cast = null;
+      local.hush = 0;
+      local.winding = 0;
       fieldState = null;
       fight = restoreEncounter(read().travel.opening.encounter);
       p.deck = fight.deck??0;
@@ -1151,7 +1159,7 @@ export async function openWalk(canvas, data, report, host) {
     }
     if (campaign && !active() && !driving() && e.code==='Space' && armed() && !e.repeat) {
       e.preventDefault();
-      combat(fight,p,'Space',solid,true,posture.eyeHeightM+jump.yM);
+      if (combat(fight,p,'Space',solid,true,posture.eyeHeightM+jump.yM)) local.shoveTick = fight.ticks;
       return;
     }
     if (active() && !driving() && ['KeyE', 'KeyQ', 'Space', 'KeyP', 'KeyM'].includes(e.code)) {
@@ -1169,7 +1177,9 @@ export async function openWalk(canvas, data, report, host) {
       if (paused) return;
       if (e.code === 'KeyE' || e.code === 'KeyQ') actions.querySelectorAll('button:not([data-door])')[e.code === 'KeyQ' ? 1 : 0]?.click();
       else if (!dispatching()) {
-        message.textContent = combat(fight, p, e.code, solid, state.fragments.includes(1), posture.eyeHeightM + jump.yM) ?? '';
+        const feedback = combat(fight, p, e.code, solid, state.fragments.includes(1), posture.eyeHeightM + jump.yM);
+        if (e.code === 'Space' && feedback) local.shoveTick = fight.ticks;
+        message.textContent = feedback ?? '';
         if (fight.shot === 6) audio.play('shot');
         else if (fight.reload === 96) audio.play('reload');
         else if (fight.cooldown === 48) audio.play('metal');

@@ -70,20 +70,69 @@ window.addEventListener('keydown', e => {
   if (action) { e.preventDefault(); command(action[0]); }
 });
 window.addEventListener('blur', () => { aiming = false; pending = 'cancel'; });
+const insignia = {
+  Knock: 'M3 12h4l3-8 4 16 3-8h4 M18 5q6 7 0 14',
+  Hush: 'M3 10q9-10 18 0 M6 13q6-6 12 0 M9 16q3-3 6 0 M4 21L20 3',
+  Recoil: 'M3 5l7 7-7 7 M11 5l7 7-7 7 M21 4v16',
+  Dispatch: 'M7 21l5-13 5 13 M9 17h6 M7 4q-5 5 0 10 M17 4q5 5 0 10 M10 6q-3 3 0 6 M14 6q3 3 0 6',
+  'Field care': 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',
+  Workshop: 'M14 4a5 5 0 0 0-5 7L3 17a3 3 0 0 0 4 4l7-7a6 6 0 0 0 7-7l-4 4-4-4 3-3z',
+  Footwork: 'M4 4h7l1 6 4 4 5 1v5H3v-6l1-3z M3 17h18 M9 9h3 M9 12h5',
+};
+function rankIcon(name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 24 24');
+  svg.setAttribute('aria-hidden','true');
+  const path = document.createElementNS(svg.namespaceURI,'path');
+  path.setAttribute('d',insignia[name]);
+  path.setAttribute('pathLength','1');
+  svg.append(path);
+  return svg;
+}
 const levels = ['Knock','Hush','Recoil','Dispatch','Field care','Workshop','Footwork'].map((name,i) => {
   const label = document.createElement('label'), select = document.createElement('select');
   for(let n=0;n<=(i<3?2:4);n++) select.add(new Option(String(n),String(n)));
-  label.append(name+' ',select); el('levels').append(label);
+  const track = document.createElement('span');
+  track.className = 'rank-track';
+  track.setAttribute('aria-hidden','true');
+  for (let j=1; j<select.options.length; j++) track.append(document.createElement('i'));
+  label.append(rankIcon(name),name+' ',select,track); el('levels').append(label);
   return select;
 });
+function showRanks(before, after) {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  levels.forEach((select,i) => {
+    if (!reduced && before[i] !== after[i]) {
+      const icon = select.parentElement.querySelector('path');
+      icon.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{
+        duration:460, easing:'ease-out', direction:after[i]>before[i]?'normal':'reverse',
+      });
+    }
+    const pips = select.nextElementSibling.children;
+    for (let j=0; j<pips.length; j++) {
+      const pip = pips[j];
+      const filled = j < after[i];
+      pip.classList.toggle('earned',filled);
+      if ((j < before[i]) === filled || reduced) continue;
+      const order = filled ? j-before[i] : before[i]-1-j;
+      pip.animate([
+        {transform:'scale(.55)', opacity:.35},
+        {transform:'scale(1.25)', background:'#fff1ce'},
+        {transform:'scale(1)', opacity:1},
+      ], {duration:360, delay:order*85, easing:'ease-out', fill:'backwards'});
+    }
+  });
+}
 function refit(confirm) {
   try {
+    const before = view().levels;
     el('balance').textContent = room.bench(Uint8Array.from(levels,s => Number(s.value)),confirm);
+    if (confirm) showRanks(before,view().levels);
   } catch (e) { el('balance').textContent = String(e); }
 }
 bench.ontoggle = () => {
   pending = ''; aiming = false;
-  if (bench.open) { view().levels.forEach((n,i)=>levels[i].value=n); refit(false); }
+  if (bench.open) { const ranks = view().levels; showRanks(ranks,ranks); ranks.forEach((n,i)=>levels[i].value=n); refit(false); }
 };
 el('compare').onclick = () => refit(false);
 el('apply').onclick = () => refit(true);

@@ -103,6 +103,9 @@ if split_districts:
         selected = [o for o in objects if o.name in names]
         for o in selected:
             o.select_set(True)
+            # Keep attached details such as the I2 landing pad in the split pack.
+            for child in o.children_recursive:
+                child.select_set(True)
         if selected:
             bpy.ops.export_scene.gltf(filepath=str(dist_dir / f'district_{district_code}.glb'), use_selection=True,
                                       export_format='GLB', export_animations=False, export_cameras=False, export_lights=False)

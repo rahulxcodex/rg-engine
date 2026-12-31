@@ -1,3 +1,4 @@
+import { handlingPose, resonance } from './field-motion.js';
 import { finishAsset } from './valley-finishes.js';
 import { resolveWeaponProfile } from './weapon-profiles.js';
 import { entrances, utilityEffects } from './field-render.js';
@@ -467,7 +468,7 @@ export async function renderer(canvas, world) {
             name: m.name,
             color: m.color,
             map: m.map,
-            normalMap: /Bark/.test(m.name) ? m.normalMap : null,
+            normalMap: /Bark|P7_(Brick|Slate|Plaster|Limestone|Concrete)/.test(m.name) ? m.normalMap : null,
             side: m.side,
             transparent: m.transparent,
             opacity: m.opacity,
@@ -646,7 +647,14 @@ export async function renderer(canvas, world) {
   const heldModels = new Map([['rifle',gun],['art04_p15_sidearm_rigged',art.art04_p15_sidearm_rigged]]);
   const pending = new Set();
   const retryAfter = new Map();
+  const updateResonance = resonance(scene,world);
+  let drawStart = -30, stowing = false, lastFight, heldId;
   function streamWeapon(encounter) {
+    if (lastFight !== encounter) {
+      lastFight = encounter;
+      drawStart = -30;
+    }
+    stowing = false;
     const profile = resolveWeaponProfile(encounter.weaponId);
     const name = low ? profile.model : profile.heroModel;
     if (!heldModels.has(name) && !pending.has(name) && !(retryAfter.get(name) > encounter.ticks)) {
@@ -658,12 +666,22 @@ export async function renderer(canvas, world) {
       }).finally(() => pending.delete(name));
     }
     const next = heldModels.get(name) ?? (profile.model === 'rifle' ? art.rifle : null);
+    const sinceSwap = encounter.ticks - encounter.swapTick;
+    if (next !== gun && sinceSwap >= 0 && sinceSwap < 6 && !encounter.shot && !encounter.reload) {
+      stowing = true;
+      drawStart = encounter.swapTick;
+      return true;
+    }
     if (!next) return false;
     if (next !== gun) {
       weaponScene.remove(gun);
       gun = next;
+      drawStart = heldId === encounter.weaponId ? -30 : encounter.ticks;
       weaponScene.add(gun);
     }
+    // A streamed proxy upgrade or a quick shot must not hide the firing weapon.
+    if (encounter.shot || encounter.reload) drawStart = -30;
+    heldId = encounter.weaponId;
     return true;
   }
   const flash = new T.PointLight(0xffbb69,0,1.6);
@@ -826,6 +844,7 @@ export async function renderer(canvas, world) {
       -p.z + back * Math.cos(p.yaw),
     );
     camera.rotation.set(back ? -0.32 : p.pitch + camOff.pitchRad, -p.yaw, back ? 0 : camOff.rollRad, 'YXZ');
+    const castKick = updateResonance(p.local,encounter,camera);
     const weather = sky.update(seconds, actors);
     key.intensity = 1.15 + 1.1 * weather.day;
     rim.intensity = 0.85 + 0.55 * (1 - weather.day) + 0.35 * weather.day;
@@ -871,20 +890,20 @@ export async function renderer(canvas, world) {
       const stride = Math.min(1,(p.speed ?? 0)/4) * (1-adsWeight) * (1-reload);
       const cycle = encounter.ticks * 0.17;
       const sway = stride * Math.sin(cycle);
-      const compact = ['IC12','IC16','IC61'].includes(encounter.weaponId);
-      const draw = T.MathUtils.clamp(1-(encounter.ticks-(encounter.swapTick ?? -18))/18,0,1);
-      const longStock = ['IC13','IC63','IC64'].includes(encounter.weaponId);
+      const compact = ['IC12','IC16','IC61'].includes(heldId);
+      const pose = handlingPose(encounter, compact, drawStart, stowing, p.local?.shoveTick);
+      const longStock = ['IC13','IC63','IC64'].includes(heldId);
       gun.position.set(
-        blendAds(compact ? 0.145 : 0.204, 0.0, adsWeight) + sway*0.012,
-        blendAds(compact ? -0.155 : -0.21, compact ? -0.065 : -0.145, adsWeight) - draw*draw*0.35 - stride*Math.cos(cycle*2)*0.007 - reload * 0.12 + Math.sin(encounter.ticks * 0.04) * 0.003 * (1 - adsWeight),
-        blendAds(compact ? -0.44 : -0.33, compact ? -0.4 : -0.26, adsWeight) - (longStock ? 0.15 : 0) + recoilRig.weaponKickRad * 0.5,
+        blendAds(compact ? 0.145 : 0.204, 0.0, adsWeight) + sway*0.012 + pose.x,
+        blendAds(compact ? -0.155 : -0.21, compact ? -0.065 : -0.145, adsWeight) + pose.y - .075*castKick - stride*Math.cos(cycle*2)*0.007 + Math.sin(encounter.ticks * 0.04) * 0.003 * (1 - adsWeight),
+        blendAds(compact ? -0.44 : -0.33, compact ? -0.4 : -0.26, adsWeight) - (longStock ? 0.15 : 0) + recoilRig.weaponKickRad * 0.5 + pose.z,
       );
       gun.rotation.set(
-        0.095 + opticZeroPitch * adsWeight + recoilRig.weaponKickRad,
-        blendAds(0.18, 0.0, adsWeight) + recoilRig.weaponYawRad,
-        -reload * 0.7 - sway*0.022,
+        0.095 + opticZeroPitch * adsWeight + recoilRig.weaponKickRad + pose.pitch - .14*castKick,
+        blendAds(0.18, 0.0, adsWeight) + recoilRig.weaponYawRad + pose.yaw,
+        pose.roll - sway*0.022 - .28*castKick,
       );
-      seatArm(support, gun, encounter.reload, encounter.reloadDuration);
+      seatArm(support, gun, encounter.reload, encounter.reloadDuration, castKick, pose);
       grip.visible = compact;
       if (compact) {
         grip.quaternion.copy(gun.quaternion);

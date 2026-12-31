@@ -5,6 +5,15 @@
 <link rel="icon" href="data:,">
 <title>Second Bell · West Road</title>
 <style>
+#levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:.3em}
+#levels label{display:flex;align-items:center;gap:.45em}
+#levels select{margin-left:auto}
+#levels svg{width:23px;height:23px;fill:none;stroke:#85d1bf;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1}
+#levels label:nth-child(-n+3) svg{stroke:#ffd783}
+.rank-track{display:inline-flex;gap:4px;margin:0 .75em 0 .4em;vertical-align:middle}
+.rank-track i{width:12px;height:7px;border:1px solid #78918d;border-radius:2px}
+.rank-track .earned{background:#85d1bf;border-color:#b8eddf}
+#levels label:nth-child(-n+3) .earned{background:#ffd783;border-color:#ffedc1}
 #play{display:inline-block;color:#132225;background:#ffd783;padding:.6em 1.1em;font-weight:700;text-decoration:none;border-radius:5px}
 body.story{max-width:1200px;margin:1vh auto}
 .story main>:not(#valley-panel):not(#cue),.story #valley-panel>:not(#walk):not(#walk-open),.story #walk-mode{display:none}

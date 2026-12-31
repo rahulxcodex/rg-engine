@@ -34,6 +34,30 @@ function surfaceTile() {
 }
 
 const patterns = {
+  glazing: `
+    vec3 sight = inverseTransformDirection(normalize(vViewPosition), viewMatrix);
+    float skyBand = smoothstep(-.18,.16,-sight.y);
+    float haze = texture2D(fieldTile, fieldUV * .12).b;
+    diffuseColor.rgb = mix(vec3(.016,.033,.038), vec3(.13,.21,.26), skyBand)
+                     * (.86+.28*haze);
+  `,
+  masonry: `
+    vec2 wall = vec2(fieldPos.x + fieldPos.z, fieldPos.y);
+    vec3 grit = texture2D(fieldTile, wall * .19).rgb;
+    float runoff = texture2D(fieldTile, wall * vec2(.075,.005)).b;
+    float risingDamp = 1. - smoothstep(.08, 1.24, fieldPos.y + (runoff-.5)*1.6);
+    float stain = smoothstep(.54,.78,runoff) * (.25+.75*grit.r);
+    diffuseColor.rgb *= ( .92 + .16*grit.b - .19*stain )
+                      * mix(vec3(1.), vec3(.55,.57,.48), risingDamp);
+    fieldRoughness = -.19*risingDamp;
+  `,
+  roofing: `
+    vec2 roof = fieldPos.xz + fieldPos.y * vec2(.13,.37);
+    float lichen = smoothstep(.54,.76,texture2D(fieldTile, roof*.036).b);
+    float fleck = texture2D(fieldTile, roof*.29).r;
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.17,.19,.095), .46*lichen*fleck);
+    fieldRoughness = .18*lichen;
+  `,
   gun: `
     vec3 grain = texture2D(fieldTile, fieldUV * 6.0).rgb;
     float scuff = smoothstep(.57, .94, grain.g);
@@ -69,9 +93,11 @@ function applyPattern(m, kind, height = 1) {
     shader.uniforms.crownHeight = { value: height };
     // Bind-space coordinates keep wear attached through reloads and wheel motion.
     const car = kind === 'paint';
+    const building = kind === 'masonry' || kind === 'roofing';
     shader.vertexShader = 'varying vec3 fieldPos;\n' + (car ? 'attribute vec3 restPoint;\n' : '') +
       shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-        fieldPos = ${car ? 'restPoint' : 'position'};`);
+        fieldPos = ${car ? 'restPoint' : 'position'};
+        ${building ? 'fieldPos.xz += modelMatrix[3].xz;' : ''}`);
     shader.fragmentShader = `
       uniform sampler2D fieldTile;
       uniform float crownHeight;
@@ -87,12 +113,25 @@ function applyPattern(m, kind, height = 1) {
 export function finishAsset(scene, name, weapon) {
   const vehicle = ['hatchback','van','pickup'].includes(name);
   const tree = name === 'pine' || name === 'birch';
-  if (!vehicle && !tree && !weapon) return;
+  const catalog = name === 'catalog' || /^districts\/(homes_shared|district_)/.test(name);
+  const building = catalog || ['clinic','cottage','relay'].includes(name)
+    || /^districts\/(BLDG_|[A-L][0-9]+$)/.test(name);
+  if (!vehicle && !tree && !weapon && !building) return;
   scene.updateMatrixWorld(true);
   scene.traverse(node => {
     if (!node.isMesh) return;
     const m = node.material;
-    if (tree) {
+    if (building) {
+      // Catalog window panes sit over solid walls. Keep actual interiors transparent.
+      if (catalog && m.name === 'P7_Glass_Clear') {
+        m.transparent = false;
+        m.opacity = 1;
+        m.depthWrite = true;
+        if (m.isMeshPhysicalMaterial) m.transmission = 0;
+        applyPattern(m,'glazing');
+      } else if (/roof|slate_roof|corrugated/i.test(m.name)) applyPattern(m,'roofing');
+      else if (/plaster|brick|concrete|limestone|masonry|stone_wall/i.test(m.name)) applyPattern(m,'masonry');
+    } else if (tree) {
       if (/Bark/.test(m.name)) applyPattern(m, 'bark');
       if (/Leaves|Needles/.test(m.name)) applyPattern(m, 'crown', name === 'pine' ? 12.87 : 9.28);
     } else if (vehicle) {
