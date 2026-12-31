@@ -3,27 +3,27 @@
   "category": "homes",
   "path": "blender/exports/phase13_cde_assets/homes/HOME_C02_Boat_Painter.glb",
   "dims_xyz_m": [
-    7.65,
-    8.015,
-    5.291
+    7.64,
+    7.936,
+    4.837
   ],
   "bounds_min": [
-    -3.825,
-    -3.265,
+    -3.82,
+    -3.186,
     0.0
   ],
   "bounds_max": [
-    3.825,
+    3.82,
     4.75,
-    5.291
+    4.837
   ],
   "file_path": "blender/exports/phase13_cde_assets/homes/HOME_C02_Boat_Painter.glb",
-  "size_bytes": 11499456,
+  "size_bytes": 11504480,
   "size_mb": 10.97,
   "glb_magic": "glTF",
   "gltf_version": 2,
-  "total_tris": 1792,
-  "total_verts": 3444,
+  "total_tris": 1860,
+  "total_verts": 3588,
   "mesh_count": 1,
   "node_count": 1,
   "node_names": [

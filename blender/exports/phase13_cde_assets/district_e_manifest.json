@@ -201,8 +201,8 @@
     "path": "blender/exports/phase13_cde_assets/district_e/BLDG_E5_Lime_weighbridge.glb",
     "dims_xyz_m": [
       9.86,
-      6.68,
-      3.829
+      6.672,
+      3.726
     ],
     "bounds_min": [
       -4.93,
@@ -211,8 +211,8 @@
     ],
     "bounds_max": [
       4.93,
-      2.95,
-      3.829
+      2.942,
+      3.726
     ],
     "file_path": "blender/exports/phase13_cde_assets/district_e/BLDG_E5_Lime_weighbridge.glb",
     "size_bytes": 7027008,
@@ -248,40 +248,41 @@
     "category": "district_e",
     "path": "blender/exports/phase13_cde_assets/district_e/PROP_E_S15_White_Dog.glb",
     "dims_xyz_m": [
-      4.97,
-      1.34,
-      0.165
+      4.93,
+      1.46,
+      0.834
     ],
     "bounds_min": [
-      -2.74,
-      -0.56,
+      -2.72,
+      -0.67,
       0.0
     ],
     "bounds_max": [
-      2.23,
-      0.78,
-      0.165
+      2.21,
+      0.79,
+      0.834
     ],
     "file_path": "blender/exports/phase13_cde_assets/district_e/PROP_E_S15_White_Dog.glb",
-    "size_bytes": 1222092,
-    "size_mb": 1.17,
+    "size_bytes": 5743480,
+    "size_mb": 5.48,
     "glb_magic": "glTF",
     "gltf_version": 2,
-    "total_tris": 860,
-    "total_verts": 1824,
+    "total_tris": 2140,
+    "total_verts": 4364,
     "mesh_count": 1,
     "node_count": 1,
     "node_names": [
       "PROP_E_S15_White_Dog"
     ],
-    "material_count": 3,
+    "material_count": 4,
     "material_names": [
       "P13_ChalkLimestone",
+      "P7_Rust_Iron",
       "P13_LakeBlue",
       "P13_RopeOrange"
     ],
-    "embedded_image_count": 9,
-    "texture_count": 9,
+    "embedded_image_count": 12,
+    "texture_count": 12,
     "has_uv": true,
     "has_normals": true,
     "non_manifold_edges": 0,
@@ -526,27 +527,27 @@
     "category": "homes",
     "path": "blender/exports/phase13_cde_assets/homes/HOME_E01_Dated_Medical_Jars.glb",
     "dims_xyz_m": [
-      7.6,
-      6.29,
-      4.216
+      7.64,
+      6.25,
+      4.016
     ],
     "bounds_min": [
-      -3.8,
-      -3.145,
+      -3.82,
+      -3.125,
       0.0
     ],
     "bounds_max": [
-      3.8,
-      3.145,
-      4.216
+      3.82,
+      3.125,
+      4.016
     ],
     "file_path": "blender/exports/phase13_cde_assets/homes/HOME_E01_Dated_Medical_Jars.glb",
-    "size_bytes": 7110324,
-    "size_mb": 6.78,
+    "size_bytes": 7116968,
+    "size_mb": 6.79,
     "glb_magic": "glTF",
     "gltf_version": 2,
-    "total_tris": 988,
-    "total_verts": 1860,
+    "total_tris": 1076,
+    "total_verts": 2052,
     "mesh_count": 1,
     "node_count": 1,
     "node_names": [
@@ -575,27 +576,27 @@
     "category": "homes",
     "path": "blender/exports/phase13_cde_assets/homes/HOME_E02_Holiday_Survey_Maps.glb",
     "dims_xyz_m": [
-      7.6,
-      6.29,
-      4.216
+      7.64,
+      6.25,
+      4.016
     ],
     "bounds_min": [
-      -3.8,
-      -3.145,
+      -3.82,
+      -3.125,
       0.0
     ],
     "bounds_max": [
-      3.8,
-      3.145,
-      4.216
+      3.82,
+      3.125,
+      4.016
     ],
     "file_path": "blender/exports/phase13_cde_assets/homes/HOME_E02_Holiday_Survey_Maps.glb",
-    "size_bytes": 6686480,
+    "size_bytes": 6693128,
     "size_mb": 6.38,
     "glb_magic": "glTF",
     "gltf_version": 2,
-    "total_tris": 836,
-    "total_verts": 1620,
+    "total_tris": 924,
+    "total_verts": 1812,
     "mesh_count": 1,
     "node_count": 1,
     "node_names": [
@@ -623,27 +624,27 @@
     "category": "homes",
     "path": "blender/exports/phase13_cde_assets/homes/HOME_E03_Cellar_Seam_Blanket.glb",
     "dims_xyz_m": [
-      7.6,
-      6.29,
-      4.254
+      7.64,
+      6.25,
+      4.055
     ],
     "bounds_min": [
-      -3.8,
-      -3.145,
+      -3.82,
+      -3.125,
       0.0
     ],
     "bounds_max": [
-      3.8,
-      3.145,
-      4.254
+      3.82,
+      3.125,
+      4.055
     ],
     "file_path": "blender/exports/phase13_cde_assets/homes/HOME_E03_Cellar_Seam_Blanket.glb",
-    "size_bytes": 7206972,
-    "size_mb": 6.87,
+    "size_bytes": 7213616,
+    "size_mb": 6.88,
     "glb_magic": "glTF",
     "gltf_version": 2,
-    "total_tris": 936,
-    "total_verts": 1820,
+    "total_tris": 1024,
+    "total_verts": 2012,
     "mesh_count": 1,
     "node_count": 1,
     "node_names": [
@@ -671,27 +672,27 @@
     "category": "homes",
     "path": "blender/exports/phase13_cde_assets/homes/HOME_E04_Homemade_Chess_Set.glb",
     "dims_xyz_m": [
-      7.6,
-      6.29,
-      4.216
+      7.64,
+      6.25,
+      4.016
     ],
     "bounds_min": [
-      -3.8,
-      -3.145,
+      -3.82,
+      -3.125,
       0.0
     ],
     "bounds_max": [
-      3.8,
-      3.145,
-      4.216
+      3.82,
+      3.125,
+      4.016
     ],
     "file_path": "blender/exports/phase13_cde_assets/homes/HOME_E04_Homemade_Chess_Set.glb",
-    "size_bytes": 6677896,
+    "size_bytes": 6684544,
     "size_mb": 6.37,
     "glb_magic": "glTF",
     "gltf_version": 2,
-    "total_tris": 956,
-    "total_verts": 1812,
+    "total_tris": 1044,
+    "total_verts": 2004,
     "mesh_count": 1,
     "node_count": 1,
     "node_names": [
@@ -718,27 +719,27 @@
     "category": "homes",
     "path": "blender/exports/phase13_cde_assets/homes/HOME_E05_Half_Dry_Bed.glb",
     "dims_xyz_m": [
-      7.6,
-      6.29,
-      4.216
+      7.64,
+      6.25,
+      4.016
     ],
     "bounds_min": [
-      -3.8,
-      -3.145,
+      -3.82,
+      -3.125,
       0.0
     ],
     "bounds_max": [
-      3.8,
-      3.145,
-      4.216
+      3.82,
+      3.125,
+      4.016
     ],
     "file_path": "blender/exports/phase13_cde_assets/homes/HOME_E05_Half_Dry_Bed.glb",
-    "size_bytes": 7399752,
+    "size_bytes": 7406400,
     "size_mb": 7.06,
     "glb_magic": "glTF",
     "gltf_version": 2,
-    "total_tris": 856,
-    "total_verts": 1668,
+    "total_tris": 944,
+    "total_verts": 1860,
     "mesh_count": 1,
     "node_count": 1,
     "node_names": [
@@ -767,27 +768,27 @@
     "category": "homes",
     "path": "blender/exports/phase13_cde_assets/homes/HOME_E06_Jammed_Dog_Flap.glb",
     "dims_xyz_m": [
-      7.6,
-      6.29,
-      4.216
+      7.64,
+      6.25,
+      4.016
     ],
     "bounds_min": [
-      -3.8,
-      -3.145,
+      -3.82,
+      -3.125,
       0.0
     ],
     "bounds_max": [
-      3.8,
-      3.145,
-      4.216
+      3.82,
+      3.125,
+      4.016
     ],
     "file_path": "blender/exports/phase13_cde_assets/homes/HOME_E06_Jammed_Dog_Flap.glb",
-    "size_bytes": 6675176,
+    "size_bytes": 6681828,
     "size_mb": 6.37,
     "glb_magic": "glTF",
     "gltf_version": 2,
-    "total_tris": 888,
-    "total_verts": 1740,
+    "total_tris": 976,
+    "total_verts": 1932,
     "mesh_count": 1,
     "node_count": 1,
     "node_names": [

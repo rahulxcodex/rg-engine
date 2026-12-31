@@ -103,8 +103,8 @@ def configure_cycles(scene: bpy.types.Scene, samples: int = 32, width: int = 102
     scene.cycles.blur_glossy = 0.85
     # Denoising only if OpenImageDenoise compiled in
     try:
-        scene.cycles.use_denoising = True
-        scene.cycles.denoiser = "OPENIMAGEDENOISE"
+        scene.cycles.use_denoising = "OPENIMAGEDENOISE" in [i.identifier for i in scene.cycles.bl_rna.properties["denoiser"].enum_items]
+        if scene.cycles.use_denoising: scene.cycles.denoiser = "OPENIMAGEDENOISE"
     except Exception:
         scene.cycles.use_denoising = False
     scene.render.resolution_x = width

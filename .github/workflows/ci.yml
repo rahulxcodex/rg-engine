@@ -46,3 +46,15 @@ jobs:
         run: cargo check --locked --workspace --lib --target aarch64-linux-android
       - name: Check x86_64-pc-windows-gnu
         run: cargo check --locked --workspace --all-features --target x86_64-pc-windows-gnu
+
+  asset-qa:
+    name: Visual asset QA (icons, flipbooks, contact sheets, GLB budgets)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Fetch VFX flipbooks and icon sheets
+        run: git lfs pull --include="blender/exports/phase12_ab_assets/vfx_textures/**,blender/exports/phase13_cde_assets/vfx_textures/**,blender/exports/phase14_fgh_assets/vfx_textures/**,blender/exports/phase15_ijkl_assets/vfx_textures/**,blender/renders/phase10/icons/**"
+      - name: Install Python QA dependencies
+        run: python3 -m pip install -q numpy pillow
+      - name: Run automated asset QA gate
+        run: python3 blender/pipeline/ci_asset_qa.py

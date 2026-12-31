@@ -3,27 +3,27 @@
   "category": "homes",
   "path": "blender/exports/phase13_cde_assets/homes/HOME_D01_String_Meter_Wall.glb",
   "dims_xyz_m": [
-    7.4,
-    6.29,
-    4.237
+    7.44,
+    6.166,
+    3.776
   ],
   "bounds_min": [
-    -3.7,
-    -3.145,
+    -3.72,
+    -3.083,
     0.0
   ],
   "bounds_max": [
-    3.7,
-    3.145,
-    4.237
+    3.72,
+    3.083,
+    3.776
   ],
   "file_path": "blender/exports/phase13_cde_assets/homes/HOME_D01_String_Meter_Wall.glb",
-  "size_bytes": 11505944,
-  "size_mb": 10.97,
+  "size_bytes": 11514296,
+  "size_mb": 10.98,
   "glb_magic": "glTF",
   "gltf_version": 2,
-  "total_tris": 1616,
-  "total_verts": 3148,
+  "total_tris": 1728,
+  "total_verts": 3388,
   "mesh_count": 1,
   "node_count": 1,
   "node_names": [

@@ -3,19 +3,19 @@
   "category": "district_d",
   "path": "blender/exports/phase13_cde_assets/district_d/BLDG_D_Arrival_Hut_8Lamps.glb",
   "dims_xyz_m": [
-    8.146,
-    5.4,
-    3.756
+    8.17,
+    5.376,
+    3.657
   ],
   "bounds_min": [
-    -3.576,
-    -2.7,
+    -3.6,
+    -2.688,
     0.0
   ],
   "bounds_max": [
     4.57,
-    2.7,
-    3.756
+    2.688,
+    3.657
   ],
   "file_path": "blender/exports/phase13_cde_assets/district_d/BLDG_D_Arrival_Hut_8Lamps.glb",
   "size_bytes": 9509728,

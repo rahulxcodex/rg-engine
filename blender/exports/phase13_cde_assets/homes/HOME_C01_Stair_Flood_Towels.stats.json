@@ -3,27 +3,27 @@
   "category": "homes",
   "path": "blender/exports/phase13_cde_assets/homes/HOME_C01_Stair_Flood_Towels.glb",
   "dims_xyz_m": [
-    7.65,
-    8.015,
-    5.291
+    7.64,
+    7.936,
+    4.837
   ],
   "bounds_min": [
-    -3.825,
-    -3.265,
+    -3.82,
+    -3.186,
     0.0
   ],
   "bounds_max": [
-    3.825,
+    3.82,
     4.75,
-    5.291
+    4.837
   ],
   "file_path": "blender/exports/phase13_cde_assets/homes/HOME_C01_Stair_Flood_Towels.glb",
-  "size_bytes": 10990940,
-  "size_mb": 10.48,
+  "size_bytes": 10995960,
+  "size_mb": 10.49,
   "glb_magic": "glTF",
   "gltf_version": 2,
-  "total_tris": 2688,
-  "total_verts": 5340,
+  "total_tris": 2756,
+  "total_verts": 5484,
   "mesh_count": 1,
   "node_count": 1,
   "node_names": [

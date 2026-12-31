@@ -3,27 +3,27 @@
   "category": "homes",
   "path": "blender/exports/phase13_cde_assets/homes/HOME_D02_Rope_Seat_Hatch.glb",
   "dims_xyz_m": [
-    7.4,
-    6.29,
-    4.237
+    7.44,
+    6.166,
+    3.776
   ],
   "bounds_min": [
-    -3.7,
-    -3.145,
+    -3.72,
+    -3.083,
     0.0
   ],
   "bounds_max": [
-    3.7,
-    3.145,
-    4.237
+    3.72,
+    3.083,
+    3.776
   ],
   "file_path": "blender/exports/phase13_cde_assets/homes/HOME_D02_Rope_Seat_Hatch.glb",
-  "size_bytes": 11253956,
-  "size_mb": 10.73,
+  "size_bytes": 11262308,
+  "size_mb": 10.74,
   "glb_magic": "glTF",
   "gltf_version": 2,
-  "total_tris": 1028,
-  "total_verts": 1900,
+  "total_tris": 1140,
+  "total_verts": 2140,
   "mesh_count": 1,
   "node_count": 1,
   "node_names": [

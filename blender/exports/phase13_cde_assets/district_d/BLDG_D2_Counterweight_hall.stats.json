@@ -3,19 +3,19 @@
   "category": "district_d",
   "path": "blender/exports/phase13_cde_assets/district_d/BLDG_D2_Counterweight_hall.glb",
   "dims_xyz_m": [
-    12.561,
-    9.4,
-    8.294
+    12.6,
+    9.376,
+    8.166
   ],
   "bounds_min": [
-    -6.278,
-    -4.7,
+    -6.3,
+    -4.688,
     0.0
   ],
   "bounds_max": [
-    6.283,
-    4.7,
-    8.294
+    6.3,
+    4.688,
+    8.166
   ],
   "file_path": "blender/exports/phase13_cde_assets/district_d/BLDG_D2_Counterweight_hall.glb",
   "size_bytes": 5482616,

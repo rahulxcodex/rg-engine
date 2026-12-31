@@ -339,9 +339,12 @@ def bm_corrugated_panel(bm: bmesh.types.BMesh, center: Sequence[float], width: f
 
 def bm_corrugated_roof(bm: bmesh.types.BMesh, center: Sequence[float], width_x: float, depth_y: float, pitch_x: float = 0.0, pitch_y: float = 0.0, ribs: int = 18, depth: float = 0.06, thickness: float = 0.022, mat_idx: int = 0) -> None:
     """Guaranteed HORIZONTAL/pitched corrugated roof sheet: width along X, depth along Y, corrugations run along Y."""
+    # NOTE: In Euler XYZ, local X = width_x, local Z = depth_y, local Y = sheet normal.
+    # X = pi/2 lays the sheet flat with height running along world +Y.
+    # Adding pitch_y around X pitches front-to-back along Y; adding pitch_x tilts side-to-side around world Y (local Z after X=pi/2).
     bm_corrugated_panel(
         bm, center, width=width_x, height=depth_y,
-        rot=(math.pi * 0.5 + pitch_x, pitch_y, 0.0),
+        rot=(math.pi * 0.5 + pitch_y, 0.0, pitch_x),
         ribs=ribs, depth=depth, thickness=thickness, mat_idx=mat_idx,
     )
 

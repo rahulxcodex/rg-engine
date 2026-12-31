@@ -3,27 +3,27 @@
   "category": "homes",
   "path": "blender/exports/phase13_cde_assets/homes/HOME_D06_Brass_Diver_Mask.glb",
   "dims_xyz_m": [
-    7.4,
-    6.29,
-    4.237
+    7.44,
+    6.166,
+    3.776
   ],
   "bounds_min": [
-    -3.7,
-    -3.145,
+    -3.72,
+    -3.083,
     0.0
   ],
   "bounds_max": [
-    3.7,
-    3.145,
-    4.237
+    3.72,
+    3.083,
+    3.776
   ],
   "file_path": "blender/exports/phase13_cde_assets/homes/HOME_D06_Brass_Diver_Mask.glb",
-  "size_bytes": 10654224,
-  "size_mb": 10.16,
+  "size_bytes": 10662576,
+  "size_mb": 10.17,
   "glb_magic": "glTF",
   "gltf_version": 2,
-  "total_tris": 1084,
-  "total_verts": 2092,
+  "total_tris": 1196,
+  "total_verts": 2332,
   "mesh_count": 1,
   "node_count": 1,
   "node_names": [

@@ -523,9 +523,9 @@ def build_s20_minute_of_silence(scene, p):
     for sx in (-0.47, 0.47):
         for sy in (-0.26, 0.26):
             bm_box(bm, (sx, sy, 0.11), (0.06, 0.06, 0.02), mat_idx=2)
-    # Crisp thin waveform cards + minute tape strip + brass retaining clips
-    bm_card_with_uv(bm, uv, (-0.21, 0.06, 0.084), 0.40, 0.22, rot=(math.pi / 2, 0, 0), mat_idx=3, double_sided_thickness=0.004)
-    bm_card_with_uv(bm, uv, (0.21, 0.06, 0.084), 0.40, 0.22, rot=(math.pi / 2, 0, 0), mat_idx=4, double_sided_thickness=0.004)
+    # Crisp thin waveform cards facing +Z upward (negative X-rot avoids mirroring text!) + minute tape strip + brass retaining clips
+    bm_card_with_uv(bm, uv, (-0.21, 0.06, 0.084), 0.40, 0.22, rot=(-math.pi / 2, 0, 0), mat_idx=3, double_sided_thickness=0.004)
+    bm_card_with_uv(bm, uv, (0.21, 0.06, 0.084), 0.40, 0.22, rot=(-math.pi / 2, 0, 0), mat_idx=4, double_sided_thickness=0.004)
     bm_box(bm, (0, -0.14, 0.086), (0.76, 0.022, 0.005), mat_idx=6)  # minute tape strip
     for cx in (-0.36, 0.36):
         bm_box(bm, (cx, -0.14, 0.091), (0.028, 0.045, 0.010), mat_idx=2)

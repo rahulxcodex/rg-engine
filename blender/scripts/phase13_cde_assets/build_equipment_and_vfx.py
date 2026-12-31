@@ -68,11 +68,25 @@ def build_ic36_door_brace(p) -> dict:
     clear_scene()
     m = _mats(p)
     bm = bmesh.new()
-    # Yellow scuffed bar with rubber feet extending to frame
-    bm_cyl(bm, (0, 0, 0.52), 0.032, 0.032, 0.96, segments=16, rot=(0, math.pi * 0.22, 0), mat_idx=4)
-    bm_cyl(bm, (0.24, 0, 0.24), 0.026, 0.026, 0.48, segments=16, rot=(0, math.pi * 0.22, 0), mat_idx=3)
-    bm_box(bm, (-0.34, 0, 0.90), (0.14, 0.10, 0.06), rot=(0, 0.1, 0), bevel=0.01, mat_idx=3)
-    bm_box(bm, (0.42, 0, 0.04), (0.16, 0.12, 0.08), bevel=0.01, mat_idx=3)
+    # Exact collinear brace axis from grounded floor foot to upper door saddle
+    from mathutils import Vector
+    p_floor = Vector((0.36, 0.0, 0.045))
+    p_mid = Vector((0.08, 0.0, 0.44))
+    p_top = Vector((-0.34, 0.0, 0.88))
+    # Outer yellow tubular sleeve (upper half)
+    bm_strut(bm, p_mid, p_top, r=0.030, mat_idx=4)
+    # Inner steel telescoping shaft (lower half, overlaps cleanly inside sleeve)
+    bm_strut(bm, p_floor, p_mid.lerp(p_top, 0.18), r=0.022, mat_idx=3)
+    # Welded steel locking collar & adjustment pin at overlap junction
+    bm_strut(bm, p_mid.lerp(p_top, -0.05), p_mid.lerp(p_top, 0.08), r=0.038, mat_idx=3)
+    bm_box(bm, (p_mid.x, 0.046, p_mid.z), (0.042, 0.048, 0.042), bevel=0.006, mat_idx=4)
+    # Rubberized grounded floor foot + welded clevis knuckle
+    bm_box(bm, (p_floor.x, 0.0, 0.025), (0.17, 0.12, 0.05), bevel=0.008, mat_idx=3)
+    bm_box(bm, (p_floor.x, 0.0, 0.062), (0.075, 0.068, 0.052), bevel=0.006, mat_idx=3)
+    # Top door-handle saddle fork welded directly onto p_top
+    bm_box(bm, (p_top.x - 0.02, 0.0, p_top.z + 0.02), (0.14, 0.10, 0.055), rot=(0, -0.18, 0), bevel=0.008, mat_idx=3)
+    bm_box(bm, (p_top.x - 0.06, -0.04, p_top.z + 0.055), (0.035, 0.025, 0.055), bevel=0.004, mat_idx=3)
+    bm_box(bm, (p_top.x - 0.06, 0.04, p_top.z + 0.055), (0.035, 0.025, 0.055), bevel=0.004, mat_idx=3)
     obj = add_bm_obj("IC36_Door_Brace", bm, m, uv_scale=2.0)
     return export_cde_package("IC36_Door_Brace", "equipment", [obj])
 
@@ -159,12 +173,12 @@ def generate_vfx_flipbooks() -> List[dict]:
                     ox = 128 + int(rng.normal(0, 26 + t * 28))
                     oy = 152 - int(t * 62) + int(rng.normal(0, 20))
                     rr = int(28 + rng.uniform(0, 24) + t * 18)
-                    alpha = int(max(0, 125 * math.sin(t * math.pi)))
+                    alpha = int(max(18, 125 * (0.35 + 0.65 * math.sin(t * math.pi))))
                     d.ellipse([ox - rr, oy - rr, ox + rr, oy + rr], fill=(224, 238, 244, alpha))
                 tile = tile.filter(ImageFilter.GaussianBlur(radius=9))
             elif kind == "pulse":
                 rad = int(24 + t * 78)
-                alpha = int(max(0, 225 * (1.0 - t * 0.75)))
+                alpha = int(max(24, 225 * (1.0 - t * 0.72)))
                 col_core = (255, 118, 72, alpha) if frame % 2 == 0 else (255, 200, 74, alpha)
                 col_halo = (232, 48, 36, int(alpha * 0.45)) if frame % 2 == 0 else (238, 152, 32, int(alpha * 0.45))
                 d.ellipse([128 - rad - 10, 128 - rad - 10, 128 + rad + 10, 128 + rad + 10], outline=col_halo, width=18)
@@ -176,7 +190,7 @@ def generate_vfx_flipbooks() -> List[dict]:
                     ox = 128 + int(rng.normal(0, 28 + t * 34))
                     oy = 128 + int(rng.normal(0, 24 + t * 24))
                     rr = int(24 + rng.uniform(0, 28) + t * 16)
-                    alpha = int(max(0, 145 * math.sin(t * math.pi)))
+                    alpha = int(max(20, 145 * (0.35 + 0.65 * math.sin(t * math.pi))))
                     d.ellipse([ox - rr, oy - rr, ox + rr, oy + rr], fill=(242, 240, 234, alpha))
                 tile = tile.filter(ImageFilter.GaussianBlur(radius=8))
             elif kind == "bands":

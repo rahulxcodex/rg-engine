@@ -1,5 +1,5 @@
 {
-  "blender_version": "4.3.2",
+  "blender_version": "4.0.2",
   "items": [
     {
       "asset_id": "ic61_tram_clerk_t6",
@@ -178,22 +178,22 @@
       "label": "RESONANCE CERAMIC READER",
       "blend": "/home/antigravity/rahulxcodex/rg-engine/games/zombie-survival/blender/masters/second_bell_phase1/resonance_ceramic_reader.blend",
       "glb": "/home/antigravity/rahulxcodex/rg-engine/games/zombie-survival/blender/exports/second_bell_phase1/resonance_ceramic_reader.glb",
-      "glb_bytes": 42808,
-      "fp_tris": 1108,
-      "pickup_tris": 920,
-      "distant_tris": 920,
+      "glb_bytes": 51260,
+      "fp_tris": 1364,
+      "pickup_tris": 1176,
+      "distant_tris": 1176,
       "sockets": [],
       "clips": [
         "fire"
       ],
       "measured_dims_cm_lwh": [
         5.5,
-        1.3,
-        3.3
+        1.2,
+        3.2
       ],
       "target_dims_cm_lwh": [
         5.5,
-        0.8,
+        1.0,
         3.2
       ]
     }

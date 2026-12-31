@@ -242,12 +242,12 @@ def build_dam_spillway(col: bpy.types.Collection, mats: dict) -> dict:
     bm_add_box(bm, (4.1, 0.9, 2.45), (cx, cy + 2.1, 1.22), bevel=0.03, mat_idx=0)
     # Front pool lip retaining curb
     bm_add_box(bm, (4.1, 0.36, 0.58), (cx, cy - 2.38, 0.29), bevel=0.025, mat_idx=0)
-    # Concrete spillway curved steps (under the water chute)
+    # Concrete spillway curved backing steps recessed cleanly beneath the water chute
     for k in range(6):
         t = k / 5.0
         sy_pos = cy + 1.45 - t * 1.9
-        sz_pos = 1.95 - t * 1.55
-        bm_add_box(bm, (3.62, 0.45, 0.32), (cx, sy_pos, sz_pos), rot_euler=(0.48, 0.0, 0.0), bevel=0.02, mat_idx=0)
+        sz_pos = 1.66 - t * 1.45
+        bm_add_box(bm, (3.62, 0.48, 0.30), (cx, sy_pos, sz_pos), rot_euler=(0.48, 0.0, 0.0), bevel=0.02, mat_idx=0)
     # Overhead steel gantry bridge + sluice gate + 2 brass handwheels
     bm_add_box(bm, (4.55, 0.58, 0.14), (cx, cy + 1.75, 2.52), bevel=0.015, mat_idx=2)
     bm_add_box(bm, (3.58, 0.12, 0.82), (cx, cy + 1.56, 2.15), bevel=0.015, mat_idx=1)
@@ -276,12 +276,12 @@ def build_dam_spillway(col: bpy.types.Collection, mats: dict) -> dict:
         col, uv_scale=0.5, smooth=False,
     )
 
-    # Curved spillway waterfall sheet flowing OVER the concrete steps into plunge pool
+    # Curved spillway waterfall sheet flowing smoothly OVER the recessed concrete chute into plunge pool
     def spill_z(x, y, tx, ty):
-        # ty=0 front plunge, ty=1 top weir
-        arch = 0.05 * math.sin(tx * math.pi * 11.0) * (1.0 - ty)
-        step_ripple = 0.035 * math.sin(ty * math.pi * 6.0)
-        return 0.42 + 1.88 * (ty ** 1.05) + arch + step_ripple
+        # ty=0 front plunge, ty=1 top weir — strictly positive ripple so sheet never dips into concrete
+        arch = 0.025 * (0.5 + 0.5 * math.sin(tx * math.pi * 9.0)) * (1.0 - ty)
+        step_ripple = 0.018 * (0.5 + 0.5 * math.sin(ty * math.pi * 8.0))
+        return 0.44 + 1.86 * (ty ** 0.92) + arch + step_ripple
 
     spill_sheet = build_grid_mesh(
         "P9_Dam_Spill_WaterSheet", 44, 34,

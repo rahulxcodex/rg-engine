@@ -3,27 +3,27 @@
   "category": "homes",
   "path": "blender/exports/phase13_cde_assets/homes/HOME_D05_Balcony_Scaffold.glb",
   "dims_xyz_m": [
-    7.4,
-    6.42,
-    4.237
+    7.44,
+    6.358,
+    3.776
   ],
   "bounds_min": [
-    -3.7,
-    -3.145,
+    -3.72,
+    -3.083,
     0.0
   ],
   "bounds_max": [
-    3.7,
+    3.72,
     3.275,
-    4.237
+    3.776
   ],
   "file_path": "blender/exports/phase13_cde_assets/homes/HOME_D05_Balcony_Scaffold.glb",
-  "size_bytes": 10658464,
-  "size_mb": 10.16,
+  "size_bytes": 10666816,
+  "size_mb": 10.17,
   "glb_magic": "glTF",
   "gltf_version": 2,
-  "total_tris": 1108,
-  "total_verts": 2220,
+  "total_tris": 1220,
+  "total_verts": 2460,
   "mesh_count": 1,
   "node_count": 1,
   "node_names": [
