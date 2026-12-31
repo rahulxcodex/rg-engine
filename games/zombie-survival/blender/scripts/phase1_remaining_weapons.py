@@ -387,17 +387,28 @@ def build_ic65(pal):
 
 
 def build_reader(pal):
-    """Shared Resonance Ceramic Reader — 55 × 32 × 8 mm."""
-    mats = [pal["ceramic_black"], pal["enamel"], pal["brass"], pal["copper"]]
+    """Shared Resonance Ceramic Reader — 55 × 32 × 8 mm (clean outward normals, seated brass pin, no floating shard)."""
+    mats = [pal["steel_dark"], pal["enamel"], pal["brass"], pal["copper"]]
     bm = bmesh.new()
-    rlb.add_box(bm, (0.008, 0.055, 0.032), (0.0, 0.0, 0.0), bevel_w=0.0015, bevel_segs=4, mat_idx=0)
-    rlb.add_box(bm, (0.0022, 0.050, 0.027), (-0.0042, 0.0, 0.0), bevel_w=0.0007, bevel_segs=3, mat_idx=1)
+    # Main chamfered ceramic body housing (satin dark slate with crisp edge bevels)
+    rlb.add_box(bm, (0.0085, 0.055, 0.032), (0.0, 0.0, 0.0), bevel_w=0.0018, bevel_segs=4, mat_idx=0)
+    # Recessed cream/enamel insulator face plate (proud on -X front face)
+    rlb.add_box(bm, (0.0024, 0.049, 0.026), (-0.0040, 0.0, 0.0), bevel_w=0.0008, bevel_segs=3, mat_idx=1)
+    # 3 crisp brass resonance read bars seated cleanly on the front enamel plate
     for k in (-0.006, 0.0, 0.006):
-        rlb.add_box(bm, (0.0014, 0.024, 0.0025), (-0.0054, 0.0, k), bevel_w=0.0004, bevel_segs=2, mat_idx=2)
-    rlb.add_box(bm, (0.002, 0.018, 0.004), (-0.004, 0.018, 0.015), bevel_w=0.0004, bevel_segs=2, mat_idx=3)
+        rlb.add_box(bm, (0.0016, 0.026, 0.0028), (-0.0052, -0.004, k), bevel_w=0.0004, bevel_segs=2, mat_idx=2)
+    # Copper edge contact tab flush along upper corner
+    rlb.add_box(bm, (0.0032, 0.018, 0.0044), (-0.0032, 0.016, 0.0135), bevel_w=0.0005, bevel_segs=2, mat_idx=3)
+    # Seated brass alignment screw/stud embedded cleanly into back face (NO floating shard!)
+    rlb.add_cyl(bm, 0.0034, 0.0032, (0.0042, 0.0, 0.0), rot_deg=(0, 90, 0), segs=18, mat_idx=2)
+    rlb.add_box(bm, (0.0012, 0.0052, 0.0012), (0.0058, 0.0, 0.0), bevel_w=0.0002, bevel_segs=1, mat_idx=0)
+    # Ensure strictly outward normals across all beveled faces
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     fbm = bmesh.new()
-    rlb.add_cyl(fbm, 0.003, 0.005, (0.004, 0.0, 0.0), rot_deg=(0, 90, 0), segs=16, mat_idx=2)
-    return bm, fbm, None, None, mats, (0.055, 0.008, 0.032), "RESONANCE CERAMIC READER"
+    # Keep feed/lock pin seated directly flush inside the ceramic housing socket
+    rlb.add_cyl(fbm, 0.0026, 0.0030, (0.0015, 0.021, 0.0), rot_deg=(0, 90, 0), segs=16, mat_idx=2)
+    bmesh.ops.recalc_face_normals(fbm, faces=fbm.faces)
+    return bm, fbm, None, None, mats, (0.055, 0.010, 0.032), "RESONANCE CERAMIC READER"
 
 
 def weapon_clips(asset_id: str) -> dict:
@@ -590,6 +601,8 @@ def run_asset(asset_id: str, builder_fn, skip_renders: bool = False, skip_videos
     if not skip_renders:
         cam_data = bpy.data.cameras.new("Cam")
         cam_data.lens = 50.0
+        cam_data.clip_start = 0.001
+        cam_data.clip_end = 100.0
         cam = bpy.data.objects.new("Cam", cam_data)
         scene.collection.objects.link(cam)
         scene.camera = cam
@@ -673,7 +686,7 @@ def run_asset(asset_id: str, builder_fn, skip_renders: bool = False, skip_videos
         scene.render.resolution_x = 512
         scene.render.resolution_y = 512
         scene.render.film_transparent = True
-        cam.location = center + Vector((-span * 1.48, span * 0.65, span * 0.36))
+        cam.location = center + Vector((-span * 1.75, span * 1.15, span * 0.45))
         rlb.look_at(cam, center)
         scene.render.filepath = str(rdir / "icon_512.png")
         bpy.ops.render.render(write_still=True)

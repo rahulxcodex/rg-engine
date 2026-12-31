@@ -3,27 +3,27 @@
   "category": "homes",
   "path": "blender/exports/phase13_cde_assets/homes/HOME_D03_Diversion_Clock.glb",
   "dims_xyz_m": [
-    7.4,
-    6.29,
-    4.237
+    7.44,
+    6.166,
+    3.776
   ],
   "bounds_min": [
-    -3.7,
-    -3.145,
+    -3.72,
+    -3.083,
     0.0
   ],
   "bounds_max": [
-    3.7,
-    3.145,
-    4.237
+    3.72,
+    3.083,
+    3.776
   ],
   "file_path": "blender/exports/phase13_cde_assets/homes/HOME_D03_Diversion_Clock.glb",
-  "size_bytes": 10640236,
-  "size_mb": 10.15,
+  "size_bytes": 10648588,
+  "size_mb": 10.16,
   "glb_magic": "glTF",
   "gltf_version": 2,
-  "total_tris": 888,
-  "total_verts": 1692,
+  "total_tris": 1000,
+  "total_verts": 1932,
   "mesh_count": 1,
   "node_count": 1,
   "node_names": [

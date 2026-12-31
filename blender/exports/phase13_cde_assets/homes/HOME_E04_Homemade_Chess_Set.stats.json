@@ -3,27 +3,27 @@
   "category": "homes",
   "path": "blender/exports/phase13_cde_assets/homes/HOME_E04_Homemade_Chess_Set.glb",
   "dims_xyz_m": [
-    7.6,
-    6.29,
-    4.216
+    7.64,
+    6.173,
+    3.746
   ],
   "bounds_min": [
-    -3.8,
-    -3.145,
+    -3.82,
+    -3.087,
     0.0
   ],
   "bounds_max": [
-    3.8,
-    3.145,
-    4.216
+    3.82,
+    3.087,
+    3.746
   ],
   "file_path": "blender/exports/phase13_cde_assets/homes/HOME_E04_Homemade_Chess_Set.glb",
-  "size_bytes": 6677896,
-  "size_mb": 6.37,
+  "size_bytes": 6686248,
+  "size_mb": 6.38,
   "glb_magic": "glTF",
   "gltf_version": 2,
-  "total_tris": 956,
-  "total_verts": 1812,
+  "total_tris": 1068,
+  "total_verts": 2052,
   "mesh_count": 1,
   "node_count": 1,
   "node_names": [

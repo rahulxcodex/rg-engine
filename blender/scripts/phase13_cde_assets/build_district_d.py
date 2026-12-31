@@ -18,6 +18,7 @@ if str(REPO_ROOT) not in sys.path:
 from blender.scripts.phase13_cde_assets.cde_common import (  # noqa: E402
     _pick_mat,
     add_bm_obj,
+    add_shed_roof_sealed,
     bm_box,
     bm_card_with_uv,
     bm_catenary,
@@ -335,9 +336,20 @@ def build_home_d(home_id: str, p, variant: int) -> dict:
     for wx in (-3.12, 3.12):
         bm_box(bm, (wx, 0.0, 1.75), (0.10, 1.3, 1.05), bevel=0.01, mat_idx=2)
         bm_box(bm, (wx + (0.04 if wx > 0 else -0.04), 0.0, 1.75), (0.04, 1.08, 0.86), mat_idx=16)
-    bm_corrugated_roof(bm, (0, 0, 3.68), 7.4, 6.2, pitch_y=0.14, ribs=18, mat_idx=3)
-    bm_box(bm, (0, 3.10, 3.22), (7.4, 0.09, 0.22), bevel=0.008, mat_idx=2)
-    bm_box(bm, (0, -3.10, 3.22), (7.4, 0.09, 0.22), bevel=0.008, mat_idx=2)
+    add_shed_roof_sealed(
+        bm,
+        roof_z=3.36,
+        pitch=0.12,
+        width_x=7.4,
+        depth_y=6.2,
+        wall_half_x=2.95,
+        wall_half_y=2.25,
+        wall_top_z=2.95,
+        wall_thick=0.26,
+        mat_roof=3,
+        mat_fascia=2,
+        mat_wall=1,
+    )
     if variant == 1:  # D01 colored string meter wall
         for i, mi in enumerate((6, 5, 8, 4)):
             bm_catenary(bm, (-2.4, -2.05, 1.4 + i * 0.35), (2.4, -2.05, 1.7 + i * 0.25), sag=0.18, r=0.018, steps=12, mat_idx=mi)

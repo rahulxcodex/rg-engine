@@ -55,19 +55,19 @@
     "category": "district_d",
     "path": "blender/exports/phase13_cde_assets/district_d/BLDG_D2_Counterweight_hall.glb",
     "dims_xyz_m": [
-      12.561,
-      9.4,
-      8.294
+      12.6,
+      9.376,
+      8.166
     ],
     "bounds_min": [
-      -6.278,
-      -4.7,
+      -6.3,
+      -4.688,
       0.0
     ],
     "bounds_max": [
-      6.283,
-      4.7,
-      8.294
+      6.3,
+      4.688,
+      8.166
     ],
     "file_path": "blender/exports/phase13_cde_assets/district_d/BLDG_D2_Counterweight_hall.glb",
     "size_bytes": 5482616,
@@ -204,19 +204,19 @@
     "category": "district_d",
     "path": "blender/exports/phase13_cde_assets/district_d/BLDG_D_Arrival_Hut_8Lamps.glb",
     "dims_xyz_m": [
-      8.146,
-      5.4,
-      3.756
+      8.17,
+      5.376,
+      3.657
     ],
     "bounds_min": [
-      -3.576,
-      -2.7,
+      -3.6,
+      -2.688,
       0.0
     ],
     "bounds_max": [
       4.57,
-      2.7,
-      3.756
+      2.688,
+      3.657
     ],
     "file_path": "blender/exports/phase13_cde_assets/district_d/BLDG_D_Arrival_Hut_8Lamps.glb",
     "size_bytes": 9509728,
@@ -253,8 +253,8 @@
     "path": "blender/exports/phase13_cde_assets/district_d/BLDG_D5_Gauge_shed.glb",
     "dims_xyz_m": [
       9.86,
-      6.68,
-      3.829
+      6.672,
+      3.726
     ],
     "bounds_min": [
       -4.93,
@@ -263,8 +263,8 @@
     ],
     "bounds_max": [
       4.93,
-      2.95,
-      3.829
+      2.942,
+      3.726
     ],
     "file_path": "blender/exports/phase13_cde_assets/district_d/BLDG_D5_Gauge_shed.glb",
     "size_bytes": 10326504,
@@ -494,27 +494,27 @@
     "category": "homes",
     "path": "blender/exports/phase13_cde_assets/homes/HOME_D01_String_Meter_Wall.glb",
     "dims_xyz_m": [
-      7.4,
-      6.29,
-      4.237
+      7.44,
+      6.25,
+      4.057
     ],
     "bounds_min": [
-      -3.7,
-      -3.145,
+      -3.72,
+      -3.125,
       0.0
     ],
     "bounds_max": [
-      3.7,
-      3.145,
-      4.237
+      3.72,
+      3.125,
+      4.057
     ],
     "file_path": "blender/exports/phase13_cde_assets/homes/HOME_D01_String_Meter_Wall.glb",
-    "size_bytes": 11505944,
-    "size_mb": 10.97,
+    "size_bytes": 11512592,
+    "size_mb": 10.98,
     "glb_magic": "glTF",
     "gltf_version": 2,
-    "total_tris": 1616,
-    "total_verts": 3148,
+    "total_tris": 1704,
+    "total_verts": 3340,
     "mesh_count": 1,
     "node_count": 1,
     "node_names": [
@@ -546,27 +546,27 @@
     "category": "homes",
     "path": "blender/exports/phase13_cde_assets/homes/HOME_D02_Rope_Seat_Hatch.glb",
     "dims_xyz_m": [
-      7.4,
-      6.29,
-      4.237
+      7.44,
+      6.25,
+      4.057
     ],
     "bounds_min": [
-      -3.7,
-      -3.145,
+      -3.72,
+      -3.125,
       0.0
     ],
     "bounds_max": [
-      3.7,
-      3.145,
-      4.237
+      3.72,
+      3.125,
+      4.057
     ],
     "file_path": "blender/exports/phase13_cde_assets/homes/HOME_D02_Rope_Seat_Hatch.glb",
-    "size_bytes": 11253956,
-    "size_mb": 10.73,
+    "size_bytes": 11260604,
+    "size_mb": 10.74,
     "glb_magic": "glTF",
     "gltf_version": 2,
-    "total_tris": 1028,
-    "total_verts": 1900,
+    "total_tris": 1116,
+    "total_verts": 2092,
     "mesh_count": 1,
     "node_count": 1,
     "node_names": [
@@ -595,27 +595,27 @@
     "category": "homes",
     "path": "blender/exports/phase13_cde_assets/homes/HOME_D03_Diversion_Clock.glb",
     "dims_xyz_m": [
-      7.4,
-      6.29,
-      4.237
+      7.44,
+      6.25,
+      4.057
     ],
     "bounds_min": [
-      -3.7,
-      -3.145,
+      -3.72,
+      -3.125,
       0.0
     ],
     "bounds_max": [
-      3.7,
-      3.145,
-      4.237
+      3.72,
+      3.125,
+      4.057
     ],
     "file_path": "blender/exports/phase13_cde_assets/homes/HOME_D03_Diversion_Clock.glb",
-    "size_bytes": 10640236,
+    "size_bytes": 10646884,
     "size_mb": 10.15,
     "glb_magic": "glTF",
     "gltf_version": 2,
-    "total_tris": 888,
-    "total_verts": 1692,
+    "total_tris": 976,
+    "total_verts": 1884,
     "mesh_count": 1,
     "node_count": 1,
     "node_names": [
@@ -644,27 +644,27 @@
     "category": "homes",
     "path": "blender/exports/phase13_cde_assets/homes/HOME_D04_Valve_Wheel_Table.glb",
     "dims_xyz_m": [
-      7.4,
-      6.29,
-      4.237
+      7.44,
+      6.25,
+      4.057
     ],
     "bounds_min": [
-      -3.7,
-      -3.145,
+      -3.72,
+      -3.125,
       0.0
     ],
     "bounds_max": [
-      3.7,
-      3.145,
-      4.237
+      3.72,
+      3.125,
+      4.057
     ],
     "file_path": "blender/exports/phase13_cde_assets/homes/HOME_D04_Valve_Wheel_Table.glb",
-    "size_bytes": 10869748,
+    "size_bytes": 10876392,
     "size_mb": 10.37,
     "glb_magic": "glTF",
     "gltf_version": 2,
-    "total_tris": 1208,
-    "total_verts": 2348,
+    "total_tris": 1296,
+    "total_verts": 2540,
     "mesh_count": 1,
     "node_count": 1,
     "node_names": [
@@ -694,27 +694,27 @@
     "category": "homes",
     "path": "blender/exports/phase13_cde_assets/homes/HOME_D05_Balcony_Scaffold.glb",
     "dims_xyz_m": [
-      7.4,
-      6.42,
-      4.237
+      7.44,
+      6.4,
+      4.057
     ],
     "bounds_min": [
-      -3.7,
-      -3.145,
+      -3.72,
+      -3.125,
       0.0
     ],
     "bounds_max": [
-      3.7,
+      3.72,
       3.275,
-      4.237
+      4.057
     ],
     "file_path": "blender/exports/phase13_cde_assets/homes/HOME_D05_Balcony_Scaffold.glb",
-    "size_bytes": 10658464,
-    "size_mb": 10.16,
+    "size_bytes": 10665108,
+    "size_mb": 10.17,
     "glb_magic": "glTF",
     "gltf_version": 2,
-    "total_tris": 1108,
-    "total_verts": 2220,
+    "total_tris": 1196,
+    "total_verts": 2412,
     "mesh_count": 1,
     "node_count": 1,
     "node_names": [
@@ -743,27 +743,27 @@
     "category": "homes",
     "path": "blender/exports/phase13_cde_assets/homes/HOME_D06_Brass_Diver_Mask.glb",
     "dims_xyz_m": [
-      7.4,
-      6.29,
-      4.237
+      7.44,
+      6.25,
+      4.057
     ],
     "bounds_min": [
-      -3.7,
-      -3.145,
+      -3.72,
+      -3.125,
       0.0
     ],
     "bounds_max": [
-      3.7,
-      3.145,
-      4.237
+      3.72,
+      3.125,
+      4.057
     ],
     "file_path": "blender/exports/phase13_cde_assets/homes/HOME_D06_Brass_Diver_Mask.glb",
-    "size_bytes": 10654224,
-    "size_mb": 10.16,
+    "size_bytes": 10660868,
+    "size_mb": 10.17,
     "glb_magic": "glTF",
     "gltf_version": 2,
-    "total_tris": 1084,
-    "total_verts": 2092,
+    "total_tris": 1172,
+    "total_verts": 2284,
     "mesh_count": 1,
     "node_count": 1,
     "node_names": [

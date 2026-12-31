@@ -427,3 +427,78 @@ def build_outpost_2bay(
     if extra_fn is not None:
         extra_fn(bm)
     return add_bm_obj(name, bm, mats)
+
+
+def add_shed_roof_sealed(
+    bm: bmesh.types.BMesh,
+    roof_z: float,
+    pitch: float,
+    width_x: float,
+    depth_y: float,
+    wall_half_x: float,
+    wall_half_y: float,
+    wall_top_z: float,
+    wall_thick: float,
+    mat_roof: int,
+    mat_fascia: int,
+    mat_wall: int,
+) -> None:
+    """Build a watertight shed roof with exact fascia eaves, sloped side gable wedges, and high-edge frieze wall."""
+    from mathutils import Euler as _Euler, Vector as _Vec
+
+    _rm = _Euler((math.pi * 0.5 + pitch, 0.0, 0.0), "XYZ").to_matrix()
+    half_d = depth_y * 0.5 - 0.04
+    _p_pos = _Vec((0, 0, roof_z)) + _rm @ _Vec((0, 0, half_d))
+    _p_neg = _Vec((0, 0, roof_z)) + _rm @ _Vec((0, 0, -half_d))
+    bm_corrugated_roof(bm, (0, 0, roof_z), width_x, depth_y, pitch_y=pitch, ribs=18, mat_idx=mat_roof)
+    bm_box(bm, (0, _p_pos.y, _p_pos.z - 0.06), (width_x + 0.04, 0.09, 0.22), bevel=0.008, mat_idx=mat_fascia)
+    bm_box(bm, (0, _p_neg.y, _p_neg.z - 0.06), (width_x + 0.04, 0.09, 0.22), bevel=0.008, mat_idx=mat_fascia)
+
+    # Exact roof underside Z at any world Y (derived from verified rm: s=-y/cos(p) => z=roof_z + y*tan(p))
+    tan_p = math.tan(pitch)
+    z_low = max(wall_top_z + 0.02, roof_z - wall_half_y * tan_p - 0.05)
+    z_high = max(wall_top_z + 0.02, roof_z + wall_half_y * tan_p - 0.05)
+    ht = wall_thick * 0.5
+
+    # Closed sloped trapezoidal gable infill prisms on left & right walls
+    for sx in (-wall_half_x, wall_half_x):
+        pts_in = [
+            (sx - ht, -wall_half_y, wall_top_z - 0.02),
+            (sx - ht,  wall_half_y, wall_top_z - 0.02),
+            (sx - ht,  wall_half_y, z_high),
+            (sx - ht, -wall_half_y, z_low),
+        ]
+        pts_out = [(x + wall_thick, y, z) for (x, y, z) in pts_in]
+        vi = [bm.verts.new(p) for p in pts_in]
+        vo = [bm.verts.new(p) for p in pts_out]
+        for face_vs in (
+            (vi[0], vi[3], vi[2], vi[1]),
+            (vo[0], vo[1], vo[2], vo[3]),
+            (vi[0], vi[1], vo[1], vo[0]),
+            (vi[1], vi[2], vo[2], vo[1]),
+            (vi[2], vi[3], vo[3], vo[2]),
+            (vi[3], vi[0], vo[0], vo[3]),
+        ):
+            f = bm.faces.new(face_vs)
+            f.material_index = mat_wall
+
+    # Sealed frieze header above the high (+Y) front wall meeting the roof underside flush
+    frieze_h = max(0.06, z_high - (wall_top_z - 0.02))
+    bm_box(
+        bm,
+        (0.0, wall_half_y - 0.0, (wall_top_z - 0.02) + frieze_h * 0.5),
+        (wall_half_x * 2.0 + wall_thick, wall_thick, frieze_h),
+        bevel=0.006,
+        mat_idx=mat_wall,
+    )
+    # Sealed low-side (-Y) closure header if small clearance gap exists
+    low_h = z_low - (wall_top_z - 0.02)
+    if low_h > 0.02:
+        bm_box(
+            bm,
+            (0.0, -wall_half_y, (wall_top_z - 0.02) + low_h * 0.5),
+            (wall_half_x * 2.0 + wall_thick, wall_thick, low_h),
+            bevel=0.004,
+            mat_idx=mat_wall,
+        )
+

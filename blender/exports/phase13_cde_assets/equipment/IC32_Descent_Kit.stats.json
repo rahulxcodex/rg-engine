@@ -18,8 +18,8 @@
     0.311
   ],
   "file_path": "blender/exports/phase13_cde_assets/equipment/IC32_Descent_Kit.glb",
-  "size_bytes": 5676400,
-  "size_mb": 5.41,
+  "size_bytes": 4542232,
+  "size_mb": 4.33,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 1520,
@@ -35,8 +35,8 @@
     "P13_RopeOrange",
     "P7_Rust_Iron"
   ],
-  "embedded_image_count": 9,
-  "texture_count": 9,
+  "embedded_image_count": 3,
+  "texture_count": 3,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

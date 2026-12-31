@@ -19,12 +19,12 @@
   "validate_export": {
     "check": "validate_export",
     "pass": true,
-    "glb_bytes": 22384580,
+    "glb_bytes": 22379828,
     "mesh_count": 10,
     "armature_count": 0,
     "action_count": 1,
     "actions": [
-      "P9_Rain_Streaks_CardAction"
+      "P9_Rain_Streaks_CardAction_P9_Rain_Streaks_Card"
     ],
     "image_count": 18,
     "issues": []

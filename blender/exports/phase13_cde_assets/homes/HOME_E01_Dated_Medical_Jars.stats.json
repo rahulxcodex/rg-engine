@@ -3,27 +3,27 @@
   "category": "homes",
   "path": "blender/exports/phase13_cde_assets/homes/HOME_E01_Dated_Medical_Jars.glb",
   "dims_xyz_m": [
-    7.6,
-    6.29,
-    4.216
+    7.64,
+    6.173,
+    3.746
   ],
   "bounds_min": [
-    -3.8,
-    -3.145,
+    -3.82,
+    -3.087,
     0.0
   ],
   "bounds_max": [
-    3.8,
-    3.145,
-    4.216
+    3.82,
+    3.087,
+    3.746
   ],
   "file_path": "blender/exports/phase13_cde_assets/homes/HOME_E01_Dated_Medical_Jars.glb",
-  "size_bytes": 7110324,
-  "size_mb": 6.78,
+  "size_bytes": 7118672,
+  "size_mb": 6.79,
   "glb_magic": "glTF",
   "gltf_version": 2,
-  "total_tris": 988,
-  "total_verts": 1860,
+  "total_tris": 1100,
+  "total_verts": 2100,
   "mesh_count": 1,
   "node_count": 1,
   "node_names": [

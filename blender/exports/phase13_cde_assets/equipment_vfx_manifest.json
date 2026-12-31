@@ -20,8 +20,8 @@
         0.311
       ],
       "file_path": "blender/exports/phase13_cde_assets/equipment/IC32_Descent_Kit.glb",
-      "size_bytes": 5676400,
-      "size_mb": 5.41,
+      "size_bytes": 4542232,
+      "size_mb": 4.33,
       "glb_magic": "glTF",
       "gltf_version": 2,
       "total_tris": 1520,
@@ -37,8 +37,8 @@
         "P13_RopeOrange",
         "P7_Rust_Iron"
       ],
-      "embedded_image_count": 9,
-      "texture_count": 9,
+      "embedded_image_count": 3,
+      "texture_count": 3,
       "has_uv": true,
       "has_normals": true,
       "non_manifold_edges": 0,
@@ -51,27 +51,27 @@
       "category": "equipment",
       "path": "blender/exports/phase13_cde_assets/equipment/IC36_Door_Brace.glb",
       "dims_xyz_m": [
-        0.912,
-        0.12,
-        0.936
+        0.877,
+        0.13,
+        0.962
       ],
       "bounds_min": [
-        -0.412,
+        -0.432,
         -0.06,
         0.0
       ],
       "bounds_max": [
-        0.5,
-        0.06,
-        0.936
+        0.445,
+        0.07,
+        0.962
       ],
       "file_path": "blender/exports/phase13_cde_assets/equipment/IC36_Door_Brace.glb",
-      "size_bytes": 4447412,
-      "size_mb": 4.24,
+      "size_bytes": 4459028,
+      "size_mb": 4.25,
       "glb_magic": "glTF",
       "gltf_version": 2,
-      "total_tris": 208,
-      "total_verts": 384,
+      "total_tris": 348,
+      "total_verts": 720,
       "mesh_count": 1,
       "node_count": 1,
       "node_names": [
@@ -158,8 +158,8 @@
         0.047
       ],
       "file_path": "blender/exports/phase13_cde_assets/equipment/IC51_Climber_Gloves.glb",
-      "size_bytes": 2420020,
-      "size_mb": 2.31,
+      "size_bytes": 1892080,
+      "size_mb": 1.8,
       "glb_magic": "glTF",
       "gltf_version": 2,
       "total_tris": 544,
@@ -174,8 +174,8 @@
         "P13_CanvasSlate",
         "P7_Wood_Dark_Stair"
       ],
-      "embedded_image_count": 6,
-      "texture_count": 6,
+      "embedded_image_count": 3,
+      "texture_count": 3,
       "has_uv": true,
       "has_normals": true,
       "non_manifold_edges": 0,
@@ -238,7 +238,7 @@
       "path": "blender/exports/phase13_cde_assets/vfx_textures/VFX_Lake_Shore_Ripples_4x4.png",
       "resolution": "1024x1024",
       "grid": "4x4",
-      "size_kb": 595.94,
+      "size_kb": 598.72,
       "border_max_alpha": 0
     },
     {
@@ -247,7 +247,7 @@
       "path": "blender/exports/phase13_cde_assets/vfx_textures/VFX_Dam_Spillway_Mist_4x4.png",
       "resolution": "1024x1024",
       "grid": "4x4",
-      "size_kb": 414.39,
+      "size_kb": 399.44,
       "border_max_alpha": 0
     },
     {
@@ -265,7 +265,7 @@
       "path": "blender/exports/phase13_cde_assets/vfx_textures/VFX_Chalk_Dust_Cloud_4x4.png",
       "resolution": "1024x1024",
       "grid": "4x4",
-      "size_kb": 398.6,
+      "size_kb": 423.45,
       "border_max_alpha": 0
     },
     {

@@ -3,27 +3,27 @@
   "category": "homes",
   "path": "blender/exports/phase13_cde_assets/homes/HOME_C05_Split_Paddle.glb",
   "dims_xyz_m": [
-    7.65,
-    8.015,
-    5.291
+    7.64,
+    7.936,
+    4.837
   ],
   "bounds_min": [
-    -3.825,
-    -3.265,
+    -3.82,
+    -3.186,
     0.0
   ],
   "bounds_max": [
-    3.825,
+    3.82,
     4.75,
-    5.291
+    4.837
   ],
   "file_path": "blender/exports/phase13_cde_assets/homes/HOME_C05_Split_Paddle.glb",
-  "size_bytes": 11539968,
+  "size_bytes": 11544988,
   "size_mb": 11.01,
   "glb_magic": "glTF",
   "gltf_version": 2,
-  "total_tris": 1916,
-  "total_verts": 3668,
+  "total_tris": 1984,
+  "total_verts": 3812,
   "mesh_count": 1,
   "node_count": 1,
   "node_names": [

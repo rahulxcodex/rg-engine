@@ -215,7 +215,7 @@
     "dims_xyz_m": [
       9.86,
       7.741,
-      3.829
+      3.726
     ],
     "bounds_min": [
       -4.93,
@@ -225,7 +225,7 @@
     "bounds_max": [
       4.93,
       4.011,
-      3.829
+      3.726
     ],
     "file_path": "blender/exports/phase13_cde_assets/district_c/BLDG_C5_Lost_luggage.glb",
     "size_bytes": 11369836,
@@ -417,27 +417,27 @@
     "category": "homes",
     "path": "blender/exports/phase13_cde_assets/homes/HOME_C01_Stair_Flood_Towels.glb",
     "dims_xyz_m": [
-      7.65,
-      8.015,
-      5.291
+      7.64,
+      7.975,
+      5.111
     ],
     "bounds_min": [
-      -3.825,
-      -3.265,
+      -3.82,
+      -3.225,
       0.0
     ],
     "bounds_max": [
-      3.825,
+      3.82,
       4.75,
-      5.291
+      5.111
     ],
     "file_path": "blender/exports/phase13_cde_assets/homes/HOME_C01_Stair_Flood_Towels.glb",
-    "size_bytes": 10990940,
+    "size_bytes": 10994280,
     "size_mb": 10.48,
     "glb_magic": "glTF",
     "gltf_version": 2,
-    "total_tris": 2688,
-    "total_verts": 5340,
+    "total_tris": 2732,
+    "total_verts": 5436,
     "mesh_count": 1,
     "node_count": 1,
     "node_names": [
@@ -466,27 +466,27 @@
     "category": "homes",
     "path": "blender/exports/phase13_cde_assets/homes/HOME_C02_Boat_Painter.glb",
     "dims_xyz_m": [
-      7.65,
-      8.015,
-      5.291
+      7.64,
+      7.975,
+      5.111
     ],
     "bounds_min": [
-      -3.825,
-      -3.265,
+      -3.82,
+      -3.225,
       0.0
     ],
     "bounds_max": [
-      3.825,
+      3.82,
       4.75,
-      5.291
+      5.111
     ],
     "file_path": "blender/exports/phase13_cde_assets/homes/HOME_C02_Boat_Painter.glb",
-    "size_bytes": 11499456,
+    "size_bytes": 11502796,
     "size_mb": 10.97,
     "glb_magic": "glTF",
     "gltf_version": 2,
-    "total_tris": 1792,
-    "total_verts": 3444,
+    "total_tris": 1836,
+    "total_verts": 3540,
     "mesh_count": 1,
     "node_count": 1,
     "node_names": [
@@ -518,27 +518,27 @@
     "category": "homes",
     "path": "blender/exports/phase13_cde_assets/homes/HOME_C03_Drying_Prints.glb",
     "dims_xyz_m": [
-      7.65,
-      8.015,
-      5.291
+      7.64,
+      7.975,
+      5.111
     ],
     "bounds_min": [
-      -3.825,
-      -3.265,
+      -3.82,
+      -3.225,
       0.0
     ],
     "bounds_max": [
-      3.825,
+      3.82,
       4.75,
-      5.291
+      5.111
     ],
     "file_path": "blender/exports/phase13_cde_assets/homes/HOME_C03_Drying_Prints.glb",
-    "size_bytes": 11551572,
+    "size_bytes": 11554912,
     "size_mb": 11.02,
     "glb_magic": "glTF",
     "gltf_version": 2,
-    "total_tris": 1868,
-    "total_verts": 3556,
+    "total_tris": 1912,
+    "total_verts": 3652,
     "mesh_count": 1,
     "node_count": 1,
     "node_names": [
@@ -569,27 +569,27 @@
     "category": "homes",
     "path": "blender/exports/phase13_cde_assets/homes/HOME_C04_Tea_Chest_Step.glb",
     "dims_xyz_m": [
-      7.65,
-      8.015,
-      5.291
+      7.64,
+      7.975,
+      5.111
     ],
     "bounds_min": [
-      -3.825,
-      -3.265,
+      -3.82,
+      -3.225,
       0.0
     ],
     "bounds_max": [
-      3.825,
+      3.82,
       4.75,
-      5.291
+      5.111
     ],
     "file_path": "blender/exports/phase13_cde_assets/homes/HOME_C04_Tea_Chest_Step.glb",
-    "size_bytes": 11123076,
+    "size_bytes": 11126416,
     "size_mb": 10.61,
     "glb_magic": "glTF",
     "gltf_version": 2,
-    "total_tris": 1792,
-    "total_verts": 3444,
+    "total_tris": 1836,
+    "total_verts": 3540,
     "mesh_count": 1,
     "node_count": 1,
     "node_names": [
@@ -619,27 +619,27 @@
     "category": "homes",
     "path": "blender/exports/phase13_cde_assets/homes/HOME_C05_Split_Paddle.glb",
     "dims_xyz_m": [
-      7.65,
-      8.015,
-      5.291
+      7.64,
+      7.975,
+      5.111
     ],
     "bounds_min": [
-      -3.825,
-      -3.265,
+      -3.82,
+      -3.225,
       0.0
     ],
     "bounds_max": [
-      3.825,
+      3.82,
       4.75,
-      5.291
+      5.111
     ],
     "file_path": "blender/exports/phase13_cde_assets/homes/HOME_C05_Split_Paddle.glb",
-    "size_bytes": 11539968,
+    "size_bytes": 11543308,
     "size_mb": 11.01,
     "glb_magic": "glTF",
     "gltf_version": 2,
-    "total_tris": 1916,
-    "total_verts": 3668,
+    "total_tris": 1960,
+    "total_verts": 3764,
     "mesh_count": 1,
     "node_count": 1,
     "node_names": [
@@ -669,27 +669,27 @@
     "category": "homes",
     "path": "blender/exports/phase13_cde_assets/homes/HOME_C06_Tilted_Bath_Plug.glb",
     "dims_xyz_m": [
-      7.65,
-      8.015,
-      5.291
+      7.64,
+      7.975,
+      5.111
     ],
     "bounds_min": [
-      -3.825,
-      -3.265,
+      -3.82,
+      -3.225,
       0.0
     ],
     "bounds_max": [
-      3.825,
+      3.82,
       4.75,
-      5.291
+      5.111
     ],
     "file_path": "blender/exports/phase13_cde_assets/homes/HOME_C06_Tilted_Bath_Plug.glb",
-    "size_bytes": 11278288,
+    "size_bytes": 11281628,
     "size_mb": 10.76,
     "glb_magic": "glTF",
     "gltf_version": 2,
-    "total_tris": 1900,
-    "total_verts": 3604,
+    "total_tris": 1944,
+    "total_verts": 3700,
     "mesh_count": 1,
     "node_count": 1,
     "node_names": [

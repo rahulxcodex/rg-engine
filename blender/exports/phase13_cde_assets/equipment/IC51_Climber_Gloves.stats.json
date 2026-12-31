@@ -18,8 +18,8 @@
     0.047
   ],
   "file_path": "blender/exports/phase13_cde_assets/equipment/IC51_Climber_Gloves.glb",
-  "size_bytes": 2420020,
-  "size_mb": 2.31,
+  "size_bytes": 1892080,
+  "size_mb": 1.8,
   "glb_magic": "glTF",
   "gltf_version": 2,
   "total_tris": 544,
@@ -34,8 +34,8 @@
     "P13_CanvasSlate",
     "P7_Wood_Dark_Stair"
   ],
-  "embedded_image_count": 6,
-  "texture_count": 6,
+  "embedded_image_count": 3,
+  "texture_count": 3,
   "has_uv": true,
   "has_normals": true,
   "non_manifold_edges": 0,

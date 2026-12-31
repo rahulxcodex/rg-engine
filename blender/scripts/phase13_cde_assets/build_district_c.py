@@ -17,6 +17,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from blender.scripts.phase13_cde_assets.cde_common import (  # noqa: E402
     add_bm_obj,
+    add_shed_roof_sealed,
     bm_box,
     bm_card_with_uv,
     bm_catenary,
@@ -371,11 +372,20 @@ def build_home_c(home_id: str, p, variant: int) -> dict:
         bm_box(bm, (wx + (0.04 if wx > 0 else -0.04), 0.0, 2.85), (0.04, 1.12, 0.96), mat_idx=10)
         for sy in (-0.78, 0.78):
             bm_box(bm, (wx + (0.05 if wx > 0 else -0.05), sy, 2.85), (0.05, 0.36, 1.08), bevel=0.008, mat_idx=4)
-    # Raised sloped corrugated roof clear of all walls + fascia eaves & ridge cap
-    bm_corrugated_roof(bm, (0, 0, 4.72), 7.6, 6.4, pitch_y=0.14, ribs=18, mat_idx=3)
-    bm_box(bm, (0, 3.22, 4.24), (7.6, 0.09, 0.22), bevel=0.008, mat_idx=2)
-    bm_box(bm, (0, -3.22, 4.24), (7.6, 0.09, 0.22), bevel=0.008, mat_idx=2)
-    bm_box(bm, (0, 0, 4.98), (7.65, 0.24, 0.14), bevel=0.01, mat_idx=4)
+    add_shed_roof_sealed(
+        bm,
+        roof_z=4.44,
+        pitch=0.11,
+        width_x=7.6,
+        depth_y=6.4,
+        wall_half_x=3.05,
+        wall_half_y=2.45,
+        wall_top_z=4.02,
+        wall_thick=0.24,
+        mat_roof=3,
+        mat_fascia=2,
+        mat_wall=1,
+    )
     bm_box(bm, (0, 3.65, 1.35), (1.8, 2.2, 0.16), bevel=0.015, mat_idx=2)
     bm_railing(bm, (-0.85, 2.6, 1.43), (-0.85, 4.7, 1.43), height=0.92, posts=3, mat_idx=2)
     bm_railing(bm, (0.85, 2.6, 1.43), (0.85, 4.7, 1.43), height=0.92, posts=3, mat_idx=2)

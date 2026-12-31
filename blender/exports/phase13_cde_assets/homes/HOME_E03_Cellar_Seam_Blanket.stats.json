@@ -3,27 +3,27 @@
   "category": "homes",
   "path": "blender/exports/phase13_cde_assets/homes/HOME_E03_Cellar_Seam_Blanket.glb",
   "dims_xyz_m": [
-    7.6,
-    6.29,
-    4.254
+    7.64,
+    6.173,
+    3.784
   ],
   "bounds_min": [
-    -3.8,
-    -3.145,
+    -3.82,
+    -3.087,
     0.0
   ],
   "bounds_max": [
-    3.8,
-    3.145,
-    4.254
+    3.82,
+    3.087,
+    3.784
   ],
   "file_path": "blender/exports/phase13_cde_assets/homes/HOME_E03_Cellar_Seam_Blanket.glb",
-  "size_bytes": 7206972,
-  "size_mb": 6.87,
+  "size_bytes": 7215320,
+  "size_mb": 6.88,
   "glb_magic": "glTF",
   "gltf_version": 2,
-  "total_tris": 936,
-  "total_verts": 1820,
+  "total_tris": 1048,
+  "total_verts": 2060,
   "mesh_count": 1,
   "node_count": 1,
   "node_names": [

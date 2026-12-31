@@ -4,8 +4,8 @@
   "path": "blender/exports/phase13_cde_assets/district_e/BLDG_E5_Lime_weighbridge.glb",
   "dims_xyz_m": [
     9.86,
-    6.68,
-    3.829
+    6.672,
+    3.726
   ],
   "bounds_min": [
     -4.93,
@@ -14,8 +14,8 @@
   ],
   "bounds_max": [
     4.93,
-    2.95,
-    3.829
+    2.942,
+    3.726
   ],
   "file_path": "blender/exports/phase13_cde_assets/district_e/BLDG_E5_Lime_weighbridge.glb",
   "size_bytes": 7027008,

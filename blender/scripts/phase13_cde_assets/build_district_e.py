@@ -18,6 +18,7 @@ if str(REPO_ROOT) not in sys.path:
 from blender.scripts.phase13_cde_assets.cde_common import (  # noqa: E402
     _pick_mat,
     add_bm_obj,
+    add_shed_roof_sealed,
     bm_box,
     bm_card_with_uv,
     bm_catenary,
@@ -183,13 +184,37 @@ def build_e_s15_white_dog(p) -> dict:
     clear_scene()
     m = _mats(p)
     bm = bmesh.new()
-    # Staggered clawed vs square chalk print trails
+    # Staggered clawed vs square chalk print trails leading toward the dog
     for i in range(6):
-        bm_box(bm, (-2.6 + i * 0.9, -0.45 + (i % 2) * 0.22, 0.04), (0.28, 0.22, 0.04), bevel=0.008, mat_idx=0)
-        bm_box(bm, (-2.4 + i * 0.9, 0.65 - (i % 2) * 0.18, 0.04), (0.26, 0.26, 0.04), bevel=0.004, mat_idx=0)
-    # Detachable flat-settling rescue harness + split kennel trail
-    bm_torus(bm, (0.0, 0.0, 0.14), 0.36, 0.045, major_seg=18, minor_seg=8, mat_idx=8)
-    bm_box(bm, (0.0, 0.0, 0.10), (0.58, 0.22, 0.05), bevel=0.008, mat_idx=6)
+        bm_box(bm, (-2.6 + i * 0.9, -0.58 + (i % 2) * 0.18, 0.02), (0.24, 0.18, 0.04), bevel=0.008, mat_idx=0)
+        bm_box(bm, (-2.4 + i * 0.9, 0.68 - (i % 2) * 0.16, 0.02), (0.22, 0.22, 0.04), bevel=0.004, mat_idx=0)
+    # Grounded white rescue dog mesh (chalk-dusted coat, mat_idx=0) wearing orange rescue harness (mat_idx=8)
+    # Torso & broad ribcage
+    bm_cyl(bm, (-0.05, 0.0, 0.44), 0.145, 0.165, 0.56, segments=14, rot=(0, math.pi * 0.5, 0), mat_idx=0)
+    bm_box(bm, (0.24, 0.0, 0.45), (0.20, 0.28, 0.28), bevel=0.075, mat_idx=0)   # chest
+    bm_box(bm, (-0.30, 0.0, 0.43), (0.18, 0.24, 0.24), bevel=0.07, mat_idx=0)   # hindquarters
+    # Neck, head, muzzle, nose, ears, eyes
+    bm_cyl(bm, (0.36, 0.0, 0.58), 0.088, 0.115, 0.24, segments=12, rot=(0, 0.55, 0), mat_idx=0)
+    bm_box(bm, (0.48, 0.0, 0.68), (0.20, 0.17, 0.16), bevel=0.055, mat_idx=0)   # skull
+    bm_box(bm, (0.62, 0.0, 0.64), (0.16, 0.095, 0.085), bevel=0.028, mat_idx=0) # snout
+    bm_box(bm, (0.70, 0.0, 0.655), (0.04, 0.055, 0.042), bevel=0.014, mat_idx=3) # dark nose
+    for sy in (-1, 1):
+        # Alert folded ears
+        bm_box(bm, (0.44, sy * 0.095, 0.77), (0.07, 0.04, 0.12), rot=(sy * 0.22, -0.2, 0), bevel=0.012, mat_idx=0)
+        # Eyes
+        bm_box(bm, (0.56, sy * 0.055, 0.705), (0.026, 0.024, 0.024), bevel=0.008, mat_idx=3)
+    # 4 legs + paws strictly grounded at z = 0.0
+    for lx, ly in ((0.24, -0.105), (0.24, 0.105), (-0.28, -0.105), (-0.28, 0.105)):
+        bm_cyl(bm, (lx, ly, 0.22), 0.042, 0.055, 0.42, segments=10, mat_idx=0)
+        bm_box(bm, (lx + 0.035, ly, 0.032), (0.11, 0.072, 0.064), bevel=0.02, mat_idx=0)
+    # Curved raised tail
+    bm_strut(bm, (-0.37, 0.0, 0.48), (-0.54, 0.0, 0.62), r=0.034, mat_idx=0)
+    bm_strut(bm, (-0.54, 0.0, 0.62), (-0.61, 0.0, 0.75), r=0.024, mat_idx=0)
+    # Fitted rescue harness straps wrapping torso + blue dog bowl beside dog
+    bm_torus(bm, (0.12, 0.0, 0.44), 0.168, 0.024, major_seg=20, minor_seg=8, rot=(0, math.pi * 0.5, 0), mat_idx=8)
+    bm_torus(bm, (-0.06, 0.0, 0.44), 0.162, 0.022, major_seg=20, minor_seg=8, rot=(0, math.pi * 0.5, 0), mat_idx=8)
+    bm_box(bm, (0.03, 0.0, 0.61), (0.22, 0.12, 0.032), bevel=0.008, mat_idx=8)   # dorsal harness handle pad
+    bm_cyl(bm, (0.65, -0.34, 0.045), 0.11, 0.13, 0.09, segments=16, mat_idx=6)  # blue water bowl
     obj = add_bm_obj("PROP_E_S15_White_Dog", bm, m)
     return export_cde_package("PROP_E_S15_White_Dog", "district_e", [obj])
 
@@ -299,9 +324,20 @@ def build_home_e(home_id: str, p, variant: int) -> dict:
     for wx in (-3.16, 3.16):
         bm_box(bm, (wx, 0.0, 1.78), (0.10, 1.25, 1.02), bevel=0.01, mat_idx=2)
         bm_box(bm, (wx + (0.04 if wx > 0 else -0.04), 0.0, 1.78), (0.04, 1.04, 0.84), mat_idx=10)
-    bm_corrugated_roof(bm, (0, 0, 3.72), 7.6, 6.2, pitch_y=0.12, ribs=18, mat_idx=3)
-    bm_box(bm, (0, 3.10, 3.32), (7.6, 0.09, 0.22), bevel=0.008, mat_idx=2)
-    bm_box(bm, (0, -3.10, 3.32), (7.6, 0.09, 0.22), bevel=0.008, mat_idx=2)
+    add_shed_roof_sealed(
+        bm,
+        roof_z=3.36,
+        pitch=0.11,
+        width_x=7.6,
+        depth_y=6.2,
+        wall_half_x=3.0,
+        wall_half_y=2.2,
+        wall_top_z=2.94,
+        wall_thick=0.28,
+        mat_roof=3,
+        mat_fascia=2,
+        mat_wall=0,
+    )
     if variant == 1:  # E01 dated medical jars & cracked jar trauma pad
         bm_box(bm, (0, -1.4, 1.1), (2.2, 0.55, 0.08), mat_idx=2)
         for jx in (-0.7, -0.2, 0.3, 0.75):

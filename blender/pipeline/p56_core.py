@@ -46,9 +46,9 @@ def clear_scene() -> None:
     scene.render.fps = 30
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
-    scene.cycles.use_denoising = True
+    scene.cycles.use_denoising = "OPENIMAGEDENOISE" in [i.identifier for i in scene.cycles.bl_rna.properties["denoiser"].enum_items]
     try:
-        scene.cycles.denoiser = "OPENIMAGEDENOISE"
+        if scene.cycles.use_denoising: scene.cycles.denoiser = "OPENIMAGEDENOISE"
     except Exception:
         pass
     scene.render.threads_mode = "AUTO"

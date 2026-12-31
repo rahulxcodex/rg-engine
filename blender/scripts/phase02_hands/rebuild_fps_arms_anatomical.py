@@ -565,14 +565,30 @@ def build_variant(var: str) -> None:
                 lp[uv].uv = (lp.vert.co.x * 7.5 + 0.5, lp.vert.co.z * 7.5)
         bm.to_mesh(garment_src.data)
         bm.free()
+        # Bisect cleanly at both wrist cuff planes so the sleeve->cuff transition is razor-straight (no sawtooth tearing!)
+        cuff_cut = max_x * 0.855
+        bm = bmesh.new()
+        bm.from_mesh(garment_src.data)
+        for sign in (-1.0, 1.0):
+            geom = list(bm.verts) + list(bm.edges) + list(bm.faces)
+            bmesh.ops.bisect_plane(
+                bm,
+                geom=geom,
+                dist=0.0001,
+                plane_co=Vector((sign * cuff_cut, 0.0, 0.0)),
+                plane_no=Vector((sign, 0.0, 0.0)),
+                use_snap_center=False,
+                clear_inner=False,
+                clear_outer=False,
+            )
+        bm.to_mesh(garment_src.data)
+        bm.free()
         garment_src.data.materials.clear()
         garment_src.data.materials.append(m_sleeve)
         garment_src.data.materials.append(m_cuff)
-        # Assign cuff band cleanly to the outer ~12% wrist rim of each sleeve!
-        cuff_cut = max_x * 0.86
         for p in garment_src.data.polygons:
             cx = sum(abs(garment_src.data.vertices[vi].co.x) for vi in p.vertices) / len(p.vertices)
-            p.material_index = 1 if cx >= cuff_cut else 0
+            p.material_index = 1 if cx >= cuff_cut - 1e-4 else 0
             p.use_smooth = True
         clamp_max_influences(garment_src, 4)
         parts.append(garment_src)
@@ -699,10 +715,11 @@ def build_variant(var: str) -> None:
 
     # True FPS eye point right between shoulders looking forward toward hands!
     fp_eye = sh_mid + Vector((0.0, 0.22, 0.16))
+    focus = sh_mid.lerp(hands_mid, 0.58)
     render_view(scene, out_dir / "first_person.png", cam_loc=tuple(fp_eye), target=tuple(hands_mid + Vector((0.0, 0.0, 0.02))), lens=24.0, width=960, height=540, samples=24)
-    render_view(scene, out_dir / "three_quarter.png", cam_loc=(ctr.x + 0.62, ctr.y - 0.52, ctr.z + 0.26), target=tuple(ctr), lens=38.0, width=960, height=540, samples=24)
-    render_view(scene, out_dir / "closeup_hands.png", cam_loc=(hand_l_pos.x - 0.14, hand_l_pos.y - 0.24, hand_l_pos.z + 0.16), target=tuple(hand_l_pos), lens=50.0, width=960, height=540, samples=32)
-    render_view(scene, out_dir / "side.png", cam_loc=(ctr.x + 0.80, ctr.y, ctr.z + 0.08), target=tuple(ctr), lens=40.0, width=960, height=540, samples=24)
+    render_view(scene, out_dir / "three_quarter.png", cam_loc=(focus.x + 0.68, focus.y - 0.58, focus.z + 0.28), target=tuple(focus), lens=34.0, width=960, height=540, samples=24)
+    render_view(scene, out_dir / "closeup_hands.png", cam_loc=(hand_l_pos.x - 0.16, hand_l_pos.y - 0.26, hand_l_pos.z + 0.16), target=tuple(hand_l_pos), lens=48.0, width=960, height=540, samples=32)
+    render_view(scene, out_dir / "side.png", cam_loc=(focus.x + 0.88, focus.y - 0.05, focus.z + 0.08), target=tuple(focus), lens=34.0, width=960, height=540, samples=24)
 
     make_contact_sheet(
         [

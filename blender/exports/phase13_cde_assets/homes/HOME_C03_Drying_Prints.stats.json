@@ -3,27 +3,27 @@
   "category": "homes",
   "path": "blender/exports/phase13_cde_assets/homes/HOME_C03_Drying_Prints.glb",
   "dims_xyz_m": [
-    7.65,
-    8.015,
-    5.291
+    7.64,
+    7.936,
+    4.837
   ],
   "bounds_min": [
-    -3.825,
-    -3.265,
+    -3.82,
+    -3.186,
     0.0
   ],
   "bounds_max": [
-    3.825,
+    3.82,
     4.75,
-    5.291
+    4.837
   ],
   "file_path": "blender/exports/phase13_cde_assets/homes/HOME_C03_Drying_Prints.glb",
-  "size_bytes": 11551572,
+  "size_bytes": 11556592,
   "size_mb": 11.02,
   "glb_magic": "glTF",
   "gltf_version": 2,
-  "total_tris": 1868,
-  "total_verts": 3556,
+  "total_tris": 1936,
+  "total_verts": 3700,
   "mesh_count": 1,
   "node_count": 1,
   "node_names": [
