@@ -68,6 +68,7 @@ export function animate(c, w, dt) {
   const moved = Math.hypot(w.x - (c.x ?? w.x), w.z - (c.z ?? w.z));
   c.x = w.x;
   c.z = w.z;
+  if (c.spineRest) c.spineRest.bone.quaternion.copy(c.spineRest.rotation);
   if (w.pose === 'Walk' && c.action) {
     c.action.timeScale = Math.min(2.5, moved / Math.max(0.001, dt) / 1.34);
   }
@@ -82,7 +83,10 @@ export function animate(c, w, dt) {
         c.plant = { bone, anchor: bone.getWorldPosition(new T.Vector3()) };
       c.plant.rest = rest;
       const local = bone.parent.worldToLocal(c.plant.anchor.clone());
-      bone.position.copy(local);
+      // A fast pivot or missed frame must not stretch the ankle off the shin.
+      const delta=local.sub(rest);
+      const maxOffset=.115 / Math.max(.001,bone.parent.getWorldScale(new T.Vector3()).x);
+      bone.position.add(delta.clampLength(0,maxOffset));
     }
   } else c.plant = null;
   for (const limb of ['arm', 'leg']) {
@@ -103,9 +107,14 @@ export function animate(c, w, dt) {
     const spine = c.m.getObjectByName('spine_02');
     const turn = w.yaw - (c.yaw ?? w.yaw);
     c.yaw = w.yaw;
+    c.spineRest=null;
     if (spine && c.action && w.pose === 'Walk') {
-      c.lean = (c.lean ?? 0) * 0.8 + 0.2 * T.MathUtils.clamp(Math.sin(turn), -0.28, 0.28);
-      spine.rotation.z = c.lean + (w.leg ? 0.18 * Math.sin(c.action.time * 6) : 0);
+      c.spineRest={bone:spine,rotation:spine.quaternion.clone()};
+      const bank=T.MathUtils.clamp(Math.sin(turn)/Math.max(dt,1/60)*.045,-.24,.24);
+      c.lean=T.MathUtils.damp(c.lean ?? 0,bank,9,dt);
+      const phase=c.action.time/c.action.getClip().duration*Math.PI*2;
+      spine.rotateZ(c.lean+(w.leg ? .18 : .055)*Math.sin(phase));
+      spine.rotateX(.065+.035*Math.cos(phase*2));
     }
     return;
   }

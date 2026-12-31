@@ -1,3 +1,6 @@
+import { groundShade } from './groves.js';
+import { bodyMotion } from './body-motion.js';
+import { collisionEffects, treatmentProp } from './field-feedback.js';
 import { handlingPose, resonance, weaponMotion } from './field-motion.js';
 import { finishAsset } from './valley-finishes.js';
 import { resolveWeaponProfile } from './weapon-profiles.js';
@@ -270,7 +273,9 @@ function terrain(scene, world, textures, low, options = {}) {
     [1.85, 1.65, 0.9], // LOD 1 (mid, 4 m)
     [1.05, 1.25, 1.95], // LOD 2 (far, 8 m)
   ];
+  let shadeAt;
   function tile(x, z, lodLevel = 1) {
+    shadeAt ??= groundShade(world);
     // Adaptive near sampling from source elevation (64 segs = 2.5 m near, 40 = 4 m mid, 20 = 8 m far).
     const segs = 160 / terrainSpacing(x, z, [2.5, 4, 8][lodLevel]);
     const geo = new T.PlaneGeometry(160, 160, segs, segs);
@@ -317,7 +322,9 @@ function terrain(scene, world, textures, low, options = {}) {
       r *= 1 - wetMix * 0.55;
       g *= 1 - wetMix * 0.5;
       b *= 1 - wetMix * 0.4;
-      colors.push(r, g, b);
+      const shade=shadeAt(east,north);
+      const meadow=(1-rockMix)*(.5+.5*Math.sin(east*.09+Math.cos(north*.2))*Math.cos(north*.115));
+      colors.push(r*shade*(1-.32*meadow),g*shade*(1+.52*meadow),b*shade*(1+.18*meadow));
     }
     // Enforce explicit diagonal matching valley.js (SW, SE, NW / NE, NW, SE).
     const idx = [];
@@ -673,6 +680,8 @@ export async function renderer(canvas, world) {
   // The master stages the rig in a lineup, 3.3 metres left of its gameplay origin.
   art.walker.getObjectByName('INF01_Walker_Rig').position.x = 0;
   const weaponScene = new T.Scene();
+  const collision=collisionEffects(scene);
+  const treatment=treatmentProp(weaponScene,art['medkit-v1']);
   const inspection = inspectFitting(load, weaponScene);
   let gun = art.rifle;
   const support = supportArm(art.FPSArms_V1_OliveField);
@@ -850,7 +859,7 @@ export async function renderer(canvas, world) {
     streamDistrict(p);
     updateDoors(p,elapsedTicks);
     updateUtilities(encounter,p.local?.utility);
-    treeBatches.update(p);
+    treeBatches.update(p,seconds);
     cars.forEach((car, i) => {
       const v = parked[i];
       car.visible = Math.hypot(p.x - v.x, p.z - v.z) < (low ? 65 : 240);
@@ -870,16 +879,19 @@ export async function renderer(canvas, world) {
       camera.fov = targetFov;
       camera.updateProjectionMatrix();
     }
+    const body=bodyMotion(p.local,viewTick);
+    collision(p.local?.blast,viewTick);
     const camOff =
       back === 0
-        ? sampleCameraOffsets(viewTick, p.speed ?? 0, p.landingImpulse ?? 0, camCfg)
+        ? sampleCameraOffsets(viewTick, p.speed ?? 0, 0, camCfg)
         : { yM: 0, rollRad: 0, pitchRad: 0 };
     camera.position.set(
       p.x - back * Math.sin(p.yaw),
-      height + (back ? 2.4 : camOff.yM),
+      height + (noBob ? 0 : body.y) + (back ? 2.4 : camOff.yM),
       -p.z + back * Math.cos(p.yaw),
     );
-    camera.rotation.set(back ? -0.32 : p.pitch + camOff.pitchRad, -p.yaw, back ? 0 : camOff.rollRad, 'YXZ');
+    camera.rotation.set((back ? -0.32 : p.pitch + camOff.pitchRad) + (noBob ? 0 : body.pitch),
+      -p.yaw, camOff.rollRad + (noBob ? 0 : body.roll), 'YXZ');
     const castKick = updateResonance(p.local,encounter,camera);
     const weather = sky.update(seconds, actors);
     key.intensity = 1.15 + 1.1 * weather.day;
@@ -897,6 +909,7 @@ export async function renderer(canvas, world) {
     const worldCalls = drawWorld.worldCalls ?? 0;
     const worldTriangles = drawWorld.worldTriangles ?? 0;
     const showing = inspection(opening && encounter ? null : p.local?.inspection, viewTick);
+    treatment(p.local?.item?.id,ready && !showing ? body.use : 0,viewTick);
     gun.visible = support.visible = !showing;
     grip.visible = false;
     let weaponCalls = 0;
@@ -932,15 +945,21 @@ export async function renderer(canvas, world) {
       const longStock = ['IC13','IC63','IC64'].includes(heldId);
       gun.position.set(
         blendAds(compact ? 0.145 : 0.204, 0.0, adsWeight) + sway*.012 + move.yaw*.32 + pose.x,
-        blendAds(compact ? -0.155 : -0.21, compact ? -0.065 : -0.145, adsWeight) + pose.y - .075*castKick - stride*Math.cos(cycle*2)*0.007 + Math.sin(encounter.ticks * 0.04) * 0.003 * (1 - adsWeight),
+        blendAds(compact ? -0.155 : -0.21, compact ? -0.065 : -0.145, adsWeight) + pose.y - body.lower - .075*castKick - stride*Math.cos(cycle*2)*0.007 + Math.sin(encounter.ticks * 0.04) * 0.003 * (1 - adsWeight),
         blendAds(compact ? -0.44 : -0.33, compact ? -0.4 : -0.26, adsWeight) - (longStock ? 0.15 : 0) + move.pull + pose.z,
       );
       gun.rotation.set(
-        0.095 + opticZeroPitch * adsWeight + move.angle + move.pitch + pose.pitch - .14*castKick,
+        0.095 + opticZeroPitch * adsWeight + move.angle + move.pitch + pose.pitch - body.tilt - .14*castKick,
         blendAds(0.18, 0.0, adsWeight) + recoilRig.weaponYawRad * (1-.6*adsWeight) + move.yaw + pose.yaw,
         pose.roll - move.yaw*.65 - move.angle*.14 - sway*0.022 - .28*castKick,
       );
       seatArm(support, gun, encounter.reload, encounter.reloadDuration, castKick, pose);
+      const extend=Math.max(body.reach,body.use);
+      if (extend>0) {
+        support.visible=true;
+        support.position.lerp(new T.Vector3(-.13,-.122,body.use>0 ? -.33 : -.55),extend);
+        support.rotateZ(-.48*extend);
+      }
       grip.visible = compact;
       if (compact) {
         grip.quaternion.copy(gun.quaternion);

@@ -314,7 +314,7 @@ function meadow(world, excluded, mesh, attempts, seed) {
           if (patch < -.85 || excluded(u,v) || world.water?.depth(u,v) > .04) continue;
           dummy.position.set(u,world.ground(u,v),-v);
           dummy.rotation.y = rand()*Math.PI*2;
-          dummy.scale.setScalar(.59+.51*rand()+patch*.16);
+          dummy.scale.setScalar(.76+.64*rand()+patch*.18);
           dummy.updateMatrix();
           color.setHex(0x738742).lerp(straw,rand()*.58).multiplyScalar(.83+.14*patch);
           plants.push([dummy.matrix.clone(), color.clone()]);
@@ -376,7 +376,7 @@ export function attachWorldP02(scene, world, textures, low, seed = 11) {
       transformed *= 1.0-smoothstep(14.,20.,d);`,
     );
   };
-  const attempts = low ? 30 : 116;
+  const attempts = low ? 84 : 172;
   const grassMesh = new T.InstancedMesh(bladeGeo, grassMat, 25*attempts);
   grassMesh.receiveShadow = !low;
   const updateGrass = meadow(world,data.isGrassExcluded,grassMesh,attempts,seed);

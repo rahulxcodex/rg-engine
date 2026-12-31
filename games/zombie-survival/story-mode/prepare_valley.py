@@ -307,6 +307,9 @@ def maybe_compress_ktx2():
     gltf_transform = shutil.which('gltf-transform')
     toktx = shutil.which('toktx')
     if not gltf_transform or not toktx:
+        # An empty manifest explicitly selects GLBs and avoids a startup 404.
+        (out / 'ktx2').mkdir(exist_ok=True)
+        (out / 'ktx2' / 'ktx2_staging_report.json').write_text('[]', encoding='utf8')
         print('KTX2 tools (gltf-transform/toktx) not installed; keeping uncompressed GLB fallback.')
         return
     ktx_out = out / 'ktx2'

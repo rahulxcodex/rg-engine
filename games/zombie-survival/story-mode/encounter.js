@@ -350,7 +350,9 @@ export function tick(s, p, world, solid, step, engine = false) {
     const { visible: sees, damage, target } = advance(w, player, s.walkers, solid);
     if(w.kind==='Sleeper' && !w.awake && !w.windup) continue;
     if (damage && !s.hurt) {
-      s.hp = Math.max(0, s.hp - damage);
+      const absorbed=Math.min(damage,s.armor || 0);
+      if (absorbed) s.armor-=absorbed;
+      s.hp = Math.max(0, s.hp - damage + absorbed);
       s.hurt = 42;
     }
     if (!target && (w.stun || w.windup)) continue;
