@@ -1,5 +1,6 @@
 import { beginUse, advanceUse } from './supplies.js';
 import { crashResponse } from './body-motion.js';
+import { fieldShot } from './field-wildlife.js';
 import { plantGroves } from './groves.js';
 import { recordCast } from './cast-state.js';
 import { notes, loseCase, recoverCase } from './west-road.js';
@@ -587,6 +588,11 @@ export async function openWalk(canvas, data, report, host) {
     return world.neighborhood?.floorAt?.(x, z) ?? world.ground(x, z)+(actor.deck??0);
   };
   function fieldStep() {
+    if (fight.impacts?.length) {
+      fight.impacts=fight.impacts.filter(hit=>fight.ticks-hit.tick<=36);
+      dirty=true;
+    }
+    if (world.herd.some(d=>fight.ticks-(fight.downDeer?.[d.id] ?? d.alert)<62)) dirty=true;
     const impact = stepItems(fight, solid, surfaceAt);
     if (impact) {
       audio.play(impact === 'IC05' ? 'shot' : 'metal');
@@ -622,7 +628,8 @@ export async function openWalk(canvas, data, report, host) {
     if (result.fired) {
       const aim={...p,yaw:p.yaw+result.spread[0],pitch:p.pitch+result.spread[1]};
       fight.rounds=result.rounds+1;
-      message.textContent=combat(fight,aim,'KeyF',solid,false,posture.eyeHeightM+jump.yM,result,surfaceAt) ?? '';
+      message.textContent=combat(fight,aim,'KeyF',solid,false,posture.eyeHeightM+jump.yM,result,surfaceAt,
+        (range,arc)=>fieldShot(world,fight,aim,solid,range,arc)) ?? '';
       audio.play('shot');
     } else if (request===4 && !result.rounds && !result.reload) message.textContent='R · Reload';
     if (result.reload && !prev?.reload) {
@@ -677,6 +684,7 @@ export async function openWalk(canvas, data, report, host) {
       local.hush = 0;
       local.winding = 0;
       fieldState = null;
+      for (const d of world.herd) delete d.alert;
       fight = restoreEncounter(read().travel.opening.encounter);
       p.deck = fight.deck??0;
       world.neighborhood.restorePanels(fight.openPanels);
@@ -1322,7 +1330,7 @@ export async function openWalk(canvas, data, report, host) {
       const moving = forward !== 0 || side !== 0;
       const wantSprint = (held('ShiftLeft') || held('ShiftRight')) && moving && !crouched && !(active() && fight.crawl);
       if (campaign) {
-        stepStamina(stamina, wantSprint, 1.0);
+        stepStamina(stamina, wantSprint, p.stairs && host.ranks()[6]>=1 ? .85 : 1);
       }
       const injury = active() ? computeInjuryFeedback(severityFromHp(fight.hp, 100)) : { speedScale: 1.0 };
       const allowSprint = wantSprint && (!campaign || !stamina.exhausted);
@@ -1477,7 +1485,8 @@ export async function openWalk(canvas, data, report, host) {
             stepJump(jump, held('KeyJ') > 0 && !(active() && fight.crawl), 0);
             if (jump.lastImpactSpeedMps>0) {
               local.landTick=renderTicks;
-              local.impact=jump.lastImpactSpeedMps;
+              const soft=campaign && host.ranks()[6]>=2 && world.water.depth(p.x,p.z)<=0;
+              local.impact=jump.lastImpactSpeedMps*(soft ? .75 : 1);
               audio.play('gravel-0',Math.min(.6,local.impact*.055));
             }
           }
@@ -1532,6 +1541,8 @@ export async function openWalk(canvas, data, report, host) {
           frameMs,
         );
         el('walk-status').hidden = dispatching();
+        const closest=nearest(state.travel.parked);
+        const vehicle=state.vehicles[state.travel.parked.indexOf(closest)];
         el('walk-status').textContent = [
           near.id,
           near.name.replace(/^BLDG_[A-Z]\d+_/, '').replaceAll('_', ' '),
@@ -1543,7 +1554,9 @@ export async function openWalk(canvas, data, report, host) {
           campaign && !driving() && local.useTick!=null && local.item.name+' '+Math.floor((renderTicks-local.useTick)*100/58)+'%',
           campaign && !driving() && fight.weaponName && fight.weaponName + ' · Y Swap',
           campaign && !driving() && selected && 'X · ' + utilities[selected.ic_id] + ' ×' + selected.carried + ' · Z Throw',
-          campaign && !driving() && distance(nearest(state.travel.parked))<=3.5 && 'G · Key / drive',
+          campaign && !driving() && host.ranks()[5]>=1 && distance(closest)<=5 &&
+            vehicle.id+' · Fuel '+vehicle.fuel.toFixed(2)+' · Damage '+vehicle.damage.toFixed(0)+'%',
+          campaign && !driving() && distance(closest)<=3.5 && 'G · Key / drive',
           campaign && !driving() && !active() && (fight.reload?'Reloading':fight.rounds+' / '+(fight.reserve === 4294967295 ? '∞' : fight.reserve)),
           campaign && !driving() && state.fragments.length > 0 && fieldState &&
             'Charge '+fight.charge+' · '+['V Knock','H Hush','B Recoil'].filter((_,i)=>state.fragments.length>=[1,2,4][i])

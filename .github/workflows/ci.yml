@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Fetch binary GLBs exercised by the district integration tests
-        run: git lfs pull --include="blender/exports/p6_art10_*.glb,blender/exports/p6_art20_*.glb,blender/exports/art17_rescue_bow_rigged.glb,blender/exports/phase12_ab_assets/vehicles_wildlife/VEH_*.glb"
+        run: git lfs pull --include="blender/exports/p6_art10_*.glb,blender/exports/p6_art20_*.glb,blender/exports/art17_rescue_bow_rigged.glb,blender/exports/phase12_ab_assets/vehicles_wildlife/VEH_*.glb,blender/exports/phase13_cde_assets/equipment/IC3[126]_*.glb,blender/exports/phase13_cde_assets/equipment/IC5[13]_*.glb"
       - name: Install pinned Rust toolchain
         run: rustup show
       - name: Install software Vulkan driver (llvmpipe)

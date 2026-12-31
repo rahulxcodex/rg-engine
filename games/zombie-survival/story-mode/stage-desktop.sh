@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 out=${1:?Supply a new app directory}
-for asset in second_bell.js second_bell_bg.wasm valley-render.js catalog.glb worker.glb rifle.glb Deadzone.html pack-v1.glb medkit-v1.glb routes.json; do
+for asset in second_bell.js second_bell_bg.wasm valley-render.js catalog.glb worker.glb deer.glb rifle.glb forest_floor_normal.jpg forest_floor_roughness.jpg asphalt_normal.jpg asphalt_roughness.jpg gravel_normal.jpg gravel_roughness.jpg Deadzone.html pack-v1.glb medkit-v1.glb routes.json; do
   test -s "pkg/$asset" || { echo "Missing pkg/$asset. Run story-mode/build.sh first." >&2; exit 1; }
 done
 mkdir "$out"
@@ -37,4 +37,4 @@ if [[ ! -f "$out/pkg/ktx2/ktx2_staging_report.json" ]]; then
   printf '[]\n' > "$out/pkg/ktx2/ktx2_staging_report.json"
 fi
 cp node_modules/three/LICENSE "$out/THREE-LICENSE.txt"
-printf '%s\n' '{"name":"second-bell","version":"0.1.0","private":true,"main":"main.cjs"}' > "$out/package.json"
+printf '%s\n' '{"name":"second-bell","version":"0.1.0","private":true,"main":"main.cjs","fullscreen":true}' > "$out/package.json"

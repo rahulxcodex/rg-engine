@@ -44,9 +44,11 @@ impl Opening {
             (Some(q), true) => (q.x, q.z),
             _ => (stop.x, stop.z),
         };
-        let at_copy = !alt && stop.copy.as_ref().is_some_and(|q| {
-            (p.x - q.x).hypot(p.z - q.z) <= 1.85
-        });
+        let at_copy = !alt
+            && stop
+                .copy
+                .as_ref()
+                .is_some_and(|q| (p.x - q.x).hypot(p.z - q.z) <= 1.85);
         if !self.dispatch_seen
             || stop.id != id
             || alt && (stop.alt.is_none() || id == "band")
