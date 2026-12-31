@@ -25,8 +25,8 @@ app.whenReady().then(() => {
     return net.fetch(pathToFileURL(path.join(__dirname, url.pathname)).href);
   });
   const win = new BrowserWindow({
-    width: 1440,
-    height: 900,
+    ...(require("./package.json").fullscreen ? { fullscreen: true } : { width: 1440, height: 900 }),
+    show: false,
     backgroundColor: "#101917",
     webPreferences: {
       sandbox: true,
@@ -35,6 +35,7 @@ app.whenReady().then(() => {
     },
   });
   win.removeMenu();
+  win.once("ready-to-show", () => win.show());
   win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   win.webContents.on("will-navigate", (e) => e.preventDefault());
   win.loadURL("karst://valley/index.html");

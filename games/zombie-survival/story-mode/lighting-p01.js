@@ -249,7 +249,7 @@ export function lighting(scene, camera, world, low) {
       // Broad banks drift across district boundaries independently of enemy perception.
       const mist = Math.sin(camera.position.x / 95 + seconds / 31) *
         Math.cos(camera.position.z / 72 - seconds / 43);
-      scene.fog.density = 0.014 + 0.003 * mist + 0.006 * rain + 0.002 * (1 - day);
+      scene.fog.density = (low ? 0.014 : 0.0075) + 0.003 * mist + 0.006 * rain + 0.002 * (1 - day);
       const direction = sun.clone().multiplyScalar(sun.y >= 0 ? 1 : -1);
       for (const l of lights) {
         l.color.set(sun.y >= 0 ? 0xf3e0c9 : 0x94baff);

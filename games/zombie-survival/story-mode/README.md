@@ -1,6 +1,10 @@
 # Second Bell · West Road
 
-Launch KarstValley.exe or open the local server at `/` to start the campaign. The developer-only `/?practice` route isolates clinic tests. Follow the gold marker from West Road through the clinic to the helipad, then follow Deni’s line to the cottages. The journal switches to M03 after the local loop is isolated. See the [opening quality checklist](audits/opening.md) for tested paths and remaining production work.
+Install **Second-Bell-Setup.exe** on Windows x64. Launch **Second Bell** from the Start menu and select **Start Game** or **Restore journey**. The game opens fullscreen. Use **P** or **Esc** for the pause menu, saves, skill bench, controls, Survival and Quit. High uses shadows and detailed terrain on hardware GPUs. Select Performance at the title for a lighter preset.
+
+Shots can startle or kill deer near landmarks. Fallen deer stay down across checkpoints. Trunks and timber shed splinters, while solid wall hits throw chips. These effects do not change the structure or collision of a building. Workshop rank one shows nearby vehicle fuel and damage. Footwork reduces stair sprint drain at rank one and softens dry landings at rank two.
+
+For development, launch KarstValley.exe or open the local server at `/` to start the campaign. The developer-only `/?practice` route isolates clinic tests. Follow the gold marker from West Road through the clinic to the helipad, then follow Deni’s line to the cottages. The journal switches to M03 after the local loop is isolated. See the [opening quality checklist](audits/opening.md) for tested paths and remaining production work.
 
 Press **N** with the game view focused to switch between the local map and all twelve districts of Karst Valley. North is up. The turquoise arrow shows your heading and the gold ring marks your objective. The overview stays live while you move. Opening it does not pause combat or unlock story objectives.
 
@@ -14,7 +18,7 @@ Choose **West Road · Survival** to pause the campaign and play Deadzone’s fiv
 
 The campaign uses Deadzone’s pack and medical case for the existing opening objectives, plus its surface footsteps, room tone, wind and smoke hiss. Both graphics presets automatically lower render resolution under sustained load and recover toward their original size when performance improves. The HUD and 60 Hz simulation stay independent of that change.
 
-Low graphics are the default. Request higher detail with `/?high` on supported hardware. The 2 GB VRAM target awaits hardware validation. See the [graphics and integration plan](GEMINI_GRAPHICS_PLAN.md).
+Low graphics are the browser default. Request higher detail with `/?high` on supported hardware. The 2 GB VRAM target awaits hardware validation. See the [graphics and integration plan](GEMINI_GRAPHICS_PLAN.md).
 
 ## Build and verification
 

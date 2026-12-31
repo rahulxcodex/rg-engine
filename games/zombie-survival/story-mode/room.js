@@ -9,10 +9,12 @@ const cue = text => { el('cue').textContent = text };
 const sysCue = text => { el('sys-cue').textContent = text };
 const view = () => JSON.parse(room.view());
 const sysView = () => JSON.parse(room.systems_view());
+let ranks = view().levels;
 const bench = el('bench');
 if (story) el('walk-checkpoint').after(bench);
 const survival = el('survival');
-const paused = () => survival.open || bench.open || document.hidden || saving;
+const menu = document.createElement('dialog');
+const paused = () => menu.open || survival.open || bench.open || document.hidden || saving;
 el('survival-open').onclick = () => {
   document.exitPointerLock?.();
   survival.showModal();
@@ -127,7 +129,7 @@ function refit(confirm) {
   try {
     const before = view().levels;
     el('balance').textContent = room.bench(Uint8Array.from(levels,s => Number(s.value)),confirm);
-    if (confirm) showRanks(before,view().levels);
+    if (confirm) { ranks=view().levels; showRanks(before,ranks); }
   } catch (e) { el('balance').textContent = String(e); }
 }
 bench.ontoggle = () => {
@@ -286,7 +288,7 @@ async function checkpoint(write) {
       restored = Clinic.load(data.previous); recovered = true;
     }
     if (!write) {
-      room.free(); room = restored; pending = ''; aiming = false; bench.open = false;
+      room.free(); room = restored; ranks=view().levels; pending = ''; aiming = false; bench.open = false;
       drawSystems();
       walk?.restore(true);
     } else restored.free();
@@ -355,7 +357,7 @@ el('walk-open').onclick = async function() {
       vVx = Math.sign(dx)*3;
       vVy = Math.sign(dz)*3;
       renderValley();
-    }, {room:()=>room, paused, changed:drawSystems, autosave:()=>checkpoint(true)});
+    }, {room:()=>room, ranks:()=>ranks, paused, changed:drawSystems, autosave:()=>checkpoint(true)});
     for (const [id,write] of [['walk-save',true],['walk-load',false]]) {
       el(id).onclick = async () => {
         await checkpoint(write);
@@ -454,6 +456,24 @@ el('load-json').onclick = () => {
 };
 
 if (story && location.protocol === 'karst:') {
+  document.body.classList.add('desktop');
+  menu.id='pause-menu';
+  menu.innerHTML='<small>SECOND BELL　 /　 STORY MODE</small><h2>Paused</h2><button>Resume</button>';
+  document.body.append(menu);
+  menu.querySelector('button').onclick=()=>menu.close();
+  menu.append(el('walk-checkpoint'),el('survival-open'),bench,el('walk-help'),el('cue'));
+  const quit=document.createElement('button');
+  quit.textContent='Quit to desktop';
+  quit.onclick=()=>window.close();
+  menu.append(quit);
+  menu.onclose=()=>{ bench.open=false; el('walk-view').focus(); };
+  window.addEventListener('keydown',event=>{
+    if (!walk || survival.open || event.repeat || !['Escape','KeyP'].includes(event.code)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (menu.open) menu.close();
+    else menu.showModal();
+  },true);
   titleScreen(async (resume) => {
     const open = el('walk-open');
     await open.onclick();

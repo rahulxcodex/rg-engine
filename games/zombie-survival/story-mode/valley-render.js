@@ -1,3 +1,5 @@
+import { fieldImpacts } from './field-impacts.js';
+import { deerSites } from './field-wildlife.js';
 import { groundShade } from './groves.js';
 import { bodyMotion } from './body-motion.js';
 import { collisionEffects, treatmentProp } from './field-feedback.js';
@@ -458,8 +460,9 @@ export async function renderer(canvas, world) {
   if (!gl) throw Error('WebGL 2 unavailable');
   const params = new URLSearchParams(globalThis.location?.search ?? '');
   const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const desktop = location.protocol==='karst:';
   const low =
-    !params.has('high') ||
+    (desktop ? localStorage.getItem('second-bell-graphics')==='low' : !params.has('high')) || params.has('low') ||
     (info && /swiftshader|llvmpipe/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)));
   const diagEnabled = params.has('diag');
   const lodDebug = params.has('loddebug');
@@ -468,6 +471,10 @@ export async function renderer(canvas, world) {
     canvas.width = 720;
     canvas.height = 360;
     gl.viewport(0, 0, canvas.width, canvas.height);
+  }
+  if (desktop) {
+    canvas.width=Math.min(low?960:1920,Math.round(innerWidth*devicePixelRatio));
+    canvas.height=Math.round(canvas.width*innerHeight/innerWidth);
   }
   const renderer = new T.WebGLRenderer({ canvas, context: gl });
   renderer.setSize(canvas.width, canvas.height, false);
@@ -488,7 +495,7 @@ export async function renderer(canvas, world) {
   const loadRaw = async (name) => {
     const { scene, animations } = await loadGlbWithKtx2Fallback(loader, name, import.meta.url, ktx2Config);
     if (name === 'walker') clips = animations;
-    if (name.startsWith('districts/INF')) scene.animations=animations;
+    if (name==='deer' || name.startsWith('districts/INF')) scene.animations=animations;
     const weapon = /^(rifle|ic6[1-5]_|art(?:03|04|17)_|pistol)/.test(name);
     if (weapon) {
       restoreFinish(scene);
@@ -659,6 +666,8 @@ export async function renderer(canvas, world) {
   }
   const streamDistrict=streamDistricts(scene,world,buildings,assetStream);
   populateCampaign(T, scene, world);
+  world.herd=deerSites(world);
+  const updateImpacts=fieldImpacts(scene,world.herd,await load('deer'));
   const updateDoors = entrances(scene,world.doors);
   const updateUtilities = utilityEffects(scene,loadRaw);
   // Per-species instanced tree batches in 32 m cells with crown-atlas impostors & 8 m hysteresis.
@@ -827,7 +836,18 @@ export async function renderer(canvas, world) {
   if (typeof window !== 'undefined') {
     window.addEventListener('beforeunload', () => treeBatches.dispose(), { once: true });
   }
-  const adapt = adaptiveSize(canvas.width, drawWorld.resize);
+  let bufferWidth=canvas.width;
+  function resize(w,h) {
+    bufferWidth=w;
+    if (desktop) h=Math.max(1,Math.round(w*innerHeight/innerWidth));
+    for (const lens of [camera,weaponCamera]) {
+      lens.aspect=w/h;
+      lens.updateProjectionMatrix();
+    }
+    drawWorld.resize(w,h);
+  }
+  if (desktop) window.addEventListener('resize',()=>resize(bufferWidth,canvas.height));
+  const adapt = adaptiveSize(canvas.width, resize);
   return (p, height, state, encounter, intro, seconds = 0, combatEffect = null, frameMs = 0) => {
     adapt(frameMs);
     const ready = encounter && streamWeapon(encounter);
@@ -860,6 +880,7 @@ export async function renderer(canvas, world) {
     updateDoors(p,elapsedTicks);
     updateUtilities(encounter,p.local?.utility);
     treeBatches.update(p,seconds);
+    updateImpacts(encounter,p);
     cars.forEach((car, i) => {
       const v = parked[i];
       car.visible = Math.hypot(p.x - v.x, p.z - v.z) < (low ? 65 : 240);
@@ -901,7 +922,7 @@ export async function renderer(canvas, world) {
     const muzzle = combatEffect?.lastMuzzle;
     const fired = muzzle && muzzle !== lastMuzzle;
     if (muzzle) lastMuzzle = muzzle;
-    if (fired) fx.fire(seconds);
+    if (fired && !combatEffect.skipMark) fx.fire(seconds);
     flash.intensity = fired ? 1.8 : flash.intensity * 0.32 ** elapsedTicks;
     fx.update(weather);
     reflections(weather.day);

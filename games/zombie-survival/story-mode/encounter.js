@@ -35,7 +35,7 @@ function getTransient(s) {
 export function getLastCombatEffect(s) {
   const t = transientByEncounter.get(s);
   return t
-    ? { lastMuzzle: t.lastMuzzle, lastImpact: t.lastImpact, lastBallistic: t.lastBallistic }
+    ? { lastMuzzle: t.lastMuzzle, skipMark: t.skipMark, lastImpact: t.lastImpact, lastBallistic: t.lastBallistic }
     : { lastMuzzle: null, lastImpact: null, lastBallistic: null };
 }
 
@@ -105,6 +105,9 @@ export function restoreEncounter(data) {
   else data.utilities = data.utilities.filter(e => validItem(e) && Number.isInteger(e.life) && e.life > 0 && e.life <= 1800).slice(-24);
   const q = data.projectile;
   if (!validItem(q) || ![q.vx,q.vy,q.vz,q.age].every(Number.isFinite)) delete data.projectile;
+  delete data.impacts;
+  if (data.downDeer) data.downDeer = Object.fromEntries(Object.entries(data.downDeer)
+    .filter(([,tick])=>Number.isSafeInteger(tick) && tick>=0 && tick<=data.ticks));
   return restorePeople(data);
 }
 export function clear(a, b, solid) {
@@ -185,7 +188,7 @@ export function measureCrosshairOffset(
   return { rangeM, horizRangeM, slopeHeightM, aimPitchRad: aimPitch, offsetM, offsetPx, vFovDeg, viewportHeightPx };
 }
 
-export function combat(s, p, key, solid, unlocked, eyeHeightM = 1.6, engine = null, targetGroundFn = null) {
+export function combat(s, p, key, solid, unlocked, eyeHeightM = 1.6, engine = null, targetGroundFn = null, trace = null) {
   if (s.hp <= 0 || (!engine?.fired && (s.reload || s.cooldown))) return;
   const fx = getTransient(s);
   if (key === 'KeyR') {
@@ -261,13 +264,19 @@ export function combat(s, p, key, solid, unlocked, eyeHeightM = 1.6, engine = nu
       return clear(p, w, solid);
     })
     .sort((a, b) => distance(a, p) - distance(b, p));
+  const surface = shot && trace?.(targets.length ? distance(targets[0],p) : range, ballisticAt);
+  if (surface) {
+    if (surface.kind==='deer' || surface.kind==='earth') targets.length=0;
+    if (surface.kind!=='deer') s.impacts=[...(s.impacts ?? []).slice(-7),surface];
+  }
   if (shot) {
     if (!engine) s.rounds--;
     s.shot = 6;
     fx.shotSeq += 1;
     fx.lastMuzzle = fx.muzzle.emit(fx.shotSeq);
-    fx.lastImpact = targets.length ? lookupImpactResponse('flesh') : null;
-    fx.lastBallistic = ballisticAt(targets.length ? distance(targets[0], p) : zero);
+    fx.skipMark = targets.length>0 || ['deer','bark','earth'].includes(surface?.kind);
+    fx.lastImpact = targets.length || surface?.kind==='deer' ? lookupImpactResponse('flesh') : null;
+    fx.lastBallistic = ballisticAt(targets.length ? distance(targets[0], p) : surface?.distance ?? zero);
     sound(s, p, engine?.noise ?? 32, solid);
   }
   if (knock) {
@@ -316,7 +325,7 @@ export function combat(s, p, key, solid, unlocked, eyeHeightM = 1.6, engine = nu
   return targets.length
     ? feedback + 'Hit · ' + Math.max(0, targets[0].hp) + ' HP'
     : shot
-      ? 'Shot'
+      ? ({deer:'Deer down',bark:'Bark',timber:'Timber',masonry:'Stone'}[surface?.kind] ?? 'Shot')
       : knock
         ? 'Knock'
         : 'Shove';

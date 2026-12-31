@@ -20,12 +20,17 @@ export function titleScreen(start) {
     <section><small>DEADZONE　 /　 KARST VALLEY</small>
     <h1>SECOND<br>BELL</h1>
     <p>01　 /　 Take a number</p>
-    <button>Begin journey</button><button>Restore journey</button>
+    <button>Start Game</button><button>Restore journey</button><button>Quit</button>
+    <p><label>Graphics　<select id="quality"><option value="high">High</option><option value="low">Performance</option></select></label></p>
     <footer>WASD　Move　　 E / Q　Interact　　 P　Pause</footer></section>`;
   document.body.append(title);
+  const quality=title.querySelector('#quality');
+  if (localStorage.getItem('second-bell-graphics')==='low') quality.value='low';
+  quality.onchange=()=>localStorage.setItem('second-bell-graphics',quality.value);
   title.addEventListener('cancel', event => event.preventDefault());
   title.querySelectorAll('button').forEach((button, i) => {
     button.onclick = () => {
+      if (i===2) return window.close();
       title.close();
       title.remove();
       start(i === 1);

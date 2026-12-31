@@ -165,6 +165,7 @@ if not hero.exists() or hero.stat().st_mtime < max(rifle.stat().st_mtime, Path(_
 
 for name, path in {
     'walker': 'p5_inf01_walker',
+    'deer': 'phase08_nature/ANIM_ValleyDeer_B04',
     'clinic': 'phase07_buildings/ART09_I1_WestRoad_Clinic',
     'cottage': 'phase07_buildings/ART11_I4_Deni_Cottage',
     'relay': 'phase07_buildings/BLDG_D4_Master_relay',
