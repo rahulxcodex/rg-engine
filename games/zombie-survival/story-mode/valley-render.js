@@ -1,3 +1,4 @@
+import { finishAsset } from './valley-finishes.js';
 import { resolveWeaponProfile } from './weapon-profiles.js';
 import { entrances, utilityEffects } from './field-render.js';
 import { adaptiveSize } from './adaptive-size.js';
@@ -11,7 +12,7 @@ import { supportArm, seatArm } from './support-arm.js';
 export { exposureAt } from './valley-exposure.js';
 export { shelter } from './lighting-p01.js';
 import { bindRifle, orientWeapon } from './rifle-animation.js';
-import { bindWheels, centerVehicle } from './fleet.js';
+import { bindWheels, centerVehicle, fitEquipment } from './fleet.js';
 import { lighting, prepareMaterial } from './lighting-p01.js';
 import { effects } from './effects-p01.js';
 import { resolve } from './resolve-p01.js';
@@ -460,12 +461,13 @@ export async function renderer(canvas, world) {
         o.castShadow = true;
         o.receiveShadow = true;
         prepareMaterial(o.material, weapon || name === 'inez');
-        if (low && !weapon && name !== 'FPSArms_V1_OliveField') {
+        if (low && !weapon && !['hatchback','van','pickup'].includes(name) && name !== 'FPSArms_V1_OliveField') {
           const m = o.material;
           o.material = new T.MeshLambertMaterial({
             name: m.name,
             color: m.color,
             map: m.map,
+            normalMap: /Bark/.test(m.name) ? m.normalMap : null,
             side: m.side,
             transparent: m.transparent,
             opacity: m.opacity,
@@ -474,6 +476,8 @@ export async function renderer(canvas, world) {
         }
       }
     });
+    finishAsset(scene, name, weapon);
+    if (name === 'van' || name === 'pickup') fitEquipment(scene, name);
     return scene;
   };
   const load = async (name) => {

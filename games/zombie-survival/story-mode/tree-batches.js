@@ -186,6 +186,15 @@ export function createTreeBatches(T, scene, world, art, { low = true, bakedCrown
   for (const name of speciesNames) {
     const model = art[name];
     if (!model) continue;
+    // Both exports parent the canopy to a trunk in a Blender lineup.
+    // Remove the horizontal offset once, before capturing child transforms.
+    const trunk = model.getObjectByProperty('name', name === 'pine'
+      ? 'P8_Tree_ScotsPine_Hero_Trunk' : 'P8_Tree_Birch_Trunk');
+    if (name !== 'rocks' && trunk) {
+      const base = trunk.getWorldPosition(new T.Vector3());
+      model.position.x -= base.x;
+      model.position.z -= base.z;
+    }
     prototypes[name] = extractSpeciesParts(T, model);
     const box = new T.Box3().setFromObject(model);
     speciesHeight[name] = Math.max(2, box.max.y - box.min.y);
@@ -250,6 +259,11 @@ export function createTreeBatches(T, scene, world, art, { low = true, bakedCrown
   const dummy = new T.Object3D();
   const mat4 = new T.Matrix4();
   const tint = new T.Color();
+  function shadeTree(mesh, i, t, species) {
+    const shade = 0.88 + ((t.index * 37) % 19) * 0.012;
+    tint.setRGB(shade, shade * (species === 'birch' ? 1.02 : 0.99), shade * 0.96);
+    mesh.setColorAt(i, tint);
+  }
 
   function releaseCellGroup(group) {
     if (!group) return;
@@ -279,6 +293,7 @@ export function createTreeBatches(T, scene, world, art, { low = true, bakedCrown
             dummy.scale.setScalar(t.size);
             dummy.updateMatrix();
           }
+          if (species !== 'rocks') shadeTree(mesh, i, t, species);
           mat4.multiplyMatrices(dummy.matrix, part.localMatrix);
           mesh.setMatrixAt(i, mat4);
         }
@@ -304,9 +319,7 @@ export function createTreeBatches(T, scene, world, art, { low = true, bakedCrown
         dummy.scale.setScalar(t.size);
         dummy.updateMatrix();
         mesh.setMatrixAt(i, dummy.matrix);
-        const shade = 0.88 + ((t.index * 37) % 19) * 0.012;
-        tint.setRGB(shade, shade * (species === 'birch' ? 1.02 : 0.99), shade * 0.96);
-        mesh.setColorAt(i, tint);
+        shadeTree(mesh, i, t, species);
       }
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
