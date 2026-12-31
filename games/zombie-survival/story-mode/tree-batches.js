@@ -179,6 +179,8 @@ function createImpostorCardGeo(T, uStart, uEnd, width, height) {
 export function createTreeBatches(T, scene, world, art, { low = true, bakedCrownAtlas = null } = {}) {
   const detailRadius = low ? 65 : 135;
   const impostorRadius = low ? 190 : 320;
+  const windTime={value:0};
+  const crowns=new Set();
   const speciesNames = ['pine', 'birch', 'rocks'];
   const prototypes = {};
   const speciesHeight = {};
@@ -196,6 +198,25 @@ export function createTreeBatches(T, scene, world, art, { low = true, bakedCrown
       model.position.z -= base.z;
     }
     prototypes[name] = extractSpeciesParts(T, model);
+    for (const {material} of prototypes[name]) {
+      if (!/Leaves|Needles/.test(material.name) || crowns.has(material)) continue;
+      crowns.add(material);
+      const finish=material.onBeforeCompile;
+      material.onBeforeCompile=function(shader,renderer) {
+        finish.call(this,shader,renderer);
+        shader.uniforms.windTime=windTime;
+        // Move only the leaf meshes, with a shared gust and smaller branch flutter.
+        shader.vertexShader='uniform float windTime;\n'+shader.vertexShader.replace(
+          '#include <project_vertex>', `#include <project_vertex>
+          #ifdef USE_INSTANCING
+            vec3 branch=(instanceMatrix*vec4(transformed,1.)).xyz;
+            float gust=sin(windTime*1.55+dot(branch.xz,vec2(.13,.08)));
+            float flutter=sin(windTime*3.8+branch.x+branch.y*.8);
+            mvPosition.xyz+=mat3(viewMatrix)*vec3(.085,.012,.032)*(gust+.3*flutter);
+            gl_Position=projectionMatrix*mvPosition;
+          #endif`);
+      };
+    }
     const box = new T.Box3().setFromObject(model);
     speciesHeight[name] = Math.max(2, box.max.y - box.min.y);
   }
@@ -346,14 +367,24 @@ export function createTreeBatches(T, scene, world, art, { low = true, bakedCrown
     return group;
   }
 
+  // Revisit the local window plus the previous window on travel to retire old groups.
+  const radius=impostorRadius+TREE_HYSTERESIS_M+TREE_CELL_SIZE_M;
+  const nearby=new Set();
   let liveTrees = 0;
   let impostorTrees = 0;
 
   return {
-    update(p) {
+    update(p,seconds=0) {
+      windTime.value=seconds;
       liveTrees = 0;
       impostorTrees = 0;
-      for (const cell of cells.values()) {
+      for (let x=p.x-radius;x<=p.x+radius;x+=TREE_CELL_SIZE_M) {
+        for (let z=p.z-radius;z<=p.z+radius;z+=TREE_CELL_SIZE_M) {
+          const cell=cells.get(treeCellKey(x,z));
+          if (cell) nearby.add(cell);
+        }
+      }
+      for (const cell of nearby) {
         const dx = cell.cx - p.x;
         const dz = cell.cz - p.z;
         const distSq = dx * dx + dz * dz;
@@ -372,6 +403,7 @@ export function createTreeBatches(T, scene, world, art, { low = true, bakedCrown
             scene.add(cell.impostorGroup);
           }
         }
+        if (next==='hidden') nearby.delete(cell);
         if (cell.lod === 'detail') liveTrees += cell.items.length;
         else if (cell.lod === 'impostor') impostorTrees += cell.items.length;
       }

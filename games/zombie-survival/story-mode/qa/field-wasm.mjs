@@ -1,3 +1,4 @@
+import {beginUse, advanceUse} from '../supplies.js';
 import {selectUtility,releaseItem} from '../field-items.js';
 import {encounter} from '../encounter.js';
 // Run after build.sh to test the actual campaign bindings and generated map.
@@ -32,6 +33,15 @@ for(let t=0;t<20;t++) step();
 assert.equal(selectUtility(room).carried,2);
 assert.equal(releaseItem(room,encounter(),{x:0,z:0,pitch:0,yaw:0},'IC05',()=>false,1.6),'Frag thrown');
 assert.equal(selectUtility(room).carried,1);
+const patient = {hp:75}, stamina = {value:15}, local = {};
+for (const key of ['KeyU','KeyI','KeyO']) {
+  beginUse(key,local,0,patient,stamina,room);
+  advanceUse(local,58,patient,stamina,room,true);
+}
+assert.deepEqual(patient,{hp:100,armor:25});
+assert.equal(stamina.value,100);
+assert.deepEqual(JSON.parse(room.inv_view()).register
+  .filter(row=>['IC02','IC03','IC04'].includes(row.ic_id)).map(row=>row.carried),[1,0,0]);
 const world=landscape(JSON.parse(room.valley_scene()),JSON.parse(readFileSync(new URL('../pkg/campaign.json',import.meta.url))));
 room.free();
 const scene=new T.Scene();

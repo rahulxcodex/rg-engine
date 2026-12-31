@@ -6,6 +6,10 @@ Press **N** with the game view focused to switch between the local map and all t
 
 Walk with WASD, turn with the arrow keys or drag, and hold Shift to run. E uses the primary interaction and Q uses the alternate. Click in the field or press F to fire. R reloads, Y cycles equipped weapons and Space shoves. X selects a carried throwable and Z throws it. See the [interaction audit](audits/field-interactions.md) for controls and limitations. Once discovered, V activates Knock, H activates Hush and B activates Recoil. T toggles a nearby door or yard gate and G takes a key or starts a supported vehicle. P pauses and M mutes the opening. Select **Restore journey** to resume an existing story slot. Beat transitions save automatically. The clinic practice slot remains separate.
 
+Press **J** to jump. Walk up the cottage stairs to climb. Press **U** to use a medkit (+40 HP), **I** to fit a plate (25 armor) or **O** to drink a boost (full stamina). Each action takes about one second. Incoming hits interrupt use before inventory is spent.
+
+Collisions at 85% of top speed or higher can throw you clear if there is a safe place to land. The first collision that brings chassis damage to 100% triggers a blast and smoke. The blast is visual and leaves the campaign vehicle available. Use `?nobob` to suppress camera motion during impacts and traversal.
+
 Choose **West Road · Survival** to pause the campaign and play Deadzone’s five waves on its original clinic and helipad map. Press Escape to release the mouse. **Return to Second Bell** ends that run and resumes the same campaign. Survival loadouts, pickups, scores and wave progression stay separate from the story save. The game loads the survival bundle only when you open it.
 
 The campaign uses Deadzone’s pack and medical case for the existing opening objectives, plus its surface footsteps, room tone, wind and smoke hiss. Both graphics presets automatically lower render resolution under sustained load and recover toward their original size when performance improves. The HUD and 60 Hz simulation stay independent of that change.

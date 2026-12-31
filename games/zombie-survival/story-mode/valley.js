@@ -1,3 +1,6 @@
+import { beginUse, advanceUse } from './supplies.js';
+import { crashResponse } from './body-motion.js';
+import { plantGroves } from './groves.js';
 import { recordCast } from './cast-state.js';
 import { notes, loseCase, recoverCase } from './west-road.js';
 import { selectUtility, releaseItem, stepItems, utilities } from './field-items.js';
@@ -284,11 +287,12 @@ export function landscape({ cols, rows, step, heights, sites, homes, roads, frag
     for (const side of [-1,1]) walls.push({x:x+side*1.8,z,w:1.8,d:0.12,timber:true});
   }
   const buckets = new Map();
-  for (const w of walls) {
+  function indexWall(w) {
     const key = Math.floor(w.x / 32) + 256 * Math.floor(w.z / 32);
     if (!buckets.has(key)) buckets.set(key, []);
     buckets.get(key).push(w);
   }
+  walls.forEach(indexWall);
   function doorAt(x,z,r) {
     return doors.find(d => !d.open && Math.abs(d.x-x)<d.width/2+r && Math.abs(d.z-z)<0.06+r);
   }
@@ -355,7 +359,15 @@ export function landscape({ cols, rows, step, heights, sites, homes, roads, frag
     roadDist,
     blocked,
     doors,
-    set neighborhood(value) { neighborhood=value; },
+    set neighborhood(value) {
+      // Place woodland after houses so pre-existing saves keep their panel indices.
+      if (!neighborhood && value?.footprints) {
+        const first=walls.length;
+        plantGroves({width,depth,ground,water,roadDist,sites,walls,trees,footprints:value.footprints});
+        for (let i=first;i<walls.length;i++) indexWall(walls[i]);
+      }
+      neighborhood=value;
+    },
     get neighborhood() { return neighborhood; },
     material,
     move,
@@ -581,7 +593,7 @@ export async function openWalk(canvas, data, report, host) {
       dirty = true;
     }
     if (fight.projectile || fight.utilities?.length) dirty = true;
-    const request = command || (heldFire ? 4 : 0);
+    const request = local.useTick!=null ? 0 : command || (heldFire ? 4 : 0);
     command = 0;
     const cast = fieldState?.winding || request;
     const input = {command: request, aimed: !!p.ads, moving:p.speed>0, sprint:p.speed>5,
@@ -656,6 +668,8 @@ export async function openWalk(canvas, data, report, host) {
   }
   function restore(loading = false) {
     if (loading) {
+      for (const key of ['useTick','exitTick','reachTick','crashTick','landTick','blast','climb']) delete local[key];
+      Object.assign(jump,{yM:0,vyMps:0,grounded:true,coyoteTicks:4});
       selected = null;
       local.utility = null;
       local.shoveTick = undefined;
@@ -677,6 +691,10 @@ export async function openWalk(canvas, data, report, host) {
     keys.clear();
     speed = 0;
     state = read();
+    if (driving()) {
+      local.useTick=null;
+      Object.assign(jump,{yM:0,vyMps:0,grounded:true,coyoteTicks:4});
+    }
     if (campaign)
       Object.assign(p, state.travel.player, {
         upstairs: state.travel.upstairs,
@@ -753,7 +771,7 @@ export async function openWalk(canvas, data, report, host) {
       return 'Vehicle access obstructed';
     return host.room().board(i);
   }
-  function exitCar() {
+  function exitCar(ejected=false) {
     for (const offset of [Math.PI / 2, -Math.PI / 2, Math.PI]) {
       const d = offset === Math.PI ? 3.2 : 2;
       const x = p.x + d * Math.sin(p.yaw + offset),
@@ -762,13 +780,17 @@ export async function openWalk(canvas, data, report, host) {
         !world.blocked(x, z) && !fence(x,z) &&
         clear(p, {x,z}, (a,b) => world.blocked(a,b,0.2) || fence(a,b) || parkedAt(a,b,state.travel.occupied)) &&
         !parkedAt(x, z, state.travel.occupied) &&
-        host.room().leave_car(x, z, p.yaw)
+        host.room().leave_car(x, z, ejected ? Math.atan2(p.x-x,p.z-z) : p.yaw)
       )
-        return 'Parked';
+      {
+        if (ejected) local.exitTick=renderTicks;
+        else local.reachTick=renderTicks;
+        return ejected ? 'Thrown clear' : 'Parked';
+      }
     }
     return 'Exit obstructed';
   }
-  const local = { page: 0, event: null, start: 0 };
+  const local = { air:jump, page: 0, event: null, start: 0 };
   p.local = local;
   function playScene(event) {
     local.event = event;
@@ -808,11 +830,14 @@ export async function openWalk(canvas, data, report, host) {
         toggle.onclick=()=>{
           if (!armed()) return;
           if (panel) {
-            message.textContent=panel.toggle() ? 'Door moved' : 'Step clear of the doorway';
+            const moved=panel.toggle();
+            if (moved) local.reachTick=renderTicks;
+            message.textContent=moved ? 'Door moved' : 'Step clear of the doorway';
           } else if (door.open && Math.abs(p.z-door.z)<0.4 && Math.abs(p.x-door.x)<door.width/2+0.25) {
             message.textContent='Step clear of the doorway';
           } else {
             door.open=!door.open;
+            local.reachTick=renderTicks;
             message.textContent=(door.gate?'Gate':'Door')+(door.open?' opened':' closed');
           }
           dirty=true;
@@ -953,6 +978,7 @@ export async function openWalk(canvas, data, report, host) {
     if (q.id === 'loop') flush();
     const failed = fight.danger > 360;
     if (!room.opening_action(q.id, alt, failed)) return 'Check your position';
+    local.reachTick=renderTicks;
     if ((q.id === 'car' && !alt) || q.id === 'horn' || (q.id === 'garden' && !alt)) sound(fight, q, q.id === 'horn' ? 80 : 27, solid);
     if (q.id === 'slide' && !alt) {
       fight.smoke = 420;
@@ -1125,6 +1151,12 @@ export async function openWalk(canvas, data, report, host) {
       restore();
       return;
     }
+    if (armed() && !e.repeat && ['KeyU','KeyI','KeyO'].includes(e.code)) {
+      const feedback=beginUse(e.code,local,renderTicks,fight,stamina,host.room());
+      if (feedback) message.textContent=feedback;
+      return;
+    }
+    if (local.useTick!=null && ['KeyX','KeyZ','Space'].includes(e.code)) return;
     if (armed() && !e.repeat && ['KeyX','KeyZ'].includes(e.code)) {
       if (e.code === 'KeyX' || !selected) selected = selectUtility(host.room(), selected?.ic_id);
       if (!selected) message.textContent = 'No throwable supplies';
@@ -1289,11 +1321,11 @@ export async function openWalk(canvas, data, report, host) {
       p.yaw += turn * 0.035;
       const moving = forward !== 0 || side !== 0;
       const wantSprint = (held('ShiftLeft') || held('ShiftRight')) && moving && !crouched && !(active() && fight.crawl);
-      if (active()) {
+      if (campaign) {
         stepStamina(stamina, wantSprint, 1.0);
       }
       const injury = active() ? computeInjuryFeedback(severityFromHp(fight.hp, 100)) : { speedScale: 1.0 };
-      const allowSprint = wantSprint && (!active() || !stamina.exhausted);
+      const allowSprint = wantSprint && (!campaign || !stamina.exhausted);
       const baseSpeed = active() && fight.crawl
         ? 1.3
         : crouched
@@ -1327,6 +1359,22 @@ export async function openWalk(canvas, data, report, host) {
     if (campaign) {
       try {
         host.room().travel_move(p.x, p.z, p.yaw, p.upstairs, speed < 0, impact);
+        if (impact>0) {
+          const i=state.travel.occupied;
+          const damage=state.vehicles[i].damage;
+          state=read();
+          if (impact<=8 && !(damage<100 && state.vehicles[i].damage>=100)) { dirty=true; return; }
+          local.crashTick=renderTicks;
+          const {blast,eject,shock}=crashResponse(impact,state.vehicles[i].max,damage,state.vehicles[i].damage);
+          local.shock=shock;
+          local.blast={tick:renderTicks,x:p.x,z:p.z,y:world.roadHeight(p.x,p.z)+p.deck,
+            yaw:p.yaw,blast};
+          audio.play(blast?'shot':'metal');
+          if (eject) {
+            message.textContent=exitCar(true);
+            restore();
+          }
+        }
       } catch (error) {
         message.textContent = String(error);
         restore();
@@ -1360,7 +1408,7 @@ export async function openWalk(canvas, data, report, host) {
         if (active()) {
           if (paused) continue;
           dirty = true;
-          if (fight.hp <= 0) continue;
+          if (fight.hp <= 0) { local.useTick=null; continue; }
           if (dispatching()) {
             if (++intro >= 4080) {
               host.room().finish_dispatch();
@@ -1390,7 +1438,7 @@ export async function openWalk(canvas, data, report, host) {
           advancePeople(fight, castPositions(fight, opening, ladder), (a,b) => clear(a,b,solid));
         } else {
           if (campaign) {
-            if (fight.hp<=0) continue;
+            if (fight.hp<=0) { local.useTick=null; continue; }
             if (!driving()) districtWave(fight,state,p,world,solid);
             fieldStep();
             if (driving()) {
@@ -1408,16 +1456,35 @@ export async function openWalk(canvas, data, report, host) {
           audio.updateExposure(exposureAt(world, p, renderTicks / 60,
             posture.eyeHeightM + jump.yM, null, driving()));
         }
+        if (local.useTick!=null) {
+          dirty=true;
+          const feedback=advanceUse(local,renderTicks,fight,stamina,host.room(),armed());
+          if (feedback) {
+            message.textContent=feedback;
+            flush();
+            host.changed();
+          }
+        }
+        local.climb=(local.climb ?? 0)*.82;
         if (keys.size || speed || !jump.grounded) {
+          const previousFloor=driving()?null:surfaceAt(p.x,p.z,p);
           step();
           if (!driving()) {
+            const rise=previousFloor==null ? 0 : surfaceAt(p.x,p.z,p)-previousFloor;
+            if (rise<-.22 || !jump.grounded) jump.yM=Math.max(0,jump.yM-rise);
+            if (jump.grounded && (p.stairs || rise>.035))
+              local.climb=Math.sin(renderTicks*.26)*Math.min(1,Math.abs(rise)*28);
             stepJump(jump, held('KeyJ') > 0 && !(active() && fight.crawl), 0);
-            p.landingImpulse = jump.lastImpactSpeedMps;
+            if (jump.lastImpactSpeedMps>0) {
+              local.landTick=renderTicks;
+              local.impact=jump.lastImpactSpeedMps;
+              audio.play('gravel-0',Math.min(.6,local.impact*.055));
+            }
           }
         } else {
           p.speed = 0;
-          p.landingImpulse = 0;
-          if (active()) stepStamina(stamina, false, 1.0);
+
+          if (campaign) stepStamina(stamina, false, 1.0);
         }
         if (!driving()) {
           const wantPosture = active() && fight.crawl ? 'crawl' : crouched ? 'crouch' : 'stand';
@@ -1472,6 +1539,8 @@ export async function openWalk(canvas, data, report, host) {
           Math.round(ground) + ' m ASL',
           Math.round(((((p.yaw * 180) / Math.PI) % 360) + 360) % 360) + '°',
           inside && near.detail,
+          campaign && !driving() && fight.armor>0 && fight.armor+' armor',
+          campaign && !driving() && local.useTick!=null && local.item.name+' '+Math.floor((renderTicks-local.useTick)*100/58)+'%',
           campaign && !driving() && fight.weaponName && fight.weaponName + ' · Y Swap',
           campaign && !driving() && selected && 'X · ' + utilities[selected.ic_id] + ' ×' + selected.carried + ' · Z Throw',
           campaign && !driving() && distance(nearest(state.travel.parked))<=3.5 && 'G · Key / drive',

@@ -4,9 +4,11 @@ export function populateCampaign(T,scene,world) {
   // Share the instanced shells, but keep the campaign's own terrain, roads,
   // encounter corridor, vehicle spawns and navigation clearances.
   const heightAt = world.ground;
+  const hubs=world.sites.filter(s=>s.kind==='anchor').map(s=>({id:s.id,east_m:s.x,north_m:s.z}));
   world.neighborhood = buildNeighborhood(T, scene, {
     compact: true,
-    sites: world.sites.filter(s=>s.kind==='anchor').map(s=>({id:s.id,east_m:s.x,north_m:s.z})),
+    // Append a second ring after the original lots to preserve saved door IDs.
+    sites: [...hubs,...hubs.map(h=>({...h,outskirts:true}))],
     objects: world.sites.map(s=>({role:s.room?'homes':'anchors',x:s.x,z:s.z})),
   }, {
     height:heightAt, routeDistance:world.roadDist,

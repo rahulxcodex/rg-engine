@@ -407,7 +407,14 @@ export function stage(scene, world, art, clips, actors = [], stream) {
       c.m.visible = distance(p, w) < 52;
       if (!c.m.visible) return;
       at(c.m, w);
-      c.m.rotation.y = -w.yaw + Math.PI;
+      // Follow the shortest arc across the yaw seam. Keep the final heading on death.
+      const targetYaw=Math.PI-w.yaw;
+      c.heading ??= targetYaw;
+      if (w.hp>0) {
+        const delta=targetYaw-c.heading;
+        c.heading+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-dt*(w.windup?22:11)));
+      }
+      c.m.rotation.y=c.heading;
       if (w.hp <= 0) {
         c.mixer.timeScale = 0;
         animate(c, w, dt);
@@ -423,11 +430,23 @@ export function stage(scene, world, art, clips, actors = [], stream) {
         c.pose = null;
       }
       if (c.pose !== w.pose) {
-        const clip = (source===art.walker?clips:source.animations).find((a) => a.name.endsWith('_' + w.pose));
+        const library=source===art.walker?clips:source.animations;
+        const find=pose=>library.find(a=>a.name.endsWith('_'+pose));
+        const clip=find(w.pose) ?? find(w.pose==='Run'?'Walk':w.pose.startsWith('Hit_')?'Stagger':'Idle');
         if (clip) {
           c.action?.fadeOut(0.12);
           c.action = c.mixer.clipAction(clip);
-          c.action.reset().fadeIn(0.12).play();
+          const action=c.action.reset();
+          action.timeScale=1;
+          if (w.pose==='Attack') {
+            action.setDuration((specs[w.kind] ?? specs.Walker).ticks/60);
+            action.setLoop(T.LoopOnce,1);
+            action.clampWhenFinished=true;
+          } else if (w.pose==='Idle' || w.pose==='Walk') {
+            // Give each body a stable gait phase instead of marching in lockstep.
+            action.time=clip.duration*((j*.618034)%1);
+          }
+          action.fadeIn(.12).play();
         }
         c.pose = w.pose;
       }

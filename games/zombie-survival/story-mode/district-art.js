@@ -129,7 +129,8 @@ export function streamDistricts(scene,world,buildings,stream) {
     const scale=Math.min(r.width/size.x,r.length/size.z);
     body.scale.set(r.width/size.x,Math.min(scale,1.4),r.length/size.z);
     root.add(body);
-    root.rotation.y=-r.yaw;
+    // J3's authored freezer bays face local -Z. The campaign approach is from the south.
+    root.rotation.y=r.id==='J3' ? Math.PI : -r.yaw;
     root.position.set(r.x,r.site?.y??world.ground(r.x,r.z),-r.z);
     root.visible=false;
     root.userData.damageSite=r.id;

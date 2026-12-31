@@ -105,13 +105,14 @@ export function buildNeighborhood(T, scene, world, field, textures) {
     const isMajor = ["I1", "I2", "F1", "G1", "H1", "J1", "K2", "A1", "B2", "C1", "D1", "E3", "L2"].includes(s.id);
     const houseTargets = world.compact ? (isMajor ? 6 : 3) : (isMajor ? 11 : 5);
     const shedTargets = world.compact ? 2 : (isMajor ? 8 : 4);
-    const radiusMax = isMajor ? 210 : 145;
+    const radiusMax = s.outskirts ? (isMajor ? 310 : 230) : (isMajor ? 210 : 145);
+    const radiusMin = s.outskirts ? 115 : 34;
 
     // 1. Neighboring cottages & gabled village houses around each hub
     let added = 0;
     for (let tries = 0; tries < houseTargets * 14 && added < houseTargets; tries++) {
       const ang = rand() * Math.PI * 2;
-      const dist = 34 + rand() * (radiusMax - 34);
+      const dist = radiusMin + rand() * (radiusMax - radiusMin);
       const x = s.east_m + Math.cos(ang) * dist;
       const z = s.north_m + Math.sin(ang) * dist;
       if (!isClear(x, z, 15)) continue;
