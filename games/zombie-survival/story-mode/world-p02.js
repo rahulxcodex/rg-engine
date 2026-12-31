@@ -248,6 +248,92 @@ export function buildWorldP02Data(world, seed = 11) {
   };
 }
 
+// Tapered bent blades and sprays of paired leaves share a shaded root gradient.
+export function foliageGeometry(shrub, low) {
+  const positions = [], colors = [], indices = [];
+  const rand = mulberry32(shrub ? 417 : 67);
+  function blade(x,y,z,a,length,rise,width,tone) {
+    const base = positions.length/3;
+    const c = Math.cos(a), s = Math.sin(a);
+    for (const [t,w] of [[0,-1],[0,1],[.55,-.68],[.55,.68],[1,0]]) {
+      const reach = length*t*t;
+      positions.push(x+c*reach-s*w*width, y+rise*t+length*t*(1-t), z+s*reach+c*w*width);
+      const shade = tone*(.46+.54*t);
+      colors.push(shade,shade,.88*shade);
+    }
+    indices.push(base,base+1,base+2, base+2,base+1,base+3, base+2,base+3,base+4);
+  }
+  const count = shrub ? (low ? 9 : 19) : (low ? 6 : 13);
+  for (let i=0; i<count; i++) {
+    const a = i*2.4 + rand()*.42, r = Math.sqrt(rand());
+    if (!shrub) {
+      blade(.21*r*Math.cos(a),-.025,.21*r*Math.sin(a),a,.06+.17*r,
+        .18+rand()*.28-.09*r,.012+.014*rand(),.8+rand()*.5);
+      continue;
+    }
+    const h = .91-.48*r+rand()*.19, length = .55*r;
+    blade(0,-.04,0,a,length,h,.022,.62);
+    for (let j=2; j<=5; j++) {
+      const t = j/5;
+      for (const side of [-1,1]) {
+        blade(length*t*t*Math.cos(a),h*t+length*t*(1-t)-.04,length*t*t*Math.sin(a),
+          a+side*(.5+rand()),.19+rand()*.12,.13-.14*rand(),.057,.54+.66*t);
+      }
+    }
+  }
+  const geo = new T.BufferGeometry();
+  geo.setAttribute('position', new T.Float32BufferAttribute(positions,3));
+  geo.setAttribute('color', new T.Float32BufferAttribute(colors,3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+// Keep only nearby meadow cells. Seed by coordinates so walking back through
+// a cell restores the same plants. Fade before recycling the outer ring.
+function meadow(world, excluded, mesh, attempts, seed) {
+  const straw = new T.Color(0xb29a58);
+  const cells = new Map(), dummy = new T.Object3D(), color = new T.Color();
+  let last;
+  return p => {
+    const cx = Math.floor(p.x/10), cz = Math.floor(p.z/10);
+    const key = cx+','+cz;
+    if (key === last) return;
+    last = key;
+    const live = new Set();
+    let index = 0;
+    for (let x=cx-2; x<=cx+2; x++) for (let z=cz-2; z<=cz+2; z++) {
+      const id = x+','+z;
+      live.add(id);
+      if (!cells.has(id)) {
+        const rand = mulberry32(Math.imul(x,73856093)^Math.imul(z,19349663)^seed);
+        const plants = [];
+        for (let i=0; i<attempts; i++) {
+          const u = (x+rand())*10, v = (z+rand())*10;
+          const patch = Math.sin(u*.8+Math.sin(v)) + Math.cos(v*.67-u*.25);
+          if (patch < -.85 || excluded(u,v) || world.water?.depth(u,v) > .04) continue;
+          dummy.position.set(u,world.ground(u,v),-v);
+          dummy.rotation.y = rand()*Math.PI*2;
+          dummy.scale.setScalar(.59+.51*rand()+patch*.16);
+          dummy.updateMatrix();
+          color.setHex(0x738742).lerp(straw,rand()*.58).multiplyScalar(.83+.14*patch);
+          plants.push([dummy.matrix.clone(), color.clone()]);
+        }
+        cells.set(id, plants);
+      }
+      for (const [matrix,tint] of cells.get(id)) {
+        mesh.setMatrixAt(index,matrix);
+        mesh.setColorAt(index++,tint);
+      }
+    }
+    for (const id of cells.keys()) if (!live.has(id)) cells.delete(id);
+    mesh.count = index;
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.computeBoundingSphere();
+  };
+}
+
 /**
  * Attaches all Phase 02 visual layers (grass, ground litter, biome understory/timber,
  * storytelling props, interior dressing, destructible swaps, distant horizon scenery,
@@ -260,30 +346,12 @@ export function attachWorldP02(scene, world, textures, low, seed = 11) {
   scene.add(group);
 
   // 1. Seeded instanced grass clumps with wind + radial foot-contact bend (item 018).
-  const bladeGeo = new T.BufferGeometry();
-  const bladePositions = [];
-  const bladeNormals = [];
-  for (let b = 0; b < 3; b++) {
-    const a = (b * Math.PI * 2) / 3;
-    const ox = Math.cos(a) * 0.08;
-    const oz = Math.sin(a) * 0.08;
-    const tx = -Math.sin(a) * 0.07;
-    const tz = Math.cos(a) * 0.07;
-    bladePositions.push(
-      ox - tx, 0, oz - tz,
-      ox + tx, 0, oz + tz,
-      ox + Math.cos(a) * 0.04, 0.36 + (b % 2) * 0.08, oz + Math.sin(a) * 0.04,
-    );
-    bladeNormals.push(0, 1, 0, 0, 1, 0, 0, 1, 0);
-  }
-  bladeGeo.setAttribute('position', new T.Float32BufferAttribute(bladePositions, 3));
-  bladeGeo.setAttribute('normal', new T.Float32BufferAttribute(bladeNormals, 3));
-
+  const bladeGeo = foliageGeometry(false,low);
   const grassUniforms = {
     uTime: { value: 0 },
     uPlayer: { value: new T.Vector3(944, 18, -964) },
   };
-  const grassMat = new T.MeshLambertMaterial({ color: 0x5c7742, side: T.DoubleSide });
+  const grassMat = new T.MeshLambertMaterial({ vertexColors:true, side: T.DoubleSide });
   grassMat.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = grassUniforms.uTime;
     shader.uniforms.uPlayer = grassUniforms.uPlayer;
@@ -295,30 +363,24 @@ export function attachWorldP02(scene, world, textures, low, seed = 11) {
       vec4 wInst = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
       float tip = clamp(position.y / 0.38, 0.0, 1.0);
       float sway = sin(uTime * 1.9 + wInst.x * 0.43 + wInst.z * 0.37) * 0.075 * tip;
-      transformed.x += sway;
-      transformed.z += sway * 0.5;
+      vec2 bend = vec2(sway, sway*.5);
       vec2 away = wInst.xz - uPlayer.xz;
       float d = length(away);
       if (d < 1.5 && d > 0.001) {
         float push = (1.0 - d / 1.5) * 0.32 * tip;
-        transformed.xz += normalize(away) * push;
+        bend += normalize(away) * push;
         transformed.y *= (1.0 - 0.35 * (1.0 - d / 1.5) * tip);
-      }`,
+      }
+      mat2 basis = mat2(instanceMatrix[0].xz,instanceMatrix[2].xz);
+      transformed.xz += transpose(basis) * bend / dot(basis[0],basis[0]);
+      transformed *= 1.0-smoothstep(14.,20.,d);`,
     );
   };
-  const grassCount = low ? Math.min(360, data.grass.length) : data.grass.length;
-  const grassMesh = new T.InstancedMesh(bladeGeo, grassMat, grassCount);
+  const attempts = low ? 30 : 116;
+  const grassMesh = new T.InstancedMesh(bladeGeo, grassMat, 25*attempts);
   grassMesh.receiveShadow = !low;
+  const updateGrass = meadow(world,data.isGrassExcluded,grassMesh,attempts,seed);
   const dummy = new T.Object3D();
-  for (let i = 0; i < grassCount; i++) {
-    const g = data.grass[i];
-    dummy.position.set(g.x, g.y, -g.z);
-    dummy.rotation.set(0, g.rot, 0);
-    dummy.scale.setScalar(g.scale);
-    dummy.updateMatrix();
-    grassMesh.setMatrixAt(i, dummy.matrix);
-  }
-  grassMesh.instanceMatrix.needsUpdate = true;
   group.add(grassMesh);
 
   // 2. Grounded litter (stones, dry leaves, twigs — item 017).
@@ -351,14 +413,15 @@ export function attachWorldP02(scene, world, textures, low, seed = 11) {
   group.add(leafMesh);
 
   // 3. Understory shrubs & fallen timber logs (item 020).
-  const shrubGeo = new T.ConeGeometry(0.7, 0.95, 7);
-  const shrubMat = new T.MeshStandardMaterial({ color: 0x3a543c, roughness: 0.92 });
+  const shrubGeo = foliageGeometry(true,low);
+  const shrubMat = new T.MeshStandardMaterial({ vertexColors:true, side:T.DoubleSide, roughness:.92 });
   const shrubMesh = new T.InstancedMesh(shrubGeo, shrubMat, data.understory.length);
   data.understory.forEach((s, i) => {
-    dummy.position.set(s.x, s.y + 0.36 * s.scale, -s.z);
+    dummy.position.set(s.x, s.y, -s.z);
     dummy.rotation.set(0, s.rot, 0);
     dummy.scale.set(s.scale, s.scale * 0.85, s.scale);
     dummy.updateMatrix();
+    shrubMesh.setColorAt(i, new T.Color(s.biome === 'karst' ? 0x818243 : 0x517039).multiplyScalar(.8+s.scale*.28));
     shrubMesh.setMatrixAt(i, dummy.matrix);
   });
   shrubMesh.instanceMatrix.needsUpdate = true;
@@ -609,6 +672,7 @@ export function attachWorldP02(scene, world, textures, low, seed = 11) {
   }
 
   const update = (p, height, state, ticks = 0) => {
+    updateGrass(p);
     grassUniforms.uTime.value = ticks / 60;
     grassUniforms.uPlayer.value.set(p.x, height, -p.z);
     horizonGroup.position.set(p.x, height - 1.6, -p.z);
@@ -631,7 +695,7 @@ export function attachWorldP02(scene, world, textures, low, seed = 11) {
       },
       getDataSummary() {
         return {
-          grass: data.grass.length,
+          grass: grassMesh.count,
           litter: data.litter.length,
           understory: data.understory.length,
           fallenTimber: data.fallenTimber.length,

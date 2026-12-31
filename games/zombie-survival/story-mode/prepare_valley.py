@@ -187,6 +187,11 @@ assert len(routes) == 40
 for surface in ('forest_floor', 'asphalt', 'gravel'):
     path = assets.parent/'textures/cc0'/surface/'color.jpg'
     (out/(surface+'.jpg')).write_bytes(path.read_bytes())
+    # Limit the additional GPU working set to ~8 MiB including mipmaps.
+    for channel in ('normal', 'roughness'):
+        with Image.open(path.with_name(channel + '.jpg')) as image:
+            image.thumbnail((512, 512), Image.Resampling.LANCZOS)
+            image.save(out / f'{surface}_{channel}.jpg', quality=91, subsampling=0)
 
 for name in ('pack-v1.glb', 'medkit-v1.glb'):
     (out/name).write_bytes((here.parent/'web/outbreak/assets'/name).read_bytes())

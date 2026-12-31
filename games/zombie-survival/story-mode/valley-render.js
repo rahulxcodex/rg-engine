@@ -1,4 +1,4 @@
-import { handlingPose, resonance } from './field-motion.js';
+import { handlingPose, resonance, weaponMotion } from './field-motion.js';
 import { finishAsset } from './valley-finishes.js';
 import { resolveWeaponProfile } from './weapon-profiles.js';
 import { entrances, utilityEffects } from './field-render.js';
@@ -13,7 +13,7 @@ import { supportArm, seatArm } from './support-arm.js';
 export { exposureAt } from './valley-exposure.js';
 export { shelter } from './lighting-p01.js';
 import { bindRifle, orientWeapon } from './rifle-animation.js';
-import { bindWheels, centerVehicle, fitEquipment } from './fleet.js';
+import { contactShadow, axles, parkVehicle, bindWheels, centerVehicle, fitEquipment } from './fleet.js';
 import { lighting, prepareMaterial } from './lighting-p01.js';
 import { effects } from './effects-p01.js';
 import { resolve } from './resolve-p01.js';
@@ -79,9 +79,30 @@ function terrain(scene, world, textures, low, options = {}) {
   const tiles = new Map();
   const grass = new T.MeshStandardMaterial({
     map: textures.forest_floor,
+    normalMap: textures.forest_floor_normal ?? null,
+    normalScale: new T.Vector2(.62,.62),
+    roughnessMap: textures.forest_floor_roughness ?? null,
     vertexColors: true,
     roughness: 1,
   });
+  // Blend a second rotated layer in world UVs. Carry the slope/shoulder
+  // weight across LOD skirts, so exposed aggregate follows the land.
+  if (!low && !lodDebug) {
+    grass.onBeforeCompile = shader => {
+      shader.uniforms.aggregate = {value:textures.gravel};
+      shader.vertexShader = 'attribute float stone; varying float vStone;\n' +
+        shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvStone = stone;');
+      shader.fragmentShader = 'uniform sampler2D aggregate; varying float vStone;\n' +
+        shader.fragmentShader.replace('#include <map_fragment>', `
+          vec2 uv2nd = mat2(.79,.61,-.61,.79) * vMapUv;
+          vec3 broad = texture2D(map,uv2nd*.37).rgb;
+          vec3 soil = texture2D(map,vMapUv).rgb;
+          vec3 gravel = texture2D(aggregate,uv2nd*1.65).rgb;
+          float erosion = smoothstep(.04,.94,vStone + clamp(broad.g-.16,-.1,.18));
+          diffuseColor.rgb *= mix(mix(soil,broad,.31),gravel,erosion);
+        `);
+    };
+  }
   const roadAlpha = createFeatheredDecalAlpha();
   function createRoadEdgeAlpha() {
     if (typeof document === 'undefined') return null;
@@ -114,6 +135,9 @@ function terrain(scene, world, textures, low, options = {}) {
   const roadEdgeAlpha = createRoadEdgeAlpha();
   const road = new T.MeshStandardMaterial({
     map: textures.asphalt,
+    normalMap: textures.asphalt_normal ?? null,
+    normalScale: new T.Vector2(.62,.62),
+    roughnessMap: textures.asphalt_roughness ?? null,
     alphaMap: roadEdgeAlpha || null,
     transparent: Boolean(roadEdgeAlpha),
     vertexColors: true,
@@ -210,6 +234,9 @@ function terrain(scene, world, textures, low, options = {}) {
   const liveRoads = new Map();
   const gravel = new T.MeshStandardMaterial({
     map: textures.gravel,
+    normalMap: textures.gravel_normal ?? null,
+    normalScale: new T.Vector2(.62,.62),
+    roughnessMap: textures.gravel_roughness ?? null,
     alphaMap: roadAlpha || null,
     transparent: Boolean(roadAlpha),
     color: 0xa09477,
@@ -250,6 +277,7 @@ function terrain(scene, world, textures, low, options = {}) {
     geo.rotateX(-Math.PI / 2);
     const pos = geo.attributes.position,
       norms = geo.attributes.normal,
+      stone = [],
       colors = [];
     for (let i = 0; i < pos.count; i++) {
       const east = x + pos.getX(i),
@@ -261,6 +289,7 @@ function terrain(scene, world, textures, low, options = {}) {
       // Continuous world-space XZ UVs eliminate rectangular texture transitions.
       geo.attributes.uv.setXY(i, east / 5, north / 5);
       if (lodDebug) {
+        stone.push(0);
         const dbg = lodColors[lodLevel] ?? lodColors[1];
         colors.push(dbg[0], dbg[1], dbg[2]);
         continue;
@@ -275,10 +304,11 @@ function terrain(scene, world, textures, low, options = {}) {
       const shoulder = rd < 6.0 ? Math.max(0, 1 - Math.max(0, rd - 3.5) / 2.5) : 0;
       const c = 0.95 + 0.1 * Math.sin(east * 0.13 + north * 0.19) + 0.04 * Math.cos(east * 2 - north * 1.7);
       let r = 1.35 * c,
-        g = 2.45 * c,
+        g = 1.94 * c,
         b = 1.25 * c;
       // Blend toward karst rock/gravel on steep slopes and road shoulders.
       const rockMix = Math.min(1, slope * 0.85 + shoulder * 0.55);
+      stone.push(rockMix);
       r = r * (1 - rockMix) + 1.45 * rockMix;
       g = g * (1 - rockMix) + 1.38 * rockMix;
       b = b * (1 - rockMix) + 1.18 * rockMix;
@@ -313,6 +343,7 @@ function terrain(scene, world, textures, low, options = {}) {
         posArr.push(pos.getX(vi), pos.getY(vi) - skirtDepth, pos.getZ(vi));
         normArr.push(norms.getX(vi), norms.getY(vi), norms.getZ(vi));
         uvArr.push(geo.attributes.uv.getX(vi), geo.attributes.uv.getY(vi));
+        stone.push(stone[vi]);
         colors.push(colors[vi * 3], colors[vi * 3 + 1], colors[vi * 3 + 2]);
         if (i > 0) {
           const t0 = ringIndices[i - 1];
@@ -342,6 +373,7 @@ function terrain(scene, world, textures, low, options = {}) {
     geo.setAttribute('uv', new T.Float32BufferAttribute(uvArr, 2));
     geo.setIndex(idx);
     geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
+    if (!low && !lodDebug) geo.setAttribute('stone', new T.Float32BufferAttribute(stone,1));
     const mesh = new T.Mesh(geo, grass);
     mesh.position.set(x, 0, -z);
     mesh.receiveShadow = true;
@@ -556,13 +588,15 @@ export async function renderer(canvas, world) {
     camera = new T.PerspectiveCamera(64, canvas.width / canvas.height, 0.06, 480);
   const textures = {};
   await Promise.all(
-    ['forest_floor', 'asphalt', 'gravel'].map(async (name) => {
-      const map = await new T.TextureLoader().loadAsync(new URL(name + '.jpg', import.meta.url).href);
-      map.wrapS = map.wrapT = T.RepeatWrapping;
-      map.colorSpace = T.SRGBColorSpace;
-      map.anisotropy = 4;
-      textures[name] = map;
-    }),
+    ['forest_floor', 'asphalt', 'gravel']
+      .flatMap(name => low ? [name] : [name, name+'_normal', name+'_roughness'])
+      .map(async (name) => {
+        const map = await new T.TextureLoader().loadAsync(new URL(name + '.jpg', import.meta.url).href);
+        map.wrapS = map.wrapT = T.RepeatWrapping;
+        if (!/_(normal|roughness)$/.test(name)) map.colorSpace = T.SRGBColorSpace;
+        map.anisotropy = 4;
+        textures[name] = map;
+      }),
   );
   const bakedCrownAtlas = await new T.TextureLoader()
     .loadAsync(new URL('crown-atlas.png', import.meta.url).href)
@@ -624,6 +658,7 @@ export async function renderer(canvas, world) {
   const treeBatches = createTreeBatches(T, scene, world, art, { low, bakedCrownAtlas });
   const cars = [art.hatchback, art.van, art.pickup].map(centerVehicle);
   const roll = cars.map(bindWheels);
+  cars.forEach(contactShadow);
   scene.add(...cars);
   const pieces = world.fragments.map((f) => {
     const gem = new T.Mesh(
@@ -755,6 +790,7 @@ export async function renderer(canvas, world) {
   const camCfg = noBob
     ? { bobEnabled: false, bobScale: 0, breathScale: 0, impulseScale: 0 }
     : { bobEnabled: true, bobScale: 1, breathScale: 1, impulseScale: 1 };
+  const motion = weaponMotion();
   const recoilRig = createRecoilState(0.25, 0.15);
   const handlingRig = createHandlingController(0.22);
   const opticZeroPitch = opticZeroPitchBallisticRad(0.06, 50, 850);
@@ -818,8 +854,8 @@ export async function renderer(canvas, world) {
     cars.forEach((car, i) => {
       const v = parked[i];
       car.visible = Math.hypot(p.x - v.x, p.z - v.z) < (low ? 65 : 240);
-      car.position.set(v.x, world.roadHeight(v.x, v.z) + (occupied===i?p.deck??0:0) + 0.01, -v.z);
-      car.rotation.y = Math.PI - v.yaw;
+      if (!car.visible) return;
+      parkVehicle(car, v, axles[i], world.roadHeight, occupied === i ? p.deck : 0);
       roll[i](state.vehicles[i].km);
     });
     pieces.forEach(
@@ -887,21 +923,22 @@ export async function renderer(canvas, world) {
       if (elapsedTicks) handlingRig.tick();
       riflePoses.get(gun)(encounter);
       const reload = Math.sin(Math.PI * Math.min(1,encounter.reload / (encounter.reloadDuration || 96)));
-      const stride = Math.min(1,(p.speed ?? 0)/4) * (1-adsWeight) * (1-reload);
-      const cycle = encounter.ticks * 0.17;
+      const move = motion(p, elapsedTicks, heldId, fired, adsWeight);
+      const stride = move.stride * (1-adsWeight) * (1-reload);
+      const cycle = move.phase;
       const sway = stride * Math.sin(cycle);
       const compact = ['IC12','IC16','IC61'].includes(heldId);
       const pose = handlingPose(encounter, compact, drawStart, stowing, p.local?.shoveTick);
       const longStock = ['IC13','IC63','IC64'].includes(heldId);
       gun.position.set(
-        blendAds(compact ? 0.145 : 0.204, 0.0, adsWeight) + sway*0.012 + pose.x,
+        blendAds(compact ? 0.145 : 0.204, 0.0, adsWeight) + sway*.012 + move.yaw*.32 + pose.x,
         blendAds(compact ? -0.155 : -0.21, compact ? -0.065 : -0.145, adsWeight) + pose.y - .075*castKick - stride*Math.cos(cycle*2)*0.007 + Math.sin(encounter.ticks * 0.04) * 0.003 * (1 - adsWeight),
-        blendAds(compact ? -0.44 : -0.33, compact ? -0.4 : -0.26, adsWeight) - (longStock ? 0.15 : 0) + recoilRig.weaponKickRad * 0.5 + pose.z,
+        blendAds(compact ? -0.44 : -0.33, compact ? -0.4 : -0.26, adsWeight) - (longStock ? 0.15 : 0) + move.pull + pose.z,
       );
       gun.rotation.set(
-        0.095 + opticZeroPitch * adsWeight + recoilRig.weaponKickRad + pose.pitch - .14*castKick,
-        blendAds(0.18, 0.0, adsWeight) + recoilRig.weaponYawRad + pose.yaw,
-        pose.roll - sway*0.022 - .28*castKick,
+        0.095 + opticZeroPitch * adsWeight + move.angle + move.pitch + pose.pitch - .14*castKick,
+        blendAds(0.18, 0.0, adsWeight) + recoilRig.weaponYawRad * (1-.6*adsWeight) + move.yaw + pose.yaw,
+        pose.roll - move.yaw*.65 - move.angle*.14 - sway*0.022 - .28*castKick,
       );
       seatArm(support, gun, encounter.reload, encounter.reloadDuration, castKick, pose);
       grip.visible = compact;

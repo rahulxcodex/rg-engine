@@ -76,3 +76,45 @@ export function resonance(scene, world) {
     return age < 0 ? 0 : (smooth(age,0,4)-smooth(age,4,19)) * (cast.id === 3 ? 1 : .52);
   };
 }
+
+// View-only motion. Integrate the damped spring analytically at simulation ticks
+// so a missed frame doesn't change the return through neutral.
+export function weaponMotion() {
+  let angle = 0, velocity = 0, yawLag = 0, pitchLag = 0, stride = 0, phase = 0;
+  let previous;
+  return (player, ticks, id, fired, ads) => {
+    const dt = Math.min(ticks, 60);
+    const heavy = ['IC11','IC63','IC64'].includes(id);
+    const pistol = ['IC12','IC16','IC61'].includes(id);
+    const frequency = heavy ? .22 : pistol ? .35 : .28;
+    const damping = frequency * .76;
+    if (!previous || previous.id !== id || ticks > 30) {
+      angle = velocity = yawLag = pitchLag = 0;
+    } else if (dt) {
+      const yaw = player.yaw - previous.yaw;
+      const decay = Math.exp(-.24 * dt);
+      const gain = (1 - decay) / dt;
+      yawLag = T.MathUtils.clamp(yawLag * decay + Math.sin(yaw) * gain, -.055,.055);
+      pitchLag = T.MathUtils.clamp(pitchLag * decay + (player.pitch - previous.pitch) * gain, -.045,.045);
+    }
+    if (dt || !previous) previous = {id, yaw:player.yaw, pitch:player.pitch};
+    const speed = Math.min(1, Math.abs(player.speed ?? 0) / 4);
+    stride += (speed - stride) * (1 - .74 ** dt);
+    phase += (.095 + .085 * speed) * dt;
+    const advance = n => {
+      const c = Math.cos(frequency*n), s = Math.sin(frequency*n), decay = Math.exp(-damping*n);
+      const start = angle, v = (velocity + damping*angle) / frequency;
+      angle = decay * (angle*c + v*s);
+      velocity = decay * frequency * (v*c - start*s) - damping*angle;
+    };
+    advance(Math.max(0,dt-1));
+    if (fired) {
+      const strength = id === 'IC15' ? .022 : heavy ? .128 : pistol ? .104 : .075;
+      velocity += strength * frequency * 2.5 * (1 - .38 * ads);
+    }
+    advance(Math.min(1,dt));
+    const freedom = 1 - .84 * ads;
+    return { angle, yaw: yawLag * freedom, pitch: -pitchLag * freedom,
+      stride, phase, pull: angle * (pistol ? .24 : .39) + velocity * .32 };
+  };
+}
