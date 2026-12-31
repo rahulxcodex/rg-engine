@@ -311,8 +311,9 @@ def build_rescue_bow(root_col, mats) -> Tuple[bpy.types.Collection, bpy.types.Ob
     riser_pts = [(0.0, 0.0, -0.22), (0.0, 0.04, -0.10), (0.0, 0.02, 0.0), (0.0, 0.04, 0.12), (0.0, 0.0, 0.24)]
     bm_add_tube_points(bm_r, riser_pts, [0.018, 0.020, 0.017, 0.020, 0.018], segments=20, mat_idx=0, scale_xy=(0.8, 1.3))
     bm_add_beveled_box(bm_r, (0.0, 0.018, 0.0), (0.028, 0.036, 0.11), bevel=0.006, segments=3, mat_idx=9)
-    # Arrow rest bracket sticking out cleanly to +X so arrow NEVER clips riser!
-    bm_add_beveled_box(bm_r, (0.026, 0.040, 0.032), (0.036, 0.014, 0.008), bevel=0.0015, segments=2, mat_idx=2)
+    # Arrow rest bracket sticking out cleanly to +X with cradle fork holding arrow shaft!
+    bm_add_beveled_box(bm_r, (0.020, 0.040, 0.028), (0.042, 0.014, 0.006), bevel=0.0015, segments=2, mat_idx=2)
+    bm_add_beveled_box(bm_r, (0.036, 0.040, 0.025), (0.014, 0.010, 0.005), bevel=0.001, segments=1, mat_idx=1)
     for sz in (-1.0, 1.0):
         z0 = -0.22 if sz < 0 else 0.24
         limb = [(0.0, 0.0, z0), (0.0, -0.05, sz * 0.36), (0.0, -0.14, sz * 0.48)]
@@ -320,15 +321,15 @@ def build_rescue_bow(root_col, mats) -> Tuple[bpy.types.Collection, bpy.types.Ob
         # Solid machined cam disc + axle pin (NO hollow wedding ring!)
         bm_add_cylinder(bm_r, (0.0, -0.145, sz * 0.49), 0.038, 0.038, 0.012, segments=28, rot_euler=(0, math.pi / 2, 0), mat_idx=0, bevel_cap=0.002)
         bm_add_cylinder(bm_r, (0.0, -0.145, sz * 0.49), 0.010, 0.010, 0.022, segments=16, rot_euler=(0, math.pi / 2, 0), mat_idx=7, bevel_cap=0.001)
-    # Bowstring + arrow shifted cleanly to x=+0.036 beside riser with fletching vanes & broadhead!
+    # Bowstring + arrow seated directly on rest cradle at x=+0.036!
     bm_add_cylinder(bm_s, (0.0, -0.165, 0.0), 0.0022, 0.0022, 0.98, segments=12, mat_idx=2)
     ax = 0.036
-    bm_add_cylinder(bm_a, (ax, 0.08, 0.032), 0.0040, 0.0040, 0.64, segments=16, rot_euler=(math.pi / 2, 0, 0), mat_idx=2)
-    bm_add_cylinder(bm_a, (ax, 0.41, 0.032), 0.010, 0.0008, 0.042, segments=3, rot_euler=(math.pi / 2, 0, 0), mat_idx=7)
+    bm_add_cylinder(bm_a, (ax, 0.08, 0.030), 0.0040, 0.0040, 0.64, segments=16, rot_euler=(math.pi / 2, 0, 0), mat_idx=2)
+    bm_add_cylinder(bm_a, (ax, 0.41, 0.030), 0.010, 0.0008, 0.042, segments=3, rot_euler=(math.pi / 2, 0, 0), mat_idx=7)
     for ang in (0.0, 2.094, 4.189):
-        bm_add_beveled_box(bm_a, (ax + math.cos(ang) * 0.008, -0.18, 0.032 + math.sin(ang) * 0.008), (0.0015, 0.068, 0.014), rot_euler=(0, ang, 0), bevel=0.0004, segments=1, mat_idx=9)
+        bm_add_beveled_box(bm_a, (ax + math.cos(ang) * 0.008, -0.18, 0.030 + math.sin(ang) * 0.008), (0.0015, 0.068, 0.014), rot_euler=(0, ang, 0), bevel=0.0004, segments=1, mat_idx=9)
 
-    arm = create_armature("ART17_Bow_Rig", [("Root", (0, 0, 0), (0, 0.08, 0), None), ("Bolt", (0, -0.165, 0), (0, -0.32, 0), "Root"), ("Magazine", (ax, 0.08, 0.032), (ax, 0.32, 0.032), "Root"), ("Trigger", (0, 0.02, 0), (0, 0.02, -0.02), "Root")], col)
+    arm = create_armature("ART17_Bow_Rig", [("Root", (0, 0, 0), (0, 0.08, 0), None), ("Bolt", (0, -0.165, 0), (0, -0.32, 0), "Root"), ("Magazine", (ax, 0.08, 0.030), (ax, 0.32, 0.030), "Root"), ("Trigger", (0, 0.02, 0), (0, 0.02, -0.02), "Root")], col)
     for pname, bm, bn in [("Riser", bm_r, "Root"), ("String", bm_s, "Bolt"), ("Arrow", bm_a, "Magazine")]:
         o = finalize_bmesh(bm, f"ART17_Bow_{pname}_LOD0", col, materials=mats, smooth=True, auto_uv=True)
         bind_rigid_to_bone(o, arm, bn)
@@ -349,6 +350,9 @@ def build_flare_pistol(root_col, mats) -> Tuple[bpy.types.Collection, bpy.types.
     bm_add_beveled_box(bm_r, (0.0, -0.058, 0.024), (0.010, 0.024, 0.028), rot_euler=(0.40, 0, 0), bevel=0.002, segments=2, mat_idx=1)
     bm_add_cylinder(bm_r, (0.0, 0.036, 0.004), 0.006, 0.006, 0.038, segments=16, rot_euler=(0, math.pi / 2, 0), mat_idx=1, bevel_cap=0.001)
     bm_add_beveled_box(bm_r, (0.0, 0.016, 0.028), (0.014, 0.026, 0.010), bevel=0.002, segments=2, mat_idx=1)
+    # Rear sight ears for crisp aiming silhouette
+    for sx in (-1.0, 1.0):
+        bm_add_beveled_box(bm_r, (sx * 0.008, -0.038, 0.026), (0.004, 0.010, 0.008), bevel=0.0008, segments=1, mat_idx=1)
     # Break-open barrel + front sight + dark bore recess + brass shell head
     bm_add_cylinder(bm_b, (0.0, 0.098, 0.028), 0.018, 0.016, 0.16, segments=28, rot_euler=(math.pi / 2, 0, 0), mat_idx=9, bevel_cap=0.002)
     bm_add_cylinder(bm_b, (0.0, 0.178, 0.028), 0.013, 0.013, 0.008, segments=24, rot_euler=(math.pi / 2, 0, 0), mat_idx=3)

@@ -37,7 +37,7 @@ def main() -> None:
             pb.location = (0.0, 0.0, 0.0)
     scene.frame_set(1)
 
-    # Apply smooth Subsurf level=1 (catmull-clark keeping hard creases) to main sheetmetal & interior
+    # Apply smooth Subsurf level=1 using SIMPLE mode so panel shutlines, corners & door jambs NEVER shrink apart!
     sub_targets = (
         "ART10_Body_Chassis_LOD0",
         "ART10_Door_FL_LOD0",
@@ -55,7 +55,9 @@ def main() -> None:
         sub = o.modifiers.new("AutoSubsurf", "SUBSURF")
         sub.levels = 1
         sub.render_levels = 1
-        sub.subdivision_type = "CATMULL_CLARK"
+        sub.subdivision_type = "SIMPLE"
+        if hasattr(sub, "boundary_smooth"):
+            sub.boundary_smooth = "PRESERVE_CORNERS"
         # Move before Armature modifier if present so weights stay clean!
         bpy.context.view_layer.objects.active = o
         if any(m.type == "ARMATURE" for m in o.modifiers):

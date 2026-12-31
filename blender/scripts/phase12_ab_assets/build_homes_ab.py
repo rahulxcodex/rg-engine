@@ -60,7 +60,7 @@ def _make_obj(name, bm, uv, col, mats, uv_scale=0.45, smooth_deg=38.0):
     return finalize_bm(bm, name, col, mats, clean=True, apply_auto_smooth_angle_deg=smooth_deg)
 
 
-def _build_home_shell(bm, wall_mat, roof_mat, floor_mat, trim_mat, glass_mat, concrete_mat, corner_mat, stove_mat=3, damaged=False, w=7.2, d=6.0, h=3.1):
+def _build_home_shell(bm, wall_mat, roof_mat, floor_mat, trim_mat, glass_mat, concrete_mat, corner_mat, stove_mat=3, damaged=False, w=7.2, d=6.0, h=3.1, variant=0):
     # Concrete plinth + inset wood floor (strictly inside walls!)
     bm_box(bm, (0, 0, -0.25), (w + 0.7, d + 0.7, 0.5), bevel=0.05, mat_idx=concrete_mat)
     bm_box(bm, (0, 0, 0.08), (w - 0.36, d - 0.36, 0.16), bevel=0.015, mat_idx=floor_mat)
@@ -82,14 +82,16 @@ def _build_home_shell(bm, wall_mat, roof_mat, floor_mat, trim_mat, glass_mat, co
     # Exposed ceiling tie-beams / rafters
     for ry in (-2.0, 0.0, 2.0):
         bm_box(bm, (0, ry, h - 0.08), (w - 0.36, 0.18, 0.20), bevel=0.015, mat_idx=corner_mat)
-    # Clean pitched corrugated roof + flush ridge cap + fascia trim (NO Z-fighting or overhang poke!)
-    bm_corrugated_roof(bm, (-w * 0.27, 0.0, h + 0.86), width_x=w * 0.60, depth_y=d + 0.72, pitch_y=-0.34, ribs=14, depth=0.06, mat_idx=roof_mat)
-    bm_corrugated_roof(bm, (w * 0.27, 0.0, h + 0.86), width_x=w * 0.60, depth_y=d + 0.72, pitch_y=0.34, ribs=14, depth=0.06, mat_idx=roof_mat)
-    bm_box(bm, (0, 0, h + 1.56), (0.34, d + 0.76, 0.16), bevel=0.02, mat_idx=corner_mat)
+    # Clean pitched corrugated roof + flush ridge cap + fascia trim (pitch_x tilts side-to-side around Y ridge!)
+    pitch = 0.34 if (variant % 2 == 0) else 0.42
+    ridge_z = h + (1.56 if (variant % 2 == 0) else 1.82)
+    bm_corrugated_roof(bm, (-w * 0.27, 0.0, h + (0.86 if variant % 2 == 0 else 1.00)), width_x=w * 0.60, depth_y=d + 0.72, pitch_x=-pitch, ribs=14, depth=0.06, mat_idx=roof_mat)
+    bm_corrugated_roof(bm, (w * 0.27, 0.0, h + (0.86 if variant % 2 == 0 else 1.00)), width_x=w * 0.60, depth_y=d + 0.72, pitch_x=pitch, ribs=14, depth=0.06, mat_idx=roof_mat)
+    bm_box(bm, (0, 0, ridge_z), (0.34, d + 0.76, 0.16), bevel=0.02, mat_idx=corner_mat)
     # Closed gable infill panels
     for gy in (-d * 0.5 + 0.16, d * 0.5 - 0.16):
-        pts = [(-w * 0.5, gy - 0.14, h + 0.12), (w * 0.5, gy - 0.14, h + 0.12), (0.0, gy - 0.14, h + 1.48)]
-        pts2 = [(-w * 0.5, gy + 0.14, h + 0.12), (w * 0.5, gy + 0.14, h + 0.12), (0.0, gy + 0.14, h + 1.48)]
+        pts = [(-w * 0.5, gy - 0.14, h + 0.12), (w * 0.5, gy - 0.14, h + 0.12), (0.0, gy - 0.14, ridge_z - 0.08)]
+        pts2 = [(-w * 0.5, gy + 0.14, h + 0.12), (w * 0.5, gy + 0.14, h + 0.12), (0.0, gy + 0.14, ridge_z - 0.08)]
         v1 = [bm.verts.new(pt) for pt in pts]
         v2 = [bm.verts.new(pt) for pt in pts2]
         bm.faces.new(v1).material_index = wall_mat
@@ -97,22 +99,38 @@ def _build_home_shell(bm, wall_mat, roof_mat, floor_mat, trim_mat, glass_mat, co
         for i in range(3):
             ni = (i + 1) % 3
             bm.faces.new((v1[i], v2[i], v2[ni], v1[ni])).material_index = wall_mat
-    # Coursed chimney with lead flashing collar, stepped crown & flue pot
-    cx, cy = w * 0.32, d * 0.28
+    # Coursed chimney with lead flashing collar, stepped crown & flue pot (side flips per variant)
+    ch_sign = 1.0 if (variant in (0, 2)) else -1.0
+    cx, cy = ch_sign * w * 0.32, d * 0.28
     bm_box(bm, (cx, cy, h + 1.38), (0.72, 0.72, 1.9), bevel=0.03, mat_idx=concrete_mat)
     bm_box(bm, (cx, cy, h + 0.70), (0.94, 0.94, 0.14), bevel=0.02, mat_idx=corner_mat)  # roof flashing collar
     bm_box(bm, (cx, cy, h + 2.38), (0.86, 0.86, 0.18), bevel=0.02, mat_idx=concrete_mat)  # crown
     bm_cyl(bm, (cx, cy, h + 2.66), 0.16, 0.14, 0.38, segments=14, mat_idx=stove_mat, smooth=True)  # flue pot
     # Grounded front stoop step
     bm_box(bm, (0, -d * 0.5 - 0.45, -0.05), (2.2, 0.9, 0.26), bevel=0.03, mat_idx=concrete_mat)
+    # Silhouette variant additions (porch canopy, lean-to woodshed, roof dormer)
+    if variant in (1, 3):
+        # Covered front porch canopy supported by twin timber posts
+        bm_corrugated_roof(bm, (0, -d * 0.5 - 0.78, h - 0.42), width_x=3.2, depth_y=1.65, pitch_y=0.12, ribs=9, depth=0.05, mat_idx=roof_mat)
+        for px in (-1.38, 1.38):
+            bm_box(bm, (px, -d * 0.5 - 1.42, (h - 0.42) * 0.5), (0.14, 0.14, h - 0.42), bevel=0.015, mat_idx=corner_mat)
+    if variant == 2:
+        # Attached side lean-to woodshed on -X flank (behind side window at y=0.3!)
+        bm_box(bm, (-w * 0.5 - 0.68, -1.90, 0.96), (1.30, 1.85, 1.88), bevel=0.02, mat_idx=corner_mat)
+        bm_box(bm, (-w * 0.5 - 0.72, -1.90, 2.02), (1.58, 2.08, 0.12), rot=(0, -0.22, 0), bevel=0.015, mat_idx=roof_mat)
+    if variant == 3:
+        # Dormer projecting out of the -X sloping roof flank facing -X (clear of front gable!)
+        bm_box(bm, (-w * 0.28, -0.45, h + 0.96), (1.55, 1.35, 0.95), bevel=0.02, mat_idx=wall_mat)
+        bm_box(bm, (-w * 0.28, -0.45, h + 1.48), (1.72, 1.54, 0.12), bevel=0.015, mat_idx=roof_mat)
+        bm_detailed_window(bm, (-w * 0.28 - 0.78, -0.45, h + 0.94), 0.78, 0.62, -math.pi * 0.5, 0.08, mat_frame=corner_mat, mat_sill=concrete_mat, mat_glass=glass_mat)
     # Interior subtle damaged masonry patch / boarded shutter on Damaged state homes
     if damaged:
         bm_box(bm, (-w * 0.5 + 0.45, -1.6, 0.32), (0.75, 0.65, 0.32), rot=(0.15, 0.12, 0.3), bevel=0.04, mat_idx=concrete_mat)
         bm_box(bm, (w * 0.5 + 0.12, 0.3, 1.85), (0.06, 1.55, 0.22), rot=(0.24, 0, 0), bevel=0.01, mat_idx=corner_mat)
     # Baseline interior corner stove flue + firewood box (gives every home lived-in context!)
-    bm_box(bm, (w * 0.32, d * 0.28, 0.56), (0.78, 0.68, 0.80), bevel=0.02, mat_idx=stove_mat)
-    bm_cyl(bm, (w * 0.32, d * 0.28, 2.15), 0.11, 0.11, 2.4, segments=14, mat_idx=stove_mat, smooth=True)
-    bm_box(bm, (w * 0.32 - 0.72, d * 0.28, 0.32), (0.52, 0.52, 0.34), bevel=0.02, mat_idx=corner_mat)
+    bm_box(bm, (cx, cy, 0.56), (0.78, 0.68, 0.80), bevel=0.02, mat_idx=stove_mat)
+    bm_cyl(bm, (cx, cy, 2.15), 0.11, 0.11, 2.4, segments=14, mat_idx=stove_mat, smooth=True)
+    bm_box(bm, (cx - ch_sign * 0.72, cy, 0.32), (0.52, 0.52, 0.34), bevel=0.02, mat_idx=corner_mat)
 
 
 def _export_home(scene, p, hid, objs):
@@ -132,7 +150,7 @@ def build_a01(scene, p):
     mats = [p[n] for n in ("limestone", "slate_roof", "wood_floor", "steel_dark", "glass_clear", "concrete", "fabric_olive", "plum_quilted", "curtain_teal", "safety_orange", "mattress_linen", "brass", "wood_weathered", "wood_timber")]
     col = get_col("HOME_A01_Seamstress")
     bm = bmesh.new(); uv = bm.loops.layers.uv.new("UVMap")
-    _build_home_shell(bm, 0, 1, 2, 3, 4, 5, 12, stove_mat=3)
+    _build_home_shell(bm, 0, 1, 2, 3, 4, 5, 12, stove_mat=3, variant=0)
     bm_bunk_bed(bm, (-2.2, 1.2, 0.16), rot_z=0.0, mat_frame=3, mat_mattress=10, mat_blanket=6)
     bm_bunk_bed(bm, (2.2, 1.2, 0.16), rot_z=0.0, mat_frame=3, mat_mattress=10, mat_blanket=8)
     obj_sh = _make_obj("A01_Shell", bm, uv, col, mats)
@@ -165,7 +183,7 @@ def build_a02(scene, p):
     mats = [p[n] for n in ("limestone", "corrugated_galv", "concrete_dark", "steel_dark", "glass_clear", "concrete", "white_ribbon", "safety_orange", "rust_iron", "wood_weathered", "wood_timber")]
     col = get_col("HOME_A02_Fan_Keeper")
     bm = bmesh.new(); uv = bm.loops.layers.uv.new("UVMap")
-    _build_home_shell(bm, 0, 1, 2, 3, 4, 5, 9, stove_mat=3)
+    _build_home_shell(bm, 0, 1, 2, 3, 4, 5, 9, stove_mat=3, variant=1)
     bm_box(bm, (0.6, 2.72, 1.8), (1.8, 0.18, 1.4), bevel=0.02, mat_idx=3)
     for i in range(6):
         bm_box(bm, (0.6, 2.62, 1.25 + i * 0.22), (1.6, 0.10, 0.04), rot=(0.45, 0, 0), mat_idx=8)
@@ -195,7 +213,7 @@ def build_a03(scene, p):
     mats = [p[n] for n in ("limestone", "slate_roof", "wood_floor", "steel_dark", "glass_clear", "concrete", "rust_iron", "copper", "fabric_olive", "wood_timber", "wood_weathered")]
     col = get_col("HOME_A03_Night_Cook")
     bm = bmesh.new(); uv = bm.loops.layers.uv.new("UVMap")
-    _build_home_shell(bm, 0, 1, 2, 3, 4, 5, 10, stove_mat=3)
+    _build_home_shell(bm, 0, 1, 2, 3, 4, 5, 10, stove_mat=3, variant=2)
     bm_box(bm, (-0.2, 2.0, 0.56), (3.6, 1.0, 0.80), bevel=0.02, mat_idx=9)
     obj_sh = _make_obj("A03_Shell", bm, uv, col, mats)
     bm_cl = bmesh.new(); uv_cl = bm_cl.loops.layers.uv.new("UVMap")
@@ -217,7 +235,7 @@ def build_a04(scene, p):
     mats = [p[n] for n in ("limestone", "corrugated_rust", "concrete_dark", "steel_dark", "glass_clear", "concrete", "wood_timber", "leather_tan", "chalk_dust", "brass", "wood_weathered")]
     col = get_col("HOME_A04_Rock_Inspector")
     bm = bmesh.new(); uv = bm.loops.layers.uv.new("UVMap")
-    _build_home_shell(bm, 0, 1, 2, 3, 4, 5, 10, stove_mat=3)
+    _build_home_shell(bm, 0, 1, 2, 3, 4, 5, 10, stove_mat=3, variant=3)
     obj_sh = _make_obj("A04_Shell", bm, uv, col, mats)
     bm_cl = bmesh.new(); uv_cl = bm_cl.loops.layers.uv.new("UVMap")
     bm_box(bm_cl, (-1.2, 1.5, 0.85), (2.2, 1.0, 0.08), bevel=0.015, mat_idx=6)
@@ -243,7 +261,7 @@ def build_a05(scene, p):
     mats = [p[n] for n in ("limestone", "corrugated_rust", "wood_weathered", "steel_dark", "glass_clear", "concrete", "white_ribbon", "safety_orange", "wood_timber")]
     col = get_col("HOME_A05_Sisters_Stair")
     bm = bmesh.new(); uv = bm.loops.layers.uv.new("UVMap")
-    _build_home_shell(bm, 0, 1, 2, 3, 4, 5, 2, stove_mat=3, damaged=True)
+    _build_home_shell(bm, 0, 1, 2, 3, 4, 5, 2, stove_mat=3, damaged=True, variant=0)
     # Partition wall framing two adjoining rooms
     bm_box(bm, (0.0, 1.6, 1.6), (0.28, 2.6, 2.9), bevel=0.02, mat_idx=2)
     obj_sh = _make_obj("A05_Shell_Damaged", bm, uv, col, mats)
@@ -264,7 +282,7 @@ def build_a06(scene, p):
     mats = [p[n] for n in ("limestone", "corrugated_rust", "wood_floor", "steel_dark", "glass_clear", "concrete", "safety_orange", "copper", "wood_timber", "rubber", "wood_weathered")]
     col = get_col("HOME_A06_Blaster")
     bm = bmesh.new(); uv = bm.loops.layers.uv.new("UVMap")
-    _build_home_shell(bm, 0, 1, 2, 3, 4, 5, 10, stove_mat=3, damaged=True)
+    _build_home_shell(bm, 0, 1, 2, 3, 4, 5, 10, stove_mat=3, damaged=True, variant=1)
     obj_sh = _make_obj("A06_Shell_Damaged", bm, uv, col, mats)
     bm_cl = bmesh.new(); uv_cl = bm_cl.loops.layers.uv.new("UVMap")
     # Stove + copper kettle w/ whistle spout
@@ -287,7 +305,7 @@ def build_b01(scene, p):
     mats = [p[n] for n in ("wood_weathered", "slate_roof", "wood_floor", "steel_dark", "glass_clear", "concrete", "leather_dark", "brass", "wood_timber", "decal_chalk_scuff")]
     col = get_col("HOME_B01_Fire_Watcher")
     bm = bmesh.new(); uv = bm.loops.layers.uv.new("UVMap")
-    _build_home_shell(bm, 0, 1, 2, 3, 4, 5, 8, stove_mat=3)
+    _build_home_shell(bm, 0, 1, 2, 3, 4, 5, 8, stove_mat=3, variant=2)
     obj_sh = _make_obj("B01_Shell", bm, uv, col, mats)
     # Recessed iron swivel ring + organic floor wear decal + rotating captain's chair
     bm_cl = bmesh.new(); uv_cl = bm_cl.loops.layers.uv.new("UVMap")
@@ -305,7 +323,7 @@ def build_b02(scene, p):
     mats = [p[n] for n in ("wood_weathered", "slate_roof", "wood_floor", "steel_dark", "glass_clear", "concrete", "fabric_olive", "curtain_teal", "brass", "wood_timber")]
     col = get_col("HOME_B02_Voice_Actor")
     bm = bmesh.new(); uv = bm.loops.layers.uv.new("UVMap")
-    _build_home_shell(bm, 0, 1, 2, 3, 4, 5, 9, stove_mat=3)
+    _build_home_shell(bm, 0, 1, 2, 3, 4, 5, 9, stove_mat=3, variant=3)
     obj_sh = _make_obj("B02_Shell", bm, uv, col, mats)
     # 4-legged table + blanket tent canopy + condenser mic ON TOP of table!
     bm_cl = bmesh.new(); uv_cl = bm_cl.loops.layers.uv.new("UVMap")
@@ -329,7 +347,7 @@ def build_b03(scene, p):
     mats = [p[n] for n in ("wood_weathered", "corrugated_galv", "wood_floor", "steel_dark", "glass_clear", "concrete", "safety_orange", "wood_timber", "enamel_green", "red_thread")]
     col = get_col("HOME_B03_Chair_Mechanic")
     bm = bmesh.new(); uv = bm.loops.layers.uv.new("UVMap")
-    _build_home_shell(bm, 0, 1, 2, 3, 4, 5, 7, stove_mat=3)
+    _build_home_shell(bm, 0, 1, 2, 3, 4, 5, 7, stove_mat=3, variant=0)
     obj_sh = _make_obj("B03_Shell", bm, uv, col, mats)
     # High medicine cupboard directly above hanging cracked chair!
     bm_cl = bmesh.new(); uv_cl = bm_cl.loops.layers.uv.new("UVMap")
@@ -349,7 +367,7 @@ def build_b04(scene, p):
     mats = [p[n] for n in ("wood_weathered", "slate_roof", "wood_floor", "steel_dark", "glass_clear", "concrete", "wood_timber", "canvas_b04", "lamp_warm")]
     col = get_col("HOME_B04_Wildlife_Paint")
     bm = bmesh.new(); uv = bm.loops.layers.uv.new("UVMap")
-    _build_home_shell(bm, 0, 1, 2, 3, 4, 5, 6, stove_mat=3)
+    _build_home_shell(bm, 0, 1, 2, 3, 4, 5, 6, stove_mat=3, variant=1)
     bm_box(bm, (0.0, 2.75, 1.85), (1.9, 0.14, 1.6), bevel=0.015, mat_idx=8)  # warm hidden lit window!
     obj_sh = _make_obj("B04_Shell", bm, uv, col, mats)
     # Rear A-frame swinging easel (legs strictly BEHIND canvas, zero piercing!)
@@ -367,7 +385,7 @@ def build_b05(scene, p):
     mats = [p[n] for n in ("wood_weathered", "corrugated_rust", "wood_dark", "steel_dark", "glass_clear", "concrete", "wood_timber", "mattress_linen", "fabric_olive", "curtain_teal")]
     col = get_col("HOME_B05_Apprentices")
     bm = bmesh.new(); uv = bm.loops.layers.uv.new("UVMap")
-    _build_home_shell(bm, 0, 1, 2, 3, 4, 5, 6, stove_mat=3, damaged=True)
+    _build_home_shell(bm, 0, 1, 2, 3, 4, 5, 6, stove_mat=3, damaged=True, variant=2)
     obj_sh = _make_obj("B05_Shell_Damaged", bm, uv, col, mats)
     # Single intact structural joist trimmed INSIDE cabin spanning directly underneath 2 camp cots!
     bm_cl = bmesh.new(); uv_cl = bm_cl.loops.layers.uv.new("UVMap")
@@ -386,7 +404,7 @@ def build_b06(scene, p):
     mats = [p[n] for n in ("wood_weathered", "corrugated_rust", "wood_floor", "steel_dark", "glass_clear", "concrete", "scorched_ash", "b06_slate", "wood_timber")]
     col = get_col("HOME_B06_Producer")
     bm = bmesh.new(); uv = bm.loops.layers.uv.new("UVMap")
-    _build_home_shell(bm, 0, 1, 2, 3, 4, 5, 8, stove_mat=3, damaged=True)
+    _build_home_shell(bm, 0, 1, 2, 3, 4, 5, 8, stove_mat=3, damaged=True, variant=3)
     obj_sh = _make_obj("B06_Shell_Damaged", bm, uv, col, mats)
     # Rimmed sheet-metal ash pan filled with flaky ash + canted 3D recording slate w/ hinged clapstick!
     bm_cl = bmesh.new(); uv_cl = bm_cl.loops.layers.uv.new("UVMap")

@@ -48,7 +48,7 @@ def main() -> None:
     r_tex = validate_textures(export_objs)
     mat_names = sorted({s.material.name for o in export_objs for s in o.material_slots if s.material and not s.material.name.startswith("M_Studio_")})
 
-    # 1. Re-render moonlit_rain at 64 samples + gentle bilateral denoise for silky smooth cyclorama
+    # 1. Re-render moonlit_rain at 96 samples + gentle bilateral denoise for silky smooth cyclorama
     setup_lookdev(scene, "moonlit_rain")
     moon_path = RENDERS_DIR / "materials_gallery_moonlit_rain.png"
     render_view(
@@ -59,7 +59,7 @@ def main() -> None:
         lens=34.0,
         width=1280,
         height=720,
-        samples=64,
+        samples=96,
     )
     _mild_denoise_png(moon_path)
 
@@ -117,18 +117,18 @@ def main() -> None:
         )
         _mild_denoise_png(RENDERS_DIR / "closeup_organic_glass_water.png")
 
-    # 3. Pull back tiled_seams camera so ALL 6 tiled planes sit comfortably inside frame with margins!
+    # 3. Top-down close-up tiled_seams camera so 2x2 repeat seam edges are clearly inspectable!
     for lk in ("overcast", "sodium_dusk"):
         setup_lookdev(scene, lk)
         render_view(
             scene,
             RENDERS_DIR / f"tiled_seams_{lk}.png",
-            cam_loc=(0.0, -6.95, 2.95),
-            target=(0.0, -1.55, 0.02),
-            lens=20.0,
+            cam_loc=(0.0, -1.55, 6.20),
+            target=(0.0, -1.55, 0.0),
+            lens=38.0,
             width=1280,
             height=720,
-            samples=28,
+            samples=36,
         )
 
     # 4. Run export validation & write final manifest!

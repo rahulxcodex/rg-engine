@@ -196,9 +196,9 @@ def author_8_swimming_clips(arm: bpy.types.Object) -> list[str]:
         clips.append(name)
 
     make_clip("Swim_Enter", [
-        (1, {"upperarm_l": (0.3, 0, -0.35), "upperarm_r": (0.3, 0, 0.35), "thigh_l": (-0.6, 0, 0), "calf_l": (0.5, 0, 0)}, (0, 0, 0.25)),
-        (12, {"upperarm_l": (-0.8, 0, -0.25), "upperarm_r": (-0.8, 0, 0.25), "thigh_l": (-0.9, 0, 0), "thigh_r": (0.2, 0, 0)}, (0, -0.30, -0.05)),
-        (24, {"upperarm_l": (-0.4, 0, -0.65), "upperarm_r": (-0.4, 0, 0.65), "thigh_l": (-0.25, 0, 0), "thigh_r": (0.25, 0, 0)}, (0, -0.45, -0.30)),
+        (1, {"spine_02": (0.28, 0, 0), "upperarm_l": (-0.65, 0, -0.52), "upperarm_r": (-0.65, 0, 0.52), "thigh_l": (-0.95, 0, 0), "calf_l": (0.85, 0, 0)}, (0, 0, 0.30)),
+        (12, {"spine_02": (0.42, 0, 0), "upperarm_l": (-1.35, 0, -0.25), "upperarm_r": (-1.35, 0, 0.25), "thigh_l": (-1.05, 0, 0), "thigh_r": (0.35, 0, 0)}, (0, -0.35, -0.08)),
+        (24, {"spine_02": (0.18, 0, 0), "upperarm_l": (-0.55, 0, -0.82), "upperarm_r": (-0.55, 0, 0.82), "thigh_l": (-0.30, 0, 0), "thigh_r": (0.30, 0, 0)}, (0, -0.52, -0.34)),
     ])
     make_clip("Swim_Tread", [
         (1, {"upperarm_l": (-0.5, 0, -0.85), "lowerarm_l": (-0.55, 0, 0), "upperarm_r": (-0.5, 0, 0.85), "lowerarm_r": (-0.55, 0, 0), "thigh_l": (-0.45, 0, 0.12), "calf_l": (0.8, 0, 0), "thigh_r": (-0.15, 0, -0.12), "calf_r": (0.3, 0, 0)}, (0, 0, -0.22)),
@@ -220,17 +220,17 @@ def author_8_swimming_clips(arm: bpy.types.Object) -> list[str]:
         (16, {"pelvis": (1.98, 0, 0), "upperarm_l": (-2.65, 0, -0.10), "upperarm_r": (-2.65, 0, 0.10), "thigh_l": (0.25, 0, 0), "thigh_r": (-0.25, 0, 0)}, (0, -0.45, -0.48)),
     ])
     make_clip("Swim_Surface", [
-        (1, {"pelvis": (0.50, 0, 0), "upperarm_l": (-2.05, 0, -0.28), "upperarm_r": (-2.05, 0, 0.28), "thigh_l": (-0.28, 0, 0), "thigh_r": (0.18, 0, 0)}, (0, 0, -0.58)),
-        (16, {"pelvis": (0.04, 0, 0), "head": (-0.18, 0, 0), "upperarm_l": (-0.2, 0, -0.7), "upperarm_r": (-0.2, 0, 0.7)}, (0, 0, -0.10)),
+        (1, {"pelvis": (0.72, 0, 0), "head": (-0.42, 0, 0), "upperarm_l": (-2.35, 0, -0.35), "upperarm_r": (-2.35, 0, 0.35), "thigh_l": (-0.38, 0, 0.10), "thigh_r": (0.28, 0, -0.10)}, (0, 0, -0.62)),
+        (16, {"pelvis": (0.18, 0, 0), "head": (-0.32, 0, 0), "upperarm_l": (-0.55, 0, -0.95), "lowerarm_l": (-0.45, 0, 0), "upperarm_r": (-0.55, 0, 0.95), "lowerarm_r": (-0.45, 0, 0), "thigh_l": (-0.22, 0, 0), "calf_l": (0.48, 0, 0)}, (0, 0, -0.08)),
     ])
     make_clip("Swim_ClimbOut", [
-        (1, {"spine_02": (0.30, 0, 0), "upperarm_l": (-1.45, 0, -0.12), "lowerarm_l": (-0.35, 0, 0), "upperarm_r": (-1.45, 0, 0.12), "lowerarm_r": (-0.35, 0, 0), "thigh_l": (-0.88, 0, 0), "calf_l": (1.05, 0, 0)}, (0, 0, -0.16)),
-        (16, {"spine_02": (0.22, 0, 0), "upperarm_l": (0.12, 0, -0.22), "upperarm_r": (0.12, 0, 0.22), "thigh_l": (-0.32, 0, 0), "thigh_r": (-0.14, 0, 0)}, (0, -0.30, 0.32)),
+        (1, {"pelvis": (0.38, 0, 0), "spine_02": (0.48, 0, 0), "upperarm_l": (-1.75, 0, -0.14), "lowerarm_l": (-0.65, 0, 0), "upperarm_r": (-1.75, 0, 0.14), "lowerarm_r": (-0.65, 0, 0), "thigh_l": (-1.12, 0, 0), "calf_l": (1.28, 0, 0), "thigh_r": (-0.42, 0, 0)}, (0, 0, -0.16)),
+        (16, {"pelvis": (0.24, 0, 0), "spine_02": (0.32, 0, 0), "upperarm_l": (0.24, 0, -0.28), "upperarm_r": (0.24, 0, 0.28), "thigh_l": (-0.68, 0, 0), "calf_l": (0.72, 0, 0), "thigh_r": (-0.18, 0, 0)}, (0, -0.34, 0.36)),
     ])
     make_clip("Swim_Wading", [
-        (1, {"spine_02": (0.16, 0, 0), "upperarm_l": (-0.35, 0, -0.46), "upperarm_r": (0.22, 0, 0.42), "thigh_l": (-0.60, 0, 0), "calf_l": (0.68, 0, 0), "thigh_r": (0.32, 0, 0)}, (0, 0, -0.16)),
-        (13, {"spine_02": (0.16, 0, 0), "upperarm_l": (0.22, 0, -0.42), "upperarm_r": (-0.35, 0, 0.46), "thigh_l": (0.32, 0, 0), "thigh_r": (-0.60, 0, 0), "calf_r": (0.68, 0, 0)}, (0, 0, -0.14)),
-        (25, {"spine_02": (0.16, 0, 0), "upperarm_l": (-0.35, 0, -0.46), "upperarm_r": (0.22, 0, 0.42), "thigh_l": (-0.60, 0, 0), "calf_l": (0.68, 0, 0), "thigh_r": (0.32, 0, 0)}, (0, 0, -0.16)),
+        (1, {"pelvis": (0.14, -0.08, 0), "spine_02": (0.24, 0.10, 0), "upperarm_l": (-0.58, 0, -0.62), "lowerarm_l": (-0.35, 0, 0), "upperarm_r": (0.38, 0, 0.56), "thigh_l": (-0.78, 0, 0), "calf_l": (0.88, 0, 0), "thigh_r": (0.42, 0, 0)}, (0, 0, -0.16)),
+        (13, {"pelvis": (0.14, 0.08, 0), "spine_02": (0.24, -0.10, 0), "upperarm_l": (0.38, 0, -0.56), "upperarm_r": (-0.58, 0, 0.62), "lowerarm_r": (-0.35, 0, 0), "thigh_l": (0.42, 0, 0), "thigh_r": (-0.78, 0, 0), "calf_r": (0.88, 0, 0)}, (0, 0, -0.14)),
+        (25, {"pelvis": (0.14, -0.08, 0), "spine_02": (0.24, 0.10, 0), "upperarm_l": (-0.58, 0, -0.62), "lowerarm_l": (-0.35, 0, 0), "upperarm_r": (0.38, 0, 0.56), "thigh_l": (-0.78, 0, 0), "calf_l": (0.88, 0, 0), "thigh_r": (0.42, 0, 0)}, (0, 0, -0.16)),
     ])
     _set_pose(arm, {})
     return clips
@@ -238,13 +238,13 @@ def author_8_swimming_clips(arm: bpy.types.Object) -> list[str]:
 
 def build_water_stage(col: bpy.types.Collection) -> bpy.types.Object:
     bm = bmesh.new()
-    nx, ny = 30, 30
+    nx, ny = 36, 36
     verts = []
     for j in range(ny):
-        y = -3.8 + 7.6 * j / (ny - 1)
+        y = -8.0 + 16.0 * j / (ny - 1)
         row = []
         for i in range(nx):
-            x = -3.8 + 7.6 * i / (nx - 1)
+            x = -8.0 + 16.0 * i / (nx - 1)
             r = math.sqrt(x * x + y * y)
             z = 0.88 + 0.025 * math.sin(r * 7.0) * math.exp(-r * 0.45)
             row.append(bm.verts.new((x, y, z)))

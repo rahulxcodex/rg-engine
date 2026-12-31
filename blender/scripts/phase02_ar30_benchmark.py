@@ -63,8 +63,8 @@ def _ar30_mats() -> List[bpy.types.Material]:
         get_cc0_material("gunmetal", uv_scale=(2.0, 2.0)),        # 0 anodized dark receiver/rail
         get_cc0_material("blued_steel", uv_scale=(2.5, 2.5)),     # 1 barrel/bolt/fasteners
         get_cc0_material("brushed_steel", uv_scale=(3.0, 3.0)),   # 2 pins/detents/bcg sheen
-        get_cc0_material("polymer_dark", uv_scale=(3.5, 3.5)),    # 3 dark stippled grip/guard/pads
-        get_cc0_material("polymer_fde", uv_scale=(2.8, 2.8)),     # 4 FDE stock/rail covers/mag accent
+        get_cc0_material("polymer_dark", uv_scale=(5.5, 5.5)),    # 3 dark finely stippled grip/guard/pads
+        get_cc0_material("polymer_fde", uv_scale=(4.2, 4.2)),     # 4 FDE stock/rail covers/mag accent
         get_cc0_material("rubber", uv_scale=(3.0, 3.0)),          # 5 buttpad/grip overmold
         get_cc0_material("brass", uv_scale=(3.0, 3.0)),           # 6 5.56 casings
         get_cc0_material("copper", uv_scale=(3.0, 3.0)),          # 7 FMJ bullet tips
@@ -302,10 +302,10 @@ def build_ar30_parts() -> Dict[str, bmesh.types.BMesh]:
             # Upper/lower diagonal cooling ports
             for sz_off, rot_x in ((0.013, 0.78), (-0.013, -0.78)):
                 bm_add_beveled_box(bm_rec, (sx * 0.0165, sy, 0.026 + sz_off), (0.003, 0.022, 0.006), rot_euler=(0, rot_x, 0), bevel=0.0006, segments=2, mat_idx=1)
-    # Clamping bolts near barrel nut
+    # Low-profile parkerized clamping bolts near barrel nut
     for sx in (-1.0, 1.0):
         for by in (0.128, 0.146):
-            _add_hex_screw(bm_rec, (sx * 0.0222, by, 0.012), (0, math.pi / 2, 0), radius=0.0038, mat_idx=2)
+            _add_hex_screw(bm_rec, (sx * 0.0222, by, 0.012), (0, math.pi / 2, 0), radius=0.0028, mat_idx=1)
     # FDE textured M-LOK grip panels on mid handguard
     for sx in (-1.0, 1.0):
         bm_add_beveled_box(bm_rec, (sx * 0.0228, 0.258, 0.026), (0.0038, 0.092, 0.018), bevel=0.0012, segments=2, mat_idx=4)

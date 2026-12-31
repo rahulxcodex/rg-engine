@@ -207,7 +207,7 @@ def _make_b08_streaked_iron_material() -> bpy.types.Material:
 
 def _boss_mats() -> Dict[str, bpy.types.Material]:
     mats = {
-        "brass": get_custom_pbr_material("MAT_BossBrass", (0.76, 0.58, 0.24), (0.30, 0.22, 0.10), 0.30, 0.22, metallic=0.94, pattern="brushed_metal", seed=510),
+        "brass": get_custom_pbr_material("MAT_BossBrass", (0.46, 0.35, 0.16), (0.19, 0.14, 0.07), 0.52, 0.28, metallic=0.86, pattern="grime", seed=510),
         "iron": _make_b08_streaked_iron_material(),
         "steel": get_cc0_material("MAT_BossSteel", "metal_plate_02", tint=(0.52, 0.54, 0.56), metallic_override=0.88, rough_bias=-0.04),
         "plate_hot": get_custom_pbr_material("MAT_BossHotSteel", (0.16, 0.13, 0.13), (0.42, 0.18, 0.08), 0.46, 0.28, metallic=0.84, pattern="grime", seed=511),

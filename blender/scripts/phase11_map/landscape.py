@@ -57,7 +57,23 @@ def ground_material(root):
         col.inputs[0].default_value = 0.72
         link(maps["color"], col.inputs[1])
         link(maps.get("ao", maps["roughness"]), col.inputs[2])
-        surface = col.outputs[0]
+        # Macro world-space variation (200m-2km wavelengths) to eliminate repeating polka-dot tiling
+        macro_noise = node("TexNoise", -980, y + 180)
+        macro_noise.inputs["Scale"].default_value = 0.0035
+        macro_noise.inputs["Detail"].default_value = 4.0
+        link(pos, macro_noise.inputs["Vector"])
+        macro_ramp = node("ValToRGB", -780, y + 180)
+        macro_ramp.color_ramp.elements[0].position = 0.25
+        macro_ramp.color_ramp.elements[0].color = (0.74, 0.76, 0.70, 1.0)
+        macro_ramp.color_ramp.elements[1].position = 0.78
+        macro_ramp.color_ramp.elements[1].color = (1.12, 1.10, 1.02, 1.0)
+        link(macro_noise.outputs["Fac"], macro_ramp.inputs[0])
+        macro_mix = node("MixRGB", -500, y + 120)
+        macro_mix.blend_type = "MULTIPLY"
+        macro_mix.inputs[0].default_value = 0.55
+        link(col.outputs[0], macro_mix.inputs[1])
+        link(macro_ramp.outputs["Color"], macro_mix.inputs[2])
+        surface = macro_mix.outputs[0]
         if mask in ("Road", "Apron"):
             # Fracture lines broken up by weathering, with intermittent oily patches.
             cracks = node("TexVoronoi", -990, y - 940)
@@ -318,6 +334,9 @@ def mountains(world, col, width, x_min=0, y_min=4000, y_max=6000, name_prefix="S
                     faces.append((p - 512, p, q, q - 512))
         me = bpy.data.meshes.new(mat.name)
         me.from_pydata(verts, [], faces)
+        if faces:
+            me.polygons.foreach_set("use_smooth", np.ones(len(faces), dtype=bool))
+        me.update()
         me.materials.append(mat)
         col.objects.link(bpy.data.objects.new(me.name, me))
 
