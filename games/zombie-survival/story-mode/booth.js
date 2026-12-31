@@ -1,8 +1,9 @@
+import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 // Dispatch has its own local coordinates and lighting, independent of the valley clock.
-export function booth() {
+export function booth(worker) {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(64, 2, 0.03, 60);
   scene.background = new T.Color(0x738a91);
@@ -34,6 +35,23 @@ export function booth() {
   for (let j = 0; j < 11; j++) box(-2.5, 1 + j * 0.19, 0, 0.035, 0.012, 4, iron);
   const glass = box(-2.51, 1.93, 0, 0.01, 1.94, 4, 0xa0ccd4);
   Object.assign(glass.material, { transparent: true, opacity: 0.26, depthWrite: false });
+  // Through the wire glass, the dispatcher can reach only one handle.
+  const marek = worker && clone(worker);
+  const elbow = marek?.getObjectByName('Forearm_R');
+  const rest = elbow?.quaternion.clone();
+  if (marek) {
+    scene.add(marek);
+    box(-4, -0.06, 0, 3, 0.12, 5, iron);
+    box(-5, 1.5, 0, 0.12, 3, 5, wall);
+    for (const sign of [-1, 1]) {
+      box(-4.9, 1.1, sign * 0.54, 0.1, 2.2, 1.04, 0x243939);
+      box(-4.81, 1.1, sign * 0.16, 0.1, 0.06, 0.25, brass);
+    }
+    box(-4.81, 2.34, 0, 0.1, 0.12, 1.2, cream);
+  }
+  const seam = box(-5.1, 3.23, -0.3, 0.04, 0.05, 3, cream);
+  seam.material.emissive.setHex(0xffd599);
+  seam.rotation.x = -0.3;
   const roof = new T.Group();
   scene.add(roof);
   const intact = box(0, 0, 0, 5, 0.12, 4, 0x7b7964, roof);
@@ -171,6 +189,19 @@ export function booth() {
     hand.position.y = 2.17 - motion(18, 0.6) * 1.36;
     hand.position.z = -1.84 + motion(18, 0.6) * 1.2;
     hand.rotation.x = motion(18, 0.6) * 1.55;
+    const pinned = motion(24, 0.4) - motion(31, 1);
+    arm.position.y = -0.27 - pinned * 0.12;
+    arm.rotation.z = -pinned * 0.32 + 0.35 * (motion(31, 1) - motion(36, 2));
+    seam.visible = t >= 12 && t < 24;
+    seam.scale.z = motion(12, 2);
+    if (marek) {
+      const rise = motion(38, 3);
+      marek.position.set(-4.33, 0, -0.42);
+      marek.rotation.set((1-rise) * 1.48, -1.4, 0, 'YXZ');
+      const reach = Math.max(0, Math.sin((t - 41) * Math.PI)) * rise;
+      if (elbow) elbow.quaternion.copy(rest).multiply(
+        new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0), -0.5 - reach));
+    }
     chip.visible = t >= 32;
     jack.rotation.x = -0.55 * Math.sin(Math.PI * motion(39, 0.35));
     jack.position.z = -1.2 + motion(39, 0.35) * 0.62;
@@ -186,6 +217,13 @@ export function booth() {
       0.87 + look * 1.6 + motion(32, 3) * 0.22,
       -0.6 - motion(6, 4) * 0.6,
     );
+    const west = motion(12, 2) - motion(16, 2);
+    const door = motion(37, 2) - motion(50, 3);
+    if (west || door) {
+      const focus = west + door;
+      camera.lookAt(0.08 - 4.48 * focus, 1.09 + west * 2.14 + door * 0.17,
+        -1.2 + focus * 0.92);
+    }
     renderer.render(scene, camera);
   };
 }

@@ -1,3 +1,4 @@
+import { notes, loseCase, recoverCase } from './west-road.js';
 import { selectUtility, releaseItem, stepItems, utilities } from './field-items.js';
 import {authoredLanes,indexLanes} from './campaign-map.js';
 import {districtWave} from './campaign-encounters.js';
@@ -928,6 +929,7 @@ export async function openWalk(canvas, data, report, host) {
   }
   function interact(room, q, alt) {
     if (paused || fight.hp <= 0 || distance(q) > 1.85 || !clear(p, q, solid)) return 'Move closer';
+    if (fight.caseLost && ['shutter','slide'].includes(q.id)) return 'Recover the medical case first';
     if (q.id === 'car' && alt && fight.rounds === 30 && fight.reserve === 90)
       return 'Fire at the walker first · F';
     if (q.id === 'slide' && alt && !fight.walkers.slice(0, 3).every((w) => w.hp <= 0 || w.z > 970))
@@ -953,7 +955,11 @@ export async function openWalk(canvas, data, report, host) {
       fight.speaker = '';
       if (q.id === 'west') for (const w of fight.walkers.slice(7)) w.memory = 0;
     }
-    if (q.id === 'band') fight.charge = 100;
+    if (q.id === 'band') {
+      fight.charge = 100;
+      fight.bandTick = fight.ticks;
+      enqueue(fight, 'R01', 'R01   /   A black chip snaps to your palm. The tray across the room buckles.\nKnock unlocked   ·   V   /   100 charge');
+    }
     if (q.id === 'pad') {
       delete fight.order;
       delete fight.rally;
@@ -972,6 +978,7 @@ export async function openWalk(canvas, data, report, host) {
         : '';
     const line = (q.line ?? q.label) + response;
     enqueue(fight, q.id, line);
+    if (q.id === 'badge') enqueue(fight, 'M01', 'MISSION COMPLETE   /   Take a number\nM02   ·   Follow the signal to Deni’s weather board');
     el('caption').textContent = fight.cues[0].text;
     if (q.end) queueMicrotask(() => host.autosave?.());
     return q.id === 'loop' ? line : '';
@@ -981,6 +988,7 @@ export async function openWalk(canvas, data, report, host) {
       q = stops[opening.step];
     const cap = el('caption'),
       hud = el('readout');
+    el('evidence').textContent = dispatching() || !fight.hp ? '' : notes(opening, fight);
     const field = el('field');
     field.style.boxShadow = fight.hurt
       ? 'inset 0 0 75px #bc311ebb'
@@ -1006,6 +1014,7 @@ export async function openWalk(canvas, data, report, host) {
     if (!fight.hp) {
       journal.textContent = 'Overrun · Retry this objective or restore journey';
       button('Regroup [E]', () => {
+        loseCase(opening, fight);
         const fresh = encounter();
         Object.assign(fight, {
           hp: 100,
@@ -1034,11 +1043,31 @@ export async function openWalk(canvas, data, report, host) {
       '   ' +
       q.label +
       (opening.stranded ? ' · Deni stranded' : '');
+    if (fight.caseLost && [3,4].includes(opening.step)) {
+      const desk = stops[2];
+      journal.textContent = 'M01A   /   Recover the medical case   ·   ' + bearing(desk);
+      drawMap(el('walk-map'), world, p, state, desk, fight);
+      if (distance(desk) <= 1.85 && clear(p, desk, solid))
+        button('Recover case [E]', () => {
+          if (!recoverCase(fight, distance(desk), clear(p, desk, solid))) return 'Move closer';
+          audio.play('pack');
+          return 'Medical case recovered';
+        });
+      return;
+    }
     if (opening.step >= 6 && opening.step <= 8)
       journal.textContent += ' · Inez [' + (fight.order ?? 'Come') + ']  1 Wait  2 Come  3 Cover door  4 Return';
     if (opening.step === 16)
       journal.textContent +=
         fight.danger > 360 ? ' · Ladder lost' : ' · Ladder risk ' + Math.round(fight.danger / 3.6) + '%';
+    if (q.copy) {
+      journal.textContent += ' · Pharmacy copy ' + bearing(q.copy);
+      if (distance(q.copy) <= 1.85 && clear(p, q.copy, solid)) {
+        button('Match intake 09 on the pharmacy copy [E]', () =>
+          interact(room, { ...q, ...q.copy }, false));
+        return;
+      }
+    }
     if (q.pharmacy) {
       journal.textContent += ' · Pharmacy ' + bearing(q.pharmacy);
       if (distance(q.pharmacy) <= 1.85 && clear(p, q.pharmacy, solid)) {
@@ -1402,7 +1431,7 @@ export async function openWalk(canvas, data, report, host) {
       if (dirty) {
         if (campaign && (!active() || driving())) state = read();
         el('field').hidden = !campaign || driving();
-        if (!active()) { el('readout').textContent=campaign ? 'HP '+fight.hp+(fight.wave?' · '+fight.walkers.filter(w=>w.hp>0).length+' infected':'') : ''; el('caption').textContent=''; }
+        if (!active()) { el('evidence').textContent=''; el('readout').textContent=campaign ? 'HP '+fight.hp+(fight.wave?' · '+fight.walkers.filter(w=>w.hp>0).length+' infected':'') : ''; el('caption').textContent=''; }
         el('walk-map').hidden = dispatching();
         const near = nearest(world.sites);
         const x = p.x - near.x,

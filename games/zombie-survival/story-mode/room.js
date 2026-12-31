@@ -1,3 +1,4 @@
+import { titleScreen } from './title.js';
 import init, {Clinic, MissionHost} from './pkg/second_bell.js';
 await init();
 const story = !new URLSearchParams(location.search).has('practice');
@@ -403,4 +404,11 @@ el('load-json').onclick = () => {
   }
 };
 
-if(story) el('walk-open').click();
+if (story && location.protocol === 'karst:') {
+  titleScreen(async (resume) => {
+    const open = el('walk-open');
+    await open.onclick();
+    if (resume && walk) await el('walk-load').onclick();
+    el('walk-view').focus();
+  });
+} else if (story) el('walk-open').click();

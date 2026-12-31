@@ -629,7 +629,7 @@ export async function renderer(canvas, world) {
     scene.add(gem);
     return gem;
   });
-  const dispatch = booth();
+  const dispatch = booth(art.worker);
   // The master stages the rig in a lineup, 3.3 metres left of its gameplay origin.
   art.walker.getObjectByName('INF01_Walker_Rig').position.x = 0;
   const weaponScene = new T.Scene();
