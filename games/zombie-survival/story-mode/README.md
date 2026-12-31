@@ -73,3 +73,9 @@ The campaign build now runs `prepare_campaign.py` after `prepare_valley.py`. Inc
 Run `node qa/story-map-audit.mjs`, `node qa/field-wasm.mjs`, `node qa/campaign-integration.mjs` and `python3 qa/validate_glbs.py` after building. With the server on port 3100, `node qa/district-browser.cjs` places a test checkpoint at J3 and checks for the cold store and Runner. This fixture does not use the player's save slot.
 
 The opening uses its scripted encounters. Starting with M03, an eligible site can activate a nearby encounter. Cleared waves persist in the journey. Retreating beyond 125 m releases an unfinished wave and allows it to respawn. Building interiors continue to use the existing enterable shells near doors. The streamed exterior models use the same footprints.
+
+## West Road release
+
+Use the [campaign benchmark](Benchmark-Campaign.md) for the authored route, recovery checks and release criteria. On the desktop title screen, Begin journey starts dispatch and Restore journey loads the story slot. A regroup before handing over the case returns it to the intake desk. Resolve record 09 at intake or use the pharmacy copy. Listen to both returns with E and Q before using E to compare the badge.
+
+For a single Windows x64 setup executable, run `bash installer.sh` here after a successful `sh build.sh` and `npm test`. This uses NSIS 3, curl, unzip and Python 3. Supply an optional destination as the first argument. The default is `../target/Second-Bell-Setup.exe`. The installer bundles the Electron runtime, works offline, installs for the current user, adds a Start menu shortcut and leaves saved games in the user's app data on uninstall. The build is unsigned.

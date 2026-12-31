@@ -49,7 +49,8 @@
     "id": "band",
     "x": 956,
     "z": 956,
-    "label": "Lift band 09 · R01",
+    "label": "Match the slip · Lift band 09",
+    "copy": { "x": 963.75, "z": 960.5 },
     "alt": "Lift band 08",
     "end": true,
     "line": "Lev · It went uphill.\nInez · Open your hand. Slowly."

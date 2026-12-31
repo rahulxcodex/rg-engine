@@ -25,6 +25,7 @@ pub struct Stop {
     z: f64,
     alt: Option<String>,
     pharmacy: Option<Location>,
+    copy: Option<Location>,
     #[serde(default)]
     pub end: bool,
 }
@@ -43,11 +44,14 @@ impl Opening {
             (Some(q), true) => (q.x, q.z),
             _ => (stop.x, stop.z),
         };
+        let at_copy = !alt && stop.copy.as_ref().is_some_and(|q| {
+            (p.x - q.x).hypot(p.z - q.z) <= 1.85
+        });
         if !self.dispatch_seen
             || stop.id != id
             || alt && (stop.alt.is_none() || id == "band")
             || !(p.x.is_finite() && p.z.is_finite())
-            || (p.x - x).hypot(p.z - z) > 1.85
+            || (!at_copy && (p.x - x).hypot(p.z - z) > 1.85)
         {
             return None;
         }

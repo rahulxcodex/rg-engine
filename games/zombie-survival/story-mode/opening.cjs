@@ -89,7 +89,7 @@ const assert = require('node:assert/strict');
           const i = read().travel.opening.step,
             q = stops[i];
           check(!!q && visited.length <= 20, 'invalid step');
-          for (const v of path(alt && q.pharmacy ? q.pharmacy : q)) {
+          for (const v of path(alt ? (q.pharmacy ?? q.copy ?? q) : q)) {
             const steps = Math.ceil(distance(p, v) * 6);
             for (let j = steps; j > 0; j--) {
               p.x += (v.x - p.x) / j;
@@ -121,6 +121,14 @@ const assert = require('node:assert/strict');
           if (['car', 'horn', 'garden'].includes(q.id)) sound(fight, q, 27);
           if (q.id === 'slide') fight.smoke = 420;
           check(!room.opening_action(q.id, false, false), 'duplicate ' + q.id);
+          if (q.id === 'badge') {
+            const handoff = read();
+            check(handoff.mission === 2, 'M02 handoff');
+            const items = handoff.travel.opening.inventory;
+            for (const item of ['Knock', 'Pocket receiver', 'Dry cot'])
+              check(items.filter(x => x === item).length === 1, item);
+            check(!items.includes('Medical case'), 'case still held');
+          }
           visited.push(q.id);
           room.save_encounter(JSON.stringify(fight));
           const bytes = room.save();
@@ -148,6 +156,7 @@ const assert = require('node:assert/strict');
       for (const item of [
         'Knock',
         'Pocket receiver',
+        'Dry cot',
         'West plate',
         'East plate',
         'Two-channel patch lead',

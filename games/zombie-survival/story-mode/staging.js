@@ -159,6 +159,13 @@ export function stage(scene, world, art, clips, actors = [], stream) {
   at(car, { x: 976, z: 977 });
   set.add(car);
   const windows = [];
+  const lamps = [];
+  let caseProp, caseHeight, chip, tray;
+  const remote = group({ x: 958, z: 958 });
+  box(remote, 0, 0.48, 0, 0.08, 0.96, 0.08, iron);
+  tray = box(remote, 0, 0.98, 0, 0.67, 0.04, 0.42, 0xb8c7c8);
+  for (const sign of [-1, 1])
+    box(tray, 0, 0.04, sign * 0.2, 0.67, 0.07, 0.018, 0x94a5ae);
   for (const q of stops) {
     if (['slide', 'badge', 'pad'].includes(q.id)) continue;
     const g = group(q);
@@ -219,10 +226,18 @@ export function stage(scene, world, art, clips, actors = [], stream) {
       prop.scale.multiplyScalar(scale);
       const center = bounds.getCenter(new T.Vector3());
       prop.position.set(-center.x * scale, (pack ? 0 : 0.83) - bounds.min.y * scale, -center.z * scale);
+      if (!pack) {
+        caseProp = prop;
+        caseHeight = prop.position.y;
+      }
       g.add(prop);
       continue;
     }
     if (q.id === 'band') {
+      const copy = group(q.copy);
+      box(copy, 0.3, 1.31, 0, 0.22, 0.3, 0.02, cream);
+      box(copy, 0.3, 1.28, 0.012, 0.18, 0.04, 0.01, red).rotation.z = 0.25;
+      chip = box(g, 0.22, 0.93, 0, 0.048, 0.035, 0.068, 0x111818);
       box(g, 0, 0.8, 0, 0.75, 0.12, 0.42, cream);
       for (const x of [-0.22, 0.22]) box(g, x, 0.89, 0, 0.09, 0.04, 0.27, brass);
       continue;
@@ -232,7 +247,8 @@ export function stage(scene, world, art, clips, actors = [], stream) {
     box(g, 0, 0.96, 0, 0.45, 0.26, 0.27, iron);
     box(g, 0, 1.12, 0, 0.34, 0.06, 0.1, brass);
     if (q.id === 'phone')
-      for (let i = -1; i <= 1; i++) box(g, i * 0.11, 0.97, 0.15, 0.05, 0.05, 0.05, cream);
+      for (let i = -1; i <= 1; i++)
+        lamps.push(box(g, i * 0.11, 0.97, 0.15, 0.05, 0.05, 0.05, cream));
   }
   // The ladder leans against a low service annex, with a rescue hatch on the roof.
   const annex = group({ x: 1680, z: 1398 });
@@ -302,7 +318,17 @@ export function stage(scene, world, art, clips, actors = [], stream) {
     const dt = Math.max(0, s.ticks - last) / 60;
     last = s.ticks;
     const i = opening.step;
-    const target = stops[i];
+    const target = s.caseLost && (i === 3 || i === 4) ? stops[2] : stops[i];
+    caseProp.visible = i <= 2 || !!s.caseLost;
+    caseProp.position.y = caseHeight - (s.caseLost ? 0.8 : 0);
+    const elapsed = i < 7 ? 0 : Math.max(0, s.ticks - (s.bandTick ?? -60));
+    chip.visible = elapsed < 18;
+    chip.position.y = 0.93 + Math.min(1, elapsed / 18) ** 2 * 0.64;
+    tray.rotation.z = -0.38 * Math.min(1, Math.max(0, elapsed - 16) / 5);
+    lamps.forEach((lamp, j) => {
+      const lit = i > 10 || (i === 10 && (!j || (s.lines & (1 << (j - 1)))));
+      lamp.material.emissive.setHex(lit ? 0x30f8b0 : 0x301400);
+    });
     marker.visible = !!target;
     if (target) {
       at(marker, target, 1.9 + 0.09 * Math.sin(s.ticks * 0.05));
@@ -315,7 +341,6 @@ export function stage(scene, world, art, clips, actors = [], stream) {
         distance(p, q) < 100 &&
         !(
           (q.id === 'pack' && i > 0) ||
-          (q.id === 'case' && i > 2) ||
           (q.id === 'hatch' && i > 5) ||
           (q.id === 'shutter' && i > 4)
         );
