@@ -161,8 +161,8 @@ def _build_plaster_gauntlet(name: str, col, arm, bone_name: str) -> bpy.types.Ob
 
 def _build_brute_armor(name: str, col, arm) -> List[bpy.types.Object]:
     """Heavy bolted rusted steel chestplate, shoulder pauldrons & front shin greaves placed in EXACT armature-rest coords!"""
-    steel = get_cc0_material("MAT_BruteSteel", "rusty_metal_02", tint=(0.54, 0.54, 0.52), metallic_override=0.78, rough_bias=0.06)
-    dark_steel = get_cc0_material("MAT_BruteBolt", "metal_plate_02", tint=(0.32, 0.34, 0.36), metallic_override=0.88, rough_bias=-0.04)
+    steel = get_cc0_material("MAT_BruteSteel", "rusty_metal_02", tint=(0.30, 0.30, 0.28), metallic_override=0.58, rough_bias=0.22)
+    dark_steel = get_cc0_material("MAT_BruteBolt", "metal_plate_02", tint=(0.24, 0.25, 0.26), metallic_override=0.72, rough_bias=0.14)
     leather = get_cc0_material("MAT_BruteStrap", "brown_leather", tint=(0.45, 0.35, 0.27), rough_bias=0.08)
     out = []
 
@@ -217,17 +217,17 @@ def _build_clinger_harness(name: str, col, arm) -> List[bpy.types.Object]:
     """Canvas climbing work harness + coiled rope + carabiners + oversized BRASS buckle weak point (exact armature coords!)."""
     webbing = get_custom_pbr_material("MAT_HarnessWebbing", (0.24, 0.25, 0.20), (0.12, 0.11, 0.09), 0.88, 0.14, pattern="fabric_worn", seed=801)
     orange_strap = get_custom_pbr_material("MAT_RescueStrap", (0.76, 0.28, 0.09), (0.34, 0.14, 0.06), 0.78, 0.18, pattern="fabric_worn", seed=802)
-    brass = get_custom_pbr_material("MAT_WeatheredBrass", (0.74, 0.56, 0.23), (0.32, 0.24, 0.10), 0.34, 0.22, metallic=0.92, pattern="brushed_metal", seed=803)
-    rope_mat = get_cc0_material("MAT_ClimbRope", "hessian_230", tint=(0.68, 0.62, 0.50), rough_bias=0.10)
+    brass = get_custom_pbr_material("MAT_WeatheredBrass", (0.44, 0.34, 0.16), (0.18, 0.14, 0.07), 0.54, 0.28, metallic=0.86, pattern="grime", seed=803)
+    rope_mat = get_cc0_material("MAT_ClimbRope", "hessian_230", tint=(0.62, 0.56, 0.44), rough_bias=0.14)
 
     out = []
     pb = _b(arm, "pelvis", "hips", "Hips")
     if pb:
         c = arm.data.bones[pb].head_local
         bm = bmesh.new()
-        _add_torus_bm(bm, 0.175, 0.022, maj_seg=28, min_seg=10, loc=(0, c.y, c.z + 0.06), mat_idx=1)
+        _add_torus_bm(bm, 0.155, 0.019, maj_seg=28, min_seg=10, loc=(0, c.y, c.z + 0.02), mat_idx=1)
         # Prominent central brass release buckle on front (-Y!)
-        _add_beveled_plate(bm, (0.095, 0.038, 0.068), loc=(0, c.y - 0.185, c.z + 0.06), bevel=0.008, seg=2, mat_idx=2)
+        _add_beveled_plate(bm, (0.088, 0.036, 0.062), loc=(0, c.y - 0.165, c.z + 0.02), bevel=0.008, seg=2, mat_idx=2)
         # Coiled rope loops on right hip
         for i in range(5):
             _add_torus_bm(bm, 0.105, 0.013, maj_seg=22, min_seg=8, loc=(-0.21 - i * 0.008, c.y, c.z - 0.02), rot=(0, math.pi / 2, 0.2), mat_idx=3)
@@ -351,11 +351,11 @@ INFECTED_SPECS = [
     ),
     dict(
         id="INF02_Runner", label="Runner", style="runner",
-        gender=0.0, age=0.28, muscle=0.58, weight=0.24, height=0.48,
+        gender=0.0, age=0.28, muscle=0.58, weight=0.24, height=0.56,
         skin="young_asian_female",
-        clothes=[("female_casualsuit01", (0.40, 0.11, 0.10), 0.16)],  # Weathered maroon sportswear, zero logos!
+        clothes=[("female_casualsuit01", (0.28, 0.09, 0.08), 0.14)],  # Weathered dark maroon sportswear, zero logos!
         shoes=("shoes05", (0.12, 0.11, 0.10)), hair=("ponytail01", (0.09, 0.07, 0.06)),
-        pallor=(0.44, 0.44, 0.36), bruise=(0.24, 0.08, 0.10), wet=0.12, blood=0.65,
+        pallor=(0.44, 0.44, 0.36), bruise=(0.24, 0.08, 0.10), wet=0.12, blood=0.72,
         sculpt=None, seed=202, extras=None,
     ),
     dict(
@@ -387,12 +387,12 @@ INFECTED_SPECS = [
     ),
     dict(
         id="INF06_Listener", label="Listener", style="listener",
-        gender=0.0, age=0.52, muscle=0.18, weight=0.14, height=0.40,
+        gender=0.0, age=0.52, muscle=0.18, weight=0.14, height=0.46,
         skin="middleage_caucasian_female",
-        clothes=[("female_casualsuit01", (0.56, 0.54, 0.48), 0.04)],  # Pale worn clinic suit, NO logo!
+        clothes=[("female_casualsuit01", (0.26, 0.30, 0.32), 0.08)],  # Tattered slate-grey clinic attire (distinct from skin)
         shoes=None,  # BARE FEET per design doc!
         hair=("short02", (0.20, 0.17, 0.14)),
-        pallor=(0.48, 0.49, 0.41), bruise=(0.24, 0.11, 0.12), wet=0.03, blood=0.28,
+        pallor=(0.48, 0.49, 0.41), bruise=(0.24, 0.11, 0.12), wet=0.06, blood=0.44,
         sculpt=None, seed=606, extras=None,
     ),
     dict(

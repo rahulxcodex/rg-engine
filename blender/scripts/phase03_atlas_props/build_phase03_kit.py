@@ -570,8 +570,8 @@ def main() -> None:
     bpy.ops.wm.save_as_mainfile(filepath=str(MASTER_PATH))
 
     setup_lookdev(scene, "overcast")
-    render_view(scene, RENDERS_DIR / "lineup_overview.png", cam_loc=(0.0, -1.95, 1.08), target=(0.0, 0.0, 0.10), lens=38.0, width=1280, height=720, samples=32)
-    render_view(scene, RENDERS_DIR / "medical_closeup.png", cam_loc=(-0.15, -0.45, 0.42), target=(0.0, 0.35, 0.06), lens=48.0, width=960, height=540, samples=32)
+    render_view(scene, RENDERS_DIR / "lineup_overview.png", cam_loc=(0.0, -2.55, 1.32), target=(0.0, 0.0, 0.10), lens=30.0, width=1280, height=720, samples=32)
+    render_view(scene, RENDERS_DIR / "medical_closeup.png", cam_loc=(-0.15, -0.78, 0.56), target=(0.0, 0.35, 0.06), lens=36.0, width=960, height=540, samples=32)
     render_view(scene, RENDERS_DIR / "utility_closeup.png", cam_loc=(0.62, -0.92, 0.56), target=(0.25, 0.0, 0.14), lens=45.0, width=960, height=540, samples=32)
     render_view(scene, RENDERS_DIR / "throwables_closeup.png", cam_loc=(0.0, -1.08, 0.36), target=(0.0, -0.35, 0.08), lens=45.0, width=960, height=540, samples=32)
 

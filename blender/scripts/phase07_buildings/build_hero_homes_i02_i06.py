@@ -247,18 +247,37 @@ def build_single_home(cfg: dict) -> dict:
     bm_detailed_window(bm_e, (W * 0.5 - T * 0.5, 0.0, 1.70), 1.20, 1.20, rot_z=math.pi / 2, wall_thick=T,
                        mat_frame=5, mat_sill=3, mat_glass=12, mullions_x=2, mullions_y=2, shutters=True, mat_shutter=9)
 
+    # Per-home silhouette variation so I02-I06 no longer read as identical I4 clones!
+    story = cfg["story"]
+    porch_w = 2.8 if story in ("i02", "i04") else (2.2 if story == "i03" else 2.5)
+    chimney_x = (W * 0.5 - 0.85) if story in ("i03", "i05") else (-W * 0.5 + 0.85)
+    ridge_h = H_RIDGE + (0.35 if story in ("i04", "i06") else 0.0)
+
     # Front porch canopy & step + rear stoop + chimney
-    bm_box(bm_e, (0.0, -D * 0.5 - 0.65, 2.52), (2.4, 1.35, 0.10), rot=(0.14, 0, 0), bevel=0.008, segments=1, mat_idx=4)
-    for px in (-1.05, 1.05):
+    bm_box(bm_e, (0.0, -D * 0.5 - 0.65, 2.52), (porch_w, 1.35, 0.10), rot=(0.14, 0, 0), bevel=0.008, segments=1, mat_idx=4)
+    for px in (-porch_w * 0.44, porch_w * 0.44):
         bm_box(bm_e, (px, -D * 0.5 - 1.18, 1.24), (0.12, 0.12, 2.28), bevel=0.006, segments=1, mat_idx=5)
-    bm_box(bm_e, (0.0, -D * 0.5 - 0.65, Z0 * 0.5), (2.5, 1.30, Z0), bevel=0.015, segments=1, mat_idx=3)
+    bm_box(bm_e, (0.0, -D * 0.5 - 0.65, Z0 * 0.5), (porch_w + 0.1, 1.30, Z0), bevel=0.015, segments=1, mat_idx=3)
     bm_box(bm_e, (1.2, D * 0.5 + 0.50, Z0 * 0.5), (1.8, 1.0, Z0), bevel=0.015, segments=1, mat_idx=3)
-    bm_box(bm_e, (-W * 0.5 + 0.85, 0.0, Z_EAVE + 1.55), (0.92, 0.92, 2.85), bevel=0.015, segments=1, mat_idx=10)
+    bm_box(bm_e, (chimney_x, 0.0, Z_EAVE + 1.55), (0.92, 0.92, 2.85), bevel=0.015, segments=1, mat_idx=10)
 
     # Roof & gutters
-    bm_pitched_shingle_roof(bm_e, 0.0, 0.0, Z_EAVE, W, D, H_RIDGE, overhang_x=0.39, overhang_y=0.39,
+    bm_pitched_shingle_roof(bm_e, 0.0, 0.0, Z_EAVE, W, D, ridge_h, overhang_x=0.39, overhang_y=0.39,
                             mat_deck=6, mat_slate=4, mat_ridge=11, mat_fascia=6, mat_gable=0, tile_courses=9)
     bm_gutter_and_downpipe(bm_e, -W * 0.5 - 0.3, W * 0.5 + 0.3, -D * 0.5 - 0.38, Z_EAVE - 0.06, W * 0.5 - 0.25, z_ground=0.0, side_sign_y=-1.0, mat_idx=11)
+
+    if story in ("i02", "i06"):
+        # Rear-flank lean-to tool/storage shed placed cleanly behind side window (y=0.0)
+        shed_side = -1.0 if story == "i02" else 1.0
+        bm_box(bm_e, (shed_side * (W * 0.5 + 0.68), 1.95, 1.12), (1.30, 1.65, 2.15), bevel=0.015, segments=1, mat_idx=0)
+        bm_box(bm_e, (shed_side * (W * 0.5 + 0.72), 1.95, 2.28), (1.54, 1.88, 0.12), rot=(0, shed_side * 0.20, 0), bevel=0.010, segments=1, mat_idx=4)
+    if story in ("i04", "i05"):
+        # Front roof dormer window box altering roofline profile
+        dx = 1.15 if story == "i04" else -1.15
+        bm_box(bm_e, (dx, -1.35, Z_EAVE + 0.92), (1.42, 1.55, 1.05), bevel=0.015, segments=1, mat_idx=0)
+        bm_box(bm_e, (dx, -1.35, Z_EAVE + 1.50), (1.62, 1.72, 0.12), bevel=0.012, segments=1, mat_idx=4)
+        bm_detailed_window(bm_e, (dx, -2.14, Z_EAVE + 0.90), 0.76, 0.64, rot_z=0.0, wall_thick=0.10,
+                           mat_frame=5, mat_sill=3, mat_glass=12, mullions_x=2, mullions_y=2)
 
     # Exterior story-specific details!
     if cfg["damaged"]:

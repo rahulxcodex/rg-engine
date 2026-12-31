@@ -595,8 +595,8 @@ def build_water_and_dam(col_water):
     bm = bmesh.new()
     bmesh.ops.create_grid(bm, x_segments=2, y_segments=2, size=1.0)
     for v in bm.verts:
-        v.co.x = 7020.0 + v.co.x * 1020.0
-        v.co.y = 1020.0 + v.co.y * 1020.0
+        v.co.x = 6995.0 + v.co.x * 995.0
+        v.co.y = 1005.0 + v.co.y * 995.0
         v.co.z = 0.0
     bm.to_mesh(me)
     bm.free()

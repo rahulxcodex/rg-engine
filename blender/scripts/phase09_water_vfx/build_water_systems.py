@@ -133,11 +133,15 @@ def make_foam_mat(name: str, alpha: float = 0.88) -> bpy.types.Material:
     mp = nodes.new("ShaderNodeMapping")
     mp.name = "FoamMapping"
     ns = nodes.new("ShaderNodeTexNoise")
-    ns.inputs["Scale"].default_value = 14.0
-    ns.inputs["Detail"].default_value = 9.0
+    ns.inputs["Scale"].default_value = 18.0
+    ns.inputs["Detail"].default_value = 12.0
+    if "Roughness" in ns.inputs:
+        ns.inputs["Roughness"].default_value = 0.72
+    if "Distortion" in ns.inputs:
+        ns.inputs["Distortion"].default_value = 1.35
     rmp = nodes.new("ShaderNodeMapRange")
-    rmp.inputs["From Min"].default_value = 0.32
-    rmp.inputs["From Max"].default_value = 0.72
+    rmp.inputs["From Min"].default_value = 0.36
+    rmp.inputs["From Max"].default_value = 0.78
     rmp.inputs["To Min"].default_value = 0.0
     rmp.inputs["To Max"].default_value = alpha
     bmp = nodes.new("ShaderNodeBump")
@@ -233,11 +237,14 @@ def build_dam_spillway(col: bpy.types.Collection, mats: dict) -> dict:
         # Stepped buttress ribs
         bm_add_box(bm, (0.28, 0.65, 1.75), (cx + s * 2.38, cy - 0.55, 0.85), bevel=0.025, mat_idx=0)
         bm_add_box(bm, (0.28, 0.65, 2.15), (cx + s * 2.38, cy + 1.15, 1.05), bevel=0.025, mat_idx=0)
-        # Catwalk steel railings on wall tops
-        bm_add_box(bm, (0.05, 4.6, 0.05), (cx + s * 2.06, cy, 3.05), bevel=0.008, mat_idx=2)
-        bm_add_box(bm, (0.04, 4.6, 0.04), (cx + s * 2.06, cy, 2.80), bevel=0.006, mat_idx=2)
+        # Catwalk steel railings on wall tops (terminated flush at end posts +/-2.0m)
+        bm_add_box(bm, (0.05, 4.05, 0.05), (cx + s * 2.06, cy, 3.05), bevel=0.008, mat_idx=2)
+        bm_add_box(bm, (0.04, 4.05, 0.04), (cx + s * 2.06, cy, 2.80), bevel=0.006, mat_idx=2)
         for py in (-2.0, -0.65, 0.7, 2.0):
             bm_add_box(bm, (0.05, 0.05, 0.56), (cx + s * 2.06, cy + py, 2.80), bevel=0.006, mat_idx=2)
+        # End-post return caps
+        for py in (-2.0, 2.0):
+            bm_add_box(bm, (0.07, 0.07, 0.03), (cx + s * 2.06, cy + py, 3.08), bevel=0.005, mat_idx=2)
     # Rear dam crest wall & weir sill
     bm_add_box(bm, (4.1, 0.9, 2.45), (cx, cy + 2.1, 1.22), bevel=0.03, mat_idx=0)
     # Front pool lip retaining curb

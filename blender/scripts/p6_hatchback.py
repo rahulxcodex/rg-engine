@@ -430,14 +430,16 @@ def _build_body_shell(col, mats: dict) -> bpy.types.Object:
     _bm_cyl(bm, 0.018, 0.010, 0.032, seg=12, loc=(0, 1.32, 1.45), mat_idx=1)
     _bm_cyl(bm, 0.004, 0.0018, 0.42, seg=8, loc=(0, 1.42, 1.62), rot=(-0.48, 0, 0), mat_idx=1)
 
-    # A / B / C structural pillars connecting beltline to roof with real rake (flush with glass!)
+    # A / B / C structural pillars connecting beltline to roof with real rake (seated flush into roof & sill!)
     for sx in (-1, 1):
         # A-pillar (raked windshield frame seated flush against windshield edges)
-        _bm_tube(bm, [(sx * 0.76, -0.92, 0.88), (sx * 0.705, -0.63, 1.15), (sx * 0.655, -0.34, 1.41)], 0.034, segs=12, mat_idx=0)
-        # B-pillar (between front & rear door)
-        _bm_tube(bm, [(sx * 0.78, 0.12, 0.88), (sx * 0.72, 0.14, 1.15), (sx * 0.67, 0.16, 1.41)], 0.038, segs=12, mat_idx=1)
+        _bm_tube(bm, [(sx * 0.77, -0.94, 0.86), (sx * 0.71, -0.63, 1.15), (sx * 0.655, -0.32, 1.425)], 0.036, segs=12, mat_idx=0)
+        # B-pillar (between front & rear door, overlapping sill & roof rail)
+        _bm_tube(bm, [(sx * 0.79, 0.12, 0.85), (sx * 0.725, 0.14, 1.15), (sx * 0.67, 0.16, 1.425)], 0.042, segs=12, mat_idx=1)
         # C-pillar (wide sloped hatchback rear quarter seated flush into rear roof rail)
-        _bm_box(bm, (0.072, 0.26, 0.62), loc=(sx * 0.68, 1.54, 1.14), rot=(0.50, sx * 0.18, 0), bevel=0.018, seg=2, mat_idx=0)
+        _bm_box(bm, (0.082, 0.28, 0.66), loc=(sx * 0.685, 1.54, 1.14), rot=(0.50, sx * 0.18, 0), bevel=0.018, seg=2, mat_idx=0)
+        # Door jamb sill weatherstrip bar along bottom of openings
+        _bm_box(bm, (0.048, 1.76, 0.028), loc=(sx * 0.79, 0.03, 0.275), bevel=0.006, seg=1, mat_idx=1)
 
     # Contoured Front Bumper + Lower Air Dam + Grille + Radiator + Tow Hook
     fb_rows = []
@@ -471,12 +473,14 @@ def _build_body_shell(col, mats: dict) -> bpy.types.Object:
     # Chrome tip protruding past rear bumper
     _bm_cyl(bm, 0.034, 0.034, 0.11, seg=18, loc=(0.36, 2.11, 0.20), rot=(math.pi / 2, 0, 0), mat_idx=4)
 
-    # Multi-Element Headlights (left & right parabolic reflectors + glass + amber turn!)
+    # Multi-Element Headlights (left & right parabolic reflectors + outer lens cover + amber turn!)
     for sx in (-1, 1):
         _bm_box(bm, (0.34, 0.14, 0.145), loc=(sx * 0.61, -1.96, 0.62), rot=(0, 0, sx * 0.18), bevel=0.018, seg=2, mat_idx=1)
         _bm_cyl(bm, 0.056, 0.036, 0.05, seg=20, loc=(sx * 0.56, -2.01, 0.62), rot=(math.pi / 2, 0, sx * 0.18), mat_idx=7)
         _bm_cyl(bm, 0.044, 0.030, 0.04, seg=18, loc=(sx * 0.67, -1.99, 0.62), rot=(math.pi / 2, 0, sx * 0.18), mat_idx=4)
         _bm_box(bm, (0.085, 0.09, 0.125), loc=(sx * 0.76, -1.93, 0.62), rot=(0, 0, sx * 0.26), bevel=0.012, seg=2, mat_idx=9)
+        # Clear polycarbonate headlamp lens cover seated flush over bezel
+        _bm_box(bm, (0.33, 0.016, 0.132), loc=(sx * 0.615, -2.035, 0.62), rot=(0, 0, sx * 0.18), bevel=0.006, seg=2, mat_idx=10)
         # Lower fog lamp
         _bm_cyl(bm, 0.042, 0.036, 0.045, seg=18, loc=(sx * 0.58, -2.04, 0.30), rot=(math.pi / 2, 0, 0), mat_idx=7)
         # Multi-chamber Taillight cluster (red brake + amber indicator + reverse)
@@ -534,7 +538,7 @@ def _build_hood(col, mats: dict) -> bpy.types.Object:
         ty = iy / 7.0
         yy = -0.94 - ty * 1.08  # local relative to world, translated to hinge later
         z_base = 0.89 - 0.185 * (ty ** 1.25)
-        hw = _body_width_at(yy, z_base) - 0.075
+        hw = _body_width_at(yy, z_base) - 0.028
         row = []
         for ix in range(9):
             tx = (ix / 8.0) * 2.0 - 1.0
@@ -606,10 +610,13 @@ def _build_door(name: str, col, mats: dict, side_x: int, y_hinge: float, y_end: 
     # Recessed exterior door handle
     _bm_box(bm, (0.040, 0.145, 0.048), loc=(side_x * 0.885, y1 - 0.22, 0.80), bevel=0.008, seg=2, mat_idx=1)
 
-    # Upper window frame rails
-    _bm_tube(bm, [(side_x * 0.79, y0 + 0.03, 0.89), (side_x * 0.71, y0 + (0.28 if is_front else 0.04), 1.38)], 0.022, segs=8, mat_idx=1)
-    _bm_tube(bm, [(side_x * 0.79, y1 - 0.03, 0.89), (side_x * 0.70, y1 - (0.03 if is_front else 0.14), 1.38)], 0.022, segs=8, mat_idx=1)
-    _bm_tube(bm, [(side_x * 0.71, y0 + (0.28 if is_front else 0.04), 1.38), (side_x * 0.70, y1 - (0.03 if is_front else 0.14), 1.38)], 0.022, segs=8, mat_idx=1)
+    # Upper window frame rails aligned flush with A/B/C pillars
+    _bm_tube(bm, [(side_x * 0.77, y0 + 0.02, 0.88), (side_x * 0.695, y0 + (0.28 if is_front else 0.04), 1.40)], 0.024, segs=8, mat_idx=1)
+    _bm_tube(bm, [(side_x * 0.785, y1 - 0.02, 0.88), (side_x * 0.69, y1 - (0.03 if is_front else 0.14), 1.40)], 0.024, segs=8, mat_idx=1)
+    _bm_tube(bm, [(side_x * 0.695, y0 + (0.28 if is_front else 0.04), 1.40), (side_x * 0.69, y1 - (0.03 if is_front else 0.14), 1.40)], 0.024, segs=8, mat_idx=1)
+    # Hinge barrels seated at front jamb
+    for hz in (0.40, 0.72):
+        _bm_cyl(bm, 0.014, 0.014, 0.045, seg=10, loc=(side_x * 0.825, y0 + 0.01, hz), mat_idx=1)
 
     if has_window_glass:
         g_rows = [

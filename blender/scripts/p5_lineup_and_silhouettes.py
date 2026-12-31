@@ -119,6 +119,14 @@ def build_boss_lineup():
     setup_lookdev("overcast", add_floor=True, floor_mat_kind="concrete", floor_size=180.0)
     render_view(out_dir / "bosses_10_lineup.png", (2.3, -44.0, 3.6), (2.3, 0.0, 1.6), 1920, 720, samples=22, lens_mm=28)
     render_silhouette_sheet(out_dir / "bosses_10_silhouette_black.png", (2.3, -44.0, 2.2), (2.3, 0.0, 1.6), 1920, 680, samples=10, lens_mm=28)
+    # Dedicated split renders so giant B08 gantry never squashes the 9 humanoid bosses into specks
+    b08_col = bpy.data.collections.get("BOSS_B08_Choir")
+    if b08_col:
+        b08_col.hide_render = True
+    render_view(out_dir / "humanoid_bosses_9_lineup.png", (0.5, -24.5, 1.8), (0.5, 0.0, 1.05), 1920, 720, samples=22, lens_mm=34)
+    if b08_col:
+        b08_col.hide_render = False
+        render_view(out_dir / "B08_Choir_rig_scale.png", (12.2, -22.0, 4.2), (12.2, 0.0, 3.6), 1280, 960, samples=22, lens_mm=30)
     save_blend(MASTERS_DIR / "p5_bosses_10_master.blend")
 
 

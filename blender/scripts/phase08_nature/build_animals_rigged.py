@@ -615,6 +615,36 @@ def build_crow(col: bpy.types.Collection, p: Dict, offset_x: float = 1.85, z_per
 
 
 def build_fish_and_eel(col: bpy.types.Collection, p: Dict, offset_x: float = 3.55):
+    # Shallow translucent stream water card so eel & trout read submerged instead of floating in midair
+    bm_w = bmesh.new()
+    bmesh.ops.create_cube(bm_w, size=1.0)
+    bmesh.ops.scale(bm_w, vec=(1.65, 1.35, 0.42), verts=bm_w.verts)
+    w_mat = bpy.data.materials.get("M_Lookdev_StreamWater")
+    if w_mat is None:
+        w_mat = bpy.data.materials.new("M_Lookdev_StreamWater")
+        w_mat.use_nodes = True
+        if hasattr(w_mat, "blend_method"):
+            w_mat.blend_method = "BLEND"
+        bsdf = w_mat.node_tree.nodes.get("Principled BSDF")
+        if bsdf:
+            bsdf.inputs["Base Color"].default_value = (0.14, 0.34, 0.36, 1.0)
+            bsdf.inputs["Roughness"].default_value = 0.08
+            if "IOR" in bsdf.inputs:
+                bsdf.inputs["IOR"].default_value = 1.333
+            if "Transmission Weight" in bsdf.inputs:
+                bsdf.inputs["Transmission Weight"].default_value = 0.85
+            elif "Transmission" in bsdf.inputs:
+                bsdf.inputs["Transmission"].default_value = 0.85
+            if "Alpha" in bsdf.inputs:
+                bsdf.inputs["Alpha"].default_value = 0.28
+    w_me = bpy.data.meshes.new("Lookdev_StreamTank")
+    bm_w.to_mesh(w_me)
+    bm_w.free()
+    w_me.materials.append(w_mat)
+    w_obj = bpy.data.objects.new("Lookdev_StreamTank", w_me)
+    w_obj.location = (offset_x + 0.36, 0.0, 0.31)
+    col.objects.link(w_obj)
+
     # === EUROPEAN EEL (curved spine matching real S-wave mesh!) ===
     eel = _import_and_normalize(
         CC0_ANIMALS_DIR / "eel_european.glb",
