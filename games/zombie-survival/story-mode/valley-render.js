@@ -33,7 +33,8 @@ import {
 import { createTreeBatches } from './tree-batches.js';
 // glTF uses +Y up and -Z north. All simulation positions use metres north.
 import { booth } from './booth.js';
-import { stage } from './staging.js';
+export { stops, jobs } from './staging.js';
+import { stage, jobs, stops } from './staging.js';
 import { stagePhase45 } from './phase4-5-staging.js';
 import { attachWorldP02 } from './world-p02.js';
 import { sampleCameraOffsets } from './movement-p03.js';
@@ -497,7 +498,7 @@ export async function renderer(canvas, world) {
   const loadRaw = async (name) => {
     const { scene, animations } = await loadGlbWithKtx2Fallback(loader, name, import.meta.url, ktx2Config);
     if (name === 'walker') clips = animations;
-    if (name==='deer' || name.startsWith('districts/INF')) scene.animations=animations;
+    if (name==='deer' || name.startsWith('districts/INF') || name.startsWith('districts/B0') || name==='districts/B10') scene.animations=animations;
     const weapon = /^(rifle|ic6[1-5]_|art(?:03|04|17)_|pistol)/.test(name);
     if (weapon) {
       restoreFinish(scene);
@@ -869,7 +870,15 @@ export async function renderer(canvas, world) {
     const { occupied, parked } = state.travel;
     updateTerrain(p);
     updateDistrict(p, seconds, state);
-    updateCast(p, seconds, p.local?.campaign);
+    const job = jobs[encounter?.job];
+    const objective = job?.tasks[state.travel.opening.jobs[encounter?.job]] ?? stops[state.travel.opening.step];
+    const cue = encounter?.cues?.[0];
+    const speakingAt = cue && (stops.find(q=>q.id===cue.id) ?? job?.tasks.find(q=>q.id===cue.id));
+    const station = speakingAt ?? objective;
+    const name = job?.giver ?? (station?.line ?? cue?.text)?.match(/(?:^|\n)(Bo|Ota|Deni|Yara|Inez) · /)?.[1];
+    const contact = name && station && (job?.after || (state.mission>=5 && state.mission<=12)) ?
+      {name,x:station.x,z:station.z} : null;
+    updateCast(p, seconds, p.local?.campaign,contact,cue);
     world.neighborhood?.updateLod?.(p, low ? 140 : 220);
     const viewTick = Math.round(seconds * 60);
     const elapsedTicks = lastViewTick === undefined ? 1 : Math.max(0, viewTick - lastViewTick);

@@ -267,7 +267,7 @@ fn fixtures_support_all_prior_phases_zero_through_nine() {
 }
 
 #[test]
-fn headless_mission_runner_is_deterministic_and_runs_phase_stubs() {
+fn headless_mission_runner_is_deterministic_and_registers_three_phases() {
     assert_eq!(
         phase1::missions()
             .iter()
@@ -275,8 +275,20 @@ fn headless_mission_runner_is_deterministic_and_runs_phase_stubs() {
             .collect::<Vec<_>>(),
         [1, 2, 3, 4]
     );
-    assert!(phase2::missions().is_empty());
-    assert!(phase3::missions().is_empty());
+    assert_eq!(
+        phase2::missions()
+            .iter()
+            .map(|m| m.id.number())
+            .collect::<Vec<_>>(),
+        [5, 6, 7, 8]
+    );
+    assert_eq!(
+        phase3::missions()
+            .iter()
+            .map(|m| m.id.number())
+            .collect::<Vec<_>>(),
+        [9, 10, 11, 12]
+    );
 
     let mission = MissionDef {
         id: MissionId::new(1).unwrap(),

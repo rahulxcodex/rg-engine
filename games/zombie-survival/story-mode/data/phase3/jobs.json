@@ -1,0 +1,105 @@
+[
+  {
+    "id": "S07",
+    "title": "The borrowed net",
+    "giver": "Ota",
+    "after": 9,
+    "target": 12,
+    "tasks": [
+      {
+        "id": "S07-0",
+        "x": 6215,
+        "z": 967,
+        "label": "Listen for brass weights",
+        "offer": "Ota · Hear the little brass weights? My net’s still fishing."
+      },
+      {
+        "id": "S07-1",
+        "x": 6223,
+        "z": 967,
+        "label": "Dive between the rings"
+      },
+      {
+        "id": "S07-2",
+        "x": 7705,
+        "z": 1297,
+        "label": "Haul the eel net past the scale",
+        "line": "Lev · It catches on the scale.\nOta · Lift on the low note."
+      },
+      {
+        "id": "S07-3",
+        "x": 7713,
+        "z": 1297,
+        "label": "Rig it as a pontoon barrier. Block one wader lane.",
+        "end": true,
+        "alt": "Cut it into rescue lines. Get a free recovery on a missed crossing.",
+        "line": "Lev · Hang it across the gap.\nOta · That lane’s ours.",
+        "altLine": "Lev · Make lines.\nOta · First swim’s on me."
+      }
+    ]
+  },
+  {
+    "id": "S08",
+    "title": "A name in wax",
+    "giver": "Yara",
+    "after": 10,
+    "target": 36,
+    "tasks": [
+      {
+        "id": "S08-0",
+        "x": 7377,
+        "z": 577,
+        "label": "Trace the wax packet",
+        "offer": "Yara · My seal’s in a packet under that mast. The man guarding it’s dead on his feet."
+      },
+      {
+        "id": "S08-1",
+        "x": 7371,
+        "z": 577,
+        "label": "Follow the mast shadow"
+      },
+      {
+        "id": "S08-2",
+        "x": 7371,
+        "z": 569,
+        "label": "Watch the Wax Keeper’s red sleeve",
+        "boss": "B10",
+        "line": "Lev · He’s still stamping.\nYara · Give him something blank. Mind the sleeve."
+      },
+      {
+        "id": "S08-3",
+        "x": 7371,
+        "z": 560,
+        "label": "Slip a blank docket onto the tray",
+        "boss": "B10",
+        "timing": "stamp"
+      },
+      {
+        "id": "S08-4",
+        "x": 7371,
+        "z": 551,
+        "label": "Roll the trolley beneath the mast",
+        "boss": "B10"
+      },
+      {
+        "id": "S08-5",
+        "x": 7371,
+        "z": 543,
+        "label": "Lock the officer inside",
+        "alt": "Split the stamp board · 160 damage",
+        "boss": "B10",
+        "damage": 160
+      },
+      {
+        "id": "S08-6",
+        "x": 6836,
+        "z": 1517,
+        "label": "Ask Yara to countersign the rescue. Earn WITNESS.",
+        "end": true,
+        "alt": "Pledge dock autonomy. Ferry workers guide one group under cover.",
+        "line": "Lev · Read this, then sign.\nYara · I’ll stand witness to all three trips.",
+        "altLine": "Lev · Port sets its own hours.\nYara · Then you get my night crew."
+      }
+    ]
+  }
+]

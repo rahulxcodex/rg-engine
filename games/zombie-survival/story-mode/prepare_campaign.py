@@ -67,3 +67,8 @@ for category in ['anchors','extra_structures','homes','vehicles']:
 for number in range(2,11):
     src, = (here.parents[2]/'blender/exports').glob(f'p5_inf{number:02}_*.glb')
     compact(src,models/f'INF{number:02}.glb')
+
+# Keep authored rigs and clips; only compact embedded textures for streaming.
+for boss in ('B01', 'B02', 'B10'):
+    src, = (here.parents[2]/'blender/exports').glob(f'p5_boss_{boss.lower()}_*.glb')
+    compact(src, models/f'{boss}.glb')

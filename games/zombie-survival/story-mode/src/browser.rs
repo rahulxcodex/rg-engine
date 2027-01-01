@@ -35,12 +35,28 @@ impl Clinic {
         self.0.valley.travel.opening.encounter = Some(value);
         true
     }
+    pub fn field_transfer(&mut self, destination: &str, pursuit: bool) -> bool {
+        let completed = (1..=40)
+            .take_while(|&m| self.0.progress().missions_contains(m))
+            .count() as u8;
+        self.0
+            .valley
+            .field_transfer(destination, completed, pursuit)
+    }
+
+    pub fn recover_crossing(&mut self) -> bool {
+        let completed = (1..=40)
+            .take_while(|&m| self.0.progress().missions_contains(m))
+            .count() as u8;
+        self.0.valley.recover_crossing(completed)
+    }
+
     pub fn phase1_job(&mut self, id: &str, alt: bool) -> bool {
         let completed = (1..=40)
             .take_while(|&m| self.0.progress().missions_contains(m))
             .count();
         let t = &mut self.0.valley.travel;
-        t.occupied.is_none()
+        let advanced = t.occupied.is_none()
             && systems::opening::job_action(
                 &mut t.opening,
                 &mut self.1.flags,
@@ -48,7 +64,11 @@ impl Clinic {
                 t.player,
                 id,
                 alt,
-            )
+            );
+        if advanced {
+            self.boss_checkpoint(id, alt);
+        }
+        advanced
     }
     pub fn phase4_action(&mut self, id: &str, alt: bool, resolution: &str) -> bool {
         use crate::contracts::BossResolution;
@@ -249,8 +269,18 @@ impl Clinic {
                 },
             );
         }
-        if id == "band" {
-            self.0.discover(1);
+        match (id, alt) {
+            ("band", _) => {
+                self.0.discover(1);
+            }
+            ("elbow", false) => {
+                self.0.discover(2);
+            }
+            ("drawer", false) => {
+                self.0.discover(3);
+            }
+            ("drum", _) => self.1.flags.storm = crate::registry::StormStage::Rising,
+            _ => {}
         }
         use crate::contracts::{CompanionCommand, CompanionState, NpcAvailability, NpcState};
         const INEZ: &str = "CAST_Inez_Tal";
@@ -293,6 +323,10 @@ impl Clinic {
             );
         }
         self.0.valley.travel.opening = next;
+        if id == "span" {
+            self.0.valley.field_transfer("H1", 12, false);
+        }
+        self.boss_checkpoint(id, alt);
         true
     }
     pub fn start() -> Self {
@@ -324,16 +358,20 @@ impl Clinic {
     }
     pub fn load(bytes: &[u8]) -> Result<Clinic, JsValue> {
         Room::restore_v2(1, bytes)
-            .and_then(|(mut room, campaign, _, _)| {
+            .and_then(|(mut room, mut campaign, _, _)| {
                 let beat = campaign.active_mission.as_ref().map_or(0, |m| m.beat_index);
-                let done = (1..=4)
+                let done = (1..=12)
                     .take_while(|&m| room.progress().missions_contains(m))
                     .count();
-                let expected = if done == 4 { 16 } else { done * 4 + beat };
+                let expected = if done == 12 { 48 } else { done * 4 + beat };
                 let opening = &mut room.valley.travel.opening;
-                let route = systems::opening::stops();
+                let route = systems::opening::route();
                 // Legacy journals stopped recording field stops at the M02 handoff.
-                if done >= 2 && (opening.step == 0 || (expected > 8 && opening.step == 20)) {
+                if done >= 2
+                    && (opening.step == 0
+                        || (expected > 8 && opening.step == 20)
+                        || (expected > 16 && opening.step == systems::opening::stops().len()))
+                {
                     opening.dispatch_seen = true;
                     opening.step = route
                         .iter()
@@ -356,6 +394,16 @@ impl Clinic {
                             .zip(p5.jobs)
                             .any(|(job, n)| n > job.tasks.len())
                 });
+                if done >= 8 && campaign.flags.storm == crate::registry::StormStage::Dry {
+                    campaign.flags.storm = crate::registry::StormStage::Rising;
+                }
+                for (i, job) in systems::opening::jobs().iter().enumerate() {
+                    if let Some(side) = crate::registry::SideStoryId::new((i + 1) as u8)
+                        && campaign.flags.side_outcome(side).is_resolved()
+                    {
+                        opening.jobs[i] = job.tasks.len();
+                    }
+                }
                 let inconsistent = route.iter().take(opening.step).filter(|q| q.end).count()
                     != expected
                     || systems::opening::jobs()
@@ -1124,12 +1172,53 @@ impl Clinic {
 }
 
 impl Clinic {
+    fn boss_checkpoint(&mut self, id: &str, alt: bool) {
+        use crate::{
+            contracts::{BossContractState, BossPhaseCheckpoint, BossResolution},
+            registry::BossId,
+        };
+        let (number, phase) = match id {
+            "points" => (1, 1),
+            "door" => (1, 2),
+            "lever" => (1, 3),
+            "section2" => (2, 1),
+            "port" => (2, 2),
+            "starboard" => (2, 3),
+            "S08-2" => (10, 1),
+            "S08-3" => (10, 2),
+            "cage" | "net" | "S08-5" => {
+                if let Some(active) = self.1.active_boss.as_mut() {
+                    active.resolve(if alt {
+                        BossResolution::Defeated
+                    } else {
+                        BossResolution::Contained
+                    });
+                }
+                return;
+            }
+            _ => return,
+        };
+        let Some(boss) = BossId::new(number) else {
+            return;
+        };
+        let mut active = BossContractState::new(boss, false);
+        active.checkpoint_phase(BossPhaseCheckpoint {
+            boss,
+            phase,
+            objective_state: id.into(),
+            kit_stock: u16::from(self.0.equipped().mag),
+            remaining_cache: 0,
+            tick: self.0.actor.now(),
+        });
+        self.1.active_boss = Some(active);
+    }
+
     fn advance_beat(&mut self, branch: &str, opening: bool) -> bool {
         use crate::registry::{DecisionBranch, DecisionFlag, MissionId};
         let Some(number) = (1..=40).find(|&id| !self.0.progress().missions_contains(id)) else {
             return false;
         };
-        if opening != (number <= 4) {
+        if opening != (number <= 12) {
             return false;
         }
         let Some(mission_id) = MissionId::new(number as u8) else {
@@ -1221,6 +1310,8 @@ impl Clinic {
             "beat": self.1.active_mission.as_ref().map_or(0, |m| m.beat_index),
             "choices": self.1.flags.decisions,
             "side": self.1.flags.side_outcomes,
+            "storm":self.1.flags.storm,
+            "certificates":self.1.flags.certificates,
             "favor": self.1.flags.favor,
             "certificates": self.1.flags.certificates,
             "duplicate_cert_tickets": self.1.flags.duplicate_cert_tickets,
@@ -1731,7 +1822,7 @@ impl MissionHost {
         let script = match target.phase() {
             4 => crate::phase4::dialogue_script(),
             5 => crate::phase5::dialogue_script(),
-            _ => Vec::new(),
+            _ => systems::opening::script(&def),
         };
         Ok(Self(crate::runner::MissionRunner::new(
             def,

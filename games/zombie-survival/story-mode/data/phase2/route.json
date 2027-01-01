@@ -1,0 +1,230 @@
+[
+  {
+    "id": "taps",
+    "x": 486,
+    "z": 1515,
+    "label": "Follow the double tap · I3",
+    "end": true,
+    "line": "Lev · Two. Wait. Two again.\nDeni · That last one dragged."
+  },
+  {
+    "id": "gutter",
+    "x": 2871,
+    "z": 423,
+    "label": "Clamp the windward gutter",
+    "line": "Deni · Hold the elbow. Let the wind have a go now.\nLev · There. Two clean ones underneath."
+  },
+  {
+    "id": "elbow",
+    "x": 2878,
+    "z": 423,
+    "label": "Pin the scraping elbow · R02",
+    "alt": "Leave the chip in place",
+    "fragment": 2,
+    "line": "Lev · That scratching came from inside the bend. Two taps are still coming through the wall.",
+    "altLine": "Two clean beats",
+    "end": true
+  },
+  {
+    "id": "chute",
+    "x": 2885,
+    "z": 423,
+    "label": "Descend the coal chute",
+    "line": "Lev · I’ll give it the old dinner knock.\nDeni · Whoever’s down there, give them a second to swallow."
+  },
+  {
+    "id": "pipe",
+    "x": 2891,
+    "z": 423,
+    "label": "Strike twice on the vibration marks",
+    "alt": "Climb the fixed ladder to K1",
+    "timing": "pipe",
+    "end": true
+  },
+  {
+    "id": "token",
+    "x": 4290,
+    "z": 663,
+    "label": "Unwire the brass token · A.O.",
+    "grant": [
+      "Second-shift token",
+      "Pipe striker"
+    ],
+    "end": true,
+    "line": "Lev · A.O. My sister puts the stop inside the O.\nDeni · Well, ask her where she’s eating."
+  },
+  {
+    "id": "stencil",
+    "x": 4298,
+    "z": 663,
+    "label": "Read the wheel stencil with Bo",
+    "end": true,
+    "line": "Bo · Passengers for anywhere at all, kindly read the little numbers on the wheels."
+  },
+  {
+    "id": "carriage",
+    "x": 4306,
+    "z": 663,
+    "label": "Cross the outside windows",
+    "alt": "Crawl under the stationary car",
+    "via": {
+      "x": 4306,
+      "z": 697
+    },
+    "end": true,
+    "line": "Lev · Why go under?\nBo · Last chap to open a window is still holding it."
+  },
+  {
+    "id": "brake1",
+    "x": 4882,
+    "z": 1173,
+    "label": "Release the baggage brake",
+    "line": "Bo · Leave the cage to him. I’ve got this side. Get the red handle!"
+  },
+  {
+    "id": "brake2",
+    "x": 4890,
+    "z": 1173,
+    "label": "Pull the red handle",
+    "noise": 29,
+    "end": true
+  },
+  {
+    "id": "coach",
+    "x": 4897,
+    "z": 1173,
+    "label": "Roll the coach into shelter",
+    "alt": "Take the north loop tug",
+    "line": "Lev · Forty-eight. Could we stand in the brake car?\nBo · Watch that bar come down. That’s where your ribs would be."
+  },
+  {
+    "id": "racks",
+    "x": 4903,
+    "z": 1173,
+    "label": "Count 48 racks · inspect the empty sockets",
+    "grant": [
+      "Rail shuttle",
+      "Breacher case"
+    ],
+    "end": true
+  },
+  {
+    "id": "carbon",
+    "x": 5210,
+    "z": 1643,
+    "label": "Take the blue pencil impression",
+    "end": true,
+    "line": "Bo · Rub gently. Blue pencil sulks if you press."
+  },
+  {
+    "id": "tags",
+    "x": 5217,
+    "z": 1643,
+    "label": "Match the roster to 48 tags",
+    "end": true,
+    "line": "Lev · Same names as the hooks. Where’s second shift?\nBo · Someone’s been paid to carry that answer."
+  },
+  {
+    "id": "courier",
+    "x": 5225,
+    "z": 1643,
+    "label": "Shadow the courier across the points",
+    "alt": "Trade Bo’s lunch chit",
+    "via": {
+      "x": 5225,
+      "z": 1677
+    },
+    "line": "Lev · He’s cutting across the points.",
+    "altLine": "Courier · You’ve got my lunch?\nLev · Depends what’s in your pocket.",
+    "end": true
+  },
+  {
+    "id": "call",
+    "x": 5620,
+    "z": 923,
+    "label": "Call Saye · refuse the seat",
+    "alt": "Let the dial tone answer",
+    "altLine": "Saye · I can put you on that coach, Orra.\nSaye · Go home. I’ll call again.",
+    "grant": [
+      "Switch key"
+    ],
+    "end": true,
+    "line": "Saye · I can put you on that coach, Orra.\nLev · Whose coat do I hang mine over?\nSaye · Go home. I’ll call again."
+  },
+  {
+    "id": "perch",
+    "x": 5627,
+    "z": 923,
+    "label": "Walk Bo to the control perch",
+    "end": true,
+    "line": "Bo · See the man with the punch? That used to be his chair."
+  },
+  {
+    "id": "points",
+    "x": 5635,
+    "z": 923,
+    "label": "Set the white route",
+    "alt": "Crawl beneath the platform",
+    "timing": "points",
+    "end": true,
+    "line": "Bo · White lamp’s yours. Red lamp belongs to sixty tons of bad news."
+  },
+  {
+    "id": "stripe",
+    "x": 5642,
+    "z": 923,
+    "label": "Bait the lantern charge at the striped stop",
+    "boss": "B01",
+    "timing": "lantern",
+    "line": "Bo · When he lifts that lantern, step away from the stripe.\nLev · He’s checking tickets.\nBo · He checked mine twice a day for eleven years."
+  },
+  {
+    "id": "door",
+    "x": 5647,
+    "z": 923,
+    "label": "Open the carriage loop",
+    "boss": "B01"
+  },
+  {
+    "id": "lever",
+    "x": 5647,
+    "z": 957,
+    "label": "Throw the lever opposite the lamp",
+    "boss": "B01",
+    "timing": "points"
+  },
+  {
+    "id": "impact",
+    "x": 5639,
+    "z": 957,
+    "label": "Draw a second charge",
+    "boss": "B01",
+    "timing": "lantern"
+  },
+  {
+    "id": "cage",
+    "x": 5630,
+    "z": 954,
+    "label": "Shut the baggage cage",
+    "alt": "Break the harness · 240 damage",
+    "boss": "B01",
+    "damage": 240,
+    "grant": [
+      "Route punch"
+    ],
+    "end": true
+  },
+  {
+    "id": "drum",
+    "x": 4881,
+    "z": 1205,
+    "label": "Pull clear · compare drum and roster",
+    "grant": [
+      "Yard refuge",
+      "Freight travel",
+      "False freight receipt · 24 fares"
+    ],
+    "end": true,
+    "line": "Lev · Twenty-four fares signed onto a boat.\nBo · Well then. Next stop, the sea."
+  }
+]
