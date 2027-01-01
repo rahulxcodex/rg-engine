@@ -67,6 +67,12 @@ pub struct CampaignSaveData {
     /// Optional Phase 5 field progression state (`M17`–`M20`, `S15`–`S18`, `B04`, `B09`).
     #[serde(default)]
     pub phase5: Option<crate::phase5::Phase5State>,
+    /// Optional Phase 6 field progression state (`M21`–`M24`, `S19`–`S22`, `R06`, `B05`).
+    #[serde(default)]
+    pub phase6: Option<crate::phase6::Phase6State>,
+    /// Optional Phase 7 field progression state (`M25`–`M28`, `S23`–`S24`, `R07`, `B06`).
+    #[serde(default)]
+    pub phase7: Option<crate::phase7::Phase7State>,
 }
 
 /// Versioned schema 2 snapshot.

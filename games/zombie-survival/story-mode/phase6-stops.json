@@ -1,0 +1,218 @@
+[
+  {
+    "id": "meal_tray",
+    "x": 928.0,
+    "z": 5274.0,
+    "label": "Carry meal tray toward Ana’s listening post",
+    "beat": "M21A",
+    "mission": 21,
+    "anchor": "A3",
+    "line": "Tavi · “We still send lunch up. Nobody tells the kitchen anything.”"
+  },
+  {
+    "id": "r06_chair",
+    "x": 1682.0,
+    "z": 5532.0,
+    "label": "Roll empty chair onto chalk and check short caster",
+    "alt": "Park chair and climb from service cabin",
+    "other": {
+      "x": 1698.0,
+      "z": 5536.0,
+      "label": "Retrieve R06 via service cabin"
+    },
+    "beat": "M21A",
+    "mission": 21,
+    "anchor": "A4",
+    "fragment": "R06",
+    "line": "Lev · “Three good wheels. The fourth’s been grinding a little piece of sky.”",
+    "altLine": "Lev · “Same scrape under the cabin sill. Three good wheels.”",
+    "end": true
+  },
+  {
+    "id": "survey_lens_view",
+    "x": 1696.0,
+    "z": 5528.0,
+    "label": "Rebuild the valley view with the survey lens",
+    "beat": "M21B",
+    "mission": 21,
+    "anchor": "A4",
+    "line": "Lev · “You could see the clinic from her chair.”",
+    "end": true
+  },
+  {
+    "id": "cable_station_seat",
+    "x": 2242.0,
+    "z": 5302.0,
+    "label": "Set toolbox on empty chair to expose recorder",
+    "alt": "Drop fixed sandbag onto empty chair",
+    "beat": "M21C",
+    "mission": 21,
+    "anchor": "B1",
+    "line": "Sal · “Put some weight on the seat. Someone recorded every call that came this way.”",
+    "altLine": "Sal · “Sandbag holds it down just the same. Recorder’s live.”",
+    "end": true
+  },
+  {
+    "id": "lead_in_tape",
+    "x": 2258.0,
+    "z": 5306.0,
+    "label": "Play the lead-in of Lev’s original message",
+    "beat": "M21D",
+    "mission": 21,
+    "anchor": "B1",
+    "line": "Lev · “Stop it there.” / Sal · “I’ve been stopping it there for four days.”",
+    "end": true
+  },
+  {
+    "id": "escort_sal",
+    "x": 3150.0,
+    "z": 5562.0,
+    "label": "Escort Sal into the soundproofed forest studio",
+    "beat": "M22A",
+    "mission": 22,
+    "anchor": "B3",
+    "line": "Sal · “Shut both doors. You’ll hear what the room sounded like before us.”",
+    "end": true
+  },
+  {
+    "id": "trash_carousel",
+    "x": 3166.0,
+    "z": 5560.0,
+    "label": "Pull three cut-tape pieces from the trash carousel",
+    "beat": "M22B",
+    "mission": 22,
+    "anchor": "B3",
+    "line": "Lev · “Blue grease is mine.” / Sal · “Put the dates face up. Even the little one.”",
+    "end": true
+  },
+  {
+    "id": "splice_phrase",
+    "x": 3168.0,
+    "z": 5576.0,
+    "label": "Reassemble the phrase behind the double glass",
+    "alt": "Use the remote editing booth with captions",
+    "other": {
+      "x": 3152.0,
+      "z": 5578.0,
+      "label": "Splice from the remote editing booth"
+    },
+    "beat": "M22C",
+    "mission": 22,
+    "anchor": "B3",
+    "line": "Lev · “Six seconds. I thought the line would hold for the rest.”",
+    "altLine": "Sal · “Glass went. Booth captions keep the exact cut.”",
+    "end": true
+  },
+  {
+    "id": "voice_choice",
+    "x": 3160.0,
+    "z": 5582.0,
+    "label": "Admit the six-second cut publicly (VOICE: A)",
+    "alt": "Send a private copy to Ana only (VOICE: B)",
+    "beat": "M22D",
+    "mission": 22,
+    "anchor": "B3",
+    "decision": "VOICE",
+    "line": "Lev · “Leave that red light on, Sal.” / Ana · “Now they can ask you why.”",
+    "altLine": "Lev · “Give me the line to the ridge.” / Ana · “Keep a copy, Sal.”",
+    "end": true
+  },
+  {
+    "id": "firebreak_car",
+    "x": 3692.0,
+    "z": 4712.0,
+    "label": "Cross firebreak behind the empty cable car",
+    "beat": "M23A",
+    "mission": 23,
+    "anchor": "B4",
+    "line": "Rafi · “Stay in the shadow of the car. Wind’s thrown two trees across the fire road.”",
+    "end": true
+  },
+  {
+    "id": "gauge_shadows",
+    "x": 4302.0,
+    "z": 4542.0,
+    "label": "Read flood gauge shadows at two elevations",
+    "beat": "M23B",
+    "mission": 23,
+    "anchor": "C1",
+    "line": "Lev · “That mark’s above the beds.” / Rafi · “Check the one behind the awning.”",
+    "end": true
+  },
+  {
+    "id": "infirmary_supplies",
+    "x": 4632.0,
+    "z": 5292.0,
+    "label": "Carry infirmary cold boxes along the dry walkway",
+    "alt": "Lift cold boxes by dumbwaiter above the surge",
+    "other": {
+      "x": 4648.0,
+      "z": 5296.0,
+      "label": "Send cold boxes up the dumbwaiter"
+    },
+    "beat": "M23C",
+    "mission": 23,
+    "anchor": "C2",
+    "line": "Inez · “Leave the metal stands. Two people to a cold box, please.”",
+    "altLine": "Inez · “Lower path flooded. Dumbwaiter takes both boxes dry.”",
+    "end": true
+  },
+  {
+    "id": "flood_overlay_map",
+    "x": 4646.0,
+    "z": 5308.0,
+    "label": "Overlay the new flood line on the valley map",
+    "beat": "M23D",
+    "mission": 23,
+    "anchor": "C2",
+    "line": "Rafi · “Put your thumb on that blue line.” / Lev · “It covers the road.”",
+    "end": true
+  },
+  {
+    "id": "hotel_upper_floor",
+    "x": 5292.0,
+    "z": 5012.0,
+    "label": "Enter exposed upper floor of drowned hotel",
+    "beat": "M24A",
+    "mission": 24,
+    "anchor": "C3",
+    "line": "Eda · “Reception is on the third floor now. Mind the chandelier.”",
+    "end": true
+  },
+  {
+    "id": "broken_balconies",
+    "x": 5308.0,
+    "z": 5012.0,
+    "label": "Retrieve emergency plans across broken balconies",
+    "beat": "M24B",
+    "mission": 24,
+    "anchor": "C3",
+    "line": "Lev · “Plan says there’s a town in the pool.” / Eda · “Used to cost a coin to make it rain.”",
+    "end": true
+  },
+  {
+    "id": "bathers_boss",
+    "x": 5310.0,
+    "z": 5028.0,
+    "label": "Corral the Bathers with lane dividers (B05)",
+    "alt": "Break the three anchor floats (B05)",
+    "beat": "M24C",
+    "mission": 24,
+    "anchor": "C3",
+    "boss": "B05",
+    "line": "Eda · “Whistle, number, then move. They’re still swimming their lengths.”",
+    "altLine": "Lev · “Cutting the third float. Pool’s draining clear.”",
+    "end": true
+  },
+  {
+    "id": "model_town",
+    "x": 5732.0,
+    "z": 5602.0,
+    "label": "Turn drowned model town upright to reveal dam cable",
+    "beat": "M24D",
+    "mission": 24,
+    "anchor": "C4",
+    "line": "Lev · “The model lights up with the hotel disconnected.” / Rafi · “Follow that wire.”",
+    "end": true
+  }
+]

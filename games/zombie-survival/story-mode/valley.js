@@ -1,5 +1,6 @@
 import { advanceCoach, shadowCourier, arenaStep, checkAction, exposeLane, fieldHint, weakPoint } from './rail-port.js';
 import { availableJobs, targetFor, escortReady, escortResidents, advanceCart } from './phase1-field.js';
+import { availablePhase67Jobs, phase67Target } from './phase6-7-field.js';
 import { beginUse, advanceUse } from './supplies.js';
 import { crashResponse } from './body-motion.js';
 import { fieldShot } from './field-wildlife.js';
@@ -544,13 +545,17 @@ export async function openWalk(canvas, data, report, host) {
   if (!response.ok) throw Error('Campaign map missing');
   const world = landscape(data, await response.json());
   const { renderer, exposureAt, fittings, shelter, jobs, stops } = await import('./pkg/valley-render.js');
-  const [draw, routes, p4Stops, p4Jobs, p5Stops, p5Jobs] = await Promise.all([
+  const [draw, routes, p4Stops, p4Jobs, p5Stops, p5Jobs, p6Stops, p6Jobs, p7Stops, p7Jobs] = await Promise.all([
     renderer(canvas, world),
     fetch('./pkg/routes.json').then((r) => r.json()),
     fetch('./phase4-stops.json').then((r) => r.json()),
     fetch('./phase4-jobs.json').then((r) => r.json()),
     fetch('./phase5-stops.json').then((r) => r.json()),
     fetch('./phase5-jobs.json').then((r) => r.json()),
+    fetch('./phase6-stops.json').then((r) => r.json()),
+    fetch('./phase6-jobs.json').then((r) => r.json()),
+    fetch('./phase7-stops.json').then((r) => r.json()),
+    fetch('./phase7-jobs.json').then((r) => r.json()),
   ]);
   const el = (id) => document.getElementById(id);
   const select = el('walk-site'),
@@ -903,6 +908,40 @@ export async function openWalk(canvas, data, report, host) {
       if (armed() && !p.upstairs && distance(car) <= 3.5 && !actions.querySelector('button:not([data-door]):not([data-transfer])'))
         button(state.vehicles[i].key ? 'Start vehicle [E]' : 'Take key [E]', () => board(i));
       return;
+    }
+    if (campaign && !driving() && state.mission >= 21 && state.mission <= 28) {
+      const p6 = state.mission <= 24;
+      const pKey = p6 ? 'phase6' : 'phase7';
+      const pStops = p6 ? p6Stops : p7Stops;
+      const pJobs = p6 ? p6Jobs : p7Jobs;
+      const jobIdx = fight.p67Job;
+      const q = phase67Target(pStops, pJobs, state[pKey], jobIdx, pKey);
+      const opts = availablePhase67Jobs(pJobs, state, pKey);
+      if (q) {
+        const isJob = jobIdx != null && pJobs[jobIdx]?.tasks[state[pKey]?.jobs?.[jobIdx] ?? 0]?.id === q.id;
+        journal.textContent =
+          (isJob ? pJobs[jobIdx].id + ' · ' + pJobs[jobIdx].title : q.beat + ' · ' + q.anchor) +
+          '   ·   ' + bearing(q) + '   ' + (q.offer ?? q.label) +
+          (opts.length ? ' · L · side stories' : '');
+        if (q.boss) el('evidence').textContent = 'Boss ' + q.boss + ' · E contain / Q defeat';
+        drawMap(el('walk-map'), world, p, state, q, fight);
+        if (distance(q) <= 1.85 && clear(p, q, solid)) {
+          const act = (alt) => {
+            const ok = p6
+              ? isJob ? room.phase6_job(q.id, alt) : room.phase6_action(q.id, alt, alt ? 'defeated' : 'contained')
+              : isJob ? room.phase7_job(q.id, alt) : room.phase7_action(q.id, alt, alt ? 'defeated' : 'contained');
+            if (!ok) return 'Move closer';
+            if (isJob && (q.end || (alt && q.offer))) delete fight.p67Job;
+            const cue = alt ? q.altLine : q.line;
+            if (cue) el('caption').textContent = cue;
+            queueMicrotask(() => host.autosave?.());
+            return cue ?? q.label;
+          };
+          button((q.offer ? 'Help · ' : '') + q.label + ' [E]', () => act(false));
+          if (q.offer || q.alt) button((q.alt ?? 'Come back later') + ' [Q]', () => act(true));
+        }
+        return;
+      }
     }
     if (!fight.hp) {
       journal.textContent='Overrun · Regroup or restore journey';
@@ -1293,6 +1332,13 @@ export async function openWalk(canvas, data, report, host) {
         dirty = true;
         return;
       }
+      if (state.mission >= 21 && state.mission <= 28) {
+        const p6 = state.mission <= 24;
+        const options = availablePhase67Jobs(p6 ? p6Jobs : p7Jobs, state, p6 ? 'phase6' : 'phase7');
+        fight.p67Job = options[options.indexOf(fight.p67Job) + 1] ?? null;
+        dirty = true;
+        return;
+      }
       const options = availableJobs(jobs, state);
       fight.job = options[options.indexOf(fight.job) + 1] ?? null;
       dirty = true;
@@ -1385,6 +1431,13 @@ export async function openWalk(canvas, data, report, host) {
         if (fight.shot === 6) audio.play('shot');
         else if (fight.reload === 96) audio.play('reload');
         else if (fight.cooldown === 48) audio.play('metal');
+      }
+      return;
+    }
+    if (campaign && !driving() && state.mission >= 21 && state.mission <= 28 && !paused && !host.paused() && ['KeyE', 'KeyQ'].includes(e.code)) {
+      if (!e.repeat) {
+        const choices = actions.querySelectorAll('button:not([data-door]):not([data-transfer])');
+        (e.code === 'KeyQ' ? choices[1] : choices[0])?.click();
       }
       return;
     }

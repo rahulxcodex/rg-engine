@@ -1,0 +1,146 @@
+[
+  {
+    "id": "S19",
+    "sideId": 19,
+    "title": "Weather permitting",
+    "giver": "Deni",
+    "faction": "Ridge",
+    "opensAfter": 21,
+    "targetMission": 35,
+    "tasks": [
+      {
+        "id": "S19-0",
+        "x": 2592.0,
+        "z": 4532.0,
+        "label": "Read storm pennants at the lookout",
+        "offer": "Deni · “Red flags point down today. Our poor cable’s under the snow.”",
+        "alt": "Defer Weather permitting"
+      },
+      {
+        "id": "S19-1",
+        "x": 2608.0,
+        "z": 4536.0,
+        "label": "Pull buried return conductor with the ski tow",
+        "line": "Lev · “Tow’s got hold of something.” / Deni · “Easy. She’s old.”"
+      },
+      {
+        "id": "S19-2",
+        "x": 2254.0,
+        "z": 5318.0,
+        "label": "String the cable circuit (LINE certificate)",
+        "alt": "Light the lookout tower through fog",
+        "line": "Lev · “String it across.” / Deni · “Tell Rafi he’ll get an answer.”",
+        "altLine": "Lev · “Light the tower.” / Deni · “You’ll see me through soup.”",
+        "end": true
+      }
+    ]
+  },
+  {
+    "id": "S20",
+    "sideId": 20,
+    "title": "A minute of silence",
+    "giver": "Sal",
+    "faction": "Ridge",
+    "opensAfter": 22,
+    "targetMission": 35,
+    "tasks": [
+      {
+        "id": "S20-0",
+        "x": 3148.0,
+        "z": 5572.0,
+        "label": "Take Sal’s place beneath the forked pine",
+        "offer": "Sal · “A minute nobody remembers recording. Take my place beneath the pine.”",
+        "alt": "Defer A minute of silence"
+      },
+      {
+        "id": "S20-1",
+        "x": 3708.0,
+        "z": 4718.0,
+        "label": "Record the unexplained minute along the firebreak",
+        "line": "Lev · “In the gap there’s a horn. Same bird calls twice.” / Sal · “Someone laid it in.”"
+      },
+      {
+        "id": "S20-2",
+        "x": 3696.0,
+        "z": 4728.0,
+        "label": "Play the difference to mark the false horn",
+        "alt": "Keep the silence for the hunters’ route",
+        "line": "Lev · “Play both takes.” / Sal · “I’ll mark the false one.”",
+        "altLine": "Lev · “Keep it between us.” / Sal · “Hunters know a quiet way.”",
+        "end": true
+      }
+    ]
+  },
+  {
+    "id": "S21",
+    "sideId": 21,
+    "title": "Vacancy",
+    "giver": "Eda",
+    "faction": "Dock",
+    "opensAfter": 23,
+    "targetMission": 36,
+    "tasks": [
+      {
+        "id": "S21-0",
+        "x": 4630.0,
+        "z": 5306.0,
+        "label": "Take Eda’s door tag notes for the pool annex",
+        "offer": "Eda · “Get the guest book. It has a map under the lining.”",
+        "alt": "Defer Vacancy"
+      },
+      {
+        "id": "S21-1",
+        "x": 5290.0,
+        "z": 5026.0,
+        "label": "Recover guest book from tilted pool annex roof",
+        "line": "Lev · “Names have washed out.” / Eda · “Doors are still there.”"
+      },
+      {
+        "id": "S21-2",
+        "x": 5296.0,
+        "z": 5032.0,
+        "label": "Reopen the dry staff passage",
+        "alt": "Leave annex closed and take luminous sheets",
+        "line": "Lev · “Open the staff way.” / Eda · “Shoes stay dry this time.”",
+        "altLine": "Lev · “Keep it shut.” / Eda · “These sheets glow. Tear along the seams.”",
+        "end": true
+      }
+    ]
+  },
+  {
+    "id": "S22",
+    "sideId": 22,
+    "title": "No ballast",
+    "giver": "Rafi",
+    "faction": "Dock",
+    "opensAfter": 24,
+    "targetMission": 37,
+    "tasks": [
+      {
+        "id": "S22-0",
+        "x": 4316.0,
+        "z": 4542.0,
+        "label": "Check lost luggage ballast marks with Rafi",
+        "offer": "Rafi · “I need eight passengers who won’t mind falling in. Try lost luggage.”",
+        "alt": "Defer No ballast"
+      },
+      {
+        "id": "S22-1",
+        "x": 4188.0,
+        "z": 4544.0,
+        "label": "Weigh recovered cases on the eight-mark scale",
+        "line": "Lev · “Two cases to a mark.” / Rafi · “Write that on the dock.”"
+      },
+      {
+        "id": "S22-2",
+        "x": 5748.0,
+        "z": 5608.0,
+        "label": "Pack weighted cases for a steady test car",
+        "alt": "Put rollers under drums for winch recovery",
+        "line": "Lev · “Pack them tight.” / Rafi · “That’ll check the sway.”",
+        "altLine": "Lev · “Put the drums on rollers.” / Rafi · “Saved us a climb.”",
+        "end": true
+      }
+    ]
+  }
+]
