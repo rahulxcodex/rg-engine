@@ -855,9 +855,10 @@ export async function openWalk(canvas, data, report, host) {
       }
     }
     if (active() && !driving()) {
-      if (distance(car)<=3.5 && !dispatching() && fight.hp>0)
-        journal.title='G · Take key or start vehicle';
       fieldControls(room, journal);
+      // Keep E/Q bound to the current objective when it overlaps the car.
+      if (armed() && !p.upstairs && distance(car) <= 3.5 && !actions.querySelector('button:not([data-door])'))
+        button(state.vehicles[i].key ? 'Start vehicle [E]' : 'Take key [E]', () => board(i));
       return;
     }
     if (!fight.hp) {
@@ -1211,12 +1212,16 @@ export async function openWalk(canvas, data, report, host) {
       }
       if (e.code === 'KeyP') {
         paused = !paused;
+        if (paused && document.pointerLockElement === canvas) document.exitPointerLock();
         stop();
         return;
       }
       if (paused) return;
-      if (e.code === 'KeyE' || e.code === 'KeyQ') actions.querySelectorAll('button:not([data-door])')[e.code === 'KeyQ' ? 1 : 0]?.click();
-      else if (!dispatching()) {
+      if (e.code === 'KeyE' || e.code === 'KeyQ') {
+        const choices = actions.querySelectorAll('button:not([data-door])');
+        const primary = choices[0] ?? actions.querySelector('[data-door]');
+        (e.code === 'KeyQ' ? choices[1] : primary)?.click();
+      } else if (!dispatching()) {
         const feedback = combat(fight, p, e.code, solid, state.fragments.includes(1), posture.eyeHeightM + jump.yM);
         if (e.code === 'Space' && feedback) local.shoveTick = fight.ticks;
         message.textContent = feedback ?? '';
@@ -1266,15 +1271,39 @@ export async function openWalk(canvas, data, report, host) {
     speed = 0;
     dirty = true;
   }
-  canvas.onblur = stop;
+  canvas.onblur = () => {
+    dragOnly = false;
+    stop();
+    if (document.pointerLockElement === canvas) document.exitPointerLock();
+  };
   window.addEventListener('blur', stop);
   canvas.oncontextmenu = (e) => e.preventDefault();
+  // Browsers can temporarily deny recapture just after Escape.
+  let dragOnly = false;
+  function useDrag() {
+    dragOnly = true;
+    message.textContent = 'Drag to look · F to fire';
+  }
+  document.addEventListener('pointerlockerror', useDrag);
+  document.addEventListener('pointerlockchange', () => {
+    if (document.pointerLockElement !== canvas) stop();
+  });
   canvas.onpointerdown = (e) => {
     canvas.focus();
-    canvas.setPointerCapture(e.pointerId);
+    if (document.pointerLockElement !== canvas) canvas.setPointerCapture(e.pointerId);
   };
   // Mouse events report each button change even while another button is down.
   canvas.onmousedown = (e) => {
+    if (campaign && !paused && !host.paused() && e.button === 0 &&
+        document.pointerLockElement !== canvas && canvas.requestPointerLock && !dragOnly) {
+      // The click that captures the cursor must not spend ammunition.
+      try {
+        canvas.requestPointerLock()?.catch(useDrag);
+      } catch {
+        useDrag();
+      }
+      return;
+    }
     if (!armed()) return;
     if (e.button === 0) { heldFire=true; command=4; }
     if (e.button === 2) p.ads = true;
@@ -1288,15 +1317,20 @@ export async function openWalk(canvas, data, report, host) {
     heldFire=false;
     p.ads = false;
   };
+  canvas.onmousemove = (e) => {
+    if (document.pointerLockElement === canvas) look(e);
+  };
   canvas.onpointermove = (e) => {
-    if (paused || dispatching()) return;
-    if (!canvas.hasPointerCapture(e.pointerId) || driving()) return;
+    if (document.pointerLockElement !== canvas && canvas.hasPointerCapture(e.pointerId)) look(e);
+  };
+  function look(e) {
+    if (paused || host.paused() || dispatching() || driving()) return;
     const sens = 0.005 * (p.ads ? ADS_SENSITIVITY_SCALE : 1);
     p.yaw += e.movementX * sens;
     p.pitch = Math.max(-1.3, Math.min(1.3, p.pitch - e.movementY * sens));
     if (campaign) host.room().travel_move(p.x, p.z, p.yaw, p.upstairs, false, 0);
     dirty = true;
-  };
+  }
   const deni = world.byId.get('I01');
   function step() {
     const forward = Math.sign(held('KeyW') + held('ArrowUp') - held('KeyS') - held('ArrowDown'));
@@ -1556,7 +1590,7 @@ export async function openWalk(canvas, data, report, host) {
           campaign && !driving() && selected && 'X · ' + utilities[selected.ic_id] + ' ×' + selected.carried + ' · Z Throw',
           campaign && !driving() && host.ranks()[5]>=1 && distance(closest)<=5 &&
             vehicle.id+' · Fuel '+vehicle.fuel.toFixed(2)+' · Damage '+vehicle.damage.toFixed(0)+'%',
-          campaign && !driving() && distance(closest)<=3.5 && 'G · Key / drive',
+          campaign && !driving() && distance(closest)<=3.5 && !p.upstairs && (vehicle.key ? 'G · Start vehicle' : 'G · Take key'),
           campaign && !driving() && !active() && (fight.reload?'Reloading':fight.rounds+' / '+(fight.reserve === 4294967295 ? '∞' : fight.reserve)),
           campaign && !driving() && state.fragments.length > 0 && fieldState &&
             'Charge '+fight.charge+' · '+['V Knock','H Hush','B Recoil'].filter((_,i)=>state.fragments.length>=[1,2,4][i])

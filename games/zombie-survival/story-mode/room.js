@@ -135,6 +135,7 @@ function refit(confirm) {
 bench.ontoggle = () => {
   pending = ''; aiming = false;
   if (bench.open) { const ranks = view().levels; showRanks(ranks,ranks); ranks.forEach((n,i)=>levels[i].value=n); refit(false); }
+  else if (story && !menu.open) el('walk-view').focus({ preventScroll: true });
 };
 el('compare').onclick = () => refit(false);
 el('apply').onclick = () => refit(true);
@@ -362,6 +363,7 @@ el('walk-open').onclick = async function() {
       el(id).onclick = async () => {
         await checkpoint(write);
         el('walk-message').textContent = el('cue').textContent;
+        if (!menu.open && !bench.open) el('walk-view').focus({ preventScroll: true });
       };
     }
     el('walk-message').textContent = '';

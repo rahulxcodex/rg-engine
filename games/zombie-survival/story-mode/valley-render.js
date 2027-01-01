@@ -461,9 +461,10 @@ export async function renderer(canvas, world) {
   const params = new URLSearchParams(globalThis.location?.search ?? '');
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   const desktop = location.protocol==='karst:';
+  const software = (info && /swiftshader|llvmpipe/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)));
   const low =
     (desktop ? localStorage.getItem('second-bell-graphics')==='low' : !params.has('high')) || params.has('low') ||
-    (info && /swiftshader|llvmpipe/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)));
+    software;
   const diagEnabled = params.has('diag');
   const lodDebug = params.has('loddebug');
   const disableDecals = params.has('nodecals');
@@ -925,7 +926,8 @@ export async function renderer(canvas, world) {
     if (fired && !combatEffect.skipMark) fx.fire(seconds);
     flash.intensity = fired ? 1.8 : flash.intensity * 0.32 ** elapsedTicks;
     fx.update(weather);
-    reflections(weather.day);
+    // Avoid six extra world renders on the first playable frame under CPU rasterization.
+    if (!software) reflections(weather.day);
     drawWorld(weather);
     const worldCalls = drawWorld.worldCalls ?? 0;
     const worldTriangles = drawWorld.worldTriangles ?? 0;
