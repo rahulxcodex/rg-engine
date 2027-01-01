@@ -1,3 +1,11 @@
+import { effects } from './recordings.js';
+import { recordingUrl } from './voice-p06.js';
+
+export function soundUrl(name) {
+  const step = /^(asphalt|gravel)-(\d)$/.exec(name);
+  const id = step ? 'step_' + step[1] + '_' + (Number(step[2]) + 1) : name;
+  return effects.has(id) ? recordingUrl(id) : './pkg/' + name + '.wav';
+}
 import { voicePlayer } from './voice-p06.js';
 // Phase 08 — Audio and immersion soundscape (items 104–113).
 // Playback strictly follows simulation events. Browser audio policy or muting
@@ -169,7 +177,7 @@ export function soundscape(options = {}) {
 
   function play(name, volume = 0.45, bus = 'action') {
     if (muted || typeof globalThis.Audio !== 'function') return;
-    if (!sounds.has(name)) sounds.set(name, new globalThis.Audio('./pkg/' + name + '.wav'));
+    if (!sounds.has(name)) sounds.set(name, new globalThis.Audio(soundUrl(name)));
     const sample = sounds.get(name);
     const busGain = dbToGain(effectiveBusDb(bus, speechActive, mix));
     sample.volume = Math.max(0, Math.min(1, volume * busGain));
@@ -177,8 +185,13 @@ export function soundscape(options = {}) {
     sample.play().catch(() => {});
   }
 
+  function stop(name) {
+    sounds.get(name)?.pause();
+  }
+
   return {
     play,
+    stop,
     ambience(name) {
       if (muted || typeof globalThis.Audio !== 'function' ||
           globalThis.navigator?.userActivation?.hasBeenActive === false) return;
@@ -190,10 +203,18 @@ export function soundscape(options = {}) {
         sounds.get(name).loop = true;
       }
     },
-    voice: (cue) => voice(muted ? null : cue),
+    voice(cue) {
+      if (typeof globalThis.Audio !== 'function') return;
+      const speaking = voice(muted ? null : cue);
+      if (speaking === speechActive) return;
+      speechActive = speaking;
+      if (ambience) sounds.get(ambience).volume = Math.min(1, 0.55 * dbToGain(effectiveBusDb('ambience', speaking, mix)));
+      updateBusGains();
+    },
     toggle() {
       muted = !muted;
       ambience = null;
+      if (muted) voice(null);
       if (muted) for (const sample of sounds.values()) sample.pause();
       updateBusGains();
       return muted;

@@ -4,6 +4,8 @@ Lev Orra recorded the false all-clear. Now he must trace how 24 workers disappea
 
 These are design and production documents. They contain spoilers through the three departures. The [playable game](../../README.md) currently supports Survival and Endless.
 
+Read the [campaign audit and completion brief](Second-Bell-Completion.md) and [field inventory](Second-Bell-Field-Inventory.md) for implementation status, remaining work and acceptance tests.
+
 ## Choose a plan
 
 | Plan | Editable edition | PDF | Use it for |

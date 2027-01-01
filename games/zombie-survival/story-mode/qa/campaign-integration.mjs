@@ -30,6 +30,17 @@ for(const s of [...world.scenery,...layout.homes,...layout.anchors]){
   const model=s.model??(s.name?.startsWith('districts/')?s.name:null);
   if(model)assert.ok(existsSync(path(model+'.glb')),model);
 }
+// A home and an arena may have the same ID, but must never share a mesh.
+for (let i = 1; i <= 10; i++) {
+  const id = 'B' + String(i).padStart(2, '0');
+  const file = 'districts/boss_' + id;
+  assert.ok(!layout.homes.some(home => home.model === file));
+  const bytes = readFileSync(path(file + '.glb'));
+  const doc = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)));
+  assert.ok(doc.skins?.length, id);
+  for (const clip of ['Idle', 'Telegraph'])
+    assert.ok(doc.animations.some(a => a.name.includes(id) && a.name.endsWith('_' + clip)), id + clip);
+}
 const solid=(x,z)=>world.blocked(x,z,0.4);
 const waves=layout.encounters.filter(e=>!/^M0[12]/.test(e.beat));
 for(const e of [...waves,...DISTRICT_DIRECTORS]){

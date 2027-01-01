@@ -17,7 +17,7 @@ app.whenReady().then(() => {
     const url = new URL(request.url);
     if (
       url.host !== "valley" ||
-      !/^\/(?:(?:pkg\/(?:(?:ktx2\/)?(?:districts\/)?)?)?[\w.-]+\.(html|js|glb|jpg|png|wav|json|bin|wasm|css|ktx2)|pkg\/basis\/basis_transcoder\.(js|wasm))$/.test(
+      !/^\/(?:(?:pkg\/(?:(?:ktx2\/)?(?:districts\/)?)?)?[\w.-]+\.(html|js|glb|jpg|png|wav|json|bin|wasm|css|ktx2)|assets\/audio\/second-bell\/staging\/[a-z0-9_]+\.ogg|pkg\/basis\/basis_transcoder\.(js|wasm))$/.test(
         url.pathname,
       )
     )

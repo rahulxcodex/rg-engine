@@ -8,6 +8,9 @@ for asset in second_bell.js second_bell_bg.wasm valley-render.js catalog.glb wor
 done
 mkdir "$out"
 mkdir "$out/pkg"
+audio=assets/audio/second-bell
+mkdir -p "$out/$audio"
+cp -R "$audio/staging" "$audio/README.txt" "$audio/MODEL_CARD" "$out/$audio/"
 cp ./*.js index.html opening.json phase1-jobs.json phase4-stops.json phase4-jobs.json phase5-stops.json phase5-jobs.json phase6-stops.json phase6-jobs.json phase7-stops.json phase7-jobs.json phase8-stops.json phase9-stops.json phase10-stops.json ../free-roam/main.cjs "$out/"
 for ext in html js wasm glb jpg png json wav ktx2; do
   if compgen -G "pkg/*.$ext" > /dev/null; then

@@ -54,7 +54,7 @@ test('Ambience switches once at shelter, stops on pause and resumes after mute',
     audio.ambience('wind');
     audio.ambience('room');
     audio.ambience(null);
-    assert.deepEqual(events, ['play ./pkg/wind.wav','pause ./pkg/wind.wav',
+    assert.deepEqual(events, ['play ./assets/audio/second-bell/staging/wind.ogg','pause ./assets/audio/second-bell/staging/wind.ogg',
       'play ./pkg/room.wav','pause ./pkg/room.wav']);
     audio.toggle();
     const count = events.length;
@@ -62,7 +62,7 @@ test('Ambience switches once at shelter, stops on pause and resumes after mute',
     assert.equal(events.length, count);
     audio.toggle();
     audio.ambience('wind');
-    assert.equal(events.at(-1), 'play ./pkg/wind.wav');
+    assert.equal(events.at(-1), 'play ./assets/audio/second-bell/staging/wind.ogg');
   } finally {
     globalThis.Audio = original;
   }
