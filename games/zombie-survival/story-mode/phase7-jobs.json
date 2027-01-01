@@ -1,0 +1,74 @@
+[
+  {
+    "id": "S23",
+    "sideId": 23,
+    "title": "The red stripe",
+    "giver": "Mira",
+    "faction": "Ridge",
+    "opensAfter": 25,
+    "targetMission": 39,
+    "tasks": [
+      {
+        "id": "S23-0",
+        "x": 6338.0,
+        "z": 5312.0,
+        "label": "Find Mira’s faded emergency stripe at the crest house",
+        "offer": "Mira · “There’s a stripe under the dirt. Follow it till you can see my flag.”",
+        "alt": "Defer The red stripe"
+      },
+      {
+        "id": "S23-1",
+        "x": 7612.0,
+        "z": 4428.0,
+        "label": "Clean three spillway windows to frame the far gate",
+        "line": "Lev · “Three windows clear. Can you see my hand?” / Mira · “Missing a button on your left cuff.”"
+      },
+      {
+        "id": "S23-2",
+        "x": 7604.0,
+        "z": 4430.0,
+        "label": "Station observers to call the Choir’s approach",
+        "alt": "Leave reflective trail for a dry retreat",
+        "line": "Lev · “Keep somebody up here.” / Mira · “I’ll call the turns.”",
+        "altLine": "Lev · “Lay the shiny side up.” / Mira · “Follow it back when the lamps go.”",
+        "end": true
+      }
+    ]
+  },
+  {
+    "id": "S24",
+    "sideId": 24,
+    "title": "The spare voice",
+    "giver": "Inez",
+    "faction": "Clinic",
+    "opensAfter": 26,
+    "targetMission": 39,
+    "tasks": [
+      {
+        "id": "S24-0",
+        "x": 7140.0,
+        "z": 5634.0,
+        "label": "Take Inez’s lead on the discarded speech cylinder",
+        "offer": "Inez · “They threw away my announcement. The cylinder’s in the scrap.”",
+        "alt": "Defer The spare voice"
+      },
+      {
+        "id": "S24-1",
+        "x": 6612.0,
+        "z": 4642.0,
+        "label": "Recover cylinder and repair the crank grip at Master relay",
+        "line": "Lev · “Crank’s turning.” / Inez · “Keep the bell lane clear. Wait outside the white marks.”"
+      },
+      {
+        "id": "S24-2",
+        "x": 6628.0,
+        "z": 4646.0,
+        "label": "Use the spoken warning for the bell lane crew",
+        "alt": "Record blank air to block Saye’s override interrupt",
+        "line": "Lev · “Send that through.” / Inez · “They’ll know where to wait.”",
+        "altLine": "Lev · “Give me a turn of empty air.” / Inez · “First sensible speech in days.”",
+        "end": true
+      }
+    ]
+  }
+]

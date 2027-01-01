@@ -1,0 +1,227 @@
+[
+  {
+    "id": "pressure_flags",
+    "x": 6322.0,
+    "z": 5312.0,
+    "label": "Walk the dam crest with Rafi and count pressure flags",
+    "beat": "M25A",
+    "mission": 25,
+    "anchor": "D1",
+    "line": "Rafi · “Count the flags going down.” / Lev · “What about the one going up?”",
+    "end": true
+  },
+  {
+    "id": "slack_counterweight",
+    "x": 7132.0,
+    "z": 5642.0,
+    "label": "Cross beneath swinging counterweights on the slack stroke",
+    "beat": "M25B",
+    "mission": 25,
+    "anchor": "D2",
+    "line": "Lev · “I can feel the weight through my teeth.” / Rafi · “Can you hold it up for three trips of eight?”"
+  },
+  {
+    "id": "r07_flag",
+    "x": 7148.0,
+    "z": 5642.0,
+    "label": "Lock inspection arm at slack and open contrary flag housing (R07)",
+    "alt": "Use fixed landing above the bypass for R07",
+    "other": {
+      "x": 7148.0,
+      "z": 5658.0,
+      "label": "Open R07 housing from fixed bypass landing"
+    },
+    "beat": "M25B",
+    "mission": 25,
+    "anchor": "D2",
+    "fragment": "R07",
+    "line": "Lev · “The flag’s going the wrong way. There you are.”",
+    "altLine": "Lev · “Same contrary flag from the upper landing.”",
+    "end": true
+  },
+  {
+    "id": "seal_bypass",
+    "x": 7136.0,
+    "z": 5660.0,
+    "label": "Seal bypass via noisy local wheel",
+    "alt": "Seal bypass via two quiet remote gates",
+    "other": {
+      "x": 7152.0,
+      "z": 5656.0,
+      "label": "Close both remote bypass gates"
+    },
+    "beat": "M25C",
+    "mission": 25,
+    "anchor": "D2",
+    "line": "Rafi · “Local wheel will wake the next valley. There’s a gate at either end if you’ve got the legs.”",
+    "altLine": "Lev · “Both remote gates latched. Valve hall stays quiet.”",
+    "end": true
+  },
+  {
+    "id": "backup_bus_test",
+    "x": 7128.0,
+    "z": 5654.0,
+    "label": "Test backup bus duration for the railway",
+    "beat": "M25D",
+    "mission": 25,
+    "anchor": "D2",
+    "line": "Rafi · “One departure. Then you’ll owe the clinic a generator if we run the cable.”",
+    "end": true
+  },
+  {
+    "id": "portable_meter",
+    "x": 7130.0,
+    "z": 5636.0,
+    "label": "Pull portable meter off the old cable feed",
+    "beat": "M26A",
+    "mission": 26,
+    "anchor": "D2",
+    "line": "Rafi · “Meter comes with you. Don’t trust the pretty lamps.”",
+    "end": true
+  },
+  {
+    "id": "penstock_descent",
+    "x": 7602.0,
+    "z": 4412.0,
+    "label": "Descend the penstock steps",
+    "alt": "Ride the swaying inspection basket",
+    "other": {
+      "x": 7618.0,
+      "z": 4416.0,
+      "label": "Lower inspection basket down penstock"
+    },
+    "beat": "M26B",
+    "mission": 26,
+    "anchor": "D3",
+    "line": "Rafi · “Stairs don’t sway. Pick your fear.”",
+    "altLine": "Lev · “Basket’s swaying. Holding line.”",
+    "end": true
+  },
+  {
+    "id": "warehouse_lights",
+    "x": 7652.0,
+    "z": 3732.0,
+    "label": "Alternate warehouse light rows to expose the Shadow",
+    "alt": "Sever the Bell Carrier’s chime strap to slip past",
+    "beat": "M26C",
+    "mission": 26,
+    "anchor": "H4",
+    "line": "Lev · “Row goes bright and something moves with it.” / Bela · “Shine across it. Look at the wall.”",
+    "altLine": "Lev · “Strap’s cut. Bell carrier lost its ring.”",
+    "end": true
+  },
+  {
+    "id": "stolen_winding",
+    "x": 7668.0,
+    "z": 3734.0,
+    "label": "Confront Bela at the stolen copper winding",
+    "beat": "M26D",
+    "mission": 26,
+    "anchor": "H4",
+    "line": "Bela · “I took the winding. That pump was keeping my crew above water.”",
+    "end": true
+  },
+  {
+    "id": "shared_meal",
+    "x": 7658.0,
+    "z": 3750.0,
+    "label": "Hear opposing repair crews over soup with Vik",
+    "beat": "M27A",
+    "mission": 27,
+    "anchor": "H4",
+    "line": "Vik · “Sit. You can argue when you’ve both had soup.”",
+    "end": true
+  },
+  {
+    "id": "timecards_cage",
+    "x": 6422.0,
+    "z": 3282.0,
+    "label": "Match three punched timecards to the blocked tool cage",
+    "beat": "M27B",
+    "mission": 27,
+    "anchor": "H2",
+    "line": "Bela · “Three cards still punched in. All three keys in the cage.”",
+    "end": true
+  },
+  {
+    "id": "furnace_islands",
+    "x": 7382.0,
+    "z": 2732.0,
+    "label": "Lead missing crew across furnace islands under smoke",
+    "alt": "Guide crew across the cold conveyor",
+    "other": {
+      "x": 7398.0,
+      "z": 2732.0,
+      "label": "Cross via the cold conveyor"
+    },
+    "beat": "M27C",
+    "mission": 27,
+    "anchor": "H3",
+    "line": "Lev · “Watch my sleeve. When it goes down, follow.”",
+    "altLine": "Lev · “Conveyor’s cold. Keep single file.”",
+    "end": true
+  },
+  {
+    "id": "crew_choice",
+    "x": 7396.0,
+    "z": 2748.0,
+    "label": "Assign crew to quiet hand brake (CREW: A)",
+    "alt": "Assign crew to powered switch (CREW: B)",
+    "beat": "M27D",
+    "mission": 27,
+    "anchor": "H3",
+    "decision": "CREW",
+    "line": "Lev · “Give Bo the handles.” / Bo · “Two locks. I’ll call them separately.”",
+    "altLine": "Lev · “Join them to the motor.” / Bela · “One pull. Keep clear when they hear it.”",
+    "end": true
+  },
+  {
+    "id": "lock_crane",
+    "x": 7382.0,
+    "z": 2748.0,
+    "label": "Lock out crane and find chalk-marked rail coupling",
+    "beat": "M28A",
+    "mission": 28,
+    "anchor": "H3",
+    "line": "Bela · “Hook’s still. The coupling’s the one with a chalk cross.”",
+    "end": true
+  },
+  {
+    "id": "casting_pit",
+    "x": 7378.0,
+    "z": 2740.0,
+    "label": "Roll rail coupling across casting pit between chain swings",
+    "alt": "Use catch rail recovery after a dropped coupling",
+    "beat": "M28B",
+    "mission": 28,
+    "anchor": "H3",
+    "line": "Lev · “Chain moved.” / Vik · “Get your head below the rim!”",
+    "altLine": "Vik · “Catch rail held it. Ready to roll.”",
+    "end": true
+  },
+  {
+    "id": "apron_boss",
+    "x": 7404.0,
+    "z": 2742.0,
+    "label": "Quench the Apron in both cooling bays (B06)",
+    "alt": "Break exposed rivet clusters (B06)",
+    "beat": "M28C",
+    "mission": 28,
+    "anchor": "H3",
+    "boss": "B06",
+    "line": "Bela · “Watch the orange on the floor. First shower only slows him.”",
+    "altLine": "Lev · “Second rivet cluster broke. Outer gate’s clear.”",
+    "end": true
+  },
+  {
+    "id": "deliver_coupling",
+    "x": 6572.0,
+    "z": 2452.0,
+    "label": "Deliver coupling to freight lift and trace stolen call sign",
+    "beat": "M28D",
+    "mission": 28,
+    "anchor": "H1",
+    "line": "Min · “Someone’s using your call sign. Two homes at once.”",
+    "end": true
+  }
+]
