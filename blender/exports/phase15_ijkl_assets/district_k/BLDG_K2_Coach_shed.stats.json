@@ -3,22 +3,22 @@
   "category": "district_k",
   "path": "blender/exports/phase15_ijkl_assets/district_k/BLDG_K2_Coach_shed.glb",
   "dims_xyz_m": [
-    22.729,
-    12.8,
-    7.902
+    22.8,
+    12.786,
+    7.406
   ],
   "bounds_min": [
-    -11.362,
-    -6.4,
+    -11.4,
+    -6.393,
     0.0
   ],
   "bounds_max": [
-    11.367,
-    6.4,
-    7.902
+    11.4,
+    6.393,
+    7.406
   ],
   "file_path": "blender/exports/phase15_ijkl_assets/district_k/BLDG_K2_Coach_shed.glb",
-  "size_bytes": 2258088,
+  "size_bytes": 2258084,
   "size_mb": 2.15,
   "glb_magic": "glTF",
   "gltf_version": 2,

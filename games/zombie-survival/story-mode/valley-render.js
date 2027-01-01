@@ -38,6 +38,7 @@ import { stage, jobs, stops } from './staging.js';
 import { stagePhase45 } from './phase4-5-staging.js';
 import { stagePhase67 } from './phase6-7-staging.js';
 import { stagePhase89 } from './phase8-9-staging.js';
+import { stagePhase10 } from './phase10-staging.js';
 import { attachWorldP02 } from './world-p02.js';
 import { sampleCameraOffsets } from './movement-p03.js';
 import {
@@ -760,6 +761,7 @@ export async function renderer(canvas, world) {
   const updatePhase45 = stagePhase45(scene, world);
   const updatePhase67 = stagePhase67(scene, world);
   const updatePhase89 = stagePhase89(scene, world);
+  const updatePhase10 = stagePhase10(scene, world);
   const sky = lighting(scene, camera, world, low);
   const fx = effects(scene, camera, world);
   const drawWorld = resolve(renderer, scene, camera, sky.lights, world, low);
@@ -873,6 +875,7 @@ export async function renderer(canvas, world) {
     updatePhase45(p, state, seconds);
     updatePhase67(p, state, seconds);
     updatePhase89(p, state, seconds);
+    updatePhase10(p, state, seconds);
     const { occupied, parked } = state.travel;
     updateTerrain(p);
     updateDistrict(p, seconds, state);
