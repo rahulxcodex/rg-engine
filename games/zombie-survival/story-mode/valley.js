@@ -1,6 +1,7 @@
 import { advanceCoach, shadowCourier, arenaStep, checkAction, exposeLane, fieldHint, weakPoint } from './rail-port.js';
 import { availableJobs, targetFor, escortReady, escortResidents, advanceCart } from './phase1-field.js';
 import { availablePhase67Jobs, phase67Target } from './phase6-7-field.js';
+import { phase89Target } from './phase8-9-field.js';
 import { beginUse, advanceUse } from './supplies.js';
 import { crashResponse } from './body-motion.js';
 import { fieldShot } from './field-wildlife.js';
@@ -545,7 +546,7 @@ export async function openWalk(canvas, data, report, host) {
   if (!response.ok) throw Error('Campaign map missing');
   const world = landscape(data, await response.json());
   const { renderer, exposureAt, fittings, shelter, jobs, stops } = await import('./pkg/valley-render.js');
-  const [draw, routes, p4Stops, p4Jobs, p5Stops, p5Jobs, p6Stops, p6Jobs, p7Stops, p7Jobs] = await Promise.all([
+  const [draw, routes, p4Stops, p4Jobs, p5Stops, p5Jobs, p6Stops, p6Jobs, p7Stops, p7Jobs, p8Stops, p9Stops] = await Promise.all([
     renderer(canvas, world),
     fetch('./pkg/routes.json').then((r) => r.json()),
     fetch('./phase4-stops.json').then((r) => r.json()),
@@ -556,6 +557,8 @@ export async function openWalk(canvas, data, report, host) {
     fetch('./phase6-jobs.json').then((r) => r.json()),
     fetch('./phase7-stops.json').then((r) => r.json()),
     fetch('./phase7-jobs.json').then((r) => r.json()),
+    fetch('./phase8-stops.json').then((r) => r.json()),
+    fetch('./phase9-stops.json').then((r) => r.json()),
   ]);
   const el = (id) => document.getElementById(id);
   const select = el('walk-site'),
@@ -939,6 +942,32 @@ export async function openWalk(canvas, data, report, host) {
           };
           button((q.offer ? 'Help · ' : '') + q.label + ' [E]', () => act(false));
           if (q.offer || q.alt) button((q.alt ?? 'Come back later') + ' [Q]', () => act(true));
+        }
+        return;
+      }
+    }
+    if (campaign && !driving() && state.mission >= 29 && state.mission <= 36) {
+      const p8 = state.mission <= 32;
+      const pKey = p8 ? 'phase8' : 'phase9';
+      const pStops = p8 ? p8Stops : p9Stops;
+      const q = phase89Target(pStops, state[pKey], pKey);
+      if (q) {
+        journal.textContent = q.beat + ' · ' + q.anchor + '   ·   ' + bearing(q) + '   ' + q.label;
+        if (q.boss) el('evidence').textContent = 'Boss ' + q.boss + ' · E contain / Q defeat';
+        drawMap(el('walk-map'), world, p, state, q, fight);
+        if (distance(q) <= 1.85 && clear(p, q, solid)) {
+          const act = (alt) => {
+            const ok = p8
+              ? room.phase8_action(q.id, alt, alt ? 'defeated' : 'contained')
+              : room.phase9_action(q.id, alt);
+            if (!ok) return 'Move closer';
+            const cue = alt ? q.altLine : q.line;
+            if (cue) el('caption').textContent = cue;
+            queueMicrotask(() => host.autosave?.());
+            return cue ?? q.label;
+          };
+          button(q.label + ' [E]', () => act(false));
+          if (q.alt) button(q.alt + ' [Q]', () => act(true));
         }
         return;
       }
@@ -1434,7 +1463,7 @@ export async function openWalk(canvas, data, report, host) {
       }
       return;
     }
-    if (campaign && !driving() && state.mission >= 21 && state.mission <= 28 && !paused && !host.paused() && ['KeyE', 'KeyQ'].includes(e.code)) {
+    if (campaign && !driving() && state.mission >= 21 && state.mission <= 36 && !paused && !host.paused() && ['KeyE', 'KeyQ'].includes(e.code)) {
       if (!e.repeat) {
         const choices = actions.querySelectorAll('button:not([data-door]):not([data-transfer])');
         (e.code === 'KeyQ' ? choices[1] : choices[0])?.click();

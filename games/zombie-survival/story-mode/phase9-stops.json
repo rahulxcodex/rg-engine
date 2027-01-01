@@ -1,0 +1,203 @@
+[
+  {
+    "id": "return_empty_stretcher",
+    "x": 5642.0,
+    "z": 952.0,
+    "label": "Return by rail with an empty stretcher",
+    "beat": "M33A",
+    "mission": 33,
+    "anchor": "K4",
+    "line": "Inez · “Empty stretcher out. Full stretcher back. Try to look cheerful.”",
+    "end": true
+  },
+  {
+    "id": "pa_off_lanterns",
+    "x": 2892.0,
+    "z": 452.0,
+    "label": "Switch off the neighborhood PA and follow lantern marks",
+    "alt": "Replay only the failed crossing by lantern marks",
+    "beat": "M33B",
+    "mission": 33,
+    "anchor": "J2",
+    "line": "Lev · “Speakers off.” / Inez · “That’s a shoe. Stay with the lamps.”",
+    "altLine": "Inez · “Reset the crossing lamps. Keep moving between the marks.”",
+    "end": true
+  },
+  {
+    "id": "carry_volunteer",
+    "x": 1012.0,
+    "z": 1012.0,
+    "label": "Carry the volunteer casualty from ration shop to helipad",
+    "beat": "M33C",
+    "mission": 33,
+    "anchor": "I2",
+    "line": "Volunteer · “Shall I pretend to be lighter?” / Lev · “Give it everything you’ve got.”",
+    "end": true
+  },
+  {
+    "id": "spoil_bandages_lamp",
+    "x": 1018.0,
+    "z": 1018.0,
+    "label": "Check cold-cabinet bandages and take the hooded lamp",
+    "beat": "M33D",
+    "mission": 33,
+    "anchor": "I2",
+    "line": "Inez · “These dressings need the cold cabinet. Remember that at the switch.”",
+    "end": true
+  },
+  {
+    "id": "cut_three_snags",
+    "x": 682.0,
+    "z": 2472.0,
+    "label": "Walk the evacuation bypass and cut three snags",
+    "beat": "M34A",
+    "mission": 34,
+    "anchor": "E1",
+    "line": "Kim · “Three snags. First one’s got my scarf in it.”",
+    "end": true
+  },
+  {
+    "id": "fill_bed_alcoves",
+    "x": 932.0,
+    "z": 5292.0,
+    "label": "Fill bed alcoves under the ridge with quarry-lift crates",
+    "beat": "M34B",
+    "mission": 34,
+    "anchor": "A3",
+    "line": "Tavi · “Heavy crates under the beds. Makes them feel like floors.”",
+    "end": true
+  },
+  {
+    "id": "divert_heat_outlet",
+    "x": 938.0,
+    "z": 5298.0,
+    "label": "Divert patrol around heat outlet and check fresh-air flaps",
+    "alt": "Set a second perimeter of noise traps at the exposed shelter",
+    "beat": "M34C",
+    "mission": 34,
+    "anchor": "A3",
+    "line": "Ana · “They’ve found the warm air. Lead them wide before you check the flaps.”",
+    "altLine": "Ana · “Second ring of noise traps is up. Flaps stay clear.”",
+    "end": true
+  },
+  {
+    "id": "steward_choice",
+    "x": 926.0,
+    "z": 5272.0,
+    "label": "Name Nara winter steward inside the hall (STEWARD: A)",
+    "alt": "Name Inez winter steward by the stove (STEWARD: B)",
+    "beat": "M34D",
+    "mission": 34,
+    "anchor": "A3",
+    "decision": "STEWARD",
+    "line": "Lev · “Nara, set a table inside.” / Nara · “Clinic gets the windbreak.”",
+    "altLine": "Lev · “Inez, put the beds by the stove.” / Inez · “We’ll serve supper on the steps.”",
+    "end": true
+  },
+  {
+    "id": "lookout_echo_test",
+    "x": 1702.0,
+    "z": 5552.0,
+    "label": "Test the lookout’s echo across the valley rim",
+    "beat": "M35A",
+    "mission": 35,
+    "anchor": "A4",
+    "line": "Deni · “Shout once. The hill gives you one back for free.”",
+    "end": true
+  },
+  {
+    "id": "telephone_forest_gap",
+    "x": 2612.0,
+    "z": 4552.0,
+    "label": "Traverse the telephone forest in the quiet gap between echoes",
+    "beat": "M35B",
+    "mission": 35,
+    "anchor": "B2",
+    "line": "Lev · “Both those horns are selling me the same echo.” / Deni · “Follow the bit of wood that’s quiet.”",
+    "end": true
+  },
+  {
+    "id": "three_horns_r09",
+    "x": 3712.0,
+    "z": 4732.0,
+    "label": "Point three horns at the bowl and peel charred bark for R09",
+    "alt": "Turn misplaced horn from below and take shed ramp to R09",
+    "other": {
+      "x": 3722.0,
+      "z": 4726.0,
+      "label": "Realign horn from below and recover R09 via shed ramp"
+    },
+    "beat": "M35C",
+    "mission": 35,
+    "anchor": "B4",
+    "fragment": "R09",
+    "line": "Mira · “Near horn. Middle. Far. Look at the tracks empty out.”",
+    "altLine": "Lev · “Cold under all that charcoal. I thought the last one would be warm.”",
+    "end": true
+  },
+  {
+    "id": "master_switch_override",
+    "x": 3718.0,
+    "z": 4736.0,
+    "label": "Discover the original all-clear overriding every remote switch",
+    "beat": "M35D",
+    "mission": 35,
+    "anchor": "B4",
+    "line": "PA, Lev · “Clear the square.” / Deni · “My switch is in my pocket. It’s the master, Lev.”",
+    "end": true
+  },
+  {
+    "id": "scout_choice",
+    "x": 3704.0,
+    "z": 4710.0,
+    "label": "Send experienced worker leads up front (SCOUT: A)",
+    "alt": "Hold healthy volunteers in rear with screens (SCOUT: B)",
+    "beat": "M36A",
+    "mission": 36,
+    "anchor": "B4",
+    "decision": "SCOUT",
+    "line": "Lev · “Experienced hands first. Open the kitchen from inside.” / Ana · “Follow the orange defenders.”",
+    "altLine": "Lev · “Strong walkers at the back. Bring the folding screens.” / Ana · “One screen per turn.”",
+    "end": true
+  },
+  {
+    "id": "bedsheet_line",
+    "x": 4322.0,
+    "z": 4562.0,
+    "label": "Walk the first group of eight through tied bed sheets",
+    "beat": "M36B",
+    "mission": 36,
+    "anchor": "C1",
+    "line": "Lev · “Touch each sheet as you pass. Leave it tied for the next eight.”",
+    "end": true
+  },
+  {
+    "id": "parallel_walkways",
+    "x": 5312.0,
+    "z": 5032.0,
+    "label": "Send groups two and three on parallel walkways past kitchen",
+    "alt": "Route cut-off team to service landing to await all-clear",
+    "other": {
+      "x": 5322.0,
+      "z": 5026.0,
+      "label": "Hold cut-off team at the service landing"
+    },
+    "beat": "M36C",
+    "mission": 36,
+    "anchor": "C3",
+    "line": "Ana · “Second group on the balcony. Third at the sinks.” / Lev · “Keep your eyes on the dry door.”",
+    "altLine": "Ana · “Service landing holds until the all-clear rings.”",
+    "end": true
+  },
+  {
+    "id": "count_twenty_four",
+    "x": 5318.0,
+    "z": 5038.0,
+    "label": "Count all twenty-four into staging and take Ana’s punched token",
+    "beat": "M36D",
+    "mission": 36,
+    "anchor": "C3",
+    "line": "Ana · “Twenty-four. Here, take my half.” / Lev · “Both halves?” / Ana · “You’ll need something to do with your hands.”",
+    "end": true
+  }
+]

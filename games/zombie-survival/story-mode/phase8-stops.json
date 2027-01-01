@@ -1,0 +1,218 @@
+[
+  {
+    "id": "supervised_call",
+    "x": 6592.0,
+    "z": 2472.0,
+    "label": "Pick out the second voice on Min’s supervised call",
+    "beat": "M29A",
+    "mission": 29,
+    "anchor": "H1",
+    "line": "Min · “Stay on my side of the call. Tell me when you hear a second kettle.”",
+    "end": true
+  },
+  {
+    "id": "r08_balconies",
+    "x": 5252.0,
+    "z": 3602.0,
+    "label": "Trace unplugged receiver scuff to chipped insulator (R08)",
+    "alt": "Cross balcony gap to fire stairs after the call ends",
+    "other": {
+      "x": 5262.0,
+      "z": 3598.0,
+      "label": "Recover R08 and exit via the fire stairs"
+    },
+    "beat": "M29B",
+    "mission": 29,
+    "anchor": "G4",
+    "fragment": "R08",
+    "line": "Lev · “Wire’s singing through my wrist. Can’t make out a word.”",
+    "altLine": "Lev · “I felt the wire move. Their words are still theirs.”",
+    "end": true
+  },
+  {
+    "id": "play_intercepted_order",
+    "x": 4362.0,
+    "z": 3672.0,
+    "label": "Play the intercepted seat-seventeen order to the family",
+    "alt": "Pull the carbon order from the cut receiver line",
+    "other": {
+      "x": 4370.0,
+      "z": 3668.0,
+      "label": "Read the carbon order left in the receiver"
+    },
+    "beat": "M29C",
+    "mission": 29,
+    "anchor": "G3",
+    "line": "Saye, recording · “Seventeen. You have my word.” / Neighbor · “I have that in writing.”",
+    "altLine": "Family member · “Line’s cut, but the carbon still reads seventeen.”",
+    "end": true
+  },
+  {
+    "id": "tag_choice",
+    "x": 4366.0,
+    "z": 3676.0,
+    "label": "Give the original seat tag to Vera’s family (TAG: A)",
+    "alt": "Keep the original tag as hearing evidence (TAG: B)",
+    "beat": "M29D",
+    "mission": 29,
+    "anchor": "G3",
+    "decision": "TAG",
+    "line": "Lev · “It’s yours. Show us in tomorrow.” / Lena · “Bring mine too.”",
+    "altLine": "Lev · “Let me put them side by side in the hearing.” / Vera · “I’m coming with you.”",
+    "end": true
+  },
+  {
+    "id": "convene_baths",
+    "x": 4358.0,
+    "z": 3650.0,
+    "label": "Bring the council together in the municipal baths",
+    "beat": "M30A",
+    "mission": 30,
+    "anchor": "G3",
+    "line": "Pavel · “Council meets in the baths. It’s the only room with benches left.”",
+    "end": true
+  },
+  {
+    "id": "clear_steam_walls",
+    "x": 5692.0,
+    "z": 3062.0,
+    "label": "Shut the steam and move folding walls for a dry table",
+    "beat": "M30B",
+    "mission": 30,
+    "anchor": "G1",
+    "line": "Min · “Shut the steam. Nobody signs what they can’t see.”",
+    "end": true
+  },
+  {
+    "id": "hearing_testimony",
+    "x": 3692.0,
+    "z": 3682.0,
+    "label": "Take testimony on seat seventeen and watch the silent lamp",
+    "alt": "Use the bath’s old delivery hatch after the alarm lamp",
+    "other": {
+      "x": 3702.0,
+      "z": 3676.0,
+      "label": "Leave by the bath’s old delivery hatch"
+    },
+    "beat": "M30C",
+    "mission": 30,
+    "anchor": "F3",
+    "line": "Lev · “So you gave two families the same ticket.” / Pavel · “Two women. Two rows.”",
+    "altLine": "Min · “Alarm’s silent and the street hatch is still open.”",
+    "end": true
+  },
+  {
+    "id": "chair_choice",
+    "x": 3696.0,
+    "z": 3686.0,
+    "label": "Keep Saye under Pavel’s observation (CHAIR: A)",
+    "alt": "Hand the seal to the council (CHAIR: B)",
+    "beat": "M30D",
+    "mission": 30,
+    "anchor": "F3",
+    "decision": "CHAIR",
+    "line": "Lev · “Keep the seal on this table. Pavel watches every stamp.”",
+    "altLine": "Lev · “Three initials before that door opens.” / Pavel · “Pass the pad.”",
+    "end": true
+  },
+  {
+    "id": "pair_guides",
+    "x": 3688.0,
+    "z": 3660.0,
+    "label": "Pair vulnerable passengers with volunteer guides",
+    "beat": "M31A",
+    "mission": 31,
+    "anchor": "F3",
+    "line": "Inez · “If your partner stops, stop with them. Raise one hand and I’ll come.”",
+    "end": true
+  },
+  {
+    "id": "cart_route",
+    "x": 3712.0,
+    "z": 892.0,
+    "label": "Push the bedding cart through the narrow shop lane",
+    "alt": "Route the bedding cart past the stalled buses",
+    "other": {
+      "x": 3720.0,
+      "z": 886.0,
+      "label": "Guide the cart past stalled bus windows"
+    },
+    "beat": "M31B",
+    "mission": 31,
+    "anchor": "J4",
+    "line": "Nara · “Shop lane’s narrow. Buses have windows. Pick what you want watching you.”",
+    "altLine": "Nara · “Keep low under the bus glass. Move when the gap holds.”",
+    "end": true
+  },
+  {
+    "id": "decoy_crossing",
+    "x": 3716.0,
+    "z": 896.0,
+    "label": "Scout the crossing twice and pull the decoy cart clear",
+    "alt": "Take the cart onward after a volunteer turns back",
+    "beat": "M31C",
+    "mission": 31,
+    "anchor": "J4",
+    "line": "Lev · “Wait for my sleeve. Now. Leave the noisy cart in the crossing.”",
+    "altLine": "Lev · “Fall back to the green flag. I’ll keep the cart moving.”",
+    "end": true
+  },
+  {
+    "id": "number_48_beds",
+    "x": 5232.0,
+    "z": 1672.0,
+    "label": "Number forty-eight beds at the rail shelter",
+    "beat": "M31D",
+    "mission": 31,
+    "anchor": "K3",
+    "line": "Bo · “Bed forty-eight.” / Lev · “Leave space for twenty-four more names.”",
+    "end": true
+  },
+  {
+    "id": "inspect_coupling",
+    "x": 5238.0,
+    "z": 1662.0,
+    "label": "Inspect Bo’s coupling under the stationary train",
+    "beat": "M32A",
+    "mission": 32,
+    "anchor": "K3",
+    "line": "Bo · “Wheels locked. Come see what you went through a furnace for.”",
+    "end": true
+  },
+  {
+    "id": "trial_run_sound",
+    "x": 4312.0,
+    "z": 692.0,
+    "label": "Ride the slow empty trial run and track wheel scrapes",
+    "beat": "M32B",
+    "mission": 32,
+    "anchor": "K1",
+    "line": "Lev · “Two scrapes after every turn.” / Bo · “Wheels don’t change feet. Look underneath.”",
+    "end": true
+  },
+  {
+    "id": "coupled_boss",
+    "x": 4318.0,
+    "z": 698.0,
+    "label": "Catch the safety cable in the freight hook (B07)",
+    "alt": "Sever both waist shackles on the test wagon (B07)",
+    "beat": "M32C",
+    "mission": 32,
+    "anchor": "K1",
+    "boss": "B07",
+    "line": "Bo · “Cable’s lifting. Pick a side!” / Lev · “I’ll cross through the post when it sags.”",
+    "altLine": "Bo · “Uncouple the test wagon. Keep the passenger coach intact!”",
+    "end": true
+  },
+  {
+    "id": "washout_clock",
+    "x": 5642.0,
+    "z": 952.0,
+    "label": "Set the departure clock past the washed-out second coach",
+    "beat": "M32D",
+    "mission": 32,
+    "anchor": "K4",
+    "line": "Saye · “Look past the washout.” / Lev · “There really is another coach.” / Saye · “And there really isn’t any track.”",
+    "end": true
+  }
+]

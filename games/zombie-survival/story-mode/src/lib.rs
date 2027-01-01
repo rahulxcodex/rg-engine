@@ -18,6 +18,8 @@ pub mod phase4;
 pub mod phase5;
 pub mod phase6;
 pub mod phase7;
+pub mod phase8;
+pub mod phase9;
 pub mod registry;
 pub mod runner;
 pub mod save;
