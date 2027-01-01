@@ -1,3 +1,4 @@
+import { stageBoss } from './rail-port-stage.js';
 import {specs} from './infected-p05.js';
 import { fitCast, fitAdult } from './cast-p06.js';
 import { castPositions } from './people-p06.js';
@@ -5,8 +6,14 @@ import { dress, animate } from './body-p05.js';
 import * as T from 'three';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { ladder, distance } from './encounter.js';
-import stops from './opening.json';
-import jobs from './phase1-jobs.json';
+import openingStops from './opening.json';
+import openingJobs from './phase1-jobs.json';
+import rail from './data/phase2/route.json';
+import railJobs from './data/phase2/jobs.json';
+import port from './data/phase3/route.json';
+import portJobs from './data/phase3/jobs.json';
+export const stops = [...openingStops,...rail,...port];
+export const jobs = [...openingJobs,...railJobs,...portJobs];
 import { targetFor } from './phase1-field.js';
 
 // Gestures are sampled from simulation time so seeking and pauses preserve the pose.
@@ -25,6 +32,7 @@ export function openingPose(index, tick, step, moving, cue) {
 }
 
 export function stage(scene, world, art, clips, actors = [], stream) {
+  const drawBoss = stageBoss(scene,stream,world.ground);
   const gate = new T.Group();
   scene.add(gate);
   gate.position.set(1688, world.ground(1688, 1385), -1385);
@@ -141,7 +149,7 @@ export function stage(scene, world, art, clips, actors = [], stream) {
   const panel = box(sign, 0, 2.3, 0, 2.8, 1.05, 0.08, cream);
   panel.material.map = face;
   const cable = [];
-  const circuit = stops.filter((q) => /board|window|west|garden|east|loop/.test(q.id));
+  const circuit = openingStops.filter((q) => /board|window|west|garden|east|loop/.test(q.id));
   for (let i = 1; i < circuit.length; i++) {
     const a = circuit[i - 1],
       b = circuit[i],
@@ -185,6 +193,18 @@ export function stage(scene, world, art, clips, actors = [], stream) {
     cylinder(trolley,x,0.13,z,0.13,0.09,iron).rotation.x = Math.PI/2;
   for (const z of [-0.32,0.32]) box(trolley,-0.6,0.69,z,0.05,0.79,0.05,brass);
   box(trolley,-0.6,1.08,0,0.05,0.05,0.69,brass);
+  const coachStart = rail.find(q=>q.id==='coach');
+  const coach = group(coachStart);
+  box(coach,0,1.3,-2.1,8.4,1.9,2.3,0x214642);
+  box(coach,0,2.33,-2.1,8.6,.16,2.5,0x647579);
+  for (const x of [-3,-2,-1,0,1,2,3]) {
+    box(coach,x,1.63,-.94,.8,.72,.05,0x91a7ae);
+    box(coach,x,.97,-.94,1,.08,.07,brass);
+  }
+  for (const x of [-3.2,-2.4,2.4,3.2])
+    cylinder(coach,x,.35,-1.15,.35,.15,iron).rotation.x=Math.PI/2;
+  const courier = clone(art.worker);
+  set.add(courier);
   const residents = [0,1].map(() => {
     const actor = clone(art.worker);
     set.add(actor);
@@ -202,7 +222,43 @@ export function stage(scene, world, art, clips, actors = [], stream) {
     }
     if (['slide', 'badge', 'pad'].includes(q.id)) continue;
     const g = group(q);
-    if (q.id === 'paddles' || q.id === 'transformer' || q.id === 'hinge' || q.id === 'fuse') {
+    if (q.via) {
+      const exit = group(q.via);
+      box(exit,0,0.8,0,0.09,1.6,0.09,iron);
+      box(exit,0,1.45,0,0.72,0.34,0.06,brass);
+    }
+    if (['gutter','pipe','elbow','taps','chute'].includes(q.id)) {
+      cylinder(g,0,0.85,0,0.105,1.7,iron);
+      for(const h of [0.3,1.1,1.4]) cylinder(g,0,h,0,0.123,0.06,brass);
+      box(g,0.44,1.62,0,0.95,0.17,0.17,iron);
+      continue;
+    }
+    if (q.id==='token') {
+      box(g,0,0.46,0,0.66,0.92,0.48,iron);
+      const half = new T.Mesh(new T.CylinderGeometry(.15,.15,.025,32,1,false,.1,3.38),new T.MeshStandardMaterial({color:brass}));
+      half.rotation.x=1.57;
+      half.position.set(0,1.05,0);
+      g.add(half);
+      continue;
+    }
+    if (q.id==='stripe' || q.id==='impact') {
+      for(let j=-4;j<=4;j++) box(g,j*.28,.055,0,.28,.1,1.45,j%2?brass:iron);
+      continue;
+    }
+    if (q.id==='net') {
+      for(let i=-1;i<=1;i++) {
+        box(g,i*8,.07,-.45,7.8,.14,1.4,0x876745);
+        for(const dx of [-3.7,3.7]) {
+          for(const side of [-.26,.26]) box(g,i*8+dx+side,-.4,-1.16,.065,1.6,.065,cream);
+          for(let n=0;n<5;n++) box(g,i*8+dx,-n*.22,-1.16,.55,.05,.055,cream);
+        }
+      }
+      const ring=new T.Mesh(new T.TorusGeometry(.39,.085,10,28),new T.MeshStandardMaterial({color:cream}));
+      ring.position.set(1,1,-1);
+      g.add(ring);
+      continue;
+    }
+    if (['points','lever','brake1','brake2','dial','port','starboard','span'].includes(q.id) || q.id === 'paddles' || q.id === 'transformer' || q.id === 'hinge' || q.id === 'fuse') {
       box(g,0,0.78,0,1.18,1.56,0.48,iron);
       for (const x of [-0.27,0.27]) {
         box(g,x,1.1,0.25,0.36,0.55,0.06,cream);
@@ -387,6 +443,13 @@ export function stage(scene, world, art, clips, actors = [], stream) {
       at(actor,person,person.moving ? 0.028*Math.abs(Math.sin(s.ticks*0.19)) : 0);
       actor.rotation.y = person.heading ?? 0;
     });
+    coach.position.x=s.coachX ?? coachStart.x;
+    coach.position.y=world.ground(coach.position.x,coachStart.z);
+    courier.visible=target?.id==='courier' && !!s.courier && distance(p,s.courier)<70;
+    if (courier.visible) {
+      at(courier,s.courier,.025*Math.abs(Math.sin(s.ticks*.14)));
+      courier.rotation.y=Math.PI/2;
+    }
     trolley.position.x = i > 21 ? stops[21].x : s.cartX ?? stops[20].x;
     trolley.position.y = world.ground(trolley.position.x, stops[20].z);
     const market = opening.choices.includes('power');
@@ -406,6 +469,7 @@ export function stage(scene, world, art, clips, actors = [], stream) {
       const lit = i > 10 || (i === 10 && (!j || (s.lines & (1 << (j - 1)))));
       lamp.material.emissive.setHex(lit ? 0x30f8b0 : 0x301400);
     });
+    drawBoss(p,target,s,dt);
     marker.visible = !!target;
     if (target) {
       at(marker, target, 1.9 + 0.09 * Math.sin(s.ticks * 0.05));

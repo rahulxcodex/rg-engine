@@ -70,7 +70,7 @@ impl Default for Travel {
 
 impl Travel {
     pub fn valid(&self) -> bool {
-        self.opening.step <= super::opening::stops().len()
+        self.opening.step <= super::opening::route().len()
             && self.player.valid()
             && self.parked.iter().all(|p| p.valid())
             && self.occupied.is_none_or(|i| {
@@ -152,6 +152,76 @@ impl ValleyWorldState {
         }
         self.streaming
             .update(center, ((p.x - old.x) * 60., (p.z - old.z) * 60.));
+    }
+
+    /// Only authored stops are valid destinations. Recovery never resets the pack or the route.
+    pub fn field_transfer(&mut self, destination: &str, completed: u8, pursuit: bool) -> bool {
+        use crate::valley::routes::{
+            RAIL_CART_EXTENDED_STOPS, SKIFF_MOORINGS, TransferContext, TransferResult, TravelMode,
+            request_transfer,
+        };
+        if self.travel.occupied.is_some() || self.travel.upstairs {
+            return false;
+        }
+        let here = self.travel.player;
+        let ctx = TransferContext {
+            completed_missions: completed,
+            active_pursuit: pursuit,
+            ..Default::default()
+        };
+        for (mode, network) in [
+            (TravelMode::RailCart, RAIL_CART_EXTENDED_STOPS.as_slice()),
+            (TravelMode::Skiff, SKIFF_MOORINGS.as_slice()),
+        ] {
+            if mode == TravelMode::Skiff && completed < 9 {
+                continue;
+            }
+            let Some(from) = network
+                .iter()
+                .copied()
+                .find(|id| landmark(*id).is_some_and(|l| here.distance(Pose::at(l.coord)) <= 30.))
+            else {
+                continue;
+            };
+            for &to in network {
+                if to == from || format!("{}{}", to.district.code(), to.number) != destination {
+                    continue;
+                }
+                let Some(site) = landmark(to) else {
+                    continue;
+                };
+                let mut landing = Pose::at(site.coord);
+                landing.z -= 17.;
+                if matches!(
+                    request_transfer(mode, from, to, here.distance(landing), &ctx),
+                    TransferResult::Approved { .. }
+                ) {
+                    self.set_pose(landing, false);
+                    return true;
+                }
+            }
+        }
+        false
+    }
+
+    pub fn recover_crossing(&mut self, completed: u8) -> bool {
+        use crate::valley::{AnchorId, DistrictId};
+        if self.travel.occupied.is_some() || completed < 8 {
+            return false;
+        }
+        for number in 1..=4 {
+            let Some(site) = landmark(AnchorId::new(DistrictId::L, number)) else {
+                continue;
+            };
+            let mut ladder = Pose::at(site.coord);
+            let p = self.travel.player;
+            if (p.x - ladder.x).abs() <= 12. && (p.z - ladder.z - 30.).abs() <= 8. {
+                ladder.z += 18.;
+                self.set_pose(ladder, false);
+                return true;
+            }
+        }
+        false
     }
 
     /// One collision-resolved 60 Hz step. Reject motion beyond the vehicle's speed or fuel budget.

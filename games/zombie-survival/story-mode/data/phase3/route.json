@@ -1,0 +1,226 @@
+[
+  {
+    "id": "survey",
+    "x": 4890,
+    "z": 1213,
+    "label": "Survey the drowned rails with Ota",
+    "end": true,
+    "line": "Ota · Rail ends there. Reflection goes another mile."
+  },
+  {
+    "id": "skiff",
+    "x": 6211,
+    "z": 970,
+    "label": "Push the skiff from the boathouse",
+    "noise": 23,
+    "end": true,
+    "line": "Ota · Pull once. Watch the cups on that windowsill.\nLev · They’re moving.\nOta · So’s everything under us."
+  },
+  {
+    "id": "reeds",
+    "x": 6223,
+    "z": 970,
+    "label": "Cut the floating net",
+    "alt": "Land at the market stairs",
+    "via": {
+      "x": 6231,
+      "z": 967
+    },
+    "end": true,
+    "line": "Ota · Cut the net and I’ll spend the winter tying it. Or take the market stairs."
+  },
+  {
+    "id": "roof",
+    "x": 6840,
+    "z": 1483,
+    "label": "Match the receipt to the shelter roof",
+    "grant": [
+      "Fixed moorings"
+    ],
+    "end": true,
+    "line": "Lev · That’s her number.\nOta · You’re standing under her. We sleep here."
+  },
+  {
+    "id": "guard",
+    "x": 6850,
+    "z": 1483,
+    "label": "Persuade the salvage guard",
+    "alt": "Reach the skylight",
+    "via": {
+      "x": 6850,
+      "z": 1517
+    },
+    "altLine": "Salvage cage · skylight open",
+    "end": true,
+    "line": "Guard · Salvage goes through me.\nLev · I’m after paper. You can watch me read it."
+  },
+  {
+    "id": "hatchLight",
+    "x": 7378,
+    "z": 543,
+    "label": "Lift the cabin hatch",
+    "end": true,
+    "line": "Lev · Lift the hatch a span. Something’s blowing bubbles down here."
+  },
+  {
+    "id": "bilge",
+    "x": 7390,
+    "z": 580,
+    "label": "Follow the bubbles · salvage the sealed book",
+    "grant": [
+      "Sealed transfer book"
+    ],
+    "line": "Inez · I signed this. Every person on that intake sheet turned except you.\nLev · You wrote ‘sent back to work.’\nInez · I needed somebody to answer the phone. You’re immune to the change. You can still bleed out."
+  },
+  {
+    "id": "locker",
+    "x": 7391,
+    "z": 543,
+    "label": "Read the reflected number · 03"
+  },
+  {
+    "id": "drawer",
+    "x": 7398,
+    "z": 543,
+    "label": "Open drawer 03 · R03",
+    "alt": "Leave the drawer closed",
+    "fragment": 3,
+    "line": "Lev · North’s in a drawer today.\nOta · Put the compass back when you’re done.",
+    "altLine": "Dry cabin",
+    "end": true
+  },
+  {
+    "id": "glass",
+    "x": 7405,
+    "z": 543,
+    "label": "Align both hull positions against the glass",
+    "line": "Ota · Hold it to the glass. My signature goes clean through.\nLev · You signed a blank?\nOta · Never.\nInez · The stone brought the fever. It gave you something else. I can’t give it to the next bed.\nLev · What do I put on the chart?\nInez · Resonance. In pencil.",
+    "grant": [
+      "Line launcher",
+      "Boat never moved"
+    ],
+    "end": true
+  },
+  {
+    "id": "post1",
+    "x": 7385,
+    "z": 577,
+    "label": "Mark high water · post 1",
+    "line": "Ota · Find the old paint. Water lies about where it’s been."
+  },
+  {
+    "id": "post2",
+    "x": 7393,
+    "z": 577,
+    "label": "Mark high water · post 2"
+  },
+  {
+    "id": "post3",
+    "x": 7401,
+    "z": 577,
+    "label": "Mark high water · post 3",
+    "end": true
+  },
+  {
+    "id": "floatKey",
+    "x": 7697,
+    "z": 1263,
+    "label": "Carry the float key along the lock wall",
+    "alt": "Cross the eel racks",
+    "via": {
+      "x": 7697,
+      "z": 1297
+    },
+    "end": true,
+    "line": "Lock hand · Key floats! I don’t!\nLev · Hang on to the rack."
+  },
+  {
+    "id": "dial",
+    "x": 7705,
+    "z": 1263,
+    "label": "Align the fish with the yellow tooth",
+    "alt": "Read the broken float from the stairs",
+    "timing": "dial",
+    "end": true,
+    "line": "Ota · Fish to yellow tooth. Let the gate take the strain."
+  },
+  {
+    "id": "lockHand",
+    "x": 7713,
+    "z": 1263,
+    "label": "Pull the lock hand clear",
+    "grant": [
+      "Lock refuge",
+      "Low-water shortcuts",
+      "Stamped truck lamp"
+    ],
+    "end": true,
+    "line": "Lock hand · The receipt came dry. A truck brought it.\nLev · Tell me what you saw.\nLock hand · One lamp missing. Square socket."
+  },
+  {
+    "id": "mud",
+    "x": 7721,
+    "z": 1263,
+    "label": "Follow Yara across exposed mud",
+    "end": true,
+    "line": "Yara · Step in my prints. If they fill up, step faster."
+  },
+  {
+    "id": "section1",
+    "x": 6865,
+    "z": 1517,
+    "label": "Secure the first pontoon",
+    "alt": "Haul the chain aloud",
+    "altNoise": 55,
+    "line": "Ota · Chain will carry us both. Whole port’ll hear it."
+  },
+  {
+    "id": "section2",
+    "x": 6863,
+    "z": 1523,
+    "label": "Join the second pontoon",
+    "alt": "Use the inspection walkway",
+    "end": true
+  },
+  {
+    "id": "port",
+    "x": 6858,
+    "z": 1522,
+    "label": "Dodge the sweep · pull port handle",
+    "boss": "B02",
+    "timing": "sweep",
+    "line": "Yara · The floats are moving against the tide. Get off that board!\nOta · White ring, Lev. Swim to the ring."
+  },
+  {
+    "id": "starboard",
+    "x": 6842,
+    "z": 1522,
+    "label": "Dodge the sweep · pull starboard handle",
+    "boss": "B02",
+    "timing": "sweep"
+  },
+  {
+    "id": "net",
+    "x": 6850,
+    "z": 1522,
+    "label": "Raise and cut the net",
+    "alt": "Break both float knots · 90 each",
+    "boss": "B02",
+    "damage": 180,
+    "end": true
+  },
+  {
+    "id": "span",
+    "x": 6840,
+    "z": 1516,
+    "label": "Raise the span · tow to East Works",
+    "grant": [
+      "Safe ferry transfers",
+      "Truck route",
+      "Cold flare belt",
+      "Saye’s stamp · day before flood"
+    ],
+    "end": true,
+    "line": "Yara · Raise the span.\nOta · Get in. I want to see who’s signing my name."
+  }
+]

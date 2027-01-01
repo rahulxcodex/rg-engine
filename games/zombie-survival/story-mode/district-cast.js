@@ -40,11 +40,15 @@ export function districtCast(scene, world) {
     if (!site) return [];
     return [{ id, name, x: site.x + 2.3, z: site.z - 13 }];
   });
-  return (p, seconds, campaign) => {
+  // Keep a field contact beside the current objective until their exchange ends.
+  return (p, seconds, campaign, contact, cue) => {
     for (const actor of actors) {
-      const { x, z, id, name } = actor;
+      const { id, name } = actor;
+      const assigned = campaign && contact?.name === name.split('_')[0];
+      const x = assigned ? contact.x + 1.4 : actor.x;
+      const z = assigned ? contact.z + 0.6 : actor.z;
       const distance = Math.hypot(p.x - x, p.z - z);
-      const visible = distance < 32 && (!campaign || !!witnesses[id]);
+      const visible = distance < 32 && (!campaign || assigned || !!witnesses[id]);
       if (actor.model) actor.model.visible = visible;
       if (!visible) {
         // P4 meshes carry their own skins and textures. Do not retain the whole
@@ -75,9 +79,11 @@ export function districtCast(scene, world) {
         }).catch(error => console.warn('Unable to load', name, error));
       }
       if (!actor.model) continue;
+      actor.model.position.set(x,world.ground(x,z),-z);
       const facing = Math.atan2(p.x - x, z - p.z);
       actor.model.rotation.y = facing * 0.8;
-      actor.animate(seconds, name === 'Ota_Fen' && p.local?.event === 'L1_beached_row', facing * 0.2);
+      const speaking = assigned && cue?.text?.includes(contact.name + ' · ');
+      actor.animate(seconds, speaking || (name === 'Ota_Fen' && p.local?.event === 'L1_beached_row'), facing * 0.2);
     }
   };
 }

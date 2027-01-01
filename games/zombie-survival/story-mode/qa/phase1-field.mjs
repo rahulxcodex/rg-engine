@@ -110,5 +110,5 @@ delete legacy.valley.travel.opening.jobs;
 legacy.valley.travel.opening.step = 20;
 room = Clinic.load(new TextEncoder().encode(JSON.stringify(legacy)));
 assert.equal(stops[state().travel.opening.step].id,'book');
-assert.deepEqual(state().travel.opening.jobs,[0,0,0,0]);
+assert.deepEqual(state().travel.opening.jobs,[0,0,0,0,0,0,0,0]);
 room.free();

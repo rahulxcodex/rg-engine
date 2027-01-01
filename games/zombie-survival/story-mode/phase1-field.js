@@ -13,7 +13,7 @@ export function targetFor(stops, jobs, opening, fight) {
 
 export function availableJobs(jobs, state) {
   return jobs.flatMap((job, i) =>
-    (state.mission ?? 41) > i + 1 && state.travel.opening.jobs[i] < job.tasks.length ? [i] : []);
+    (state.mission ?? 41) > (job.after ?? i + 1) && state.travel.opening.jobs[i] < job.tasks.length ? [i] : []);
 }
 
 export function escortReady(fight, pad) {

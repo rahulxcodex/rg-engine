@@ -1,0 +1,92 @@
+[
+  {
+    "id": "S05",
+    "title": "A brakeman’s thumb",
+    "giver": "Bo",
+    "after": 6,
+    "target": 32,
+    "tasks": [
+      {
+        "id": "S05-0",
+        "x": 4294,
+        "z": 697,
+        "label": "Test Bo’s spare brake",
+        "offer": "Bo · I lost the end of this glove testing a brake. Fancy a ride?"
+      },
+      {
+        "id": "S05-1",
+        "x": 4302,
+        "z": 697,
+        "label": "Measure the first stop line"
+      },
+      {
+        "id": "S05-2",
+        "x": 5618,
+        "z": 957,
+        "label": "Ride the trolley to the second mark",
+        "line": "Lev · Stopped a palm short both times.\nBo · Good. Now choose where it goes."
+      },
+      {
+        "id": "S05-3",
+        "x": 5621,
+        "z": 954,
+        "label": "Fit it to the cable cradle. Earn BRAKE.",
+        "end": true,
+        "alt": "Fit it to the test train. Start the return leg with one car sealed.",
+        "line": "Lev · Send it uphill.\nBo · Cable brake certified. You can keep your thumb.",
+        "altLine": "Lev · Seal the train.\nBo · One car we can turn our backs on."
+      }
+    ]
+  },
+  {
+    "id": "S06",
+    "title": "Green flags",
+    "giver": "Mira",
+    "after": 7,
+    "target": 32,
+    "tasks": [
+      {
+        "id": "S06-0",
+        "x": 5210,
+        "z": 1677,
+        "label": "Find Mira’s honeymoon case",
+        "offer": "Mira · Somebody packed my flags in a honeymoon case."
+      },
+      {
+        "id": "S06-1",
+        "x": 5217,
+        "z": 1677,
+        "label": "Lift the white shoe"
+      },
+      {
+        "id": "S06-2",
+        "x": 4877,
+        "z": 1207,
+        "label": "Show the first volunteer how to stop",
+        "line": "Volunteer · Which one means stop?\nMira · Hold both still. See how he stops to look?"
+      },
+      {
+        "id": "S06-3",
+        "x": 4891,
+        "z": 1207,
+        "label": "Correct the second flag height"
+      },
+      {
+        "id": "S06-4",
+        "x": 4898,
+        "z": 1207,
+        "label": "Signal the third volunteer"
+      },
+      {
+        "id": "S06-5",
+        "x": 4905,
+        "z": 1207,
+        "label": "Issue high flags. They stay visible through steam on the trial run.",
+        "end": true,
+        "alt": "Issue low flags. Volunteers reveal the undercarriage ambush early.",
+        "line": "Lev · Above your heads.\nMira · Steam won’t swallow those.",
+        "altLine": "Lev · Down by the wheels.\nMira · Good. Watch for hands."
+      }
+    ]
+  }
+]
