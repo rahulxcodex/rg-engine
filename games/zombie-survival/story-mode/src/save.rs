@@ -61,6 +61,12 @@ pub struct CampaignSaveData {
     pub active_boss: Option<BossContractState>,
     /// Optional serialized valley state (`systems::ValleyWorldState`).
     pub valley_schema: Option<u32>,
+    /// Optional Phase 4 field progression state (`M13`–`M16`, `S09`–`S14`, `B03`).
+    #[serde(default)]
+    pub phase4: Option<crate::phase4::Phase4State>,
+    /// Optional Phase 5 field progression state (`M17`–`M20`, `S15`–`S18`, `B04`, `B09`).
+    #[serde(default)]
+    pub phase5: Option<crate::phase5::Phase5State>,
 }
 
 /// Versioned schema 2 snapshot.

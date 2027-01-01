@@ -1,0 +1,260 @@
+[
+  {
+    "id": "convoy_lamp",
+    "x": 6572,
+    "z": 2448,
+    "label": "Locate the convoy by lamp socket",
+    "line": "Bela · Most people come here for copper.\nLev · I want the truck with one eye.",
+    "beat": "M13A",
+    "mission": 13,
+    "anchor": "H1"
+  },
+  {
+    "id": "lamp_socket",
+    "x": 6584,
+    "z": 2446,
+    "label": "Match the stamped truck lamp to the square socket",
+    "end": true,
+    "beat": "M13A",
+    "mission": 13,
+    "anchor": "H1"
+  },
+  {
+    "id": "spoiled_forms",
+    "x": 6505,
+    "z": 2860,
+    "label": "Follow the roll of spoiled passenger forms",
+    "line": "Bela · Follow the bad paper. Somebody ran half the valley through here.",
+    "beat": "M13B",
+    "mission": 13,
+    "anchor": "H2"
+  },
+  {
+    "id": "shuttered_floor",
+    "x": 6422,
+    "z": 3278,
+    "label": "Trace the paper trail across the shuttered floor",
+    "end": true,
+    "beat": "M13B",
+    "mission": 13,
+    "anchor": "H2"
+  },
+  {
+    "id": "press_wheel",
+    "x": 6436,
+    "z": 3282,
+    "label": "Stop the press rollers to separate the listeners",
+    "alt": "Restart the rollers to pull the flock back",
+    "line": "Lev · Bare feet. They stop when the drum stops.\nBela · Take the wheel outside.",
+    "altLine": "Rollers running · listeners converge on the press deck.",
+    "beat": "M13C",
+    "mission": 13,
+    "anchor": "H2"
+  },
+  {
+    "id": "r04_drum",
+    "x": 6442,
+    "z": 3294,
+    "label": "Turn the inspection drum by hand · collect R04",
+    "fragment": "R04",
+    "line": "Lev · The paper’s clean. The dent goes through every sheet.",
+    "end": true,
+    "beat": "M13C",
+    "mission": 13,
+    "anchor": "H2"
+  },
+  {
+    "id": "clean_strip",
+    "x": 6432,
+    "z": 3298,
+    "label": "Feed a clean strip into the impression drum",
+    "line": "Lev · Civic hall.\nBela · That stamp takes two hands. Ask who was holding the paper.",
+    "end": true,
+    "beat": "M13D",
+    "mission": 13,
+    "anchor": "H2"
+  },
+  {
+    "id": "trunk_cable",
+    "x": 7382,
+    "z": 2732,
+    "label": "Follow the overhead trunk cable between factory roofs",
+    "line": "Min · Cable at your shoulder. Follow it until you see my umbrella.",
+    "end": true,
+    "beat": "M14A",
+    "mission": 14,
+    "anchor": "H3"
+  },
+  {
+    "id": "min_access",
+    "x": 5672,
+    "z": 3040,
+    "label": "Trade access with operator Min at the phone hook",
+    "alt": "Reroute the service lift with Min’s umbrella",
+    "other": {
+      "x": 5688,
+      "z": 3042,
+      "label": "Bring Min’s umbrella up the rerouted service lift"
+    },
+    "line": "Min · Leave the receiver off the hook and we’ll talk.\nLev · Or I can take the lift.\nMin · Bring my umbrella if you do.",
+    "altLine": "Lev · Brought your umbrella.\nMin · Lift’s yours.",
+    "end": true,
+    "beat": "M14B",
+    "mission": 14,
+    "anchor": "G1"
+  },
+  {
+    "id": "exchange_mill",
+    "x": 4632,
+    "z": 2460,
+    "label": "Patch exchange one · Mill",
+    "line": "Min · Mill. Exchange. Ridge. Say them back between rings.",
+    "beat": "M14C",
+    "mission": 14,
+    "anchor": "G2"
+  },
+  {
+    "id": "exchange_switch",
+    "x": 4640,
+    "z": 2456,
+    "label": "Patch exchange two · Exchange",
+    "beat": "M14C",
+    "mission": 14,
+    "anchor": "G2"
+  },
+  {
+    "id": "exchange_ridge",
+    "x": 4648,
+    "z": 2462,
+    "label": "Patch exchange three · Ridge",
+    "line": "Lev · Mill. Exchange. Ridge.",
+    "end": true,
+    "beat": "M14C",
+    "mission": 14,
+    "anchor": "G2"
+  },
+  {
+    "id": "ana_call",
+    "x": 4644,
+    "z": 2476,
+    "label": "Hold the live call and ask about the sugar tin",
+    "line": "Lev · What did Mum keep in the sugar tin?\nAna · Rent. You got us evicted looking for sweets.\nLev · Ana?\nAna · Get a pencil.\nAna · Your birthday is on the wrong day again.",
+    "end": true,
+    "beat": "M14D",
+    "mission": 14,
+    "anchor": "G2"
+  },
+  {
+    "id": "hotel_lobby",
+    "x": 3532,
+    "z": 2672,
+    "label": "Enter the shelter hotel lobby",
+    "line": "Saye · You’re dripping on someone’s bedroom.\nLev · This is the lobby.\nSaye · Yes.",
+    "end": true,
+    "beat": "M15A",
+    "mission": 15,
+    "anchor": "F1"
+  },
+  {
+    "id": "key_board",
+    "x": 3542,
+    "z": 2668,
+    "label": "Pair absent guests’ keys with room ledgers",
+    "line": "Lev · There’s a key here for a man the book says left.\nPavel · Check his hook.",
+    "end": true,
+    "beat": "M15B",
+    "mission": 15,
+    "anchor": "F1"
+  },
+  {
+    "id": "tag_crate",
+    "x": 3548,
+    "z": 2678,
+    "label": "Lower the blank tags quietly down the dumbwaiter",
+    "alt": "Carry the crate openly through the dining room",
+    "other": {
+      "x": 2918,
+      "z": 3402,
+      "label": "Present the confiscation receipt at the Registry"
+    },
+    "line": "Dumbwaiter lowering · blank tags clear the dining room.",
+    "altLine": "Guard · Who wants a box of empty names?\nLev · The people with the keys.",
+    "end": true,
+    "beat": "M15C",
+    "mission": 15,
+    "anchor": "F1"
+  },
+  {
+    "id": "forty_ninth_tag",
+    "x": 2906,
+    "z": 3398,
+    "label": "Hang the 49th tag on the wall in front of Saye",
+    "line": "Saye · That’s forty-nine.\nLev · You spotted her quickly.\nSaye · Take it down before somebody believes it.",
+    "end": true,
+    "beat": "M15D",
+    "mission": 15,
+    "anchor": "F2"
+  },
+  {
+    "id": "hall_chairs",
+    "x": 2302,
+    "z": 2930,
+    "label": "Set chairs across the aisle to break sight lines",
+    "line": "Sal · Face the chairs across the aisle. Leave the back one for the clerk.",
+    "end": true,
+    "beat": "M16A",
+    "mission": 16,
+    "anchor": "F4"
+  },
+  {
+    "id": "read_manifests",
+    "x": 2310,
+    "z": 2926,
+    "label": "Read both manifests over the live induction loop",
+    "line": "Saye · Forty-eight people registered here.\nLev · Twenty-four registered underground. Read the dates.",
+    "end": true,
+    "beat": "M16B",
+    "mission": 16,
+    "anchor": "F4"
+  },
+  {
+    "id": "usher_boss",
+    "x": 2316,
+    "z": 2934,
+    "label": "Contain B03 · trip both stage catches behind the curtain",
+    "alt": "Break the two rope buckles or route walkers away with microphones",
+    "boss": "B03",
+    "line": "Sal · Loop’s feeding back through the stalls!\nLev · Get everyone behind the curtain.",
+    "altLine": "Rope buckles severed · stage cleared for Ana’s roll call.",
+    "end": true,
+    "beat": "M16C",
+    "mission": 16,
+    "anchor": "F4"
+  },
+  {
+    "id": "bent_tray",
+    "x": 2312,
+    "z": 2948,
+    "label": "Place the bent tray on the lectern",
+    "alt": "Conceal the tray under the roster",
+    "line": "Saye · Show them what your hand does.\nLev · I moved that. I can’t move a train.",
+    "altLine": "Saye · Show them what your hand does.\nInez · His chart stays with me.",
+    "beat": "M16D",
+    "mission": 16,
+    "anchor": "F4"
+  },
+  {
+    "id": "names_choice",
+    "x": 2310,
+    "z": 2952,
+    "label": "Publish the 24 names on the station memorial",
+    "alt": "Seal the 24 names for families first",
+    "decision": "NAMES",
+    "line": "Ana · I’m reading them once. If I get a name wrong, the owner will correct me.\nLev · I’m ready.\nAna · You always say that before you’ve found a pen.\nAna · Alma Venn. Daro Kite. Pia Lorn. Ben Orel. Sena Fox. Teo Grant. Lia Voss. Abel Hart. Eight.\nAna · Mira Dane. Ruy Mossel. Ivo Kelm.\nIvo · Ee-vo.\nAna · Ee-vo Kelm. Sofi Bell. Arlo Kai. Mae Stone. Jules Orr. Nia Oat. Sixteen.\nAna · Oli March. Tara Wynn. San Birch. Mikel Rain. Bea Frost. Leon Wood. Eve Noon. Ana Orra. Twenty-four. I’m here too.\nLev · Write them where the station can see.",
+    "altLine": "Ana · I’m reading them once. If I get a name wrong, the owner will correct me.\nLev · I’m ready.\nAna · You always say that before you’ve found a pen.\nAna · Alma Venn. Daro Kite. Pia Lorn. Ben Orel. Sena Fox. Teo Grant. Lia Voss. Abel Hart. Eight.\nAna · Mira Dane. Ruy Mossel. Ivo Kelm.\nIvo · Ee-vo.\nAna · Ee-vo Kelm. Sofi Bell. Arlo Kai. Mae Stone. Jules Orr. Nia Oat. Sixteen.\nAna · Oli March. Tara Wynn. San Birch. Mikel Rain. Bea Frost. Leon Wood. Eve Noon. Ana Orra. Twenty-four. I’m here too.\nLev · Copies to the families first.\nSal · One envelope each. Count them with me.",
+    "end": true,
+    "beat": "M16D",
+    "mission": 16,
+    "anchor": "F4"
+  }
+]

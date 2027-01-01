@@ -1,0 +1,146 @@
+[
+  {
+    "id": "S15",
+    "sideId": 15,
+    "title": "The white dog",
+    "giver": "Kim",
+    "faction": "Ridge",
+    "opensAfter": 17,
+    "targetMission": 20,
+    "boss": "B09",
+    "tasks": [
+      {
+        "id": "S15-0",
+        "x": 674,
+        "z": 2454,
+        "label": "Track the staggered chalk pawprints toward the kennel",
+        "offer": "Kim · Little round prints going up. Big square ones coming down. Please find out which came home."
+      },
+      {
+        "id": "S15-1",
+        "x": 1666,
+        "z": 2426,
+        "label": "Trap or defeat B09 in the white pit and collect the harness",
+        "alt": "Break the two side clasps to drop the harness",
+        "boss": "B09",
+        "line": "Lev · There’s a man in the harness.\nKim · My dog’s above you. Hear him?"
+      },
+      {
+        "id": "S15-2",
+        "x": 1676,
+        "z": 2426,
+        "label": "Rig it on the lift. Catch a missed swing during the Rigger fight.",
+        "alt": "Return it to the quarry team. They lock an extra platform in place.",
+        "line": "Lev · Clip it to my lift.\nKim · I’ll take the slack.",
+        "altLine": "Lev · Your crew needs it.\nKim · We’ll steady the far deck.",
+        "end": true
+      }
+    ]
+  },
+  {
+    "id": "S16",
+    "sideId": 16,
+    "title": "Measure twice",
+    "giver": "Yun",
+    "faction": "Ridge",
+    "opensAfter": 18,
+    "targetMission": 34,
+    "certificateOnA": "BRAKE",
+    "tasks": [
+      {
+        "id": "S16-0",
+        "x": 1408,
+        "z": 3134,
+        "label": "Compare the two misaligned range poles",
+        "offer": "Yun · These sticks disagree by a whole finger."
+      },
+      {
+        "id": "S16-1",
+        "x": 518,
+        "z": 3682,
+        "label": "Inspect the repaired cradle under ballast",
+        "line": "Lev · Under load, they line up.\nYun · Now I’ll sign it."
+      },
+      {
+        "id": "S16-2",
+        "x": 506,
+        "z": 3686,
+        "label": "Rebuild the cable governor. Earn BRAKE.",
+        "alt": "Leave it on the quarry lift. Move all winter crates in one ride.",
+        "line": "Lev · Send the governor to the cable.\nYun · Brake passed under ballast.",
+        "altLine": "Lev · Leave it on the lift.\nYun · All the crates can ride together.",
+        "end": true
+      }
+    ]
+  },
+  {
+    "id": "S17",
+    "sideId": 17,
+    "title": "Twelve left boots",
+    "giver": "Ana",
+    "faction": "Ridge",
+    "opensAfter": 20,
+    "targetMission": 36,
+    "tasks": [
+      {
+        "id": "S17-0",
+        "x": 1226,
+        "z": 4606,
+        "label": "Pair the lamp numbers to the discarded left boots",
+        "offer": "Ana · Twelve left boots. You can see why we’re late."
+      },
+      {
+        "id": "S17-1",
+        "x": 916,
+        "z": 5286,
+        "label": "Make a dry walking set from the spare right boots",
+        "line": "Lev · Lamp six wears two sizes.\nAna · Swollen ankle. Give him the bigger one."
+      },
+      {
+        "id": "S17-2",
+        "x": 928,
+        "z": 5286,
+        "label": "Fit the scouts. They find a shorter high route.",
+        "alt": "Fit the injured. The rear group can walk without a stretcher.",
+        "line": "Lev · Scouts first.\nAna · Find me a shorter hill.",
+        "altLine": "Lev · Start with the sore feet.\nAna · Fold the stretcher.",
+        "end": true
+      }
+    ]
+  },
+  {
+    "id": "S18",
+    "sideId": 18,
+    "title": "A room of their own",
+    "giver": "Tavi",
+    "faction": "Ridge",
+    "opensAfter": 20,
+    "targetMission": 34,
+    "tasks": [
+      {
+        "id": "S18-0",
+        "x": 913,
+        "z": 5279,
+        "label": "Reclaim the bunk room from the nesting sleepers",
+        "offer": "Tavi · The beds are breathing. We haven’t assigned them yet."
+      },
+      {
+        "id": "S18-1",
+        "x": 1682,
+        "z": 5532,
+        "label": "Fix the salvage-flag curtains across both empty frames",
+        "line": "Lev · Room’s clear. Who gets the curtain key?"
+      },
+      {
+        "id": "S18-2",
+        "x": 1696,
+        "z": 5534,
+        "label": "Give it to the clinic. Set up the winter infirmary immediately.",
+        "alt": "Keep it communal. A volunteer crew tends the intake flaps.",
+        "line": "Lev · Clinic.\nTavi · I’ll boil the sheets.",
+        "altLine": "Lev · Everybody takes a turn.\nTavi · Two volunteers at each flap.",
+        "end": true
+      }
+    ]
+  }
+]

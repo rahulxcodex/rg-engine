@@ -543,11 +543,15 @@ export async function openWalk(canvas, data, report, host) {
   if (!response.ok) throw Error('Campaign map missing');
   const world = landscape(data, await response.json());
   const { renderer, exposureAt, fittings, shelter } = await import('./pkg/valley-render.js');
-  const [draw, routes, jobs, stops] = await Promise.all([
+  const [draw, routes, jobs, stops, p4Stops, p4Jobs, p5Stops, p5Jobs] = await Promise.all([
     renderer(canvas, world),
     fetch('./pkg/routes.json').then((r) => r.json()),
     fetch('./phase1-jobs.json').then((r) => r.json()),
     fetch('./opening.json').then((r) => r.json()),
+    fetch('./phase4-stops.json').then((r) => r.json()),
+    fetch('./phase4-jobs.json').then((r) => r.json()),
+    fetch('./phase5-stops.json').then((r) => r.json()),
+    fetch('./phase5-jobs.json').then((r) => r.json()),
   ]);
   const el = (id) => document.getElementById(id);
   const select = el('walk-site'),
@@ -1205,6 +1209,13 @@ export async function openWalk(canvas, data, report, host) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     e.stopPropagation();
     if (e.code === 'KeyL' && armed() && !e.repeat) {
+      if (state.mission >= 13 && state.mission <= 20) {
+        const p4 = state.mission <= 16;
+        const options = availablePhaseJobs(p4 ? p4Jobs : p5Jobs, state, p4 ? 'phase4' : 'phase5');
+        fight.p45Job = options[options.indexOf(fight.p45Job) + 1] ?? null;
+        dirty = true;
+        return;
+      }
       const options = availableJobs(jobs, state);
       fight.job = options[options.indexOf(fight.job) + 1] ?? null;
       dirty = true;

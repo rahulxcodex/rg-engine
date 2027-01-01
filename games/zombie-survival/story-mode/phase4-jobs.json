@@ -1,0 +1,214 @@
+[
+  {
+    "id": "S09",
+    "sideId": 9,
+    "title": "Copper saints",
+    "giver": "Bela",
+    "faction": "Ridge",
+    "opensAfter": 13,
+    "targetMission": 28,
+    "certificateOnA": "LINE",
+    "tasks": [
+      {
+        "id": "S09-0",
+        "x": 6426,
+        "z": 3284,
+        "label": "Sort the recovered windings by cutout tag",
+        "offer": "Bela · One coil has a saint inside it. My father carved her on his break."
+      },
+      {
+        "id": "S09-1",
+        "x": 7652,
+        "z": 3732,
+        "label": "Search the darkest coil in the cold furnace",
+        "line": "Lev · Here she is. Black as the stove.\nBela · Save me a length of wire."
+      },
+      {
+        "id": "S09-2",
+        "x": 7660,
+        "z": 3746,
+        "label": "Rebuild the cable return. Earn LINE.",
+        "alt": "Restore the casting crane. It carries the coupling across the pit.",
+        "line": "Lev · Run it back over the divide.\nBela · You’ve got a return line.",
+        "altLine": "Lev · Wake the crane.\nBela · Bring your coupling under the hook.",
+        "end": true
+      }
+    ]
+  },
+  {
+    "id": "S10",
+    "sideId": 10,
+    "title": "Night wages",
+    "giver": "Vik",
+    "faction": "Ridge",
+    "opensAfter": 13,
+    "targetMission": 27,
+    "tasks": [
+      {
+        "id": "S10-0",
+        "x": 6578,
+        "z": 2470,
+        "label": "Follow the pay packets to the foreman’s truck",
+        "offer": "Vik · I’ve got tea for twelve and pay for nobody. His truck’s still warm."
+      },
+      {
+        "id": "S10-1",
+        "x": 7384,
+        "z": 2748,
+        "label": "Negotiate a safe exchange on the roof",
+        "line": "Foreman · Roof. Alone.\nLev · You’ll have to take the tea as well."
+      },
+      {
+        "id": "S10-2",
+        "x": 7398,
+        "z": 2742,
+        "label": "Return wages. The missing team leaves a lit path home.",
+        "alt": "Buy thermal coats. Workers take the cold conveyor without a pause.",
+        "line": "Lev · Count the envelopes back.\nVik · We’ll light your walk home.",
+        "altLine": "Lev · Spend it on coats.\nVik · Cold line’s open. Bring your cup.",
+        "end": true
+      }
+    ]
+  },
+  {
+    "id": "S11",
+    "sideId": 11,
+    "title": "The wrong number",
+    "giver": "Min",
+    "faction": "Rail",
+    "opensAfter": 14,
+    "targetMission": 29,
+    "tasks": [
+      {
+        "id": "S11-0",
+        "x": 5676,
+        "z": 3058,
+        "label": "Switch the six bell cups to find the one that stops halfway",
+        "offer": "Min · Six bells. Listen for the one that stops halfway."
+      },
+      {
+        "id": "S11-1",
+        "x": 5234,
+        "z": 3582,
+        "label": "Carry the unfinished message to the green landing",
+        "line": "Caller · Tell him I kept the room.\nLev · Who may I tell?\nCaller · Third landing, green door."
+      },
+      {
+        "id": "S11-2",
+        "x": 5248,
+        "z": 3586,
+        "label": "Open a party line. The family invites Lev in.",
+        "alt": "Keep it private. A neighbor leaves the balcony latch open.",
+        "line": "Lev · Everyone on this line?\nFamily · Come inside. You too.",
+        "altLine": "Lev · Just him.\nNeighbor · I left the latch up.",
+        "end": true
+      }
+    ]
+  },
+  {
+    "id": "S12",
+    "sideId": 12,
+    "title": "A wall between us",
+    "giver": "Eda",
+    "faction": "Rail",
+    "opensAfter": 14,
+    "targetMission": 30,
+    "tasks": [
+      {
+        "id": "S12-0",
+        "x": 4342,
+        "z": 3652,
+        "label": "Follow the letters passed through the broken vent",
+        "offer": "Eda · They pass letters through a vent and pretend they live alone."
+      },
+      {
+        "id": "S12-1",
+        "x": 4634,
+        "z": 2480,
+        "label": "Mediate between the two tenants over the shared loft",
+        "line": "Tenant · Who gets the window?\nEda · Who remembers to shut it?"
+      },
+      {
+        "id": "S12-2",
+        "x": 4646,
+        "z": 2480,
+        "label": "Reunite them. A witness reads the duplicate tag at the hearing.",
+        "alt": "Split the loft. Both send written statements, shortening the interrogation.",
+        "line": "Lev · Share the room again.\nTenant · I’ll read both numbers in public.",
+        "altLine": "Lev · Curtain down the middle.\nEda · Two statements. I’ll deliver them.",
+        "end": true
+      }
+    ]
+  },
+  {
+    "id": "S13",
+    "sideId": 13,
+    "title": "All rise",
+    "giver": "Sal",
+    "faction": "Rail",
+    "opensAfter": 15,
+    "targetMission": 16,
+    "tasks": [
+      {
+        "id": "S13-0",
+        "x": 3536,
+        "z": 2686,
+        "label": "Identify the clerk from the charcoal sketch",
+        "offer": "Sal · See the woman in the sketch? She left her good ear in the cloakroom."
+      },
+      {
+        "id": "S13-1",
+        "x": 2306,
+        "z": 2948,
+        "label": "Recover her hearing aid from the collar fold",
+        "line": "Clerk · Turn it down. I can hear you breathing."
+      },
+      {
+        "id": "S13-2",
+        "x": 2318,
+        "z": 2944,
+        "label": "Seat her at the loop control. She kills one feedback surge.",
+        "alt": "Escort her to the aisle. She ushers people through a side exit.",
+        "line": "Lev · Take the controls.\nClerk · I’ll catch the squeal.",
+        "altLine": "Lev · Show them the side aisle.\nClerk · Follow my cardigan.",
+        "end": true
+      }
+    ]
+  },
+  {
+    "id": "S14",
+    "sideId": 14,
+    "title": "Stamp duty",
+    "giver": "Pavel",
+    "faction": "Rail",
+    "opensAfter": 16,
+    "targetMission": 30,
+    "certificateOnA": "WITNESS",
+    "tasks": [
+      {
+        "id": "S14-0",
+        "x": 2902,
+        "z": 3412,
+        "label": "Wash away the forged seal border in warm light",
+        "offer": "Pavel · Water takes the false ink first."
+      },
+      {
+        "id": "S14-1",
+        "x": 3672,
+        "z": 3662,
+        "label": "Compare the chipped outline to the stone beneath the baths",
+        "line": "Lev · Same chip on the stone.\nPavel · Now I can say it under oath."
+      },
+      {
+        "id": "S14-2",
+        "x": 3684,
+        "z": 3664,
+        "label": "File a sworn declaration. Earn WITNESS.",
+        "alt": "Give the seal to the families. They challenge Saye’s statement directly.",
+        "line": "Lev · File it.\nPavel · I’ll witness the crossing myself.",
+        "altLine": "Lev · Let the families hold it.\nPavel · He’ll have to look them in the eye.",
+        "end": true
+      }
+    ]
+  }
+]

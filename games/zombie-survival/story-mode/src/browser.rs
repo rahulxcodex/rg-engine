@@ -50,6 +50,181 @@ impl Clinic {
                 alt,
             )
     }
+    pub fn phase4_action(&mut self, id: &str, alt: bool, resolution: &str) -> bool {
+        use crate::contracts::BossResolution;
+        let t = &mut self.0.valley.travel;
+        if t.occupied.is_some() {
+            return false;
+        }
+        let res = match resolution {
+            "defeated" => Some(BossResolution::Defeated),
+            "evaded" => Some(BossResolution::Evaded),
+            "contained" => Some(BossResolution::Contained),
+            _ => None,
+        };
+        let state = self.1.phase4.get_or_insert_with(Default::default);
+        let Some(end) = state.interact(t.player, id, alt, &mut self.1.flags, res) else {
+            return false;
+        };
+        if id == "r04_drum" {
+            self.0.discover(4);
+        }
+        if end {
+            let branch = if self.1.flags.decision(crate::registry::DecisionFlag::Names)
+                == Some(crate::registry::DecisionBranch::B)
+            {
+                "B"
+            } else {
+                "A"
+            };
+            let _ = self.advance_beat_phase45(13..=16, branch);
+        }
+        true
+    }
+    pub fn phase4_job(&mut self, id: &str, alt: bool) -> bool {
+        let completed = (1..=40)
+            .take_while(|&m| self.0.progress().missions_contains(m))
+            .count();
+        let t = &mut self.0.valley.travel;
+        if t.occupied.is_some() {
+            return false;
+        }
+        let state = self.1.phase4.get_or_insert_with(Default::default);
+        state.job_action(&mut self.1.flags, completed as u8, t.player, id, alt)
+    }
+    pub fn phase5_action(&mut self, id: &str, alt: bool, resolution: &str) -> bool {
+        use crate::contracts::BossResolution;
+        let t = &mut self.0.valley.travel;
+        if t.occupied.is_some() {
+            return false;
+        }
+        let res = match resolution {
+            "defeated" => Some(BossResolution::Defeated),
+            "evaded" => Some(BossResolution::Evaded),
+            "contained" => Some(BossResolution::Contained),
+            _ => None,
+        };
+        let state = self.1.phase5.get_or_insert_with(Default::default);
+        let Some(end) = state.interact(t.player, id, alt, res) else {
+            return false;
+        };
+        if id == "r05_rim" {
+            self.0.discover(5);
+        }
+        if end {
+            let _ = self.advance_beat_phase45(17..=20, "A");
+        }
+        true
+    }
+    pub fn phase5_job(&mut self, id: &str, alt: bool, resolution: &str) -> bool {
+        use crate::contracts::BossResolution;
+        let completed = (1..=40)
+            .take_while(|&m| self.0.progress().missions_contains(m))
+            .count();
+        let t = &mut self.0.valley.travel;
+        if t.occupied.is_some() {
+            return false;
+        }
+        let res = match resolution {
+            "defeated" => Some(BossResolution::Defeated),
+            "evaded" => Some(BossResolution::Evaded),
+            "contained" => Some(BossResolution::Contained),
+            _ => None,
+        };
+        let state = self.1.phase5.get_or_insert_with(Default::default);
+        state.job_action(&mut self.1.flags, completed as u8, t.player, id, alt, res)
+    }
+    /// Records a failed boss attempt and returns tell diagram / slower telegraph hints per common contract.
+    pub fn boss_fail_hint(&mut self, code: &str) -> String {
+        use crate::contracts::BossContractState;
+        use crate::registry::BossId;
+        let boss = match code {
+            "B03" => {
+                let Some(id) = BossId::new(3) else {
+                    return String::new();
+                };
+                let s = self.1.phase4.get_or_insert_with(Default::default);
+                s.usher
+                    .get_or_insert_with(|| BossContractState::new(id, false))
+            }
+            "B04" => {
+                let Some(id) = BossId::new(4) else {
+                    return String::new();
+                };
+                let s = self.1.phase5.get_or_insert_with(Default::default);
+                s.rigger
+                    .get_or_insert_with(|| BossContractState::new(id, false))
+            }
+            "B09" => {
+                let Some(id) = BossId::new(9) else {
+                    return String::new();
+                };
+                let s = self.1.phase5.get_or_insert_with(Default::default);
+                s.white_dog
+                    .get_or_insert_with(|| BossContractState::new(id, false))
+            }
+            _ => return String::new(),
+        };
+        boss.record_failure();
+        let diagram = match code {
+            "B03" => crate::phase4::B03_TELL_DIAGRAM,
+            "B04" => crate::phase5::B04_TELL_DIAGRAM,
+            _ => crate::phase5::B09_TELL_DIAGRAM,
+        };
+        serde_json::json!({
+            "attempts": boss.failed_attempts,
+            "show_tell_diagram": boss.show_tell_diagram(),
+            "offer_slower_telegraphs": boss.offer_slower_telegraphs(),
+            "diagram": if boss.show_tell_diagram() { Some(diagram) } else { None },
+        })
+        .to_string()
+    }
+    fn advance_beat_phase45(
+        &mut self,
+        mut range: std::ops::RangeInclusive<u32>,
+        branch: &str,
+    ) -> bool {
+        use crate::registry::{DecisionBranch, DecisionFlag, MissionId};
+        let Some(number) = range.find(|&id| !self.0.progress().missions_contains(id)) else {
+            return false;
+        };
+        let Some(mission_id) = MissionId::new(number as u8) else {
+            return false;
+        };
+        let beat = self.1.active_mission.as_ref().map_or(0, |m| m.beat_index);
+        if beat == 3 {
+            if let Some(flag) = DecisionFlag::ALL
+                .into_iter()
+                .find(|f| f.mission() == mission_id)
+            {
+                let d = if branch == "B" {
+                    DecisionBranch::B
+                } else {
+                    DecisionBranch::A
+                };
+                self.1.flags.set_decision(flag, d);
+            }
+            self.1.active_mission = None;
+            return self.0.complete(number);
+        }
+        let state =
+            self.1
+                .active_mission
+                .get_or_insert_with(|| crate::mission::ActiveMissionState {
+                    mission_id,
+                    beat_index: 0,
+                    completed_beats: Default::default(),
+                    objective_counts: Default::default(),
+                    choices_made: Default::default(),
+                    last_checkpoint: None,
+                    recovery_count: 0,
+                });
+        let key = format!("{}{}", mission_id.code(), ['A', 'B', 'C', 'D'][beat]);
+        state.completed_beats.insert(key.clone());
+        state.last_checkpoint = Some(key);
+        state.beat_index += 1;
+        true
+    }
     pub fn opening_action(&mut self, id: &str, alt: bool, failed: bool) -> bool {
         let travel = &mut self.0.valley.travel;
         if travel.occupied.is_some() {
@@ -128,6 +303,25 @@ impl Clinic {
         r.valley.travel.opening.step = 20;
         Self(r, Default::default())
     }
+    pub fn start_after_phase(after_phase: u8) -> Self {
+        let fx = crate::fixtures::fixture_after_phase(
+            1,
+            after_phase,
+            crate::fixtures::FixtureOptions::default(),
+        );
+        let mut room = fx.room;
+        if after_phase >= 1 {
+            room.valley.travel.opening.dispatch_seen = true;
+            room.valley.travel.opening.step = systems::opening::stops().len();
+        }
+        let campaign = crate::save::CampaignSaveData {
+            flags: fx.flags,
+            phase4: (after_phase >= 3).then(Default::default),
+            phase5: (after_phase >= 4).then(Default::default),
+            ..Default::default()
+        };
+        Self(room, campaign)
+    }
     pub fn load(bytes: &[u8]) -> Result<Clinic, JsValue> {
         Room::restore_v2(1, bytes)
             .and_then(|(mut room, campaign, _, _)| {
@@ -148,12 +342,28 @@ impl Clinic {
                         .nth(expected - 1)
                         .map_or(route.len(), |(i, _)| i + 1);
                 }
+                let bad_p4 = campaign.phase4.as_ref().is_some_and(|p4| {
+                    p4.step > crate::phase4::stops().len()
+                        || crate::phase4::jobs()
+                            .iter()
+                            .zip(p4.jobs)
+                            .any(|(job, n)| n > job.tasks.len())
+                });
+                let bad_p5 = campaign.phase5.as_ref().is_some_and(|p5| {
+                    p5.step > crate::phase5::stops().len()
+                        || crate::phase5::jobs()
+                            .iter()
+                            .zip(p5.jobs)
+                            .any(|(job, n)| n > job.tasks.len())
+                });
                 let inconsistent = route.iter().take(opening.step).filter(|q| q.end).count()
                     != expected
                     || systems::opening::jobs()
                         .iter()
                         .zip(opening.jobs)
-                        .any(|(job, n)| n > job.tasks.len());
+                        .any(|(job, n)| n > job.tasks.len())
+                    || bad_p4
+                    || bad_p5;
                 if inconsistent
                     || !room.valley.travel.valid()
                     || campaign
@@ -1012,6 +1222,10 @@ impl Clinic {
             "choices": self.1.flags.decisions,
             "side": self.1.flags.side_outcomes,
             "favor": self.1.flags.favor,
+            "certificates": self.1.flags.certificates,
+            "duplicate_cert_tickets": self.1.flags.duplicate_cert_tickets,
+            "phase4": self.1.phase4,
+            "phase5": self.1.phase5,
             "travel": v.travel,
             "vehicles": vehicles,
             "fragments": v.fragments.collected,
@@ -1502,7 +1716,7 @@ impl MissionHost {
         )))
     }
 
-    /// Loads any mission already registered by `phase1`, `phase2`, or `phase3` by ID (e.g. `"M01"`).
+    /// Loads any mission already registered by `phase1`–`phase5` by ID (e.g. `"M01"`, `"M13"`, `"M17"`).
     pub fn load_registered(code: &str) -> Result<MissionHost, JsValue> {
         let target = crate::registry::MissionId::parse(code)
             .ok_or_else(|| JsValue::from_str("Invalid mission ID"))?;
@@ -1510,11 +1724,18 @@ impl MissionHost {
             .into_iter()
             .chain(crate::phase2::missions())
             .chain(crate::phase3::missions())
+            .chain(crate::phase4::missions())
+            .chain(crate::phase5::missions())
             .find(|m| m.id == target)
             .ok_or_else(|| JsValue::from_str("Mission not yet registered by its phase module"))?;
+        let script = match target.phase() {
+            4 => crate::phase4::dialogue_script(),
+            5 => crate::phase5::dialogue_script(),
+            _ => Vec::new(),
+        };
         Ok(Self(crate::runner::MissionRunner::new(
             def,
-            Vec::new(),
+            script,
             crate::registry::CampaignFlags::default(),
         )))
     }

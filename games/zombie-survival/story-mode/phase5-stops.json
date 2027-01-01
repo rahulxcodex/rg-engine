@@ -1,0 +1,212 @@
+[
+  {
+    "id": "spoil_camp",
+    "x": 664,
+    "z": 2450,
+    "label": "Meet quarry surveyor Kim beneath the spoil heaps",
+    "line": "Kim · Don’t stand on the drawing. It’s the last view I have of that hill.",
+    "end": true,
+    "beat": "M17A",
+    "mission": 17,
+    "anchor": "E1"
+  },
+  {
+    "id": "survey_mirror",
+    "x": 1402,
+    "z": 3132,
+    "label": "Walk the pine sight line and set the survey mirror",
+    "line": "Kim · Deni’s pencil line lands right on the scars. One stone broke above us. Look how far the splinters went.",
+    "beat": "M17B",
+    "mission": 17,
+    "anchor": "E2"
+  },
+  {
+    "id": "r05_rim",
+    "x": 1416,
+    "z": 3134,
+    "label": "Align two mirror marks and lift the cracked stone · collect R05",
+    "fragment": "R05",
+    "line": "Lev · Same mark as the hole in my cuff. I can see the whole fall from here.",
+    "end": true,
+    "beat": "M17B",
+    "mission": 17,
+    "anchor": "E2"
+  },
+  {
+    "id": "sleepers_trail",
+    "x": 1414,
+    "z": 3148,
+    "label": "Follow the reflected beam past the field of sleepers",
+    "alt": "Retreat up the scree handrail after waking a sleeper",
+    "line": "Lev · Your light caught a collar moving.\nKim · Go round the ones that breathe.",
+    "altLine": "Scree handrail holds · sleepers reset below the ledge.",
+    "end": true,
+    "beat": "M17C",
+    "mission": 17,
+    "anchor": "E2"
+  },
+  {
+    "id": "boot_chalk",
+    "x": 1406,
+    "z": 3146,
+    "label": "Trace boot chalk across the survey table",
+    "line": "Kim · That boot walked off a cliff.\nLev · Or the cliff left after.",
+    "end": true,
+    "beat": "M17D",
+    "mission": 17,
+    "anchor": "E2"
+  },
+  {
+    "id": "cradle_balance",
+    "x": 1420,
+    "z": 3130,
+    "label": "Balance the descending rock cradle with filled baskets",
+    "line": "Yun · Put a basket in for every one you take out.",
+    "end": true,
+    "beat": "M18A",
+    "mission": 18,
+    "anchor": "E2"
+  },
+  {
+    "id": "cradle_ride",
+    "x": 1662,
+    "z": 2412,
+    "label": "Take the early catwalk halfway down the pit",
+    "alt": "Ride the cradle to the deeper landing",
+    "other": {
+      "x": 1678,
+      "z": 2416,
+      "label": "Step off at the deeper pit landing"
+    },
+    "line": "Kim · There’s a landing halfway if the view gets too good.",
+    "altLine": "Deeper landing reached · lift cable runs straight to the sump.",
+    "end": true,
+    "beat": "M18B",
+    "mission": 18,
+    "anchor": "E3"
+  },
+  {
+    "id": "pump_pulse1",
+    "x": 504,
+    "z": 3672,
+    "label": "Direct water pulse one down the channel",
+    "line": "Lev · Once for the channel. Twice for the nest.\nKim · Save the third for the door.",
+    "beat": "M18C",
+    "mission": 18,
+    "anchor": "E4"
+  },
+  {
+    "id": "pump_pulse3",
+    "x": 516,
+    "z": 3674,
+    "label": "Fire pulses two and three to clear the nest and door",
+    "end": true,
+    "beat": "M18C",
+    "mission": 18,
+    "anchor": "E4"
+  },
+  {
+    "id": "return_arrows",
+    "x": 512,
+    "z": 3688,
+    "label": "Mark the tunnel with return arrows and answer Ana",
+    "line": "Ana, phone · Draw your arrows pointing out.\nLev · I know how to get back.\nAna · They’re for us.\nAna · Bring a hand line. Leave your receiver with Kim. The fans shake the plugs loose.",
+    "end": true,
+    "beat": "M18D",
+    "mission": 18,
+    "anchor": "E4"
+  },
+  {
+    "id": "drop_radio",
+    "x": 544,
+    "z": 4302,
+    "label": "Leave the radio receiver with Kim at the extractor stairs",
+    "line": "Kim · I’ll take the receiver.\nLev · Still humming.\nKim · You’ve been carrying your own aerial.",
+    "end": true,
+    "beat": "M19A",
+    "mission": 19,
+    "anchor": "A1"
+  },
+  {
+    "id": "service_galleries",
+    "x": 556,
+    "z": 4316,
+    "label": "Climb the service galleries by airflow and stripes",
+    "alt": "Follow the soup-tin trail after losing the stripes",
+    "line": "Ana, pipe · Cold air on your left.\nLev · Cold on both sides.\nAna · Welcome to work.",
+    "altLine": "Empty soup tins mark the dry turn uphill.",
+    "end": true,
+    "beat": "M19B",
+    "mission": 19,
+    "anchor": "A1"
+  },
+  {
+    "id": "extractor_fans",
+    "x": 1222,
+    "z": 4592,
+    "label": "Slip between the extractor fans under the clinger roost",
+    "line": "Lev, whisper · Dust coming down.\nAna, pipe · Walk through it. Don’t look up.",
+    "end": true,
+    "beat": "M19C",
+    "mission": 19,
+    "anchor": "A2"
+  },
+  {
+    "id": "gallery_grille",
+    "x": 1238,
+    "z": 4596,
+    "label": "Match the split token halves at the gallery grille",
+    "line": "Ana · Token first.\nLev · You just heard me.\nAna · I hear you every morning on the roof. Token.\nLev · There.\nAna · Hello, little brother.",
+    "end": true,
+    "beat": "M19D",
+    "mission": 19,
+    "anchor": "A2"
+  },
+  {
+    "id": "miner_niche",
+    "x": 1232,
+    "z": 4608,
+    "label": "Take the dead miner’s tool roll and leave his pencil",
+    "line": "Ana · His roll’s in the niche. Leave his pencil. He lent me that.",
+    "end": true,
+    "beat": "M20A",
+    "mission": 20,
+    "anchor": "A2"
+  },
+  {
+    "id": "freight_lift",
+    "x": 912,
+    "z": 5272,
+    "label": "Rethread the freight lift from the service side",
+    "line": "Lev · There’s an empty harness here.\nAna · Keep looking above it.",
+    "end": true,
+    "beat": "M20B",
+    "mission": 20,
+    "anchor": "A3"
+  },
+  {
+    "id": "rigger_boss",
+    "x": 928,
+    "z": 5276,
+    "label": "Pull the brake while B04 hangs over the empty cradle",
+    "alt": "Damage the hook pins or take the safety catch",
+    "boss": "B04",
+    "line": "Ana · Grit on your deck!\nLev · See it. Get mine level.",
+    "altLine": "Hook pins cleared · freight lift locks level.",
+    "end": true,
+    "beat": "M20C",
+    "mission": 20,
+    "anchor": "A3"
+  },
+  {
+    "id": "ridge_shelter",
+    "x": 920,
+    "z": 5290,
+    "label": "Lock the roof ladder and walk with Ana to ridge shelter",
+    "line": "Lev · I can get you one place tonight.\nAna · You’ve got me confused with someone who came alone.",
+    "end": true,
+    "beat": "M20D",
+    "mission": 20,
+    "anchor": "A3"
+  }
+]

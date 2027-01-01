@@ -34,6 +34,7 @@ import { createTreeBatches } from './tree-batches.js';
 // glTF uses +Y up and -Z north. All simulation positions use metres north.
 import { booth } from './booth.js';
 import { stage } from './staging.js';
+import { stagePhase45 } from './phase4-5-staging.js';
 import { attachWorldP02 } from './world-p02.js';
 import { sampleCameraOffsets } from './movement-p03.js';
 import {
@@ -753,6 +754,7 @@ export async function renderer(canvas, world) {
   weaponScene.add(gun, fill, key, rim, new T.HemisphereLight(0xe7f2ff, 0x8e8f88, 1.65));
   const actors = [];
   const updateStage = stage(scene, world, art, clips, actors, assetStream);
+  const updatePhase45 = stagePhase45(scene, world);
   const sky = lighting(scene, camera, world, low);
   const fx = effects(scene, camera, world);
   const drawWorld = resolve(renderer, scene, camera, sky.lights, world, low);
@@ -863,6 +865,7 @@ export async function renderer(canvas, world) {
     prevPz = p.z;
     prevSec = seconds;
     updateStage(p, encounter, state.travel.opening);
+    updatePhase45(p, state, seconds);
     const { occupied, parked } = state.travel;
     updateTerrain(p);
     updateDistrict(p, seconds, state);
