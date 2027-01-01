@@ -35,7 +35,18 @@ const assert = require('node:assert/strict');
         room.inspect_site(f.id);
         room.inspect_site(f.id);
       }
-      for (const row of routes.slice(2)) {
+      const field = await (await fetch('./opening.json')).json();
+      while (JSON.parse(room.travel_state()).mission <= 4) {
+        const state = JSON.parse(room.travel_state());
+        const q = field[state.travel.opening.step];
+        const snap = JSON.parse(new TextDecoder().decode(room.save()));
+        snap.valley.travel.player = { x: q.x, z: q.z, yaw: 0 };
+        room.free();
+        room = Clinic.load(new TextEncoder().encode(JSON.stringify(snap)));
+        if (room.confirm_beat('A') || !room.opening_action(q.id, false, false))
+          throw Error('Field objective ' + q.id);
+      }
+      for (const row of routes.slice(4)) {
         const stops = row.Route.split('–');
         for (let beat = 0; beat < 4; beat++) {
           place(stops[Math.round(((stops.length - 1) * beat) / 3)], -16);

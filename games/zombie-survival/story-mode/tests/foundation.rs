@@ -273,7 +273,7 @@ fn headless_mission_runner_is_deterministic_and_runs_phase_stubs() {
             .iter()
             .map(|m| m.id.number())
             .collect::<Vec<_>>(),
-        [1, 2]
+        [1, 2, 3, 4]
     );
     assert!(phase2::missions().is_empty());
     assert!(phase3::missions().is_empty());

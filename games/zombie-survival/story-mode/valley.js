@@ -1,3 +1,4 @@
+import { availableJobs, targetFor, escortReady, escortResidents, advanceCart } from './phase1-field.js';
 import { beginUse, advanceUse } from './supplies.js';
 import { crashResponse } from './body-motion.js';
 import { fieldShot } from './field-wildlife.js';
@@ -542,9 +543,10 @@ export async function openWalk(canvas, data, report, host) {
   if (!response.ok) throw Error('Campaign map missing');
   const world = landscape(data, await response.json());
   const { renderer, exposureAt, fittings, shelter } = await import('./pkg/valley-render.js');
-  const [draw, routes, stops] = await Promise.all([
+  const [draw, routes, jobs, stops] = await Promise.all([
     renderer(canvas, world),
     fetch('./pkg/routes.json').then((r) => r.json()),
+    fetch('./phase1-jobs.json').then((r) => r.json()),
     fetch('./opening.json').then((r) => r.json()),
   ]);
   const el = (id) => document.getElementById(id);
@@ -571,9 +573,10 @@ export async function openWalk(canvas, data, report, host) {
   const stamina = { value: 100, exhausted: false, delayTicks: 0 };
   const posture = { posture: 'stand', capsuleHeightM: STAND_HEIGHT_M, eyeHeightM: STAND_EYE_M };
   const jump = { yM: 0, vyMps: 0, grounded: true, lastImpactSpeedMps: 0, coyoteTicks: 4 };
-  const active = () => campaign && [1, 2].includes(state.mission);
+  const tracking = () => jobs[fight.job]?.tasks[state.travel.opening.jobs[fight.job]];
+  const active = () => campaign && ([1, 2, 3, 4].includes(state.mission) || !!tracking());
   const dispatching = () => active() && !state.travel.opening.dispatch_seen;
-  const fence = (x, z) => active() && Math.abs(x - 1690) < 2.22 && Math.abs(z - 1385) < 0.26;
+  const fence = (x, z) => active() && state.mission <= 2 && Math.abs(x - 1690) < 2.22 && Math.abs(z - 1385) < 0.26;
   const solid = (x, z) => fence(x, z) || world.blocked(x, z, 0.05) || parkedAt(x, z, undefined, 0.05);
   solid.material = (x,z) => fence(x,z) || parkedAt(x,z,undefined,0.05) ? 'solid' : world.material(x,z);
   let command = 0, heldFire = false, fieldState = null;
@@ -856,6 +859,17 @@ export async function openWalk(canvas, data, report, host) {
     }
     if (active() && !driving()) {
       fieldControls(room, journal);
+      if (!tracking() && !paused && fight.hp && availableJobs(jobs,state).length)
+        journal.textContent += ' · L · side stories';
+      // Preserve local exploration after the Line Cottages handoff.
+      if (state.mission >= 3 && armed() && !actions.querySelector('button:not([data-door])')) {
+        const fragment = nearest(world.fragments);
+        if (distance(fragment) <= 1.8 && !state.fragments.includes(fragment.index) && clear(p,fragment,solid))
+          button(fragment.id + ' · ' + fragment.action, () => room.inspect_site(fragment.id));
+        if (near.kind === 'home' && distance(near) <= 3)
+          button(state.travel.inspected.includes(near.id) ? 'Review evidence' : 'Inspect household', () =>
+            room.inspect_site(near.id));
+      }
       // Keep E/Q bound to the current objective when it overlaps the car.
       if (armed() && !p.upstairs && distance(car) <= 3.5 && !actions.querySelector('button:not([data-door])'))
         button(state.vehicles[i].key ? 'Start vehicle [E]' : 'Take key [E]', () => board(i));
@@ -883,7 +897,13 @@ export async function openWalk(canvas, data, report, host) {
         ' · ' +
         row['Beat ' + 'ABCD'[beat]];
     }
+    if (availableJobs(jobs,state).length) journal.textContent += ' · L · side stories';
     drawMap(el('walk-map'), world, p, state, target);
+    if (driving() && active()) {
+      const q = targetFor(stops,jobs,state.travel.opening,fight);
+      journal.textContent = (tracking() ? jobs[fight.job].title : row.Mission) + ' · ' + bearing(q) + ' · ' + q.label;
+      drawMap(el('walk-map'),world,p,state,q);
+    }
     if (driving()) {
       const v = state.vehicles[state.travel.occupied];
       journal.textContent +=
@@ -972,6 +992,7 @@ export async function openWalk(canvas, data, report, host) {
   function interact(room, q, alt) {
     if (paused || fight.hp <= 0 || distance(q) > 1.85 || !clear(p, q, solid)) return 'Move closer';
     if (fight.caseLost && ['shutter','slide'].includes(q.id)) return 'Recover the medical case first';
+    if (q.id === 'pad' && !escortReady(fight, q)) return 'Wait for Inez and the case · 2 Come';
     if (q.id === 'car' && alt && fight.rounds === 30 && fight.reserve === 90)
       return 'Fire at the walker first · F';
     if (q.id === 'slide' && alt && !fight.walkers.slice(0, 3).every((w) => w.hp <= 0 || w.z > 970))
@@ -985,9 +1006,19 @@ export async function openWalk(canvas, data, report, host) {
       return prompt;
     }
     if (q.id === 'loop') flush();
+    if (q.id === 'bridge' && (fight.cartX ?? 0) < q.x-0.4) return 'Walk behind the trolley to push it across';
+    if (q.id === 'residents' && (!fight.residents || fight.residents.some(r => distance(r)>4)))
+      return 'Bring both residents to the corner · go back if they stopped';
+    if (q.id === 'residents' && fight.walkers.some(w => w.hp > 0 && distance(w) < 5))
+      return 'Draw the infected away from the residents first';
     const failed = fight.danger > 360;
     if (!room.opening_action(q.id, alt, failed)) return 'Check your position';
     local.reachTick=renderTicks;
+    if (q.id === 'residents') delete fight.residents;
+    if (q.id === 'freezer' || q.id === 'hinge') {
+      sound(fight, q, q.id === 'freezer' ? 48 : 16, solid);
+      audio.play(alt ? 'metal' : 'ring');
+    }
     if ((q.id === 'car' && !alt) || q.id === 'horn' || (q.id === 'garden' && !alt)) sound(fight, q, q.id === 'horn' ? 80 : 27, solid);
     if (q.id === 'slide' && !alt) {
       fight.smoke = 420;
@@ -1019,16 +1050,43 @@ export async function openWalk(canvas, data, report, host) {
       q.id === 'shutter' && alt
         ? '\nLev · Tal? I have your case.\nInez · Linen hatch. Left of the sink.'
         : '';
-    const line = (q.line ?? q.label) + response;
+    const line = (alt ? q.altLine ?? q.line ?? q.alt : q.line ?? q.label) + response;
     enqueue(fight, q.id, line);
     if (q.id === 'badge') enqueue(fight, 'M01', 'MISSION COMPLETE   /   Take a number\nM02   ·   Follow the signal to Deni’s weather board');
     el('caption').textContent = fight.cues[0].text;
-    if (q.end) queueMicrotask(() => host.autosave?.());
-    return q.id === 'loop' ? line : '';
+    if (q.id === 'shutter' && !alt) audio.play('metal');
+    if (q.end || q.id === 'power' || (q.id === 'tin1' && alt)) queueMicrotask(() => host.autosave?.());
+    return ['loop','laundry'].includes(q.id) ? line : '';
+  }
+  function jobControls(room, journal, q) {
+    const job = jobs[fight.job];
+    const late = (state.mission ?? 41) > [33,33,31,15][fight.job];
+    journal.textContent = job.id + ' · ' + job.title + ' · ' + bearing(q) + ' · ' +
+      (q.offer ?? (q.end ? 'Choose the handoff' : q.label)) + ' · L · change route';
+    drawMap(el('walk-map'), world, p, state, q, fight);
+    if (distance(q) > 1.85 || !clear(p, q, solid) || fight.hurt) return;
+    function act(alt) {
+      if (paused || fight.hp <= 0 || fight.hurt || distance(q) > 1.85 || !clear(p,q,solid) ||
+          !room.phase1_job(q.id, alt)) return 'Move closer';
+      const defer = alt && q.offer;
+      if (q.offer && !alt && state.side[fight.job+1] === 'Deferred')
+        enqueue(fight, q.id, 'Lev · Where were we?');
+      const line = defer ? 'Lev · Mark it for me. I’ll come back.\n' + job.giver + ' · I’ll keep it here.'
+        : q.end && late ? job.giver + ' · It came too late for the first run. Take this for the crossing.'
+        : alt ? q.altLine : q.line;
+      if (line) enqueue(fight, q.id, line);
+      if (defer || q.end) delete fight.job;
+      local.reachTick = renderTicks;
+      queueMicrotask(() => host.autosave?.());
+      return line ?? q.label;
+    }
+    if (late && q.end) journal.textContent += ' · Late return · crossing kit and signed card';
+    button((q.offer ? 'Help · ' : '') + q.label + ' [E]', () => act(false));
+    if (q.offer || q.alt) button((q.alt ?? 'Come back later') + ' [Q]', () => act(true));
   }
   function fieldControls(room, journal) {
     const opening = state.travel.opening,
-      q = stops[opening.step];
+      q = targetFor(stops, jobs, opening, fight);
     const cap = el('caption'),
       hud = el('readout');
     el('evidence').textContent = dispatching() || !fight.hp ? '' : notes(opening, fight);
@@ -1062,7 +1120,7 @@ export async function openWalk(canvas, data, report, host) {
         Object.assign(fight, {
           hp: 100,
           hurt: 180,
-          walkers: fresh.walkers.map((w, i) => (fight.walkers[i].hp <= 0 ? fight.walkers[i] : w)),
+          walkers: fight.clearedWaves ? fight.walkers : fresh.walkers.map((w, i) => (fight.walkers[i].hp <= 0 ? fight.walkers[i] : w)),
         });
         return 'Regrouped';
       });
@@ -1075,6 +1133,7 @@ export async function openWalk(canvas, data, report, host) {
       (fight.reload ? 'RELOADING' : fight.rounds + ' · ' + (fight.reserve === 4294967295 ? '∞' : fight.reserve)) +
       (opening.step >= 7 ? '   /   KNOCK ' + fight.charge : '') +
       (fight.walkers.some((w) => w.windup) ? '   ⚠ REACH · DODGE' : '');
+    if (tracking()) return jobControls(room, journal, q);
     const row = routes[state.mission - 1];
     journal.textContent =
       row.ID +
@@ -1100,6 +1159,10 @@ export async function openWalk(canvas, data, report, host) {
     }
     if (opening.step >= 6 && opening.step <= 8)
       journal.textContent += ' · Inez [' + (fight.order ?? 'Come') + ']  1 Wait  2 Come  3 Cover door  4 Return';
+    if (q.id === 'bridge') journal.textContent += ' · Push east behind cart ' +
+      bearing({x:fight.cartX ?? stops[opening.step-1].x, z:q.z});
+    if (q.id === 'residents' && fight.residents)
+      journal.textContent += ' · Rear resident ' + bearing(fight.residents[1]);
     if (opening.step === 16)
       journal.textContent +=
         fight.danger > 360 ? ' · Ladder lost' : ' · Ladder risk ' + Math.round(fight.danger / 3.6) + '%';
@@ -1141,6 +1204,12 @@ export async function openWalk(canvas, data, report, host) {
   canvas.onkeydown = (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     e.stopPropagation();
+    if (e.code === 'KeyL' && armed() && !e.repeat) {
+      const options = availableJobs(jobs, state);
+      fight.job = options[options.indexOf(fight.job) + 1] ?? null;
+      dirty = true;
+      return;
+    }
     if (e.code === 'KeyN' && !e.repeat && !dispatching()) {
       const map = el('walk-map');
       const overview = !map.dataset.overview;
@@ -1447,6 +1516,17 @@ export async function openWalk(canvas, data, report, host) {
         if (!active() || !paused) {
           renderTicks++;
         }
+        if (armed() && !fight.hurt && !tracking()) {
+          for (const i of availableJobs(jobs,state)) {
+            const task = jobs[i].tasks[0];
+            if (state.travel.opening.jobs[i] || fight.offers?.includes(i) ||
+                distance(task)>3 || !clear(p,task,solid) ||
+                fight.walkers.some(w=>w.hp>0 && distance(w)<7)) continue;
+            (fight.offers ??= []).push(i);
+            enqueue(fight, jobs[i].id,task.offer);
+            break;
+          }
+        }
         if (active()) {
           if (paused) continue;
           dirty = true;
@@ -1458,6 +1538,7 @@ export async function openWalk(canvas, data, report, host) {
             }
             continue;
           }
+          if (!driving() && state.mission >= 3) districtWave(fight,state,p,world,solid);
           fieldStep();
           if (driving()) {
             fight.ticks++;
@@ -1472,14 +1553,21 @@ export async function openWalk(canvas, data, report, host) {
             hush: fieldState.hush,
           });
           if (footfall && radius) footstep(radius);
-          if (!driving()) tick(fight, { ...p, crouched }, world, solid, state.travel.opening.step, true);
+          if (!driving()) tick(fight, { ...p, crouched, moving:p.speed>0, quiet:fieldState.hush>0,
+            deep:world.water.depth(p.x,p.z)>0.45 }, world, solid, state.travel.opening.step, true);
           if (fight.walkers.some((w) => w.windup === 48)) audio.play('growl');
           if (fight.hurt === 42) audio.play('grit');
           const opening = state.travel.opening;
+          if (!driving() && !tracking()) {
+            const current = stops[opening.step]?.id;
+            if (current === 'bridge') advanceCart(fight,p,stops[opening.step-1],stops[opening.step]);
+            if (current === 'residents') escortResidents(fight,p,stops[opening.step-1],world,solid);
+          }
           follow(fight, opening.step, p, stops[8], world, solid);
           advancePeople(fight, castPositions(fight, opening, ladder), (a,b) => clear(a,b,solid));
         } else {
           if (campaign) {
+            if (fight.cues?.length) advancePeople(fight, [], () => false);
             if (fight.hp<=0) { local.useTick=null; continue; }
             if (!driving()) districtWave(fight,state,p,world,solid);
             fieldStep();
@@ -1551,7 +1639,7 @@ export async function openWalk(canvas, data, report, host) {
       if (dirty) {
         if (campaign && (!active() || driving())) state = read();
         el('field').hidden = !campaign || driving();
-        if (!active()) { el('evidence').textContent=''; el('readout').textContent=campaign ? 'HP '+fight.hp+(fight.wave?' · '+fight.walkers.filter(w=>w.hp>0).length+' infected':'') : ''; el('caption').textContent=''; }
+        if (!active()) { el('evidence').textContent=''; el('readout').textContent=campaign ? 'HP '+fight.hp+(fight.wave?' · '+fight.walkers.filter(w=>w.hp>0).length+' infected':'') : ''; el('caption').textContent=campaign && !fight.hurt ? fight.cues?.[0]?.text ?? '' : ''; }
         el('walk-map').hidden = dispatching();
         const near = nearest(world.sites);
         const x = p.x - near.x,

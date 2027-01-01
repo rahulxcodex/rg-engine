@@ -20,11 +20,11 @@ const assert=require('node:assert/strict');
           room.free();
           room=Clinic.load(new TextEncoder().encode(JSON.stringify(snap)));
         };
-        const sites=JSON.parse(room.valley_scene()).sites;
-        for(const id of ['J1','J1']){
-          const site=sites.find(s=>s.id===id);
-          place(site.x,site.z-16);
-          if(!room.confirm_beat(''))throw Error('Fixture mission failed');
+        const stops = await (await fetch('./opening.json')).json();
+        while (JSON.parse(room.travel_state()).beat < 2) {
+          const q = stops[JSON.parse(room.travel_state()).travel.opening.step];
+          place(q.x,q.z);
+          if (!room.opening_action(q.id,false,false)) throw Error('Fixture failed at '+q.id);
         }
         place(3230,1534);
         const el =`);

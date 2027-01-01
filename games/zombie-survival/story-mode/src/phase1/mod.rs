@@ -10,11 +10,31 @@ pub fn missions() -> Vec<MissionDef> {
         (
             1,
             "Take a number",
-            ["I1", "I2"],
+            vec!["I1", "I2"],
             [10, 10, 15, 10],
             "receiver",
         ),
-        (2, "Dead air", ["I2", "I4"], [10, 15, 20, 10], "patch_lead"),
+        (
+            2,
+            "Dead air",
+            vec!["I2", "I4"],
+            [10, 15, 20, 10],
+            "patch_lead",
+        ),
+        (
+            3,
+            "Someone else’s dinner",
+            vec!["J1", "J3"],
+            [15, 15, 20, 10],
+            "field_cooking",
+        ),
+        (
+            4,
+            "Half a street of light",
+            vec!["J3", "J4", "I3"],
+            [10, 20, 20, 15],
+            "workshop_key",
+        ),
     ] {
         let Some(id) = MissionId::new(number) else {
             continue;
@@ -37,7 +57,7 @@ pub fn missions() -> Vec<MissionDef> {
             checkpoints.push(CheckpointDef {
                 id: format!("{beat_id}_entry"),
                 beat_id: beat_id.clone(),
-                anchor: anchors[i / 2].into(),
+                anchor: anchors[(i * (anchors.len() - 1) + 1) / 3].into(),
                 preserve_props: true,
             });
             beats.push(BeatDef {
@@ -55,10 +75,43 @@ pub fn missions() -> Vec<MissionDef> {
         missions.push(MissionDef {
             id,
             title: title.into(),
-            route: anchors.map(String::from).to_vec(),
+            route: anchors.into_iter().map(String::from).collect(),
             target_minutes: minutes.iter().sum(),
             beats,
-            choices: vec![],
+            choices: if number == 4 {
+                use crate::mission::{ChoiceDef, ChoiceOptionDef};
+                use crate::registry::{DecisionBranch, DecisionFlag};
+                vec![ChoiceDef {
+                    id: "POWER".into(),
+                    beat_id: "M04D".into(),
+                    flag: Some(DecisionFlag::Power),
+                    prompt: "Which feed stays live?".into(),
+                    options: [
+                        (
+                            "A",
+                            "Clinic lights",
+                            "Lit shutter path and free medkit per act",
+                            DecisionBranch::A,
+                        ),
+                        (
+                            "B",
+                            "Market refrigeration",
+                            "Ration cache and quiet refrigerator cover",
+                            DecisionBranch::B,
+                        ),
+                    ]
+                    .into_iter()
+                    .map(|(id, label, preview, branch)| ChoiceOptionDef {
+                        id: id.into(),
+                        label: label.into(),
+                        branch: Some(branch),
+                        consequence_preview: preview.into(),
+                    })
+                    .collect(),
+                }]
+            } else {
+                vec![]
+            },
             checkpoints,
             failure_recovery: vec![],
             prerequisites: MissionId::new(number - 1).into_iter().collect(),

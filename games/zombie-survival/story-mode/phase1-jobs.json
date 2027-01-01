@@ -1,0 +1,162 @@
+[
+  {
+    "id": "S01",
+    "title": "The last jar",
+    "giver": "Inez",
+    "tasks": [
+      {
+        "id": "S01-0",
+        "x": 956,
+        "z": 968,
+        "label": "Follow condensation from intake",
+        "offer": "Inez · The fridge is sweating through a brick wall. Find me the last jar."
+      },
+      {
+        "id": "S01-1",
+        "x": 467,
+        "z": 1520,
+        "label": "Lift the left ice tray"
+      },
+      {
+        "id": "S01-2",
+        "x": 470,
+        "z": 1516,
+        "label": "Balance the opposite tray"
+      },
+      {
+        "id": "S01-3",
+        "x": 477,
+        "z": 1515,
+        "label": "Carry the blue jar past the sleepers",
+        "line": "Lev · One tray wants to slide.\nInez · Put the other one opposite. Like a pair of boots."
+      },
+      {
+        "id": "S01-4",
+        "x": 490,
+        "z": 1516,
+        "label": "Give it to Inez. A patient can walk the drill route.",
+        "alt": "Treat the volunteer. They pull the stretcher up the steps for Lev.",
+        "line": "Lev · For your patient.\nInez · Then she walks beside me.",
+        "altLine": "Lev · The stretcher bearer needs it.\nInez · Give him the light end tomorrow.",
+        "end": true
+      }
+    ]
+  },
+  {
+    "id": "S02",
+    "title": "No fixed address",
+    "giver": "Deni",
+    "tasks": [
+      {
+        "id": "S02-0",
+        "x": 1691,
+        "z": 1390,
+        "label": "Inspect the visor portrait",
+        "offer": "Deni · Photograph on the dash. Find that ridiculous shirt."
+      },
+      {
+        "id": "S02-1",
+        "x": 468,
+        "z": 1541,
+        "label": "Match the checked sleeve"
+      },
+      {
+        "id": "S02-2",
+        "x": 475,
+        "z": 1545,
+        "label": "Trace the alarm to the loft",
+        "line": "Lev · I can hear their alarm through the ceiling.\nDeni · Then they’ve still got a house."
+      },
+      {
+        "id": "S02-3",
+        "x": 483,
+        "z": 1546,
+        "label": "Leave the key. Deni opens a roof crossing.",
+        "alt": "Hand it to the tenants. They clear the garden for the stretcher.",
+        "line": "Lev · Key’s on the beam.\nDeni · Roof’s yours.",
+        "altLine": "Lev · I found the tenants.\nTenant · We’ll clear the gate for your trolley.",
+        "end": true
+      }
+    ]
+  },
+  {
+    "id": "S03",
+    "title": "Cold supper",
+    "giver": "Nara",
+    "tasks": [
+      {
+        "id": "S03-0",
+        "x": 2368,
+        "z": 1205,
+        "label": "Trace the leak",
+        "offer": "Nara · Cold air’s getting out. Follow it before dinner does."
+      },
+      {
+        "id": "S03-1",
+        "x": 3217,
+        "z": 1550,
+        "label": "Seal shutter one"
+      },
+      {
+        "id": "S03-2",
+        "x": 3220,
+        "z": 1546,
+        "label": "Seal shutter two"
+      },
+      {
+        "id": "S03-3",
+        "x": 3226,
+        "z": 1545,
+        "label": "Seal shutter three",
+        "line": "Lev · Two dented.\nNara · Put them down. Carry the ones that don’t sing."
+      },
+      {
+        "id": "S03-4",
+        "x": 3234,
+        "z": 1545,
+        "label": "Share out early. Residents clear the shopping arcade.",
+        "alt": "Reserve tins for escorts. Two porters move the cart while Lev scouts.",
+        "line": "Lev · Open the tins now.\nNara · Everybody through the arcade, make a lane.",
+        "altLine": "Lev · Keep them for the crew.\nNara · You two eat, then you push.",
+        "end": true
+      }
+    ]
+  },
+  {
+    "id": "S04",
+    "title": "The rain register",
+    "giver": "Pavel",
+    "tasks": [
+      {
+        "id": "S04-0",
+        "x": 3714,
+        "z": 885,
+        "label": "Follow the washed ink",
+        "offer": "Pavel · My census ran down the street in the rain."
+      },
+      {
+        "id": "S04-1",
+        "x": 2895,
+        "z": 435,
+        "label": "Lift census from drain"
+      },
+      {
+        "id": "S04-2",
+        "x": 2891,
+        "z": 429,
+        "label": "Dry the sheet over bakery vents",
+        "line": "Lev · It smells of bread.\nPavel · Hold it farther from the vent."
+      },
+      {
+        "id": "S04-3",
+        "x": 2882,
+        "z": 425,
+        "label": "Post it. Residents recognize the shelter list and open the front entrance.",
+        "alt": "Return it. Pavel gives the laundry key and vouches privately.",
+        "line": "Lev · Put it in the window.\nPavel · The front door will do.",
+        "altLine": "Lev · Here, fold it away.\nPavel · Keep my laundry key. I know who was here.",
+        "end": true
+      }
+    ]
+  }
+]

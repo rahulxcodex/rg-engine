@@ -4,7 +4,9 @@ Install **Second-Bell-Setup.exe** on Windows x64. Launch **Second Bell** from th
 
 Shots can startle or kill deer near landmarks. Fallen deer stay down across checkpoints. Trunks and timber shed splinters, while solid wall hits throw chips. These effects do not change the structure or collision of a building. Workshop rank one shows nearby vehicle fuel and damage. Footwork reduces stair sprint drain at rank one and softens dry landings at rank two.
 
-For development, launch KarstValley.exe or open the local server at `/` to start the campaign. The developer-only `/?practice` route isolates clinic tests. Follow the gold marker from West Road through the clinic to the helipad, then follow Deni’s line to the cottages. The journal switches to M03 after the local loop is isolated. See the [opening quality checklist](audits/opening.md) for tested paths and remaining production work.
+For development, launch KarstValley.exe or open the local server at `/` to start the campaign. The developer-only `/?practice` route isolates clinic tests. Follow the gold marker from West Road through the clinic to the helipad, then follow Deni’s line to the cottages. After isolating the local loop, follow the marker to the J1 trolley. Push it east, follow the ration ledger to J3 and lead both residents past the J4 breaker. Choose clinic lights or market refrigeration, collect the key at the powered site and unlock Blue laundry at I3.
+
+Press **L** to cycle between available side stories and the main route. Each job opens after its matching mission. Walk to its first marker to accept with **E** or defer with **Q**. Switching routes preserves progress. See the [Phase 1 field review](audits/campaign-phase1.md) for both routes and verification limits. See the [opening quality checklist](audits/opening.md) for tested paths and remaining production work.
 
 Press **N** with the game view focused to switch between the local map and all twelve districts of Karst Valley. North is up. The turquoise arrow shows your heading and the gold ring marks your objective. The overview stays live while you move. Opening it does not pause combat or unlock story objectives.
 
@@ -24,7 +26,7 @@ Low graphics are the browser default. Request higher detail with `/?high` on sup
 
 After the browser build, run `node qa/story-map-audit.mjs` to check site coordinates, routes and terrain seams. Run `node qa/walk-valley.mjs` to walk from West Road to within 18 m of every landmark, outpost and home and visit all 768 streaming sectors in one continuous trip. This checks on-foot movement with the campaign geometry, neighborhood collisions and WebAssembly travel limits. It does not simulate fights, check interiors or prove every road is drivable.
 
-Run `node qa/field-wasm.mjs` for campaign inventory and entrance checks. From this directory, `bash ../free-roam/package-win.sh` rebuilds and packages the campaign for Windows x64. It replaces the previous KarstValley output and ZIP in free-roam.
+Run `node qa/field-wasm.mjs` for campaign inventory and entrance checks. Run `node qa/phase1-field.mjs` for M01–M04, both power choices and all four side stories. From this directory, `bash ../free-roam/package-win.sh` rebuilds and packages the campaign for Windows x64. It replaces the previous KarstValley output and ZIP in free-roam.
 
 Run `cargo test --locked -p rg-abilities -p second-bell` at the workspace root. The room tests use the same 60 Hz host as the browser. Each call to `tick` consumes one post-motion input and publishes committed events. Frame rate and audio output have no simulation authority.
 

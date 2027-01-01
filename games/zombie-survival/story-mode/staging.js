@@ -6,6 +6,8 @@ import * as T from 'three';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { ladder, distance } from './encounter.js';
 import stops from './opening.json';
+import jobs from './phase1-jobs.json';
+import { targetFor } from './phase1-field.js';
 
 // Gestures are sampled from simulation time so seeking and pauses preserve the pose.
 export function openingPose(index, tick, step, moving, cue) {
@@ -166,9 +168,67 @@ export function stage(scene, world, art, clips, actors = [], stream) {
   tray = box(remote, 0, 0.98, 0, 0.67, 0.04, 0.42, 0xb8c7c8);
   for (const sign of [-1, 1])
     box(tray, 0, 0.04, sign * 0.2, 0.67, 0.07, 0.018, 0x94a5ae);
-  for (const q of stops) {
+  const cup = group(stops.find(q => q.id === 'shutter'));
+  function cylinder(parent, x, y, z, radius, height, color) {
+    const mesh = new T.Mesh(new T.CylinderGeometry(radius,radius,height,20),
+      new T.MeshStandardMaterial({color,roughness:0.42}));
+    mesh.position.set(x,y,z);
+    parent.add(mesh);
+    return mesh;
+  }
+  cylinder(cup,0,0.08,0,0.075,0.16,cream);
+  cylinder(cup,0,0.16,0,0.079,0.012,0x226989);
+  box(cup,0.09,0.085,0,0.055,0.07,0.018,cream);
+  const trolley = group(stops.find(q => q.id === 'cart'));
+  box(trolley,0,0.28,0,1.35,0.11,0.72,iron);
+  for (const x of [-0.49,0.49]) for (const z of [-0.3,0.3])
+    cylinder(trolley,x,0.13,z,0.13,0.09,iron).rotation.x = Math.PI/2;
+  for (const z of [-0.32,0.32]) box(trolley,-0.6,0.69,z,0.05,0.79,0.05,brass);
+  box(trolley,-0.6,1.08,0,0.05,0.05,0.69,brass);
+  const residents = [0,1].map(() => {
+    const actor = clone(art.worker);
+    set.add(actor);
+    return actor;
+  });
+  const paddles = [];
+  const cold = [];
+  for (const q of [...stops, ...jobs.flatMap(j => j.tasks)]) {
+    if (['cart','bridge','power'].includes(q.id)) continue;
+    if (q.other) {
+      const exit = group(q.other);
+      box(exit,0,1,0,0.1,2,0.1,iron);
+      box(exit,0,1.72,0,0.8,0.32,0.03,0x19695a);
+      box(exit,0,1.72,0,0.48,0.055,0.04,cream);
+    }
     if (['slide', 'badge', 'pad'].includes(q.id)) continue;
     const g = group(q);
+    if (q.id === 'paddles' || q.id === 'transformer' || q.id === 'hinge' || q.id === 'fuse') {
+      box(g,0,0.78,0,1.18,1.56,0.48,iron);
+      for (const x of [-0.27,0.27]) {
+        box(g,x,1.1,0.25,0.36,0.55,0.06,cream);
+        const lever = box(g,x,1.1,0.38,0.11,0.36,0.13,x < 0 ? red : 0x268abd);
+        lever.rotation.x = -0.7;
+        if (q.id === 'paddles') paddles.push(lever);
+      }
+      continue;
+    }
+    if (q.id === 'freezer' || /^S03-[123]$/.test(q.id)) {
+      box(g,0,0.68,0,1.65,1.36,0.76,0x68878c);
+      for (let n=0;n<9;n++) box(g,0,0.14+n*0.13,0.4,1.53,0.11,0.04,0xbacac6);
+      cold.push(box(g,0,1.29,0.44,0.48,0.05,0.06,0x42bdda));
+      continue;
+    }
+    if (/^tin|^S0|ledger|meal|book/.test(q.id)) {
+      box(g,0,0.43,0,0.78,0.86,0.58,0x745139);
+      if (/^tin|^S01/.test(q.id)) {
+        cylinder(g,0,1.01,0,0.14,0.3,cream);
+        cylinder(g,0,1.17,0,0.148,0.04,q.id.startsWith('S') ? 0x2361b3 : brass);
+      } else {
+        box(g,0,0.89,0,0.45,0.05,0.32,cream);
+        for (let j=0;j<4;j++) box(g,0,0.92,j*0.05-0.09,0.32,0.01,0.012,0x264865);
+      }
+      continue;
+    }
     if (q.pharmacy) {
       const release = group(q.pharmacy);
       box(release, 0, 0.74, 0, 0.08, 1.48, 0.08, iron);
@@ -311,14 +371,31 @@ export function stage(scene, world, art, clips, actors = [], stream) {
   let last = 0;
   return (p, s, opening) => {
     gate.visible = distance(p, { x: 1688, z: 1385 }) < 100;
-    gate.rotation.y = opening.step === stops.length ? -Math.PI / 2 : 0;
-    set.visible = !!s || opening.step === stops.length;
+    gate.rotation.y = opening.step >= 20 ? -Math.PI / 2 : 0;
+    set.visible = !!s || opening.step >= 20;
     if (!s && set.visible) s = opening.encounter;
     if (!s) return;
     const dt = Math.max(0, s.ticks - last) / 60;
     last = s.ticks;
     const i = opening.step;
-    const target = s.caseLost && (i === 3 || i === 4) ? stops[2] : stops[i];
+    const target = s.caseLost && (i === 3 || i === 4) ? stops[2] : targetFor(stops, jobs, opening, s);
+    cup.position.z = -stops[3].z + (i >= 3 ? 0.36 : -0.18);
+    residents.forEach((actor,n) => {
+      const person = s.residents?.[n];
+      actor.visible = !!person && distance(p,person) < 65;
+      if (!actor.visible) return;
+      at(actor,person,person.moving ? 0.028*Math.abs(Math.sin(s.ticks*0.19)) : 0);
+      actor.rotation.y = person.heading ?? 0;
+    });
+    trolley.position.x = i > 21 ? stops[21].x : s.cartX ?? stops[20].x;
+    trolley.position.y = world.ground(trolley.position.x, stops[20].z);
+    const market = opening.choices.includes('power');
+    paddles.forEach((lever,n) => {
+      const live = i > 38 && n === Number(market);
+      lever.rotation.x = live ? 0.7 : -0.7;
+      lever.material.emissive.setHex(live ? 0x60cc64 : 0);
+    });
+    cold.forEach(lamp => lamp.material.emissive.setHex(i > 38 && market ? 0x31bbda : 0));
     caseProp.visible = i <= 2 || !!s.caseLost;
     caseProp.position.y = caseHeight - (s.caseLost ? 0.8 : 0);
     const elapsed = i < 7 ? 0 : Math.max(0, s.ticks - (s.bandTick ?? -60));

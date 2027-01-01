@@ -35,6 +35,21 @@ impl Clinic {
         self.0.valley.travel.opening.encounter = Some(value);
         true
     }
+    pub fn phase1_job(&mut self, id: &str, alt: bool) -> bool {
+        let completed = (1..=40)
+            .take_while(|&m| self.0.progress().missions_contains(m))
+            .count();
+        let t = &mut self.0.valley.travel;
+        t.occupied.is_none()
+            && systems::opening::job_action(
+                &mut t.opening,
+                &mut self.1.flags,
+                completed as u8,
+                t.player,
+                id,
+                alt,
+            )
+    }
     pub fn opening_action(&mut self, id: &str, alt: bool, failed: bool) -> bool {
         let travel = &mut self.0.valley.travel;
         if travel.occupied.is_some() {
@@ -44,8 +59,20 @@ impl Clinic {
         let Some(end) = next.interact(travel.player, id, alt, failed) else {
             return false;
         };
-        if end && !self.advance_beat("", true) {
+        let branch = if next.alternate("key") { "B" } else { "A" };
+        if end && !self.advance_beat(branch, true) {
             return false;
+        }
+        if id == "power" {
+            use crate::registry::{DecisionBranch, DecisionFlag};
+            self.1.flags.set_decision(
+                DecisionFlag::Power,
+                if alt {
+                    DecisionBranch::B
+                } else {
+                    DecisionBranch::A
+                },
+            );
         }
         if id == "band" {
             self.0.discover(1);
@@ -97,25 +124,36 @@ impl Clinic {
         let mut r = Room::new(1);
         r.complete(1);
         r.complete(2);
+        r.valley.travel.opening.dispatch_seen = true;
+        r.valley.travel.opening.step = 20;
         Self(r, Default::default())
     }
     pub fn load(bytes: &[u8]) -> Result<Clinic, JsValue> {
         Room::restore_v2(1, bytes)
-            .and_then(|(room, campaign, _, _)| {
-                let opening = &room.valley.travel.opening;
-                let completed = systems::opening::stops()
-                    .iter()
-                    .take(opening.step)
-                    .filter(|s| s.end)
-                    .count();
+            .and_then(|(mut room, campaign, _, _)| {
                 let beat = campaign.active_mission.as_ref().map_or(0, |m| m.beat_index);
-                let inconsistent = if !room.progress().missions_contains(1) {
-                    completed != beat
-                } else if !room.progress().missions_contains(2) {
-                    completed != 4 + beat
-                } else {
-                    false
-                };
+                let done = (1..=4)
+                    .take_while(|&m| room.progress().missions_contains(m))
+                    .count();
+                let expected = if done == 4 { 16 } else { done * 4 + beat };
+                let opening = &mut room.valley.travel.opening;
+                let route = systems::opening::stops();
+                // Legacy journals stopped recording field stops at the M02 handoff.
+                if done >= 2 && (opening.step == 0 || (expected > 8 && opening.step == 20)) {
+                    opening.dispatch_seen = true;
+                    opening.step = route
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, q)| q.end)
+                        .nth(expected - 1)
+                        .map_or(route.len(), |(i, _)| i + 1);
+                }
+                let inconsistent = route.iter().take(opening.step).filter(|q| q.end).count()
+                    != expected
+                    || systems::opening::jobs()
+                        .iter()
+                        .zip(opening.jobs)
+                        .any(|(job, n)| n > job.tasks.len());
                 if inconsistent
                     || !room.valley.travel.valid()
                     || campaign
@@ -881,7 +919,7 @@ impl Clinic {
         let Some(number) = (1..=40).find(|&id| !self.0.progress().missions_contains(id)) else {
             return false;
         };
-        if opening != (number <= 2) {
+        if opening != (number <= 4) {
             return false;
         }
         let Some(mission_id) = MissionId::new(number as u8) else {
@@ -972,6 +1010,8 @@ impl Clinic {
         serde_json::json!({
             "beat": self.1.active_mission.as_ref().map_or(0, |m| m.beat_index),
             "choices": self.1.flags.decisions,
+            "side": self.1.flags.side_outcomes,
+            "favor": self.1.flags.favor,
             "travel": v.travel,
             "vehicles": vehicles,
             "fragments": v.fragments.collected,

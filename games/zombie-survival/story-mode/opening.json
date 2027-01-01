@@ -132,5 +132,169 @@
     "label": "Isolate the local loop",
     "end": true,
     "line": "Lev · Quiet.\nNara, radio · Try standing in my kitchen.\nRepair lesson received · Two-channel patch lead acquired"
+  },
+  {
+    "id": "cart",
+    "x": 2350,
+    "z": 1175,
+    "label": "Push the trolley onto the awnings",
+    "line": "Nara · Slide that cart across. Wheels first. I’ve caught enough people today."
+  },
+  {
+    "id": "bridge",
+    "x": 2358,
+    "z": 1175,
+    "label": "Catch the wheels across the gap",
+    "end": true
+  },
+  {
+    "id": "book",
+    "x": 2363,
+    "z": 1175,
+    "label": "Ask Nara about the returned tins",
+    "line": "Lev · What buys a look at your book?\nNara · Three dates in order. Or an apology for yesterday’s announcement."
+  },
+  {
+    "id": "tin1",
+    "x": 2366,
+    "z": 1176,
+    "label": "Sort the earliest stamp · 01",
+    "alt": "Apologize to Nara and haggle"
+  },
+  {
+    "id": "tin2",
+    "x": 2369,
+    "z": 1177,
+    "label": "Sort the middle stamp · 04"
+  },
+  {
+    "id": "tin3",
+    "x": 2372,
+    "z": 1178,
+    "label": "Stack the last return · 07",
+    "end": true
+  },
+  {
+    "id": "glass",
+    "x": 3218,
+    "z": 1547,
+    "label": "Listen at the glass corridor",
+    "line": "Nara · Hear the little step before the big one? Start the motor on the little one."
+  },
+  {
+    "id": "freezer",
+    "x": 3222,
+    "z": 1544,
+    "label": "Start the freezer to draw the runner",
+    "alt": "Break glass and lower the shutter"
+  },
+  {
+    "id": "ledger",
+    "x": 3238,
+    "z": 1545,
+    "label": "Lift the ledger from the counter",
+    "other": {
+      "x": 3231,
+      "z": 1576,
+      "label": "Recover ledger from till · leave through cool room"
+    },
+    "end": true
+  },
+  {
+    "id": "meal",
+    "x": 3242,
+    "z": 1551,
+    "label": "Compare seats and suppers over a hot meal",
+    "line": "Lev · Forty-eight tickets.\nNara · Seventy-two dinners. I’ll show you every empty tin.\nPantry open · Field cooking learned",
+    "end": true
+  },
+  {
+    "id": "kettle",
+    "x": 3237,
+    "z": 1574,
+    "label": "Trace the cold kettle circuit",
+    "line": "Deni · Look for the house where the television’s on and the kettle’s cold."
+  },
+  {
+    "id": "transformer",
+    "x": 3685,
+    "z": 870,
+    "label": "Identify the failed transformer",
+    "end": true
+  },
+  {
+    "id": "boards",
+    "x": 3688,
+    "z": 866,
+    "label": "Follow the attic line past the flowered boards",
+    "line": "Resident · Mind the boards with flowers on. My boy sleeps just below."
+  },
+  {
+    "id": "crossing",
+    "x": 3694,
+    "z": 865,
+    "label": "Cross the roof boards",
+    "alt": "Drop to the lower laundry"
+  },
+  {
+    "id": "fuse",
+    "x": 3700,
+    "z": 865,
+    "label": "Trace cable to the attic fuse",
+    "other": {
+      "x": 3685,
+      "z": 886,
+      "label": "Follow the laundry conduit to the fuse"
+    },
+    "end": true
+  },
+  {
+    "id": "hinge",
+    "x": 3706,
+    "z": 865,
+    "label": "Reconnect the live feed by the hinge",
+    "line": "Deni · Two knocks, then it comes through. Stay by the hinge."
+  },
+  {
+    "id": "residents",
+    "x": 3713,
+    "z": 871,
+    "label": "Lead residents past the breaker · stay quiet",
+    "end": true
+  },
+  {
+    "id": "paddles",
+    "x": 3715,
+    "z": 879,
+    "label": "Inspect both ceramic paddles",
+    "line": "Inez · I can stitch by touch. I prefer seeing what I’m sewing.\nNara · Give me cold till dawn and I’ll feed the whole street."
+  },
+  {
+    "id": "power",
+    "x": 3715,
+    "z": 879,
+    "label": "Clinic lights · lit shutter and medkit",
+    "alt": "Market refrigeration · ration cache and quiet cover",
+    "line": "Lev · Give her steady light.\nInez · I can see the thread. Thank you, Lev.",
+    "altLine": "Lev · Keep the food cold.\nNara · Tomorrow, come by before the queue.\n[In the distance, Inez strikes a lamp.]"
+  },
+  {
+    "id": "key",
+    "x": 952,
+    "z": 966,
+    "label": "Meet Inez at the lit clinic for the workshop key",
+    "other": {
+      "x": 2350,
+      "z": 1203,
+      "label": "Meet Nara at the cold market for the workshop key"
+    }
+  },
+  {
+    "id": "laundry",
+    "x": 480,
+    "z": 1515,
+    "label": "Unlock the workshop at Blue laundry · I3",
+    "end": true,
+    "line": "M04 complete · Blue laundry workshop open"
   }
 ]

@@ -8,7 +8,7 @@ use second_bell::{
 #[test]
 fn verify_both_routes_and_replay_every_join() {
     let definitions = phase1::missions();
-    assert_eq!(definitions.len(), 2);
+    assert_eq!(definitions.len(), 4);
     for def in &definitions {
         assert!(def.validate().is_ok());
         assert_eq!(def.beats.len(), 4);
@@ -51,12 +51,12 @@ fn verify_both_routes_and_replay_every_join() {
             assert_eq!(progress.interact(p, id, false, false), None);
             progress = serde_json::from_slice(&serde_json::to_vec(&progress).unwrap()).unwrap();
         }
-        assert_eq!(ends, 8);
+        assert_eq!(ends, 16);
         assert_eq!(recovered, failed);
         assert!(!progress.stranded);
         for item in ["Knock", "Pocket receiver", "Two-channel patch lead"] {
             assert_eq!(progress.inventory.iter().filter(|s| *s == item).count(), 1);
         }
     }
-    assert_eq!(stops().len(), 20);
+    assert_eq!(stops().len(), 41);
 }
