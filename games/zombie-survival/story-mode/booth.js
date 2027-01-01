@@ -119,21 +119,29 @@ export function booth(worker) {
     );
   }
   box(-0.55, 0.79, -0.54, 0.47, 0.012, 0.36, cream);
-  for (let j = 0; j < 8; j++) box(-0.71 + j * 0.042, 0.8, -0.52, 0.009, 0.01, 0.1, iron);
-  const pencil = box(-0.41, 0.88, -0.48, 0.016, 0.21, 0.016, 0xffc464);
-  pencil.rotation.z = 0.4;
-  const cord = new T.Mesh(
-    new T.TubeGeometry(new T.CatmullRomCurve3([
-      new T.Vector3(0.164, 0.177, 0.18),
-      new T.Vector3(0.055, 0.024, 0.12),
-      new T.Vector3(0, 0, 0),
-    ]), 16, 0.003, 5, false),
-    new T.MeshStandardMaterial({ color: cream }),
-  );
-
+  for (let j = 0; j < 7; j++) box(-0.71 + j * 0.042, 0.8, -0.52, 0.009, 0.01, 0.1, iron);
+  const lastMark = box(-0.416, 0.8, -0.57, 0.009, 0.01, 0.1, iron);
+  // The pencil pivots at its graphite point. Keep fingers and sleeve in
+  // world space while Lev writes, then release it onto the desk.
+  const pencil = new T.Group(), writingHand = new T.Group();
+  scene.add(pencil, writingHand);
+  box(0, 0.111, 0, 0.014, 0.196, 0.014, 0xffc464, pencil);
+  box(0, 0.007, 0, 0.006, 0.014, 0.006, iron, pencil);
+  const skin = 0xb77f5a;
+  box(0.059, 0, 0.056, 0.104, 0.057, 0.106, skin, writingHand);
+  for (let i = 0; i < 4; i++) {
+    box(0.01 + i * 0.019, -0.006 - i * 0.006, 0.001, 0.022, 0.025, 0.065 - i * 0.007,
+      skin, writingHand).rotation.z = -0.54;
+  }
+  box(-0.005, 0.003, 0.032, 0.028, 0.029, 0.065, skin, writingHand).rotation.y = -0.48;
+  box(0.19, 0.025, 0.35, 0.133, 0.114, 0.6, 0x465743, writingHand).rotation.y = 0.46;
+  box(0.108, 0.005, 0.175, 0.142, 0.12, 0.05, 0x343f32, writingHand).rotation.y = 0.46;
   const eyelet = box(-0.615, 0.8, -0.66, 0.024, 0.02, 0.024, brass);
-  cord.position.copy(eyelet.position);
+  const cord = new T.Line(new T.BufferGeometry().setFromPoints(
+    Array.from({length: 17}, () => new T.Vector3())), new T.LineBasicMaterial({color: iron}));
+  cord.frustumCulled = false;
   scene.add(cord);
+  const tip = new T.Vector3();
   const dust = new T.Group();
   const grains = new Float32Array(240);
   for (let i = 0; i < grains.length; i++)
@@ -179,9 +187,27 @@ export function booth(worker) {
     roof.rotation.z = -fold * 0.22;
     roof.position.y = 2.9 - fold * 0.34;
     sun.intensity = 2.2 + motion(12, 4) * 4 - fold * 5;
-    pencil.position.y = 0.88 + motion(5, 1) * 0.07;
-    // Keep the desk end of the string fixed as the pencil rises.
-    cord.scale.y = 1 + motion(5, 1) * 0.07 / 0.177;
+    const stroke = motion(1, 0.95), lift = motion(2, 0.4) - motion(4.4, 0.6);
+    const release = motion(4, 1), withdraw = motion(5, 1);
+    lastMark.scale.z = Math.max(0.001, stroke);
+    lastMark.position.z = -0.57 + stroke * 0.05;
+    pencil.position.set(-0.416 + motion(2.5, 1.5) * 0.05, 0.805 + lift * 0.05 + release * 0.004,
+      -0.57 + stroke * 0.1 + release * 0.047);
+    pencil.rotation.z = -0.34 - release * (Math.PI / 2 - 0.34);
+    pencil.localToWorld(tip.set(0, 0.065, 0));
+    writingHand.position.copy(tip);
+    writingHand.position.y += release * 0.049 + withdraw * 0.06;
+    writingHand.position.z += withdraw * 1.1;
+    writingHand.visible = withdraw < 1;
+    pencil.localToWorld(tip.set(0, 0.207, 0));
+    const points = cord.geometry.attributes.position;
+    for (let i = 0; i < points.count; i++) {
+      const u = i / (points.count - 1);
+      points.setXYZ(i, eyelet.position.x + u * (tip.x - eyelet.position.x),
+        Math.max(0.807, 0.81 + u * (tip.y - 0.81) - u * (1-u) * 0.36),
+        eyelet.position.z + u * (tip.z - eyelet.position.z) - 0.06 * Math.sin(Math.PI * u));
+    }
+    points.needsUpdate = true;
     const fall = motion(24, 5);
     dust.visible = fall > 0 && fall < 1;
     dust.position.set(0.2 * fall, 2.56 - 1.35 * fall, -0.95);

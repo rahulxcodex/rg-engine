@@ -56,7 +56,7 @@ test('Hush suppresses footfalls while Lev remains audible', t => {
     {hurt:1, coughing:true}, {submerged:true}, {submerged:false, speed:0}];
   states.forEach((s, i) => assert.equal(updateLev(audio, i * 30, {speed:2, hush:1, ...s}), 0));
   assert.deepEqual(heard, ['breath_brisk','breath_exhausted','pain_breath','cold','cough','dive','surface']
-    .map(name => './pkg/' + name + '.wav'));
+    .map(name => './assets/audio/second-bell/staging/' + name + '.ogg'));
 });
 
 import { districtSubtitle } from '../district-dialogue.js';

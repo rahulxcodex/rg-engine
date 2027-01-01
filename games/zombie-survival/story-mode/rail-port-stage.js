@@ -8,7 +8,7 @@ export function stageBoss(scene, stream, ground) {
   scene.add(light);
   return (p,q,fight,dt) => {
     const active = q?.boss && Math.hypot(q.x-p.x,q.z-p.z)<65;
-    const next = active ? 'districts/'+q.boss : null;
+    const next = active ? 'districts/boss_'+q.boss : null;
     light.visible = !!active;
     if (key !== next) {
       if (rig) scene.remove(rig);

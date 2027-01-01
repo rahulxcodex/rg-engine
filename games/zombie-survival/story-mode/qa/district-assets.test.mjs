@@ -36,7 +36,7 @@ test('rain, shelter, the smoke radius and shore depth drive edge-triggered sound
   assert.equal(sample(140, 20).submerged, false);
   for (let z = 122; z <= 138; z++)
     assert.equal(water.terrain(100, z, 5) + water.depth(100, z), 5);
-  assert.deepEqual(heard, ['cold', 'cough', 'dive', 'surface'].map(id => './pkg/' + id + '.wav'));
+  assert.deepEqual(heard, ['cold', 'cough', 'dive', 'surface'].map(id => './assets/audio/second-bell/staging/' + id + '.ogg'));
 });
 
 test('the two claimants and Ana occupy distinct roll slots', () => {

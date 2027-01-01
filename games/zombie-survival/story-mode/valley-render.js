@@ -501,7 +501,7 @@ export async function renderer(canvas, world) {
   const loadRaw = async (name) => {
     const { scene, animations } = await loadGlbWithKtx2Fallback(loader, name, import.meta.url, ktx2Config);
     if (name === 'walker') clips = animations;
-    if (name==='deer' || name.startsWith('districts/INF') || name.startsWith('districts/B0') || name==='districts/B10') scene.animations=animations;
+    if (name==='deer' || name.startsWith('districts/INF') || name.startsWith('districts/boss_')) scene.animations=animations;
     const weapon = /^(rifle|ic6[1-5]_|art(?:03|04|17)_|pistol)/.test(name);
     if (weapon) {
       restoreFinish(scene);

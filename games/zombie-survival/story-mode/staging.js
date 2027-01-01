@@ -469,7 +469,10 @@ export function stage(scene, world, art, clips, actors = [], stream) {
       const lit = i > 10 || (i === 10 && (!j || (s.lines & (1 << (j - 1)))));
       lamp.material.emissive.setHex(lit ? 0x30f8b0 : 0x301400);
     });
-    drawBoss(p,target,s,dt);
+    // The Choir is a PA network staged by phase10-staging, not a lone actor.
+    const fieldTarget = p.local?.campaign && p.local.fieldTarget;
+    const arena = fieldTarget || target;
+    drawBoss(p, arena?.boss === 'B08' ? null : arena, s, dt);
     marker.visible = !!target;
     if (target) {
       at(marker, target, 1.9 + 0.09 * Math.sin(s.ticks * 0.05));

@@ -69,6 +69,19 @@ for number in range(2,11):
     compact(src,models/f'INF{number:02}.glb')
 
 # Keep authored rigs and clips; only compact embedded textures for streaming.
-for boss in ('B01', 'B02', 'B10'):
+# B01 and B02 are also home IDs. Give every arena rig a distinct path.
+for number in range(1, 11):
+    boss = f'B{number:02}'
     src, = (here.parents[2]/'blender/exports').glob(f'p5_boss_{boss.lower()}_*.glb')
-    compact(src, models/f'{boss}.glb')
+    target = models/f'boss_{boss}.glb'
+    compact(src, target)
+    with target.open('rb') as file:
+        file.seek(12)
+        size, tag = struct.unpack('<I4s', file.read(8))
+        doc = json.loads(file.read(size))
+    clips = [a['name'] for a in doc.get('animations', [])]
+    if tag != b'JSON' or not doc.get('skins') or not all(
+        any(boss in name and name.endswith('_' + action) for name in clips)
+        for action in ('Idle', 'Telegraph')
+    ):
+        raise ValueError(f'Missing arena rig or clips in {target}')

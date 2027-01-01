@@ -254,7 +254,7 @@ function drawSystems() {
 }
 
 // One transaction compares the reader's generation and replaces both copies.
-function storage(bytes) {
+function storage(bytes, album) {
   return new Promise((resolve,reject) => {
     const open = indexedDB.open('second-bell.clinic',1);
     open.onupgradeneeded = () => open.result.createObjectStore('slots');
@@ -269,6 +269,8 @@ function storage(bytes) {
         if (generation !== result.generation) { tx.abort(); return; }
         result = {generation:generation+1,current:bytes,previous:result.current};
         slots.put(result,story ? 2 : 1);
+        // A journey overwrite or M38 replay must never erase another ending.
+        if (story && album) slots.put(album, 'ending/' + album.branch);
       };
       tx.oncomplete = () => {db.close();resolve(result)};
       tx.onabort = () => {db.close();reject(tx.error ?? 'Another tab saved. Restore before writing.')};
@@ -280,7 +282,8 @@ async function checkpoint(write) {
   saving = true;
   try {
     if(write)walk?.flush();
-    const data = await storage(write ? room.save() : null);
+    const album = write && story ? JSON.parse(room.phase10_ending_album()) : null;
+    const data = await storage(write ? room.save() : null, album);
     if (!data.current) throw 'No checkpoint yet';
     let restored, recovered = false;
     try { restored = Clinic.load(data.current); }
@@ -294,9 +297,60 @@ async function checkpoint(write) {
       walk?.restore(true);
     } else restored.free();
     generation = data.generation;
+    updateReturnButton();
     cue(write ? 'Saved' : recovered ? 'Recovered previous checkpoint' : 'Restored');
   } catch(e) { cue((write?'Unsaved · ':'') + String(e)); if(story)el('walk-message').textContent=el('cue').textContent; }
   finally { saving = false; }
+}
+const returnButton = document.createElement('button');
+returnButton.textContent = 'Return to M38';
+returnButton.hidden = true;
+function updateReturnButton() {
+  returnButton.hidden = !story || !room.phase10_protected_return();
+}
+returnButton.onclick = () => {
+  if (saving || !confirm('Return to the muster plan? Unsaved progress will be lost.')) return;
+  try {
+    const restored = Clinic.load(room.phase10_protected_return());
+    room.free();
+    room = restored;
+    ranks = view().levels;
+    pending = '';
+    aiming = false;
+    bench.open = false;
+    drawSystems();
+    walk.restore(true);
+    updateReturnButton();
+    el('walk-message').textContent = 'Returned to the M38 muster plan';
+  } catch (error) {
+    el('walk-message').textContent = String(error);
+  }
+};
+if (story) {
+  const albums = document.createElement('button');
+  albums.textContent = 'Ending albums';
+  albums.onclick = () => {
+    const open = indexedDB.open('second-bell.clinic', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('slots');
+    open.onerror = () => cue('Cannot open the ending albums');
+    open.onsuccess = () => {
+      const db = open.result;
+      const entries = db.transaction('slots').objectStore('slots')
+        .getAll(IDBKeyRange.bound('ending/', 'ending/\uffff'));
+      entries.onsuccess = () => {
+        const summaries = entries.result.map(album => {
+          const m = album.manifest;
+          const title = { TheList: 'The List', TheSwap: 'The Swap', SecondBell: 'Second Bell' }[album.branch];
+          return [title, 'Train · ' + m.train_ids.join(', '), 'Ridge · ' + (m.ridge_ids.join(', ') || 'empty'),
+            ...m.cable_loads.map((load, i) => 'Load ' + (i + 1) + ' · ' + load.join(', ')),
+            'Late helpers · ' + (album.late_helpers_read.join(', ') || 'none')].join('\n');
+        });
+        alert(summaries.join('\n\n') || 'Finish a departure to add its album.');
+      };
+      db.close();
+    };
+  };
+  el('walk-checkpoint').append(returnButton, albums);
 }
 el('save').onclick = () => checkpoint(true);
 el('load').onclick = () => checkpoint(false);

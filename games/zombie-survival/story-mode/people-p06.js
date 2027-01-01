@@ -1,4 +1,4 @@
-import { approvedTake } from './voice-p06.js';
+import { approvedTake, spokenLines } from './voice-p06.js';
 // West Road presentation and movement. Opening actions remain the only item commits.
 import { waypoint } from './infected-p05.js';
 
@@ -112,7 +112,9 @@ export function follow(s, step, player, pad, world, solid) {
 const duration = (c) =>
   Math.max(240, c.text.length * 4, Math.ceil((approvedTake(c)?.durationMs ?? 0) * 0.06));
 export function enqueue(s, id, text) {
-  (s.cues ??= []).push({ id, text, cursor: 0 });
+  const lines = spokenLines(text);
+  const captions = lines.some(line => line.take) ? lines.map(line => line.text) : [text];
+  for (const caption of captions) (s.cues ??= []).push({ id, text: caption, cursor: 0 });
 }
 export function advancePeople(s, positions, clear) {
   if (s.signal > 0 && !s.shot) s.signal--;

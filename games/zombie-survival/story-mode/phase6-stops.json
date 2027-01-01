@@ -99,8 +99,8 @@
     "beat": "M22C",
     "mission": 22,
     "anchor": "B3",
-    "line": "Lev · “Six seconds. I thought the line would hold for the rest.”",
-    "altLine": "Sal · “Glass went. Booth captions keep the exact cut.”",
+    "line": "Tape, supervisor · “Clear the square after a second bell from the far end.” / Tape, Lev · “Clear the square.” / Lev · “Six seconds. I thought the line would hold for the rest.”",
+    "altLine": "Tape, supervisor · “Clear the square after a second bell from the far end.” / Tape, Lev · “Clear the square.” / Lev · “Six seconds. I thought the line would hold for the rest.”",
     "end": true
   },
   {
@@ -113,8 +113,8 @@
     "mission": 22,
     "anchor": "B3",
     "decision": "VOICE",
-    "line": "Lev · “Leave that red light on, Sal.” / Ana · “Now they can ask you why.”",
-    "altLine": "Lev · “Give me the line to the ridge.” / Ana · “Keep a copy, Sal.”",
+    "line": "Ana · “I know what they told you to say. I want to hear what you took out.” / Lev · “Leave that red light on, Sal.” / Lev · “I cut ‘after a second bell from the far end.’ I wanted the order to fit. I sent you into the square before anyone answered.” / Ana · “Now they can ask you why.” / Ana · “That cut was two days after the fall. You made it with scissors.”",
+    "altLine": "Ana · “I know what they told you to say. I want to hear what you took out.” / Lev · “Give me the line to the ridge.” / Lev · “I took out the second bell. I was afraid the line would go.” / Ana · “And now they think they heard the whole thing. Keep a copy, Sal.” / Ana · “That cut was two days after the fall. You made it with scissors.”",
     "end": true
   },
   {
