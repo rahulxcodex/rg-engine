@@ -293,6 +293,98 @@ impl Clinic {
         }
         true
     }
+    pub fn phase10_action(&mut self, id: &str, alt: bool, resolution: &str) -> bool {
+        use crate::contracts::BossResolution;
+        let t = &mut self.0.valley.travel;
+        if t.occupied.is_some() {
+            return false;
+        }
+        let player = t.player;
+        let res = match resolution {
+            "defeated" => Some(BossResolution::Defeated),
+            "evaded" => Some(BossResolution::Evaded),
+            "contained" => Some(BossResolution::Contained),
+            _ => None,
+        };
+        let m35_diversion_earned = self
+            .1
+            .phase9
+            .as_ref()
+            .is_some_and(|p9| p9.m39_diversion_earned);
+        // Capture pre-M39 protected return snapshot BEFORE mutating M38D state!
+        let pre_m38_return = if id == "muster_plan_commit" && !alt {
+            self.0
+                .checkpoint_v2(false, self.1.clone(), Some(self.0.valley.clone()))
+                .ok()
+        } else {
+            None
+        };
+        let state = self.1.phase10.get_or_insert_with(Default::default);
+        let Some(end) = state.interact(
+            player,
+            id,
+            alt,
+            &mut self.1.flags,
+            res,
+            m35_diversion_earned,
+        ) else {
+            return false;
+        };
+        if let Some(bytes) = pre_m38_return
+            && self.1.protected_m38_return.is_none()
+        {
+            self.1.protected_m38_return = Some(bytes);
+        }
+        if end {
+            let _ = self.advance_beat_phase45(37..=40, "A");
+        }
+        true
+    }
+    pub fn phase10_select_departure(&mut self, raw_branch: &str) -> Result<bool, JsValue> {
+        let branch = crate::phase10::DepartureBranch::parse(raw_branch)
+            .ok_or_else(|| JsValue::from_str("Unknown departure branch"))?;
+        let state = self.1.phase10.get_or_insert_with(Default::default);
+        state
+            .select_departure(branch, &self.1.flags)
+            .map(|()| true)
+            .map_err(|e| JsValue::from_str(&e))
+    }
+    pub fn phase10_cancel_departure(&mut self) -> bool {
+        self.1
+            .phase10
+            .as_mut()
+            .is_some_and(crate::phase10::Phase10State::cancel_departure_before_stamp)
+    }
+    pub fn phase10_certificate_board(&self) -> String {
+        serde_json::to_string(&crate::phase10::evaluate_certificate_board(&self.1.flags))
+            .unwrap_or_default()
+    }
+    pub fn phase10_muster_plan(&self) -> String {
+        let collected: std::collections::BTreeSet<u8> = self
+            .0
+            .valley
+            .fragments
+            .collected
+            .iter()
+            .filter_map(|v| u8::try_from(*v).ok())
+            .collect();
+        serde_json::to_string(&crate::phase10::build_muster_plan(
+            &self.1.flags,
+            &collected,
+        ))
+        .unwrap_or_default()
+    }
+    pub fn phase10_protected_return(&self) -> Option<Vec<u8>> {
+        self.1.protected_m38_return.clone()
+    }
+    pub fn phase10_ending_album(&self) -> String {
+        let album = self
+            .1
+            .phase10
+            .as_ref()
+            .and_then(|p| p.ending_album.as_ref());
+        serde_json::to_string(&album).unwrap_or_else(|_| "null".into())
+    }
     /// Records a failed boss attempt and returns tell diagram / slower telegraph hints per common contract.
     pub fn boss_fail_hint(&mut self, code: &str) -> String {
         use crate::contracts::BossContractState;
@@ -338,6 +430,14 @@ impl Clinic {
                 s.coupled
                     .get_or_insert_with(|| BossContractState::new(id, false))
             }
+            "B08" => {
+                let Some(id) = BossId::new(8) else {
+                    return String::new();
+                };
+                let s = self.1.phase10.get_or_insert_with(Default::default);
+                s.choir
+                    .get_or_insert_with(|| BossContractState::new(id, false))
+            }
             "B09" => {
                 let Some(id) = BossId::new(9) else {
                     return String::new();
@@ -355,6 +455,7 @@ impl Clinic {
             "B05" => crate::phase6::B05_TELL_DIAGRAM,
             "B06" => crate::phase7::B06_TELL_DIAGRAM,
             "B07" => crate::phase8::B07_TELL_DIAGRAM,
+            "B08" => crate::phase10::B08_TELL_DIAGRAM,
             _ => crate::phase5::B09_TELL_DIAGRAM,
         };
         serde_json::json!({
@@ -522,6 +623,7 @@ impl Clinic {
             phase7: (after_phase >= 6).then(Default::default),
             phase8: (after_phase >= 7).then(Default::default),
             phase9: (after_phase >= 8).then(Default::default),
+            phase10: (after_phase >= 9).then(Default::default),
             ..Default::default()
         };
         Self(room, campaign)
@@ -586,6 +688,10 @@ impl Clinic {
                     .phase9
                     .as_ref()
                     .is_some_and(|p9| p9.step > crate::phase9::stops().len());
+                let bad_p10 = campaign
+                    .phase10
+                    .as_ref()
+                    .is_some_and(|p10| p10.step > crate::phase10::stops().len());
                 if done >= 8 && campaign.flags.storm == crate::registry::StormStage::Dry {
                     campaign.flags.storm = crate::registry::StormStage::Rising;
                 }
@@ -607,7 +713,8 @@ impl Clinic {
                     || bad_p6
                     || bad_p7
                     || bad_p8
-                    || bad_p9;
+                    || bad_p9
+                    || bad_p10;
                 if inconsistent
                     || !room.valley.travel.valid()
                     || campaign
@@ -1517,6 +1624,9 @@ impl Clinic {
             "phase7": self.1.phase7,
             "phase8": self.1.phase8,
             "phase9": self.1.phase9,
+            "phase10": self.1.phase10,
+            "protected_m38_return_saved": self.1.protected_m38_return.is_some(),
+            "departure_committed": self.1.flags.departure_committed,
             "travel": v.travel,
             "vehicles": vehicles,
             "fragments": v.fragments.collected,
@@ -2007,7 +2117,7 @@ impl MissionHost {
         )))
     }
 
-    /// Loads any mission already registered by `phase1`–`phase9` by ID (e.g. `"M01"`, `"M29"`, `"M33"`).
+    /// Loads any mission already registered by `phase1`–`phase10` by ID (e.g. `"M01"`, `"M33"`, `"M40"`).
     pub fn load_registered(code: &str) -> Result<MissionHost, JsValue> {
         let target = crate::registry::MissionId::parse(code)
             .ok_or_else(|| JsValue::from_str("Invalid mission ID"))?;
@@ -2021,6 +2131,7 @@ impl MissionHost {
             .chain(crate::phase7::missions())
             .chain(crate::phase8::missions())
             .chain(crate::phase9::missions())
+            .chain(crate::phase10::missions())
             .find(|m| m.id == target)
             .ok_or_else(|| JsValue::from_str("Mission not yet registered by its phase module"))?;
         let script = match target.phase() {
@@ -2030,6 +2141,7 @@ impl MissionHost {
             7 => crate::phase7::dialogue_script(),
             8 => crate::phase8::dialogue_script(),
             9 => crate::phase9::dialogue_script(),
+            10 => crate::phase10::dialogue_script(),
             _ => systems::opening::script(&def),
         };
         Ok(Self(crate::runner::MissionRunner::new(

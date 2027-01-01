@@ -95,7 +95,7 @@ def build_k2_coach_shed(pal, render_sheet=False):
         for py in (-5.6, 5.6):
             bm_ibeam(bm, (px, py, 0.40), (px, py, 6.2), h=0.32, w=0.22, t=0.03, mat_idx=2)
         bm_ibeam(bm, (px, -5.6, 6.2), (px, 5.6, 6.8), h=0.36, w=0.22, t=0.03, mat_idx=2)
-    bm_corrugated_roof(bm, (0, 0, 6.95), 22.8, 12.8, pitch_y=0.08, ribs=34, mat_idx=1)
+    bm_corrugated_roof(bm, (0, 0, 7.02), 22.8, 12.8, pitch_y=0.054, ribs=34, mat_idx=1)
     # Cladding side walls with amber overhead bay lights
     for py in (-5.6, 5.6):
         bm_box(bm, (0, py, 3.2), (21.6, 0.24, 5.6), mat_idx=1)

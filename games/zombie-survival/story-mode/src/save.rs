@@ -79,6 +79,12 @@ pub struct CampaignSaveData {
     /// Optional Phase 9 field progression state (`M33`–`M36`, `R09`, `STEWARD`, `SCOUT`).
     #[serde(default)]
     pub phase9: Option<crate::phase9::Phase9State>,
+    /// Optional Phase 10 field progression state (`M37`–`M40`, `B08`, departures, ending album).
+    #[serde(default)]
+    pub phase10: Option<crate::phase10::Phase10State>,
+    /// Permanent protected pre-M39 return snapshot bytes saved separately from ending album.
+    #[serde(default)]
+    pub protected_m38_return: Option<Vec<u8>>,
 }
 
 /// Versioned schema 2 snapshot.

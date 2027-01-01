@@ -2,6 +2,7 @@ import { advanceCoach, shadowCourier, arenaStep, checkAction, exposeLane, fieldH
 import { availableJobs, targetFor, escortReady, escortResidents, advanceCart } from './phase1-field.js';
 import { availablePhase67Jobs, phase67Target } from './phase6-7-field.js';
 import { phase89Target } from './phase8-9-field.js';
+import { phase10Target } from './phase10-field.js';
 import { beginUse, advanceUse } from './supplies.js';
 import { crashResponse } from './body-motion.js';
 import { fieldShot } from './field-wildlife.js';
@@ -546,7 +547,7 @@ export async function openWalk(canvas, data, report, host) {
   if (!response.ok) throw Error('Campaign map missing');
   const world = landscape(data, await response.json());
   const { renderer, exposureAt, fittings, shelter, jobs, stops } = await import('./pkg/valley-render.js');
-  const [draw, routes, p4Stops, p4Jobs, p5Stops, p5Jobs, p6Stops, p6Jobs, p7Stops, p7Jobs, p8Stops, p9Stops] = await Promise.all([
+  const [draw, routes, p4Stops, p4Jobs, p5Stops, p5Jobs, p6Stops, p6Jobs, p7Stops, p7Jobs, p8Stops, p9Stops, p10Stops] = await Promise.all([
     renderer(canvas, world),
     fetch('./pkg/routes.json').then((r) => r.json()),
     fetch('./phase4-stops.json').then((r) => r.json()),
@@ -559,6 +560,7 @@ export async function openWalk(canvas, data, report, host) {
     fetch('./phase7-jobs.json').then((r) => r.json()),
     fetch('./phase8-stops.json').then((r) => r.json()),
     fetch('./phase9-stops.json').then((r) => r.json()),
+    fetch('./phase10-stops.json').then((r) => r.json()),
   ]);
   const el = (id) => document.getElementById(id);
   const select = el('walk-site'),
@@ -968,6 +970,45 @@ export async function openWalk(canvas, data, report, host) {
           };
           button(q.label + ' [E]', () => act(false));
           if (q.alt) button(q.alt + ' [Q]', () => act(true));
+        }
+        return;
+      }
+    }
+    if (campaign && !driving() && state.mission >= 37 && state.mission <= 40) {
+      const q = phase10Target(p10Stops, state.phase10);
+      if (q) {
+        journal.textContent = q.beat + ' · ' + q.anchor + '   ·   ' + bearing(q) + '   ' + q.label;
+        if (q.boss) el('evidence').textContent = 'Boss ' + q.boss + ' · E contain / Q defeat';
+        drawMap(el('walk-map'), world, p, state, q, fight);
+        if (distance(q) <= 1.85 && clear(p, q, solid)) {
+          const act = (alt) => {
+            const ok = room.phase10_action(q.id, alt, alt ? 'defeated' : 'contained');
+            if (!ok) return 'Move closer';
+            const cue = alt ? q.altLine : q.line;
+            if (cue) el('caption').textContent = cue;
+            queueMicrotask(() => host.autosave?.());
+            return cue ?? q.label;
+          };
+          if (q.id === 'stamp_departure_board') {
+            button('Stamp The List (48 train / 24 ridge)', () => {
+              room.phase10_select_departure('THE_LIST');
+              return act(false);
+            });
+            button('Stamp The Swap (24+24 train / 24 ridge)', () => {
+              room.phase10_select_departure('THE_SWAP');
+              return act(false);
+            });
+            const board = JSON.parse(room.phase10_certificate_board());
+            if (board.second_bell_unlocked) {
+              button('Stamp Second Bell (48 train / 3×8 cable)', () => {
+                room.phase10_select_departure('SECOND_BELL');
+                return act(false);
+              });
+            }
+          } else {
+            button(q.label + ' [E]', () => act(false));
+            if (q.alt) button(q.alt + ' [Q]', () => act(true));
+          }
         }
         return;
       }
