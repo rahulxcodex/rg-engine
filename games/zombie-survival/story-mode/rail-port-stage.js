@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { BOSS_SPECS, activeBossWaypoint } from './boss-encounters.js';
+import { bindBossPerformance } from './performance-bosses.js';
 
 function pickClip(animations, preferred) {
   for (const name of preferred) {
@@ -12,7 +13,7 @@ function pickClip(animations, preferred) {
 
 // One streamed rig per active arena (B01–B10). Render the simulation's tell from its saved cursor.
 export function stageBoss(scene, stream, ground) {
-  let key, rig, mixer, source, action;
+  let key, rig, mixer, source, action, perf;
   const light = new T.Mesh(new T.SphereGeometry(0.14, 12, 8), new T.MeshBasicMaterial());
   scene.add(light);
   return (p, q, fight, dt) => {
@@ -23,6 +24,7 @@ export function stageBoss(scene, stream, ground) {
     const next = active ? 'districts/boss_' + q.boss : null;
     light.visible = !!active;
     if (key !== next) {
+      if (perf) { perf.dispose(); perf = null; }
       if (rig) scene.remove(rig);
       if (key) stream.release(key, 'boss');
       rig = source = mixer = action = null;
@@ -45,6 +47,7 @@ export function stageBoss(scene, stream, ground) {
       const height = new T.Box3().setFromObject(rig).getSize(new T.Vector3()).y;
       if (height > 0) rig.scale.multiplyScalar((q.boss === 'B08' ? 3.8 : 2.14) / height);
       mixer = new T.AnimationMixer(rig);
+      perf = bindBossPerformance(rig, q.boss);
       scene.add(rig);
     }
     rig.position.set(x, y, -z);
@@ -70,6 +73,17 @@ export function stageBoss(scene, stream, ground) {
       mixer.setTime(clip.duration * Math.max(0, Math.min(1, 1 - left / duration)));
     } else {
       mixer.update(dt);
+    }
+    if (perf) {
+      const caneSurface = q.boss === 'B03' ? (enc?.inner?.railHit ? 'tile' : 'wood') : undefined;
+      perf.update((fight.ticks ?? 0) / 60, {
+        phase: enc?.phase ?? 1,
+        warning,
+        ready,
+        resolution: enc?.resolution ?? null,
+        inner: enc?.inner ?? {},
+        caneSurface,
+      });
     }
   };
 }

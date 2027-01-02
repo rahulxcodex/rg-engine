@@ -473,43 +473,43 @@ Test each phase in the field, including recovery and a route without damage. The
 
 ### B01   /   The Conductor   ·   M08   ·   K4
 
-- [ ] **Take** `blender/exports/p5_boss_b01_conductor.glb` from P5. Adapt p5_bosses_10_master.blend or use the G06 equivalent for staging. **New performance work.** Navy half cape, torn cap visor, punch at wrist and hinged lantern. Rig punch jaw, lantern arc and two independent shoulder plates. Animate checking air after containment.
+- [x] **Take** `blender/exports/p5_boss_b01_conductor.glb` from P5. Adapt p5_bosses_10_master.blend or use the G06 equivalent for staging. **New performance work.** Navy half cape, torn cap visor, punch at wrist and hinged lantern. Rig punch jaw, lantern arc and two independent shoulder plates. Animate checking air after containment.
 
 ### B10   /   The Wax Keeper   ·   S08   ·   L3
 
-- [ ] **Take** `blender/exports/p5_boss_b10_waxkeeper.glb` from P5. Adapt p5_bosses_10_master.blend or use the G06 equivalent for staging. **New performance work.** Wax-dripped customs smock, raised vermilion sleeve, broad rectangular stamp and pocket watch. Add desk-contact and missed-stamp clips. Leave red rectangles on blank paper.
+- [x] **Take** `blender/exports/p5_boss_b10_waxkeeper.glb` from P5. Adapt p5_bosses_10_master.blend or use the G06 equivalent for staging. **New performance work.** Wax-dripped customs smock, raised vermilion sleeve, broad rectangular stamp and pocket watch. Add desk-contact and missed-stamp clips. Leave red rectangles on blank paper.
 
 ### B02   /   Net Mother   ·   M12   ·   L2
 
-- [ ] **Take** `blender/exports/p5_boss_b02_netmother.glb` from P5. Adapt p5_bosses_10_master.blend or use the G06 equivalent for staging. **New performance work.** Waterlogged ochre skirt, asymmetric cork collar and gray float cords. Weight three float chains separately. Animate bubble sweep, missed grip and slack-net drift.
+- [x] **Take** `blender/exports/p5_boss_b02_netmother.glb` from P5. Adapt p5_bosses_10_master.blend or use the G06 equivalent for staging. **New performance work.** Waterlogged ochre skirt, asymmetric cork collar and gray float cords. Weight three float chains separately. Animate bubble sweep, missed grip and slack-net drift.
 
 ### B03   /   The Usher   ·   M16   ·   F4
 
-- [ ] **Take** `blender/exports/p5_boss_b03_usher.glb` from P5. Adapt p5_bosses_10_master.blend or use the G06 equivalent for staging. **New performance work.** Plum tails, ticket-white gloves and a dragging velvet braid. Rig cane tip and rope buckles. Record the same cane tap against wood and tile.
+- [x] **Take** `blender/exports/p5_boss_b03_usher.glb` from P5. Adapt p5_bosses_10_master.blend or use the G06 equivalent for staging. **New performance work.** Plum tails, ticket-white gloves and a dragging velvet braid. Rig cane tip and rope buckles. Record the same cane tap against wood and tile.
 
 ### B09   /   White Dog   ·   S15   ·   E3
 
-- [ ] **Take** `blender/exports/p5_boss_b09_whitedog.glb` from P5. Adapt p5_bosses_10_master.blend or use the G06 equivalent for staging. **New performance work.** Humanoid rescuer on all fours, lime dust on a square frame, empty leash and two shiny clasps. Separate harness pickup. Show a bare human palm before the rush.
+- [x] **Take** `blender/exports/p5_boss_b09_whitedog.glb` from P5. Adapt p5_bosses_10_master.blend or use the G06 equivalent for staging. **New performance work.** Humanoid rescuer on all fours, lime dust on a square frame, empty leash and two shiny clasps. Separate harness pickup. Show a bare human palm before the rush.
 
 ### B04   /   The Rigger   ·   M20   ·   A3
 
-- [ ] **Take** `blender/exports/p5_boss_b04_rigger.glb` from P5. Adapt p5_bosses_10_master.blend or use the G06 equivalent for staging. **New performance work.** Oversized chalk hood, one hanging boot and orange hoist hook. Separate line attachment above spine from body root. Add four-second suspended recovery and loose-chain pass.
+- [x] **Take** `blender/exports/p5_boss_b04_rigger.glb` from P5. Adapt p5_bosses_10_master.blend or use the G06 equivalent for staging. **New performance work.** Oversized chalk hood, one hanging boot and orange hoist hook. Separate line attachment above spine from body root. Add four-second suspended recovery and loose-chain pass.
 
 ### B05   /   The Bathers   ·   M24   ·   C3
 
-- [ ] **Take** `blender/exports/p5_boss_b05_bathers.glb` from P5. Adapt p5_bosses_10_master.blend or use the G06 equivalent for staging. **New performance work.** Instance three swimmers with distinct cap stripes and torn lane numbers. Separate rise curves and lane ropes. Keep heads below water until their individual ripple.
+- [x] **Take** `blender/exports/p5_boss_b05_bathers.glb` from P5. Adapt p5_bosses_10_master.blend or use the G06 equivalent for staging. **New performance work.** Instance three swimmers with distinct cap stripes and torn lane numbers. Separate rise curves and lane ropes. Keep heads below water until their individual ripple.
 
 ### B06   /   The Apron   ·   M28   ·   H3
 
-- [ ] **Take** `blender/exports/p5_boss_b06_apron.glb` from P5. Adapt p5_bosses_10_master.blend or use the G06 equivalent for staging. **New performance work.** Charred leather skirt of independently swinging plates. Expose two bright rivet groups, one dragging shoe and a cooled dark surface swap after each curtain.
+- [x] **Take** `blender/exports/p5_boss_b06_apron.glb` from P5. Adapt p5_bosses_10_master.blend or use the G06 equivalent for staging. **New performance work.** Charred leather skirt of independently swinging plates. Expose two bright rivet groups, one dragging shoe and a cooled dark surface swap after each curtain.
 
 ### B07   /   The Coupled   ·   M32   ·   K1
 
-- [ ] **Take** `blender/exports/p5_boss_b07_coupled.glb` from P5. Adapt p5_bosses_10_master.blend or use the G06 equivalent for staging. **New performance work.** Make two bodies with unequal coats and opposite limp cycles. Pin one deforming safety line to two waist shackles. Rig a third midpoint to the hook at capture.
+- [x] **Take** `blender/exports/p5_boss_b07_coupled.glb` from P5. Adapt p5_bosses_10_master.blend or use the G06 equivalent for staging. **New performance work.** Make two bodies with unequal coats and opposite limp cycles. Pin one deforming safety line to two waist shackles. Rig a third midpoint to the hook at capture.
 
 ### B08   /   The Choir   ·   M39   ·   D4 to D1
 
-- [ ] **Take** `blender/exports/p5_boss_b08_choir.glb` from P5. Adapt p5_bosses_10_master.blend or use the G06 equivalent for staging. **New performance work.** Use gantry geometry and crowd instances. Split cone, needle, shutters, loose tape and plug. Animate tension and white bars in sync. Keep the mouth of the live horn visible from the high path.
+- [x] **Take** `blender/exports/p5_boss_b08_choir.glb` from P5. Adapt p5_bosses_10_master.blend or use the G06 equivalent for staging. **New performance work.** Use gantry geometry and crowd instances. Split cone, needle, shutters, loose tape and plug. Animate tension and white bars in sync. Keep the mouth of the live horn visible from the high path.
 
 ## Dialogue reconciliation
 
