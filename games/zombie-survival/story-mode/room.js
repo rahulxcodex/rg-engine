@@ -102,7 +102,7 @@ const levels = ['Knock','Hush','Recoil','Dispatch','Field care','Workshop','Foot
   return select;
 });
 function showRanks(before, after) {
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = document.body.classList.contains('reduced-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches;
   levels.forEach((select,i) => {
     if (!reduced && before[i] !== after[i]) {
       const icon = select.parentElement.querySelector('path');
@@ -511,20 +511,101 @@ el('load-json').onclick = () => {
   }
 };
 
+const DEFAULT_FIELD_KEYS = { interact: 'KeyE', alternate: 'KeyQ', mute: 'KeyM', pause: 'KeyP', map: 'KeyN' };
+function applyDisplayPrefs() {
+  document.body.classList.toggle('large-captions', localStorage.getItem('second-bell-large-captions') === '1');
+  document.body.classList.toggle('reduced-motion', localStorage.getItem('second-bell-reduced-motion') === '1');
+}
+function loadFieldKeys() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem('second-bell-keybinds') || '{}');
+    return { ...DEFAULT_FIELD_KEYS, ...(parsed && typeof parsed === 'object' ? parsed : {}) };
+  } catch { return { ...DEFAULT_FIELD_KEYS }; }
+}
+function buildA11yPanel() {
+  const panel = document.createElement('div');
+  panel.id = 'a11y-panel';
+  const capLabel = document.createElement('label');
+  const capBox = document.createElement('input');
+  capBox.type = 'checkbox';
+  capBox.id = 'opt-large-captions';
+  capBox.checked = localStorage.getItem('second-bell-large-captions') === '1';
+  capBox.onchange = () => { localStorage.setItem('second-bell-large-captions', capBox.checked ? '1' : '0'); applyDisplayPrefs(); };
+  capLabel.append(capBox, ' Enlarged captions');
+
+  const motionLabel = document.createElement('label');
+  const motionBox = document.createElement('input');
+  motionBox.type = 'checkbox';
+  motionBox.id = 'opt-reduced-motion';
+  motionBox.checked = localStorage.getItem('second-bell-reduced-motion') === '1';
+  motionBox.onchange = () => { localStorage.setItem('second-bell-reduced-motion', motionBox.checked ? '1' : '0'); applyDisplayPrefs(); };
+  motionLabel.append(motionBox, ' Reduced motion');
+
+  const muteBtn = document.createElement('button');
+  muteBtn.type = 'button';
+  muteBtn.id = 'opt-mute';
+  muteBtn.textContent = 'Toggle mute';
+  muteBtn.onclick = () => {
+    if (!walk?.toggleMute) {
+      el('walk-message').textContent = 'Loading audio…';
+      return;
+    }
+    const isMuted = walk.toggleMute();
+    muteBtn.textContent = isMuted ? 'Unmute audio' : 'Mute audio';
+    el('walk-message').textContent = isMuted ? 'Muted' : 'Sound on';
+  };
+
+  const keyGrid = document.createElement('div');
+  keyGrid.className = 'key-grid';
+  const binds = loadFieldKeys();
+  const inputs = [];
+  for (const [act, label] of [['interact', 'Interact'], ['alternate', 'Alternate'], ['mute', 'Mute'], ['pause', 'Pause'], ['map', 'Map']]) {
+    const lbl = document.createElement('label');
+    const inp = document.createElement('input');
+    inp.readOnly = true;
+    inp.id = 'bind-' + act;
+    inp.value = binds[act];
+    inp.onkeydown = (ev) => {
+      if (ev.key === 'Tab') return;
+      ev.preventDefault();
+      if (ev.code === 'Escape') return;
+      const cur = loadFieldKeys();
+      if (Object.entries(cur).some(([k, v]) => k !== act && v === ev.code)) return;
+      cur[act] = ev.code;
+      localStorage.setItem('second-bell-keybinds', JSON.stringify(cur));
+      inp.value = ev.code;
+    };
+    inputs.push([act, inp]);
+    lbl.append(label + ' ', inp);
+    keyGrid.append(lbl);
+  }
+  const resetKeys = document.createElement('button');
+  resetKeys.type = 'button';
+  resetKeys.textContent = 'Reset keys';
+  resetKeys.onclick = () => {
+    localStorage.removeItem('second-bell-keybinds');
+    for (const [act, inp] of inputs) inp.value = DEFAULT_FIELD_KEYS[act];
+  };
+  panel.append(capLabel, motionLabel, muteBtn, keyGrid, resetKeys);
+  return panel;
+}
+applyDisplayPrefs();
+
 if (story && location.protocol === 'karst:') {
   document.body.classList.add('desktop');
   menu.id='pause-menu';
   menu.innerHTML='<small>SECOND BELL　 /　 STORY MODE</small><h2>Paused</h2><button>Resume</button>';
   document.body.append(menu);
   menu.querySelector('button').onclick=()=>menu.close();
-  menu.append(el('walk-checkpoint'),el('survival-open'),bench,el('walk-help'),el('cue'));
+  menu.append(buildA11yPanel(),el('walk-checkpoint'),el('survival-open'),bench,el('walk-help'),el('cue'));
   const quit=document.createElement('button');
   quit.textContent='Quit to desktop';
   quit.onclick=()=>window.close();
   menu.append(quit);
   menu.onclose=()=>{ bench.open=false; el('walk-view').focus(); };
   window.addEventListener('keydown',event=>{
-    if (!walk || survival.open || event.repeat || !['Escape','KeyP'].includes(event.code)) return;
+    const pauseKey = loadFieldKeys().pause;
+    if (!walk || survival.open || event.repeat || !['Escape', pauseKey].includes(event.code)) return;
     event.preventDefault();
     event.stopPropagation();
     if (menu.open) menu.close();
@@ -536,4 +617,21 @@ if (story && location.protocol === 'karst:') {
     if (resume && walk) await el('walk-load').onclick();
     el('walk-view').focus();
   });
-} else if (story) el('walk-open').click();
+} else if (story) {
+  const toggle = document.createElement('button');
+  toggle.id = 'a11y-toggle';
+  toggle.type = 'button';
+  toggle.textContent = 'Display & Input';
+  const dlg = document.createElement('dialog');
+  dlg.id = 'a11y-dialog';
+  dlg.innerHTML = '<h2>Display &amp; Input</h2>';
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.textContent = 'Close';
+  closeBtn.onclick = () => dlg.close();
+  dlg.append(buildA11yPanel(), closeBtn);
+  dlg.onclose = () => el('walk-view')?.focus();
+  toggle.onclick = () => dlg.showModal();
+  document.body.append(toggle, dlg);
+  el('walk-open').click();
+}

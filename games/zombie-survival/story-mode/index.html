@@ -67,6 +67,18 @@ body.desktop{max-width:none;margin:0;padding:0;overflow:hidden;background:#08161
 #pause-menu small{display:block;color:#a3c8b9;margin:1em 0}
 #pause-menu h2{font-size:2.4em}
 #title-screen button:first-of-type{color:#102324;background:#f5c286}
+body.large-captions #caption,body.large-captions #readout,body.large-captions #walk-message,body.large-captions #walk-route,body.large-captions #walk-status{font-size:1.35em;line-height:1.45}
+body.large-captions #caption{max-width:78%;padding:.65em 1.05em}
+body.large-captions #evidence{font-size:clamp(15px,1.45vw,21px);max-width:38%}
+body.reduced-motion *,body.reduced-motion *::before,body.reduced-motion *::after{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}
+#a11y-panel{margin:.5em 0;padding:.4em .6em;background:#102324e0;border:1px solid #54716e;border-radius:5px;font-size:14px}
+#a11y-panel label{margin-right:.8em}
+#a11y-panel .key-grid{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px}
+#a11y-panel .key-grid input{width:7em;text-align:center}
+#a11y-toggle{position:fixed;bottom:10px;right:10px;z-index:20;font-size:13px;padding:.3em .6em;background:#102324dd;border:1px solid #73988c;color:#fff1ce}
+body:not(.story) #a11y-toggle,body.desktop #a11y-toggle{display:none}
+#a11y-dialog{width:min(640px,90vw);color:#fff1ce;background:#102324;border:1px solid #73988c;border-radius:6px;padding:1.2em}
+#a11y-dialog::backdrop{background:#071417b8}
 </style>
 <main>
 <small>SECOND BELL / STORY ROOM</small>
