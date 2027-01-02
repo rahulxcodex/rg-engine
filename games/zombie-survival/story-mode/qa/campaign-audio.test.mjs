@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dispatchVoice } from '../dispatch.js';
-import { approvedTake, spokenLines } from '../voice-p06.js';
+import { approvedTake, spokenLines, voicePlayer } from '../voice-p06.js';
 import { enqueue, advancePeople } from '../people-p06.js';
 import { soundUrl } from '../soundscape.js';
 import { certificateSummary, jobOptions, scriptLines, districtBed } from '../campaign-prompts.js';
@@ -73,4 +73,32 @@ test('board lists only remaining sources and readback uses four distinct recordi
   assert.match(soundUrl('asphalt-3'), /step_asphalt_4.ogg$/);
   assert.equal(soundUrl('room'), './pkg/room.wav');
   for (const id of 'ABCDEFGHIJKL') assert.match(soundUrl(districtBed({id}, 5)), /amb_.*\.ogg$/);
+});
+
+test('M22 plays the complete condition and only the public reply gets two taps', () => {
+  const stops = json('phase6-stops');
+  const [original, edit] = spokenLines(stops.find(q => q.id === 'splice_phrase').line);
+  assert.equal(original.take.durationMs - edit.take.durationMs, 6000);
+  assert.ok(original.take.durationMs >= 7500);
+  const choice = stops.find(q => q.id === 'voice_choice');
+  const samples = [];
+  const play = voicePlayer(undefined, (url, bus) => {
+    const sample = { url, bus, paused: true, currentTime: 0,
+      async play() { this.paused = false; }, pause() { this.paused = true; } };
+    samples.push(sample);
+    return sample;
+  });
+  const cue = (key, cursor) => ({ text: spokenLines(choice[key])[1].text, cursor });
+  play(cue('line', 149));
+  play(cue('line', 150));
+  assert.ok(samples[0].paused);
+  assert.match(samples[1].url, /ana_pipe\.ogg$/);
+  assert.equal(samples[1].bus, 'action');
+  play(null);
+  assert.ok(samples[1].paused);
+  play(cue('line', 180));
+  assert.equal(samples[2].currentTime, 0.5);
+  play(cue('altLine', 180));
+  assert.ok(samples[2].paused);
+  assert.match(samples[3].url, /vo_m22d_lev_1268_4\.ogg$/);
 });

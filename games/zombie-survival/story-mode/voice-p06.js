@@ -31,18 +31,28 @@ export function approvedTake(cue, bank) {
   return lines.length === 1 ? lines[0].take : undefined;
 }
 
+// The public line has a four-second caption window. Use its saved cursor
+// for Ana's reply so stopping, skipping or loading never leaves a timer behind.
+const taps = { url: recordingUrl('ana_pipe'), durationMs: 1450, bus: 'action' };
+const tapStart = 150;
+
 export function voicePlayer(bank, load = url => new Audio(url)) {
   let playing, sample, pending = false;
   return cue => {
-    const take = approvedTake(cue, bank);
+    let take = approvedTake(cue, bank);
+    let offset = 0;
+    if (take?.id === 'vo_m22d_lev_1268_1' && cue.cursor >= tapStart) {
+      take = taps;
+      offset = tapStart;
+    }
     if (take !== playing) {
       sample?.pause();
-      sample = take ? load(take.url) : undefined;
+      sample = take ? load(take.url, take.bus ?? 'speech') : undefined;
       playing = take;
       pending = false;
     }
     if (!sample) return false;
-    const seconds = cue.cursor / 60;
+    const seconds = (cue.cursor - offset) / 60;
     if (seconds >= take.durationMs / 1000) {
       sample.pause();
       return false;

@@ -430,11 +430,155 @@ impl Clinic {
             .and_then(|p| p.ending_album.as_ref());
         serde_json::to_string(&album).unwrap_or_else(|_| "null".into())
     }
+    pub fn phase10_dock_cable_load(&mut self, load_id: u8) -> Result<String, JsValue> {
+        let state = self.1.phase10.get_or_insert_with(Default::default);
+        state
+            .dock_cable_load(load_id)
+            .map(|docked| {
+                serde_json::json!({
+                    "docked": docked,
+                    "clinic_power_off": state.clinic_power_off,
+                    "return_handle_hesitation": state.return_handle_hesitation,
+                    "arrival_bell_rung": state.arrival_bell_rung,
+                })
+                .to_string()
+            })
+            .map_err(|e| JsValue::from_str(&e))
+    }
+    pub fn phase10_choir_waypoints(&self) -> String {
+        serde_json::to_string(&crate::phase10::choir_gantry_waypoints()).unwrap_or_default()
+    }
+    pub fn boss_encounter_checkpoint(
+        &mut self,
+        code: &str,
+        phase: u8,
+        objective_state: &str,
+        kit_stock: u16,
+        cache: u16,
+        tick: u64,
+    ) -> bool {
+        use crate::contracts::{BossContractState, BossPhaseCheckpoint};
+        use crate::registry::BossId;
+        let num: u8 = match code {
+            "B01" => 1,
+            "B02" => 2,
+            "B03" => 3,
+            "B04" => 4,
+            "B05" => 5,
+            "B06" => 6,
+            "B07" => 7,
+            "B08" => 8,
+            "B09" => 9,
+            "B10" => 10,
+            _ => return false,
+        };
+        let Some(id) = BossId::new(num) else {
+            return false;
+        };
+        let boss = match code {
+            "B03" => self
+                .1
+                .phase4
+                .get_or_insert_with(Default::default)
+                .usher
+                .get_or_insert_with(|| BossContractState::new(id, false)),
+            "B04" => self
+                .1
+                .phase5
+                .get_or_insert_with(Default::default)
+                .rigger
+                .get_or_insert_with(|| BossContractState::new(id, false)),
+            "B05" => self
+                .1
+                .phase6
+                .get_or_insert_with(Default::default)
+                .bathers
+                .get_or_insert_with(|| BossContractState::new(id, false)),
+            "B06" => self
+                .1
+                .phase7
+                .get_or_insert_with(Default::default)
+                .apron
+                .get_or_insert_with(|| BossContractState::new(id, false)),
+            "B07" => self
+                .1
+                .phase8
+                .get_or_insert_with(Default::default)
+                .coupled
+                .get_or_insert_with(|| BossContractState::new(id, false)),
+            "B08" => self
+                .1
+                .phase10
+                .get_or_insert_with(Default::default)
+                .choir
+                .get_or_insert_with(|| BossContractState::new(id, false)),
+            "B09" => self
+                .1
+                .phase5
+                .get_or_insert_with(Default::default)
+                .white_dog
+                .get_or_insert_with(|| BossContractState::new(id, false)),
+            _ => {
+                if self.1.active_boss.as_ref().is_none_or(|b| b.boss != id) {
+                    self.1.active_boss = Some(BossContractState::new(id, false));
+                }
+                match self.1.active_boss.as_mut() {
+                    Some(b) => b,
+                    None => return false,
+                }
+            }
+        };
+        boss.checkpoint_phase(BossPhaseCheckpoint {
+            boss: id,
+            phase,
+            objective_state: objective_state.into(),
+            kit_stock,
+            remaining_cache: cache,
+            tick,
+        });
+        true
+    }
     /// Records a failed boss attempt and returns tell diagram / slower telegraph hints per common contract.
     pub fn boss_fail_hint(&mut self, code: &str) -> String {
         use crate::contracts::BossContractState;
         use crate::registry::BossId;
         let boss = match code {
+            "B01" => {
+                let Some(id) = BossId::new(1) else {
+                    return String::new();
+                };
+                if self.1.active_boss.as_ref().is_none_or(|b| b.boss != id) {
+                    self.1.active_boss = Some(BossContractState::new(id, false));
+                }
+                match self.1.active_boss.as_mut() {
+                    Some(b) => b,
+                    None => return String::new(),
+                }
+            }
+            "B02" => {
+                let Some(id) = BossId::new(2) else {
+                    return String::new();
+                };
+                if self.1.active_boss.as_ref().is_none_or(|b| b.boss != id) {
+                    self.1.active_boss = Some(BossContractState::new(id, false));
+                }
+                match self.1.active_boss.as_mut() {
+                    Some(b) => b,
+                    None => return String::new(),
+                }
+            }
+            "B10" => {
+                let Some(id) = BossId::new(10) else {
+                    return String::new();
+                };
+                if self.1.active_boss.as_ref().is_none_or(|b| b.boss != id) {
+                    self.1.active_boss = Some(BossContractState::new(id, false));
+                }
+                match self.1.active_boss.as_mut() {
+                    Some(b) => b,
+                    None => return String::new(),
+                }
+            }
             "B03" => {
                 let Some(id) = BossId::new(3) else {
                     return String::new();
@@ -495,12 +639,15 @@ impl Clinic {
         };
         boss.record_failure();
         let diagram = match code {
+            "B01" => "B01 Conductor: Lantern up (1.6 s) → step off stripe. Carriage loop, throw opposite lever, second charge, shut cage (or 240 dmg harness).",
+            "B02" => "B02 Net Mother: Bubbles rising (1.3 s) → step to white ring. Pull port and starboard handles, cut net (or 2×90 float knots).",
             "B03" => crate::phase4::B03_TELL_DIAGRAM,
             "B04" => crate::phase5::B04_TELL_DIAGRAM,
             "B05" => crate::phase6::B05_TELL_DIAGRAM,
             "B06" => crate::phase7::B06_TELL_DIAGRAM,
             "B07" => crate::phase8::B07_TELL_DIAGRAM,
             "B08" => crate::phase10::B08_TELL_DIAGRAM,
+            "B10" => "B10 Wax Keeper: Vermilion sleeve up (1.4 s) → clear tray. Place docket after missed stamp (or hunt/defeat).",
             _ => crate::phase5::B09_TELL_DIAGRAM,
         };
         serde_json::json!({
