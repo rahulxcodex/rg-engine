@@ -60,7 +60,7 @@
     "beat": "M21D",
     "mission": 21,
     "anchor": "B1",
-    "line": "Lev · “Stop it there.” / Sal · “I’ve been stopping it there for four days.”",
+    "line": "Lev · “Stop it there.” / Sal · “I’ve been stopping it there for four days.”\nAna · Why did you stop after ‘clear’?",
     "end": true
   },
   {
@@ -212,7 +212,7 @@
     "beat": "M24D",
     "mission": 24,
     "anchor": "C4",
-    "line": "Lev · “The model lights up with the hotel disconnected.” / Rafi · “Follow that wire.”",
+    "line": "Lev · “The model lights up with the hotel disconnected.” / Rafi · “Follow that wire.”\nAna · If you find a way out, find one for everybody.",
     "end": true
   }
 ]

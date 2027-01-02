@@ -12,6 +12,18 @@ pub struct Opening {
     pub stranded: bool,
     pub dispatch_seen: bool,
     pub encounter: Option<serde_json::Value>,
+    #[serde(default)]
+    pub horn_crowd_pos: Option<[f64; 2]>,
+    #[serde(default)]
+    pub repair_lesson_heard: bool,
+    #[serde(default)]
+    pub first_tap_answered: bool,
+    #[serde(default)]
+    pub lever_positions: std::collections::BTreeMap<String, bool>,
+    #[serde(default)]
+    pub engine_room_recovery: bool,
+    #[serde(default)]
+    pub s07_checked: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -134,6 +146,10 @@ impl Opening {
         if id == "courier" && failed && !alt {
             self.inventory.push("Dropped route punch".into());
         }
+        if id == "horn" || (id == "car" && !alt) {
+            self.horn_crowd_pos = Some([x, z]);
+        }
+        let ledger_via_till = id == "ledger" && self.alternate("ledger");
         match id {
             "pack" => self.inventory.extend(["Pack".into(), "Badge".into()]),
             "case" => self.inventory.push("Medical case".into()),
@@ -147,12 +163,48 @@ impl Opening {
             "garden" => self.stranded = alt || failed,
             "east" => self.inventory.push("East plate".into()),
             "attic" => self.stranded = false,
-            "ledger" => self.inventory.push("Ration ledger".into()),
+            "freezer" if alt => {
+                if !self.inventory.iter().any(|i| i == "Shutter cover") {
+                    self.inventory.push("Shutter cover".into());
+                }
+            }
+            "ledger" => {
+                if ledger_via_till {
+                    self.inventory
+                        .extend(["Cool room exit".into(), "Ledger from till".into()]);
+                }
+                self.inventory.push("Ration ledger".into());
+            }
             "meal" => self
                 .inventory
                 .extend(["Communal pantry".into(), "Field cooking".into()]),
+            "crossing" if alt => self.inventory.push("Laundry drop recovery".into()),
             "key" => self.inventory.push("Workshop key".into()),
-            "loop" => self.inventory.push("Two-channel patch lead".into()),
+            "loop" => {
+                self.repair_lesson_heard = true;
+                self.inventory
+                    .extend(["Repair lesson (radio)".into(), "Two-channel patch lead".into()]);
+            }
+            "pipe" if alt => self.inventory.push("Ticket office ladder".into()),
+            "token" => {
+                self.first_tap_answered = true;
+                self.inventory.push("First tap answered".into());
+            }
+            "coach" if alt => self.inventory.push("North loop tug".into()),
+            "racks" => self.inventory.push("Empty car sockets evidence".into()),
+            "call" => self.inventory.push(
+                if alt {
+                    "Seat refused (dial tone)"
+                } else {
+                    "Seat refused (Lev)"
+                }
+                .into(),
+            ),
+            "points" | "lever" => {
+                self.lever_positions.insert(id.into(), alt);
+            }
+            "dial" if alt => self.inventory.push("Broken float read from stairs".into()),
+            "section2" if alt => self.inventory.push("Inspection walkway used".into()),
             _ => {}
         }
         if id == "tin1" && alt {

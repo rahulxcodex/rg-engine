@@ -504,6 +504,15 @@ function drawMap(canvas, world, p, state, target, fight) {
       ctx.stroke();
     }
   }
+  if (state.phase6?.flood_overlay_active) {
+    ctx.strokeStyle = 'rgba(72, 165, 220, 0.6)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(2, 2, 104, 104);
+  }
+  if (state.phase9?.volunteer_overlay_unlocked) {
+    ctx.fillStyle = '#9be8a8';
+    ctx.fillText('Notes', 6, 102);
+  }
   if (target) {
     ctx.strokeStyle = '#ffd783';
     ctx.lineWidth = 2;
@@ -1242,7 +1251,10 @@ export async function openWalk(canvas, data, report, host) {
       sound(fight, q, q.id === 'freezer' ? 48 : 16, solid);
       audio.play(alt ? 'metal' : 'ring');
     }
-    if ((q.id === 'car' && !alt) || q.id === 'horn' || (q.id === 'garden' && !alt)) sound(fight, q, q.id === 'horn' ? 80 : 27, solid);
+    if ((q.id === 'car' && !alt) || q.id === 'horn' || (q.id === 'garden' && !alt)) {
+      sound(fight, q, q.id === 'horn' ? 80 : 27, solid);
+      if (q.id === 'horn' || (q.id === 'car' && !alt)) fight.hornCrowdPos = { x: q.x, z: q.z };
+    }
     if (q.id === 'slide' && !alt) {
       fight.smoke = 420;
       audio.play('hiss');
@@ -1279,7 +1291,7 @@ export async function openWalk(canvas, data, report, host) {
     if (q.id === 'badge') enqueue(fight, 'M01', 'MISSION COMPLETE   /   Take a number\nM02   ·   Follow the signal to Deni’s weather board');
     el('caption').textContent = fight.cues[0]?.text ?? '';
     if (q.id === 'shutter' && !alt) audio.play('metal');
-    if (q.end || q.boss || q.id==='section1' || q.id==='bilge' || q.id === 'power' || (q.id === 'tin1' && alt)) queueMicrotask(() => host.autosave?.());
+    if (q.end || q.boss || ['horn','freezer','crossing','coach','section1','bilge','power'].includes(q.id) || (q.id === 'tin1' && alt)) queueMicrotask(() => host.autosave?.());
     return ['loop','laundry'].includes(q.id) ? line : '';
   }
   function jobControls(room, journal, q) {
@@ -1369,7 +1381,14 @@ export async function openWalk(canvas, data, report, host) {
       (fight.walkers.some((w) => w.windup) ? '   ⚠ REACH · DODGE' : '');
     if (state.mission>=5 && state.mission<=12) {
       const items=opening.inventory.slice(-2);
-      el('evidence').textContent=items.join(' · ')+(state.storm==='Rising'?' · Storm rising':'');
+      el('evidence').textContent=items.join(' · ')+(opening.first_tap_answered?' · First tap answered':'')+(state.storm==='Rising'?' · Storm rising':'');
+    } else if (state.mission>=13) {
+      const notesOut=[];
+      if (state.phase6?.route_instruction) notesOut.push(state.phase6.route_instruction);
+      if (state.storm==='SpillWarning') notesOut.push('Storm: Spill warning');
+      else if (state.storm==='Rising') notesOut.push('Storm rising');
+      if (state.phase5?.radio_with_kim) notesOut.push('Radio with Kim');
+      if (notesOut.length) el('evidence').textContent=notesOut.join(' · ');
     }
     if (q.boss || q.timing) {
       el('evidence').textContent = fieldHint(q,fight);

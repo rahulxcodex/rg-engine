@@ -143,6 +143,12 @@ pub struct Phase9State {
     pub token_punched: bool,
     /// Total residents counted into C3 cable staging (`24` when complete).
     pub residents_counted: u8,
+    /// M34: Rear-guard supervisor (`"Ana"` if workers remain, else `"Nara"` or `"Inez"`).
+    #[serde(default)]
+    pub rear_guard_supervisor: Option<String>,
+    /// M35: Safe edge of the limestone bowl marked for the next group.
+    #[serde(default)]
+    pub bowl_safe_edge_marked: bool,
 }
 
 fn check_side(flags: &CampaignFlags, id: u8, a: &str, b: &str, fallback: &str) -> String {
@@ -160,6 +166,20 @@ impl Phase9State {
     /// Returns true if `stop_id` should use its alternate coordinate.
     pub fn uses_alternate(&self, stop_id: &str) -> bool {
         self.choices.iter().any(|c| c == stop_id)
+    }
+
+    /// M34: Ana leads the rear guard if workers remain; otherwise Nara (`A`) or Inez (`B`).
+    pub fn assign_rear_guard(&mut self, workers_remain: bool, flags: &CampaignFlags) {
+        self.rear_guard_supervisor = Some(
+            if workers_remain {
+                "Ana"
+            } else if flags.decision(DecisionFlag::Steward) == Some(DecisionBranch::B) {
+                "Inez"
+            } else {
+                "Nara"
+            }
+            .into(),
+        );
     }
 
     /// Advances the active Phase 9 field stop after checking position and prerequisites.
@@ -270,6 +290,7 @@ impl Phase9State {
                     },
                 );
                 self.ridge_store_granted = true;
+                self.assign_rear_guard(false, flags);
                 self.inventory.push("Ridge store keys".into());
             }
             "lookout_echo_test" => {
@@ -296,7 +317,9 @@ impl Phase9State {
                 self.horns_aimed = 3;
                 self.horn_realigned_below = alt;
                 self.r09_return_path_intact = true;
+                self.bowl_safe_edge_marked = true;
                 self.inventory.push("R09".into());
+                self.inventory.push("Bowl safe edge marked".into());
             }
             "master_switch_override" => {
                 self.master_override_discovered = true;

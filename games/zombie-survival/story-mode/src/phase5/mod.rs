@@ -167,6 +167,42 @@ pub struct Phase5State {
     pub white_dog: Option<BossContractState>,
     /// Common boss contract state for `B04` (The Rigger, inside M20C).
     pub rigger: Option<BossContractState>,
+    /// M17: Survey lens usable unlock.
+    #[serde(default)]
+    pub survey_lens_unlocked: bool,
+    /// M17: Route to quarry rim unlocked.
+    #[serde(default)]
+    pub quarry_rim_route_unlocked: bool,
+    /// M17: Retreated up the scree via anchored handrail.
+    #[serde(default)]
+    pub scree_handrail_retreat: bool,
+    /// M17: Rain revealed matching chalk beneath the ledge.
+    #[serde(default)]
+    pub rain_chalk_revealed: bool,
+    /// M18: Lift shortcut unlocked.
+    #[serde(default)]
+    pub lift_shortcut_unlocked: bool,
+    /// M18: Tipped cradle left a usable escape ladder.
+    #[serde(default)]
+    pub tipped_cradle_escape_ladder: bool,
+    /// M18: Ana instructed Lev to bring a hand line and leave his receiver.
+    #[serde(default)]
+    pub ana_hand_line_instructed: bool,
+    /// M19: First secure supply hatch established.
+    #[serde(default)]
+    pub supply_hatch_secured: bool,
+    /// M19: Losing stripes revealed trail of soup tins.
+    #[serde(default)]
+    pub soup_tin_trail_revealed: bool,
+    /// M20: S15 outcome checked before staging M20C/B04.
+    #[serde(default)]
+    pub s15_check: Option<String>,
+    /// M20: Missed lift landed in safety net.
+    #[serde(default)]
+    pub safety_net_used: bool,
+    /// M20: Workers moved to shelter and may appear upstairs in later scenes.
+    #[serde(default)]
+    pub workers_upstairs_unlocked: bool,
 }
 
 impl Phase5State {
@@ -206,6 +242,13 @@ impl Phase5State {
         }
     }
 
+    /// Records S15 outcome prior to M20C/B04 staging.
+    pub fn check_s15(&mut self, flags: &CampaignFlags) {
+        if let Some(s15) = SideStoryId::new(15) {
+            self.s15_check = Some(format!("{:?}", flags.side_outcome(s15)));
+        }
+    }
+
     /// Advances the active Phase 5 field stop after checking position and prerequisites.
     ///
     /// Returns `Some(beat_ended)` on success.
@@ -239,19 +282,45 @@ impl Phase5State {
         self.completed_stops.insert(id.into());
         match id {
             "r05_rim" => self.inventory.push("R05".into()),
-            "boot_chalk" => self.inventory.push("Survey lens".into()),
+            "sleepers_trail" if alt => {
+                self.scree_handrail_retreat = true;
+                self.inventory.push("Anchored handrail retreat".into());
+            }
+            "boot_chalk" => {
+                self.survey_lens_unlocked = true;
+                self.quarry_rim_route_unlocked = true;
+                self.rain_chalk_revealed = true;
+                self.inventory.push("Survey lens".into());
+            }
+            "cradle_ride" if alt => {
+                self.tipped_cradle_escape_ladder = true;
+                self.inventory.push("Tipped cradle escape ladder".into());
+            }
             "pump_pulse1" => self.pump_pulses = 1,
             "pump_pulse3" => self.pump_pulses = 3,
-            "return_arrows" => self.inventory.push("Lift shortcut & hand line".into()),
+            "return_arrows" => {
+                self.lift_shortcut_unlocked = true;
+                self.ana_hand_line_instructed = true;
+                self.inventory.push("Lift shortcut & hand line".into());
+            }
             "drop_radio" => self.radio_with_kim = true,
+            "service_galleries" if alt => {
+                self.soup_tin_trail_revealed = true;
+                self.inventory.push("Soup tin trail".into());
+            }
             "gallery_grille" => {
                 self.token_matched = true;
+                self.supply_hatch_secured = true;
                 self.dinner_count = 24;
                 self.inventory
                     .push("Supply hatch & dinner count (24)".into());
             }
             "miner_niche" => self.inventory.push("Miner tool roll (pencil left)".into()),
             "rigger_boss" => {
+                if alt {
+                    self.safety_net_used = true;
+                    self.inventory.push("Safety net recovery".into());
+                }
                 let res = boss_resolution.unwrap_or(if alt {
                     BossResolution::Defeated
                 } else {
@@ -267,6 +336,7 @@ impl Phase5State {
             }
             "ridge_shelter" => {
                 self.radio_with_kim = false;
+                self.workers_upstairs_unlocked = true;
                 self.inventory
                     .push("Ridge shelter & restored receiver".into());
             }

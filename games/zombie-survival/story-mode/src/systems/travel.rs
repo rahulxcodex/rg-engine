@@ -156,9 +156,14 @@ impl ValleyWorldState {
 
     /// Only authored stops are valid destinations. Recovery never resets the pack or the route.
     pub fn field_transfer(&mut self, destination: &str, completed: u8, pursuit: bool) -> bool {
-        use crate::valley::routes::{
-            RAIL_CART_EXTENDED_STOPS, SKIFF_MOORINGS, TransferContext, TransferResult, TravelMode,
-            request_transfer,
+        use crate::valley::{
+            AnchorId,
+            DistrictId::{A, C, K},
+            atlas::district,
+            routes::{
+                RAIL_CART_EXTENDED_STOPS, SKIFF_MOORINGS, TransferContext, TransferResult,
+                TravelMode, request_transfer,
+            },
         };
         if self.travel.occupied.is_some() || self.travel.upstairs {
             return false;
@@ -167,13 +172,36 @@ impl ValleyWorldState {
         let ctx = TransferContext {
             completed_missions: completed,
             active_pursuit: pursuit,
+            origin_visited: completed >= 32,
+            dest_visited: completed >= 32,
             ..Default::default()
+        };
+        const CABLE_STAGING: [AnchorId; 3] = [
+            AnchorId::new(K, 2),
+            AnchorId::new(A, 3),
+            AnchorId::new(C, 4),
+        ];
+        let refuges: Vec<AnchorId> = if completed >= 32 {
+            crate::valley::DistrictId::ALL
+                .iter()
+                .map(|&d| district(d).refuge)
+                .collect()
+        } else {
+            Vec::new()
         };
         for (mode, network) in [
             (TravelMode::RailCart, RAIL_CART_EXTENDED_STOPS.as_slice()),
             (TravelMode::Skiff, SKIFF_MOORINGS.as_slice()),
+            (TravelMode::CableStaging, CABLE_STAGING.as_slice()),
+            (TravelMode::ScheduledTransfer, refuges.as_slice()),
         ] {
             if mode == TravelMode::Skiff && completed < 9 {
+                continue;
+            }
+            if mode == TravelMode::CableStaging && completed < 37 {
+                continue;
+            }
+            if mode == TravelMode::ScheduledTransfer && completed < 32 {
                 continue;
             }
             let Some(from) = network
@@ -206,7 +234,26 @@ impl ValleyWorldState {
 
     pub fn recover_crossing(&mut self, completed: u8) -> bool {
         use crate::valley::{AnchorId, DistrictId};
-        if self.travel.occupied.is_some() || completed < 8 {
+        if self.travel.occupied.is_some() {
+            return false;
+        }
+        let p = self.travel.player;
+        // M08: restore at the control perch if caught between cars (lever positions & pack preserved).
+        if completed >= 7
+            && (5620.0..=5655.0).contains(&p.x)
+            && (915.0..=965.0).contains(&p.z)
+        {
+            self.set_pose(
+                Pose {
+                    x: 5627.0,
+                    z: 923.0,
+                    yaw: 0.0,
+                },
+                false,
+            );
+            return true;
+        }
+        if completed < 8 {
             return false;
         }
         for number in 1..=4 {
@@ -214,14 +261,49 @@ impl ValleyWorldState {
                 continue;
             };
             let mut ladder = Pose::at(site.coord);
-            let p = self.travel.player;
             if (p.x - ladder.x).abs() <= 12. && (p.z - ladder.z - 30.).abs() <= 8. {
                 ladder.z += 18.;
+                if completed >= 9 {
+                    self.travel.opening.engine_room_recovery = true;
+                    if !self
+                        .travel
+                        .opening
+                        .inventory
+                        .iter()
+                        .any(|i| i == "Dry engine room recovery")
+                    {
+                        self.travel
+                            .opening
+                            .inventory
+                            .push("Dry engine room recovery".into());
+                    }
+                }
                 self.set_pose(ladder, false);
                 return true;
             }
         }
         false
+    }
+
+    /// M09: returning a beached skiff restores Lev to the nearest L1–L4 pier with cargo intact.
+    pub fn recover_beached_skiff(&mut self, completed: u8) -> Option<&'static str> {
+        use crate::valley::{AnchorId, DistrictId};
+        if self.travel.occupied.is_some() || completed < 9 {
+            return None;
+        }
+        let p = self.travel.player;
+        const PIERS: [(u8, &str); 4] = [(1, "L1"), (2, "L2"), (3, "L3"), (4, "L4")];
+        let (_, code, pier) = PIERS
+            .iter()
+            .filter_map(|&(num, code)| {
+                let site = landmark(AnchorId::new(DistrictId::L, num))?;
+                let mut landing = Pose::at(site.coord);
+                landing.z -= 17.;
+                Some((p.distance(landing), code, landing))
+            })
+            .min_by(|a, b| a.0.total_cmp(&b.0))?;
+        self.set_pose(pier, false);
+        Some(code)
     }
 
     /// One collision-resolved 60 Hz step. Reject motion beyond the vehicle's speed or fuel budget.

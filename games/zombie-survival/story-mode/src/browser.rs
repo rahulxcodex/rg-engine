@@ -51,6 +51,16 @@ impl Clinic {
         self.0.valley.recover_crossing(completed)
     }
 
+    pub fn recover_beached_skiff(&mut self) -> Option<String> {
+        let completed = (1..=40)
+            .take_while(|&m| self.0.progress().missions_contains(m))
+            .count() as u8;
+        self.0
+            .valley
+            .recover_beached_skiff(completed)
+            .map(String::from)
+    }
+
     pub fn phase1_job(&mut self, id: &str, alt: bool) -> bool {
         let completed = (1..=40)
             .take_while(|&m| self.0.progress().missions_contains(m))
@@ -128,6 +138,9 @@ impl Clinic {
         let Some(end) = state.interact(t.player, id, alt, res) else {
             return false;
         };
+        if id == "miner_niche" || id == "rigger_boss" {
+            state.check_s15(&self.1.flags);
+        }
         if id == "r05_rim" {
             self.0.discover(5);
         }
@@ -152,7 +165,20 @@ impl Clinic {
             _ => None,
         };
         let state = self.1.phase5.get_or_insert_with(Default::default);
-        state.job_action(&mut self.1.flags, completed as u8, t.player, id, alt, res)
+        let ok = state.job_action(&mut self.1.flags, completed as u8, t.player, id, alt, res);
+        if ok
+            && id.starts_with("S15-")
+            && let Some(s15) = crate::registry::SideStoryId::new(15)
+            && matches!(
+                self.1.flags.side_outcome(s15),
+                crate::registry::SideOutcome::ChoiceA
+                    | crate::registry::SideOutcome::ChoiceB
+                    | crate::registry::SideOutcome::LateTurnIn(_)
+            )
+        {
+            self.0.valley.wildlife.s15_completed = true;
+        }
+        ok
     }
     pub fn phase6_action(&mut self, id: &str, alt: bool, resolution: &str) -> bool {
         use crate::contracts::BossResolution;
@@ -172,6 +198,12 @@ impl Clinic {
         };
         if id == "r06_chair" {
             self.0.discover(6);
+        }
+        if id == "bathers_boss" {
+            self.0.valley.water_weather.drain_c3_hotel_pool();
+        }
+        if id == "model_town" {
+            self.0.valley.water_weather.trigger_m24_spill_warning();
         }
         if end {
             let branch = if self.1.flags.decision(crate::registry::DecisionFlag::Voice)
@@ -271,10 +303,18 @@ impl Clinic {
         if t.occupied.is_some() {
             return false;
         }
+        let workers_remain = self
+            .1
+            .phase5
+            .as_ref()
+            .is_some_and(|p5| p5.workers_upstairs_unlocked);
         let state = self.1.phase9.get_or_insert_with(Default::default);
         let Some(end) = state.interact(t.player, id, alt, &mut self.1.flags) else {
             return false;
         };
+        if id == "steward_choice" {
+            state.assign_rear_guard(workers_remain, &self.1.flags);
+        }
         if id == "three_horns_r09" {
             self.0.discover(9);
         }
@@ -313,9 +353,14 @@ impl Clinic {
             .is_some_and(|p9| p9.m39_diversion_earned);
         // Capture pre-M39 protected return snapshot BEFORE mutating M38D state!
         let pre_m38_return = if id == "muster_plan_commit" && !alt {
-            self.0
+            match self
+                .0
                 .checkpoint_v2(false, self.1.clone(), Some(self.0.valley.clone()))
-                .ok()
+            {
+                Ok(bytes) => Some(bytes),
+                Err(_) if self.1.protected_m38_return.is_none() => return false,
+                Err(_) => None,
+            }
         } else {
             None
         };
@@ -547,6 +592,11 @@ impl Clinic {
                 self.0.discover(3);
             }
             ("drum", _) => self.1.flags.storm = crate::registry::StormStage::Rising,
+            ("section1" | "section2" | "port", _) => {
+                if let Some(s07) = crate::registry::SideStoryId::new(7) {
+                    next.s07_checked = Some(format!("{:?}", self.1.flags.side_outcome(s07)));
+                }
+            }
             _ => {}
         }
         use crate::contracts::{CompanionCommand, CompanionState, NpcAvailability, NpcState};
@@ -692,8 +742,15 @@ impl Clinic {
                     .phase10
                     .as_ref()
                     .is_some_and(|p10| p10.step > crate::phase10::stops().len());
+                let done_all = (1..=24)
+                    .take_while(|&m| room.progress().missions_contains(m))
+                    .count();
                 if done >= 8 && campaign.flags.storm == crate::registry::StormStage::Dry {
                     campaign.flags.storm = crate::registry::StormStage::Rising;
+                }
+                if done_all >= 24 {
+                    campaign.flags.storm = crate::registry::StormStage::SpillWarning;
+                    room.valley.water_weather.trigger_m24_spill_warning();
                 }
                 for (i, job) in systems::opening::jobs().iter().enumerate() {
                     if let Some(side) = crate::registry::SideStoryId::new((i + 1) as u8)
@@ -1616,7 +1673,6 @@ impl Clinic {
             "storm":self.1.flags.storm,
             "certificates":self.1.flags.certificates,
             "favor": self.1.flags.favor,
-            "certificates": self.1.flags.certificates,
             "duplicate_cert_tickets": self.1.flags.duplicate_cert_tickets,
             "phase4": self.1.phase4,
             "phase5": self.1.phase5,
