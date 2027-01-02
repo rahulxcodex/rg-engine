@@ -241,195 +241,195 @@ Replace each single interaction with its physical task where missing. Capture bo
 
 ### S01
 
-- [ ] **Field scene** · Follow cold condensation to a laundry fridge, balance two ice trays and ferry the last medicine jar past porch sleepers.
-- [ ] **New prop and staging pass.** Use the G03 resin jar shape with a new blue pharmacy lid. Frost retreats from two shallow trays as Lev balances them. At rehearsal show the treated person tying their own shoes.
-- [ ] **A** · Give it to Inez. A patient can walk the drill route.
-- [ ] **B** · Treat the volunteer. They pull the stretcher up the steps for Lev.
-- [ ] **At M33 without this job** · Carry the volunteer the long way.
+- [x] **Field scene** · Follow cold condensation to a laundry fridge, balance two ice trays and ferry the last medicine jar past porch sleepers.
+- [x] **New prop and staging pass.** Use the G03 resin jar shape with a new blue pharmacy lid. Frost retreats from two shallow trays as Lev balances them. At rehearsal show the treated person tying their own shoes.
+- [x] **A** · Give it to Inez. A patient can walk the drill route.
+- [x] **B** · Treat the volunteer. They pull the stretcher up the steps for Lev.
+- [x] **At M33 without this job** · Carry the volunteer the long way.
 
 ### S02
 
-- [ ] **Field scene** · Match a dashboard portrait to a laundry line and trace the house alarm to the loft.
-- [ ] **New prop and staging pass.** Pin the visor photo beside a real checked sleeve under the skylight. Leave either a key spinning on a nail or an open garden gate with freshly cut grass.
-- [ ] **A** · Leave the key. Deni opens a roof crossing.
-- [ ] **B** · Hand it to the tenants. They clear the garden for the stretcher.
-- [ ] **At M33 without this job** · Use the exposed road.
+- [x] **Field scene** · Match a dashboard portrait to a laundry line and trace the house alarm to the loft.
+- [x] **New prop and staging pass.** Pin the visor photo beside a real checked sleeve under the skylight. Leave either a key spinning on a nail or an open garden gate with freshly cut grass.
+- [x] **A** · Leave the key. Deni opens a roof crossing.
+- [x] **B** · Hand it to the tenants. They clear the garden for the stretcher.
+- [x] **At M33 without this job** · Use the exposed road.
 
 ### S03
 
-- [ ] **Field scene** · Trace a cold-room leak through three shutters and carry intact tins into the queue.
-- [ ] **New prop and staging pass.** Three linked shutter handles shiver in sequence. Mark good tins with a shallow date wheel. Show a moving crowd parting or two porters taking the handles.
-- [ ] **A** · Share out early. Residents clear the shopping arcade.
-- [ ] **B** · Reserve tins for escorts. Two porters move the cart while Lev scouts.
-- [ ] **At M31 without this job** · Move the cart yourself.
+- [x] **Field scene** · Trace a cold-room leak through three shutters and carry intact tins into the queue.
+- [x] **New prop and staging pass.** Three linked shutter handles shiver in sequence. Mark good tins with a shallow date wheel. Show a moving crowd parting or two porters taking the handles.
+- [x] **A** · Share out early. Residents clear the shopping arcade.
+- [x] **B** · Reserve tins for escorts. Two porters move the cart while Lev scouts.
+- [x] **At M31 without this job** · Move the cart yourself.
 
 ### S04
 
-- [ ] **Field scene** · Follow washed ink into a drain and dry a census sheet using the bakery vents.
-- [ ] **New prop and staging pass.** Ink runs in a narrow blue vertex mask. Show the wet sheet turning translucent against a slatted rack. Hang it outside or slide it into a dry folio.
-- [ ] **A** · Post it. Residents recognize the shelter list and open the front entrance.
-- [ ] **B** · Return it. Pavel gives the laundry key and vouches privately.
-- [ ] **At M15 without this job** · Search the alley or face the gate interview.
+- [x] **Field scene** · Follow washed ink into a drain and dry a census sheet using the bakery vents.
+- [x] **New prop and staging pass.** Ink runs in a narrow blue vertex mask. Show the wet sheet turning translucent against a slatted rack. Hang it outside or slide it into a dry folio.
+- [x] **A** · Post it. Residents recognize the shelter list and open the front entrance.
+- [x] **B** · Return it. Pavel gives the laundry key and vouches privately.
+- [x] **At M15 without this job** · Search the alley or face the gate interview.
 
 ### S05
 
-- [ ] **Field scene** · Compare stopping marks at two slopes and ride a test trolley to certify a spare brake.
-- [ ] **New prop and staging pass.** Paint twin stop lines five fingers apart. Rig a trolley pointer that scratches the second mark. Stamp its governor plate or latch the coach.
-- [ ] **A** · Fit it to the cable cradle. Earn BRAKE.
-- [ ] **B** · Fit it to the test train. Start the return leg with one car sealed.
-- [ ] **At M32 without this job** · Close both cars manually.
+- [x] **Field scene** · Compare stopping marks at two slopes and ride a test trolley to certify a spare brake.
+- [x] **New prop and staging pass.** Paint twin stop lines five fingers apart. Rig a trolley pointer that scratches the second mark. Stamp its governor plate or latch the coach.
+- [x] **A** · Fit it to the cable cradle. Earn BRAKE.
+- [x] **B** · Fit it to the test train. Start the return leg with one car sealed.
+- [x] **At M32 without this job** · Close both cars manually.
 
 ### S06
 
-- [ ] **Field scene** · Recover signal cloth from disputed luggage and teach three frightened volunteers two flag signs.
-- [ ] **New prop and staging pass.** Pack two folded flags under a white shoe. Give each volunteer a different initial mistake. Show correct height in silhouette on the next pass.
-- [ ] **A** · Issue high flags. They stay visible through steam on the trial run.
-- [ ] **B** · Issue low flags. Volunteers reveal the undercarriage ambush early.
-- [ ] **At M32 without this job** · Use Bo’s audible warning.
+- [x] **Field scene** · Recover signal cloth from disputed luggage and teach three frightened volunteers two flag signs.
+- [x] **New prop and staging pass.** Pack two folded flags under a white shoe. Give each volunteer a different initial mistake. Show correct height in silhouette on the next pass.
+- [x] **A** · Issue high flags. They stay visible through steam on the trial run.
+- [x] **B** · Issue low flags. Volunteers reveal the undercarriage ambush early.
+- [x] **At M32 without this job** · Use Bo’s audible warning.
 
 ### S07
 
-- [ ] **Field scene** · Find an eel net underwater by sound and haul it past the old fish scale.
-- [ ] **New prop and staging pass.** Float a slack net between two brass rings. Animate submerged weights against a scale post. Show the sealed lane or a coiled lifeline on each ladder.
-- [ ] **A** · Rig it as a pontoon barrier. Block one wader lane.
-- [ ] **B** · Cut it into rescue lines. Get a free recovery on a missed crossing.
-- [ ] **At M12 without this job** · Leave both approaches open.
+- [x] **Field scene** · Find an eel net underwater by sound and haul it past the old fish scale.
+- [x] **New prop and staging pass.** Float a slack net between two brass rings. Animate submerged weights against a scale post. Show the sealed lane or a coiled lifeline on each ladder.
+- [x] **A** · Rig it as a pontoon barrier. Block one wader lane.
+- [x] **B** · Cut it into rescue lines. Get a free recovery on a missed crossing.
+- [x] **At M12 without this job** · Leave both approaches open.
 
 ### S08
 
-- [ ] **Field scene** · Trace a sealed packet to the ferry mast. Defeat or trap B10 to recover its wax witness seal.
-- [ ] **New prop and staging pass.** Red wax catches a mast-shaped shadow. Transfer the recovered seal to a brass chain at Yara’s collar. Stamp the certificate or tie dock ribbon to the guide.
-- [ ] **A** · Ask Yara to countersign the rescue. Earn WITNESS.
-- [ ] **B** · Pledge dock autonomy. Ferry workers guide one group under cover.
-- [ ] **At M36 without this job** · Guide all three groups.
+- [x] **Field scene** · Trace a sealed packet to the ferry mast. Defeat or trap B10 to recover its wax witness seal.
+- [x] **New prop and staging pass.** Red wax catches a mast-shaped shadow. Transfer the recovered seal to a brass chain at Yara’s collar. Stamp the certificate or tie dock ribbon to the guide.
+- [x] **A** · Ask Yara to countersign the rescue. Earn WITNESS.
+- [x] **B** · Pledge dock autonomy. Ferry workers guide one group under cover.
+- [x] **At M36 without this job** · Guide all three groups.
 
 ### S09
 
-- [ ] **Field scene** · Sort recovered windings by tag and recover a carved saint hidden in a cold furnace.
-- [ ] **New prop and staging pass.** Vary three winding tags by cutout. Fit an 8 cm limewood figure in the darkest coil. Hang it on either the return spool or the crane console.
-- [ ] **A** · Rebuild the cable return. Earn LINE.
-- [ ] **B** · Restore the casting crane. It carries the coupling across the pit.
-- [ ] **At M28 without this job** · Push the coupling by hand.
+- [x] **Field scene** · Sort recovered windings by tag and recover a carved saint hidden in a cold furnace.
+- [x] **New prop and staging pass.** Vary three winding tags by cutout. Fit an 8 cm limewood figure in the darkest coil. Hang it on either the return spool or the crane console.
+- [x] **A** · Rebuild the cable return. Earn LINE.
+- [x] **B** · Restore the casting crane. It carries the coupling across the pit.
+- [x] **At M28 without this job** · Push the coupling by hand.
 
 ### S10
 
-- [ ] **Field scene** · Follow pay packets to a foreman’s truck and negotiate a safe exchange on the roof.
-- [ ] **New prop and staging pass.** Make a shallow tin with twelve folded packet edges. Move the lid between speakers to signal who holds the floor. Light lamps or unfold matching coats.
-- [ ] **A** · Return wages. The missing team leaves a lit path home.
-- [ ] **B** · Buy thermal coats. Workers take the cold conveyor without a pause.
-- [ ] **At M27 without this job** · Cross the islands with a restless group.
+- [x] **Field scene** · Follow pay packets to a foreman’s truck and negotiate a safe exchange on the roof.
+- [x] **New prop and staging pass.** Make a shallow tin with twelve folded packet edges. Move the lid between speakers to signal who holds the floor. Light lamps or unfold matching coats.
+- [x] **A** · Return wages. The missing team leaves a lit path home.
+- [x] **B** · Buy thermal coats. Workers take the cold conveyor without a pause.
+- [x] **At M27 without this job** · Cross the islands with a restless group.
 
 ### S11
 
-- [ ] **Field scene** · Switch six bells to isolate a caller and deliver their unfinished message to the correct landing.
-- [ ] **New prop and staging pass.** Set six bell cups on a staggered strip. Dead cup five rocks but makes half a stroke. Put a green shade beside the correct landing and crack the latch on return.
-- [ ] **A** · Open a party line. The family invites Lev in.
-- [ ] **B** · Keep it private. A neighbor leaves the balcony latch open.
-- [ ] **At M29 without this job** · Cross two occupied landings.
+- [x] **Field scene** · Switch six bells to isolate a caller and deliver their unfinished message to the correct landing.
+- [x] **New prop and staging pass.** Set six bell cups on a staggered strip. Dead cup five rocks but makes half a stroke. Put a green shade beside the correct landing and crack the latch on return.
+- [x] **A** · Open a party line. The family invites Lev in.
+- [x] **B** · Keep it private. A neighbor leaves the balcony latch open.
+- [x] **At M29 without this job** · Cross two occupied landings.
 
 ### S12
 
-- [ ] **Field scene** · Follow letters passed through a broken vent and mediate between two tenants over a shared loft.
-- [ ] **New prop and staging pass.** Thread paired envelopes through opposite vent leaves. Route a curtain on three overhead hooks or roll it up and reveal two chairs facing each other.
-- [ ] **A** · Reunite them. A witness reads the duplicate tag at the hearing.
-- [ ] **B** · Split the loft. Both send written statements, shortening the interrogation.
-- [ ] **At M30 without this job** · Lev must demonstrate the mismatch.
+- [x] **Field scene** · Follow letters passed through a broken vent and mediate between two tenants over a shared loft.
+- [x] **New prop and staging pass.** Thread paired envelopes through opposite vent leaves. Route a curtain on three overhead hooks or roll it up and reveal two chairs facing each other.
+- [x] **A** · Reunite them. A witness reads the duplicate tag at the hearing.
+- [x] **B** · Split the loft. Both send written statements, shortening the interrogation.
+- [x] **At M30 without this job** · Lev must demonstrate the mismatch.
 
 ### S13
 
-- [ ] **Field scene** · Identify a clerk from a sketch, recover her hearing aid and walk her to the side gallery.
-- [ ] **New prop and staging pass.** Trace a charcoal profile on the cloakroom ticket. Nest a hearing aid in the collar fold. Use a careful two-finger lift and show the clerk at her assigned post.
-- [ ] **A** · Seat her at the loop control. She kills one feedback surge.
-- [ ] **B** · Escort her to the aisle. She ushers people through a side exit.
-- [ ] **At M16 without this job** · Operate the loop and stalls alone.
+- [x] **Field scene** · Identify a clerk from a sketch, recover her hearing aid and walk her to the side gallery.
+- [x] **New prop and staging pass.** Trace a charcoal profile on the cloakroom ticket. Nest a hearing aid in the collar fold. Use a careful two-finger lift and show the clerk at her assigned post.
+- [x] **A** · Seat her at the loop control. She kills one feedback surge.
+- [x] **B** · Escort her to the aisle. She ushers people through a side exit.
+- [x] **At M16 without this job** · Operate the loop and stalls alone.
 
 ### S14
 
-- [ ] **Field scene** · Wash away a forged seal and compare it to a stone impression beneath the baths.
-- [ ] **New prop and staging pass.** Under a wash of warm light let the false border dissolve in a shallow dish. Align the chipped outline on a stone tile. Keep the original away from the duplicate.
-- [ ] **A** · File a sworn declaration. Earn WITNESS.
-- [ ] **B** · Give the seal to the families. They challenge Saye’s statement directly.
-- [ ] **At M30 without this job** · The clerk accepts only Lev’s testimony.
+- [x] **Field scene** · Wash away a forged seal and compare it to a stone impression beneath the baths.
+- [x] **New prop and staging pass.** Under a wash of warm light let the false border dissolve in a shallow dish. Align the chipped outline on a stone tile. Keep the original away from the duplicate.
+- [x] **A** · File a sworn declaration. Earn WITNESS.
+- [x] **B** · Give the seal to the families. They challenge Saye’s statement directly.
+- [x] **At M30 without this job** · The clerk accepts only Lev’s testimony.
 
 ### S15
 
-- [ ] **Field scene** · Track chalk pawprints to an empty kennel, trap or defeat B09 and retrieve a rescue harness.
-- [ ] **New prop and staging pass.** Lay two staggered print trails, one clawed and one square. The harness settles flat when detached. The living dog noses it before Kim carries it away.
-- [ ] **A** · Rig it on the lift. Catch a missed swing during the Rigger fight.
-- [ ] **B** · Return it to the quarry team. They lock an extra platform in place.
-- [ ] **At M20 without this job** · Use the lower net.
+- [x] **Field scene** · Track chalk pawprints to an empty kennel, trap or defeat B09 and retrieve a rescue harness.
+- [x] **New prop and staging pass.** Lay two staggered print trails, one clawed and one square. The harness settles flat when detached. The living dog noses it before Kim carries it away.
+- [x] **A** · Rig it on the lift. Catch a missed swing during the Rigger fight.
+- [x] **B** · Return it to the quarry team. They lock an extra platform in place.
+- [x] **At M20 without this job** · Use the lower net.
 
 ### S16
 
-- [ ] **Field scene** · Compare two misaligned range poles and inspect the repaired cradle under ballast.
-- [ ] **New prop and staging pass.** Give the sticks yellow and black end caps and a sliding vernier. Show flex with the load, then a matching witness mark on the chosen machine.
-- [ ] **A** · Rebuild the cable governor. Earn BRAKE.
-- [ ] **B** · Leave it on the quarry lift. Move all winter crates in one ride.
-- [ ] **At M34 without this job** · Carry the last crates up the switchback.
+- [x] **Field scene** · Compare two misaligned range poles and inspect the repaired cradle under ballast.
+- [x] **New prop and staging pass.** Give the sticks yellow and black end caps and a sliding vernier. Show flex with the load, then a matching witness mark on the chosen machine.
+- [x] **A** · Rebuild the cable governor. Earn BRAKE.
+- [x] **B** · Leave it on the quarry lift. Move all winter crates in one ride.
+- [x] **At M34 without this job** · Carry the last crates up the switchback.
 
 ### S17
 
-- [ ] **Field scene** · Pair lamp numbers to discarded work boots and make a dry walking set from the spares.
-- [ ] **New prop and staging pass.** Arrange twelve left boots around lamp hooks. Pair right boots by stitch color. Leave filled scout boots at the front or folded stretcher cloth at the rear.
-- [ ] **A** · Fit the scouts. They find a shorter high route.
-- [ ] **B** · Fit the injured. The rear group can walk without a stretcher.
-- [ ] **At M36 without this job** · Use the ordinary formation.
+- [x] **Field scene** · Pair lamp numbers to discarded work boots and make a dry walking set from the spares.
+- [x] **New prop and staging pass.** Arrange twelve left boots around lamp hooks. Pair right boots by stitch color. Leave filled scout boots at the front or folded stretcher cloth at the rear.
+- [x] **A** · Fit the scouts. They find a shorter high route.
+- [x] **B** · Fit the injured. The rear group can walk without a stretcher.
+- [x] **At M36 without this job** · Use the ordinary formation.
 
 ### S18
 
-- [ ] **Field scene** · Reclaim a bunk room from nesting sleepers, fix the curtains and assign a night steward.
-- [ ] **New prop and staging pass.** Pin salvage flags across two empty frames. Add sleepy collar movement behind one. Award a red thread to the clinic key or a white duty ribbon to the communal key.
-- [ ] **A** · Give it to the clinic. Set up the winter infirmary immediately.
-- [ ] **B** · Keep it communal. A volunteer crew tends the intake flaps.
-- [ ] **At M34 without this job** · Do both repairs.
+- [x] **Field scene** · Reclaim a bunk room from nesting sleepers, fix the curtains and assign a night steward.
+- [x] **New prop and staging pass.** Pin salvage flags across two empty frames. Add sleepy collar movement behind one. Award a red thread to the clinic key or a white duty ribbon to the communal key.
+- [x] **A** · Give it to the clinic. Set up the winter infirmary immediately.
+- [x] **B** · Keep it communal. A volunteer crew tends the intake flaps.
+- [x] **At M34 without this job** · Do both repairs.
 
 ### S19
 
-- [ ] **Field scene** · Read storm pennants and recover a buried return conductor with an abandoned ski tow.
-- [ ] **New prop and staging pass.** Expose the copper line under three stepped snow caps. Rig the tow wheel and slack curve. Show the chosen tower or return lamp from the same viewpoint.
-- [ ] **A** · String the cable circuit. Earn LINE.
-- [ ] **B** · Light the lookout. The true signal stays visible through fog.
-- [ ] **At M35 without this job** · Listen or follow the gap indicators.
+- [x] **Field scene** · Read storm pennants and recover a buried return conductor with an abandoned ski tow.
+- [x] **New prop and staging pass.** Expose the copper line under three stepped snow caps. Rig the tow wheel and slack curve. Show the chosen tower or return lamp from the same viewpoint.
+- [x] **A** · String the cable circuit. Earn LINE.
+- [x] **B** · Light the lookout. The true signal stays visible through fog.
+- [x] **At M35 without this job** · Listen or follow the gap indicators.
 
 ### S20
 
-- [ ] **Field scene** · Locate the source of an unexplained minute on the tape and record the forest at the same spot.
-- [ ] **New prop and staging pass.** Pin a minute strip under glass. Draw two waveform cards with identical bird marks. Stack the cards for the broadcast or tuck one into a hunter’s map.
-- [ ] **A** · Play the difference. One imitation horn is identified on entry.
-- [ ] **B** · Keep the silence. Hunters walk Lev around the false fork.
-- [ ] **At M35 without this job** · Test both sources.
+- [x] **Field scene** · Locate the source of an unexplained minute on the tape and record the forest at the same spot.
+- [x] **New prop and staging pass.** Pin a minute strip under glass. Draw two waveform cards with identical bird marks. Stack the cards for the broadcast or tuck one into a hunter’s map.
+- [x] **A** · Play the difference. One imitation horn is identified on entry.
+- [x] **B** · Keep the silence. Hunters walk Lev around the false fork.
+- [x] **At M35 without this job** · Test both sources.
 
 ### S21
 
-- [ ] **Field scene** · Read old door tags and recover a guest book from the tilted roof of the pool annex.
-- [ ] **New prop and staging pass.** Hang a guest book by its ribbon over the pool. Hinge the lining separately. Let the wind pull the first luminous strip toward the correct turn.
-- [ ] **A** · Reopen the staff passage. Move one team through a dry corridor.
-- [ ] **B** · Leave the annex closed. Recover luminous sheets to mark every turn.
-- [ ] **At M36 without this job** · Use the winding kitchen route.
+- [x] **Field scene** · Read old door tags and recover a guest book from the tilted roof of the pool annex.
+- [x] **New prop and staging pass.** Hang a guest book by its ribbon over the pool. Hinge the lining separately. Let the wind pull the first luminous strip toward the correct turn.
+- [x] **A** · Reopen the staff passage. Move one team through a dry corridor.
+- [x] **B** · Leave the annex closed. Recover luminous sheets to mark every turn.
+- [x] **At M36 without this job** · Use the winding kitchen route.
 
 ### S22
 
-- [ ] **Field scene** · Find an abandoned luggage train and weigh recovered cases against fixed marks on the dock.
-- [ ] **New prop and staging pass.** Balance scuffed cases on an eight-mark scale. Make roller axles and a swinging test rope separate. Show reduced sway or an easier retrieval at C4.
-- [ ] **A** · Use weighted cases. The test car stays steady on its first ascent.
-- [ ] **B** · Put rollers under the drums. Winch the test load back without a climb.
-- [ ] **At M37 without this job** · Handle the slipping car.
+- [x] **Field scene** · Find an abandoned luggage train and weigh recovered cases against fixed marks on the dock.
+- [x] **New prop and staging pass.** Balance scuffed cases on an eight-mark scale. Make roller axles and a swinging test rope separate. Show reduced sway or an easier retrieval at C4.
+- [x] **A** · Use weighted cases. The test car stays steady on its first ascent.
+- [x] **B** · Put rollers under the drums. Winch the test load back without a climb.
+- [x] **At M37 without this job** · Handle the slipping car.
 
 ### S23
 
-- [ ] **Field scene** · Follow a faded emergency stripe, clean three windows and signal back across the spillway.
-- [ ] **New prop and staging pass.** Reveal a red stripe in three wipe masks. Each clean pane frames a little more of the far gate. Place lookout silhouettes or reflective tape on the chosen side.
-- [ ] **A** · Station observers. They call the Choir’s next approach.
-- [ ] **B** · Leave a reflective trail. It marks a dry retreat between pulses.
-- [ ] **At M39 without this job** · Read the gantry lights.
+- [x] **Field scene** · Follow a faded emergency stripe, clean three windows and signal back across the spillway.
+- [x] **New prop and staging pass.** Reveal a red stripe in three wipe masks. Each clean pane frames a little more of the far gate. Place lookout silhouettes or reflective tape on the chosen side.
+- [x] **A** · Station observers. They call the Choir’s next approach.
+- [x] **B** · Leave a reflective trail. It marks a dry retreat between pulses.
+- [x] **At M39 without this job** · Read the gantry lights.
 
 ### S24
 
-- [ ] **Field scene** · Collect a discarded speech cylinder, repair the crank and record a spoken warning with the clinic.
-- [ ] **New prop and staging pass.** Give the cylinder a deep scratch, the crank a missing wooden grip and the horn a separate shutter. Blank air still turns the reel. Show the warning crew waiting or the interrupt lamp dying.
-- [ ] **A** · Use the warning. A frightened team waits outside the bell lane.
-- [ ] **B** · Record blank air. Saye cannot interrupt the final override.
-- [ ] **At M39 without this job** · Move the team and interrupt Saye manually.
+- [x] **Field scene** · Collect a discarded speech cylinder, repair the crank and record a spoken warning with the clinic.
+- [x] **New prop and staging pass.** Give the cylinder a deep scratch, the crank a missing wooden grip and the horn a separate shutter. Blank air still turns the reel. Show the warning crew waiting or the interrupt lamp dying.
+- [x] **A** · Use the warning. A frightened team waits outside the bell lane.
+- [x] **B** · Record blank air. Saye cannot interrupt the final override.
+- [x] **At M39 without this job** · Move the team and interrupt Saye manually.
 
 ## Performance checks
 

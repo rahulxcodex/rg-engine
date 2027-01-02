@@ -182,8 +182,10 @@ impl Opening {
             "key" => self.inventory.push("Workshop key".into()),
             "loop" => {
                 self.repair_lesson_heard = true;
-                self.inventory
-                    .extend(["Repair lesson (radio)".into(), "Two-channel patch lead".into()]);
+                self.inventory.extend([
+                    "Repair lesson (radio)".into(),
+                    "Two-channel patch lead".into(),
+                ]);
             }
             "pipe" if alt => self.inventory.push("Ticket office ladder".into()),
             "token" => {
@@ -280,9 +282,39 @@ pub fn job_action(
             );
         }
         if task.id == "S08-5" {
-            opening.inventory.push("Wax witness seal".into());
-            if alt {
+            if !opening.inventory.iter().any(|i| i == "Wax witness seal") {
+                opening.inventory.push("Wax witness seal".into());
+            }
+            if alt && !opening.choices.iter().any(|c| c == id) {
                 opening.choices.push(id.into());
+            }
+        }
+        if task.end {
+            let prop = match (side.number(), alt) {
+                (1, false) => "Last medicine jar (Inez patient)",
+                (1, true) => "Last medicine jar (volunteer treated)",
+                (2, false) => "Loft key (roof crossing)",
+                (2, true) => "Loft key (garden cleared)",
+                (3, false) => "Date-wheel tins (shared early)",
+                (3, true) => "Date-wheel tins (porters)",
+                (4, false) => "Census sheet (posted)",
+                (4, true) => "Laundry key (Pavel vouch)",
+                (5, false) => "Certified brake (cable cradle)",
+                (5, true) => "Certified brake (test train)",
+                (6, false) => "Signal flags (high)",
+                (6, true) => "Signal flags (low)",
+                (7, false) => "Eel net (pontoon barrier)",
+                (7, true) => "Eel net (rescue lines)",
+                (8, false) => "Witness chain (Yara countersigned)",
+                (8, true) => "Dock ribbon (ferry night crew)",
+                _ => "",
+            };
+            if !prop.is_empty() && !opening.inventory.iter().any(|i| i == prop) {
+                opening.inventory.push(prop.into());
+            }
+            let choice_key = format!("{}:{}", side.code(), if alt { "B" } else { "A" });
+            if !opening.choices.iter().any(|c| c == &choice_key) {
+                opening.choices.push(choice_key);
             }
         }
         *step += 1;
