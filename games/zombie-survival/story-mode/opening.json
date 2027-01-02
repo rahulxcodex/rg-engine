@@ -35,7 +35,7 @@
     "label": "Cover the shutter with smoke and slide the case",
     "alt": "Draw them to the bay and slide the case",
     "end": true,
-    "line": "Intake 09 · Transfer tomorrow · Cancelled yesterday"
+    "hud": "Intake 09 · Transfer tomorrow · Cancelled yesterday"
   },
   {
     "id": "hatch",
@@ -76,7 +76,8 @@
     "z": 998,
     "label": "Compare badge on lines two and three",
     "end": true,
-    "line": "Lev · All three. That’s my morning voice.\nPocket receiver acquired · Dry cot marked"
+    "line": "Lev · All three. That’s my morning voice.",
+    "hud": "Pocket receiver acquired · Dry cot marked"
   },
   {
     "id": "board",
@@ -131,7 +132,8 @@
     "z": 1388,
     "label": "Isolate the local loop",
     "end": true,
-    "line": "Lev · Quiet.\nNara, radio · Try standing in my kitchen.\nRepair lesson received · Two-channel patch lead acquired"
+    "line": "Lev · Quiet.\nNara, radio · Try standing in my kitchen.",
+    "hud": "Repair lesson received · Two-channel patch lead acquired"
   },
   {
     "id": "cart",
@@ -205,7 +207,8 @@
     "x": 3242,
     "z": 1551,
     "label": "Compare seats and suppers over a hot meal",
-    "line": "Lev · Forty-eight tickets.\nNara · Seventy-two dinners. I’ll show you every empty tin.\nPantry open · Field cooking learned",
+    "line": "Lev · Forty-eight tickets.\nNara · Seventy-two dinners. I’ll show you every empty tin.",
+    "hud": "Pantry open · Field cooking learned",
     "end": true
   },
   {
@@ -295,6 +298,6 @@
     "z": 1515,
     "label": "Unlock the workshop at Blue laundry · I3",
     "end": true,
-    "line": "M04 complete · Blue laundry workshop open"
+    "hud": "M04 complete · Blue laundry workshop open"
   }
 ]

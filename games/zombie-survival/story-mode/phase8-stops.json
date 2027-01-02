@@ -44,7 +44,7 @@
     "mission": 29,
     "anchor": "G3",
     "line": "Family member · Play the part where he says the seat.\nSaye, recording · “Seventeen. You have my word.” / Neighbor · “I have that in writing.”",
-    "altLine": "Carbon order · Seat seventeen",
+    "altHud": "Carbon order · Seat seventeen",
     "end": true
   },
   {

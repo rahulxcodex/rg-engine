@@ -90,7 +90,7 @@
     "mission": 38,
     "anchor": "D4",
     "line": "Inez · “Read it slowly. We can still walk back out of here.” / Lev · “Save me a place at this table.”",
-    "altLine": "Muster review · Return point open",
+    "altHud": "Muster review · Return point open",
     "end": true
   },
   {
