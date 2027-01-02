@@ -160,6 +160,50 @@ export function stepCableLoad(state, loadId) {
   return state;
 }
 
+// Structured M40B hinged departure board mirror (3 leaves, 48 holes, 4 groups, 3 spring clips).
+export function createDepartureBoardState() {
+  return {
+    hingedLeaves: 3,
+    holeCount: 48,
+    cardGroups: ['Medical 01-24', 'Resident 25-48', 'Worker W01-W12', 'Worker W13-W24'],
+    springClips: [false, false, false],
+    expandedGroup: null,
+    inspectedCardId: null,
+    readbackComplete: false,
+    accessibleSinglePress: true,
+  };
+}
+
+// Per-branch M40C errand step checklists mirroring Rust phase10::errand_steps_for.
+export const ERRAND_STEPS_BY_BRANCH = Object.freeze({
+  THE_LIST: Object.freeze([
+    'six_windows',
+    'kettle_and_stamp',
+    'twenty_four_lamps',
+    'accessible_bed_layout',
+    'letter',
+    'winter_order',
+  ]),
+  THE_SWAP: Object.freeze([
+    'boarding_order_24_24',
+    'two_baggage_passes',
+    'lena',
+    'kettle',
+    'steward',
+    'names_25_48_ordered',
+    'register',
+    'schoolroom_confession_dependent',
+  ]),
+  SECOND_BELL: Object.freeze([
+    'witness_selected',
+    'load_1_clinic_blackout',
+    'load_2_return_hesitation',
+    'load_3_ana_and_bell',
+    'medicine_delivery',
+    'radio_count',
+  ]),
+});
+
 // M40D shared 60-second clinic memorial timeline (all 3 departures converge here).
 export function buildSharedEndingTimeline({ voiceBranch = 'A', chairBranch = 'A', waitForInez = false } = {}) {
   return {

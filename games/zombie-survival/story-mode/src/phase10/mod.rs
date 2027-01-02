@@ -425,6 +425,177 @@ pub struct EndingAlbum {
     pub clinic_power_off: bool,
 }
 
+/// Structured `M40B` hinged departure board state (3 leaves, 48 holes, 4 card groups, 3 spring clips).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DepartureBoardState {
+    pub hinged_leaves: u8,
+    pub hole_count: u8,
+    pub card_groups: Vec<String>,
+    pub spring_clips: [bool; 3],
+    pub expanded_group: Option<u8>,
+    pub inspected_card_id: Option<String>,
+    pub readback_complete: bool,
+    pub accessible_single_press: bool,
+}
+
+impl Default for DepartureBoardState {
+    fn default() -> Self {
+        Self {
+            hinged_leaves: 3,
+            hole_count: 48,
+            card_groups: vec![
+                "Medical 01-24".into(),
+                "Resident 25-48".into(),
+                "Worker W01-W12".into(),
+                "Worker W13-W24".into(),
+            ],
+            spring_clips: [false, false, false],
+            expanded_group: None,
+            inspected_card_id: None,
+            readback_complete: false,
+            accessible_single_press: true,
+        }
+    }
+}
+
+/// Canonical per-branch errand step IDs for `M40C`.
+pub fn errand_steps_for(branch: DepartureBranch) -> &'static [&'static str] {
+    match branch {
+        DepartureBranch::TheList => &[
+            "six_windows",
+            "kettle_and_stamp",
+            "twenty_four_lamps",
+            "accessible_bed_layout",
+            "letter",
+            "winter_order",
+        ],
+        DepartureBranch::TheSwap => &[
+            "boarding_order_24_24",
+            "two_baggage_passes",
+            "lena",
+            "kettle",
+            "steward",
+            "names_25_48_ordered",
+            "register",
+            "schoolroom_confession_dependent",
+        ],
+        DepartureBranch::SecondBell => &[
+            "witness_selected",
+            "load_1_clinic_blackout",
+            "load_2_return_hesitation",
+            "load_3_ana_and_bell",
+            "medicine_delivery",
+            "radio_count",
+        ],
+    }
+}
+
+/// Deterministic 60 Hz (3,600-tick) closing clinic memorial state (`M40D`).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ClosingTimelineState {
+    pub elapsed_ticks: u32,
+    pub total_ticks: u32,
+    pub segment: String,
+    pub prompts_visible: bool,
+    pub credits_ready: bool,
+    pub voice_branch: String,
+    pub chair_branch: String,
+    pub clinic_power_off: bool,
+    pub lantern_exposure_only: bool,
+    pub plaque_present: bool,
+    pub bag_present: bool,
+    pub ellipse_25cm_present: bool,
+    pub six_rails_present: bool,
+    pub hook_present: bool,
+    pub retained_furnishings: bool,
+    pub sliver_quiet: bool,
+    pub post_confirmation_attack: bool,
+    pub final_speech: bool,
+    pub tap_choice: Option<String>,
+    pub tap_count: u8,
+    pub living_reply: bool,
+    pub silence_after_inez: bool,
+}
+
+impl ClosingTimelineState {
+    pub const TOTAL_TICKS: u32 = 3600;
+
+    pub fn new(voice_branch: &str, chair_branch: &str, clinic_power_off: bool) -> Self {
+        Self {
+            elapsed_ticks: 0,
+            total_ticks: Self::TOTAL_TICKS,
+            segment: "memorial".into(),
+            prompts_visible: true,
+            credits_ready: false,
+            voice_branch: voice_branch.into(),
+            chair_branch: chair_branch.into(),
+            clinic_power_off,
+            lantern_exposure_only: clinic_power_off,
+            plaque_present: true,
+            bag_present: true,
+            ellipse_25cm_present: true,
+            six_rails_present: true,
+            hook_present: true,
+            retained_furnishings: true,
+            sliver_quiet: true,
+            post_confirmation_attack: false,
+            final_speech: false,
+            tap_choice: None,
+            tap_count: 0,
+            living_reply: false,
+            silence_after_inez: false,
+        }
+    }
+
+    /// Advances the closing timeline deterministically by `delta_ticks` at 60 Hz.
+    pub fn advance(&mut self, delta_ticks: u32) {
+        self.elapsed_ticks = self
+            .elapsed_ticks
+            .saturating_add(delta_ticks)
+            .min(self.total_ticks);
+        self.segment = match self.elapsed_ticks {
+            0..=899 => "memorial",
+            900..=1559 => "ledger",
+            1560..=2399 => "cup_hook",
+            2400..=3419 => "two_taps",
+            _ => "empty_door",
+        }
+        .into();
+        self.prompts_visible = self.elapsed_ticks < 3420;
+        self.credits_ready = self.elapsed_ticks >= self.total_ticks;
+    }
+
+    /// Records the player's closing choice during the 40–57 s window (`tap_twice`, `wait_for_inez`, or `silence_after_inez`).
+    pub fn apply_tap_action(&mut self, action: &str) -> Result<(), String> {
+        if !(2400..3420).contains(&self.elapsed_ticks) {
+            return Err("Tap interaction allowed only during 40-57 s window".into());
+        }
+        match action {
+            "tap" => {
+                self.tap_count = self.tap_count.saturating_add(1).min(2);
+                self.tap_choice = Some("tap_twice".into());
+                if self.tap_count == 2 {
+                    self.living_reply = true;
+                }
+                Ok(())
+            }
+            "wait_for_inez" => {
+                self.tap_choice = Some("wait_for_inez".into());
+                self.living_reply = true;
+                self.silence_after_inez = false;
+                Ok(())
+            }
+            "silence_after_inez" => {
+                self.tap_choice = Some("wait_for_inez".into());
+                self.living_reply = false;
+                self.silence_after_inez = true;
+                Ok(())
+            }
+            _ => Err(format!("Unknown closing tap action: {action}")),
+        }
+    }
+}
+
 /// Persisted Phase 10 field progression state stored inside `CampaignSaveData`.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Phase10State {
@@ -472,6 +643,9 @@ pub struct Phase10State {
     pub chalkboard_read: bool,
     /// Departure branch stamped at `M40B` (locked after stamping; cancellable before).
     pub committed_departure: Option<DepartureBranch>,
+    /// Structured hinged board state (`3` leaves, `48` holes, `4` groups, `3` spring clips).
+    #[serde(default)]
+    pub departure_board: DepartureBoardState,
     /// Exact manifest committed at `M40B`.
     pub manifest: Option<DepartureManifest>,
     /// Number of cable loads docked (`0..=3`, only for `SecondBell`).
@@ -485,10 +659,19 @@ pub struct Phase10State {
     /// True once load 3 carried Ana last and rang the separate arrival bell (`SecondBell`).
     #[serde(default)]
     pub arrival_bell_rung: bool,
+    /// Completed individual errand step IDs persisted per departure branch (`M40C`).
+    #[serde(default)]
+    pub errand_steps_completed: BTreeSet<String>,
     /// True once the selected departure's personal errand completed (`M40C`).
     pub personal_errand_done: bool,
+    /// Active deterministic 60 Hz closing timeline (`M40D`).
+    #[serde(default)]
+    pub closing_timeline: Option<ClosingTimelineState>,
     /// Separate ending album saved on completion of `M40D` (never overwrites `M38` return).
     pub ending_album: Option<EndingAlbum>,
+    /// Separate per-branch ending albums keyed by branch code (`THE_LIST`, `THE_SWAP`, `SECOND_BELL`).
+    #[serde(default)]
+    pub ending_albums: std::collections::BTreeMap<String, EndingAlbum>,
     /// M37: Empty test car is always safe to retrieve.
     #[serde(default)]
     pub empty_test_car_retrievable: bool,
@@ -571,13 +754,109 @@ impl Phase10State {
             ));
         }
         self.cable_loads_docked = load_id;
+        self.departure_board.spring_clips[(load_id - 1) as usize] = true;
         match load_id {
-            1 => self.clinic_power_off = true,
-            2 => self.return_handle_hesitation = true,
-            3 => self.arrival_bell_rung = true,
+            1 => {
+                self.clinic_power_off = true;
+                self.errand_steps_completed
+                    .insert("load_1_clinic_blackout".into());
+            }
+            2 => {
+                self.return_handle_hesitation = true;
+                self.errand_steps_completed
+                    .insert("load_2_return_hesitation".into());
+            }
+            3 => {
+                self.arrival_bell_rung = true;
+                self.errand_steps_completed
+                    .insert("load_3_ana_and_bell".into());
+            }
             _ => {}
         }
         Ok(self.cable_loads_docked)
+    }
+
+    /// Expands one of the 4 card groups on the `M40B` hinged departure board (`0..=3`).
+    pub fn expand_board_group(&mut self, group_index: u8) -> Result<(), String> {
+        if group_index as usize >= self.departure_board.card_groups.len() {
+            return Err(format!("Invalid board group index: {group_index}"));
+        }
+        self.departure_board.expanded_group = Some(group_index);
+        Ok(())
+    }
+
+    /// Inspects an individual boarding card on the `M40B` board.
+    pub fn inspect_board_card(&mut self, card_id: &str) -> Result<(), String> {
+        let valid = crate::systems::evacuation::canonical_roll()
+            .iter()
+            .any(|c| c.id == card_id);
+        if !valid {
+            return Err(format!("Unknown boarding card id: {card_id}"));
+        }
+        self.departure_board.inspected_card_id = Some(card_id.into());
+        Ok(())
+    }
+
+    /// Marks the `M40B` departure board readback complete.
+    pub fn confirm_board_readback(&mut self) {
+        self.departure_board.readback_complete = true;
+    }
+
+    /// Records one individual persisted errand step for the committed departure branch (`M40C`).
+    pub fn complete_errand_step(&mut self, step_id: &str) -> Result<usize, String> {
+        let branch = self
+            .committed_departure
+            .ok_or_else(|| "No departure branch committed".to_string())?;
+        let allowed = errand_steps_for(branch);
+        if !allowed.contains(&step_id) {
+            return Err(format!(
+                "Step {step_id} does not belong to branch {}",
+                branch.code()
+            ));
+        }
+        if branch == DepartureBranch::SecondBell {
+            match step_id {
+                "load_1_clinic_blackout" if self.cable_loads_docked < 1 => {
+                    return Err("Dock cable load 1 before completing load_1_clinic_blackout".into());
+                }
+                "load_2_return_hesitation" if self.cable_loads_docked < 2 => {
+                    return Err("Dock cable load 2 before completing load_2_return_hesitation".into());
+                }
+                "load_3_ana_and_bell" if self.cable_loads_docked < 3 => {
+                    return Err("Dock cable load 3 before completing load_3_ana_and_bell".into());
+                }
+                _ => {}
+            }
+        }
+        self.errand_steps_completed.insert(step_id.into());
+        Ok(self.errand_steps_completed.len())
+    }
+
+    /// Returns whether all authored errand steps for the committed branch are complete.
+    pub fn all_errand_steps_done(&self) -> bool {
+        let Some(branch) = self.committed_departure else {
+            return false;
+        };
+        errand_steps_for(branch)
+            .iter()
+            .all(|s| self.errand_steps_completed.contains(*s))
+    }
+
+    /// Initializes the deterministic 60 Hz closing clinic timeline (`M40D`).
+    pub fn start_closing_timeline(&mut self, flags: &CampaignFlags) -> &mut ClosingTimelineState {
+        let voice = if flags.decision(DecisionFlag::Voice) == Some(DecisionBranch::B) {
+            "B"
+        } else {
+            "A"
+        };
+        let chair = if flags.decision(DecisionFlag::Chair) == Some(DecisionBranch::B) {
+            "B"
+        } else {
+            "A"
+        };
+        let clinic_off = self.committed_departure == Some(DepartureBranch::SecondBell);
+        self.closing_timeline
+            .get_or_insert_with(|| ClosingTimelineState::new(voice, chair, clinic_off))
     }
 
     /// Creates a practice copy of `B08` The Choir that yields zero campaign supplies.
@@ -788,17 +1067,15 @@ impl Phase10State {
                     return None;
                 }
                 self.committed_departure = Some(branch);
+                self.departure_board.readback_complete = true;
                 self.doors_sealed_accessible = true;
                 self.manifest = Some(build_departure_manifest(branch));
                 self.inventory.push(format!("Stamped {}", branch.code()));
             }
             "personal_errand" => {
                 let branch = self.committed_departure.unwrap_or(DepartureBranch::TheList);
-                if branch == DepartureBranch::SecondBell {
-                    while self.cable_loads_docked < 3 {
-                        let next = self.cable_loads_docked + 1;
-                        let _ = self.dock_cable_load(next);
-                    }
+                if branch == DepartureBranch::SecondBell && self.cable_loads_docked < 3 {
+                    return None;
                 }
                 self.personal_errand_done = true;
                 self.inventory.push("Last errand completed".into());
@@ -813,7 +1090,7 @@ impl Phase10State {
                     .filter(|id| matches!(flags.side_outcome(*id), SideOutcome::LateTurnIn(_)))
                     .map(|id| id.code())
                     .collect();
-                self.ending_album = Some(EndingAlbum {
+                let album = EndingAlbum {
                     branch,
                     clinic_power_off: manifest.clinic_power_off,
                     manifest,
@@ -825,7 +1102,10 @@ impl Phase10State {
                         == Some(DecisionBranch::A),
                     public_confession_memorial: flags.decision(DecisionFlag::Voice)
                         == Some(DecisionBranch::A),
-                });
+                };
+                self.ending_albums
+                    .insert(branch.code().into(), album.clone());
+                self.ending_album = Some(album);
                 self.inventory.push("Cup returned to hook".into());
             }
             _ => return None,

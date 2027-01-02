@@ -203,6 +203,19 @@ fn phase10_full_route_keep_searching_b08_and_protected_return_roundtrip() {
             p10.select_departure(DepartureBranch::SecondBell, &flags)
                 .unwrap();
         }
+        if stop.id == "personal_errand" {
+            assert_eq!(
+                p10.interact(at(stop), &stop.id, false, &mut flags, None, true),
+                None,
+                "personal_errand must reject auto-docking on Second Bell"
+            );
+            assert_eq!(p10.dock_cable_load(1), Ok(1));
+            assert!(p10.clinic_power_off);
+            assert_eq!(p10.dock_cable_load(2), Ok(2));
+            assert!(p10.return_handle_hesitation);
+            assert_eq!(p10.dock_cable_load(3), Ok(3));
+            assert!(p10.arrival_bell_rung);
+        }
         let res = if stop.id == "choir_boss" {
             Some(BossResolution::Contained)
         } else {

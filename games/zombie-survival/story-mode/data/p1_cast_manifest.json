@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "skeleton": {
+    "jointCount": 53,
+    "rootBone": "Root",
+    "pelvisBone": "pelvis",
+    "footBones": ["foot_l", "foot_r", "ball_l", "ball_r"],
+    "fingerGroups": ["index", "middle", "ring", "pinky", "thumb"],
+    "sockets": {
+      "palm_r": "hand_r",
+      "palm_l": "hand_l",
+      "hip_r": "pelvis",
+      "hip_l": "pelvis",
+      "breast": "spine_03",
+      "head": "head",
+      "table": "Root"
+    },
+    "speechShapes": ["closed", "aa", "eh", "oh", "fv"],
+    "textureBudget": {
+      "principalPx": 2048,
+      "distantPx": 1024
+    }
+  },
+  "openingAnatomy": {
+    "handDigits": 5,
+    "clothPinAndTear": true,
+    "phoneGripSocket": "palm_r",
+    "marekContactVerified": true,
+    "cordMatchCut": true,
+    "cuffReflectionMatch": "Lev green rolled overshirt split cuff matched across reflection probes",
+    "token48mm": {
+      "diameterMm": 48,
+      "singleOwnerTransfer": true,
+      "allowedStates": ["table", "lev_palm_r", "ana_palm_r", "grille_slot"]
+    }
+  },
+  "residentBases": {
+    "count": 6,
+    "widths": ["narrow", "broad"],
+    "heightsM": [1.61, 1.75, 1.83],
+    "hairlines": ["short", "parted", "receding", "tied"],
+    "jacketLengths": ["crop", "waist", "mid_thigh"],
+    "totalVariants": 144
+  },
+  "namedCast": [
+    { "id": "CAST_Lev_Orra", "glb": "P4_Lev_Orra.glb", "heightCm": 179, "look": "stooped, narrow jaw, dark stubble, green rolled overshirt, split cuff, sliver, badge clip", "gesture": "two finger taps; swallow before PA speaks" },
+    { "id": "CAST_Ana_Orra", "glb": "P4_Ana_Orra.glb", "heightCm": 173, "look": "squared shoulders, short windblown hair, orange ear cups on belt, scuffed boots", "gesture": "pull half-token from collar; sit only after public admission" },
+    { "id": "CAST_Inez_Tal", "glb": "P4_Inez.glb", "heightCm": 161, "look": "chin forward, graying braid, paper clip at pale blue elbow", "gesture": "cuff pinch, cup push, cold box lift; first names after rescue" },
+    { "id": "CAST_Oren_Saye", "glb": "P4_Oren_Saye.glb", "heightCm": 183, "look": "heavy lids, tucked chin, old plum tie on gray thermals", "gesture": "smooth tie before promise; press seal with both hands" },
+    { "id": "CAST_Bo_Ender", "glb": "P4_Bo_Ender.glb", "heightCm": 168, "look": "broad cheekbones, cap pushed up, cut left glove thumb, high brass buttons", "gesture": "check brake clearance with bare thumb, punch then count" },
+    { "id": "CAST_Min_Roe", "glb": "P4_Min_Roe.glb", "heightCm": 166, "look": "level gaze behind round blue translucent lenses (opaque low-detail fallback), two pencils behind ears", "gesture": "unplug with one hand while shielding notes" },
+    { "id": "CAST_Deni_Vale", "glb": "P4_Deni.glb", "heightCm": 175, "look": "long nose, bent cap with copper stitching", "gesture": "tip head toward receiver, hang slack wire over wrist, rub crown" },
+    { "id": "CAST_Nara_Pham", "glb": "P4_Nara_Pham.glb", "heightCm": 171, "look": "sturdy stance, tied dark curls, flour crescents, orange apron hem", "gesture": "spoon taps rim once; turn empty bowl over when refusing" },
+    { "id": "CAST_Rafi_Pell", "glb": "P4_Rafi_Pell.glb", "heightCm": 181, "look": "uneven rain hood, one fogged lens, slate notebook with elastic", "gesture": "draw slope in air with index finger, lock knees as weight descends" },
+    { "id": "WITNESS_Ota_Fen", "glb": "P4_Ota_Fen.glb", "heightCm": 177, "look": "bent cork cap, salt beard, tar hem", "gesture": "tie rope with thumb loop, check twice, brace oar against hip" },
+    { "id": "WITNESS_Bela_Ilyan", "glb": "P4_Bela_Ilyan.glb", "heightCm": 174, "look": "hard center part, white collar with soot crescent", "gesture": "fold winding rag into pocket, set copper saint upright" },
+    { "id": "WITNESS_Kim_Quill", "glb": "P4_Kim_Quill.glb", "heightCm": 163, "look": "blunt fringe, lemon vest, graph pad with missing corner", "gesture": "sketch with pencil side, whistle then crouch for dog" },
+    { "id": "WITNESS_Sal_Mendel", "glb": "P4_Sal_Mendel.glb", "heightCm": 180, "look": "thin spectacles, padded amber headphones", "gesture": "keep reel upright between palms, hover finger over red key" },
+    { "id": "WITNESS_Pavel_Din", "glb": "P4_Pavel_Din.glb", "heightCm": 169, "look": "silver brows, date ink on left hand", "gesture": "retract stamp before wet ink, offer statement through slot" },
+    { "id": "WITNESS_Mira_Kale", "glb": "P4_Mira_Kale.glb", "heightCm": 176, "look": "high bun, red scarf tucked in", "gesture": "loop flags at wrists, wheezing laugh, teach stop with palms still" },
+    { "id": "WITNESS_Yara_Severn", "glb": "P4_Yara_Severn.glb", "heightCm": 178, "look": "tall black choir collar, worn gold braid", "gesture": "brace packet against ribs, inspect wax edge against light" },
+    { "id": "WITNESS_Vik_Leto", "glb": "P4_Vik_Leto.glb", "heightCm": 172, "look": "ruddy cheeks, rolled coveralls, dented blue tin", "gesture": "count envelopes under lid, offer cup before terms" },
+    { "id": "WITNESS_Eda_Noll", "glb": "P4_Eda_Noll.glb", "heightCm": 158, "look": "swept silver hair, hotel key braid, flat shoes", "gesture": "look at shoes before faces, trace room number upside down" },
+    { "id": "WITNESS_Yun_Bale", "glb": "P4_Yun_Bale.glb", "heightCm": 167, "look": "patchy chin, split yellow tape on knee", "gesture": "carry two sticks at different angles, sight down lengths, mark load" },
+    { "id": "WITNESS_Tavi_Moss", "glb": "P4_Tavi_Moss.glb", "heightCm": 164, "look": "broad mittens, flag-cloth scarf, patched knees", "gesture": "pin curtain with teeth, tuck bed edge, test draft" }
+  ],
+  "infected": [
+    { "id": "INF01", "kind": "Walker", "glb": "p5_inf01_walker.glb", "tell": "reach", "look": "loose right sole flaps at toe; drag crescent in wet grit" },
+    { "id": "INF02", "kind": "Runner", "glb": "p5_inf02_runner.glb", "tell": "plant", "look": "split red windbreaker exposes pale lining; two unequal landings then planted heel" },
+    { "id": "INF03", "kind": "Breaker", "glb": "p5_inf03_breaker.glb", "tell": "test", "look": "plaster ridges on both arms, broken pencil in wrap; test wrists then commit shoulder" },
+    { "id": "INF04", "kind": "Brute", "glb": "p5_inf04_brute.glb", "tell": "shoulder", "look": "rust vest with open back straps; scuff heel, rotate weight, drop knee" },
+    { "id": "INF05", "kind": "Wader", "glb": "p5_inf05_wader.glb", "tell": "breach", "look": "hem floats on 3 bones with stained tide seam; bubbles lead head" },
+    { "id": "INF06", "kind": "Listener", "glb": "p5_inf06_listener.glb", "tell": "click", "look": "bare heels, torn hearing protectors at neck; tilt ear, click jaw twice" },
+    { "id": "INF07", "kind": "Sleeper", "glb": "p5_inf07_sleeper.glb", "tell": "rise", "look": "accordion collar breathes under chalk; raise sternum, unfold elbows" },
+    { "id": "INF08", "kind": "Clinger", "glb": "p5_inf08_clinger.glb", "tell": "grip", "look": "orange safety buckle, chalky fingers; release grit, widen shadow, drop" },
+    { "id": "INF09", "kind": "BellCarrier", "glb": "p5_inf09_bellcarrier.glb", "tell": "shake", "look": "chime strap with independent brass strips; taut before shake, quiet when severed" },
+    { "id": "INF10", "kind": "Shadow", "glb": "p5_inf10_shadow.glb", "tell": "lunge", "look": "reflective patch and matte split coat; crouch between light pools, elbows before spring" }
+  ],
+  "lightingProfiles": ["daylight", "low_light", "close_conversation"],
+  "kpiLimits": {
+    "maxFootSlideCm": 2.0,
+    "maxHandPropSeparationCm": 1.0,
+    "maxMedianSpeechOnsetErrorMs": 80.0,
+    "maxDuplicatePropMeshes": 0
+  }
+}
