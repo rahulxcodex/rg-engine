@@ -25,7 +25,7 @@
     "anchor": "A4",
     "fragment": "R06",
     "line": "Lev · “Three good wheels. The fourth’s been grinding a little piece of sky.”",
-    "altLine": "Lev · “Same scrape under the cabin sill. Three good wheels.”",
+    "altLine": "Lev · “Three good wheels. The fourth’s been grinding a little piece of sky.”",
     "end": true
   },
   {
@@ -36,7 +36,7 @@
     "beat": "M21B",
     "mission": 21,
     "anchor": "A4",
-    "line": "Lev · “You could see the clinic from her chair.”",
+    "line": "Lev · “You could see the clinic from her chair.”\nTavi · She could tell when they’d boiled the kettle.",
     "end": true
   },
   {
@@ -49,7 +49,7 @@
     "mission": 21,
     "anchor": "B1",
     "line": "Sal · “Put some weight on the seat. Someone recorded every call that came this way.”",
-    "altLine": "Sal · “Sandbag holds it down just the same. Recorder’s live.”",
+    "altLine": "Sal · “Put some weight on the seat. Someone recorded every call that came this way.”",
     "end": true
   },
   {
@@ -60,7 +60,7 @@
     "beat": "M21D",
     "mission": 21,
     "anchor": "B1",
-    "line": "Lev · “Stop it there.” / Sal · “I’ve been stopping it there for four days.”\nAna · Why did you stop after ‘clear’?",
+    "line": "Tape, Lev · Can we lose six seconds?\nLev · “Stop it there.” / Sal · “I’ve been stopping it there for four days.”\nAna · Why did you stop after ‘clear’?",
     "end": true
   },
   {
@@ -154,7 +154,7 @@
     "mission": 23,
     "anchor": "C2",
     "line": "Inez · “Leave the metal stands. Two people to a cold box, please.”",
-    "altLine": "Inez · “Lower path flooded. Dumbwaiter takes both boxes dry.”",
+    "altLine": "Inez · “Leave the metal stands. Two people to a cold box, please.”",
     "end": true
   },
   {
@@ -165,7 +165,7 @@
     "beat": "M23D",
     "mission": 23,
     "anchor": "C2",
-    "line": "Rafi · “Put your thumb on that blue line.” / Lev · “It covers the road.”",
+    "line": "Rafi · “Put your thumb on that blue line.” / Lev · “It covers the road.”\nRafi · That’s a very small thumb.",
     "end": true
   },
   {
@@ -201,7 +201,7 @@
     "anchor": "C3",
     "boss": "B05",
     "line": "Eda · “Whistle, number, then move. They’re still swimming their lengths.”",
-    "altLine": "Lev · “Cutting the third float. Pool’s draining clear.”",
+    "altLine": "Eda · “Whistle, number, then move. They’re still swimming their lengths.”",
     "end": true
   },
   {
@@ -212,7 +212,7 @@
     "beat": "M24D",
     "mission": 24,
     "anchor": "C4",
-    "line": "Lev · “The model lights up with the hotel disconnected.” / Rafi · “Follow that wire.”\nAna · If you find a way out, find one for everybody.",
+    "line": "Lev · “The model lights up with the hotel disconnected.” / Rafi · “Follow that wire. I’ll meet you above the dam.”\nAna · If you find a way out, find one for everybody.",
     "end": true
   }
 ]

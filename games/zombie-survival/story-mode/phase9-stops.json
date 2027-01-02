@@ -19,8 +19,8 @@
     "beat": "M33B",
     "mission": 33,
     "anchor": "J2",
-    "line": "Lev · “Speakers off.” / Inez · “That’s a shoe. Stay with the lamps.”",
-    "altLine": "Inez · “Reset the crossing lamps. Keep moving between the marks.”",
+    "line": "Lev · Speakers off.\nVolunteer · I can hear somebody sweeping.\nInez · That’s a shoe. Stay with the lamps.",
+    "altLine": "Lev · Speakers off.\nVolunteer · I can hear somebody sweeping.\nInez · That’s a shoe. Stay with the lamps.",
     "end": true
   },
   {
@@ -42,7 +42,7 @@
     "beat": "M33D",
     "mission": 33,
     "anchor": "I2",
-    "line": "Inez · “These dressings need the cold cabinet. Remember that at the switch.”",
+    "line": "Inez · These dressings need the cold cabinet. By winter we’ll be washing strips of sheet. Remember that at the switch.",
     "end": true
   },
   {
@@ -77,7 +77,7 @@
     "mission": 34,
     "anchor": "A3",
     "line": "Ana · “They’ve found the warm air. Lead them wide before you check the flaps.”",
-    "altLine": "Ana · “Second ring of noise traps is up. Flaps stay clear.”",
+    "altLine": "Ana · “They’ve found the warm air. Lead them wide before you check the flaps.”",
     "end": true
   },
   {
@@ -90,8 +90,8 @@
     "mission": 34,
     "anchor": "A3",
     "decision": "STEWARD",
-    "line": "Lev · “Nara, set a table inside.” / Nara · “Clinic gets the windbreak.”",
-    "altLine": "Lev · “Inez, put the beds by the stove.” / Inez · “We’ll serve supper on the steps.”",
+    "line": "Ana · Who gets the keys if we have to live here?\nLev · Someone who’ll still open the door in February.\nLev · “Nara, set a table inside.” / Nara · “Clinic gets the windbreak.”\nAna · If my crew stays, I’ll take nights.",
+    "altLine": "Ana · Who gets the keys if we have to live here?\nLev · Someone who’ll still open the door in February.\nLev · “Inez, put the beds by the stove.” / Inez · “We’ll serve supper on the steps.”\nAna · If my crew stays, I’ll take nights.",
     "end": true
   },
   {
@@ -156,8 +156,8 @@
     "mission": 36,
     "anchor": "B4",
     "decision": "SCOUT",
-    "line": "Lev · “Experienced hands first. Open the kitchen from inside.” / Ana · “Follow the orange defenders.”",
-    "altLine": "Lev · “Strong walkers at the back. Bring the folding screens.” / Ana · “One screen per turn.”",
+    "line": "Ana · Eight up front. Who do you want reading the turns?\nLev · “Experienced hands first. Open the kitchen from inside.” / Ana · “Follow the orange defenders.”",
+    "altLine": "Ana · Eight up front. Who do you want reading the turns?\nLev · “Strong walkers at the back. Bring the folding screens.” / Ana · “One screen per turn.”",
     "end": true
   },
   {
@@ -185,8 +185,8 @@
     "beat": "M36C",
     "mission": 36,
     "anchor": "C3",
-    "line": "Ana · “Second group on the balcony. Third at the sinks.” / Lev · “Keep your eyes on the dry door.”",
-    "altLine": "Ana · “Service landing holds until the all-clear rings.”",
+    "line": "Ana · Second group on the balcony. Third at the sinks. Which way are you taking them? / Lev · “Keep your eyes on the dry door.”",
+    "altLine": "Ana · Second group on the balcony. Third at the sinks. Which way are you taking them? / Lev · “Keep your eyes on the dry door.”",
     "end": true
   },
   {

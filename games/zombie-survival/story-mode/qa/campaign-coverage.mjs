@@ -1,8 +1,9 @@
 // Run from story-mode. This checks source bindings, never claims visual sign-off.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { voices, effects } from '../recordings.js';
 import { spokenLines } from '../voice-p06.js';
+import { dialogueEvents } from './dialogue-events.mjs';
 import { dispatch } from '../dispatch.js';
 import { scriptLines } from '../campaign-prompts.js';
 
@@ -61,9 +62,27 @@ for (const [, , text] of dispatch) scan('dispatch', text);
 for (const prefix of ['seats_', 'lev_1908', 'list_', 'swap_', 'cable_']) scan('M40B',scriptLines('vo_m40b_' + prefix));
 const valley = read('valley.js');
 for (const line of valley.matchAll(/'([^'\n]* · [^'\n]*)'/g)) {
-  if (line[1].includes('\\n') || /^(Lev|Inez) · /.test(line[1])) scan('inline',line[1].replaceAll('\\n','\n'));
+  if (line[1].includes('\\n') || /^(Lev|Inez|Deni) · /.test(line[1])) scan('inline',line[1].replaceAll('\\n','\n'));
+}
+const staticCount = mapped.size;
+const events = dialogueEvents(jobs, files.flatMap(json));
+for (const cue of events) {
+  assert.ok(cue.takeId, cue.text);
+  if (!mapped.has(cue.takeId)) mapped.set(cue.takeId, cue.id);
+}
+function heldReason(id) {
+  if (id.startsWith('vo_follower_')) return 'West Road currently escorts Inez only';
+  if (id.startsWith('vo_contact_saye_')) return 'Saye has no offer among S01–S24';
+  if (id.startsWith('vo_property_') || id.startsWith('vo_common_lev_144_'))
+    return 'No field theft or restitution event';
+  assert.fail('Unreviewed recording ' + id);
 }
 const other = voices.filter(([id]) => !mapped.has(id));
+const silent = new Set(['slide','badge','loop','meal','laundry','guard','press_wheel','tag_crate',
+  'usher_boss','sleepers_trail','cradle_ride','rigger_boss','play_intercepted_order','muster_plan_commit']);
+for (const [id, text] of unmatched) {
+  if (id !== 'inline') assert.ok(silent.has(id.split('/')[1]), 'Unreviewed label ' + id + ' ' + text);
+}
 const lines = plan.split('\n');
 output.push('', '## Mission handoffs', '', 'Verify each state and recovery path after reload. Record a save and the next playable action.', '');
 let mission, side;
@@ -96,14 +115,30 @@ for (const line of lines) {
   if (line.startsWith('**Take**')) output.push('- [ ] ' + line.trim());
 }
 output.push('', '## Dialogue reconciliation', '',
-  mapped.size + ' of ' + voices.length + ' unique take IDs match the static scan. The remaining ' + other.length + ' need trigger review. Dynamic board responses, derived lines, repeated performances and other game modes may already use some. Confirm each against a live event trace before changing or generating audio.', '',
-  '### Check unmatched field labels', '', 'This includes nonverbal HUD labels. Classify those as silent. Correct speaker or text drift against the script before requesting a pickup.', '',
+  staticCount + ' static matches and ' + (mapped.size - staticCount) + ' additional event-fixture matches across ' +
+    voices.length + ' voices. ' + other.length + ' held with reasons. This checks cue selection, not listening quality or live reachability.', '',
+  '### Check unmatched field labels', '', 'Reviewed silent HUD and route confirmations. These do not request voice pickups.', '',
   ...unmatched.filter(([id]) => id !== 'inline').map(([id,text]) => '- ' + id + ' — ' + text),
   '', '### Check remaining recordings by script and speaker', '');
-for (const [id,speaker,text] of other) output.push('- `' + id + '` ' + speaker + ' · ' + text);
+for (const [id,speaker,text] of other) output.push('- `' + id + '` ' + speaker + ' · ' + text + ' — ' + heldReason(id));
 output.push('', '### Effects for event review', '',
-  'Check these IDs against playback traces. This list excludes direct literal references in valley.js and soundscape.js, dispatch effects and the eight mapped step variants. Dynamic calls may also use entries here. Use manifest.tsv for duration, loop flags and intended action. Keep alternative music separate.', '');
-const code = valley + read('soundscape.js') + read('dispatch.js');
-for (const id of effects) if (!code.includes("'" + id + "'") && !/^step_(asphalt|gravel)_[1-4]$/.test(id)) output.push('- `' + id + '`');
-writeFileSync('plan/Second-Bell-Field-Inventory.md', output.join('\n') + '\n');
+  'Check these IDs against playback traces. This list excludes literal references, district beds, dispatch effects, mapped steps, weapon attacks and reloads, fragments and boss phase variants. Dynamic calls may also use entries here. Use manifest.tsv for duration, loop flags and intended action. Keep alternative music separate.', '');
+const code = valley + read('soundscape.js') + read('dispatch.js') + read('campaign-prompts.js') + read('voice-p06.js');
+const dynamicEffect = /^(?:step_(?:asphalt|gravel)_[1-4]|gear_\w+_(?:attack|reload)|r0[1-9]|b(?:0[3-9]|10)_[1-3])$/;
+for (const id of effects) if (!code.includes("'" + id + "'") && !dynamicEffect.test(id)) output.push('- `' + id + '`');
+// Carry forward human verification only for unchanged items in the same section.
+const inventory = 'plan/Second-Bell-Field-Inventory.md';
+function checkedItems(rows, previous) {
+  let section = '';
+  const checked = new Set();
+  for (const [index, line] of rows.entries()) {
+    if (line.startsWith('##')) section = line;
+    const key = section + '\n' + line.slice(6);
+    if (line.startsWith('- [x] ')) checked.add(key);
+    if (line.startsWith('- [ ] ') && previous?.has(key)) rows[index] = '- [x] ' + line.slice(6);
+  }
+  return checked;
+}
+if (existsSync(inventory)) checkedItems(output, checkedItems(read(inventory).split('\n')));
+writeFileSync(inventory, output.join('\n') + '\n');
 console.log({ beats:index, jobs:jobs.length, mapped:mapped.size, review:other.length });

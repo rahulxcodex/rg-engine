@@ -25,7 +25,7 @@
     "mission": 29,
     "anchor": "G4",
     "fragment": "R08",
-    "line": "Lev · “Wire’s singing through my wrist. Can’t make out a word.”",
+    "line": "Lev · “Wire’s singing through my wrist. Can’t make out a word.”\nMin · They haven’t invited you in yet.",
     "altLine": "Lev · “I felt the wire move. Their words are still theirs.”",
     "end": true
   },
@@ -43,8 +43,8 @@
     "beat": "M29C",
     "mission": 29,
     "anchor": "G3",
-    "line": "Saye, recording · “Seventeen. You have my word.” / Neighbor · “I have that in writing.”",
-    "altLine": "Family member · “Line’s cut, but the carbon still reads seventeen.”",
+    "line": "Family member · Play the part where he says the seat.\nSaye, recording · “Seventeen. You have my word.” / Neighbor · “I have that in writing.”",
+    "altLine": "Carbon order · Seat seventeen",
     "end": true
   },
   {
@@ -57,8 +57,8 @@
     "mission": 29,
     "anchor": "G3",
     "decision": "TAG",
-    "line": "Lev · “It’s yours. Show us in tomorrow.” / Lena · “Bring mine too.”",
-    "altLine": "Lev · “Let me put them side by side in the hearing.” / Vera · “I’m coming with you.”",
+    "line": "Family member · We’ve had a call and a promise. I’d like one thing I can hold.\nLev · “It’s yours. Show us in tomorrow.” / Lena · “Bring mine too.”",
+    "altLine": "Family member · We’ve had a call and a promise. I’d like one thing I can hold.\nLev · “Let me put them side by side in the hearing.” / Vera · “I’m coming with you.”",
     "end": true
   },
   {
@@ -97,8 +97,8 @@
     "beat": "M30C",
     "mission": 30,
     "anchor": "F3",
-    "line": "Lev · “So you gave two families the same ticket.” / Pavel · “Two women. Two rows.”",
-    "altLine": "Min · “Alarm’s silent and the street hatch is still open.”",
+    "line": "Saye · The last time I held a bus for one late family the driver left without us. I wouldn’t risk the coach.\nLev · So you gave two families the same ticket.",
+    "altLine": "Saye · The last time I held a bus for one late family the driver left without us. I wouldn’t risk the coach.\nLev · So you gave two families the same ticket.",
     "end": true
   },
   {
@@ -111,8 +111,8 @@
     "mission": 30,
     "anchor": "F3",
     "decision": "CHAIR",
-    "line": "Lev · “Keep the seal on this table. Pavel watches every stamp.”",
-    "altLine": "Lev · “Three initials before that door opens.” / Pavel · “Pass the pad.”",
+    "line": "Pavel · Lamp’s lit. Decide who takes the seal outside this room.\nLev · “Keep the seal on this table. Pavel watches every stamp.”\nSaye · I can work with that.",
+    "altLine": "Pavel · Lamp’s lit. Decide who takes the seal outside this room.\nLev · “Three initials before that door opens.” / Pavel · “Pass the pad.”\nSaye · Put my objection on the record.",
     "end": true
   },
   {
@@ -141,7 +141,7 @@
     "mission": 31,
     "anchor": "J4",
     "line": "Nara · “Shop lane’s narrow. Buses have windows. Pick what you want watching you.”",
-    "altLine": "Nara · “Keep low under the bus glass. Move when the gap holds.”",
+    "altLine": "Nara · “Shop lane’s narrow. Buses have windows. Pick what you want watching you.”",
     "end": true
   },
   {
@@ -154,7 +154,7 @@
     "mission": 31,
     "anchor": "J4",
     "line": "Lev · “Wait for my sleeve. Now. Leave the noisy cart in the crossing.”",
-    "altLine": "Lev · “Fall back to the green flag. I’ll keep the cart moving.”",
+    "altLine": "Lev · “Wait for my sleeve. Now. Leave the noisy cart in the crossing.”",
     "end": true
   },
   {
@@ -165,7 +165,7 @@
     "beat": "M31D",
     "mission": 31,
     "anchor": "K3",
-    "line": "Bo · “Bed forty-eight.” / Lev · “Leave space for twenty-four more names.”",
+    "line": "Bo · “Bed forty-eight.” / Lev · “Leave space for twenty-four more names.”\nBo · I’ll get a second board.",
     "end": true
   },
   {
@@ -201,7 +201,7 @@
     "anchor": "K1",
     "boss": "B07",
     "line": "Bo · “Cable’s lifting. Pick a side!” / Lev · “I’ll cross through the post when it sags.”",
-    "altLine": "Bo · “Uncouple the test wagon. Keep the passenger coach intact!”",
+    "altLine": "Bo · “Cable’s lifting. Pick a side!” / Lev · “I’ll cross through the post when it sags.”",
     "end": true
   },
   {

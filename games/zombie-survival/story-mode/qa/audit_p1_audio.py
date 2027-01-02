@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """FFmpeg loudness & true-peak audit + full 1,461-take reconciliation for P1 Audio Finishing.
 Measures integrated LUFS and true peak (dBTP) for dialogue takes & M22 pair using ffmpeg ebur128/loudnorm,
-reconciles all 838 voices (511 static-matched + 327 review), 616 effects, and 7 alternative music tracks,
+reconciles all 838 voices (route, event and held takes), 616 effects, and 7 alternative music tracks,
 and writes data/p1_audio_reconciliation.json.
 """
 import csv
@@ -49,41 +49,23 @@ def measure_ffmpeg(ogg_path: Path) -> tuple[float, float, float]:
     return lufs, tp, dur
 
 
-def extract_static_matched_ids() -> set[str]:
-    inv_path = story_dir / "plan/Second-Bell-Field-Inventory.md"
-    text = inv_path.read_text(encoding="utf-8")
-    # Pull the review list from "## Dialogue reconciliation" -> "### Check remaining recordings"
+def held_voices() -> dict[str, str]:
+    text = (story_dir / "plan/Second-Bell-Field-Inventory.md").read_text(encoding="utf-8")
     marker = "### Check remaining recordings by script and speaker"
-    effects_marker = "### Effects for event review"
     if marker not in text:
-        return set()
-    section = text.split(marker, 1)[1]
-    if effects_marker in section:
-        section = section.split(effects_marker, 1)[0]
-    review_ids = set(re.findall(r"^- `([a-z0-9_]+)`", section, flags=re.M))
-    return review_ids
+        raise ValueError("Run node qa/campaign-coverage.mjs before the audio audit")
+    section = text.split(marker, 1)[1].split("### Effects for event review", 1)[0]
+    held = dict(re.findall(r"^- `(vo_\w+)` .* — (.+)$", section, flags=re.M))
+    if len(held) != section.count("- `vo_"):
+        raise ValueError("Every held voice must have an inventory reason")
+    return held
 
 
-def classify_voice(row: dict, review_ids: set[str]) -> tuple[str, str]:
+def classify_voice(row: dict, held: dict[str, str]) -> tuple[str, str]:
     vid = row["id"]
-    use = row.get("use", "")
-    if vid not in review_ids:
-        return "used", "Matched statically in field route/dispatch/M40B triggers"
-    if vid.startswith("vo_common_") or vid.startswith("vo_follower_") or vid.startswith("vo_contact_"):
-        return "variant", "Event-driven follower/contact/common radial response (bound via audio event router)"
-    if vid.startswith("vo_m40_late_") or vid.startswith("vo_late_"):
-        return "variant", "Conditional late turn-in signature read aloud by Bo in M40 / contact delivery"
-    if vid.startswith("vo_property_"):
-        return "variant", "Conditional theft/restitution/property reaction bound to refuge perk events"
-    if vid == "vo_i2_dispatcher":
-        return "variant", "District I easter egg payoff (stand 5 s on quiet pad after M08)"
-    if vid.startswith("vo_m40c_") or vid.startswith("vo_m40d_"):
-        return "used", "Conditional M40 departure errand / shared 60-second clinic timeline cue"
-    if vid.startswith("vo_m37d_") or vid.startswith("vo_m38_") or vid.startswith("vo_m39c_"):
-        return "used", "Dynamic certificate board / muster / B08 Choir phase cue"
-    if vid.startswith("vo_training_"):
-        return "variant", "Even-mission bench training cue (M02-M24)"
-    return "variant", f"Dynamic script/branch performance ({use or 'campaign event'})"
+    if vid in held:
+        return "intentionally_held", held[vid]
+    return "used", "Matched route or conditional dialogue fixture"
 
 
 def classify_effect(row: dict, valley_js: str, soundscape_js: str, dispatch_js: str) -> tuple[str, str]:
@@ -93,25 +75,27 @@ def classify_effect(row: dict, valley_js: str, soundscape_js: str, dispatch_js: 
     code = valley_js + soundscape_js + dispatch_js
     if f"'{eid}'" in code or re.match(r"^step_(asphalt|gravel)_[1-4]$", eid):
         return "used", "Referenced directly in runtime soundscape/dispatch/valley playback"
+    if re.match(r"^gear_\w+_(attack|reload)$", eid):
+        return "used", "Field weapon ID and attack/reload transition"
     if eid.startswith("inf_"):
-        return "variant", "Archetype vocalization palette routed by infected-p05 event & state"
+        return "variant", "Infected vocalization variant, live archetype trigger unverified"
     if re.match(r"^b\d\d_\d$", eid):
-        return "variant", "Boss phase/tell audio cue routed by boss-encounters director (B01-B10)"
+        return "variant", "Boss phase window, subject to active encounter and mute state"
     if eid.startswith("gear_"):
-        return "variant", "Weapon foley event routed by weapon profile & reload/cycle/room/valley state"
+        return "variant", "Weapon variant outside the attack and reload bindings"
     if eid.startswith("step_"):
-        return "variant", "Material surface footstep variant routed by terrain surface class"
+        return "variant", "Surface variant outside the asphalt and gravel bindings"
     if eid.startswith(("van_", "pickup_")):
-        return "variant", "Vehicle engine state cue routed by fleet RPM/coast/idle state"
+        return "variant", "Vehicle engine variant, live RPM trigger unverified"
     if eid.startswith("amb_"):
         return "used", "District looping ambience bed routed by campaign-prompts districtBed()"
     if eid.startswith("ui_"):
-        return "used", "UI interaction feedback cue routed on ui bus"
+        return "variant", "UI feedback variant, live trigger unverified"
     if eid.startswith("s11_cup_"):
         return "variant", "S11 six bell cups interaction sequence"
     if eid in ("r02", "r03", "r04", "r05", "r06", "r07", "r08", "r09"):
         return "used", "Fragment resonance cue triggered by R02-R09 discovery"
-    return "variant", f"Event-driven foley/world cue ({row.get('use', 'field interaction')})"
+    return "variant", f"Unverified field effect ({row.get('use', 'field interaction')})"
 
 
 def classify_unmatched_labels() -> list[dict]:
@@ -144,7 +128,7 @@ def main():
     with manifest_path.open(newline="", encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh, delimiter="\t"))
 
-    review_ids = extract_static_matched_ids()
+    held = held_voices()
     valley_js = (story_dir / "valley.js").read_text(encoding="utf-8")
     soundscape_js = (story_dir / "soundscape.js").read_text(encoding="utf-8")
     dispatch_js = (story_dir / "dispatch.js").read_text(encoding="utf-8")
@@ -157,7 +141,7 @@ def main():
     for row in rows:
         tid = row["id"]
         if tid.startswith("vo_"):
-            status, reason = classify_voice(row, review_ids)
+            status, reason = classify_voice(row, held)
             counts[status] += 1
             voices_out.append({
                 "id": tid,
@@ -193,20 +177,19 @@ def main():
         if v["peak_dbfs_manifest"] is None or v["peak_dbfs_manifest"] > -1.0
     ]
 
-    # Sample 24 diverse voices (one per speaker + key story moments) with live FFmpeg ebur128/loudnorm
+    # Measure a representative take for every speaker, plus the two M22 reels.
     seen_speakers = set()
     sample_ids = []
     for row in rows:
         if row["id"].startswith("vo_") and row["speaker"] not in seen_speakers:
             seen_speakers.add(row["speaker"])
             sample_ids.append(row["id"])
-        if len(sample_ids) >= 24:
-            break
 
     def check_one(vid: str) -> dict:
         lufs, tp, dur = measure_ffmpeg(staging_dir / f"{vid}.ogg")
         return {
             "id": vid,
+            "speaker": next(row["speaker"] for row in rows if row["id"] == vid),
             "lufs_ffmpeg": lufs,
             "true_peak_dbtp": tp,
             "duration_s": round(dur, 3),
