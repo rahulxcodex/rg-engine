@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { bindInfectedPerformance, applyInfectedPerformance } from './performance-infected.js';
 
 // Verlet particles in model-local metres, with a unilateral floor constraint.
 export function collapse(points, velocity) {
@@ -38,7 +39,7 @@ export function collapse(points, velocity) {
     },
   };
 }
-export function dress(model, index) {
+export function dress(model, index, kindOverride = null) {
   model.traverse((o) => {
     if (o.name.endsWith('_Rig')) {
       o.position.x = 0;
@@ -63,6 +64,7 @@ export function dress(model, index) {
       };
     }
   });
+  return bindInfectedPerformance(model, kindOverride, index);
 }
 export function animate(c, w, dt) {
   const moved = Math.hypot(w.x - (c.x ?? w.x), w.z - (c.z ?? w.z));
@@ -78,6 +80,7 @@ export function animate(c, w, dt) {
     const phase = c.action.time / c.action.getClip().duration;
     const bone = c.m.getObjectByName(phase < 0.5 ? 'foot_l' : 'foot_r');
     if (bone) {
+      c.m.updateMatrixWorld(true);
       const rest = bone.position.clone();
       if (c.plant?.bone !== bone || moved > 0.3)
         c.plant = { bone, anchor: bone.getWorldPosition(new T.Vector3()) };
@@ -116,8 +119,10 @@ export function animate(c, w, dt) {
       spine.rotateZ(c.lean+(w.leg ? .18 : .055)*Math.sin(phase));
       spine.rotateX(.065+.035*Math.cos(phase*2));
     }
+    applyInfectedPerformance(c, w, dt);
     return;
   }
+  applyInfectedPerformance(c, w, dt);
   const pelvis = c.m.getObjectByName('pelvis'),
     head = c.m.getObjectByName('head');
   if (!pelvis || !head) return;
