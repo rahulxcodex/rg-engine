@@ -126,7 +126,16 @@ export function createAdaptiveScore(bpm = 96, beatsPerBar = 4) {
 
 /** Main browser soundscape API (backward compatible with play/toggle). */
 export function soundscape(options = {}) {
-  const voice = voicePlayer();
+  const voice = voicePlayer(undefined, (url, bus) => {
+    const sample = new globalThis.Audio(url);
+    // Keep plain media playback for suspended contexts and local file origins.
+    if (globalThis.location?.protocol !== 'file:' && ensureGraph()?.state === 'running') {
+      ctx.createMediaElementSource(sample).connect(buses[bus]);
+    } else {
+      sample.volume = Math.min(1, dbToGain(effectiveBusDb(bus, false, mix)));
+    }
+    return sample;
+  });
   const sounds = new Map();
   const mix = { ...DEFAULT_MIX, ...(options.mix ?? {}) };
   let muted = false;
