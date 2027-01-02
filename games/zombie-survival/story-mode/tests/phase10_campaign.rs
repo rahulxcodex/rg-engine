@@ -272,3 +272,33 @@ fn phase10_dialogue_script_is_sanitized_for_subtitles() {
     let runner = MissionRunner::new(m39, script, CampaignFlags::default());
     assert_eq!(runner.mission.id.code(), "M39");
 }
+
+#[test]
+fn phase10_independent_cable_loads_and_choir_waypoints() {
+    let mut p10 = Phase10State::default();
+    let mut flags = CampaignFlags::default();
+    flags.certificates.insert(Certificate::Line);
+    flags.certificates.insert(Certificate::Brake);
+    flags.certificates.insert(Certificate::Witness);
+    p10.select_departure(DepartureBranch::SecondBell, &flags)
+        .unwrap();
+
+    // Must dock in strict sequence 1 -> 2 -> 3.
+    assert!(p10.dock_cable_load(2).is_err());
+    assert_eq!(p10.dock_cable_load(1).unwrap(), 1);
+    assert!(p10.clinic_power_off);
+    assert!(!p10.return_handle_hesitation);
+    assert!(!p10.arrival_bell_rung);
+
+    assert_eq!(p10.dock_cable_load(2).unwrap(), 2);
+    assert!(p10.return_handle_hesitation);
+    assert!(!p10.arrival_bell_rung);
+
+    assert_eq!(p10.dock_cable_load(3).unwrap(), 3);
+    assert!(p10.arrival_bell_rung);
+    assert!(p10.dock_cable_load(3).is_err());
+
+    let wps = phase10::choir_gantry_waypoints();
+    let ids: Vec<&str> = wps.iter().map(|w| w.id.as_str()).collect();
+    assert_eq!(ids, vec!["D4", "D2", "D1"]);
+}

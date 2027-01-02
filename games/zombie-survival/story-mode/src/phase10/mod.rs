@@ -476,10 +476,52 @@ pub struct Phase10State {
     pub manifest: Option<DepartureManifest>,
     /// Number of cable loads docked (`0..=3`, only for `SecondBell`).
     pub cable_loads_docked: u8,
+    /// True once cable load 1 docked and cut clinic power (`SecondBell`).
+    #[serde(default)]
+    pub clinic_power_off: bool,
+    /// True once load 2 return-handle hesitation occurred (`SecondBell`).
+    #[serde(default)]
+    pub return_handle_hesitation: bool,
+    /// True once load 3 carried Ana last and rang the separate arrival bell (`SecondBell`).
+    #[serde(default)]
+    pub arrival_bell_rung: bool,
     /// True once the selected departure's personal errand completed (`M40C`).
     pub personal_errand_done: bool,
     /// Separate ending album saved on completion of `M40D` (never overwrites `M38` return).
     pub ending_album: Option<EndingAlbum>,
+}
+
+/// Authored world-space gantry waypoints for `B08` The Choir (`D4` → `D2` → `D1`).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct ChoirWaypoint {
+    pub id: String,
+    pub label: String,
+    pub x: f64,
+    pub z: f64,
+}
+
+/// Returns the canonical `D4` → `D2` → `D1` gantry sequence for `B08` The Choir.
+pub fn choir_gantry_waypoints() -> Vec<ChoirWaypoint> {
+    vec![
+        ChoirWaypoint {
+            id: "D4".into(),
+            label: "Gantry 1 · Relay mouth (D4)".into(),
+            x: 6644.0,
+            z: 4662.0,
+        },
+        ChoirWaypoint {
+            id: "D2".into(),
+            label: "Gantry 2 · Gate bridge (D2)".into(),
+            x: 7152.0,
+            z: 5662.0,
+        },
+        ChoirWaypoint {
+            id: "D1".into(),
+            label: "Gantry 3 · Bell platform (D1)".into(),
+            x: 6352.0,
+            z: 5328.0,
+        },
+    ]
 }
 
 fn check_side(flags: &CampaignFlags, id: u8, a: &str, b: &str, fallback: &str) -> String {
@@ -494,6 +536,35 @@ fn check_side(flags: &CampaignFlags, id: u8, a: &str, b: &str, fallback: &str) -
 }
 
 impl Phase10State {
+    /// Docks one of the three `SecondBell` cable loads (`1`, `2`, or `3`) independently.
+    ///
+    /// - Load 1 (`W01-W08`): triggers clinic blackout (`clinic_power_off = true`).
+    /// - Load 2 (`W09-W16`): records return-handle hesitation (`return_handle_hesitation = true`).
+    /// - Load 3 (`W17-W24`): carries Ana last and rings the separate arrival bell (`arrival_bell_rung = true`).
+    pub fn dock_cable_load(&mut self, load_id: u8) -> Result<u8, String> {
+        if self.committed_departure != Some(DepartureBranch::SecondBell) {
+            return Err("Cable loads apply only to Second Bell".into());
+        }
+        if !matches!(load_id, 1..=3) {
+            return Err("Invalid cable load id".into());
+        }
+        if load_id != self.cable_loads_docked + 1 {
+            return Err(format!(
+                "Expected load {} next, got {}",
+                self.cable_loads_docked + 1,
+                load_id
+            ));
+        }
+        self.cable_loads_docked = load_id;
+        match load_id {
+            1 => self.clinic_power_off = true,
+            2 => self.return_handle_hesitation = true,
+            3 => self.arrival_bell_rung = true,
+            _ => {}
+        }
+        Ok(self.cable_loads_docked)
+    }
+
     /// Creates a practice copy of `B08` The Choir that yields zero campaign supplies.
     pub fn new_b08_practice() -> Option<BossContractState> {
         let b08 = BossId::new(8)?;
@@ -691,7 +762,10 @@ impl Phase10State {
             "personal_errand" => {
                 let branch = self.committed_departure.unwrap_or(DepartureBranch::TheList);
                 if branch == DepartureBranch::SecondBell {
-                    self.cable_loads_docked = 3;
+                    while self.cable_loads_docked < 3 {
+                        let next = self.cable_loads_docked + 1;
+                        let _ = self.dock_cable_load(next);
+                    }
                 }
                 self.personal_errand_done = true;
                 self.inventory.push("Last errand completed".into());
