@@ -448,6 +448,53 @@ impl Clinic {
     pub fn phase10_choir_waypoints(&self) -> String {
         serde_json::to_string(&crate::phase10::choir_gantry_waypoints()).unwrap_or_default()
     }
+    pub fn phase10_board_state(&self) -> String {
+        let board = self
+            .1
+            .phase10
+            .as_ref()
+            .map(|p| &p.departure_board)
+            .cloned()
+            .unwrap_or_default();
+        serde_json::to_string(&board).unwrap_or_default()
+    }
+    pub fn phase10_errand_step(&mut self, step_id: &str) -> Result<String, JsValue> {
+        let state = self.1.phase10.get_or_insert_with(Default::default);
+        state
+            .complete_errand_step(step_id)
+            .map(|count| {
+                serde_json::json!({
+                    "completed_count": count,
+                    "all_done": state.all_errand_steps_done(),
+                })
+                .to_string()
+            })
+            .map_err(|e| JsValue::from_str(&e))
+    }
+    pub fn phase10_closing_step(&mut self, delta_ticks: u32, tap_action: &str) -> Result<String, JsValue> {
+        let flags = self.1.flags.clone();
+        let state = self.1.phase10.get_or_insert_with(Default::default);
+        let timeline = state.start_closing_timeline(&flags);
+        if delta_ticks > 0 {
+            timeline.advance(delta_ticks);
+        }
+        if !tap_action.is_empty() {
+            timeline
+                .apply_tap_action(tap_action)
+                .map_err(|e| JsValue::from_str(&e))?;
+        }
+        Ok(serde_json::to_string(timeline).unwrap_or_default())
+    }
+    pub fn phase10_ending_albums(&self) -> String {
+        let albums = self
+            .1
+            .phase10
+            .as_ref()
+            .map(|p| &p.ending_albums)
+            .cloned()
+            .unwrap_or_default();
+        serde_json::to_string(&albums).unwrap_or_else(|_| "{}".into())
+    }
     pub fn boss_encounter_checkpoint(
         &mut self,
         code: &str,
@@ -833,6 +880,16 @@ impl Clinic {
                     .take_while(|&m| room.progress().missions_contains(m))
                     .count();
                 let expected = if done == 12 { 48 } else { done * 4 + beat };
+                let done_all = (1..=24)
+                    .take_while(|&m| room.progress().missions_contains(m))
+                    .count();
+                if done >= 8 && campaign.flags.storm == crate::registry::StormStage::Dry {
+                    campaign.flags.storm = crate::registry::StormStage::Rising;
+                }
+                if done_all >= 24 {
+                    campaign.flags.storm = crate::registry::StormStage::SpillWarning;
+                    room.valley.water_weather.trigger_m24_spill_warning();
+                }
                 let opening = &mut room.valley.travel.opening;
                 let route = systems::opening::route();
                 // Legacy journals stopped recording field stops at the M02 handoff.
@@ -889,16 +946,6 @@ impl Clinic {
                     .phase10
                     .as_ref()
                     .is_some_and(|p10| p10.step > crate::phase10::stops().len());
-                let done_all = (1..=24)
-                    .take_while(|&m| room.progress().missions_contains(m))
-                    .count();
-                if done >= 8 && campaign.flags.storm == crate::registry::StormStage::Dry {
-                    campaign.flags.storm = crate::registry::StormStage::Rising;
-                }
-                if done_all >= 24 {
-                    campaign.flags.storm = crate::registry::StormStage::SpillWarning;
-                    room.valley.water_weather.trigger_m24_spill_warning();
-                }
                 for (i, job) in systems::opening::jobs().iter().enumerate() {
                     if let Some(side) = crate::registry::SideStoryId::new((i + 1) as u8)
                         && campaign.flags.side_outcome(side).is_resolved()

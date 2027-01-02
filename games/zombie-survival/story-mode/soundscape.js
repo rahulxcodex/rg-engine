@@ -1,15 +1,15 @@
 import { effects } from './recordings.js';
-import { recordingUrl } from './voice-p06.js';
+import { recordingUrl, voicePlayer } from './voice-p06.js';
 
 export function soundUrl(name) {
   const step = /^(asphalt|gravel)-(\d)$/.exec(name);
   const id = step ? 'step_' + step[1] + '_' + (Number(step[2]) + 1) : name;
   return effects.has(id) ? recordingUrl(id) : './pkg/' + name + '.wav';
 }
-import { voicePlayer } from './voice-p06.js';
-// Phase 08 — Audio and immersion soundscape (items 104–113).
-// Playback strictly follows simulation events. Browser audio policy or muting
-// can never delay a tick or alter gameplay state hashes.
+
+// Phase 08 + P1 — Audio and immersion soundscape (items 104–113 + P1 channel/trace finishing).
+// Playback strictly follows simulation events. Browser audio policy, device errors, or muting
+// can never delay a tick, suppress subtitles, or alter gameplay state hashes.
 
 export const AUDIO_BUSES = Object.freeze(['speech', 'action', 'ambience', 'score', 'ui']);
 
@@ -24,6 +24,18 @@ export const DEFAULT_MIX = Object.freeze({
   duckDb: -6.5,
   reducedDynamicRange: false,
 });
+
+// Distinct delivery channel filter chains while keeping dry source masters untouched.
+export const CHANNEL_PROFILES = Object.freeze({
+  dry: Object.freeze({ id: 'dry', highpassHz: 20, lowpassHz: 20000, presenceDb: 0, drive: 0 }),
+  telephone: Object.freeze({ id: 'telephone', highpassHz: 320, lowpassHz: 3400, presenceDb: 3.5, drive: 0.14 }),
+  radio: Object.freeze({ id: 'radio', highpassHz: 240, lowpassHz: 4200, presenceDb: 2.5, drive: 0.22 }),
+  pa: Object.freeze({ id: 'pa', highpassHz: 420, lowpassHz: 3100, presenceDb: 5.0, drive: 0.30 }),
+});
+
+export function getChannelProfile(channel = 'dry') {
+  return CHANNEL_PROFILES[channel] ?? CHANNEL_PROFILES.dry;
+}
 
 export const REVERB_ZONES = Object.freeze({
   exterior: Object.freeze({ id: 'exterior_valley', rt60S: 0.35, wetSend: 0.14 }),
@@ -85,8 +97,9 @@ export function blendReverbZone(a, b, blend = 0) {
   };
 }
 
-/** Effective bus gain in dB after dialogue ducking, reduced-range preset, and limiter ceiling. */
-export function effectiveBusDb(bus, speechActive = false, mix = DEFAULT_MIX) {
+/** Effective bus gain in dB after dialogue ducking, reduced-range preset, Choir silence, and limiter ceiling. */
+export function effectiveBusDb(bus, speechActive = false, mix = DEFAULT_MIX, choirSilence = false) {
+  if (choirSilence && (bus === 'score' || bus === 'ambience')) return -96;
   const baseMap = {
     speech: mix.speechGainDb,
     action: mix.actionGainDb,
@@ -124,21 +137,51 @@ export function createAdaptiveScore(bpm = 96, beatsPerBar = 4) {
   };
 }
 
+/** Attaches Telephone / Radio / PA processing nodes before destination bus while keeping source dry. */
+function buildChannelChain(ctx, channel, destBus) {
+  const profile = getChannelProfile(channel);
+  if (profile.id === 'dry' || typeof ctx.createBiquadFilter !== 'function') return destBus;
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = profile.highpassHz;
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = profile.lowpassHz;
+  const peak = ctx.createBiquadFilter();
+  peak.type = 'peaking';
+  peak.frequency.value = 1600;
+  peak.Q.value = 1.4;
+  peak.gain.value = profile.presenceDb;
+  hp.connect(lp);
+  lp.connect(peak);
+  peak.connect(destBus);
+  return hp;
+}
+
 /** Main browser soundscape API (backward compatible with play/toggle). */
 export function soundscape(options = {}) {
-  const voice = voicePlayer(undefined, (url, bus) => {
+  const traceLog = [];
+  const maxTraceEntries = options.maxTraceEntries ?? 512;
+  function recordTrace(entry) {
+    if (traceLog.length >= maxTraceEntries) traceLog.shift();
+    traceLog.push(entry);
+  }
+
+  const voice = voicePlayer(undefined, (url, bus, channel = 'dry') => {
     const sample = new globalThis.Audio(url);
     // Keep plain media playback for suspended contexts and local file origins.
     if (globalThis.location?.protocol !== 'file:' && ensureGraph()?.state === 'running') {
-      ctx.createMediaElementSource(sample).connect(buses[bus]);
+      const target = buildChannelChain(ctx, channel, buses[bus]);
+      ctx.createMediaElementSource(sample).connect(target);
     } else {
-      sample.volume = Math.min(1, dbToGain(effectiveBusDb(bus, false, mix)));
+      sample.volume = Math.min(1, dbToGain(effectiveBusDb(bus, false, mix, choirSilence)));
     }
     return sample;
   });
   const sounds = new Map();
   const mix = { ...DEFAULT_MIX, ...(options.mix ?? {}) };
   let muted = false;
+  let choirSilence = false;
   let ambience = null;
   let speechActive = false;
   let reverbZone = REVERB_ZONES.exterior;
@@ -165,7 +208,7 @@ export function soundscape(options = {}) {
       buses = {};
       for (const name of AUDIO_BUSES) {
         const g = ctx.createGain();
-        g.gain.value = dbToGain(effectiveBusDb(name, speechActive, mix));
+        g.gain.value = dbToGain(effectiveBusDb(name, speechActive, mix, choirSilence));
         g.connect(limiter);
         buses[name] = g;
       }
@@ -179,45 +222,90 @@ export function soundscape(options = {}) {
     if (!buses || !ctx) return;
     const now = ctx.currentTime;
     for (const name of AUDIO_BUSES) {
-      const target = muted ? 0 : dbToGain(effectiveBusDb(name, speechActive, mix));
+      const target = muted ? 0 : dbToGain(effectiveBusDb(name, speechActive, mix, choirSilence));
       buses[name].gain.setTargetAtTime(target, now, 0.04);
     }
   }
 
-  function play(name, volume = 0.45, bus = 'action') {
-    if (muted || typeof globalThis.Audio !== 'function') return;
-    if (!sounds.has(name)) sounds.set(name, new globalThis.Audio(soundUrl(name)));
-    const sample = sounds.get(name);
-    const busGain = dbToGain(effectiveBusDb(bus, speechActive, mix));
-    sample.volume = Math.max(0, Math.min(1, volume * busGain));
-    sample.currentTime = 0;
-    sample.play().catch(() => {});
+  function play(name, volume = 0.45, bus = 'action', meta = {}) {
+    if (choirSilence && (bus === 'score' || bus === 'ambience')) {
+      recordTrace({ cueId: name, take: null, speaker: null, event: meta.event ?? 'play', branch: meta.branch ?? null, cursor: meta.cursor ?? 0, stopReason: 'choir_silence', channel: meta.channel ?? 'dry', bus });
+      return;
+    }
+    if (muted || typeof globalThis.Audio !== 'function') {
+      recordTrace({ cueId: name, take: null, speaker: null, event: meta.event ?? 'play', branch: meta.branch ?? null, cursor: meta.cursor ?? 0, stopReason: muted ? 'muted' : 'no_audio_device', channel: meta.channel ?? 'dry', bus });
+      return;
+    }
+    try {
+      if (!sounds.has(name)) sounds.set(name, new globalThis.Audio(soundUrl(name)));
+      const sample = sounds.get(name);
+      const busGain = dbToGain(effectiveBusDb(bus, speechActive, mix, choirSilence));
+      sample.volume = Math.max(0, Math.min(1, volume * busGain));
+      sample.currentTime = 0;
+      sample.play().catch(() => {});
+      recordTrace({ cueId: name, take: soundUrl(name), speaker: null, event: meta.event ?? 'play', branch: meta.branch ?? null, cursor: meta.cursor ?? 0, stopReason: 'started', channel: meta.channel ?? 'dry', bus });
+    } catch {
+      // Subtitles and simulation remain independent of device errors.
+      recordTrace({ cueId: name, take: null, speaker: null, event: meta.event ?? 'play', branch: meta.branch ?? null, cursor: meta.cursor ?? 0, stopReason: 'device_error', channel: meta.channel ?? 'dry', bus });
+    }
   }
 
-  function stop(name) {
-    sounds.get(name)?.pause();
+  function stop(name, reason = 'stopped') {
+    const sample = sounds.get(name);
+    if (sample) sample.pause();
+    recordTrace({ cueId: name, take: null, speaker: null, event: 'stop', branch: null, cursor: 0, stopReason: reason, channel: 'dry', bus: 'action' });
   }
 
   return {
     play,
     stop,
     ambience(name) {
+      if (choirSilence) {
+        if (ambience) sounds.get(ambience)?.pause();
+        ambience = null;
+        recordTrace({ cueId: name, take: null, speaker: null, event: 'ambience', branch: null, cursor: 0, stopReason: 'choir_silence', channel: 'dry', bus: 'ambience' });
+        return;
+      }
       if (muted || typeof globalThis.Audio !== 'function' ||
           globalThis.navigator?.userActivation?.hasBeenActive === false) return;
       if (ambience === name) return;
-      if (ambience) sounds.get(ambience).pause();
+      if (ambience) sounds.get(ambience)?.pause();
       ambience = name;
       if (name) {
-        play(name, 0.55, 'ambience');
-        sounds.get(name).loop = true;
+        play(name, 0.55, 'ambience', { event: 'ambience_crossfade' });
+        const s = sounds.get(name);
+        if (s) s.loop = true;
       }
     },
     voice(cue) {
-      if (typeof globalThis.Audio !== 'function') return;
-      const speaking = voice(muted ? null : cue);
+      if (typeof globalThis.Audio !== 'function') {
+        if (cue) recordTrace({ cueId: cue.id ?? null, take: null, speaker: cue.speaker ?? null, event: 'voice', branch: cue.branch ?? null, cursor: cue.cursor ?? 0, stopReason: 'no_audio_device', channel: cue.channel ?? 'dry', bus: 'speech' });
+        return;
+      }
+      let speaking = false;
+      try {
+        speaking = voice(muted ? null : cue);
+      } catch {
+        speaking = false;
+      }
+      if (cue) {
+        recordTrace({
+          cueId: cue.id ?? null,
+          take: cue.text ?? null,
+          speaker: cue.speaker ?? null,
+          event: 'voice',
+          branch: cue.branch ?? null,
+          cursor: cue.cursor ?? 0,
+          stopReason: muted ? 'muted' : speaking ? 'playing' : 'ended_or_unmatched',
+          channel: cue.channel ?? 'dry',
+          bus: 'speech',
+        });
+      }
       if (speaking === speechActive) return;
       speechActive = speaking;
-      if (ambience) sounds.get(ambience).volume = Math.min(1, 0.55 * dbToGain(effectiveBusDb('ambience', speaking, mix)));
+      if (ambience && sounds.get(ambience)) {
+        sounds.get(ambience).volume = Math.min(1, 0.55 * dbToGain(effectiveBusDb('ambience', speaking, mix, choirSilence)));
+      }
       updateBusGains();
     },
     toggle() {
@@ -225,11 +313,30 @@ export function soundscape(options = {}) {
       ambience = null;
       if (muted) voice(null);
       if (muted) for (const sample of sounds.values()) sample.pause();
+      recordTrace({ cueId: 'toggle_mute', take: null, speaker: null, event: 'mute', branch: null, cursor: 0, stopReason: muted ? 'muted' : 'unmuted', channel: 'dry', bus: 'ui' });
       updateBusGains();
       return muted;
     },
     isMuted() {
       return muted;
+    },
+    setChoirSilence(enabled) {
+      choirSilence = Boolean(enabled);
+      if (choirSilence && ambience) {
+        sounds.get(ambience)?.pause();
+        ambience = null;
+      }
+      updateBusGains();
+      return choirSilence;
+    },
+    isChoirSilence() {
+      return choirSilence;
+    },
+    getAudioTrace() {
+      return [...traceLog];
+    },
+    clearAudioTrace() {
+      traceLog.length = 0;
     },
     setSpeechActive(active) {
       speechActive = Boolean(active);
