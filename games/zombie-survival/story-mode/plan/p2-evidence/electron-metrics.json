@@ -1,0 +1,56 @@
+{
+  "timestamp": "2027-01-02T05:17:12.479Z",
+  "electronVersion": "39.2.7",
+  "chromeVersion": "142.0.7444.235",
+  "stagedDir": "/tmp/second-bell-desktop-stage",
+  "servedCount": 95,
+  "missingAssetsCount": 0,
+  "missingAssets": [],
+  "consoleErrorsCount": 0,
+  "consoleErrors": [],
+  "pageErrorsCount": 0,
+  "pageErrors": [],
+  "titleCheck": {
+    "hasTitle": true,
+    "buttons": [
+      "Start Game",
+      "Restore journey",
+      "Quit"
+    ],
+    "hasGraphics": true
+  },
+  "gameCheck": {
+    "voiceStatus": 200,
+    "voiceBytes": 31459,
+    "effectStatus": 200,
+    "effectBytes": 155034,
+    "pauseOpen": true,
+    "hasA11yPanel": true,
+    "hasSave": true,
+    "hasLoad": true,
+    "hasLargeCap": true,
+    "hasReduced": true,
+    "hasMute": true,
+    "hasBindInteract": true,
+    "saveRoundtripOk": true,
+    "branches": [
+      {
+        "branch": "TheList",
+        "ok": true,
+        "total": 72
+      },
+      {
+        "branch": "TheSwap",
+        "ok": true,
+        "total": 72
+      },
+      {
+        "branch": "SecondBell",
+        "ok": true,
+        "total": 72
+      }
+    ],
+    "walkStatus": "I1 · West Road clinic · 16 m · 19 m ASL · 0°",
+    "hasCanvas": true
+  }
+}

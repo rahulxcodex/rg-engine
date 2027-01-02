@@ -1,0 +1,128 @@
+{
+  "timestamp": "2027-01-02T05:20:38.195Z",
+  "rendererInfo": {
+    "webgl": true,
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "vendor": "Google Inc. (Google)",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  },
+  "totalRequests": 707,
+  "notFoundCount": 0,
+  "notFound": [],
+  "failedRequestsCount": 0,
+  "failedRequests": [],
+  "consoleErrorsCount": 0,
+  "consoleErrors": [],
+  "pageErrorsCount": 0,
+  "pageErrors": [],
+  "a11yChecks": {
+    "baseCaptionPx": 15,
+    "largeCaptionPx": 20.25,
+    "reducedMotionClass": true,
+    "captionVisibleWhileMuted": true,
+    "muteMessage": "Muted",
+    "remappedMuteKey": "KeyK",
+    "oldKeyBlocked": true,
+    "newKeyTriggered": true
+  },
+  "movementChanged": false,
+  "departureMatrix": {
+    "results": [
+      {
+        "branch": "TheList",
+        "mode": "keyboard",
+        "people": 72,
+        "albumPersisted": true,
+        "m38Recovered": true
+      },
+      {
+        "branch": "TheList",
+        "mode": "mouse",
+        "people": 72,
+        "albumPersisted": true,
+        "m38Recovered": true
+      },
+      {
+        "branch": "TheList",
+        "mode": "remapped",
+        "people": 72,
+        "albumPersisted": true,
+        "m38Recovered": true
+      },
+      {
+        "branch": "TheSwap",
+        "mode": "keyboard",
+        "people": 72,
+        "albumPersisted": true,
+        "m38Recovered": true
+      },
+      {
+        "branch": "TheSwap",
+        "mode": "mouse",
+        "people": 72,
+        "albumPersisted": true,
+        "m38Recovered": true
+      },
+      {
+        "branch": "TheSwap",
+        "mode": "remapped",
+        "people": 72,
+        "albumPersisted": true,
+        "m38Recovered": true
+      },
+      {
+        "branch": "SecondBell",
+        "mode": "keyboard",
+        "people": 72,
+        "albumPersisted": true,
+        "m38Recovered": true
+      },
+      {
+        "branch": "SecondBell",
+        "mode": "mouse",
+        "people": 72,
+        "albumPersisted": true,
+        "m38Recovered": true
+      },
+      {
+        "branch": "SecondBell",
+        "mode": "remapped",
+        "people": 72,
+        "albumPersisted": true,
+        "m38Recovered": true
+      }
+    ],
+    "corruptFallbackRecovered": true
+  },
+  "frameMetrics": {
+    "samples": 179,
+    "p50Ms": 33.3,
+    "p95Ms": 50,
+    "p99Ms": 50.1,
+    "maxMs": 183.4,
+    "targetP95Ms": 16.7,
+    "meets60fpsTarget": false
+  },
+  "memStats": {
+    "apiAvailable": true,
+    "baselineMb": 133.61,
+    "loopReadingsMb": [
+      120.5,
+      120.52,
+      120.52
+    ],
+    "deltaMb": -13.09
+  },
+  "audioCheck": {
+    "voice": {
+      "id": "vo_m01_booth_0_12_lev_153_2",
+      "status": 200,
+      "bytes": 31459
+    },
+    "effect": {
+      "id": "booth_air",
+      "status": 200,
+      "bytes": 155034
+    }
+  }
+}

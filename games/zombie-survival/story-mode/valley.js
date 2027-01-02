@@ -1672,10 +1672,28 @@ export async function openWalk(canvas, data, report, host) {
     }
   }
 
+  const DEFAULT_KEYBINDS = { interact: 'KeyE', alternate: 'KeyQ', mute: 'KeyM', pause: 'KeyP', map: 'KeyN' };
+  const loadKeybinds = () => {
+    try {
+      const saved = JSON.parse(globalThis.localStorage?.getItem('second-bell-keybinds') || '{}');
+      return { ...DEFAULT_KEYBINDS, ...(saved && typeof saved === 'object' ? saved : {}) };
+    } catch { return { ...DEFAULT_KEYBINDS }; }
+  };
+  const remapCode = (code) => {
+    const binds = loadKeybinds();
+    for (const [action, bound] of Object.entries(binds)) {
+      if (bound === code) return DEFAULT_KEYBINDS[action] ?? code;
+    }
+    for (const [action, def] of Object.entries(DEFAULT_KEYBINDS)) {
+      if (def === code && binds[action] !== def) return '';
+    }
+    return code;
+  };
   canvas.onkeydown = (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     e.stopPropagation();
-    if (e.code === 'KeyL' && armed() && !e.repeat) {
+    const mappedCode = remapCode(e.code);
+    if (mappedCode === 'KeyL' && armed() && !e.repeat) {
       const options = campaignJobs();
       const current = options.findIndex(o => o.phase === 1 ? o.index === fight.job :
         o.phase === fight.jobPhase && o.index === fight.laterJob);
@@ -1686,7 +1704,7 @@ export async function openWalk(canvas, data, report, host) {
       dirty = true;
       return;
     }
-    if (e.code === 'KeyN' && !e.repeat && !dispatching()) {
+    if (mappedCode === 'KeyN' && !e.repeat && !dispatching()) {
       const map = el('walk-map');
       const overview = !map.dataset.overview;
       map.dataset.overview = overview ? 'yes' : '';
@@ -1697,7 +1715,7 @@ export async function openWalk(canvas, data, report, host) {
       dirty = true;
       return;
     }
-    if (campaign && e.code==='KeyG' && !e.repeat && !paused && !host.paused() && !dispatching() && fight.hp>0) {
+    if (campaign && mappedCode==='KeyG' && !e.repeat && !paused && !host.paused() && !dispatching() && fight.hp>0) {
       if (driving() && Math.abs(speed)>0.05) return;
       const cars=state.travel.parked;
       message.textContent=driving()?exitCar():board(cars.indexOf(nearest(cars)));
@@ -1705,16 +1723,16 @@ export async function openWalk(canvas, data, report, host) {
       restore();
       return;
     }
-    if (armed() && !e.repeat && ['KeyU','KeyI','KeyO'].includes(e.code)) {
-      const feedback=beginUse(e.code,local,renderTicks,fight,stamina,host.room());
+    if (armed() && !e.repeat && ['KeyU','KeyI','KeyO'].includes(mappedCode)) {
+      const feedback=beginUse(mappedCode,local,renderTicks,fight,stamina,host.room());
       if (feedback) message.textContent=feedback;
       return;
     }
-    if (local.useTick!=null && ['KeyX','KeyZ','Space'].includes(e.code)) return;
-    if (armed() && !e.repeat && ['KeyX','KeyZ'].includes(e.code)) {
-      if (e.code === 'KeyX' || !selected) selected = selectUtility(host.room(), selected?.ic_id);
+    if (local.useTick!=null && ['KeyX','KeyZ','Space'].includes(mappedCode)) return;
+    if (armed() && !e.repeat && ['KeyX','KeyZ'].includes(mappedCode)) {
+      if (mappedCode === 'KeyX' || !selected) selected = selectUtility(host.room(), selected?.ic_id);
       if (!selected) message.textContent = 'No throwable supplies';
-      else if (e.code === 'KeyZ') {
+      else if (mappedCode === 'KeyZ') {
         message.textContent = releaseItem(host.room(), fight, p, selected.ic_id, solid,
           surfaceAt(p.x,p.z,p) + posture.eyeHeightM + jump.yM - 0.15);
         if (!fight.projectile) selected = selectUtility(host.room());
@@ -1730,49 +1748,49 @@ export async function openWalk(canvas, data, report, host) {
       dirty = true;
       return;
     }
-    if (e.code==='KeyT' && !e.repeat) return actions.querySelector('[data-door]')?.click();
-    const cmd = {KeyV:1,KeyH:2,KeyB:3,KeyF:4,KeyR:5,KeyY:6}[e.code];
+    if (mappedCode==='KeyT' && !e.repeat) return actions.querySelector('[data-door]')?.click();
+    const cmd = {KeyV:1,KeyH:2,KeyB:3,KeyF:4,KeyR:5,KeyY:6}[mappedCode];
     if (cmd && campaign) {
       e.preventDefault();
       if (!e.repeat && armed()) command=cmd;
       return;
     }
     if (active() && !paused && !host.paused() && !e.repeat && fight.hp > 0 &&
-        /^Digit[1-4]$/.test(e.code) && issue(fight, orders[Number(e.code.slice(-1))-1], state.travel.opening.step)) {
+        /^Digit[1-4]$/.test(mappedCode) && issue(fight, orders[Number(mappedCode.slice(-1))-1], state.travel.opening.step)) {
       e.preventDefault();
       flush();
       return;
     }
-    if (campaign && !active() && !driving() && e.code==='Space' && armed() && !e.repeat) {
+    if (campaign && !active() && !driving() && mappedCode==='Space' && armed() && !e.repeat) {
       e.preventDefault();
       if (combat(fight,p,'Space',solid,true,posture.eyeHeightM+jump.yM)) local.shoveTick = fight.ticks;
       return;
     }
-    if (campaign && (!active() || driving()) && e.code === 'KeyM' && !e.repeat) {
+    if (campaign && (!active() || driving()) && mappedCode === 'KeyM' && !e.repeat) {
       message.textContent = audio.toggle() ? 'Muted' : 'Sound on';
       return;
     }
-    if (active() && !driving() && ['KeyE', 'KeyQ', 'Space', 'KeyP', 'KeyM'].includes(e.code)) {
+    if (active() && !driving() && ['KeyE', 'KeyQ', 'Space', 'KeyP', 'KeyM'].includes(mappedCode)) {
       e.preventDefault();
       if (e.repeat || host.paused()) return;
-      if (e.code === 'KeyM') {
+      if (mappedCode === 'KeyM') {
         message.textContent = audio.toggle() ? 'Muted' : 'Sound on';
         return;
       }
-      if (e.code === 'KeyP') {
+      if (mappedCode === 'KeyP') {
         paused = !paused;
         if (paused && document.pointerLockElement === canvas) document.exitPointerLock();
         stop();
         return;
       }
       if (paused) return;
-      if (e.code === 'KeyE' || e.code === 'KeyQ') {
+      if (mappedCode === 'KeyE' || mappedCode === 'KeyQ') {
         const choices = actions.querySelectorAll('button:not([data-door]):not([data-transfer])');
         const primary = choices[0] ?? actions.querySelector('[data-door]');
-        (e.code === 'KeyQ' ? choices[1] : primary)?.click();
+        (mappedCode === 'KeyQ' ? choices[1] : primary)?.click();
       } else if (!dispatching()) {
-        const feedback = combat(fight, p, e.code, solid, state.fragments.includes(1), posture.eyeHeightM + jump.yM);
-        if (e.code === 'Space' && feedback) local.shoveTick = fight.ticks;
+        const feedback = combat(fight, p, mappedCode, solid, state.fragments.includes(1), posture.eyeHeightM + jump.yM);
+        if (mappedCode === 'Space' && feedback) local.shoveTick = fight.ticks;
         message.textContent = feedback ?? '';
         if (fight.shot === 6) audio.play('shot');
         else if (fight.reload === 96) audio.play('reload');
@@ -1780,14 +1798,14 @@ export async function openWalk(canvas, data, report, host) {
       }
       return;
     }
-    if (campaign && !driving() && state.mission >= 13 && state.mission <= 40 && !paused && !host.paused() && ['KeyE', 'KeyQ'].includes(e.code)) {
+    if (campaign && !driving() && state.mission >= 13 && state.mission <= 40 && !paused && !host.paused() && ['KeyE', 'KeyQ'].includes(mappedCode)) {
       if (!e.repeat) {
         const choices = actions.querySelectorAll('button:not([data-door]):not([data-transfer]):not([data-travel])');
-        (e.code === 'KeyQ' ? choices[1] : choices[0] ?? actions.querySelector('[data-travel], [data-door]'))?.click();
+        (mappedCode === 'KeyQ' ? choices[1] : choices[0] ?? actions.querySelector('[data-travel], [data-door]'))?.click();
       }
       return;
     }
-    if (e.code === 'KeyE') {
+    if (mappedCode === 'KeyE') {
       const choices=actions.querySelectorAll('button:not([data-door]):not([data-transfer])');
       if (!e.repeat && choices.length===1) choices[0].click();
       else if (!e.repeat && !choices.length) actions.querySelector('[data-door]')?.click();
@@ -2237,6 +2255,7 @@ export async function openWalk(canvas, data, report, host) {
   return {
     restore,
     flush,
+    toggleMute: () => audio.toggle(),
     reposition(x, z) {
       if (!campaign) {
         Object.assign(p, { x, z, upstairs: false });

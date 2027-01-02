@@ -54,7 +54,17 @@ def render_species_card(glb_path: Path, output_png: Path, size: int = 256):
     light.rotation_euler = (0.7, 0.2, 0.4)
 
     scene = bpy.context.scene
-    scene.render.engine = 'BLENDER_EEVEE_NEXT'
+    import os
+    engines = {e.identifier for e in scene.render.bl_rna.properties['engine'].enum_items}
+    if os.environ.get('DISPLAY') and 'BLENDER_EEVEE_NEXT' in engines:
+        scene.render.engine = 'BLENDER_EEVEE_NEXT'
+    elif os.environ.get('DISPLAY') and 'BLENDER_EEVEE' in engines:
+        scene.render.engine = 'BLENDER_EEVEE'
+    else:
+        scene.render.engine = 'CYCLES'
+        scene.cycles.device = 'CPU'
+        scene.cycles.samples = 16
+        scene.cycles.use_denoising = False
     scene.render.film_transparent = True
     scene.render.resolution_x = size
     scene.render.resolution_y = size

@@ -375,9 +375,9 @@ export function stage(scene, world, art, clips, actors = [], stream) {
     box(annex, x, 1.65, 2.02, 1.17, 1.15, 0.08, iron);
     for (const sign of [-1, 1]) box(annex, x + sign * 0.275, 1.65, 2.08, 0.47, 1.01, 0.03, 0x54707a);
   }
-  const rail = group(ladder);
-  for (const x of [-0.32, 0.32]) box(rail, x, 2, 0, 0.07, 4, 0.07, iron);
-  for (let i = 1; i <= 12; i++) box(rail, 0, i * 0.3, 0, 0.65, 0.05, 0.07, brass);
+  const ladderRail = group(ladder);
+  for (const x of [-0.32, 0.32]) box(ladderRail, x, 2, 0, 0.07, 4, 0.07, iron);
+  for (let i = 1; i <= 12; i++) box(ladderRail, 0, i * 0.3, 0, 0.65, 0.05, 0.07, brass);
   const marker = new T.Mesh(
     new T.OctahedronGeometry(0.14),
     new T.MeshBasicMaterial({ color: 0xffcf64 }),
