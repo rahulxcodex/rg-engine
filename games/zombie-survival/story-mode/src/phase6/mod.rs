@@ -179,6 +179,27 @@ pub struct Phase6State {
     pub descent_gear_issued: bool,
     /// Active/resolved common boss contract state for `B05` (The Bathers).
     pub bathers: Option<BossContractState>,
+    /// M21: Master spool obtained.
+    #[serde(default)]
+    pub master_spool_obtained: bool,
+    /// M21: Ana asked why Lev stopped speaking after "clear."
+    #[serde(default)]
+    pub ana_clear_question_heard: bool,
+    /// M22: Sal received a preserved duplicate regardless of VOICE branch.
+    #[serde(default)]
+    pub sal_duplicate_preserved: bool,
+    /// M23: Emergency descent to the shore unlocked.
+    #[serde(default)]
+    pub emergency_shore_descent_unlocked: bool,
+    /// M23: Railway single safe departure window revealed.
+    #[serde(default)]
+    pub railway_safe_departure_window: bool,
+    /// M24: Wall relief duplicate of the drowned model town noted.
+    #[serde(default)]
+    pub model_wall_relief_seen: bool,
+    /// M24: Ana asked for a way out for everybody.
+    #[serde(default)]
+    pub ana_way_out_asked: bool,
 }
 
 impl Phase6State {
@@ -249,7 +270,11 @@ impl Phase6State {
                     self.inventory.push("Fixed sandbag".into());
                 }
             }
-            "lead_in_tape" => self.inventory.push("Master spool".into()),
+            "lead_in_tape" => {
+                self.master_spool_obtained = true;
+                self.ana_clear_question_heard = true;
+                self.inventory.push("Master spool".into());
+            }
             "escort_sal" => self.inventory.push("Forest studio access".into()),
             "trash_carousel" => self.inventory.push("Three cut-tape strips".into()),
             "splice_phrase" => {
@@ -259,6 +284,7 @@ impl Phase6State {
             }
             "voice_choice" => {
                 self.voice_public = Some(!alt);
+                self.sal_duplicate_preserved = true;
                 self.route_instruction = Some(PRE_CUT_DIRECTIVE.into());
                 flags.set_decision(
                     DecisionFlag::Voice,
@@ -278,7 +304,10 @@ impl Phase6State {
             }
             "flood_overlay_map" => {
                 self.flood_overlay_active = true;
+                self.emergency_shore_descent_unlocked = true;
+                self.railway_safe_departure_window = true;
                 self.inventory.push("Flood overlays".into());
+                self.inventory.push("Emergency shore descent".into());
             }
             "hotel_upper_floor" => self.inventory.push("Third-floor lobby key".into()),
             "broken_balconies" => self.inventory.push("Hotel emergency plans".into()),
@@ -306,6 +335,8 @@ impl Phase6State {
             }
             "model_town" => {
                 self.dam_cable_revealed = true;
+                self.model_wall_relief_seen = true;
+                self.ana_way_out_asked = true;
                 self.descent_gear_issued = true;
                 self.inventory.push("Descent gear".into());
                 flags.storm = StormStage::SpillWarning;

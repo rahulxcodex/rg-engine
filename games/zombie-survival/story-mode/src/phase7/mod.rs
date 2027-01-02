@@ -176,6 +176,39 @@ pub struct Phase7State {
     pub saye_phone_revealed: bool,
     /// Active/resolved common boss contract state for `B06` (The Apron).
     pub apron: Option<BossContractState>,
+    /// M25: Crest travel unlocked.
+    #[serde(default)]
+    pub crest_travel_unlocked: bool,
+    /// M25: Sealed bypass drew sleepers out of the valve hall.
+    #[serde(default)]
+    pub valve_hall_sleepers_drawn: bool,
+    /// M25: Failed wheel broke free and opened lower controls.
+    #[serde(default)]
+    pub failed_wheel_lower_controls_open: bool,
+    /// M26: Temporary railway feed secured.
+    #[serde(default)]
+    pub temporary_rail_feed_secured: bool,
+    /// M26: Falling behind the shadow triggered a short running fight.
+    #[serde(default)]
+    pub shadow_running_fight_triggered: bool,
+    /// M26: Bela requested reserving the clinic's battery if the cable is run.
+    #[serde(default)]
+    pub bela_clinic_battery_reserved: bool,
+    /// M27: Exact S10 outcome checked before staging M27.
+    #[serde(default)]
+    pub s10_outcome: Option<String>,
+    /// M27: Foundry office access granted.
+    #[serde(default)]
+    pub foundry_office_unlocked: bool,
+    /// M27: Panicked worker behind heat shield recovered or signaled safe.
+    #[serde(default)]
+    pub panicked_worker_heat_shield_saved: bool,
+    /// M28: Exact S09 outcome checked before staging M28.
+    #[serde(default)]
+    pub s09_outcome: Option<String>,
+    /// M28: Hot shop unlocked and traversable.
+    #[serde(default)]
+    pub hot_shop_traversable: bool,
 }
 
 impl Phase7State {
@@ -241,31 +274,63 @@ impl Phase7State {
             "r07_flag" => self.inventory.push("R07".into()),
             "seal_bypass" => {
                 self.bypass_quiet = alt;
+                self.valve_hall_sleepers_drawn = alt;
+                self.failed_wheel_lower_controls_open = !alt;
                 self.inventory.push("Sealed bypass".into());
+                if !alt {
+                    self.inventory.push("Lower controls opened".into());
+                }
             }
-            "backup_bus_test" => self.inventory.push("Crest travel access".into()),
+            "backup_bus_test" => {
+                self.crest_travel_unlocked = true;
+                self.inventory.push("Crest travel access".into());
+            }
             "portable_meter" => self.inventory.push("Portable meter".into()),
             "penstock_descent" => self.basket_used = alt,
             "warehouse_lights" => {
                 self.bell_strap_cut = alt;
                 if alt {
                     self.inventory.push("Severed chime strap".into());
+                } else {
+                    self.shadow_running_fight_triggered = true;
+                    self.inventory.push("Shadow running fight".into());
                 }
             }
-            "stolen_winding" => self.inventory.push("Temporary railway feed".into()),
+            "stolen_winding" => {
+                self.temporary_rail_feed_secured = true;
+                self.bela_clinic_battery_reserved = true;
+                self.inventory.push("Temporary railway feed".into());
+                self.inventory
+                    .push("Clinic battery reserve requested (Bela)".into());
+            }
             "shared_meal" => {
                 if let Some(s10) = SideStoryId::new(10) {
-                    self.s10_coats_checked = flags.side_outcome(s10).is_resolved();
+                    let outcome = flags.side_outcome(s10);
+                    self.s10_outcome = Some(format!("{outcome:?}"));
+                    self.s10_coats_checked = matches!(
+                        outcome,
+                        SideOutcome::ChoiceA | SideOutcome::ChoiceB | SideOutcome::LateTurnIn(_)
+                    );
                 }
                 self.inventory.push("Vik’s soup break".into());
             }
             "timecards_cage" => self.inventory.push("Three punched timecards".into()),
             "furnace_islands" => {
                 self.cold_conveyor_used = alt;
+                self.panicked_worker_heat_shield_saved = true;
+                self.inventory.push(
+                    if alt {
+                        "Worker recovered at heat shield"
+                    } else {
+                        "Safe signal sent to heat shield"
+                    }
+                    .into(),
+                );
                 self.inventory.push("Rescued foundry crew".into());
             }
             "crew_choice" => {
                 self.hand_brake_crew = Some(!alt);
+                self.foundry_office_unlocked = true;
                 flags.set_decision(
                     DecisionFlag::Crew,
                     if alt {
@@ -274,6 +339,7 @@ impl Phase7State {
                         DecisionBranch::A
                     },
                 );
+                self.inventory.push("Foundry office access".into());
                 self.inventory.push(if alt {
                     "Powered switch hardware".into()
                 } else {
@@ -282,7 +348,12 @@ impl Phase7State {
             }
             "lock_crane" => {
                 if let Some(s09) = SideStoryId::new(9) {
-                    self.s09_crane_checked = flags.side_outcome(s09).is_resolved();
+                    let outcome = flags.side_outcome(s09);
+                    self.s09_outcome = Some(format!("{outcome:?}"));
+                    self.s09_crane_checked = matches!(
+                        outcome,
+                        SideOutcome::ChoiceA | SideOutcome::ChoiceB | SideOutcome::LateTurnIn(_)
+                    );
                 }
                 self.inventory.push("Chalk-marked rail coupling".into());
             }
@@ -310,8 +381,10 @@ impl Phase7State {
                 }
             }
             "deliver_coupling" => {
+                self.hot_shop_traversable = true;
                 self.coil_carbine_unlocked = true;
                 self.saye_phone_revealed = true;
+                self.inventory.push("Hot shop unlocked".into());
                 self.inventory.push("Coil carbine".into());
                 self.inventory.push("Saye’s private telephone".into());
             }

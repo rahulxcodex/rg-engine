@@ -106,6 +106,7 @@ export function restoreEncounter(data) {
   const q = data.projectile;
   if (!validItem(q) || ![q.vx,q.vy,q.vz,q.age].every(Number.isFinite)) delete data.projectile;
   delete data.impacts;
+  if (!point(data.hornCrowdPos ?? null)) delete data.hornCrowdPos;
   if (data.downDeer) data.downDeer = Object.fromEntries(Object.entries(data.downDeer)
     .filter(([,tick])=>Number.isSafeInteger(tick) && tick>=0 && tick<=data.ticks));
   return restorePeople(data);

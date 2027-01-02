@@ -522,10 +522,11 @@ impl CampaignFlags {
     /// certificate is already held, awards [`Self::DUPLICATE_CERT_TICKETS`] instead of
     /// doubling capacity. Never overwrites an already-resolved side story.
     pub fn record_side_outcome(&mut self, id: SideStoryId, outcome: SideOutcome) -> bool {
-        if self
-            .side_outcomes
-            .get(&id)
-            .is_some_and(|existing| existing.is_resolved())
+        if self.departure_committed
+            || self
+                .side_outcomes
+                .get(&id)
+                .is_some_and(|existing| existing.is_resolved())
         {
             return false;
         }

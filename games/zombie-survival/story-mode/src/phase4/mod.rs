@@ -191,6 +191,48 @@ pub struct Phase4State {
     pub usher: Option<BossContractState>,
     /// True once Ana's 24-worker roll call has been delivered.
     pub roll_call_heard: bool,
+    /// M13: Carbon copies evidence system unlocked.
+    #[serde(default)]
+    pub carbon_copies_unlocked: bool,
+    /// M13: Jammed press yielded a readable negative on its pad.
+    #[serde(default)]
+    pub jammed_press_negative: bool,
+    /// M13: Supervisor Bela recognized Ana's countermark.
+    #[serde(default)]
+    pub bela_countermark_recognized: bool,
+    /// M14: Remote routing between discovered PA pairs granted.
+    #[serde(default)]
+    pub remote_pa_routing_unlocked: bool,
+    /// M14: Dropped call resumed from stored exchange spool.
+    #[serde(default)]
+    pub dropped_call_spool_used: bool,
+    /// M14: Lev confirmed Ana is alive.
+    #[serde(default)]
+    pub ana_confirmed_alive: bool,
+    /// M15: S04 outcome checked prior to staging (`ChoiceA` / `ChoiceB` / `LateTurnIn` / `Skipped`).
+    #[serde(default)]
+    pub s04_check: Option<String>,
+    /// M15: Public seat board unlocked.
+    #[serde(default)]
+    pub public_seat_board_unlocked: bool,
+    /// M16: S13 outcome checked prior to staging.
+    #[serde(default)]
+    pub s13_check: Option<String>,
+    /// M16: Preserved witness statements for hearing restart recovery.
+    #[serde(default)]
+    pub witness_statements: Vec<String>,
+    /// M16: Hearing restarted from last witness without losing statements.
+    #[serde(default)]
+    pub hearing_restarted_from_last_witness: bool,
+    /// M16: Crowd response (`handwritten_signs` or `suspicious_silence`).
+    #[serde(default)]
+    pub crowd_response: Option<String>,
+    /// M16: Service rifle unlocked.
+    #[serde(default)]
+    pub service_rifle_unlocked: bool,
+    /// M16: Gallery access plan secured.
+    #[serde(default)]
+    pub gallery_access_plan_unlocked: bool,
 }
 
 impl Phase4State {
@@ -268,17 +310,60 @@ impl Phase4State {
         self.completed_stops.insert(id.into());
         match id {
             "lamp_socket" => self.inventory.push("Stamped truck lamp match".into()),
-            "press_wheel" => self.press_stopped = !alt,
+            "press_wheel" => {
+                self.press_stopped = !alt;
+                if alt {
+                    self.jammed_press_negative = true;
+                    self.inventory.push("Readable press negative".into());
+                }
+            }
             "r04_drum" => self.inventory.push("R04".into()),
-            "clean_strip" => self.inventory.push("Carbon copies".into()),
+            "clean_strip" => {
+                self.carbon_copies_unlocked = true;
+                self.bela_countermark_recognized = true;
+                self.inventory.push("Carbon copies".into());
+                self.inventory
+                    .push("Ana’s countermark recognized by Bela".into());
+            }
             "min_access" if alt => self.inventory.push("Min’s umbrella".into()),
-            "ana_call" => self.inventory.push("Remote PA routing".into()),
+            "ana_call" => {
+                self.remote_pa_routing_unlocked = true;
+                self.ana_confirmed_alive = true;
+                if alt {
+                    self.dropped_call_spool_used = true;
+                    self.inventory.push("Exchange spool resume".into());
+                }
+                self.inventory.push("Remote PA routing".into());
+            }
+            "hotel_lobby" => {
+                if let Some(s04) = SideStoryId::new(4) {
+                    self.s04_check = Some(format!("{:?}", flags.side_outcome(s04)));
+                }
+            }
             "tag_crate" if alt => {
                 self.confiscation_receipt = true;
                 self.inventory.push("Confiscation receipt".into());
             }
-            "forty_ninth_tag" => self.inventory.push("Public seat board".into()),
+            "forty_ninth_tag" => {
+                self.public_seat_board_unlocked = true;
+                self.inventory.push("Public seat board".into());
+            }
+            "hall_chairs" => {
+                if let Some(s13) = SideStoryId::new(13) {
+                    self.s13_check = Some(format!("{:?}", flags.side_outcome(s13)));
+                }
+            }
+            "read_manifests" => {
+                for stmt in ["Seat manifest (48 residents)", "Transfer receipt (24 workers)"] {
+                    if !self.witness_statements.iter().any(|s| s == stmt) {
+                        self.witness_statements.push(stmt.into());
+                    }
+                }
+            }
             "usher_boss" => {
+                if alt {
+                    self.hearing_restarted_from_last_witness = true;
+                }
                 let res = boss_resolution.unwrap_or(if alt {
                     BossResolution::Defeated
                 } else {
@@ -295,6 +380,16 @@ impl Phase4State {
             "bent_tray" => self.tray_shown = !alt,
             "names_choice" => {
                 self.roll_call_heard = true;
+                self.service_rifle_unlocked = true;
+                self.gallery_access_plan_unlocked = true;
+                self.crowd_response = Some(
+                    if alt {
+                        "suspicious_silence"
+                    } else {
+                        "handwritten_signs"
+                    }
+                    .into(),
+                );
                 flags.set_decision(
                     DecisionFlag::Names,
                     if alt {

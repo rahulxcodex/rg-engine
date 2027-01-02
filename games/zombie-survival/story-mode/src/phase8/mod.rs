@@ -137,6 +137,27 @@ pub struct Phase8State {
     pub washout_coach_seen: bool,
     /// Active/resolved common boss contract state for `B07` (The Coupled).
     pub coupled: Option<BossContractState>,
+    /// M29: Family sends a delegate regardless of TAG branch.
+    #[serde(default)]
+    pub family_delegate_sent: bool,
+    /// M29->M30: Downstream effect of TAG choice recorded upon entering M30.
+    #[serde(default)]
+    pub m30_tag_effect: Option<String>,
+    /// M30: Bath's old delivery hatch stays open to the street.
+    #[serde(default)]
+    pub delivery_hatch_open: bool,
+    /// M31: Residents' muster point established.
+    #[serde(default)]
+    pub muster_point_set: bool,
+    /// M31: Separated groups fall back to the last green flag.
+    #[serde(default)]
+    pub green_flag_fallback: bool,
+    /// M32: Passenger coach remained intact after B07.
+    #[serde(default)]
+    pub passenger_coach_intact: bool,
+    /// M32: Two winter plans and the cable alternative displayed.
+    #[serde(default)]
+    pub winter_plans_shown: bool,
 }
 
 fn check_side(flags: &CampaignFlags, id: u8, a: &str, b: &str, fallback: &str) -> String {
@@ -233,6 +254,7 @@ impl Phase8State {
                 );
             }
             "tag_choice" => {
+                self.family_delegate_sent = true;
                 if alt {
                     self.tag_exhibit_retained = true;
                     flags.set_decision(DecisionFlag::Tag, DecisionBranch::B);
@@ -244,6 +266,16 @@ impl Phase8State {
                 }
             }
             "convene_baths" => {
+                self.m30_tag_effect = Some(
+                    if self.tag_guide_earned {
+                        "vera_guide_through_m30"
+                    } else if self.tag_exhibit_retained {
+                        "original_tag_on_hearing_table"
+                    } else {
+                        "delegate_present"
+                    }
+                    .into(),
+                );
                 self.m30_voice_entry = Some(
                     match flags.decision(DecisionFlag::Voice) {
                         Some(DecisionBranch::A) => "public_confession_ana_witness",
@@ -284,7 +316,9 @@ impl Phase8State {
                     },
                 );
                 self.coupling_permit_released = true;
+                self.delivery_hatch_open = true;
                 self.inventory.push("Coupling permit".into());
+                self.inventory.push("Delivery hatch open to street".into());
             }
             "pair_guides" => {
                 self.m31_power_bonus = Some(
@@ -308,9 +342,11 @@ impl Phase8State {
             }
             "decoy_crossing" => {
                 self.volunteer_turned_back = alt;
+                self.green_flag_fallback = true;
                 self.inventory.push("Decoy cart clearance".into());
             }
             "number_48_beds" => {
+                self.muster_point_set = true;
                 self.shelter_beds_numbered = 48;
                 self.overflow_name_slots = 24;
             }
@@ -369,6 +405,7 @@ impl Phase8State {
                 if alt {
                     self.test_wagon_uncoupled = true;
                 }
+                self.passenger_coach_intact = true;
                 if boss.resolve(res) {
                     self.inventory.push("Test wagon clearance".into());
                 }
@@ -376,7 +413,10 @@ impl Phase8State {
             "washout_clock" => {
                 self.final_timetable_unlocked = true;
                 self.washout_coach_seen = true;
+                self.winter_plans_shown = true;
                 self.inventory.push("Final transfer timetable".into());
+                self.inventory
+                    .push("Two winter plans & cable alternative".into());
             }
             _ => {}
         }

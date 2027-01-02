@@ -480,6 +480,21 @@ pub struct Phase10State {
     pub personal_errand_done: bool,
     /// Separate ending album saved on completion of `M40D` (never overwrites `M38` return).
     pub ending_album: Option<EndingAlbum>,
+    /// M37: Empty test car is always safe to retrieve.
+    #[serde(default)]
+    pub empty_test_car_retrievable: bool,
+    /// M38: Minimum field kit issued at commitment.
+    #[serde(default)]
+    pub minimum_field_kit_issued: bool,
+    /// M38: Both escorts placed on standby at commitment.
+    #[serde(default)]
+    pub escorts_on_standby: bool,
+    /// M39: Escorted travel back to the platforms started after disconnecting Lev's voice.
+    #[serde(default)]
+    pub escorted_return_started: bool,
+    /// M40: Doors sealed via accessible hold or single press.
+    #[serde(default)]
+    pub doors_sealed_accessible: bool,
 }
 
 fn check_side(flags: &CampaignFlags, id: u8, a: &str, b: &str, fallback: &str) -> String {
@@ -580,6 +595,7 @@ impl Phase10State {
                     "drum_rollers_winch",
                     "handle_slipping_car",
                 ));
+                self.empty_test_car_retrievable = true;
                 self.ballast_spare_drum_repeat = alt;
                 self.inventory.push(
                     if alt {
@@ -619,8 +635,12 @@ impl Phase10State {
                 self.keep_searching_active = false;
                 self.protected_return_saved = true;
                 self.side_outcomes_frozen = true;
+                self.minimum_field_kit_issued = true;
+                self.escorts_on_standby = true;
                 flags.departure_committed = true;
                 self.inventory.push("Protected M38 return seal".into());
+                self.inventory.push("Minimum field kit".into());
+                self.inventory.push("Both escorts on standby".into());
             }
             "relay_master_loop" => {
                 self.inventory.push("Master loop tape notes".into());
@@ -662,6 +682,17 @@ impl Phase10State {
                 let contract = self
                     .choir
                     .get_or_insert_with(|| BossContractState::new(b08, false));
+                contract.checkpoint_phase(BossPhaseCheckpoint {
+                    boss: b08,
+                    phase: 3,
+                    objective_state: self
+                        .chair_interruption
+                        .clone()
+                        .unwrap_or_else(|| "bell_platform".into()),
+                    kit_stock: self.inventory.len() as u16,
+                    remaining_cache: u16::from(self.m39_diversion_used),
+                    tick: 0,
+                });
                 let res = boss_resolution.unwrap_or(if alt {
                     BossResolution::Defeated
                 } else {
@@ -673,6 +704,7 @@ impl Phase10State {
             "disconnect_lev_voice" => {
                 self.semaphore_fallback_used = alt;
                 self.quiet_valley_committed = true;
+                self.escorted_return_started = true;
                 self.inventory.push("Clear train signal".into());
             }
             "read_chalkboard_escort" => {
@@ -685,6 +717,7 @@ impl Phase10State {
                     return None;
                 }
                 self.committed_departure = Some(branch);
+                self.doors_sealed_accessible = true;
                 self.manifest = Some(build_departure_manifest(branch));
                 self.inventory.push(format!("Stamped {}", branch.code()));
             }

@@ -6,7 +6,7 @@ import { voices } from './recordings.js';
 // Keep the owner phase with the task. Several jobs open on the last beat
 // of their phase, and the same array index means different jobs in each.
 export function jobOptions(state, early, later) {
-  if (!state.mission || state.mission > 38) return [];
+  if (!state.mission || state.mission > 38 || state.departure_committed) return [];
   const options = availableJobs(early, state).map(index => ({ phase: 1, index }));
   later.forEach((jobs, offset) => {
     const phase = offset + 4;
@@ -25,9 +25,17 @@ export function certificateSummary(board) {
 }
 
 export function musterSummary(plan) {
-  return [certificateSummary(plan.certificates), 'Missed fragments · ' + (plan.missed_fragments.join(', ') || 'none'),
+  const lines = [
+    certificateSummary(plan.certificates),
+    'Missed fragments · ' + (plan.missed_fragments.join(', ') || 'none'),
     'Open jobs · ' + (plan.unresolved_jobs.join(', ') || 'none'),
-    'Departures · ' + plan.available_departures.join(' / ')].join('\n');
+  ];
+  if (plan.late_turn_ins?.length) lines.push('Late turn-ins · ' + plan.late_turn_ins.join(', '));
+  if (plan.chair_state) lines.push('Chair · ' + plan.chair_state + (plan.names_state ? ' · Names · ' + plan.names_state : ''));
+  if (plan.all_three_desk_lamp_off) lines.push('Inez clicks off the desk lamp');
+  lines.push('Departures · ' + plan.available_departures.join(' / '));
+  if (plan.prompt) lines.push(plan.prompt);
+  return lines.join('\n');
 }
 
 export function scriptLines(prefix) {
