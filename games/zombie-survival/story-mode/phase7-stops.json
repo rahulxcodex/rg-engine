@@ -7,7 +7,7 @@
     "beat": "M25A",
     "mission": 25,
     "anchor": "D1",
-    "line": "Rafi · “Count the flags going down.” / Lev · “What about the one going up?”",
+    "line": "Rafi · “Count the flags going down.” / Lev · “What about the one going up?”\nRafi · Keep an eye on it.",
     "end": true
   },
   {
@@ -18,7 +18,7 @@
     "beat": "M25B",
     "mission": 25,
     "anchor": "D2",
-    "line": "Lev · “I can feel the weight through my teeth.” / Rafi · “Can you hold it up for three trips of eight?”"
+    "line": "Lev · “I can feel the weight through my teeth.” / Rafi · “Can you hold it up for three trips of eight?”\nLev · No."
   },
   {
     "id": "r07_flag",
@@ -36,7 +36,7 @@
     "anchor": "D2",
     "fragment": "R07",
     "line": "Lev · “The flag’s going the wrong way. There you are.”",
-    "altLine": "Lev · “Same contrary flag from the upper landing.”",
+    "altLine": "Lev · “The flag’s going the wrong way. There you are.”",
     "end": true
   },
   {
@@ -54,7 +54,7 @@
     "mission": 25,
     "anchor": "D2",
     "line": "Rafi · “Local wheel will wake the next valley. There’s a gate at either end if you’ve got the legs.”",
-    "altLine": "Lev · “Both remote gates latched. Valve hall stays quiet.”",
+    "altLine": "Rafi · “Local wheel will wake the next valley. There’s a gate at either end if you’ve got the legs.”",
     "end": true
   },
   {
@@ -65,7 +65,7 @@
     "beat": "M25D",
     "mission": 25,
     "anchor": "D2",
-    "line": "Rafi · “One departure. Then you’ll owe the clinic a generator if we run the cable.”",
+    "line": "Lev · How long will the backup take the railway?\nRafi · “One departure. Then you’ll owe the clinic a generator if we run the cable.”",
     "end": true
   },
   {
@@ -93,8 +93,8 @@
     "beat": "M26B",
     "mission": 26,
     "anchor": "D3",
-    "line": "Rafi · “Stairs don’t sway. Pick your fear.”",
-    "altLine": "Lev · “Basket’s swaying. Holding line.”",
+    "line": "Lev · Basket’s swaying.\nRafi · Stairs don’t. Pick your fear.",
+    "altLine": "Lev · Basket’s swaying.\nRafi · Stairs don’t. Pick your fear.",
     "end": true
   },
   {
@@ -107,7 +107,7 @@
     "mission": 26,
     "anchor": "H4",
     "line": "Lev · “Row goes bright and something moves with it.” / Bela · “Shine across it. Look at the wall.”",
-    "altLine": "Lev · “Strap’s cut. Bell carrier lost its ring.”",
+    "altLine": "Lev · “Row goes bright and something moves with it.” / Bela · “Shine across it. Look at the wall.”",
     "end": true
   },
   {
@@ -118,7 +118,7 @@
     "beat": "M26D",
     "mission": 26,
     "anchor": "H4",
-    "line": "Bela · “I took the winding. That pump was keeping my crew above water.”",
+    "line": "Bela · “I took the winding. That pump was keeping my crew above water.”\nLev · Where are they now?",
     "end": true
   },
   {
@@ -140,7 +140,7 @@
     "beat": "M27B",
     "mission": 27,
     "anchor": "H2",
-    "line": "Bela · “Three cards still punched in. All three keys in the cage.”",
+    "line": "Bela · “Three cards still punched in. All three keys in the cage.”\nLev · They went out the hot way.",
     "end": true
   },
   {
@@ -157,8 +157,8 @@
     "beat": "M27C",
     "mission": 27,
     "anchor": "H3",
-    "line": "Lev · “Watch my sleeve. When it goes down, follow.”",
-    "altLine": "Lev · “Conveyor’s cold. Keep single file.”",
+    "line": "Worker · We lost sight of the door.\nLev · “Watch my sleeve. When it goes down, follow.”",
+    "altLine": "Worker · We lost sight of the door.\nLev · “Watch my sleeve. When it goes down, follow.”",
     "end": true
   },
   {
@@ -171,8 +171,8 @@
     "mission": 27,
     "anchor": "H3",
     "decision": "CREW",
-    "line": "Lev · “Give Bo the handles.” / Bo · “Two locks. I’ll call them separately.”",
-    "altLine": "Lev · “Join them to the motor.” / Bela · “One pull. Keep clear when they hear it.”",
+    "line": "Bo · Give me a motor and I can work both locks.\nBela · Give him a handle and they won’t hear us coming.\nLev · “Give Bo the handles.” / Bo · “Two locks. I’ll call them separately.”",
+    "altLine": "Bo · Give me a motor and I can work both locks.\nBela · Give him a handle and they won’t hear us coming.\nLev · “Join them to the motor.” / Bela · “One pull. Keep clear when they hear it.”",
     "end": true
   },
   {
@@ -196,7 +196,7 @@
     "mission": 28,
     "anchor": "H3",
     "line": "Lev · “Chain moved.” / Vik · “Get your head below the rim!”",
-    "altLine": "Vik · “Catch rail held it. Ready to roll.”",
+    "altLine": "Lev · “Chain moved.” / Vik · “Get your head below the rim!”",
     "end": true
   },
   {
@@ -209,8 +209,8 @@
     "mission": 28,
     "anchor": "H3",
     "boss": "B06",
-    "line": "Bela · “Watch the orange on the floor. First shower only slows him.”",
-    "altLine": "Lev · “Second rivet cluster broke. Outer gate’s clear.”",
+    "line": "Bela · “Watch the orange on the floor. First shower only slows him.”\nLev · I hear the boot. Opening the other bay.",
+    "altLine": "Bela · “Watch the orange on the floor. First shower only slows him.”\nLev · I hear the boot. Opening the other bay.",
     "end": true
   },
   {
@@ -221,7 +221,7 @@
     "beat": "M28D",
     "mission": 28,
     "anchor": "H1",
-    "line": "Min · “Someone’s using your call sign. Two homes at once.”",
+    "line": "Min · Someone’s using your call sign.\nLev · Where?\nMin · Two homes at once.",
     "end": true
   }
 ]

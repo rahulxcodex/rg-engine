@@ -26,6 +26,7 @@ import {
   resolveSeatConflict,
 } from './phase8-9-field.js';
 import {
+  ERRAND_STEPS_BY_BRANCH,
   buildSharedEndingTimeline,
   createCableLoadState,
   stepCableLoad,
@@ -171,17 +172,24 @@ export function createTaskState(stopId, context = {}) {
       return { id: stopId, started: false, disconnected: false, anaReplied: false, semaphoreUsed: false, ready: false };
     case 'personal_errand': {
       const branch = context.departureBranch ?? 'THE_LIST';
+      const done = context.completedSteps ?? [];
+      const steps = ERRAND_STEPS_BY_BRANCH[branch];
+      const cable = branch === 'SECOND_BELL' ? createCableLoadState() : null;
+      const loads = context.dockedLoads ?? 0;
+      if (cable) for (let load = 1; load <= loads; load++) stepCableLoad(cable, load);
+      const index = steps.findIndex((step, i) => !done.includes(step) && !(cable && loads && i <= loads));
       return {
         id: stopId,
         branch,
         started: false,
-        cable: branch === 'SECOND_BELL' ? createCableLoadState() : null,
-        errandStep: 0,
-        returnHesitationDone: false,
-        clinicPowerOff: false,
-        anaLast: false,
-        arrivalBellRung: false,
-        ready: false,
+        cable,
+        errandStep: index < 0 ? steps.length : index,
+        introduced: index !== 0,
+        returnHesitationDone: loads >= 2,
+        clinicPowerOff: loads >= 1,
+        anaLast: loads >= 3,
+        arrivalBellRung: loads >= 3,
+        ready: index < 0,
       };
     }
     case 'hook_and_two_taps': {
@@ -408,18 +416,28 @@ export function taskActions(task, ticks = 0) {
         ...(!task.disconnected ? [{ id: 'disconnect', label: 'Disconnect Lev’s voice by hand' }] : []),
         ...(task.disconnected ? [{ id: 'ana_reply', label: 'Wait for Ana’s two taps' }, { id: 'semaphore', label: 'Use Mira’s semaphore panels (alt)' }] : []),
       ];
-    case 'personal_errand':
-      if (task.branch === 'SECOND_BELL' && task.cable) {
-        const nextLoad = task.cable.loads.find((l) => !l.docked);
-        if (nextLoad) {
-          if (nextLoad.id === 2 && !task.returnHesitationDone) {
-            return [{ id: 'hesitate_return', label: 'Release return handle (load 2 hesitation)' }];
-          }
-          return [{ id: `dock_load_${nextLoad.id}`, label: `Dock cable load ${nextLoad.id} (${nextLoad.workers})` }];
-        }
-        return [];
-      }
-      return [{ id: 'advance_errand', label: `Complete ${task.branch} errand (${task.errandStep}/2)` }];
+    case 'personal_errand': {
+      const step = ERRAND_STEPS_BY_BRANCH[task.branch]?.[task.errandStep];
+      if (!step) return [];
+      if (step === 'load_2_return_hesitation' && !task.returnHesitationDone)
+        return [{ id: 'hesitate_return', label: 'Release the return handle' }];
+      const load = /^load_([123])_/.exec(step);
+      const id = load ? 'dock_load_' + load[1] : step;
+      const labels = {
+        six_windows: 'Check the six coach windows', kettle_and_stamp: 'Set down the kettle and stamp the card',
+        twenty_four_lamps: 'Call the shelter about the 24 lamps', accessible_bed_layout: 'Lay out three rows with clear exits',
+        letter: 'Turn over the letter', winter_order: 'Read the winter order',
+        boarding_order_24_24: 'Check both groups of 24', two_baggage_passes: 'Check the two baggage passes',
+        lena: 'Meet Lena', kettle: 'Carry the kettle', steward: 'Meet the steward',
+        names_25_48_ordered: 'Radio rows 25 through 48', register: 'Confirm the winter register',
+        schoolroom_confession_dependent: 'Visit the schoolroom', witness_selected: 'Read the three marks to the witness',
+        medicine_delivery: 'Deliver the medicine box', radio_count: 'Confirm the final radio count',
+      };
+      const list = [{ id, step, label: load ? 'Dock cable load ' + load[1] : labels[step] }];
+      if (step === 'accessible_bed_layout' && !task.blockedDoor)
+        list.push({ id: 'block_door', label: 'Try the bed row across the doorway' });
+      return list;
+    }
     case 'hook_and_two_taps': {
       const sec = Math.floor(task.elapsedTicks / 60);
       if (sec < 40) return [{ id: 'advance_cut', label: `Clinic ending ${sec}s / 60s (${task.segment})` }];
@@ -743,26 +761,24 @@ export function performTaskAction(task, actionId, ticks = 0) {
         task.ready = true;
       } else return { ok: false };
       break;
-    case 'personal_errand':
-      if (task.branch === 'SECOND_BELL' && task.cable) {
-        if (actionId === 'hesitate_return') {
-          task.returnHesitationDone = true;
-        } else if (actionId.startsWith('dock_load_')) {
-          const loadId = Number(actionId.slice(-1));
-          if (loadId === 2 && !task.returnHesitationDone) return { ok: false, reason: 'hesitation_required' };
-          stepCableLoad(task.cable, loadId);
-          if (loadId === 1) task.clinicPowerOff = true;
-          if (loadId === 3) {
-            task.anaLast = true;
-            task.arrivalBellRung = true;
-          }
-          if (task.cable.allDocked) task.ready = true;
-        } else return { ok: false };
-      } else if (actionId === 'advance_errand') {
-        task.errandStep += 1;
-        if (task.errandStep >= 2) task.ready = true;
-      } else return { ok: false };
+    case 'personal_errand': {
+      const action = taskActions(task).find(a => a.id === actionId);
+      if (!action) return { ok: false };
+      if (actionId === 'block_door') task.blockedDoor = true;
+      if (actionId === 'hesitate_return') task.returnHesitationDone = true;
+      if (actionId.startsWith('dock_load_')) {
+        const loadId = Number(actionId.slice(-1));
+        stepCableLoad(task.cable, loadId);
+        if (loadId === 1) task.clinicPowerOff = true;
+        if (loadId === 3) {
+          task.anaLast = true;
+          task.arrivalBellRung = true;
+        }
+      }
+      if (action.step) task.errandStep++;
+      task.ready = task.errandStep === ERRAND_STEPS_BY_BRANCH[task.branch].length;
       break;
+    }
     case 'hook_and_two_taps':
       if (actionId === 'advance_cut') {
         task.elapsedTicks = Math.min(task.totalTicks, Math.max(task.elapsedTicks, 40 * 60));

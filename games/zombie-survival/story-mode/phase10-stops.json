@@ -20,7 +20,7 @@
     "mission": 37,
     "anchor": "C4",
     "line": "Lev · “Car’s slipping!” / Rafi · “Catch the return. Let the water spill.”",
-    "altLine": "Rafi · “Spare drum hung. Short run back to the catch mark.”",
+    "altLine": "Lev · “Car’s slipping!” / Rafi · “Catch the return. Let the water spill.”",
     "end": true
   },
   {
@@ -33,7 +33,7 @@
     "mission": 37,
     "anchor": "C4",
     "line": "Ana · “Even if the car holds, I want a way down.” / Lev · “Follow the new stripe to the fork.”",
-    "altLine": "Ana · “Ridge line marked. Both exits stay clear.”",
+    "altLine": "Ana · “Even if the car holds, I want a way down.” / Lev · “Follow the new stripe to the fork.”",
     "end": true
   },
   {
@@ -90,7 +90,7 @@
     "mission": 38,
     "anchor": "D4",
     "line": "Inez · “Read it slowly. We can still walk back out of here.” / Lev · “Save me a place at this table.”",
-    "altLine": "Inez · “Keep searching. Your return point stays open.”",
+    "altLine": "Muster review · Return point open",
     "end": true
   },
   {
@@ -101,7 +101,7 @@
     "beat": "M39A",
     "mission": 39,
     "anchor": "D4",
-    "line": "PA · “Clear the square. Proceed to the marked doors.” / Lev · “There’s a breath before ‘clear.’ That’s where I’ll stop it.”",
+    "line": "PA, Lev · “Clear the square. Proceed to the marked doors.” / Lev · “There’s a breath before ‘clear.’ That’s where I’ll stop it.”",
     "end": true
   },
   {
@@ -126,7 +126,7 @@
     "anchor": "D2",
     "boss": "B08",
     "line": "Mira · “Four across. Hold. Four more. Last four, move!” / Rafi · “Shutters coming down. Take the tape with you.”",
-    "altLine": "Mira · “High walkway clear. Cut the feed when the red needle drops.”",
+    "altLine": "Mira · “Four across. Hold. Four more. Last four, move!” / Rafi · “Shutters coming down. Take the tape with you.”",
     "end": true
   },
   {
@@ -139,7 +139,7 @@
     "mission": 39,
     "anchor": "D1",
     "line": "Lev · “Ana, can you hear me without the roof?” / Ana · “I could hear you breathing.” / Lev · “Your end first.” / Ana · “Listen.”",
-    "altLine": "Mira · “Two panels up. Train signal clear.”",
+    "altLine": "Lev · “Ana, can you hear me without the roof?” / Ana · “I could hear you breathing.” / Lev · “Your end first.” / Ana · “Listen.”",
     "end": true
   },
   {

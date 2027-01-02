@@ -9,15 +9,19 @@ for (const [id, speaker, text, end, envelope] of voices) {
   const tracks = {};
   if (envelope) tracks[mouths[speaker]] = [...envelope].flatMap((level, i) =>
     level === '0' ? [] : [{ start: i * 40, end: i * 40 + 40, open: Number(level) / 9 }]);
-  if (!index.has(key)) index.set(key, { id, tracks, durationMs: end + 180, url: recordingUrl(id) });
+  const variants = index.get(key) ?? [];
+  variants.push({ id, speaker, tracks, durationMs: end + 180, url: recordingUrl(id) });
+  index.set(key, variants);
 }
 
 // Match the performed words and cast together. Never infer a branch from a beat.
-export function spokenLines(text) {
+export function spokenLines(text, takeId) {
   return text.split(/\n|\s+\/\s+(?=[^/\n]{1,40} · )/).map(line => {
-    const [label, words] = line.split(' · ');
+    const [label, ...parts] = line.split(' · ');
+    const words = parts.join(' · ');
     const speaker = label.replace(/^(?:PA|Tape), /, '').split(',')[0].trim();
-    const take = words && index.get(speaker + ' · ' + normalize(words));
+    const variants = index.get(speaker + ' · ' + normalize(words));
+    const take = takeId ? variants?.find(v => v.id === takeId) : variants?.length === 1 ? variants[0] : undefined;
     return { text: line, take };
   });
 }
@@ -27,7 +31,7 @@ export function approvedTake(cue, bank) {
   if (bank) return bank.find(t => t.id === cue.id && t.text === cue.text &&
     t.approval && Number.isFinite(t.durationMs) && t.durationMs > 0);
   if (!cue.text) return;
-  const lines = spokenLines(cue.text);
+  const lines = spokenLines(cue.text, cue.takeId);
   return lines.length === 1 ? lines[0].take : undefined;
 }
 
@@ -37,7 +41,7 @@ const taps = { url: recordingUrl('ana_pipe'), durationMs: 1450, bus: 'action' };
 const tapStart = 150;
 
 export function voicePlayer(bank, load = url => new Audio(url)) {
-  let playing, sample, pending = false;
+  let playing, sample, channel, lastCursor, pending = false;
   return cue => {
     let take = approvedTake(cue, bank);
     let offset = 0;
@@ -45,9 +49,14 @@ export function voicePlayer(bank, load = url => new Audio(url)) {
       take = taps;
       offset = tapStart;
     }
-    if (take !== playing) {
+    const restart = cue && cue.cursor < lastCursor;
+    lastCursor = cue?.cursor;
+    if (take !== playing || restart || channel !== cue?.channel) {
+      channel = cue?.channel;
       sample?.pause();
-      sample = take ? load(take.url, take.bus ?? 'speech') : undefined;
+      playing = undefined;
+      sample = undefined;
+      sample = take ? load(take.url, take.bus ?? 'speech', channel) : undefined;
       playing = take;
       pending = false;
     }

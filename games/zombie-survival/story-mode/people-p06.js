@@ -58,6 +58,9 @@ export function issue(s, order, step) {
   );
   if (order === 'Return') s.reverse = Math.min(s.waypoint ?? 0, exits.length) - 1;
   else delete s.reverse;
+  const index = orders.indexOf(order);
+  enqueue(s, 'escort_order', 'Lev · ' + ['Wait here.', 'With me.', 'Watch that door.', 'Back to shelter.'][index] +
+    '\nInez · ' + ['I’ll wait.', 'On your left.', 'I’ve got the door.', 'See you at the cot.'][index], order);
   s.signal = 60;
   s.stuck = 0;
   return true;
@@ -68,6 +71,11 @@ export function follow(s, step, player, pad, world, solid) {
   if (step < 6 || step > 10) return;
   const q = (s.escort ??= copy(hatch));
   const order = s.order ?? 'Come';
+  const down = Boolean(s.injured || s.recovering);
+  if (down !== Boolean(s.escortDown)) {
+    s.escortDown = down;
+    enqueue(s, 'escort_health', down ? 'Inez · Down here. Give me a hand.' : 'Inez · All right. Slow for a minute.');
+  }
   if (order === 'Wait' || s.recovering) return;
   const index = s.waypoint ?? 0;
   const back = order === 'Return' && exits[s.reverse];
@@ -99,6 +107,7 @@ export function follow(s, step, player, pad, world, solid) {
   const before = copy(q);
   world.move(q, (target.x - q.x) * stride, (target.z - q.z) * stride, occupied);
   s.moving = dist(before, q) > 0.001;
+  if (s.stuck === 60) enqueue(s, 'escort_blocked', 'Inez · I can’t get a shoulder through.');
   if (s.moving) s.heading = Math.atan2(q.x - before.x, before.z - q.z);
   s.stuck = s.moving && target === next ? 0 : (s.stuck ?? 0) + 1;
   if (s.moving && order === 'CoverDoor') {
@@ -111,10 +120,23 @@ export function follow(s, step, player, pad, world, solid) {
 
 const duration = (c) =>
   Math.max(240, c.text.length * 4, Math.ceil((approvedTake(c)?.durationMs ?? 0) * 0.06));
-export function enqueue(s, id, text) {
-  const lines = spokenLines(text);
-  const captions = lines.some(line => line.take) ? lines.map(line => line.text) : [text];
-  for (const caption of captions) (s.cues ??= []).push({ id, text: caption, cursor: 0 });
+export function enqueue(s, id, text, branch, takeId) {
+  const lines = spokenLines(text, takeId);
+  const captions = lines.some(line => line.take) ? lines : [{ text }];
+  for (const caption of captions) {
+    const cue = { id, text: caption.text, cursor: 0 };
+    if (branch) cue.branch = branch;
+    if (caption.take) {
+      cue.speaker = caption.take.speaker;
+      cue.takeId = caption.take.id;
+      if (caption.text.startsWith('PA,')) cue.channel = 'pa';
+      else if (['ana_call', 'supervised_call', 'exchange_mill', 'exchange_switch', 'exchange_ridge'].includes(id))
+        cue.channel = 'telephone';
+      else if (id === 'speaker_order_answers' || /^vo_m40c_(list_.*_1913|cable_.*_1930_[345])/.test(cue.takeId))
+        cue.channel = 'radio';
+    }
+    (s.cues ??= []).push(cue);
+  }
 }
 export function advancePeople(s, positions, clear) {
   if (s.signal > 0 && !s.shot) s.signal--;

@@ -1,0 +1,107 @@
+{
+  "before": {
+    "choices": {
+      "Voice": "B"
+    },
+    "cues": []
+  },
+  "after": {
+    "choices": {
+      "Voice": "B"
+    },
+    "cues": [
+      {
+        "id": "convene_baths",
+        "text": "Saye \u00b7 Orra\u2019s with me.",
+        "cursor": 12,
+        "branch": "B",
+        "speaker": "Saye",
+        "takeId": "vo_m30_entry_saye_1609_2"
+      },
+      {
+        "id": "convene_baths",
+        "text": "Pavel \u00b7 \u201cCouncil meets in the baths. It\u2019s the only room with benches left.\u201d",
+        "cursor": 0,
+        "branch": "A",
+        "speaker": "Pavel",
+        "takeId": "vo_m30a_pavel_1594"
+      }
+    ],
+    "mood": [
+      {
+        "fear": 0,
+        "relief": 0,
+        "trust": 0
+      },
+      {
+        "fear": 0,
+        "relief": 0,
+        "trust": 0
+      },
+      {
+        "fear": 0,
+        "relief": 0,
+        "trust": 0
+      }
+    ]
+  },
+  "trace": [
+    {
+      "cueId": "convene_baths",
+      "take": "vo_m30_entry_saye_1609_2",
+      "speaker": "Saye",
+      "event": "voice",
+      "branch": "B",
+      "cursor": 0,
+      "stopReason": "playing",
+      "channel": "dry",
+      "bus": "speech"
+    },
+    {
+      "cueId": "convene_baths",
+      "take": "vo_m30_entry_saye_1609_2",
+      "speaker": "Saye",
+      "event": "voice",
+      "branch": "B",
+      "cursor": 12,
+      "stopReason": "paused",
+      "channel": "dry",
+      "bus": "speech"
+    },
+    {
+      "cueId": "convene_baths",
+      "take": "vo_m30_entry_saye_1609_2",
+      "speaker": "Saye",
+      "event": "voice",
+      "branch": "B",
+      "cursor": 12,
+      "stopReason": "playing",
+      "channel": "dry",
+      "bus": "speech"
+    },
+    {
+      "cueId": "convene_baths",
+      "take": "vo_m30_entry_saye_1609_2",
+      "speaker": "Saye",
+      "event": "voice",
+      "branch": "B",
+      "cursor": 12,
+      "stopReason": "muted",
+      "channel": "dry",
+      "bus": "speech"
+    },
+    {
+      "cueId": "toggle_mute",
+      "take": null,
+      "speaker": null,
+      "event": "mute",
+      "branch": null,
+      "cursor": 0,
+      "stopReason": "muted",
+      "channel": "dry",
+      "bus": "ui"
+    }
+  ],
+  "decoded": 1454,
+  "chromium": "156.0.8078.79"
+}

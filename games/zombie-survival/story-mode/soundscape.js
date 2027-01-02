@@ -1,5 +1,5 @@
 import { effects } from './recordings.js';
-import { recordingUrl, voicePlayer } from './voice-p06.js';
+import { approvedTake, recordingUrl, voicePlayer } from './voice-p06.js';
 
 export function soundUrl(name) {
   const step = /^(asphalt|gravel)-(\d)$/.exec(name);
@@ -184,6 +184,30 @@ export function soundscape(options = {}) {
   let choirSilence = false;
   let ambience = null;
   let speechActive = false;
+  let lastVoice;
+  function traceVoice(cue, reason) {
+    const take = cue && approvedTake(cue);
+    const taps = take?.id === 'vo_m22d_lev_1268_1' && cue.cursor >= 150;
+    const id = taps ? 'ana_pipe' : take?.id ?? null;
+    if (lastVoice && (!cue || lastVoice.take !== id || lastVoice.cueId !== cue.id ||
+        lastVoice.cursor > cue.cursor || lastVoice.branch !== (cue.branch ?? null))) {
+      if (lastVoice.stopReason === 'playing')
+        recordTrace({ ...lastVoice, stopReason: cue ? 'transition' : reason });
+      lastVoice = null;
+    }
+    if (!cue) return;
+    // Keep the bounded QA log useful over long readbacks, even at 120 fps.
+    if (lastVoice?.stopReason === reason) {
+      lastVoice.cursor = cue.cursor;
+      return;
+    }
+    lastVoice = {
+      cueId: cue.id ?? null, take: id, speaker: taps ? 'Ana' : take?.speaker ?? cue.speaker ?? null,
+      event: 'voice', branch: cue.branch ?? null, cursor: cue.cursor ?? 0,
+      stopReason: reason, channel: cue.channel ?? 'dry', bus: taps ? 'action' : 'speech',
+    };
+    recordTrace({ ...lastVoice });
+  }
   let reverbZone = REVERB_ZONES.exterior;
   let underwater = false, cold = false, cough = false;
   let lastExertion = 'rest';
@@ -277,30 +301,20 @@ export function soundscape(options = {}) {
         if (s) s.loop = true;
       }
     },
-    voice(cue) {
-      if (typeof globalThis.Audio !== 'function') {
-        if (cue) recordTrace({ cueId: cue.id ?? null, take: null, speaker: cue.speaker ?? null, event: 'voice', branch: cue.branch ?? null, cursor: cue.cursor ?? 0, stopReason: 'no_audio_device', channel: cue.channel ?? 'dry', bus: 'speech' });
-        return;
-      }
+    voice(cue, stopReason = 'interrupted') {
       let speaking = false;
+      let reason = stopReason;
       try {
-        speaking = voice(muted ? null : cue);
+        if (typeof globalThis.Audio !== 'function') reason = 'no_audio_device';
+        else {
+          speaking = voice(muted ? null : cue);
+          if (muted) reason = 'muted';
+          else if (cue) reason = speaking ? 'playing' : approvedTake(cue) ? 'ended' : 'silent';
+        }
       } catch {
-        speaking = false;
+        reason = 'device_error';
       }
-      if (cue) {
-        recordTrace({
-          cueId: cue.id ?? null,
-          take: cue.text ?? null,
-          speaker: cue.speaker ?? null,
-          event: 'voice',
-          branch: cue.branch ?? null,
-          cursor: cue.cursor ?? 0,
-          stopReason: muted ? 'muted' : speaking ? 'playing' : 'ended_or_unmatched',
-          channel: cue.channel ?? 'dry',
-          bus: 'speech',
-        });
-      }
+      traceVoice(cue, reason);
       if (speaking === speechActive) return;
       speechActive = speaking;
       if (ambience && sounds.get(ambience)) {
@@ -311,7 +325,10 @@ export function soundscape(options = {}) {
     toggle() {
       muted = !muted;
       ambience = null;
-      if (muted) voice(null);
+      if (muted) {
+        voice(null);
+        traceVoice(null, 'muted');
+      }
       if (muted) for (const sample of sounds.values()) sample.pause();
       recordTrace({ cueId: 'toggle_mute', take: null, speaker: null, event: 'mute', branch: null, cursor: 0, stopReason: muted ? 'muted' : 'unmuted', channel: 'dry', bus: 'ui' });
       updateBusGains();
@@ -337,6 +354,7 @@ export function soundscape(options = {}) {
     },
     clearAudioTrace() {
       traceLog.length = 0;
+      lastVoice = null;
     },
     setSpeechActive(active) {
       speechActive = Boolean(active);

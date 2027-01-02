@@ -6,6 +6,8 @@ import * as T from 'three';
 import { Clinic, MissionHost, initSync } from '../pkg/second_bell.js';
 import { landscape } from '../valley.js';
 import { populateCampaign } from '../neighborhood.js';
+import { createTaskState, taskActions, performTaskAction } from '../p0-field-engine.js';
+import { departureCode, errandDialogue } from '../field-dialogue.js';
 import { clear } from '../encounter.js';
 import {
   RELAY_OPERATORS,
@@ -154,6 +156,27 @@ for (const stop of p10Stops) {
     assert.equal(room.phase10_select_departure('THE_SWAP'), true);
     assert.equal(room.phase10_cancel_departure(), true);
     assert.equal(room.phase10_select_departure('THE_LIST'), true);
+  }
+  if (stop.id === 'personal_errand') {
+    const resume = () => createTaskState(stop.id, {
+      departureBranch: departureCode(state().phase10.committed_departure),
+      completedSteps: state().phase10.errand_steps_completed,
+    });
+    const fight = {};
+    let task = resume();
+    assert.equal(task.branch, 'THE_LIST');
+    for (let index = 0; index < 6; index++) {
+      const action = taskActions(task)[0];
+      assert.ok(performTaskAction(task, action.id).ok);
+      room.phase10_errand_step(action.step);
+      errandDialogue(fight, state(), task, action.id);
+      restore();
+      task = resume();
+      assert.equal(task.errandStep, index + 1);
+    }
+    assert.ok(task.ready);
+    assert.equal(fight.cues.filter(c => c.takeId === 'vo_m40c_ana_1890').length, 1);
+    assert.ok(fight.cues.every(c => !/swap|cable|1914/.test(c.takeId)));
   }
   const ok = room.phase10_action(stop.id, false, stop.id === 'choir_boss' ? 'contained' : '');
   assert.equal(ok, true, 'Failed Phase 10 action ' + stop.id);
