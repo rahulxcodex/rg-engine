@@ -435,36 +435,36 @@ Replace each single interaction with its physical task where missing. Capture bo
 
 Test each model against its own brief in conversation, traversal and low light. Check the corresponding source rig, exported clip and live binding separately.
 
-- [ ] **CAST_Lev_Orra** · 179 · stooped, narrow jaw, dark stubble. Green rolled overshirt and split cuff. Add sliver, badge clip and two finger taps. Swallow before the PA speaks.
-- [ ] **CAST_Ana_Orra** · 173 · squared shoulders, short windblown hair. Orange ear cups on belt, scuffed boots. Pull a half-token from collar. Sit only after public admission.
-- [ ] **CAST_Inez_Tal** · 161 · chin forward, graying braid. Paper clip at pale blue elbow. Separate cuff pinch, cup push and cold box lift. Change to first names after rescue.
-- [ ] **CAST_Oren_Saye** · 183 · heavy lids, tucked chin. Old plum tie on gray thermals. Smooth tie before making a promise. Press seal with both hands and release slowly on loss.
-- [ ] **CAST_Bo_Ender** · 168 · broad cheekbones, cap pushed up. Cut left glove thumb, high brass coat buttons. Check brake clearance with bare thumb, punch then count.
-- [ ] **CAST_Min_Roe** · 166 · level gaze behind round blue lenses. Make lenses translucent with an opaque low-detail fallback. Two pencils tuck behind ears. Unplug with one hand while shielding notes.
-- [ ] **CAST_Deni_Vale** · 175 · long nose, bent cap with copper stitching. Stitch repair catches lamp light. Tip head toward receiver, hang slack wire over wrist, rub crown.
-- [ ] **CAST_Nara_Pham** · 171 · sturdy stance, tied dark curls. Flour crescents on forearms and orange apron hem. Spoon taps rim once. Turn empty bowl over when refusing.
-- [ ] **CAST_Rafi_Pell** · 181 · uneven rain hood, one fogged lens. Slate notebook with elastic. Draw slope in air with index finger, lock knees as weight descends.
-- [ ] **WITNESS_Ota_Fen** · 177 · bent cork cap, salt beard, tar hem. Tie rope with thumb loop, check twice and brace oar against hip.
-- [ ] **WITNESS_Bela_Ilyan** · 174 · hard center part, white collar with soot crescent. Fold winding rag into pocket, set copper saint upright.
-- [ ] **WITNESS_Kim_Quill** · 163 · blunt fringe, lemon vest, graph pad with missing corner. Sketch with pencil side, whistle then crouch for dog.
-- [ ] **WITNESS_Sal_Mendel** · 180 · thin spectacles, padded amber headphones. Keep reel upright between palms. Hover finger over red key awaiting consent.
-- [ ] **WITNESS_Pavel_Din** · 169 · silver brows, date ink on left hand. Retract stamp before wet ink, offer statement through slot.
-- [ ] **WITNESS_Mira_Kale** · 176 · high bun, red scarf tucked in. Loop flags at wrists. Lift shoulders with wheezing laugh and teach stop with palms still.
-- [ ] **WITNESS_Yara_Severn** · 178 · tall black choir collar and worn gold braid. Brace packet against ribs and inspect wax edge against light.
-- [ ] **WITNESS_Vik_Leto** · 172 · ruddy cheeks, rolled coveralls and dented blue tin. Count envelopes under lid. Offer cup before terms.
-- [ ] **WITNESS_Eda_Noll** · 158 · swept silver hair, hotel key braid and flat shoes. Look at shoes before faces. Trace a room number upside down.
-- [ ] **WITNESS_Yun_Bale** · 167 · patchy chin, split yellow tape on knee. Carry two sticks at different angles, sight one eye down lengths and mark load.
-- [ ] **WITNESS_Tavi_Moss** · 164 · broad mittens, flag-cloth scarf, patched knees. Pin curtain with teeth, tuck bed edge and test draft.
-- [ ] **INF01** · Walker · loose right sole flaps at toe. Drag a crescent in wet grit and reach with the opposite hand.
-- [ ] **INF02** · Runner · split red windbreaker exposes pale lining. Two unequal landings then planted heel. Fold over a missed tackle.
-- [ ] **INF03** · Breaker · plaster ridges on both arms, broken pencil lodged in wrap. Test with wrists, commit with shoulder, recoil from empty frame.
-- [ ] **INF04** · Brute · rust vest with open back straps. Scuff heel, rotate weight visibly and drop one knee after impact.
-- [ ] **INF05** · Wader · hem floats on three bones with stained tide seam. Bubbles lead head. Lift dripping sleeve first, drag hand down on miss.
-- [ ] **INF06** · Listener · bare heels, torn hearing protectors at neck. Tilt ear toward impact, click jaw twice and overshoot into wall.
-- [ ] **INF07** · Sleeper · accordion collar breathes under chalk. Raise sternum, unfold elbows then plant feet. Distinguish from harmless bodies.
-- [ ] **INF08** · Clinger · orange safety buckle, chalky fingers. Open one hand to release grit, widen shadow and drop into bent knees.
-- [ ] **INF09** · Bell carrier · chime strap with independent brass strips. Pull taut before shake. Switch to quiet broken strap after severing.
-- [ ] **INF10** · Shadow · reflective patch and matte split coat. Shift between pools of light in a crouch. Show both elbows before spring.
+- [x] **CAST_Lev_Orra** · 179 · stooped, narrow jaw, dark stubble. Green rolled overshirt and split cuff. Add sliver, badge clip and two finger taps. Swallow before the PA speaks.
+- [x] **CAST_Ana_Orra** · 173 · squared shoulders, short windblown hair. Orange ear cups on belt, scuffed boots. Pull a half-token from collar. Sit only after public admission.
+- [x] **CAST_Inez_Tal** · 161 · chin forward, graying braid. Paper clip at pale blue elbow. Separate cuff pinch, cup push and cold box lift. Change to first names after rescue.
+- [x] **CAST_Oren_Saye** · 183 · heavy lids, tucked chin. Old plum tie on gray thermals. Smooth tie before making a promise. Press seal with both hands and release slowly on loss.
+- [x] **CAST_Bo_Ender** · 168 · broad cheekbones, cap pushed up. Cut left glove thumb, high brass coat buttons. Check brake clearance with bare thumb, punch then count.
+- [x] **CAST_Min_Roe** · 166 · level gaze behind round blue lenses. Make lenses translucent with an opaque low-detail fallback. Two pencils tuck behind ears. Unplug with one hand while shielding notes.
+- [x] **CAST_Deni_Vale** · 175 · long nose, bent cap with copper stitching. Stitch repair catches lamp light. Tip head toward receiver, hang slack wire over wrist, rub crown.
+- [x] **CAST_Nara_Pham** · 171 · sturdy stance, tied dark curls. Flour crescents on forearms and orange apron hem. Spoon taps rim once. Turn empty bowl over when refusing.
+- [x] **CAST_Rafi_Pell** · 181 · uneven rain hood, one fogged lens. Slate notebook with elastic. Draw slope in air with index finger, lock knees as weight descends.
+- [x] **WITNESS_Ota_Fen** · 177 · bent cork cap, salt beard, tar hem. Tie rope with thumb loop, check twice and brace oar against hip.
+- [x] **WITNESS_Bela_Ilyan** · 174 · hard center part, white collar with soot crescent. Fold winding rag into pocket, set copper saint upright.
+- [x] **WITNESS_Kim_Quill** · 163 · blunt fringe, lemon vest, graph pad with missing corner. Sketch with pencil side, whistle then crouch for dog.
+- [x] **WITNESS_Sal_Mendel** · 180 · thin spectacles, padded amber headphones. Keep reel upright between palms. Hover finger over red key awaiting consent.
+- [x] **WITNESS_Pavel_Din** · 169 · silver brows, date ink on left hand. Retract stamp before wet ink, offer statement through slot.
+- [x] **WITNESS_Mira_Kale** · 176 · high bun, red scarf tucked in. Loop flags at wrists. Lift shoulders with wheezing laugh and teach stop with palms still.
+- [x] **WITNESS_Yara_Severn** · 178 · tall black choir collar and worn gold braid. Brace packet against ribs and inspect wax edge against light.
+- [x] **WITNESS_Vik_Leto** · 172 · ruddy cheeks, rolled coveralls and dented blue tin. Count envelopes under lid. Offer cup before terms.
+- [x] **WITNESS_Eda_Noll** · 158 · swept silver hair, hotel key braid and flat shoes. Look at shoes before faces. Trace a room number upside down.
+- [x] **WITNESS_Yun_Bale** · 167 · patchy chin, split yellow tape on knee. Carry two sticks at different angles, sight one eye down lengths and mark load.
+- [x] **WITNESS_Tavi_Moss** · 164 · broad mittens, flag-cloth scarf, patched knees. Pin curtain with teeth, tuck bed edge and test draft.
+- [x] **INF01** · Walker · loose right sole flaps at toe. Drag a crescent in wet grit and reach with the opposite hand.
+- [x] **INF02** · Runner · split red windbreaker exposes pale lining. Two unequal landings then planted heel. Fold over a missed tackle.
+- [x] **INF03** · Breaker · plaster ridges on both arms, broken pencil lodged in wrap. Test with wrists, commit with shoulder, recoil from empty frame.
+- [x] **INF04** · Brute · rust vest with open back straps. Scuff heel, rotate weight visibly and drop one knee after impact.
+- [x] **INF05** · Wader · hem floats on three bones with stained tide seam. Bubbles lead head. Lift dripping sleeve first, drag hand down on miss.
+- [x] **INF06** · Listener · bare heels, torn hearing protectors at neck. Tilt ear toward impact, click jaw twice and overshoot into wall.
+- [x] **INF07** · Sleeper · accordion collar breathes under chalk. Raise sternum, unfold elbows then plant feet. Distinguish from harmless bodies.
+- [x] **INF08** · Clinger · orange safety buckle, chalky fingers. Open one hand to release grit, widen shadow and drop into bent knees.
+- [x] **INF09** · Bell carrier · chime strap with independent brass strips. Pull taut before shake. Switch to quiet broken strap after severing.
+- [x] **INF10** · Shadow · reflective patch and matte split coat. Shift between pools of light in a crouch. Show both elbows before spring.
 
 ## Boss production checks
 

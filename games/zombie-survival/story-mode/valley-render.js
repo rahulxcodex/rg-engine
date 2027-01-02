@@ -890,7 +890,15 @@ export async function renderer(canvas, world) {
     const name = job?.giver ?? (station?.line ?? cue?.text)?.match(/(?:^|\n)(Bo|Ota|Deni|Yara|Inez) · /)?.[1];
     const contact = name && station && (job?.after || (state.mission>=5 && state.mission<=12)) ?
       {name,x:station.x,z:station.z} : null;
-    updateCast(p, seconds, p.local?.campaign,contact,cue);
+    const castEnv = {
+      low,
+      lowLight: Boolean(state.travel?.night || state.mission >= 39),
+      mode: occupied === null && (p.speed ?? 0) > 0.15 ? 'traversal' : cue ? 'conversation' : 'idle',
+      paActive: Boolean(cue?.text?.includes('PA')),
+      admitted: Boolean(state.decisions?.VOICE),
+      rescued: Boolean(state.mission >= 2),
+    };
+    updateCast(p, seconds, p.local?.campaign, contact, cue, castEnv);
     world.neighborhood?.updateLod?.(p, low ? 140 : 220);
     const viewTick = Math.round(seconds * 60);
     const elapsedTicks = lastViewTick === undefined ? 1 : Math.max(0, viewTick - lastViewTick);

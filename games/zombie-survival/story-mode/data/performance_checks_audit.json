@@ -1,0 +1,3431 @@
+{
+  "schema": 1,
+  "masters": {
+    "p4_master": {
+      "path": "blender/masters/phase04/P4_WestRoad_Cast.blend",
+      "bytes": 43036554,
+      "materialized": true
+    },
+    "p5_master": {
+      "path": "blender/masters/p5_infected_10_master.blend",
+      "bytes": 134,
+      "materialized": false
+    }
+  },
+  "cast_total": 20,
+  "cast_ok": 20,
+  "infected_total": 10,
+  "infected_ok": 10,
+  "cast": [
+    {
+      "file": "P4_Lev_Orra.glb",
+      "path": "blender/exports/phase04/P4_Lev_Orra.glb",
+      "bytes": 14810844,
+      "ok": true,
+      "rig": {
+        "ok": true,
+        "skins": 1,
+        "joint_count": 53,
+        "finger_groups": [
+          "index",
+          "middle",
+          "ring",
+          "pinky",
+          "thumb"
+        ],
+        "has_anatomy": true,
+        "triangles": 52866,
+        "mesh_count": 13,
+        "required_meshes_present": true,
+        "missing_required_meshes": [],
+        "materials": 9,
+        "missing_mat_prims": 0,
+        "transmissive_mats": [],
+        "max_tex_dim": 1024,
+        "height_m": 1.79,
+        "expected_height_cm": 179,
+        "height_ok": true,
+        "ground_drift_cm": 0.0,
+        "grounded": true
+      },
+      "clips": {
+        "ok": true,
+        "count": 3,
+        "missing": [],
+        "static": [],
+        "details": [
+          {
+            "name": "P4_Lev_Orra_Idle",
+            "duration_s": 2.5,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.02554,
+            "valid": true
+          },
+          {
+            "name": "P4_Lev_Orra_Walk",
+            "duration_s": 1.3333,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 1.94426,
+            "valid": true
+          },
+          {
+            "name": "P4_Lev_Orra_Talk_Gesture",
+            "duration_s": 2,
+            "channels": 159,
+            "moving_channels": 5,
+            "max_delta": 0.45255,
+            "valid": true
+          }
+        ]
+      },
+      "mesh_names": [
+        "P4_Lev_Orra_Badge",
+        "P4_Lev_Orra_Belt",
+        "base",
+        "shoes03",
+        "male_casualsuit01",
+        "eyebrow002",
+        "eyelashes01",
+        "high-poly",
+        "short01",
+        "P4_Lev_Orra_PouchL",
+        "P4_Lev_Orra_PouchR",
+        "teeth_base",
+        "tongue01"
+      ],
+      "material_names": [
+        "M_P4_Lev_Orra_Metal",
+        "M_P4_Lev_Orra_Leather",
+        "M_P4_Lev_Orra_Skin",
+        "M_P4_Lev_Orra_Boots",
+        "M_P4_Lev_Orra_Garment",
+        "M_P4_Lev_Orra_Hair",
+        "M_P4_Lev_Orra_Eye",
+        "M_P4_Lev_Orra_Nails",
+        "M_P4_Lev_Orra_Lips"
+      ],
+      "id": "CAST_Lev_Orra"
+    },
+    {
+      "file": "P4_Ana_Orra.glb",
+      "path": "blender/exports/phase04/P4_Ana_Orra.glb",
+      "bytes": 19551172,
+      "ok": true,
+      "rig": {
+        "ok": true,
+        "skins": 1,
+        "joint_count": 53,
+        "finger_groups": [
+          "index",
+          "middle",
+          "ring",
+          "pinky",
+          "thumb"
+        ],
+        "has_anatomy": true,
+        "triangles": 93424,
+        "mesh_count": 14,
+        "required_meshes_present": true,
+        "missing_required_meshes": [],
+        "materials": 9,
+        "missing_mat_prims": 0,
+        "transmissive_mats": [],
+        "max_tex_dim": 1024,
+        "height_m": 1.73,
+        "expected_height_cm": 173,
+        "height_ok": true,
+        "ground_drift_cm": 0,
+        "grounded": true
+      },
+      "clips": {
+        "ok": true,
+        "count": 3,
+        "missing": [],
+        "static": [],
+        "details": [
+          {
+            "name": "P4_Ana_Orra_Idle",
+            "duration_s": 2.5,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.0257,
+            "valid": true
+          },
+          {
+            "name": "P4_Ana_Orra_Walk",
+            "duration_s": 1.3333,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.34418,
+            "valid": true
+          },
+          {
+            "name": "P4_Ana_Orra_Talk_Gesture",
+            "duration_s": 2,
+            "channels": 159,
+            "moving_channels": 5,
+            "max_delta": 0.45393,
+            "valid": true
+          }
+        ]
+      },
+      "mesh_names": [
+        "P4_Ana_Orra_Belt",
+        "base",
+        "shoes03",
+        "P4_Ana_Orra_EarCupL",
+        "P4_Ana_Orra_EarCupR",
+        "female_elegantsuit01",
+        "eyebrow002",
+        "eyelashes01",
+        "high-poly",
+        "long01",
+        "P4_Ana_Orra_PouchL",
+        "P4_Ana_Orra_PouchR",
+        "teeth_base",
+        "tongue01"
+      ],
+      "material_names": [
+        "M_P4_Ana_Orra_Leather",
+        "M_P4_Ana_Orra_Skin",
+        "M_P4_Ana_Orra_Boots",
+        "M_P4_Ana_Orra_Accent",
+        "M_P4_Ana_Orra_Garment",
+        "M_P4_Ana_Orra_Hair",
+        "M_P4_Ana_Orra_Eye",
+        "M_P4_Ana_Orra_Nails",
+        "M_P4_Ana_Orra_Lips"
+      ],
+      "id": "CAST_Ana_Orra"
+    },
+    {
+      "file": "P4_Inez.glb",
+      "path": "blender/exports/phase04/P4_Inez.glb",
+      "bytes": 14751776,
+      "ok": true,
+      "rig": {
+        "ok": true,
+        "skins": 1,
+        "joint_count": 53,
+        "finger_groups": [
+          "index",
+          "middle",
+          "ring",
+          "pinky",
+          "thumb"
+        ],
+        "has_anatomy": true,
+        "triangles": 41520,
+        "mesh_count": 12,
+        "required_meshes_present": true,
+        "missing_required_meshes": [],
+        "materials": 9,
+        "missing_mat_prims": 0,
+        "transmissive_mats": [],
+        "max_tex_dim": 1024,
+        "height_m": 1.61,
+        "expected_height_cm": 161,
+        "height_ok": true,
+        "ground_drift_cm": 0,
+        "grounded": true
+      },
+      "clips": {
+        "ok": true,
+        "count": 3,
+        "missing": [],
+        "static": [],
+        "details": [
+          {
+            "name": "P4_Inez_Idle",
+            "duration_s": 2.5,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.02548,
+            "valid": true
+          },
+          {
+            "name": "P4_Inez_Walk",
+            "duration_s": 1.3333,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.33396,
+            "valid": true
+          },
+          {
+            "name": "P4_Inez_Talk_Gesture",
+            "duration_s": 2,
+            "channels": 159,
+            "moving_channels": 5,
+            "max_delta": 0.45325,
+            "valid": true
+          }
+        ]
+      },
+      "mesh_names": [
+        "P4_Inez_Badge",
+        "base.002",
+        "shoes05",
+        "female_casualsuit01",
+        "eyebrow002.002",
+        "eyelashes01.002",
+        "high-poly.002",
+        "ponytail01",
+        "P4_Inez_PaperClip",
+        "P4_Inez_Scarf",
+        "teeth_base.002",
+        "tongue01.002"
+      ],
+      "material_names": [
+        "M_P4_Inez_Metal",
+        "M_P4_Inez_Skin",
+        "M_P4_Inez_Boots",
+        "M_P4_Inez_Garment",
+        "M_P4_Inez_Hair",
+        "M_P4_Inez_Eye",
+        "M_P4_Inez_Accent",
+        "M_P4_Inez_Nails",
+        "M_P4_Inez_Lips"
+      ],
+      "id": "CAST_Inez_Tal"
+    },
+    {
+      "file": "P4_Oren_Saye.glb",
+      "path": "blender/exports/phase04/P4_Oren_Saye.glb",
+      "bytes": 14711872,
+      "ok": true,
+      "rig": {
+        "ok": true,
+        "skins": 1,
+        "joint_count": 53,
+        "finger_groups": [
+          "index",
+          "middle",
+          "ring",
+          "pinky",
+          "thumb"
+        ],
+        "has_anatomy": true,
+        "triangles": 46774,
+        "mesh_count": 11,
+        "required_meshes_present": true,
+        "missing_required_meshes": [],
+        "materials": 9,
+        "missing_mat_prims": 0,
+        "transmissive_mats": [],
+        "max_tex_dim": 1024,
+        "height_m": 1.83,
+        "expected_height_cm": 183,
+        "height_ok": true,
+        "ground_drift_cm": 0.0,
+        "grounded": true
+      },
+      "clips": {
+        "ok": true,
+        "count": 3,
+        "missing": [],
+        "static": [],
+        "details": [
+          {
+            "name": "P4_Oren_Saye_Idle",
+            "duration_s": 2.5,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.02544,
+            "valid": true
+          },
+          {
+            "name": "P4_Oren_Saye_Walk",
+            "duration_s": 1.3333,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 1.9448,
+            "valid": true
+          },
+          {
+            "name": "P4_Oren_Saye_Talk_Gesture",
+            "duration_s": 2,
+            "channels": 159,
+            "moving_channels": 5,
+            "max_delta": 0.4524,
+            "valid": true
+          }
+        ]
+      },
+      "mesh_names": [
+        "P4_Oren_Saye_Badge",
+        "base.008",
+        "shoes03.002",
+        "male_elegantsuit01",
+        "eyebrow002.008",
+        "eyelashes01.008",
+        "high-poly.008",
+        "short03",
+        "teeth_base.008",
+        "P4_Oren_Saye_Tie",
+        "tongue01.008"
+      ],
+      "material_names": [
+        "M_P4_Oren_Saye_Metal",
+        "M_P4_Oren_Saye_Skin",
+        "M_P4_Oren_Saye_Boots",
+        "M_P4_Oren_Saye_Garment",
+        "M_P4_Oren_Saye_Hair",
+        "M_P4_Oren_Saye_Eye",
+        "M_P4_Oren_Saye_Nails",
+        "M_P4_Oren_Saye_Accent",
+        "M_P4_Oren_Saye_Lips"
+      ],
+      "id": "CAST_Oren_Saye"
+    },
+    {
+      "file": "P4_Bo_Ender.glb",
+      "path": "blender/exports/phase04/P4_Bo_Ender.glb",
+      "bytes": 20205908,
+      "ok": true,
+      "rig": {
+        "ok": true,
+        "skins": 1,
+        "joint_count": 53,
+        "finger_groups": [
+          "index",
+          "middle",
+          "ring",
+          "pinky",
+          "thumb"
+        ],
+        "has_anatomy": true,
+        "triangles": 97822,
+        "mesh_count": 15,
+        "required_meshes_present": true,
+        "missing_required_meshes": [],
+        "materials": 10,
+        "missing_mat_prims": 0,
+        "transmissive_mats": [],
+        "max_tex_dim": 1024,
+        "height_m": 1.684,
+        "expected_height_cm": 168,
+        "height_ok": true,
+        "ground_drift_cm": 0.0,
+        "grounded": true
+      },
+      "clips": {
+        "ok": true,
+        "count": 3,
+        "missing": [],
+        "static": [],
+        "details": [
+          {
+            "name": "P4_Bo_Ender_Idle",
+            "duration_s": 2.5,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.02557,
+            "valid": true
+          },
+          {
+            "name": "P4_Bo_Ender_Walk",
+            "duration_s": 1.3333,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 1.94229,
+            "valid": true
+          },
+          {
+            "name": "P4_Bo_Ender_Talk_Gesture",
+            "duration_s": 2,
+            "channels": 159,
+            "moving_channels": 5,
+            "max_delta": 0.45273,
+            "valid": true
+          }
+        ]
+      },
+      "mesh_names": [
+        "P4_Bo_Ender_Badge",
+        "P4_Bo_Ender_Belt",
+        "base",
+        "shoes06",
+        "P4_Bo_Ender_CapPeak",
+        "male_elegantsuit01",
+        "eyebrow002",
+        "eyelashes01",
+        "high-poly",
+        "short01",
+        "P4_Bo_Ender_HatDome",
+        "P4_Bo_Ender_PouchL",
+        "P4_Bo_Ender_PouchR",
+        "teeth_base",
+        "tongue01"
+      ],
+      "material_names": [
+        "M_P4_Bo_Ender_Metal",
+        "M_P4_Bo_Ender_Leather",
+        "M_P4_Bo_Ender_Skin",
+        "M_P4_Bo_Ender_Boots",
+        "M_P4_Bo_Ender_Garment",
+        "M_P4_Bo_Ender_Hair",
+        "M_P4_Bo_Ender_Eye",
+        "M_P4_Bo_Ender_Accent",
+        "M_P4_Bo_Ender_Nails",
+        "M_P4_Bo_Ender_Lips"
+      ],
+      "id": "CAST_Bo_Ender"
+    },
+    {
+      "file": "P4_Min_Roe.glb",
+      "path": "blender/exports/phase04/P4_Min_Roe.glb",
+      "bytes": 19415740,
+      "ok": true,
+      "rig": {
+        "ok": true,
+        "skins": 1,
+        "joint_count": 53,
+        "finger_groups": [
+          "index",
+          "middle",
+          "ring",
+          "pinky",
+          "thumb"
+        ],
+        "has_anatomy": true,
+        "triangles": 87406,
+        "mesh_count": 17,
+        "required_meshes_present": true,
+        "missing_required_meshes": [],
+        "materials": 9,
+        "missing_mat_prims": 0,
+        "transmissive_mats": [
+          "M_P4_Min_Roe_Lens"
+        ],
+        "max_tex_dim": 1024,
+        "height_m": 1.66,
+        "expected_height_cm": 166,
+        "height_ok": true,
+        "ground_drift_cm": 0,
+        "grounded": true
+      },
+      "clips": {
+        "ok": true,
+        "count": 3,
+        "missing": [],
+        "static": [],
+        "details": [
+          {
+            "name": "P4_Min_Roe_Idle",
+            "duration_s": 2.5,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.02561,
+            "valid": true
+          },
+          {
+            "name": "P4_Min_Roe_Walk",
+            "duration_s": 1.3333,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.34369,
+            "valid": true
+          },
+          {
+            "name": "P4_Min_Roe_Talk_Gesture",
+            "duration_s": 2,
+            "channels": 159,
+            "moving_channels": 5,
+            "max_delta": 0.45418,
+            "valid": true
+          }
+        ]
+      },
+      "mesh_names": [
+        "P4_Min_Roe_Badge",
+        "base",
+        "shoes05",
+        "female_casualsuit01",
+        "eyebrow002",
+        "eyelashes01",
+        "high-poly",
+        "P4_Min_Roe_GlassArm_L",
+        "P4_Min_Roe_GlassArm_R",
+        "P4_Min_Roe_GlassBridge",
+        "P4_Min_Roe_GlassLens_L",
+        "P4_Min_Roe_GlassLens_R",
+        "P4_Min_Roe_GlassRim_L",
+        "P4_Min_Roe_GlassRim_R",
+        "short04",
+        "teeth_base",
+        "tongue01"
+      ],
+      "material_names": [
+        "M_P4_Min_Roe_Metal",
+        "M_P4_Min_Roe_Skin",
+        "M_P4_Min_Roe_Boots",
+        "M_P4_Min_Roe_Garment",
+        "M_P4_Min_Roe_Hair",
+        "M_P4_Min_Roe_Eye",
+        "M_P4_Min_Roe_Lens",
+        "M_P4_Min_Roe_Nails",
+        "M_P4_Min_Roe_Lips"
+      ],
+      "id": "CAST_Min_Roe"
+    },
+    {
+      "file": "P4_Deni.glb",
+      "path": "blender/exports/phase04/P4_Deni.glb",
+      "bytes": 14182816,
+      "ok": true,
+      "rig": {
+        "ok": true,
+        "skins": 1,
+        "joint_count": 53,
+        "finger_groups": [
+          "index",
+          "middle",
+          "ring",
+          "pinky",
+          "thumb"
+        ],
+        "has_anatomy": true,
+        "triangles": 60326,
+        "mesh_count": 15,
+        "required_meshes_present": true,
+        "missing_required_meshes": [],
+        "materials": 9,
+        "missing_mat_prims": 0,
+        "transmissive_mats": [],
+        "max_tex_dim": 1024,
+        "height_m": 1.754,
+        "expected_height_cm": 175,
+        "height_ok": true,
+        "ground_drift_cm": 0,
+        "grounded": true
+      },
+      "clips": {
+        "ok": true,
+        "count": 3,
+        "missing": [],
+        "static": [],
+        "details": [
+          {
+            "name": "P4_Deni_Idle",
+            "duration_s": 2.5,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.02554,
+            "valid": true
+          },
+          {
+            "name": "P4_Deni_Walk",
+            "duration_s": 1.3333,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 1.94426,
+            "valid": true
+          },
+          {
+            "name": "P4_Deni_Talk_Gesture",
+            "duration_s": 2,
+            "channels": 159,
+            "moving_channels": 5,
+            "max_delta": 0.45255,
+            "valid": true
+          }
+        ]
+      },
+      "mesh_names": [
+        "P4_Deni_Belt",
+        "base",
+        "shoes03",
+        "P4_Deni_CapPeak",
+        "male_casualsuit01",
+        "eyebrow002",
+        "eyelashes01",
+        "high-poly",
+        "short01",
+        "P4_Deni_HatDome",
+        "P4_Deni_PouchL",
+        "P4_Deni_PouchR",
+        "teeth_base",
+        "tongue01",
+        "P4_Deni_Vest"
+      ],
+      "material_names": [
+        "M_P4_Deni_Leather",
+        "M_P4_Deni_Skin",
+        "M_P4_Deni_Boots",
+        "M_P4_Deni_Garment",
+        "M_P4_Deni_Hair",
+        "M_P4_Deni_Eye",
+        "M_P4_Deni_Accent",
+        "M_P4_Deni_Nails",
+        "M_P4_Deni_Lips"
+      ],
+      "id": "CAST_Deni_Vale"
+    },
+    {
+      "file": "P4_Nara_Pham.glb",
+      "path": "blender/exports/phase04/P4_Nara_Pham.glb",
+      "bytes": 16906968,
+      "ok": true,
+      "rig": {
+        "ok": true,
+        "skins": 1,
+        "joint_count": 53,
+        "finger_groups": [
+          "index",
+          "middle",
+          "ring",
+          "pinky",
+          "thumb"
+        ],
+        "has_anatomy": true,
+        "triangles": 88750,
+        "mesh_count": 10,
+        "required_meshes_present": true,
+        "missing_required_meshes": [],
+        "materials": 8,
+        "missing_mat_prims": 0,
+        "transmissive_mats": [],
+        "max_tex_dim": 1024,
+        "height_m": 1.71,
+        "expected_height_cm": 171,
+        "height_ok": true,
+        "ground_drift_cm": 0,
+        "grounded": true
+      },
+      "clips": {
+        "ok": true,
+        "count": 3,
+        "missing": [],
+        "static": [],
+        "details": [
+          {
+            "name": "P4_Nara_Pham_Idle",
+            "duration_s": 2.5,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.02561,
+            "valid": true
+          },
+          {
+            "name": "P4_Nara_Pham_Walk",
+            "duration_s": 1.3333,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.34369,
+            "valid": true
+          },
+          {
+            "name": "P4_Nara_Pham_Talk_Gesture",
+            "duration_s": 2,
+            "channels": 159,
+            "moving_channels": 5,
+            "max_delta": 0.45418,
+            "valid": true
+          }
+        ]
+      },
+      "mesh_names": [
+        "P4_Nara_Pham_Apron",
+        "base",
+        "shoes05",
+        "female_casualsuit01",
+        "eyebrow002",
+        "eyelashes01",
+        "high-poly",
+        "short04",
+        "teeth_base",
+        "tongue01"
+      ],
+      "material_names": [
+        "M_P4_Nara_Pham_Accent",
+        "M_P4_Nara_Pham_Skin",
+        "M_P4_Nara_Pham_Boots",
+        "M_P4_Nara_Pham_Garment",
+        "M_P4_Nara_Pham_Hair",
+        "M_P4_Nara_Pham_Eye",
+        "M_P4_Nara_Pham_Nails",
+        "M_P4_Nara_Pham_Lips"
+      ],
+      "id": "CAST_Nara_Pham"
+    },
+    {
+      "file": "P4_Rafi_Pell.glb",
+      "path": "blender/exports/phase04/P4_Rafi_Pell.glb",
+      "bytes": 14839516,
+      "ok": true,
+      "rig": {
+        "ok": true,
+        "skins": 1,
+        "joint_count": 53,
+        "finger_groups": [
+          "index",
+          "middle",
+          "ring",
+          "pinky",
+          "thumb"
+        ],
+        "has_anatomy": true,
+        "triangles": 40020,
+        "mesh_count": 20,
+        "required_meshes_present": true,
+        "missing_required_meshes": [],
+        "materials": 11,
+        "missing_mat_prims": 0,
+        "transmissive_mats": [
+          "M_P4_Rafi_Pell_Lens"
+        ],
+        "max_tex_dim": 1024,
+        "height_m": 1.828,
+        "expected_height_cm": 181,
+        "height_ok": true,
+        "ground_drift_cm": 0,
+        "grounded": true
+      },
+      "clips": {
+        "ok": true,
+        "count": 3,
+        "missing": [],
+        "static": [],
+        "details": [
+          {
+            "name": "P4_Rafi_Pell_Idle",
+            "duration_s": 2.5,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.02586,
+            "valid": true
+          },
+          {
+            "name": "P4_Rafi_Pell_Walk",
+            "duration_s": 1.3333,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 1.94339,
+            "valid": true
+          },
+          {
+            "name": "P4_Rafi_Pell_Talk_Gesture",
+            "duration_s": 2,
+            "channels": 159,
+            "moving_channels": 5,
+            "max_delta": 0.45279,
+            "valid": true
+          }
+        ]
+      },
+      "mesh_names": [
+        "base.004",
+        "shoes05.002",
+        "P4_Rafi_Pell_CapPeak",
+        "eyebrow002.004",
+        "eyelashes01.004",
+        "high-poly.004",
+        "P4_Rafi_Pell_GlassArm_L",
+        "P4_Rafi_Pell_GlassArm_R",
+        "P4_Rafi_Pell_GlassBridge",
+        "P4_Rafi_Pell_GlassLens_L",
+        "P4_Rafi_Pell_GlassLens_R",
+        "P4_Rafi_Pell_GlassRim_L",
+        "P4_Rafi_Pell_GlassRim_R",
+        "short04",
+        "P4_Rafi_Pell_HatDome",
+        "P4_Rafi_Pell_Radio",
+        "P4_Rafi_Pell_RadioAnt",
+        "teeth_base.004",
+        "tongue01.004",
+        "male_worksuit01"
+      ],
+      "material_names": [
+        "M_P4_Rafi_Pell_Skin",
+        "M_P4_Rafi_Pell_Boots",
+        "M_P4_Rafi_Pell_Leather",
+        "M_P4_Rafi_Pell_Hair",
+        "M_P4_Rafi_Pell_Eye",
+        "M_P4_Rafi_Pell_Metal",
+        "M_P4_Rafi_Pell_Lens",
+        "M_P4_Rafi_Pell_Accent",
+        "M_P4_Rafi_Pell_Nails",
+        "M_P4_Rafi_Pell_Lips",
+        "M_P4_Rafi_Pell_Garment"
+      ],
+      "id": "CAST_Rafi_Pell"
+    },
+    {
+      "file": "P4_Ota_Fen.glb",
+      "path": "blender/exports/phase04/P4_Ota_Fen.glb",
+      "bytes": 12328236,
+      "ok": true,
+      "rig": {
+        "ok": true,
+        "skins": 1,
+        "joint_count": 53,
+        "finger_groups": [
+          "index",
+          "middle",
+          "ring",
+          "pinky",
+          "thumb"
+        ],
+        "has_anatomy": true,
+        "triangles": 53882,
+        "mesh_count": 14,
+        "required_meshes_present": true,
+        "missing_required_meshes": [],
+        "materials": 9,
+        "missing_mat_prims": 0,
+        "transmissive_mats": [],
+        "max_tex_dim": 1024,
+        "height_m": 1.774,
+        "expected_height_cm": 177,
+        "height_ok": true,
+        "ground_drift_cm": 0,
+        "grounded": true
+      },
+      "clips": {
+        "ok": true,
+        "count": 3,
+        "missing": [],
+        "static": [],
+        "details": [
+          {
+            "name": "P4_Ota_Fen_Idle",
+            "duration_s": 2.5,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.02554,
+            "valid": true
+          },
+          {
+            "name": "P4_Ota_Fen_Walk",
+            "duration_s": 1.3333,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 1.94426,
+            "valid": true
+          },
+          {
+            "name": "P4_Ota_Fen_Talk_Gesture",
+            "duration_s": 2,
+            "channels": 159,
+            "moving_channels": 5,
+            "max_delta": 0.45255,
+            "valid": true
+          }
+        ]
+      },
+      "mesh_names": [
+        "P4_Ota_Fen_Belt",
+        "base",
+        "shoes03",
+        "P4_Ota_Fen_CapPeak",
+        "male_casualsuit01",
+        "eyebrow002",
+        "eyelashes01",
+        "high-poly",
+        "short01",
+        "P4_Ota_Fen_HatDome",
+        "P4_Ota_Fen_PouchL",
+        "P4_Ota_Fen_PouchR",
+        "teeth_base",
+        "tongue01"
+      ],
+      "material_names": [
+        "M_P4_Ota_Fen_Leather",
+        "M_P4_Ota_Fen_Skin",
+        "M_P4_Ota_Fen_Boots",
+        "M_P4_Ota_Fen_Garment",
+        "M_P4_Ota_Fen_Hair",
+        "M_P4_Ota_Fen_Eye",
+        "M_P4_Ota_Fen_Accent",
+        "M_P4_Ota_Fen_Nails",
+        "M_P4_Ota_Fen_Lips"
+      ],
+      "id": "WITNESS_Ota_Fen"
+    },
+    {
+      "file": "P4_Bela_Ilyan.glb",
+      "path": "blender/exports/phase04/P4_Bela_Ilyan.glb",
+      "bytes": 20375480,
+      "ok": true,
+      "rig": {
+        "ok": true,
+        "skins": 1,
+        "joint_count": 53,
+        "finger_groups": [
+          "index",
+          "middle",
+          "ring",
+          "pinky",
+          "thumb"
+        ],
+        "has_anatomy": true,
+        "triangles": 94316,
+        "mesh_count": 11,
+        "required_meshes_present": true,
+        "missing_required_meshes": [],
+        "materials": 9,
+        "missing_mat_prims": 0,
+        "transmissive_mats": [],
+        "max_tex_dim": 1024,
+        "height_m": 1.74,
+        "expected_height_cm": 174,
+        "height_ok": true,
+        "ground_drift_cm": 0.0,
+        "grounded": true
+      },
+      "clips": {
+        "ok": true,
+        "count": 3,
+        "missing": [],
+        "static": [],
+        "details": [
+          {
+            "name": "P4_Bela_Ilyan_Idle",
+            "duration_s": 2.5,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.0257,
+            "valid": true
+          },
+          {
+            "name": "P4_Bela_Ilyan_Walk",
+            "duration_s": 1.3333,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.34418,
+            "valid": true
+          },
+          {
+            "name": "P4_Bela_Ilyan_Talk_Gesture",
+            "duration_s": 2,
+            "channels": 159,
+            "moving_channels": 5,
+            "max_delta": 0.45393,
+            "valid": true
+          }
+        ]
+      },
+      "mesh_names": [
+        "P4_Bela_Ilyan_Badge",
+        "base",
+        "shoes03",
+        "female_elegantsuit01",
+        "eyebrow002",
+        "eyelashes01",
+        "high-poly",
+        "long01",
+        "P4_Bela_Ilyan_Scarf",
+        "teeth_base",
+        "tongue01"
+      ],
+      "material_names": [
+        "M_P4_Bela_Ilyan_Metal",
+        "M_P4_Bela_Ilyan_Skin",
+        "M_P4_Bela_Ilyan_Boots",
+        "M_P4_Bela_Ilyan_Garment",
+        "M_P4_Bela_Ilyan_Hair",
+        "M_P4_Bela_Ilyan_Eye",
+        "M_P4_Bela_Ilyan_Accent",
+        "M_P4_Bela_Ilyan_Nails",
+        "M_P4_Bela_Ilyan_Lips"
+      ],
+      "id": "WITNESS_Bela_Ilyan"
+    },
+    {
+      "file": "P4_Kim_Quill.glb",
+      "path": "blender/exports/phase04/P4_Kim_Quill.glb",
+      "bytes": 14126004,
+      "ok": true,
+      "rig": {
+        "ok": true,
+        "skins": 1,
+        "joint_count": 53,
+        "finger_groups": [
+          "index",
+          "middle",
+          "ring",
+          "pinky",
+          "thumb"
+        ],
+        "has_anatomy": true,
+        "triangles": 44352,
+        "mesh_count": 13,
+        "required_meshes_present": true,
+        "missing_required_meshes": [],
+        "materials": 9,
+        "missing_mat_prims": 0,
+        "transmissive_mats": [],
+        "max_tex_dim": 1024,
+        "height_m": 1.63,
+        "expected_height_cm": 163,
+        "height_ok": true,
+        "ground_drift_cm": 0,
+        "grounded": true
+      },
+      "clips": {
+        "ok": true,
+        "count": 3,
+        "missing": [],
+        "static": [],
+        "details": [
+          {
+            "name": "P4_Kim_Quill_Idle",
+            "duration_s": 2.5,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.02548,
+            "valid": true
+          },
+          {
+            "name": "P4_Kim_Quill_Walk",
+            "duration_s": 1.3333,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.33396,
+            "valid": true
+          },
+          {
+            "name": "P4_Kim_Quill_Talk_Gesture",
+            "duration_s": 2,
+            "channels": 159,
+            "moving_channels": 5,
+            "max_delta": 0.45325,
+            "valid": true
+          }
+        ]
+      },
+      "mesh_names": [
+        "P4_Kim_Quill_Belt",
+        "base.002",
+        "shoes05",
+        "female_casualsuit01",
+        "eyebrow002.002",
+        "eyelashes01.002",
+        "high-poly.002",
+        "ponytail01",
+        "P4_Kim_Quill_PouchL",
+        "P4_Kim_Quill_PouchR",
+        "teeth_base.002",
+        "tongue01.002",
+        "P4_Kim_Quill_Vest"
+      ],
+      "material_names": [
+        "M_P4_Kim_Quill_Leather",
+        "M_P4_Kim_Quill_Skin",
+        "M_P4_Kim_Quill_Boots",
+        "M_P4_Kim_Quill_Garment",
+        "M_P4_Kim_Quill_Hair",
+        "M_P4_Kim_Quill_Eye",
+        "M_P4_Kim_Quill_Nails",
+        "M_P4_Kim_Quill_Lips",
+        "M_P4_Kim_Quill_Accent"
+      ],
+      "id": "WITNESS_Kim_Quill"
+    },
+    {
+      "file": "P4_Sal_Mendel.glb",
+      "path": "blender/exports/phase04/P4_Sal_Mendel.glb",
+      "bytes": 12977916,
+      "ok": true,
+      "rig": {
+        "ok": true,
+        "skins": 1,
+        "joint_count": 53,
+        "finger_groups": [
+          "index",
+          "middle",
+          "ring",
+          "pinky",
+          "thumb"
+        ],
+        "has_anatomy": true,
+        "triangles": 47538,
+        "mesh_count": 18,
+        "required_meshes_present": true,
+        "missing_required_meshes": [],
+        "materials": 10,
+        "missing_mat_prims": 0,
+        "transmissive_mats": [
+          "M_P4_Sal_Mendel_Lens"
+        ],
+        "max_tex_dim": 1024,
+        "height_m": 1.8,
+        "expected_height_cm": 180,
+        "height_ok": true,
+        "ground_drift_cm": 0,
+        "grounded": true
+      },
+      "clips": {
+        "ok": true,
+        "count": 3,
+        "missing": [],
+        "static": [],
+        "details": [
+          {
+            "name": "P4_Sal_Mendel_Idle",
+            "duration_s": 2.5,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.02544,
+            "valid": true
+          },
+          {
+            "name": "P4_Sal_Mendel_Walk",
+            "duration_s": 1.3333,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 1.9448,
+            "valid": true
+          },
+          {
+            "name": "P4_Sal_Mendel_Talk_Gesture",
+            "duration_s": 2,
+            "channels": 159,
+            "moving_channels": 5,
+            "max_delta": 0.4524,
+            "valid": true
+          }
+        ]
+      },
+      "mesh_names": [
+        "base.008",
+        "shoes03.002",
+        "male_elegantsuit01",
+        "eyebrow002.008",
+        "eyelashes01.008",
+        "high-poly.008",
+        "P4_Sal_Mendel_GlassArm_L",
+        "P4_Sal_Mendel_GlassArm_R",
+        "P4_Sal_Mendel_GlassBridge",
+        "P4_Sal_Mendel_GlassLens_L",
+        "P4_Sal_Mendel_GlassLens_R",
+        "P4_Sal_Mendel_GlassRim_L",
+        "P4_Sal_Mendel_GlassRim_R",
+        "short03",
+        "P4_Sal_Mendel_Headphone_1",
+        "P4_Sal_Mendel_Headphone_-1",
+        "teeth_base.008",
+        "tongue01.008"
+      ],
+      "material_names": [
+        "M_P4_Sal_Mendel_Skin",
+        "M_P4_Sal_Mendel_Boots",
+        "M_P4_Sal_Mendel_Garment",
+        "M_P4_Sal_Mendel_Hair",
+        "M_P4_Sal_Mendel_Eye",
+        "M_P4_Sal_Mendel_Metal",
+        "M_P4_Sal_Mendel_Lens",
+        "M_P4_Sal_Mendel_Accent",
+        "M_P4_Sal_Mendel_Nails",
+        "M_P4_Sal_Mendel_Lips"
+      ],
+      "id": "WITNESS_Sal_Mendel"
+    },
+    {
+      "file": "P4_Pavel_Din.glb",
+      "path": "blender/exports/phase04/P4_Pavel_Din.glb",
+      "bytes": 19747312,
+      "ok": true,
+      "rig": {
+        "ok": true,
+        "skins": 1,
+        "joint_count": 53,
+        "finger_groups": [
+          "index",
+          "middle",
+          "ring",
+          "pinky",
+          "thumb"
+        ],
+        "has_anatomy": true,
+        "triangles": 93906,
+        "mesh_count": 11,
+        "required_meshes_present": true,
+        "missing_required_meshes": [],
+        "materials": 9,
+        "missing_mat_prims": 0,
+        "transmissive_mats": [],
+        "max_tex_dim": 1024,
+        "height_m": 1.69,
+        "expected_height_cm": 169,
+        "height_ok": true,
+        "ground_drift_cm": 0.0,
+        "grounded": true
+      },
+      "clips": {
+        "ok": true,
+        "count": 3,
+        "missing": [],
+        "static": [],
+        "details": [
+          {
+            "name": "P4_Pavel_Din_Idle",
+            "duration_s": 2.5,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.02554,
+            "valid": true
+          },
+          {
+            "name": "P4_Pavel_Din_Walk",
+            "duration_s": 1.3333,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 1.94329,
+            "valid": true
+          },
+          {
+            "name": "P4_Pavel_Din_Talk_Gesture",
+            "duration_s": 2,
+            "channels": 159,
+            "moving_channels": 5,
+            "max_delta": 0.45262,
+            "valid": true
+          }
+        ]
+      },
+      "mesh_names": [
+        "P4_Pavel_Din_Badge",
+        "base.002",
+        "shoes06",
+        "male_elegantsuit01",
+        "eyebrow002.002",
+        "eyelashes01.002",
+        "high-poly.002",
+        "short01",
+        "teeth_base.002",
+        "P4_Pavel_Din_Tie",
+        "tongue01.002"
+      ],
+      "material_names": [
+        "M_P4_Pavel_Din_Metal",
+        "M_P4_Pavel_Din_Skin",
+        "M_P4_Pavel_Din_Boots",
+        "M_P4_Pavel_Din_Garment",
+        "M_P4_Pavel_Din_Hair",
+        "M_P4_Pavel_Din_Eye",
+        "M_P4_Pavel_Din_Nails",
+        "M_P4_Pavel_Din_Accent",
+        "M_P4_Pavel_Din_Lips"
+      ],
+      "id": "WITNESS_Pavel_Din"
+    },
+    {
+      "file": "P4_Mira_Kale.glb",
+      "path": "blender/exports/phase04/P4_Mira_Kale.glb",
+      "bytes": 19346328,
+      "ok": true,
+      "rig": {
+        "ok": true,
+        "skins": 1,
+        "joint_count": 53,
+        "finger_groups": [
+          "index",
+          "middle",
+          "ring",
+          "pinky",
+          "thumb"
+        ],
+        "has_anatomy": true,
+        "triangles": 96116,
+        "mesh_count": 13,
+        "required_meshes_present": true,
+        "missing_required_meshes": [],
+        "materials": 9,
+        "missing_mat_prims": 0,
+        "transmissive_mats": [],
+        "max_tex_dim": 1024,
+        "height_m": 1.76,
+        "expected_height_cm": 176,
+        "height_ok": true,
+        "ground_drift_cm": 0.0,
+        "grounded": true
+      },
+      "clips": {
+        "ok": true,
+        "count": 3,
+        "missing": [],
+        "static": [],
+        "details": [
+          {
+            "name": "P4_Mira_Kale_Idle",
+            "duration_s": 2.5,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.0257,
+            "valid": true
+          },
+          {
+            "name": "P4_Mira_Kale_Walk",
+            "duration_s": 1.3333,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.34418,
+            "valid": true
+          },
+          {
+            "name": "P4_Mira_Kale_Talk_Gesture",
+            "duration_s": 2,
+            "channels": 159,
+            "moving_channels": 5,
+            "max_delta": 0.45393,
+            "valid": true
+          }
+        ]
+      },
+      "mesh_names": [
+        "P4_Mira_Kale_Belt",
+        "base",
+        "shoes03",
+        "female_elegantsuit01",
+        "eyebrow002",
+        "eyelashes01",
+        "high-poly",
+        "long01",
+        "P4_Mira_Kale_PouchL",
+        "P4_Mira_Kale_PouchR",
+        "P4_Mira_Kale_Scarf",
+        "teeth_base",
+        "tongue01"
+      ],
+      "material_names": [
+        "M_P4_Mira_Kale_Leather",
+        "M_P4_Mira_Kale_Skin",
+        "M_P4_Mira_Kale_Boots",
+        "M_P4_Mira_Kale_Garment",
+        "M_P4_Mira_Kale_Hair",
+        "M_P4_Mira_Kale_Eye",
+        "M_P4_Mira_Kale_Accent",
+        "M_P4_Mira_Kale_Nails",
+        "M_P4_Mira_Kale_Lips"
+      ],
+      "id": "WITNESS_Mira_Kale"
+    },
+    {
+      "file": "P4_Yara_Severn.glb",
+      "path": "blender/exports/phase04/P4_Yara_Severn.glb",
+      "bytes": 19845020,
+      "ok": true,
+      "rig": {
+        "ok": true,
+        "skins": 1,
+        "joint_count": 53,
+        "finger_groups": [
+          "index",
+          "middle",
+          "ring",
+          "pinky",
+          "thumb"
+        ],
+        "has_anatomy": true,
+        "triangles": 90170,
+        "mesh_count": 11,
+        "required_meshes_present": true,
+        "missing_required_meshes": [],
+        "materials": 9,
+        "missing_mat_prims": 0,
+        "transmissive_mats": [],
+        "max_tex_dim": 1024,
+        "height_m": 1.78,
+        "expected_height_cm": 178,
+        "height_ok": true,
+        "ground_drift_cm": 0,
+        "grounded": true
+      },
+      "clips": {
+        "ok": true,
+        "count": 3,
+        "missing": [],
+        "static": [],
+        "details": [
+          {
+            "name": "P4_Yara_Severn_Idle",
+            "duration_s": 2.5,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.02561,
+            "valid": true
+          },
+          {
+            "name": "P4_Yara_Severn_Walk",
+            "duration_s": 1.3333,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.34369,
+            "valid": true
+          },
+          {
+            "name": "P4_Yara_Severn_Talk_Gesture",
+            "duration_s": 2,
+            "channels": 159,
+            "moving_channels": 5,
+            "max_delta": 0.45418,
+            "valid": true
+          }
+        ]
+      },
+      "mesh_names": [
+        "P4_Yara_Severn_Badge",
+        "base",
+        "shoes05",
+        "female_casualsuit01",
+        "eyebrow002",
+        "eyelashes01",
+        "high-poly",
+        "short04",
+        "P4_Yara_Severn_Scarf",
+        "teeth_base",
+        "tongue01"
+      ],
+      "material_names": [
+        "M_P4_Yara_Severn_Metal",
+        "M_P4_Yara_Severn_Skin",
+        "M_P4_Yara_Severn_Boots",
+        "M_P4_Yara_Severn_Garment",
+        "M_P4_Yara_Severn_Hair",
+        "M_P4_Yara_Severn_Eye",
+        "M_P4_Yara_Severn_Accent",
+        "M_P4_Yara_Severn_Nails",
+        "M_P4_Yara_Severn_Lips"
+      ],
+      "id": "WITNESS_Yara_Severn"
+    },
+    {
+      "file": "P4_Vik_Leto.glb",
+      "path": "blender/exports/phase04/P4_Vik_Leto.glb",
+      "bytes": 14439384,
+      "ok": true,
+      "rig": {
+        "ok": true,
+        "skins": 1,
+        "joint_count": 53,
+        "finger_groups": [
+          "index",
+          "middle",
+          "ring",
+          "pinky",
+          "thumb"
+        ],
+        "has_anatomy": true,
+        "triangles": 39388,
+        "mesh_count": 14,
+        "required_meshes_present": true,
+        "missing_required_meshes": [],
+        "materials": 9,
+        "missing_mat_prims": 0,
+        "transmissive_mats": [],
+        "max_tex_dim": 1024,
+        "height_m": 1.72,
+        "expected_height_cm": 172,
+        "height_ok": true,
+        "ground_drift_cm": 0,
+        "grounded": true
+      },
+      "clips": {
+        "ok": true,
+        "count": 3,
+        "missing": [],
+        "static": [],
+        "details": [
+          {
+            "name": "P4_Vik_Leto_Idle",
+            "duration_s": 2.5,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.02586,
+            "valid": true
+          },
+          {
+            "name": "P4_Vik_Leto_Walk",
+            "duration_s": 1.3333,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 1.94339,
+            "valid": true
+          },
+          {
+            "name": "P4_Vik_Leto_Talk_Gesture",
+            "duration_s": 2,
+            "channels": 159,
+            "moving_channels": 5,
+            "max_delta": 0.45279,
+            "valid": true
+          }
+        ]
+      },
+      "mesh_names": [
+        "P4_Vik_Leto_Belt",
+        "base.004",
+        "shoes05.002",
+        "eyebrow002.004",
+        "eyelashes01.004",
+        "high-poly.004",
+        "short04",
+        "P4_Vik_Leto_PouchL",
+        "P4_Vik_Leto_PouchR",
+        "P4_Vik_Leto_Radio",
+        "P4_Vik_Leto_RadioAnt",
+        "teeth_base.004",
+        "tongue01.004",
+        "male_worksuit01"
+      ],
+      "material_names": [
+        "M_P4_Vik_Leto_Leather",
+        "M_P4_Vik_Leto_Skin",
+        "M_P4_Vik_Leto_Boots",
+        "M_P4_Vik_Leto_Hair",
+        "M_P4_Vik_Leto_Eye",
+        "M_P4_Vik_Leto_Metal",
+        "M_P4_Vik_Leto_Nails",
+        "M_P4_Vik_Leto_Lips",
+        "M_P4_Vik_Leto_Garment"
+      ],
+      "id": "WITNESS_Vik_Leto"
+    },
+    {
+      "file": "P4_Eda_Noll.glb",
+      "path": "blender/exports/phase04/P4_Eda_Noll.glb",
+      "bytes": 17163128,
+      "ok": true,
+      "rig": {
+        "ok": true,
+        "skins": 1,
+        "joint_count": 53,
+        "finger_groups": [
+          "index",
+          "middle",
+          "ring",
+          "pinky",
+          "thumb"
+        ],
+        "has_anatomy": true,
+        "triangles": 90150,
+        "mesh_count": 10,
+        "required_meshes_present": true,
+        "missing_required_meshes": [],
+        "materials": 8,
+        "missing_mat_prims": 0,
+        "transmissive_mats": [],
+        "max_tex_dim": 1024,
+        "height_m": 1.58,
+        "expected_height_cm": 158,
+        "height_ok": true,
+        "ground_drift_cm": 0,
+        "grounded": true
+      },
+      "clips": {
+        "ok": true,
+        "count": 3,
+        "missing": [],
+        "static": [],
+        "details": [
+          {
+            "name": "P4_Eda_Noll_Idle",
+            "duration_s": 2.5,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.02561,
+            "valid": true
+          },
+          {
+            "name": "P4_Eda_Noll_Walk",
+            "duration_s": 1.3333,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.34369,
+            "valid": true
+          },
+          {
+            "name": "P4_Eda_Noll_Talk_Gesture",
+            "duration_s": 2,
+            "channels": 159,
+            "moving_channels": 5,
+            "max_delta": 0.45418,
+            "valid": true
+          }
+        ]
+      },
+      "mesh_names": [
+        "base",
+        "shoes05",
+        "female_casualsuit01",
+        "eyebrow002",
+        "eyelashes01",
+        "high-poly",
+        "short04",
+        "P4_Eda_Noll_Scarf",
+        "teeth_base",
+        "tongue01"
+      ],
+      "material_names": [
+        "M_P4_Eda_Noll_Skin",
+        "M_P4_Eda_Noll_Boots",
+        "M_P4_Eda_Noll_Garment",
+        "M_P4_Eda_Noll_Hair",
+        "M_P4_Eda_Noll_Eye",
+        "M_P4_Eda_Noll_Accent",
+        "M_P4_Eda_Noll_Nails",
+        "M_P4_Eda_Noll_Lips"
+      ],
+      "id": "WITNESS_Eda_Noll"
+    },
+    {
+      "file": "P4_Yun_Bale.glb",
+      "path": "blender/exports/phase04/P4_Yun_Bale.glb",
+      "bytes": 14791048,
+      "ok": true,
+      "rig": {
+        "ok": true,
+        "skins": 1,
+        "joint_count": 53,
+        "finger_groups": [
+          "index",
+          "middle",
+          "ring",
+          "pinky",
+          "thumb"
+        ],
+        "has_anatomy": true,
+        "triangles": 52854,
+        "mesh_count": 13,
+        "required_meshes_present": true,
+        "missing_required_meshes": [],
+        "materials": 9,
+        "missing_mat_prims": 0,
+        "transmissive_mats": [],
+        "max_tex_dim": 1024,
+        "height_m": 1.67,
+        "expected_height_cm": 167,
+        "height_ok": true,
+        "ground_drift_cm": 0,
+        "grounded": true
+      },
+      "clips": {
+        "ok": true,
+        "count": 3,
+        "missing": [],
+        "static": [],
+        "details": [
+          {
+            "name": "P4_Yun_Bale_Idle",
+            "duration_s": 2.5,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.02554,
+            "valid": true
+          },
+          {
+            "name": "P4_Yun_Bale_Walk",
+            "duration_s": 1.3333,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 1.94426,
+            "valid": true
+          },
+          {
+            "name": "P4_Yun_Bale_Talk_Gesture",
+            "duration_s": 2,
+            "channels": 159,
+            "moving_channels": 5,
+            "max_delta": 0.45255,
+            "valid": true
+          }
+        ]
+      },
+      "mesh_names": [
+        "P4_Yun_Bale_Badge",
+        "P4_Yun_Bale_Belt",
+        "base",
+        "shoes03",
+        "male_casualsuit01",
+        "eyebrow002",
+        "eyelashes01",
+        "high-poly",
+        "short01",
+        "P4_Yun_Bale_PouchL",
+        "P4_Yun_Bale_PouchR",
+        "teeth_base",
+        "tongue01"
+      ],
+      "material_names": [
+        "M_P4_Yun_Bale_Metal",
+        "M_P4_Yun_Bale_Leather",
+        "M_P4_Yun_Bale_Skin",
+        "M_P4_Yun_Bale_Boots",
+        "M_P4_Yun_Bale_Garment",
+        "M_P4_Yun_Bale_Hair",
+        "M_P4_Yun_Bale_Eye",
+        "M_P4_Yun_Bale_Nails",
+        "M_P4_Yun_Bale_Lips"
+      ],
+      "id": "WITNESS_Yun_Bale"
+    },
+    {
+      "file": "P4_Tavi_Moss.glb",
+      "path": "blender/exports/phase04/P4_Tavi_Moss.glb",
+      "bytes": 11668260,
+      "ok": true,
+      "rig": {
+        "ok": true,
+        "skins": 1,
+        "joint_count": 53,
+        "finger_groups": [
+          "index",
+          "middle",
+          "ring",
+          "pinky",
+          "thumb"
+        ],
+        "has_anatomy": true,
+        "triangles": 43888,
+        "mesh_count": 11,
+        "required_meshes_present": true,
+        "missing_required_meshes": [],
+        "materials": 8,
+        "missing_mat_prims": 0,
+        "transmissive_mats": [],
+        "max_tex_dim": 1024,
+        "height_m": 1.64,
+        "expected_height_cm": 164,
+        "height_ok": true,
+        "ground_drift_cm": 0,
+        "grounded": true
+      },
+      "clips": {
+        "ok": true,
+        "count": 3,
+        "missing": [],
+        "static": [],
+        "details": [
+          {
+            "name": "P4_Tavi_Moss_Idle",
+            "duration_s": 2.5,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.02548,
+            "valid": true
+          },
+          {
+            "name": "P4_Tavi_Moss_Walk",
+            "duration_s": 1.3333,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.33396,
+            "valid": true
+          },
+          {
+            "name": "P4_Tavi_Moss_Talk_Gesture",
+            "duration_s": 2,
+            "channels": 159,
+            "moving_channels": 5,
+            "max_delta": 0.45325,
+            "valid": true
+          }
+        ]
+      },
+      "mesh_names": [
+        "P4_Tavi_Moss_Apron",
+        "base.002",
+        "shoes05",
+        "female_casualsuit01",
+        "eyebrow002.002",
+        "eyelashes01.002",
+        "high-poly.002",
+        "ponytail01",
+        "P4_Tavi_Moss_Scarf",
+        "teeth_base.002",
+        "tongue01.002"
+      ],
+      "material_names": [
+        "M_P4_Tavi_Moss_Accent",
+        "M_P4_Tavi_Moss_Skin",
+        "M_P4_Tavi_Moss_Boots",
+        "M_P4_Tavi_Moss_Garment",
+        "M_P4_Tavi_Moss_Hair",
+        "M_P4_Tavi_Moss_Eye",
+        "M_P4_Tavi_Moss_Nails",
+        "M_P4_Tavi_Moss_Lips"
+      ],
+      "id": "WITNESS_Tavi_Moss"
+    }
+  ],
+  "infected": [
+    {
+      "file": "p5_inf01_walker.glb",
+      "path": "blender/exports/p5_inf01_walker.glb",
+      "bytes": 14658736,
+      "ok": true,
+      "rig": {
+        "ok": true,
+        "skins": 1,
+        "joint_count": 53,
+        "finger_groups": [
+          "index",
+          "middle",
+          "ring",
+          "pinky",
+          "thumb"
+        ],
+        "has_anatomy": true,
+        "triangles": 50146,
+        "mesh_count": 9,
+        "required_meshes_present": true,
+        "missing_required_meshes": [],
+        "materials": 12,
+        "missing_mat_prims": 0,
+        "transmissive_mats": [],
+        "max_tex_dim": 2048,
+        "height_m": 1.658,
+        "expected_height_cm": null,
+        "height_ok": true,
+        "ground_drift_cm": 0,
+        "grounded": true
+      },
+      "clips": {
+        "ok": true,
+        "count": 11,
+        "missing": [],
+        "static": [],
+        "details": [
+          {
+            "name": "INF01_Walker_Alert",
+            "duration_s": 1.2,
+            "channels": 159,
+            "moving_channels": 7,
+            "max_delta": 0.31131,
+            "valid": true
+          },
+          {
+            "name": "INF01_Walker_Attack",
+            "duration_s": 1.0667,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.65686,
+            "valid": true
+          },
+          {
+            "name": "INF01_Walker_Death",
+            "duration_s": 1.4,
+            "channels": 159,
+            "moving_channels": 9,
+            "max_delta": 1.94104,
+            "valid": true
+          },
+          {
+            "name": "INF01_Walker_GetUp",
+            "duration_s": 1.6667,
+            "channels": 159,
+            "moving_channels": 7,
+            "max_delta": 1.93227,
+            "valid": true
+          },
+          {
+            "name": "INF01_Walker_Hit_Front",
+            "duration_s": 0.6,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.27316,
+            "valid": true
+          },
+          {
+            "name": "INF01_Walker_Hit_Left",
+            "duration_s": 0.6,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.24544,
+            "valid": true
+          },
+          {
+            "name": "INF01_Walker_Hit_Right",
+            "duration_s": 0.6,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.21322,
+            "valid": true
+          },
+          {
+            "name": "INF01_Walker_Idle",
+            "duration_s": 2,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.03966,
+            "valid": true
+          },
+          {
+            "name": "INF01_Walker_Run",
+            "duration_s": 0.8,
+            "channels": 159,
+            "moving_channels": 10,
+            "max_delta": 1.95472,
+            "valid": true
+          },
+          {
+            "name": "INF01_Walker_Stagger",
+            "duration_s": 0.8667,
+            "channels": 159,
+            "moving_channels": 7,
+            "max_delta": 0.26895,
+            "valid": true
+          },
+          {
+            "name": "INF01_Walker_Walk",
+            "duration_s": 1.3333,
+            "channels": 159,
+            "moving_channels": 13,
+            "max_delta": 1.9454,
+            "valid": true
+          }
+        ]
+      },
+      "mesh_names": [
+        "base",
+        "shoes03",
+        "eyebrow002",
+        "eyelashes01",
+        "high-poly",
+        "male_casualsuit01",
+        "short01",
+        "teeth_base",
+        "tongue01"
+      ],
+      "material_names": [
+        "INF01_Walker_Body_LOD0.body",
+        "INF01_Walker_Body_LOD0.lips",
+        "INF01_Walker_Body_LOD0.fingernails",
+        "INF01_Walker_Body_LOD0.ears",
+        "INF01_Walker_Body_LOD0.shoes03",
+        "INF01_Walker_Body_LOD0.eyebrow002",
+        "INF01_Walker_Body_LOD0.eyelashes01",
+        "INF01_Walker_Body_LOD0.high-poly",
+        "INF01_Walker_Body_LOD0.male_casualsuit01",
+        "INF01_Walker_Body_LOD0.short01",
+        "INF01_Walker_Body_LOD0.teeth_base",
+        "INF01_Walker_Body_LOD0.tongue01"
+      ],
+      "id": "INF01",
+      "kind": "Walker"
+    },
+    {
+      "file": "p5_inf02_runner.glb",
+      "path": "blender/exports/p5_inf02_runner.glb",
+      "bytes": 13648716,
+      "ok": true,
+      "rig": {
+        "ok": true,
+        "skins": 1,
+        "joint_count": 53,
+        "finger_groups": [
+          "index",
+          "middle",
+          "ring",
+          "pinky",
+          "thumb"
+        ],
+        "has_anatomy": true,
+        "triangles": 39832,
+        "mesh_count": 9,
+        "required_meshes_present": true,
+        "missing_required_meshes": [],
+        "materials": 12,
+        "missing_mat_prims": 0,
+        "transmissive_mats": [],
+        "max_tex_dim": 2048,
+        "height_m": 1.316,
+        "expected_height_cm": null,
+        "height_ok": true,
+        "ground_drift_cm": 0.0,
+        "grounded": true
+      },
+      "clips": {
+        "ok": true,
+        "count": 11,
+        "missing": [],
+        "static": [],
+        "details": [
+          {
+            "name": "INF02_Runner_Alert",
+            "duration_s": 1.2,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.37136,
+            "valid": true
+          },
+          {
+            "name": "INF02_Runner_Attack",
+            "duration_s": 1.0667,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.88191,
+            "valid": true
+          },
+          {
+            "name": "INF02_Runner_Death",
+            "duration_s": 1.4,
+            "channels": 159,
+            "moving_channels": 9,
+            "max_delta": 1.94329,
+            "valid": true
+          },
+          {
+            "name": "INF02_Runner_GetUp",
+            "duration_s": 1.6667,
+            "channels": 159,
+            "moving_channels": 7,
+            "max_delta": 1.94181,
+            "valid": true
+          },
+          {
+            "name": "INF02_Runner_Hit_Front",
+            "duration_s": 0.6,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.31238,
+            "valid": true
+          },
+          {
+            "name": "INF02_Runner_Hit_Left",
+            "duration_s": 0.6,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.26079,
+            "valid": true
+          },
+          {
+            "name": "INF02_Runner_Hit_Right",
+            "duration_s": 0.6,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.26079,
+            "valid": true
+          },
+          {
+            "name": "INF02_Runner_Idle",
+            "duration_s": 2,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.04006,
+            "valid": true
+          },
+          {
+            "name": "INF02_Runner_Run",
+            "duration_s": 0.8,
+            "channels": 159,
+            "moving_channels": 10,
+            "max_delta": 0.48409,
+            "valid": true
+          },
+          {
+            "name": "INF02_Runner_Stagger",
+            "duration_s": 0.8667,
+            "channels": 159,
+            "moving_channels": 7,
+            "max_delta": 0.33097,
+            "valid": true
+          },
+          {
+            "name": "INF02_Runner_Walk",
+            "duration_s": 1.3333,
+            "channels": 159,
+            "moving_channels": 13,
+            "max_delta": 0.32633,
+            "valid": true
+          }
+        ]
+      },
+      "mesh_names": [
+        "base.002",
+        "shoes05",
+        "eyebrow002.002",
+        "eyelashes01.002",
+        "high-poly.002",
+        "female_casualsuit01",
+        "ponytail01",
+        "teeth_base.002",
+        "tongue01.002"
+      ],
+      "material_names": [
+        "INF02_Runner_Body_LOD0.body",
+        "INF02_Runner_Body_LOD0.lips",
+        "INF02_Runner_Body_LOD0.fingernails",
+        "INF02_Runner_Body_LOD0.ears",
+        "INF02_Runner_Body_LOD0.shoes05",
+        "INF02_Runner_Body_LOD0.eyebrow002",
+        "INF02_Runner_Body_LOD0.eyelashes01",
+        "INF02_Runner_Body_LOD0.high-poly",
+        "INF02_Runner_Body_LOD0.female_casualsuit01",
+        "INF02_Runner_Body_LOD0.ponytail01",
+        "INF02_Runner_Body_LOD0.teeth_base",
+        "INF02_Runner_Body_LOD0.tongue01"
+      ],
+      "id": "INF02",
+      "kind": "Runner"
+    },
+    {
+      "file": "p5_inf03_breaker.glb",
+      "path": "blender/exports/p5_inf03_breaker.glb",
+      "bytes": 20388092,
+      "ok": true,
+      "rig": {
+        "ok": true,
+        "skins": 1,
+        "joint_count": 53,
+        "finger_groups": [
+          "index",
+          "middle",
+          "ring",
+          "pinky",
+          "thumb"
+        ],
+        "has_anatomy": true,
+        "triangles": 40604,
+        "mesh_count": 11,
+        "required_meshes_present": true,
+        "missing_required_meshes": [],
+        "materials": 15,
+        "missing_mat_prims": 0,
+        "transmissive_mats": [],
+        "max_tex_dim": 2048,
+        "height_m": 1.857,
+        "expected_height_cm": null,
+        "height_ok": true,
+        "ground_drift_cm": 0.0,
+        "grounded": true
+      },
+      "clips": {
+        "ok": true,
+        "count": 11,
+        "missing": [],
+        "static": [],
+        "details": [
+          {
+            "name": "INF03_Breaker_Alert",
+            "duration_s": 1.2,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.31047,
+            "valid": true
+          },
+          {
+            "name": "INF03_Breaker_Attack",
+            "duration_s": 1.0667,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.6724,
+            "valid": true
+          },
+          {
+            "name": "INF03_Breaker_Death",
+            "duration_s": 1.4,
+            "channels": 159,
+            "moving_channels": 9,
+            "max_delta": 1.91909,
+            "valid": true
+          },
+          {
+            "name": "INF03_Breaker_GetUp",
+            "duration_s": 1.6667,
+            "channels": 159,
+            "moving_channels": 7,
+            "max_delta": 0.84,
+            "valid": true
+          },
+          {
+            "name": "INF03_Breaker_Hit_Front",
+            "duration_s": 0.6,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.33561,
+            "valid": true
+          },
+          {
+            "name": "INF03_Breaker_Hit_Left",
+            "duration_s": 0.6,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.27432,
+            "valid": true
+          },
+          {
+            "name": "INF03_Breaker_Hit_Right",
+            "duration_s": 0.6,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.27432,
+            "valid": true
+          },
+          {
+            "name": "INF03_Breaker_Idle",
+            "duration_s": 2,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.04148,
+            "valid": true
+          },
+          {
+            "name": "INF03_Breaker_Run",
+            "duration_s": 0.8,
+            "channels": 159,
+            "moving_channels": 10,
+            "max_delta": 1.95399,
+            "valid": true
+          },
+          {
+            "name": "INF03_Breaker_Stagger",
+            "duration_s": 0.8667,
+            "channels": 159,
+            "moving_channels": 6,
+            "max_delta": 0.33151,
+            "valid": true
+          },
+          {
+            "name": "INF03_Breaker_Walk",
+            "duration_s": 1.3333,
+            "channels": 159,
+            "moving_channels": 13,
+            "max_delta": 1.94356,
+            "valid": true
+          }
+        ]
+      },
+      "mesh_names": [
+        "base.004",
+        "shoes05.002",
+        "eyebrow002.004",
+        "eyelashes01.004",
+        "high-poly.004",
+        "male_worksuit01",
+        "short04",
+        "INF03_Breaker_Plaster_L_LOD0",
+        "INF03_Breaker_Plaster_R_LOD0",
+        "teeth_base.004",
+        "tongue01.004"
+      ],
+      "material_names": [
+        "INF03_Breaker_Body_LOD0.body",
+        "INF03_Breaker_Body_LOD0.lips",
+        "INF03_Breaker_Body_LOD0.fingernails",
+        "INF03_Breaker_Body_LOD0.ears",
+        "INF03_Breaker_Body_LOD0.shoes05",
+        "INF03_Breaker_Body_LOD0.eyebrow002",
+        "INF03_Breaker_Body_LOD0.eyelashes01",
+        "INF03_Breaker_Body_LOD0.high-poly",
+        "INF03_Breaker_Body_LOD0.male_worksuit01",
+        "INF03_Breaker_Body_LOD0.short04",
+        "MAT_OldPlasterWrap",
+        "MAT_DirtyGauze",
+        "MAT_RustRebar",
+        "INF03_Breaker_Body_LOD0.teeth_base",
+        "INF03_Breaker_Body_LOD0.tongue01"
+      ],
+      "id": "INF03",
+      "kind": "Breaker"
+    },
+    {
+      "file": "p5_inf04_brute.glb",
+      "path": "blender/exports/p5_inf04_brute.glb",
+      "bytes": 35580984,
+      "ok": true,
+      "rig": {
+        "ok": true,
+        "skins": 1,
+        "joint_count": 53,
+        "finger_groups": [
+          "index",
+          "middle",
+          "ring",
+          "pinky",
+          "thumb"
+        ],
+        "has_anatomy": true,
+        "triangles": 38550,
+        "mesh_count": 13,
+        "required_meshes_present": true,
+        "missing_required_meshes": [],
+        "materials": 14,
+        "missing_mat_prims": 0,
+        "transmissive_mats": [],
+        "max_tex_dim": 2048,
+        "height_m": 1.936,
+        "expected_height_cm": null,
+        "height_ok": true,
+        "ground_drift_cm": 0.0,
+        "grounded": true
+      },
+      "clips": {
+        "ok": true,
+        "count": 11,
+        "missing": [],
+        "static": [],
+        "details": [
+          {
+            "name": "INF04_Brute_Alert",
+            "duration_s": 1.2,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.31,
+            "valid": true
+          },
+          {
+            "name": "INF04_Brute_Attack",
+            "duration_s": 1.0667,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.66835,
+            "valid": true
+          },
+          {
+            "name": "INF04_Brute_Death",
+            "duration_s": 1.4,
+            "channels": 159,
+            "moving_channels": 9,
+            "max_delta": 1.91895,
+            "valid": true
+          },
+          {
+            "name": "INF04_Brute_GetUp",
+            "duration_s": 1.6667,
+            "channels": 159,
+            "moving_channels": 7,
+            "max_delta": 1.90442,
+            "valid": true
+          },
+          {
+            "name": "INF04_Brute_Hit_Front",
+            "duration_s": 0.6,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.3365,
+            "valid": true
+          },
+          {
+            "name": "INF04_Brute_Hit_Left",
+            "duration_s": 0.6,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.27491,
+            "valid": true
+          },
+          {
+            "name": "INF04_Brute_Hit_Right",
+            "duration_s": 0.6,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.27491,
+            "valid": true
+          },
+          {
+            "name": "INF04_Brute_Idle",
+            "duration_s": 2,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.04149,
+            "valid": true
+          },
+          {
+            "name": "INF04_Brute_Run",
+            "duration_s": 0.8,
+            "channels": 159,
+            "moving_channels": 10,
+            "max_delta": 1.95223,
+            "valid": true
+          },
+          {
+            "name": "INF04_Brute_Stagger",
+            "duration_s": 0.8667,
+            "channels": 159,
+            "moving_channels": 6,
+            "max_delta": 0.33234,
+            "valid": true
+          },
+          {
+            "name": "INF04_Brute_Walk",
+            "duration_s": 1.3333,
+            "channels": 159,
+            "moving_channels": 13,
+            "max_delta": 1.94149,
+            "valid": true
+          }
+        ]
+      },
+      "mesh_names": [
+        "base.006",
+        "shoes05.004",
+        "INF04_Brute_ChestPlate",
+        "eyebrow002.006",
+        "eyelashes01.006",
+        "high-poly.006",
+        "male_worksuit01.002",
+        "INF04_Brute_Greave_L",
+        "INF04_Brute_Greave_R",
+        "INF04_Brute_Pauldron_L",
+        "INF04_Brute_Pauldron_R",
+        "teeth_base.006",
+        "tongue01.006"
+      ],
+      "material_names": [
+        "INF04_Brute_Body_LOD0.body",
+        "INF04_Brute_Body_LOD0.lips",
+        "INF04_Brute_Body_LOD0.fingernails",
+        "INF04_Brute_Body_LOD0.ears",
+        "INF04_Brute_Body_LOD0.shoes05",
+        "MAT_BruteSteel",
+        "MAT_BruteBolt",
+        "MAT_BruteStrap",
+        "INF04_Brute_Body_LOD0.eyebrow002",
+        "INF04_Brute_Body_LOD0.eyelashes01",
+        "INF04_Brute_Body_LOD0.high-poly",
+        "INF04_Brute_Body_LOD0.male_worksuit01",
+        "INF04_Brute_Body_LOD0.teeth_base",
+        "INF04_Brute_Body_LOD0.tongue01"
+      ],
+      "id": "INF04",
+      "kind": "Brute"
+    },
+    {
+      "file": "p5_inf05_wader.glb",
+      "path": "blender/exports/p5_inf05_wader.glb",
+      "bytes": 13946300,
+      "ok": true,
+      "rig": {
+        "ok": true,
+        "skins": 1,
+        "joint_count": 53,
+        "finger_groups": [
+          "index",
+          "middle",
+          "ring",
+          "pinky",
+          "thumb"
+        ],
+        "has_anatomy": true,
+        "triangles": 46654,
+        "mesh_count": 9,
+        "required_meshes_present": true,
+        "missing_required_meshes": [],
+        "materials": 12,
+        "missing_mat_prims": 0,
+        "transmissive_mats": [],
+        "max_tex_dim": 2048,
+        "height_m": 1.652,
+        "expected_height_cm": null,
+        "height_ok": true,
+        "ground_drift_cm": 0.0,
+        "grounded": true
+      },
+      "clips": {
+        "ok": true,
+        "count": 11,
+        "missing": [],
+        "static": [],
+        "details": [
+          {
+            "name": "INF05_Wader_Alert",
+            "duration_s": 1.2,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.30573,
+            "valid": true
+          },
+          {
+            "name": "INF05_Wader_Attack",
+            "duration_s": 1.0667,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.54458,
+            "valid": true
+          },
+          {
+            "name": "INF05_Wader_Death",
+            "duration_s": 1.4,
+            "channels": 159,
+            "moving_channels": 9,
+            "max_delta": 1.93326,
+            "valid": true
+          },
+          {
+            "name": "INF05_Wader_GetUp",
+            "duration_s": 1.6667,
+            "channels": 159,
+            "moving_channels": 7,
+            "max_delta": 1.91521,
+            "valid": true
+          },
+          {
+            "name": "INF05_Wader_Hit_Front",
+            "duration_s": 0.6,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.30569,
+            "valid": true
+          },
+          {
+            "name": "INF05_Wader_Hit_Left",
+            "duration_s": 0.6,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.2442,
+            "valid": true
+          },
+          {
+            "name": "INF05_Wader_Hit_Right",
+            "duration_s": 0.6,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.2442,
+            "valid": true
+          },
+          {
+            "name": "INF05_Wader_Idle",
+            "duration_s": 2,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.04078,
+            "valid": true
+          },
+          {
+            "name": "INF05_Wader_Run",
+            "duration_s": 0.8,
+            "channels": 159,
+            "moving_channels": 10,
+            "max_delta": 1.95516,
+            "valid": true
+          },
+          {
+            "name": "INF05_Wader_Stagger",
+            "duration_s": 0.8667,
+            "channels": 159,
+            "moving_channels": 7,
+            "max_delta": 0.30155,
+            "valid": true
+          },
+          {
+            "name": "INF05_Wader_Walk",
+            "duration_s": 1.3333,
+            "channels": 159,
+            "moving_channels": 13,
+            "max_delta": 1.94586,
+            "valid": true
+          }
+        ]
+      },
+      "mesh_names": [
+        "base.008",
+        "shoes03.002",
+        "eyebrow002.008",
+        "eyelashes01.008",
+        "high-poly.008",
+        "male_elegantsuit01",
+        "short03",
+        "teeth_base.008",
+        "tongue01.008"
+      ],
+      "material_names": [
+        "INF05_Wader_Body_LOD0.body",
+        "INF05_Wader_Body_LOD0.lips",
+        "INF05_Wader_Body_LOD0.fingernails",
+        "INF05_Wader_Body_LOD0.ears",
+        "INF05_Wader_Body_LOD0.shoes03",
+        "INF05_Wader_Body_LOD0.eyebrow002",
+        "INF05_Wader_Body_LOD0.eyelashes01",
+        "INF05_Wader_Body_LOD0.high-poly",
+        "INF05_Wader_Body_LOD0.male_elegantsuit01",
+        "INF05_Wader_Body_LOD0.short03",
+        "INF05_Wader_Body_LOD0.teeth_base",
+        "INF05_Wader_Body_LOD0.tongue01"
+      ],
+      "id": "INF05",
+      "kind": "Wader"
+    },
+    {
+      "file": "p5_inf06_listener.glb",
+      "path": "blender/exports/p5_inf06_listener.glb",
+      "bytes": 11839836,
+      "ok": true,
+      "rig": {
+        "ok": true,
+        "skins": 1,
+        "joint_count": 53,
+        "finger_groups": [
+          "index",
+          "middle",
+          "ring",
+          "pinky",
+          "thumb"
+        ],
+        "has_anatomy": true,
+        "triangles": 39128,
+        "mesh_count": 8,
+        "required_meshes_present": true,
+        "missing_required_meshes": [],
+        "materials": 12,
+        "missing_mat_prims": 0,
+        "transmissive_mats": [],
+        "max_tex_dim": 2048,
+        "height_m": 1.448,
+        "expected_height_cm": null,
+        "height_ok": true,
+        "ground_drift_cm": 0,
+        "grounded": true
+      },
+      "clips": {
+        "ok": true,
+        "count": 11,
+        "missing": [],
+        "static": [],
+        "details": [
+          {
+            "name": "INF06_Listener_Alert",
+            "duration_s": 1.2,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.29789,
+            "valid": true
+          },
+          {
+            "name": "INF06_Listener_Attack",
+            "duration_s": 1.0667,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.46896,
+            "valid": true
+          },
+          {
+            "name": "INF06_Listener_Death",
+            "duration_s": 1.4,
+            "channels": 159,
+            "moving_channels": 9,
+            "max_delta": 1.94349,
+            "valid": true
+          },
+          {
+            "name": "INF06_Listener_GetUp",
+            "duration_s": 1.6667,
+            "channels": 159,
+            "moving_channels": 7,
+            "max_delta": 1.94224,
+            "valid": true
+          },
+          {
+            "name": "INF06_Listener_Hit_Front",
+            "duration_s": 0.6,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.24453,
+            "valid": true
+          },
+          {
+            "name": "INF06_Listener_Hit_Left",
+            "duration_s": 0.6,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.27858,
+            "valid": true
+          },
+          {
+            "name": "INF06_Listener_Hit_Right",
+            "duration_s": 0.6,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.27541,
+            "valid": true
+          },
+          {
+            "name": "INF06_Listener_Idle",
+            "duration_s": 2,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.03835,
+            "valid": true
+          },
+          {
+            "name": "INF06_Listener_Run",
+            "duration_s": 0.8,
+            "channels": 159,
+            "moving_channels": 10,
+            "max_delta": 1.94996,
+            "valid": true
+          },
+          {
+            "name": "INF06_Listener_Stagger",
+            "duration_s": 0.8667,
+            "channels": 159,
+            "moving_channels": 7,
+            "max_delta": 0.30797,
+            "valid": true
+          },
+          {
+            "name": "INF06_Listener_Walk",
+            "duration_s": 1.3333,
+            "channels": 159,
+            "moving_channels": 13,
+            "max_delta": 0.33628,
+            "valid": true
+          }
+        ]
+      },
+      "mesh_names": [
+        "base",
+        "eyebrow002",
+        "eyelashes01",
+        "high-poly",
+        "female_casualsuit01",
+        "short02",
+        "teeth_base",
+        "tongue01"
+      ],
+      "material_names": [
+        "INF06_Listener_Body_LOD0.body",
+        "INF06_Listener_Body_LOD0.lips",
+        "INF06_Listener_Body_LOD0.fingernails",
+        "INF06_Listener_Body_LOD0.toenails",
+        "INF06_Listener_Body_LOD0.ears",
+        "INF06_Listener_Body_LOD0.eyebrow002",
+        "INF06_Listener_Body_LOD0.eyelashes01",
+        "INF06_Listener_Body_LOD0.high-poly",
+        "INF06_Listener_Body_LOD0.female_casualsuit01",
+        "INF06_Listener_Body_LOD0.short02",
+        "INF06_Listener_Body_LOD0.teeth_base",
+        "INF06_Listener_Body_LOD0.tongue01"
+      ],
+      "id": "INF06",
+      "kind": "Listener"
+    },
+    {
+      "file": "p5_inf07_sleeper.glb",
+      "path": "blender/exports/p5_inf07_sleeper.glb",
+      "bytes": 15381132,
+      "ok": true,
+      "rig": {
+        "ok": true,
+        "skins": 1,
+        "joint_count": 53,
+        "finger_groups": [
+          "index",
+          "middle",
+          "ring",
+          "pinky",
+          "thumb"
+        ],
+        "has_anatomy": true,
+        "triangles": 49722,
+        "mesh_count": 10,
+        "required_meshes_present": true,
+        "missing_required_meshes": [],
+        "materials": 13,
+        "missing_mat_prims": 0,
+        "transmissive_mats": [],
+        "max_tex_dim": 2048,
+        "height_m": 1.607,
+        "expected_height_cm": null,
+        "height_ok": true,
+        "ground_drift_cm": 0.0,
+        "grounded": true
+      },
+      "clips": {
+        "ok": true,
+        "count": 11,
+        "missing": [],
+        "static": [],
+        "details": [
+          {
+            "name": "INF07_Sleeper_Alert",
+            "duration_s": 1.2,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.31106,
+            "valid": true
+          },
+          {
+            "name": "INF07_Sleeper_Attack",
+            "duration_s": 1.0667,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.67124,
+            "valid": true
+          },
+          {
+            "name": "INF07_Sleeper_Death",
+            "duration_s": 1.4,
+            "channels": 159,
+            "moving_channels": 9,
+            "max_delta": 1.93266,
+            "valid": true
+          },
+          {
+            "name": "INF07_Sleeper_GetUp",
+            "duration_s": 1.6667,
+            "channels": 159,
+            "moving_channels": 7,
+            "max_delta": 1.93077,
+            "valid": true
+          },
+          {
+            "name": "INF07_Sleeper_Hit_Front",
+            "duration_s": 0.6,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.35295,
+            "valid": true
+          },
+          {
+            "name": "INF07_Sleeper_Hit_Left",
+            "duration_s": 0.6,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.2911,
+            "valid": true
+          },
+          {
+            "name": "INF07_Sleeper_Hit_Right",
+            "duration_s": 0.6,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.2911,
+            "valid": true
+          },
+          {
+            "name": "INF07_Sleeper_Idle",
+            "duration_s": 2,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.0397,
+            "valid": true
+          },
+          {
+            "name": "INF07_Sleeper_Run",
+            "duration_s": 0.8,
+            "channels": 159,
+            "moving_channels": 10,
+            "max_delta": 1.95541,
+            "valid": true
+          },
+          {
+            "name": "INF07_Sleeper_Stagger",
+            "duration_s": 0.8667,
+            "channels": 159,
+            "moving_channels": 7,
+            "max_delta": 0.34874,
+            "valid": true
+          },
+          {
+            "name": "INF07_Sleeper_Walk",
+            "duration_s": 1.3333,
+            "channels": 159,
+            "moving_channels": 13,
+            "max_delta": 1.94618,
+            "valid": true
+          }
+        ]
+      },
+      "mesh_names": [
+        "base.002",
+        "shoes04",
+        "INF07_Sleeper_BreathingCollar",
+        "eyebrow002.002",
+        "eyelashes01.002",
+        "high-poly.002",
+        "male_casualsuit01",
+        "short01",
+        "teeth_base.002",
+        "tongue01.002"
+      ],
+      "material_names": [
+        "INF07_Sleeper_Body_LOD0.body",
+        "INF07_Sleeper_Body_LOD0.lips",
+        "INF07_Sleeper_Body_LOD0.fingernails",
+        "INF07_Sleeper_Body_LOD0.ears",
+        "INF07_Sleeper_Body_LOD0.shoes04",
+        "MAT_BreathingCollar",
+        "INF07_Sleeper_Body_LOD0.eyebrow002",
+        "INF07_Sleeper_Body_LOD0.eyelashes01",
+        "INF07_Sleeper_Body_LOD0.high-poly",
+        "INF07_Sleeper_Body_LOD0.male_casualsuit01",
+        "INF07_Sleeper_Body_LOD0.short01",
+        "INF07_Sleeper_Body_LOD0.teeth_base",
+        "INF07_Sleeper_Body_LOD0.tongue01"
+      ],
+      "id": "INF07",
+      "kind": "Sleeper"
+    },
+    {
+      "file": "p5_inf08_clinger.glb",
+      "path": "blender/exports/p5_inf08_clinger.glb",
+      "bytes": 31720324,
+      "ok": true,
+      "rig": {
+        "ok": true,
+        "skins": 1,
+        "joint_count": 53,
+        "finger_groups": [
+          "index",
+          "middle",
+          "ring",
+          "pinky",
+          "thumb"
+        ],
+        "has_anatomy": true,
+        "triangles": 42506,
+        "mesh_count": 11,
+        "required_meshes_present": true,
+        "missing_required_meshes": [],
+        "materials": 16,
+        "missing_mat_prims": 0,
+        "transmissive_mats": [],
+        "max_tex_dim": 2048,
+        "height_m": 1.674,
+        "expected_height_cm": null,
+        "height_ok": true,
+        "ground_drift_cm": 0.0,
+        "grounded": true
+      },
+      "clips": {
+        "ok": true,
+        "count": 11,
+        "missing": [],
+        "static": [],
+        "details": [
+          {
+            "name": "INF08_Clinger_Alert",
+            "duration_s": 1.2,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.38778,
+            "valid": true
+          },
+          {
+            "name": "INF08_Clinger_Attack",
+            "duration_s": 1.0667,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.48109,
+            "valid": true
+          },
+          {
+            "name": "INF08_Clinger_Death",
+            "duration_s": 1.4,
+            "channels": 159,
+            "moving_channels": 9,
+            "max_delta": 1.92022,
+            "valid": true
+          },
+          {
+            "name": "INF08_Clinger_GetUp",
+            "duration_s": 1.6667,
+            "channels": 159,
+            "moving_channels": 6,
+            "max_delta": 0.84,
+            "valid": true
+          },
+          {
+            "name": "INF08_Clinger_Hit_Front",
+            "duration_s": 0.6,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.3671,
+            "valid": true
+          },
+          {
+            "name": "INF08_Clinger_Hit_Left",
+            "duration_s": 0.6,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.30578,
+            "valid": true
+          },
+          {
+            "name": "INF08_Clinger_Hit_Right",
+            "duration_s": 0.6,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.30578,
+            "valid": true
+          },
+          {
+            "name": "INF08_Clinger_Idle",
+            "duration_s": 2,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.0392,
+            "valid": true
+          },
+          {
+            "name": "INF08_Clinger_Run",
+            "duration_s": 0.8,
+            "channels": 159,
+            "moving_channels": 10,
+            "max_delta": 1.95424,
+            "valid": true
+          },
+          {
+            "name": "INF08_Clinger_Stagger",
+            "duration_s": 0.8667,
+            "channels": 159,
+            "moving_channels": 7,
+            "max_delta": 0.36299,
+            "valid": true
+          },
+          {
+            "name": "INF08_Clinger_Walk",
+            "duration_s": 1.3333,
+            "channels": 159,
+            "moving_channels": 13,
+            "max_delta": 1.94509,
+            "valid": true
+          }
+        ]
+      },
+      "mesh_names": [
+        "base.004",
+        "shoes05",
+        "INF08_Clinger_ChestHarness",
+        "eyebrow002.004",
+        "eyelashes01.004",
+        "high-poly.004",
+        "male_worksuit01",
+        "afro01",
+        "INF08_Clinger_HarnessBelt",
+        "teeth_base.004",
+        "tongue01.004"
+      ],
+      "material_names": [
+        "INF08_Clinger_Body_LOD0.body",
+        "INF08_Clinger_Body_LOD0.lips",
+        "INF08_Clinger_Body_LOD0.fingernails",
+        "INF08_Clinger_Body_LOD0.ears",
+        "INF08_Clinger_Body_LOD0.shoes05",
+        "MAT_HarnessWebbing",
+        "MAT_RescueStrap",
+        "MAT_WeatheredBrass",
+        "INF08_Clinger_Body_LOD0.eyebrow002",
+        "INF08_Clinger_Body_LOD0.eyelashes01",
+        "INF08_Clinger_Body_LOD0.high-poly",
+        "INF08_Clinger_Body_LOD0.male_worksuit01",
+        "INF08_Clinger_Body_LOD0.afro01",
+        "MAT_ClimbRope",
+        "INF08_Clinger_Body_LOD0.teeth_base",
+        "INF08_Clinger_Body_LOD0.tongue01"
+      ],
+      "id": "INF08",
+      "kind": "Clinger"
+    },
+    {
+      "file": "p5_inf09_bellcarrier.glb",
+      "path": "blender/exports/p5_inf09_bellcarrier.glb",
+      "bytes": 20450924,
+      "ok": true,
+      "rig": {
+        "ok": true,
+        "skins": 1,
+        "joint_count": 53,
+        "finger_groups": [
+          "index",
+          "middle",
+          "ring",
+          "pinky",
+          "thumb"
+        ],
+        "has_anatomy": true,
+        "triangles": 52840,
+        "mesh_count": 10,
+        "required_meshes_present": true,
+        "missing_required_meshes": [],
+        "materials": 15,
+        "missing_mat_prims": 0,
+        "transmissive_mats": [],
+        "max_tex_dim": 2048,
+        "height_m": 1.74,
+        "expected_height_cm": null,
+        "height_ok": true,
+        "ground_drift_cm": 0,
+        "grounded": true
+      },
+      "clips": {
+        "ok": true,
+        "count": 11,
+        "missing": [],
+        "static": [],
+        "details": [
+          {
+            "name": "INF09_BellCarrier_Alert",
+            "duration_s": 1.2,
+            "channels": 159,
+            "moving_channels": 7,
+            "max_delta": 0.30976,
+            "valid": true
+          },
+          {
+            "name": "INF09_BellCarrier_Attack",
+            "duration_s": 1.0667,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.6582,
+            "valid": true
+          },
+          {
+            "name": "INF09_BellCarrier_Death",
+            "duration_s": 1.4,
+            "channels": 159,
+            "moving_channels": 9,
+            "max_delta": 1.94444,
+            "valid": true
+          },
+          {
+            "name": "INF09_BellCarrier_GetUp",
+            "duration_s": 1.6667,
+            "channels": 159,
+            "moving_channels": 7,
+            "max_delta": 1.9409,
+            "valid": true
+          },
+          {
+            "name": "INF09_BellCarrier_Hit_Front",
+            "duration_s": 0.6,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.26082,
+            "valid": true
+          },
+          {
+            "name": "INF09_BellCarrier_Hit_Left",
+            "duration_s": 0.6,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.20564,
+            "valid": true
+          },
+          {
+            "name": "INF09_BellCarrier_Hit_Right",
+            "duration_s": 0.6,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.2129,
+            "valid": true
+          },
+          {
+            "name": "INF09_BellCarrier_Idle",
+            "duration_s": 2,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.04011,
+            "valid": true
+          },
+          {
+            "name": "INF09_BellCarrier_Run",
+            "duration_s": 0.8,
+            "channels": 159,
+            "moving_channels": 10,
+            "max_delta": 1.94922,
+            "valid": true
+          },
+          {
+            "name": "INF09_BellCarrier_Stagger",
+            "duration_s": 0.8667,
+            "channels": 159,
+            "moving_channels": 7,
+            "max_delta": 0.25063,
+            "valid": true
+          },
+          {
+            "name": "INF09_BellCarrier_Walk",
+            "duration_s": 1.3333,
+            "channels": 159,
+            "moving_channels": 13,
+            "max_delta": 0.33541,
+            "valid": true
+          }
+        ]
+      },
+      "mesh_names": [
+        "INF09_BellCarrier_BellChains",
+        "base.006",
+        "shoes03",
+        "eyebrow002.006",
+        "eyelashes01.006",
+        "high-poly.006",
+        "female_elegantsuit01",
+        "bob01",
+        "teeth_base.006",
+        "tongue01.006"
+      ],
+      "material_names": [
+        "MAT_ChimeBrass",
+        "MAT_BellChain",
+        "MAT_BellStrap",
+        "INF09_BellCarrier_Body_LOD0.body",
+        "INF09_BellCarrier_Body_LOD0.lips",
+        "INF09_BellCarrier_Body_LOD0.fingernails",
+        "INF09_BellCarrier_Body_LOD0.ears",
+        "INF09_BellCarrier_Body_LOD0.shoes03",
+        "INF09_BellCarrier_Body_LOD0.eyebrow002",
+        "INF09_BellCarrier_Body_LOD0.eyelashes01",
+        "INF09_BellCarrier_Body_LOD0.high-poly",
+        "INF09_BellCarrier_Body_LOD0.female_elegantsuit01",
+        "INF09_BellCarrier_Body_LOD0.bob01",
+        "INF09_BellCarrier_Body_LOD0.teeth_base",
+        "INF09_BellCarrier_Body_LOD0.tongue01"
+      ],
+      "id": "INF09",
+      "kind": "BellCarrier"
+    },
+    {
+      "file": "p5_inf10_shadow.glb",
+      "path": "blender/exports/p5_inf10_shadow.glb",
+      "bytes": 14859100,
+      "ok": true,
+      "rig": {
+        "ok": true,
+        "skins": 1,
+        "joint_count": 53,
+        "finger_groups": [
+          "index",
+          "middle",
+          "ring",
+          "pinky",
+          "thumb"
+        ],
+        "has_anatomy": true,
+        "triangles": 48172,
+        "mesh_count": 10,
+        "required_meshes_present": true,
+        "missing_required_meshes": [],
+        "materials": 14,
+        "missing_mat_prims": 0,
+        "transmissive_mats": [],
+        "max_tex_dim": 2048,
+        "height_m": 1.777,
+        "expected_height_cm": null,
+        "height_ok": true,
+        "ground_drift_cm": 0.0,
+        "grounded": true
+      },
+      "clips": {
+        "ok": true,
+        "count": 11,
+        "missing": [],
+        "static": [],
+        "details": [
+          {
+            "name": "INF10_Shadow_Alert",
+            "duration_s": 1.2,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.37199,
+            "valid": true
+          },
+          {
+            "name": "INF10_Shadow_Attack",
+            "duration_s": 1.0667,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.87813,
+            "valid": true
+          },
+          {
+            "name": "INF10_Shadow_Death",
+            "duration_s": 1.4,
+            "channels": 159,
+            "moving_channels": 9,
+            "max_delta": 1.94599,
+            "valid": true
+          },
+          {
+            "name": "INF10_Shadow_GetUp",
+            "duration_s": 1.6667,
+            "channels": 159,
+            "moving_channels": 7,
+            "max_delta": 0.84,
+            "valid": true
+          },
+          {
+            "name": "INF10_Shadow_Hit_Front",
+            "duration_s": 0.6,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.35107,
+            "valid": true
+          },
+          {
+            "name": "INF10_Shadow_Hit_Left",
+            "duration_s": 0.6,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.28955,
+            "valid": true
+          },
+          {
+            "name": "INF10_Shadow_Hit_Right",
+            "duration_s": 0.6,
+            "channels": 159,
+            "moving_channels": 4,
+            "max_delta": 0.28955,
+            "valid": true
+          },
+          {
+            "name": "INF10_Shadow_Idle",
+            "duration_s": 2,
+            "channels": 159,
+            "moving_channels": 8,
+            "max_delta": 0.03956,
+            "valid": true
+          },
+          {
+            "name": "INF10_Shadow_Run",
+            "duration_s": 0.8,
+            "channels": 159,
+            "moving_channels": 10,
+            "max_delta": 1.95291,
+            "valid": true
+          },
+          {
+            "name": "INF10_Shadow_Stagger",
+            "duration_s": 0.8667,
+            "channels": 159,
+            "moving_channels": 7,
+            "max_delta": 0.34692,
+            "valid": true
+          },
+          {
+            "name": "INF10_Shadow_Walk",
+            "duration_s": 1.3333,
+            "channels": 159,
+            "moving_channels": 13,
+            "max_delta": 1.94362,
+            "valid": true
+          }
+        ]
+      },
+      "mesh_names": [
+        "base.008",
+        "shoes06",
+        "eyebrow002.008",
+        "eyelashes01.008",
+        "INF10_Shadow_EyePatch",
+        "high-poly.008",
+        "male_elegantsuit01",
+        "long01",
+        "teeth_base.008",
+        "tongue01.008"
+      ],
+      "material_names": [
+        "INF10_Shadow_Body_LOD0.body",
+        "INF10_Shadow_Body_LOD0.lips",
+        "INF10_Shadow_Body_LOD0.fingernails",
+        "INF10_Shadow_Body_LOD0.ears",
+        "INF10_Shadow_Body_LOD0.shoes06",
+        "INF10_Shadow_Body_LOD0.eyebrow002",
+        "INF10_Shadow_Body_LOD0.eyelashes01",
+        "MAT_ReflectivePatch",
+        "MAT_BlackStrap",
+        "INF10_Shadow_Body_LOD0.high-poly",
+        "INF10_Shadow_Body_LOD0.male_elegantsuit01",
+        "INF10_Shadow_Body_LOD0.long01",
+        "INF10_Shadow_Body_LOD0.teeth_base",
+        "INF10_Shadow_Body_LOD0.tongue01"
+      ],
+      "id": "INF10",
+      "kind": "Shadow"
+    }
+  ]
+}
