@@ -50,14 +50,19 @@ Live checklist tracking implementation and audit of [`Second-Bell-Field-Inventor
 - [x] Verify every effect ID against `manifest.tsv` metadata (duration, loop flag, channel count, OGG existence) and playback trace tests (`qa/effect-events.test.mjs`)
 
 ## 6. Verification & QA
+- [x] Install `git-lfs 3.4.1`, `Blender 4.0.2`, `Krita 5.2.2`, `vorbis-tools 1.4.2`, `python3-pil`, `python3-numpy`, `python3-scipy`, `numpy`/`scipy`/`soundfile`/`pyloudnorm`/`pygltflib`/`trimesh`, `wasm32-unknown-unknown`, and `wasm-bindgen 0.2.130`
+- [x] Pull all **344 / 344** `.glb`/`.gltf` Git LFS assets (`0` LFS pointers remaining)
+- [x] Build complete WASM & campaign `pkg/` bundle (`pkg/second_bell.js`, `pkg/second_bell_bg.wasm`, `pkg/valley-render.js`, `pkg/catalog.glb`, `pkg/campaign.json`, `pkg/routes.json`, `pkg/opening_cast_sockets.json`)
 - [x] Run `node qa/campaign-coverage.mjs` (`160` beats, `24` jobs, `838/838` voices, `0` held, `14` silent HUD, `0` unreviewed effects)
 - [x] Run `python3 qa/audit_p1_audio.py` and `node qa/p1-audio-verify.mjs` (`1,461/1,461`, `used: 1454`, `variant: 0`, `intentionally_held: 7` alt music tracks, `42/42` FFmpeg samples, `M22 delta = 6.0s`)
-- [x] Run `npm test` (`144/146` passed; only 2 failures are pre-existing Git LFS pointer checks in `boss-production-checks.test.mjs` & `performance-checks.test.mjs`)
+- [x] Run `npm test` (**`146 / 146`** passed, `0` failed, Phase 03/04 verification passed, `LEDGER VALIDATION OK`)
 - [x] Run `DIALOGUE_EVIDENCE=qa/dialogue-playback.json python3 qa/dialogue-browser.py` (`Chrome 158.0.8127.36`, `1,456` OGG files decoded, silent HUD, Saye follower, property restitution, and `cane_tap_tile` verified)
-- [x] Check Node field suites (documented: `pkg/second_bell.js` WASM artifact not pre-built in this VM)
-- [x] Run full Rust tests (`cargo test --locked -p second-bell --no-fail-fast`: `234` passed, `2` pre-existing LFS pointer failures in `districts_ab` and `districts_cde`)
+- [x] Run all **6 / 6** WASM Node field suites (`phase1-field`, `rail-port`, `phase4-5-field`, `phase6-7-field`, `phase8-9-field`, `phase10-field` — ALL PASS)
+- [x] Run `node qa/p1-verify.mjs` (**ALL P1 KPIS PASS**)
+- [x] Run `python3 qa/validate_side_stories_glbs.py` (**`24 / 24`** passed, `0` failed)
+- [x] Run `ogginfo` on `cane_tap_tile.ogg` (Vorbis mono 48 kHz, 96 kb/s)
+- [x] Run full Rust tests (`cargo test --locked -p second-bell --no-fail-fast`: **`236 / 236`** passed, `0` failed)
 
 ## 7. Documentation & Delivery
-- [x] Update `plan/Dialogue-Reconciliation.md`
-- [x] Write `plan/Second-Bell-Full-Audit.md` covering every section of `Second-Bell-Field-Inventory.md`
-- [x] Commit all changes cleanly on `feat/dialogue-reconciliation-audit`, push to GitHub, and merge into `main`
+- [x] Update `plan/Dialogue-Reconciliation.md`, `plan/P1-Verification-Report.md`, and `plan/Second-Bell-Full-Audit.md`
+- [x] Commit all changes cleanly on `feat/full-wasm-lfs-verification`, push to GitHub, and merge into `main`
