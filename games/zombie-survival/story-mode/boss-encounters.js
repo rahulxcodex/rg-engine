@@ -57,6 +57,7 @@ export const BOSS_SPECS = {
     slowScale: 1.4,
     visualTell: 'Cane strike sparks & velvet braid tightens across aisle',
     audioTell: 'cane_tap_wood',
+    audioTellAlt: 'cane_tap_tile',
     nonDamageResolution: 'contained',
     resolutions: ['contained', 'evaded', 'defeated'],
     diagram: 'B03 Usher: cane strike → 1.0 s aisle dash (guide into free-standing rail). Move live mic between stations to clear walkers; trip both stage catches behind the curtain or break 2 rope buckles (100 each).',
