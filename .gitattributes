@@ -50,3 +50,7 @@ blender/renders/phase15_ijkl_assets/**/*.png filter=lfs diff=lfs merge=lfs -text
 blender/textures/phase15/*.png filter=lfs diff=lfs merge=lfs -text
 
 games/zombie-survival/story-mode/Second-Bell-Setup.exe filter=lfs diff=lfs merge=lfs -text
+games/zombie-survival/blender/masters/side_stories/*.blend filter=lfs diff=lfs merge=lfs -text
+games/zombie-survival/blender/exports/side_stories/*.glb filter=lfs diff=lfs merge=lfs -text
+games/zombie-survival/blender/renders/side_stories/*.png filter=lfs diff=lfs merge=lfs -text
+games/zombie-survival/story-mode/data/props/*.glb filter=lfs diff=lfs merge=lfs -text

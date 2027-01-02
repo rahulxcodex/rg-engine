@@ -21,6 +21,13 @@ import {
   stepTask,
   taskActions,
 } from './p0-field-engine.js';
+import {
+  createSideTaskState,
+  formatStepLabel,
+  isSideStoryTask,
+  stepSideTask,
+  tickSideTask,
+} from './side-stories-field.js';
 import { beginUse, advanceUse } from './supplies.js';
 import { crashResponse } from './body-motion.js';
 import { fieldShot } from './field-wildlife.js';
@@ -1062,6 +1069,55 @@ export async function openWalk(canvas, data, report, host) {
       }
       return null;
     }
+    function ensureSideTask(taskId) {
+      fight.sideTasks ??= {};
+      let t = fight.sideTasks[taskId];
+      if (!t) {
+        t = createSideTaskState(taskId);
+        if (t) fight.sideTasks[taskId] = t;
+      }
+      return t;
+    }
+    function renderSideTaskButtons(q, commit) {
+      const task = ensureSideTask(q.id);
+      if (!task) return null;
+      tickSideTask(task, 1);
+      if (task.ready) {
+        const msg = commit(task.choice === 'B' || task.choice === 'defer');
+        delete fight.sideTasks[q.id];
+        return msg;
+      }
+      const nextStep = task.steps[task.stepIndex];
+      const stepPrompt = task.stepIndex < task.steps.length - 1
+        ? `${formatStepLabel(nextStep)} (${task.stepIndex + 1}/${task.steps.length}) [E]`
+        : (q.offer ? 'Help · ' : '') + (q.label ?? formatStepLabel(nextStep)) + ' [E]';
+      button(stepPrompt, () => {
+        const out = stepSideTask(task, false);
+        if (!out.ok) return out.message;
+        if (task.ready) {
+          const msg = commit(false);
+          delete fight.sideTasks[q.id];
+          return msg;
+        }
+        dirty = true;
+        queueMicrotask(() => host.autosave?.());
+        return out.message;
+      });
+      if (q.offer || (q.alt && task.stepIndex >= task.steps.length - 1)) {
+        button((q.alt ?? 'Come back later') + ' [Q]', () => {
+          const out = stepSideTask(task, true);
+          if (!out.ok) return out.message;
+          if (task.ready) {
+            const msg = commit(true);
+            delete fight.sideTasks[q.id];
+            return msg;
+          }
+          dirty = true;
+          return out.message;
+        });
+      }
+      return null;
+    }
     const options = campaignJobs();
     const selectedJob = options.find(o => o.phase === fight.jobPhase && o.index === fight.laterJob);
     if (campaign && !driving() && (selectedJob || (state.mission >= 13 && state.mission <= 28))) {
@@ -1098,6 +1154,8 @@ export async function openWalk(canvas, data, report, host) {
           };
           if (q.boss) {
             renderBossButtons(room, q, act);
+          } else if (isJob && isSideStoryTask(q.id)) {
+            renderSideTaskButtons(q, (alt) => act(alt, ''));
           } else if (!isJob && isSustainedTask(q.id)) {
             renderTaskButtons(room, q, act);
           } else {
@@ -1459,8 +1517,12 @@ export async function openWalk(canvas, data, report, host) {
       return line ?? q.label;
     }
     if (late && q.end) journal.textContent += ' · Late return · crossing kit and signed card';
-    button((q.offer ? 'Help · ' : '') + q.label + ' [E]', () => act(false));
-    if (q.offer || q.alt) button((q.alt ?? 'Come back later') + ' [Q]', () => act(true));
+    if (isSideStoryTask(q.id)) {
+      renderSideTaskButtons(q, (alt) => act(alt));
+    } else {
+      button((q.offer ? 'Help · ' : '') + q.label + ' [E]', () => act(false));
+      if (q.offer || q.alt) button((q.alt ?? 'Come back later') + ' [Q]', () => act(true));
+    }
   }
   function dialogueUnsafe() {
     return fight.hurt ||
