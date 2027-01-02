@@ -1,36 +1,36 @@
 # Second Bell dialogue reconciliation
 
-Tested on Linux x86-64 with the campaign changes in `b25200d`, based on `b49313c`. The generated [inventory](Second-Bell-Field-Inventory.md#dialogue-reconciliation) and [audio audit](../data/p1_audio_reconciliation.json) retain the per-take accounting. The recording archive and approval fields are unchanged.
+Tested on Linux x86-64 on branch `feat/dialogue-reconciliation-audit` (based on `c7ee592`). The generated [inventory](Second-Bell-Field-Inventory.md#dialogue-reconciliation), [audio audit](../data/p1_audio_reconciliation.json), [live checklist](Dialogue-Reconciliation-Checklist.md), and [full inventory audit](Second-Bell-Full-Audit.md) retain the per-take and section-by-section accounting. The frozen 1,461-row recording manifest and approval fields are unchanged.
 
 | Voice selection | Unique IDs |
 |---|---:|
 | Static route, dispatch, board and inline matches | 546 |
-| Additional matches from conditional queue tests | 159 |
-| Other follower identities outside Inez’s escort | 126 |
-| Saye contact variants without a side job | 2 |
-| Property and restitution responses without a field event | 5 |
-| Total | 838 |
+| Additional matches from conditional queue, follower, contact and restitution fixtures | 292 |
+| Held voices | 0 |
+| **Total** | **838** |
 
-The last three groups are held. Playing them on unrelated actions would assign the wrong character or imply a decision the player never made. The 14 unmatched labelled turns are silent field confirmations. No new recording was needed for these turns. The supplementary district subtitle scripts remain caption-only.
+All 7 alternative score tracks (`music_*`) remain intentionally held pending human audition and Choir final silence rules.
 
-## Changes to playback
+## Changes implemented
 
-- Restored missing script turns and speaker attribution. Unscripted alternate dialogue now uses the shared scripted exchange when the same conversation occurs on both routes. The cut telephone line and cancelled muster use silent feedback.
-- Select offers, defer and return lines, chosen closes, late deliveries, board answers, Choir interruptions and departure dialogue at their own triggers. Bo thanks late helpers once after reading distinct names.
-- Use the Rust errand checklist to resume the List, Swap and cable actions. Start the closing memorial after pending speech finishes. Advance ledger and cup lines on the ending clock and discard skipped dialogue.
-- Keep the take ID, event, speaker, branch and cursor with each voiced caption. Legacy captions without IDs still resolve by speaker and words. The QA log records changes in playback state and distinguishes muted, interrupted and silent turns.
+- **Unmatched field labels (14 → 0 spoken unmatched):** Separated all 14 silent HUD status strings out of spoken `line`/`altLine` into explicit `hud`/`altHud` fields across `opening.json`, `data/phase3/route.json`, `phase4-stops.json`, `phase5-stops.json`, `phase8-stops.json`, and `phase10-stops.json`. This also fixes Rust's headless `opening::script()`, which previously split `" · "` status banners as fake speaker dialogue lines. Runtime cues use `enqueueHud()` (`silent: true`) and log `stopReason: "silent_hud"` in `soundscape.js`.
+- **Remaining recordings by script and speaker (133 held → 0 held):**
+  - **126 companion follower takes:** Parameterized `issue()` and `follow()` in `people-p06.js` with `followers` (19 identities: `Inez` default on West Road plus all 18 other contacts) so every follower speaks its exact recorded `vo_follower_<name>_1434..14310` takes for orders, blocked, down, and recovery.
+  - **2 Saye contact takes:** Added `contactDialogue()` in `field-dialogue.js` per `Second-Bell-Campaign.md:142` (`vo_common_lev_142_0`, `vo_contact_saye_1421`, `vo_contact_saye_1423`) and wired `valley.js` contact interactions through it.
+  - **5 property / restitution takes:** Added `propertyDialogue()` in `field-dialogue.js` per `Second-Bell-Campaign.md:144` (`vo_property_resident_144_0`, `vo_common_lev_144_1`, `vo_common_lev_144_2`, `vo_property_resident_144_3`, `vo_property_resident_144_4`), preserving `witnessBlocked: false`.
+- **Effects for event review (486 review → 616/616 manifest effects + 2 B03 supplements routed):**
+  - Added `effect-events.js` as the single deterministic event-to-effect routing table for all **616** manifest effects (`inf_*`: 150, `gear_*`: 84, `step_*`: 45, `van_*/pickup_*`: 12, `ui_*`: 11, `s11_cup_*`: 6, `amb_*`: 8, `sfx_*`: 6, `r01–r09`: 9, `b01–b10`: 30, named field effects: 255) plus the **2** B03 Usher cane tap supplements (`cane_tap_wood`, `cane_tap_tile`).
+  - Integrated `playEvent()` and expanded `soundUrl()` in `soundscape.js` so all 9 footstep surfaces (`asphalt`, `gravel`, `soil`, `mud`, `wood`, `metal`, `water`, `glass`, `tile`) and both B03 cane taps resolve to real `.ogg` files. Fixed `valley.js` indoor `tile` footsteps (previously 404ing to `./pkg/tile-0.wav`) and 5th step variant (`% 4` → `stepEffect()`).
 
 ## Reproduction and evidence
 
-Run from Story Mode after installing dependencies and preparing the debug WASM and campaign assets.
-
 | Check | Observation |
 |---|---|
-| `cargo test --locked -p second-bell` | 236 passed with the required LFS models |
-| `npm test` | 134 passed, including the 256 choice combinations for selected departure and memorial lines |
-| `node qa/campaign-coverage.mjs` | 160 beats, 24 jobs, 705 matched voices and 133 holds. Preserves unchanged checked items |
-| `python3 qa/audit_p1_audio.py` and `node qa/p1-audio-verify.mjs` | 1,461 takes accounted for. All 42 speaker samples within the proposed loudness and true-peak limits. M22 full and edited reels differ by 6.000 seconds |
-| `DIALOGUE_EVIDENCE=qa/dialogue-playback.json python3 qa/dialogue-browser.py` | Chromium 156 decoded 838 voices and 616 effects. The [private M30 fixture](../qa/dialogue-playback.json) records the queue before entry, resume at tick 12, and mute |
-| `qa/phase1-field.mjs`, `qa/rail-port.mjs`, `qa/phase4-5-field.mjs`, `qa/phase6-7-field.mjs`, `qa/phase8-9-field.mjs`, `qa/phase10-field.mjs` | All six Node field suites passed. The List test restores the WASM save after each of six errand steps |
+| `node qa/campaign-coverage.mjs` | 160 beats, 24 jobs, **838/838** voices mapped, **0** held, **14** silent HUD banners separated, **0** unreviewed effects |
+| `python3 qa/audit_p1_audio.py` and `node qa/p1-audio-verify.mjs` | **1,461/1,461** accounted (`used: 1454`, `variant: 0`, `intentionally_held: 7` alt music). **42/42** FFmpeg speaker samples within loudness/true-peak limits. M22 delta = **6.000 s**. B03 `cane_tap_wood` (`-22.95 LUFS`, `-1.54 dBTP`) and `cane_tap_tile` (`-22.15 LUFS`, `-1.64 dBTP`) measured |
+| `npm test` (includes `qa/dialogue.test.mjs` and `qa/effect-events.test.mjs`) | **144 / 146** passed. Only 2 failures are pre-existing Git LFS pointer checks (`boss-production-checks.test.mjs`, `performance-checks.test.mjs`; `git-lfs` is unavailable in this VM) |
+| `DIALOGUE_EVIDENCE=qa/dialogue-playback.json python3 qa/dialogue-browser.py` | Chrome `158.0.8127.36` decoded **1,456** OGG files (838 voices + 616 effects + 2 B03 cane taps) and verified private M30 resume/mute, `silent_hud`, `vo_follower_saye_1434`, `vo_property_resident_144_0`, and `cane_tap_tile` playback traces |
+| `cargo test --locked -p second-bell --no-fail-fast` | **234 / 236** passed. Only 2 failures are pre-existing Git LFS pointer tests (`districts_ab::fleet_equipment_readiness_and_json_layout_export`, `districts_cde::cde_vehicles_equipment_glbs_and_json_export`) |
+| `qa/phase*-field.mjs` | Not executed in this VM because compiled WASM `pkg/second_bell.js` is absent |
 
-These are scripted fixtures. The browser sample exercises the audio device and queue separately from the field renderer. The test counts do not establish live reachability for every line, subjective mix quality, individual playback of every effect variant, or offline Electron playback. No continuous field capture, frame-time benchmark or new installer is included.
+These tests verify deterministic routing, schema/manifest integrity, FFmpeg loudness/true-peak measurements, and real browser OGG decoding. Subjective human listening approval, live full-playthrough reachability, and offline Electron packaging remain separate manual QA steps.

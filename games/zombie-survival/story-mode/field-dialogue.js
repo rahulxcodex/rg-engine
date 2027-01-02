@@ -1,7 +1,7 @@
 // Conditional turns are selected when their field event succeeds. Persist the
 // resulting captions in the normal queue so a reload never re-rolls a choice.
 import { voices } from './recordings.js';
-import { enqueue } from './people-p06.js';
+import { enqueue, enqueueHud } from './people-p06.js';
 
 const lines = new Map(voices.map(([id, speaker, words]) => [id.slice(3), speaker + ' · ' + words]));
 function say(fight, event, branch, ...ids) {
@@ -32,6 +32,8 @@ export function fieldDialogue(fight, state, q, alt, text, board) {
   }
   if (q.id === 'hook_and_two_taps' || q.id === 'personal_errand') return;
   if (text) enqueue(fight, q.id, text, alt ? 'B' : 'A');
+  const hud = alt ? q.altHud : q.hud;
+  if (hud) enqueueHud(fight, q.id, hud, alt ? 'B' : 'A');
   if (q.id === 'hearing_testimony') turn(choices.Tag, 'm30_entry_pavel_1609_3');
   if (q.id === 'coupled_boss')
     turn(choices.Crew, choices.Crew === 'A' ? 'm32c_bo_1659_1' : 'm32c_bo_1659_2');
@@ -113,6 +115,50 @@ export function closingDialogue(fight, state, task, text) {
     if (Chair === 'A') say(fight, task.id, Chair, 'm40d_saye_1939_1');
     else say(fight, task.id, Chair, 'm40d_pavel_1939_2', 'm40d_saye_1939_3');
   } else if (task.segment === 'cup_hook') enqueue(fight, task.id, text);
+}
+
+// Campaign L142 — Talk rules for any valley contact, including Saye's recorded
+// defer ("I’ll keep it here.") and completed return ("What do you need today?").
+export function contactDialogue(fight, giver, event, branch = 'return') {
+  const key = String(giver ?? '').trim().toLowerCase();
+  if (branch === 'defer') {
+    say(fight, event, 'defer', 'common_lev_142_0', 'contact_' + key + '_1421');
+    return;
+  }
+  const id = 'vo_contact_' + key + '_1423';
+  if (lines.has(id.slice(3))) enqueue(fight, event, lines.get(id.slice(3)), 'return', id);
+  else enqueue(fight, event, giver + ' · What do you need today?', 'return');
+}
+
+// Campaign L144 — Private goods & restitution. Never blocks a required witness.
+export function propertyDialogue(fight, state, action, opts = {}) {
+  const event = opts.event ?? 'private_goods';
+  const ledger = (state.property ??= { owed: 0, outside: false, witnessBlocked: false });
+  if (action === 'take') {
+    ledger.owed += 1;
+    ledger.outside = false;
+    ledger.witnessBlocked = false;
+    say(fight, event, 'take', 'property_resident_144_0');
+    return ledger;
+  }
+  if (action === 'return') {
+    ledger.owed = Math.max(0, ledger.owed - 1);
+    ledger.outside = false;
+    ledger.witnessBlocked = false;
+    say(fight, event, 'return', 'common_lev_144_1', 'property_resident_144_3');
+    return ledger;
+  }
+  if (action === 'account') {
+    const settled = Boolean(opts.repaid) || ledger.owed === 0;
+    if (settled) ledger.owed = 0;
+    ledger.outside = !settled;
+    ledger.witnessBlocked = false;
+    say(fight, event, settled ? 'settled' : 'unsettled',
+      'common_lev_144_2',
+      settled ? 'property_resident_144_3' : 'property_resident_144_4');
+    return ledger;
+  }
+  return ledger;
 }
 
 export function jobDialogue(job, task, alt, late, outcome) {

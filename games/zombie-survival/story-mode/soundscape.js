@@ -1,10 +1,13 @@
 import { effects } from './recordings.js';
+import { routeEffect } from './effect-events.js';
 import { approvedTake, recordingUrl, voicePlayer } from './voice-p06.js';
 
 export function soundUrl(name) {
-  const step = /^(asphalt|gravel)-(\d)$/.exec(name);
+  const step = /^(asphalt|gravel|soil|mud|wood|metal|water|glass|tile)-(\d)$/.exec(name);
   const id = step ? 'step_' + step[1] + '_' + (Number(step[2]) + 1) : name;
-  return effects.has(id) ? recordingUrl(id) : './pkg/' + name + '.wav';
+  return effects.has(id) || id === 'cane_tap_wood' || id === 'cane_tap_tile'
+    ? recordingUrl(id)
+    : './pkg/' + name + '.wav';
 }
 
 // Phase 08 + P1 — Audio and immersion soundscape (items 104–113 + P1 channel/trace finishing).
@@ -282,6 +285,15 @@ export function soundscape(options = {}) {
 
   return {
     play,
+    playEvent(id, volume = 0.45, meta = {}) {
+      const route = routeEffect(id);
+      const bus = meta.bus ?? route?.bus ?? 'action';
+      const event = meta.event ?? route?.event ?? 'effect';
+      play(id, volume, bus, { ...meta, event });
+      const sample = sounds.get(id);
+      if (sample && route?.loop) sample.loop = true;
+      return route;
+    },
     stop,
     ambience(name) {
       if (choirSilence) {
@@ -305,7 +317,8 @@ export function soundscape(options = {}) {
       let speaking = false;
       let reason = stopReason;
       try {
-        if (typeof globalThis.Audio !== 'function') reason = 'no_audio_device';
+        if (cue?.silent) reason = 'silent_hud';
+        else if (typeof globalThis.Audio !== 'function') reason = 'no_audio_device';
         else {
           speaking = voice(muted ? null : cue);
           if (muted) reason = 'muted';

@@ -1,4 +1,4 @@
-import { acknowledgeHelpers, choirDialogue, closingDialogue, departureCode, errandDialogue, fieldDialogue, jobDialogue, quietPad } from './field-dialogue.js';
+import { acknowledgeHelpers, choirDialogue, closingDialogue, contactDialogue, departureCode, errandDialogue, fieldDialogue, jobDialogue, quietPad } from './field-dialogue.js';
 import { effects } from './recordings.js';
 import { spokenLines } from './voice-p06.js';
 import { jobOptions, certificateSummary, musterSummary, scriptLines, districtBed } from './campaign-prompts.js';
@@ -44,9 +44,10 @@ import { rollPage } from './evacuation.js';
 import { placements } from './district-layout.js';
 import { shorelines } from './valley-water.js';
 import { districtSubtitle } from './district-dialogue.js';
-import { issue, orders, enqueue, follow, advancePeople, castPositions } from './people-p06.js';
+import { issue, orders, enqueue, enqueueHud, follow, advancePeople, castPositions } from './people-p06.js';
 import { ladder, inspectLine, encounter, restoreEncounter, combat, tick, sound, clear, getLastCombatEffect } from './encounter.js';
 import { soundscape, updateLev } from './soundscape.js';
+import { stepEffect } from './effect-events.js';
 import { dispatch, dispatchEffects, dispatchVoice } from './dispatch.js';
 import {
   STAND_EYE_M,
@@ -909,7 +910,7 @@ export async function openWalk(canvas, data, report, host) {
           distance(at) <= 1.85 && clear(p, at, solid);
       });
       if (contact && !fight.cues?.length) button('Ask ' + contact.giver, () => {
-        enqueue(fight, contact.id, contact.giver + ' · What do you need today?', 'return');
+        contactDialogue(fight, contact.giver, contact.id, 'return');
         return '';
       }).dataset.contact = 'true';
     }
@@ -1211,7 +1212,7 @@ export async function openWalk(canvas, data, report, host) {
               : alt ? q.altLine : q.line;
             fieldDialogue(fight, state, q, alt, cue);
             queueMicrotask(() => host.autosave?.());
-            return cue ? '' : q.label;
+            return cue ? '' : ((alt ? q.altHud : q.hud) ?? q.label);
           };
           if (q.boss) {
             renderBossButtons(room, q, act);
@@ -1247,7 +1248,7 @@ export async function openWalk(canvas, data, report, host) {
             const cue = alt ? q.altLine : q.line ?? q.offer;
             fieldDialogue(fight, state, q, alt, cue);
             queueMicrotask(() => host.autosave?.());
-            return cue ? '' : q.label;
+            return cue ? '' : ((alt ? q.altHud : q.hud) ?? q.label);
           };
           if (q.boss) {
             renderBossButtons(room, q, act);
@@ -1297,7 +1298,7 @@ export async function openWalk(canvas, data, report, host) {
               enqueue(fight, 'cup_inez', 'Inez · Two taps behind the shutter');
             }
             queueMicrotask(() => host.autosave?.());
-            return cue ? '' : q.label;
+            return cue ? '' : ((alt ? q.altHud : q.hud) ?? q.label);
           };
           if (q.id === 'stamp_departure_board') {
             const board = JSON.parse(room.phase10_certificate_board());
@@ -1533,8 +1534,11 @@ export async function openWalk(canvas, data, report, host) {
       q.id === 'shutter' && alt
         ? '\nLev · Tal? I have your case.\nInez · Linen hatch. Left of the sink.'
         : '';
-    const line = (alt ? q.altLine ?? q.line ?? q.alt : q.line ?? q.label) + response;
-    if (!q.fragment || !state.fragments.includes(q.fragment)) enqueue(fight, q.id, line);
+    const spoken = (alt ? q.altLine ?? q.line : q.line) ?? '';
+    const hud = (alt ? q.altHud ?? q.hud : q.hud) ?? '';
+    const line = (spoken || (hud ? '' : (alt ? q.alt ?? '' : q.label ?? ''))) + response;
+    if (line && (!q.fragment || !state.fragments.includes(q.fragment))) enqueue(fight, q.id, line);
+    if (hud) enqueueHud(fight, q.id, hud, alt ? 'B' : 'A');
     if (q.fragment && !alt && !state.fragments.includes(q.fragment)) {
       audio.play('r0' + q.fragment);
       if (state.fragments.length===1) enqueue(fight,'Hush','Lev · I can feel my heel touch down. Where did the sound go?');
@@ -1544,7 +1548,7 @@ export async function openWalk(canvas, data, report, host) {
     el('caption').textContent = fight.cues[0]?.text ?? '';
     if (q.id === 'shutter' && !alt) audio.play('metal');
     if (q.end || q.boss || ['horn','freezer','crossing','coach','section1','bilge','power'].includes(q.id) || (q.id === 'tin1' && alt)) queueMicrotask(() => host.autosave?.());
-    return ['loop','laundry'].includes(q.id) ? line : '';
+    return ['loop','laundry'].includes(q.id) ? (hud || line) : '';
   }
   function jobControls(room, journal, q) {
     const job = jobs[fight.job];
@@ -2058,7 +2062,7 @@ export async function openWalk(canvas, data, report, host) {
     if (!jump.grounded || driving() || world.water.depth(p.x,p.z) > 0.1) return;
     const inside = shelter(world.sites, p.x, p.z);
     const surface = inside ? 'tile' : world.roadDist(p.x,p.z)<3 ? 'asphalt' : 'gravel';
-    audio.play(surface + '-' + (take++ % 4), crouched ? 0.12 : p.speed > 3 ? 0.36 : 0.24);
+    audio.playEvent(stepEffect(surface, take++), crouched ? 0.12 : p.speed > 3 ? 0.36 : 0.24, { event: 'footstep' });
   }
   let wasDispatching = false;
   let renderTicks = 0, lastDraw = 0, lastHeight;

@@ -50,7 +50,7 @@
       "x": 6850,
       "z": 1517
     },
-    "altLine": "Salvage cage · skylight open",
+    "altHud": "Salvage cage · skylight open",
     "end": true,
     "line": "Guard · Salvage goes through me.\nLev · I’m after paper. You can watch me read it."
   },

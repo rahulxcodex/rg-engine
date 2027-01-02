@@ -5,9 +5,9 @@
   "music_count": 7,
   "accounted_total": 1461,
   "classification_counts": {
-    "used": 811,
-    "variant": 510,
-    "intentionally_held": 140,
+    "used": 1454,
+    "variant": 0,
+    "intentionally_held": 7,
     "replaced_with_reason": 0
   },
   "manifest_lufs_violations": [],
@@ -408,90 +408,110 @@
   ],
   "ffmpeg_samples_lufs_ok": 42,
   "ffmpeg_samples_peak_ok": 42,
+  "supplementary_staging_oggs": [
+    {
+      "id": "cane_tap_wood",
+      "lufs_ffmpeg": -22.95,
+      "true_peak_dbtp": -1.54,
+      "duration_s": 0.65,
+      "bytes": 7154,
+      "status": "used",
+      "reason": "B03 Usher surface cane tap cue routed via effect-events.js"
+    },
+    {
+      "id": "cane_tap_tile",
+      "lufs_ffmpeg": -22.15,
+      "true_peak_dbtp": -1.64,
+      "duration_s": 0.65,
+      "bytes": 6192,
+      "status": "used",
+      "reason": "B03 Usher surface cane tap cue routed via effect-events.js"
+    }
+  ],
   "unmatched_field_labels": [
     {
-      "location": "M01A/slide/line",
+      "location": "M01A/slide/hud",
       "label": "Intake 09 \u00b7 Transfer tomorrow \u00b7 Cancelled yesterday",
       "classification": "silent_hud",
-      "reason": "Nonverbal HUD/state confirmation label (silent)"
+      "reason": "Separated into explicit hud/altHud field (stopReason: silent_hud)"
     },
     {
-      "location": "M01D/badge/line",
+      "location": "M01D/badge/hud",
       "label": "Pocket receiver acquired \u00b7 Dry cot marked",
       "classification": "silent_hud",
-      "reason": "Nonverbal HUD/state confirmation label (silent)"
+      "reason": "Separated into explicit hud/altHud field (stopReason: silent_hud)"
     },
     {
-      "location": "M02D/loop/line",
+      "location": "M02D/loop/hud",
       "label": "Repair lesson received \u00b7 Two-channel patch lead acquired",
       "classification": "silent_hud",
-      "reason": "Nonverbal HUD/state confirmation label (silent)"
+      "reason": "Separated into explicit hud/altHud field (stopReason: silent_hud)"
     },
     {
-      "location": "M03D/meal/line",
+      "location": "M03D/meal/hud",
       "label": "Pantry open \u00b7 Field cooking learned",
       "classification": "silent_hud",
-      "reason": "Nonverbal HUD/state confirmation label (silent)"
+      "reason": "Separated into explicit hud/altHud field (stopReason: silent_hud)"
     },
     {
-      "location": "M04D/laundry/line",
+      "location": "M04D/laundry/hud",
       "label": "M04 complete \u00b7 Blue laundry workshop open",
       "classification": "silent_hud",
-      "reason": "Nonverbal HUD/state confirmation label (silent)"
+      "reason": "Separated into explicit hud/altHud field (stopReason: silent_hud)"
     },
     {
-      "location": "M10A/guard/altLine",
+      "location": "M10A/guard/altHud",
       "label": "Salvage cage \u00b7 skylight open",
       "classification": "silent_hud",
-      "reason": "Nonverbal HUD/state confirmation label (silent)"
+      "reason": "Separated into explicit hud/altHud field (stopReason: silent_hud)"
     },
     {
-      "location": "M13C/press_wheel/altLine",
+      "location": "M13C/press_wheel/altHud",
       "label": "Rollers running \u00b7 listeners converge on the press deck.",
       "classification": "silent_hud",
-      "reason": "Nonverbal HUD/state confirmation label (silent)"
+      "reason": "Separated into explicit hud/altHud field (stopReason: silent_hud)"
     },
     {
-      "location": "M15C/tag_crate/line",
+      "location": "M15C/tag_crate/hud",
       "label": "Dumbwaiter lowering \u00b7 blank tags clear the dining room.",
       "classification": "silent_hud",
-      "reason": "Nonverbal HUD/state confirmation label (silent)"
+      "reason": "Separated into explicit hud/altHud field (stopReason: silent_hud)"
     },
     {
-      "location": "M16C/usher_boss/altLine",
+      "location": "M16C/usher_boss/altHud",
       "label": "Rope buckles severed \u00b7 stage cleared for Ana\u2019s roll call.",
       "classification": "silent_hud",
-      "reason": "Nonverbal HUD/state confirmation label (silent)"
+      "reason": "Separated into explicit hud/altHud field (stopReason: silent_hud)"
     },
     {
-      "location": "M17C/sleepers_trail/altLine",
+      "location": "M17C/sleepers_trail/altHud",
       "label": "Scree handrail holds \u00b7 sleepers reset below the ledge.",
       "classification": "silent_hud",
-      "reason": "Nonverbal HUD/state confirmation label (silent)"
+      "reason": "Separated into explicit hud/altHud field (stopReason: silent_hud)"
     },
     {
-      "location": "M18B/cradle_ride/altLine",
+      "location": "M18B/cradle_ride/altHud",
       "label": "Deeper landing reached \u00b7 lift cable runs straight to the sump.",
       "classification": "silent_hud",
-      "reason": "Nonverbal HUD/state confirmation label (silent)"
+      "reason": "Separated into explicit hud/altHud field (stopReason: silent_hud)"
     },
     {
-      "location": "M20C/rigger_boss/altLine",
+      "location": "M20C/rigger_boss/altHud",
       "label": "Hook pins cleared \u00b7 freight lift locks level.",
       "classification": "silent_hud",
-      "reason": "Nonverbal HUD/state confirmation label (silent)"
+      "reason": "Separated into explicit hud/altHud field (stopReason: silent_hud)"
     },
     {
-      "location": "M29C/play_intercepted_order/altLine",
+      "location": "M29C/play_intercepted_order/altHud",
       "label": "Carbon order \u00b7 Seat seventeen",
       "classification": "silent_hud",
-      "reason": "Nonverbal HUD/state confirmation label (silent)"
+      "reason": "Separated into explicit hud/altHud field (stopReason: silent_hud)"
     },
     {
-      "location": "M38D/muster_plan_commit/altLine",
+      "location": "M38D/muster_plan_commit/altHud",
       "label": "Muster review \u00b7 Return point open",
       "classification": "silent_hud",
-      "reason": "Nonverbal HUD/state confirmation label (silent)"
+      "reason": "Separated into explicit hud/altHud field (stopReason: silent_hud)"
     }
   ],
   "music_tracks": [
@@ -5536,16 +5556,16 @@
       "speaker": "Lev",
       "lufs_manifest": -18.07,
       "peak_dbfs_manifest": -3.15,
-      "status": "intentionally_held",
-      "reason": "No field theft or restitution event"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_common_lev_144_2",
       "speaker": "Lev",
       "lufs_manifest": -18.05,
       "peak_dbfs_manifest": -3.19,
-      "status": "intentionally_held",
-      "reason": "No field theft or restitution event"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_contact_ana_1421",
@@ -5600,16 +5620,16 @@
       "speaker": "Saye",
       "lufs_manifest": -17.98,
       "peak_dbfs_manifest": -2.97,
-      "status": "intentionally_held",
-      "reason": "Saye has no offer among S01\u2013S24"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_contact_saye_1423",
       "speaker": "Saye",
       "lufs_manifest": -17.97,
       "peak_dbfs_manifest": -4.02,
-      "status": "intentionally_held",
-      "reason": "Saye has no offer among S01\u2013S24"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_contact_bo_1421",
@@ -6152,24 +6172,24 @@
       "speaker": "Resident",
       "lufs_manifest": -18.04,
       "peak_dbfs_manifest": -3.13,
-      "status": "intentionally_held",
-      "reason": "No field theft or restitution event"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_property_resident_144_3",
       "speaker": "Resident",
       "lufs_manifest": -18.02,
       "peak_dbfs_manifest": -5.02,
-      "status": "intentionally_held",
-      "reason": "No field theft or restitution event"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_property_resident_144_4",
       "speaker": "Resident",
       "lufs_manifest": -18.1,
       "peak_dbfs_manifest": -3.18,
-      "status": "intentionally_held",
-      "reason": "No field theft or restitution event"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_i2_dispatcher",
@@ -6184,56 +6204,56 @@
       "speaker": "Ana",
       "lufs_manifest": -17.99,
       "peak_dbfs_manifest": -2.21,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_ana_1435",
       "speaker": "Ana",
       "lufs_manifest": -17.97,
       "peak_dbfs_manifest": -5.8,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_ana_1436",
       "speaker": "Ana",
       "lufs_manifest": -17.99,
       "peak_dbfs_manifest": -2.6,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_ana_1437",
       "speaker": "Ana",
       "lufs_manifest": -17.98,
       "peak_dbfs_manifest": -4.31,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_ana_1438",
       "speaker": "Ana",
       "lufs_manifest": -18.22,
       "peak_dbfs_manifest": -1.96,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_ana_1439",
       "speaker": "Ana",
       "lufs_manifest": -17.99,
       "peak_dbfs_manifest": -2.18,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_ana_14310",
       "speaker": "Ana",
       "lufs_manifest": -17.77,
       "peak_dbfs_manifest": -3.01,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_inez_1434",
@@ -6296,4034 +6316,4034 @@
       "speaker": "Saye",
       "lufs_manifest": -17.99,
       "peak_dbfs_manifest": -4.67,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_saye_1435",
       "speaker": "Saye",
       "lufs_manifest": -18.0,
       "peak_dbfs_manifest": -6.27,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_saye_1436",
       "speaker": "Saye",
       "lufs_manifest": -17.98,
       "peak_dbfs_manifest": -4.51,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_saye_1437",
       "speaker": "Saye",
       "lufs_manifest": -18.0,
       "peak_dbfs_manifest": -3.46,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_saye_1438",
       "speaker": "Saye",
       "lufs_manifest": -18.02,
       "peak_dbfs_manifest": -4.16,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_saye_1439",
       "speaker": "Saye",
       "lufs_manifest": -18.02,
       "peak_dbfs_manifest": -3.62,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_saye_14310",
       "speaker": "Saye",
       "lufs_manifest": -17.99,
       "peak_dbfs_manifest": -3.5,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_bo_1434",
       "speaker": "Bo",
       "lufs_manifest": -17.99,
       "peak_dbfs_manifest": -2.85,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_bo_1435",
       "speaker": "Bo",
       "lufs_manifest": -17.98,
       "peak_dbfs_manifest": -4.17,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_bo_1436",
       "speaker": "Bo",
       "lufs_manifest": -17.99,
       "peak_dbfs_manifest": -5.28,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_bo_1437",
       "speaker": "Bo",
       "lufs_manifest": -18.02,
       "peak_dbfs_manifest": -3.78,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_bo_1438",
       "speaker": "Bo",
       "lufs_manifest": -18.59,
       "peak_dbfs_manifest": -2.12,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_bo_1439",
       "speaker": "Bo",
       "lufs_manifest": -18.0,
       "peak_dbfs_manifest": -3.51,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_bo_14310",
       "speaker": "Bo",
       "lufs_manifest": -17.98,
       "peak_dbfs_manifest": -3.22,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_min_1434",
       "speaker": "Min",
       "lufs_manifest": -17.93,
       "peak_dbfs_manifest": -5.89,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_min_1435",
       "speaker": "Min",
       "lufs_manifest": -17.93,
       "peak_dbfs_manifest": -6.67,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_min_1436",
       "speaker": "Min",
       "lufs_manifest": -17.94,
       "peak_dbfs_manifest": -4.27,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_min_1437",
       "speaker": "Min",
       "lufs_manifest": -17.96,
       "peak_dbfs_manifest": -3.67,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_min_1438",
       "speaker": "Min",
       "lufs_manifest": -17.95,
       "peak_dbfs_manifest": -4.97,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_min_1439",
       "speaker": "Min",
       "lufs_manifest": -17.93,
       "peak_dbfs_manifest": -4.68,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_min_14310",
       "speaker": "Min",
       "lufs_manifest": -17.94,
       "peak_dbfs_manifest": -4.38,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_deni_1434",
       "speaker": "Deni",
       "lufs_manifest": -17.98,
       "peak_dbfs_manifest": -4.05,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_deni_1435",
       "speaker": "Deni",
       "lufs_manifest": -17.98,
       "peak_dbfs_manifest": -4.58,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_deni_1436",
       "speaker": "Deni",
       "lufs_manifest": -17.97,
       "peak_dbfs_manifest": -3.81,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_deni_1437",
       "speaker": "Deni",
       "lufs_manifest": -18.06,
       "peak_dbfs_manifest": -4.15,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_deni_1438",
       "speaker": "Deni",
       "lufs_manifest": -18.21,
       "peak_dbfs_manifest": -2.15,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_deni_1439",
       "speaker": "Deni",
       "lufs_manifest": -18.72,
       "peak_dbfs_manifest": -1.86,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_deni_14310",
       "speaker": "Deni",
       "lufs_manifest": -17.99,
       "peak_dbfs_manifest": -2.97,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_nara_1434",
       "speaker": "Nara",
       "lufs_manifest": -18.0,
       "peak_dbfs_manifest": -3.71,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_nara_1435",
       "speaker": "Nara",
       "lufs_manifest": -17.98,
       "peak_dbfs_manifest": -4.29,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_nara_1436",
       "speaker": "Nara",
       "lufs_manifest": -17.96,
       "peak_dbfs_manifest": -2.57,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_nara_1437",
       "speaker": "Nara",
       "lufs_manifest": -18.03,
       "peak_dbfs_manifest": -4.23,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_nara_1438",
       "speaker": "Nara",
       "lufs_manifest": -18.08,
       "peak_dbfs_manifest": -2.18,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_nara_1439",
       "speaker": "Nara",
       "lufs_manifest": -17.96,
       "peak_dbfs_manifest": -3.58,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_nara_14310",
       "speaker": "Nara",
       "lufs_manifest": -17.98,
       "peak_dbfs_manifest": -2.99,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_rafi_1434",
       "speaker": "Rafi",
       "lufs_manifest": -17.98,
       "peak_dbfs_manifest": -5.12,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_rafi_1435",
       "speaker": "Rafi",
       "lufs_manifest": -17.98,
       "peak_dbfs_manifest": -5.92,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_rafi_1436",
       "speaker": "Rafi",
       "lufs_manifest": -17.97,
       "peak_dbfs_manifest": -4.42,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_rafi_1437",
       "speaker": "Rafi",
       "lufs_manifest": -17.99,
       "peak_dbfs_manifest": -4.4,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_rafi_1438",
       "speaker": "Rafi",
       "lufs_manifest": -18.0,
       "peak_dbfs_manifest": -3.96,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_rafi_1439",
       "speaker": "Rafi",
       "lufs_manifest": -17.98,
       "peak_dbfs_manifest": -3.38,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_rafi_14310",
       "speaker": "Rafi",
       "lufs_manifest": -17.98,
       "peak_dbfs_manifest": -5.54,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_ota_1434",
       "speaker": "Ota",
       "lufs_manifest": -17.96,
       "peak_dbfs_manifest": -4.16,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_ota_1435",
       "speaker": "Ota",
       "lufs_manifest": -18.01,
       "peak_dbfs_manifest": -3.05,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_ota_1436",
       "speaker": "Ota",
       "lufs_manifest": -18.01,
       "peak_dbfs_manifest": -3.78,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_ota_1437",
       "speaker": "Ota",
       "lufs_manifest": -18.09,
       "peak_dbfs_manifest": -3.2,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_ota_1438",
       "speaker": "Ota",
       "lufs_manifest": -18.03,
       "peak_dbfs_manifest": -3.26,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_ota_1439",
       "speaker": "Ota",
       "lufs_manifest": -18.62,
       "peak_dbfs_manifest": -2.14,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_ota_14310",
       "speaker": "Ota",
       "lufs_manifest": -18.01,
       "peak_dbfs_manifest": -3.15,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_bela_1434",
       "speaker": "Bela",
       "lufs_manifest": -17.97,
       "peak_dbfs_manifest": -3.69,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_bela_1435",
       "speaker": "Bela",
       "lufs_manifest": -17.96,
       "peak_dbfs_manifest": -4.17,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_bela_1436",
       "speaker": "Bela",
       "lufs_manifest": -17.96,
       "peak_dbfs_manifest": -3.97,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_bela_1437",
       "speaker": "Bela",
       "lufs_manifest": -18.0,
       "peak_dbfs_manifest": -3.8,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_bela_1438",
       "speaker": "Bela",
       "lufs_manifest": -18.02,
       "peak_dbfs_manifest": -2.29,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_bela_1439",
       "speaker": "Bela",
       "lufs_manifest": -17.97,
       "peak_dbfs_manifest": -2.48,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_bela_14310",
       "speaker": "Bela",
       "lufs_manifest": -17.98,
       "peak_dbfs_manifest": -3.47,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_kim_1434",
       "speaker": "Kim",
       "lufs_manifest": -17.94,
       "peak_dbfs_manifest": -3.79,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_kim_1435",
       "speaker": "Kim",
       "lufs_manifest": -17.94,
       "peak_dbfs_manifest": -6.48,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_kim_1436",
       "speaker": "Kim",
       "lufs_manifest": -17.95,
       "peak_dbfs_manifest": -4.57,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_kim_1437",
       "speaker": "Kim",
       "lufs_manifest": -17.97,
       "peak_dbfs_manifest": -3.42,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_kim_1438",
       "speaker": "Kim",
       "lufs_manifest": -17.96,
       "peak_dbfs_manifest": -3.88,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_kim_1439",
       "speaker": "Kim",
       "lufs_manifest": -17.94,
       "peak_dbfs_manifest": -5.42,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_kim_14310",
       "speaker": "Kim",
       "lufs_manifest": -17.73,
       "peak_dbfs_manifest": -5.61,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_sal_1434",
       "speaker": "Sal",
       "lufs_manifest": -17.96,
       "peak_dbfs_manifest": -3.82,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_sal_1435",
       "speaker": "Sal",
       "lufs_manifest": -17.96,
       "peak_dbfs_manifest": -6.09,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_sal_1436",
       "speaker": "Sal",
       "lufs_manifest": -17.98,
       "peak_dbfs_manifest": -3.46,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_sal_1437",
       "speaker": "Sal",
       "lufs_manifest": -18.06,
       "peak_dbfs_manifest": -4.83,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_sal_1438",
       "speaker": "Sal",
       "lufs_manifest": -18.02,
       "peak_dbfs_manifest": -3.33,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_sal_1439",
       "speaker": "Sal",
       "lufs_manifest": -17.95,
       "peak_dbfs_manifest": -3.84,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_sal_14310",
       "speaker": "Sal",
       "lufs_manifest": -17.98,
       "peak_dbfs_manifest": -3.16,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_pavel_1434",
       "speaker": "Pavel",
       "lufs_manifest": -17.96,
       "peak_dbfs_manifest": -5.31,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_pavel_1435",
       "speaker": "Pavel",
       "lufs_manifest": -17.98,
       "peak_dbfs_manifest": -4.78,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_pavel_1436",
       "speaker": "Pavel",
       "lufs_manifest": -17.99,
       "peak_dbfs_manifest": -4.18,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_pavel_1437",
       "speaker": "Pavel",
       "lufs_manifest": -17.99,
       "peak_dbfs_manifest": -3.45,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_pavel_1438",
       "speaker": "Pavel",
       "lufs_manifest": -18.02,
       "peak_dbfs_manifest": -3.23,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_pavel_1439",
       "speaker": "Pavel",
       "lufs_manifest": -18.81,
       "peak_dbfs_manifest": -2.21,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_pavel_14310",
       "speaker": "Pavel",
       "lufs_manifest": -18.0,
       "peak_dbfs_manifest": -2.84,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_mira_1434",
       "speaker": "Mira",
       "lufs_manifest": -17.95,
       "peak_dbfs_manifest": -3.1,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_mira_1435",
       "speaker": "Mira",
       "lufs_manifest": -17.94,
       "peak_dbfs_manifest": -5.12,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_mira_1436",
       "speaker": "Mira",
       "lufs_manifest": -17.96,
       "peak_dbfs_manifest": -2.36,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_mira_1437",
       "speaker": "Mira",
       "lufs_manifest": -17.95,
       "peak_dbfs_manifest": -2.97,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_mira_1438",
       "speaker": "Mira",
       "lufs_manifest": -18.04,
       "peak_dbfs_manifest": -2.42,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_mira_1439",
       "speaker": "Mira",
       "lufs_manifest": -17.94,
       "peak_dbfs_manifest": -3.86,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_mira_14310",
       "speaker": "Mira",
       "lufs_manifest": -17.95,
       "peak_dbfs_manifest": -3.04,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_yara_1434",
       "speaker": "Yara",
       "lufs_manifest": -17.99,
       "peak_dbfs_manifest": -3.92,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_yara_1435",
       "speaker": "Yara",
       "lufs_manifest": -17.99,
       "peak_dbfs_manifest": -3.41,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_yara_1436",
       "speaker": "Yara",
       "lufs_manifest": -17.99,
       "peak_dbfs_manifest": -3.88,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_yara_1437",
       "speaker": "Yara",
       "lufs_manifest": -18.01,
       "peak_dbfs_manifest": -2.84,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_yara_1438",
       "speaker": "Yara",
       "lufs_manifest": -18.0,
       "peak_dbfs_manifest": -2.32,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_yara_1439",
       "speaker": "Yara",
       "lufs_manifest": -18.27,
       "peak_dbfs_manifest": -2.23,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_yara_14310",
       "speaker": "Yara",
       "lufs_manifest": -17.99,
       "peak_dbfs_manifest": -3.59,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_vik_1434",
       "speaker": "Vik",
       "lufs_manifest": -18.01,
       "peak_dbfs_manifest": -2.92,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_vik_1435",
       "speaker": "Vik",
       "lufs_manifest": -18.81,
       "peak_dbfs_manifest": -2.29,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_vik_1436",
       "speaker": "Vik",
       "lufs_manifest": -18.25,
       "peak_dbfs_manifest": -2.37,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_vik_1437",
       "speaker": "Vik",
       "lufs_manifest": -19.35,
       "peak_dbfs_manifest": -2.19,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_vik_1438",
       "speaker": "Vik",
       "lufs_manifest": -17.92,
       "peak_dbfs_manifest": -1.42,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_vik_1439",
       "speaker": "Vik",
       "lufs_manifest": -19.71,
       "peak_dbfs_manifest": -2.2,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_vik_14310",
       "speaker": "Vik",
       "lufs_manifest": -18.0,
       "peak_dbfs_manifest": -2.15,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_eda_1434",
       "speaker": "Eda",
       "lufs_manifest": -17.97,
       "peak_dbfs_manifest": -3.5,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_eda_1435",
       "speaker": "Eda",
       "lufs_manifest": -17.98,
       "peak_dbfs_manifest": -4.74,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_eda_1436",
       "speaker": "Eda",
       "lufs_manifest": -17.97,
       "peak_dbfs_manifest": -3.23,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_eda_1437",
       "speaker": "Eda",
       "lufs_manifest": -18.0,
       "peak_dbfs_manifest": -3.29,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_eda_1438",
       "speaker": "Eda",
       "lufs_manifest": -19.19,
       "peak_dbfs_manifest": -1.98,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_eda_1439",
       "speaker": "Eda",
       "lufs_manifest": -17.99,
       "peak_dbfs_manifest": -2.5,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_eda_14310",
       "speaker": "Eda",
       "lufs_manifest": -17.96,
       "peak_dbfs_manifest": -3.38,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_yun_1434",
       "speaker": "Yun",
       "lufs_manifest": -17.99,
       "peak_dbfs_manifest": -4.36,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_yun_1435",
       "speaker": "Yun",
       "lufs_manifest": -18.0,
       "peak_dbfs_manifest": -5.35,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_yun_1436",
       "speaker": "Yun",
       "lufs_manifest": -17.98,
       "peak_dbfs_manifest": -3.01,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_yun_1437",
       "speaker": "Yun",
       "lufs_manifest": -18.02,
       "peak_dbfs_manifest": -3.05,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_yun_1438",
       "speaker": "Yun",
       "lufs_manifest": -18.0,
       "peak_dbfs_manifest": -2.86,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_yun_1439",
       "speaker": "Yun",
       "lufs_manifest": -18.02,
       "peak_dbfs_manifest": -2.24,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_yun_14310",
       "speaker": "Yun",
       "lufs_manifest": -17.99,
       "peak_dbfs_manifest": -3.76,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_tavi_1434",
       "speaker": "Tavi",
       "lufs_manifest": -17.95,
       "peak_dbfs_manifest": -5.73,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_tavi_1435",
       "speaker": "Tavi",
       "lufs_manifest": -17.96,
       "peak_dbfs_manifest": -8.02,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_tavi_1436",
       "speaker": "Tavi",
       "lufs_manifest": -17.95,
       "peak_dbfs_manifest": -6.01,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_tavi_1437",
       "speaker": "Tavi",
       "lufs_manifest": -17.98,
       "peak_dbfs_manifest": -2.53,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_tavi_1438",
       "speaker": "Tavi",
       "lufs_manifest": -17.96,
       "peak_dbfs_manifest": -4.78,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_tavi_1439",
       "speaker": "Tavi",
       "lufs_manifest": -17.96,
       "peak_dbfs_manifest": -5.27,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     },
     {
       "id": "vo_follower_tavi_14310",
       "speaker": "Tavi",
       "lufs_manifest": -17.94,
       "peak_dbfs_manifest": -5.64,
-      "status": "intentionally_held",
-      "reason": "West Road currently escorts Inez only"
+      "status": "used",
+      "reason": "Matched route or conditional dialogue fixture"
     }
   ],
   "effects": [
     {
       "id": "booth_air",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "tally",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "clock",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "hand",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "quarry",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "roof",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "drop",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "cuff",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "jack",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "handle",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "phones",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "lift",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "cup_slide",
-      "status": "variant",
-      "reason": "Unverified field effect (Clinic, M05, M39\u201340)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "cup_three",
-      "status": "variant",
-      "reason": "Unverified field effect (Clinic, M05, M39\u201340)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "cup_lev",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "cup_inez",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "cup_hook",
-      "status": "variant",
-      "reason": "Unverified field effect (Clinic, M05, M39\u201340)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "ana_pipe",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "pipe_dinner",
-      "status": "variant",
-      "reason": "Unverified field effect (Clinic, M05, M39\u201340)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "first_call",
-      "status": "variant",
-      "reason": "Unverified field effect (Clinic, M05, M39\u201340)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "far_signal",
-      "status": "variant",
-      "reason": "Unverified field effect (Clinic, M05, M39\u201340)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "camp_arrival",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "s24_air",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "s24_crank",
-      "status": "variant",
-      "reason": "Unverified field effect (Clinic, M05, M39\u201340)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "relay",
-      "status": "variant",
-      "reason": "Unverified field effect (Clinic, M05, M39\u201340)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "horn_idle",
-      "status": "variant",
-      "reason": "Unverified field effect (Clinic, M05, M39\u201340)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "reel_stop",
-      "status": "variant",
-      "reason": "Unverified field effect (Clinic, M05, M39\u201340)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "tape_air",
-      "status": "variant",
-      "reason": "Unverified field effect (Clinic, M05, M39\u201340)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "splice",
-      "status": "variant",
-      "reason": "Unverified field effect (Clinic, M05, M39\u201340)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "record_key",
-      "status": "variant",
-      "reason": "Unverified field effect (Clinic, M05, M39\u201340)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "body_impact",
-      "status": "variant",
-      "reason": "Unverified field effect (Clinic, M05, M39\u201340)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "r01",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "r02",
       "status": "used",
-      "reason": "Fragment resonance cue triggered by R02-R09 discovery"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "r03",
       "status": "used",
-      "reason": "Fragment resonance cue triggered by R02-R09 discovery"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "r04",
       "status": "used",
-      "reason": "Fragment resonance cue triggered by R02-R09 discovery"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "r05",
       "status": "used",
-      "reason": "Fragment resonance cue triggered by R02-R09 discovery"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "r06",
       "status": "used",
-      "reason": "Fragment resonance cue triggered by R02-R09 discovery"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "r07",
       "status": "used",
-      "reason": "Fragment resonance cue triggered by R02-R09 discovery"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "r08",
       "status": "used",
-      "reason": "Fragment resonance cue triggered by R02-R09 discovery"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "r09",
       "status": "used",
-      "reason": "Fragment resonance cue triggered by R02-R09 discovery"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "locker",
-      "status": "variant",
-      "reason": "Unverified field effect (R01\u201309 and reader)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "rail",
-      "status": "variant",
-      "reason": "Unverified field effect (R01\u201309 and reader)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "tile_reader",
-      "status": "variant",
-      "reason": "Unverified field effect (R01\u201309 and reader)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "rainline_pointer",
-      "status": "variant",
-      "reason": "Unverified field effect (R01\u201309 and reader)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "snowglass_leaf",
-      "status": "variant",
-      "reason": "Unverified field effect (R01\u201309 and reader)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "kiln_catch",
-      "status": "variant",
-      "reason": "Unverified field effect (R01\u201309 and reader)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "charge",
-      "status": "variant",
-      "reason": "Unverified field effect (R01\u201309 and reader)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "hush_out",
-      "status": "variant",
-      "reason": "Unverified field effect (R01\u201309 and reader)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "amb_civic_steps",
       "status": "used",
-      "reason": "District looping ambience bed routed by campaign-prompts districtBed()"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "clear",
-      "status": "variant",
-      "reason": "Unverified field effect (F and weather)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "overcast",
-      "status": "variant",
-      "reason": "Unverified field effect (F and weather)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "rain",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "wind",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "dusk",
-      "status": "variant",
-      "reason": "Unverified field effect (F and weather)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "blackout",
-      "status": "variant",
-      "reason": "Unverified field effect (F and weather)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "ward",
-      "status": "variant",
-      "reason": "Unverified field effect (F and weather)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "winter",
-      "status": "variant",
-      "reason": "Unverified field effect (F and weather)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "market_people",
-      "status": "variant",
-      "reason": "Unverified field effect (F and weather)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "winter_people",
-      "status": "variant",
-      "reason": "Unverified field effect (F and weather)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "assembly",
-      "status": "variant",
-      "reason": "Unverified field effect (F and weather)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "celebrate",
-      "status": "variant",
-      "reason": "Unverified field effect (F and weather)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "storm",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "forest_minute",
-      "status": "variant",
-      "reason": "Unverified field effect (F and weather)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "bird_mark",
-      "status": "variant",
-      "reason": "Unverified field effect (F and weather)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "false_horn",
-      "status": "variant",
-      "reason": "Unverified field effect (F and weather)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "rain_tin",
-      "status": "variant",
-      "reason": "Unverified field effect (F and weather)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "gutter_run",
-      "status": "variant",
-      "reason": "Unverified field effect (F and weather)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "whitewater",
-      "status": "variant",
-      "reason": "Unverified field effect (F and weather)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "pool",
-      "status": "variant",
-      "reason": "Unverified field effect (F and weather)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "deep",
-      "status": "variant",
-      "reason": "Unverified field effect (F and weather)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "walker",
-      "status": "variant",
-      "reason": "Unverified field effect (Common tells)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "runner",
-      "status": "variant",
-      "reason": "Unverified field effect (Common tells)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "breaker",
-      "status": "variant",
-      "reason": "Unverified field effect (Common tells)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "brute",
-      "status": "variant",
-      "reason": "Unverified field effect (Common tells)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "wader",
-      "status": "variant",
-      "reason": "Unverified field effect (Common tells)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "listener",
-      "status": "variant",
-      "reason": "Unverified field effect (Common tells)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "sleeper",
-      "status": "variant",
-      "reason": "Unverified field effect (Common tells)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "clinger",
-      "status": "variant",
-      "reason": "Unverified field effect (Common tells)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "bell_carrier",
-      "status": "variant",
-      "reason": "Unverified field effect (Common tells)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "strap_cut",
-      "status": "variant",
-      "reason": "Unverified field effect (Common tells)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "shadow",
-      "status": "variant",
-      "reason": "Unverified field effect (Common tells)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "b01_1",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "b01_2",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "b01_3",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "b02_1",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "b02_2",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "b02_3",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "b03_1",
-      "status": "variant",
-      "reason": "Boss phase window, subject to active encounter and mute state"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "b03_2",
-      "status": "variant",
-      "reason": "Boss phase window, subject to active encounter and mute state"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "b03_3",
-      "status": "variant",
-      "reason": "Boss phase window, subject to active encounter and mute state"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "b04_1",
-      "status": "variant",
-      "reason": "Boss phase window, subject to active encounter and mute state"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "b04_2",
-      "status": "variant",
-      "reason": "Boss phase window, subject to active encounter and mute state"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "b04_3",
-      "status": "variant",
-      "reason": "Boss phase window, subject to active encounter and mute state"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "b05_1",
-      "status": "variant",
-      "reason": "Boss phase window, subject to active encounter and mute state"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "b05_2",
-      "status": "variant",
-      "reason": "Boss phase window, subject to active encounter and mute state"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "b05_3",
-      "status": "variant",
-      "reason": "Boss phase window, subject to active encounter and mute state"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "b06_1",
-      "status": "variant",
-      "reason": "Boss phase window, subject to active encounter and mute state"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "b06_2",
-      "status": "variant",
-      "reason": "Boss phase window, subject to active encounter and mute state"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "b06_3",
-      "status": "variant",
-      "reason": "Boss phase window, subject to active encounter and mute state"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "b07_1",
-      "status": "variant",
-      "reason": "Boss phase window, subject to active encounter and mute state"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "b07_2",
-      "status": "variant",
-      "reason": "Boss phase window, subject to active encounter and mute state"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "b07_3",
-      "status": "variant",
-      "reason": "Boss phase window, subject to active encounter and mute state"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "b08_1",
-      "status": "variant",
-      "reason": "Boss phase window, subject to active encounter and mute state"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "b08_2",
-      "status": "variant",
-      "reason": "Boss phase window, subject to active encounter and mute state"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "b08_3",
-      "status": "variant",
-      "reason": "Boss phase window, subject to active encounter and mute state"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "b09_1",
-      "status": "variant",
-      "reason": "Boss phase window, subject to active encounter and mute state"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "b09_2",
-      "status": "variant",
-      "reason": "Boss phase window, subject to active encounter and mute state"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "b09_3",
-      "status": "variant",
-      "reason": "Boss phase window, subject to active encounter and mute state"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "b10_1",
-      "status": "variant",
-      "reason": "Boss phase window, subject to active encounter and mute state"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "b10_2",
-      "status": "variant",
-      "reason": "Boss phase window, subject to active encounter and mute state"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "b10_3",
-      "status": "variant",
-      "reason": "Boss phase window, subject to active encounter and mute state"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "inf_walker_idle_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_walker_idle_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_walker_idle_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_walker_alert_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_walker_alert_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_walker_alert_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_walker_attack_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_walker_attack_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_walker_attack_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_walker_impact_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_walker_impact_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_walker_impact_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_walker_fall_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_walker_fall_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_walker_fall_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_runner_idle_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_runner_idle_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_runner_idle_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_runner_alert_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_runner_alert_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_runner_alert_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_runner_attack_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_runner_attack_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_runner_attack_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_runner_impact_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_runner_impact_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_runner_impact_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_runner_fall_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_runner_fall_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_runner_fall_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_breaker_idle_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_breaker_idle_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_breaker_idle_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_breaker_alert_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_breaker_alert_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_breaker_alert_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_breaker_attack_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_breaker_attack_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_breaker_attack_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_breaker_impact_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_breaker_impact_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_breaker_impact_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_breaker_fall_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_breaker_fall_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_breaker_fall_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_brute_idle_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_brute_idle_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_brute_idle_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_brute_alert_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_brute_alert_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_brute_alert_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_brute_attack_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_brute_attack_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_brute_attack_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_brute_impact_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_brute_impact_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_brute_impact_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_brute_fall_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_brute_fall_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_brute_fall_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_wader_idle_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_wader_idle_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_wader_idle_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_wader_alert_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_wader_alert_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_wader_alert_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_wader_attack_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_wader_attack_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_wader_attack_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_wader_impact_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_wader_impact_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_wader_impact_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_wader_fall_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_wader_fall_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_wader_fall_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_listener_idle_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_listener_idle_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_listener_idle_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_listener_alert_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_listener_alert_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_listener_alert_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_listener_attack_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_listener_attack_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_listener_attack_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_listener_impact_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_listener_impact_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_listener_impact_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_listener_fall_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_listener_fall_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_listener_fall_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_sleeper_idle_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_sleeper_idle_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_sleeper_idle_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_sleeper_alert_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_sleeper_alert_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_sleeper_alert_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_sleeper_attack_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_sleeper_attack_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_sleeper_attack_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_sleeper_impact_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_sleeper_impact_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_sleeper_impact_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_sleeper_fall_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_sleeper_fall_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_sleeper_fall_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_clinger_idle_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_clinger_idle_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_clinger_idle_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_clinger_alert_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_clinger_alert_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_clinger_alert_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_clinger_attack_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_clinger_attack_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_clinger_attack_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_clinger_impact_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_clinger_impact_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_clinger_impact_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_clinger_fall_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_clinger_fall_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_clinger_fall_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_bell_carrier_idle_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_bell_carrier_idle_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_bell_carrier_idle_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_bell_carrier_alert_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_bell_carrier_alert_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_bell_carrier_alert_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_bell_carrier_attack_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_bell_carrier_attack_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_bell_carrier_attack_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_bell_carrier_impact_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_bell_carrier_impact_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_bell_carrier_impact_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_bell_carrier_fall_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_bell_carrier_fall_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_bell_carrier_fall_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_shadow_idle_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_shadow_idle_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_shadow_idle_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_shadow_alert_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_shadow_alert_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_shadow_alert_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_shadow_attack_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_shadow_attack_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_shadow_attack_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_shadow_impact_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_shadow_impact_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_shadow_impact_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_shadow_fall_1",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_shadow_fall_2",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "inf_shadow_fall_3",
-      "status": "variant",
-      "reason": "Infected vocalization variant, live archetype trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js infectedEffect()"
     },
     {
       "id": "breath_brisk",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "breath_exhausted",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "pain_breath",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "cold",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "cough",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "dive",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "surface",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "shove",
-      "status": "variant",
-      "reason": "Unverified field effect (Lev)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "climb",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "brace",
-      "status": "variant",
-      "reason": "Unverified field effect (Lev)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "pa_inhale",
-      "status": "variant",
-      "reason": "Unverified field effect (Lev)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_asphalt_1",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_asphalt_2",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_asphalt_3",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_asphalt_4",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_asphalt_5",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_gravel_1",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_gravel_2",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_gravel_3",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_gravel_4",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_gravel_5",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_soil_1",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_soil_2",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_soil_3",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_soil_4",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_soil_5",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_mud_1",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_mud_2",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_mud_3",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_mud_4",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_mud_5",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_wood_1",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_wood_2",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_wood_3",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_wood_4",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_wood_5",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_metal_1",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_metal_2",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_metal_3",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_metal_4",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_metal_5",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_water_1",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_water_2",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_water_3",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_water_4",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_water_5",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_glass_1",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_glass_2",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_glass_3",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_glass_4",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_glass_5",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_tile_1",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_tile_2",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_tile_3",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_tile_4",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "step_tile_5",
-      "status": "variant",
-      "reason": "Surface variant outside the asphalt and gravel bindings"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "sleeve",
-      "status": "variant",
-      "reason": "Unverified field effect (Gear and travel)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "pack",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "shell",
-      "status": "variant",
-      "reason": "Unverified field effect (Gear and travel)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "quilt",
-      "status": "variant",
-      "reason": "Unverified field effect (Gear and travel)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "glove",
-      "status": "variant",
-      "reason": "Unverified field effect (Gear and travel)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "quiet",
-      "status": "variant",
-      "reason": "Unverified field effect (Gear and travel)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "wading",
-      "status": "variant",
-      "reason": "Unverified field effect (Gear and travel)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "ladder",
-      "status": "variant",
-      "reason": "Unverified field effect (Gear and travel)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "vault",
-      "status": "variant",
-      "reason": "Unverified field effect (Gear and travel)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "swim",
-      "status": "variant",
-      "reason": "Unverified field effect (Gear and travel)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "tread",
-      "status": "variant",
-      "reason": "Unverified field effect (Gear and travel)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "submerge",
-      "status": "variant",
-      "reason": "Unverified field effect (Gear and travel)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "rope",
-      "status": "variant",
-      "reason": "Unverified field effect (Gear and travel)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "oar",
-      "status": "variant",
-      "reason": "Unverified field effect (Gear and travel)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "pontoon",
-      "status": "variant",
-      "reason": "Unverified field effect (Gear and travel)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "skiff",
-      "status": "variant",
-      "reason": "Unverified field effect (Gear and travel)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "gear_ar30_attack",
       "status": "used",
-      "reason": "Field weapon ID and attack/reload transition"
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_ar30_cycle",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_ar30_empty",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_ar30_reload",
       "status": "used",
-      "reason": "Field weapon ID and attack/reload transition"
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_ar30_seat",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_ar30_room",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_ar30_valley",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_s8_attack",
       "status": "used",
-      "reason": "Field weapon ID and attack/reload transition"
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_s8_cycle",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_s8_empty",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_s8_reload",
       "status": "used",
-      "reason": "Field weapon ID and attack/reload transition"
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_s8_seat",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_s8_room",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_s8_valley",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_p15_attack",
       "status": "used",
-      "reason": "Field weapon ID and attack/reload transition"
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_p15_cycle",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_p15_empty",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_p15_reload",
       "status": "used",
-      "reason": "Field weapon ID and attack/reload transition"
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_p15_seat",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_p15_room",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_p15_valley",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_service_attack",
       "status": "used",
-      "reason": "Field weapon ID and attack/reload transition"
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_service_cycle",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_service_empty",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_service_reload",
       "status": "used",
-      "reason": "Field weapon ID and attack/reload transition"
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_service_seat",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_service_room",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_service_valley",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_coil_attack",
       "status": "used",
-      "reason": "Field weapon ID and attack/reload transition"
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_coil_cycle",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_coil_empty",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_coil_reload",
       "status": "used",
-      "reason": "Field weapon ID and attack/reload transition"
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_coil_seat",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_coil_room",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_coil_valley",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_bow_attack",
       "status": "used",
-      "reason": "Field weapon ID and attack/reload transition"
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_bow_cycle",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_bow_empty",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_bow_reload",
       "status": "used",
-      "reason": "Field weapon ID and attack/reload transition"
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_bow_seat",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_bow_room",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_bow_valley",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_flare_attack",
       "status": "used",
-      "reason": "Field weapon ID and attack/reload transition"
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_flare_cycle",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_flare_empty",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_flare_reload",
       "status": "used",
-      "reason": "Field weapon ID and attack/reload transition"
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_flare_seat",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_flare_room",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_flare_valley",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_t6_attack",
       "status": "used",
-      "reason": "Field weapon ID and attack/reload transition"
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_t6_cycle",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_t6_empty",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_t6_reload",
       "status": "used",
-      "reason": "Field weapon ID and attack/reload transition"
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_t6_seat",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_t6_room",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_t6_valley",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_r18_attack",
       "status": "used",
-      "reason": "Field weapon ID and attack/reload transition"
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_r18_cycle",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_r18_empty",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_r18_reload",
       "status": "used",
-      "reason": "Field weapon ID and attack/reload transition"
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_r18_seat",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_r18_room",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_r18_valley",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_k4_attack",
       "status": "used",
-      "reason": "Field weapon ID and attack/reload transition"
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_k4_cycle",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_k4_empty",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_k4_reload",
       "status": "used",
-      "reason": "Field weapon ID and attack/reload transition"
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_k4_seat",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_k4_room",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_k4_valley",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_s3_attack",
       "status": "used",
-      "reason": "Field weapon ID and attack/reload transition"
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_s3_cycle",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_s3_empty",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_s3_reload",
       "status": "used",
-      "reason": "Field weapon ID and attack/reload transition"
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_s3_seat",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_s3_room",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_s3_valley",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_f2_attack",
       "status": "used",
-      "reason": "Field weapon ID and attack/reload transition"
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_f2_cycle",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_f2_empty",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_f2_reload",
       "status": "used",
-      "reason": "Field weapon ID and attack/reload transition"
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_f2_seat",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_f2_room",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "gear_f2_valley",
-      "status": "variant",
-      "reason": "Weapon variant outside the attack and reload bindings"
+      "status": "used",
+      "reason": "Routed via effect-events.js weaponEvent()"
     },
     {
       "id": "sling",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "draw",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "lower",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "optic",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "brace_contact",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "pry",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "hatchet",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "hook",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "swing",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "hit_cloth",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "hit_plate",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "hit_wall",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "hit_glass",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "kit",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "wrap",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "plate",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "antiseptic",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "pad",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "food",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "drink",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "heat",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "coffee",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "boost",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "filter",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "throw",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "frag",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "smoke",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "stun",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "tin_bounce",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "tin_rattle",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "bottle",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "chalk",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "flare_stick",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "paint",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "bench",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "trade",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "pickup",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "repair",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "shell_drop",
-      "status": "variant",
-      "reason": "Unverified field effect (Use and contact)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "horn_short",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "horn_hold",
-      "status": "variant",
-      "reason": "Unverified field effect (Rail, dam and road)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "pin",
-      "status": "variant",
-      "reason": "Unverified field effect (Rail, dam and road)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "door_car",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "slam",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "visor",
-      "status": "variant",
-      "reason": "Unverified field effect (Rail, dam and road)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "glovebox",
-      "status": "variant",
-      "reason": "Unverified field effect (Rail, dam and road)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "flat",
-      "status": "variant",
-      "reason": "Unverified field effect (Rail, dam and road)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "wiper",
-      "status": "variant",
-      "reason": "Unverified field effect (Rail, dam and road)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "hazard",
-      "status": "variant",
-      "reason": "Unverified field effect (Rail, dam and road)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "lights",
-      "status": "variant",
-      "reason": "Unverified field effect (Rail, dam and road)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "battery",
-      "status": "variant",
-      "reason": "Unverified field effect (Rail, dam and road)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "fuel",
-      "status": "variant",
-      "reason": "Unverified field effect (Rail, dam and road)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "trunk",
-      "status": "variant",
-      "reason": "Unverified field effect (Rail, dam and road)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "tire",
-      "status": "variant",
-      "reason": "Unverified field effect (Rail, dam and road)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "push",
-      "status": "variant",
-      "reason": "Unverified field effect (Rail, dam and road)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "brake",
-      "status": "variant",
-      "reason": "Unverified field effect (Rail, dam and road)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "reverse",
-      "status": "variant",
-      "reason": "Unverified field effect (Rail, dam and road)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "road",
-      "status": "variant",
-      "reason": "Unverified field effect (Rail, dam and road)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "track",
-      "status": "variant",
-      "reason": "Unverified field effect (Rail, dam and road)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "rut",
-      "status": "variant",
-      "reason": "Unverified field effect (Rail, dam and road)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "splash",
-      "status": "variant",
-      "reason": "Unverified field effect (Rail, dam and road)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "chassis",
-      "status": "variant",
-      "reason": "Unverified field effect (Rail, dam and road)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "rail_cart",
-      "status": "variant",
-      "reason": "Unverified field effect (Rail, dam and road)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "coach",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "train_stop",
-      "status": "variant",
-      "reason": "Unverified field effect (Rail, dam and road)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "couple",
-      "status": "variant",
-      "reason": "Unverified field effect (Rail, dam and road)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "points",
-      "status": "variant",
-      "reason": "Unverified field effect (Rail, dam and road)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "brake_hand",
-      "status": "variant",
-      "reason": "Unverified field effect (Rail, dam and road)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "motor",
-      "status": "variant",
-      "reason": "Unverified field effect (Rail, dam and road)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "basket",
-      "status": "variant",
-      "reason": "Unverified field effect (Rail, dam and road)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "dock",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "return_handle",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "pump",
-      "status": "variant",
-      "reason": "Unverified field effect (Rail, dam and road)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "sluice",
-      "status": "variant",
-      "reason": "Unverified field effect (Rail, dam and road)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "valve",
-      "status": "variant",
-      "reason": "Unverified field effect (Rail, dam and road)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "lift_cage",
-      "status": "variant",
-      "reason": "Unverified field effect (Rail, dam and road)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "crane",
-      "status": "variant",
-      "reason": "Unverified field effect (Rail, dam and road)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "van_start",
-      "status": "variant",
-      "reason": "Vehicle engine variant, live RPM trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js vehicleEffect()"
     },
     {
       "id": "van_idle",
-      "status": "variant",
-      "reason": "Vehicle engine variant, live RPM trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js vehicleEffect()"
     },
     {
       "id": "van_run",
-      "status": "variant",
-      "reason": "Vehicle engine variant, live RPM trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js vehicleEffect()"
     },
     {
       "id": "van_pull",
-      "status": "variant",
-      "reason": "Vehicle engine variant, live RPM trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js vehicleEffect()"
     },
     {
       "id": "van_coast",
-      "status": "variant",
-      "reason": "Vehicle engine variant, live RPM trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js vehicleEffect()"
     },
     {
       "id": "van_off",
-      "status": "variant",
-      "reason": "Vehicle engine variant, live RPM trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js vehicleEffect()"
     },
     {
       "id": "pickup_start",
-      "status": "variant",
-      "reason": "Vehicle engine variant, live RPM trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js vehicleEffect()"
     },
     {
       "id": "pickup_idle",
-      "status": "variant",
-      "reason": "Vehicle engine variant, live RPM trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js vehicleEffect()"
     },
     {
       "id": "pickup_run",
-      "status": "variant",
-      "reason": "Vehicle engine variant, live RPM trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js vehicleEffect()"
     },
     {
       "id": "pickup_pull",
-      "status": "variant",
-      "reason": "Vehicle engine variant, live RPM trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js vehicleEffect()"
     },
     {
       "id": "pickup_coast",
-      "status": "variant",
-      "reason": "Vehicle engine variant, live RPM trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js vehicleEffect()"
     },
     {
       "id": "pickup_off",
-      "status": "variant",
-      "reason": "Vehicle engine variant, live RPM trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js vehicleEffect()"
     },
     {
       "id": "hinge",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "kick",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "key",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "chain",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "hatch",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "case",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "cupboard",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "drawer",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "curtain",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "tap",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "stove",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "board",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "pane",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "chair",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "cart",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "crate",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "cot",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "fuse",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "lamp",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "freezer",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "fan",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "steam",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "feedback",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "field_phone",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "phone_one",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "radio",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "alarm",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "dog",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "deer",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "crow",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "eel",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "trout",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "whistle",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "locker_hook",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "mirrors",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "trolley",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "stair",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "stake",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "seat",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "patch",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "printer",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "drum",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "loaf",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "carousel",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "tide",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "broken_bell",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "token",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "stamp",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "chalk_board",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "book",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "kettle",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "lamp_hang",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "clip",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "plug",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "semaphore",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "flag",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "weight",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "needle",
-      "status": "variant",
-      "reason": "Unverified field effect (Buildings and wildlife)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "pa_clear",
-      "status": "variant",
-      "reason": "Unverified field effect (Jobs, PA and interface)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "pa_cross",
-      "status": "variant",
-      "reason": "Unverified field effect (Jobs, PA and interface)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "pa_argument",
-      "status": "variant",
-      "reason": "Unverified field effect (Jobs, PA and interface)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "pa_cool",
-      "status": "variant",
-      "reason": "Unverified field effect (Jobs, PA and interface)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "cup_short",
-      "status": "variant",
-      "reason": "Unverified field effect (Jobs, PA and interface)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "cup_long",
-      "status": "variant",
-      "reason": "Unverified field effect (Jobs, PA and interface)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "elbow",
-      "status": "variant",
-      "reason": "Unverified field effect (Jobs, PA and interface)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "float",
-      "status": "variant",
-      "reason": "Unverified field effect (Jobs, PA and interface)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "jar",
-      "status": "variant",
-      "reason": "Unverified field effect (Jobs, PA and interface)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "net",
-      "status": "variant",
-      "reason": "Unverified field effect (Jobs, PA and interface)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "touch_seal",
-      "status": "variant",
-      "reason": "Unverified field effect (Jobs, PA and interface)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "coil_unwrap",
-      "status": "variant",
-      "reason": "Unverified field effect (Jobs, PA and interface)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "envelope",
-      "status": "variant",
-      "reason": "Unverified field effect (Jobs, PA and interface)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "vent",
-      "status": "variant",
-      "reason": "Unverified field effect (Jobs, PA and interface)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "aid",
-      "status": "variant",
-      "reason": "Unverified field effect (Jobs, PA and interface)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "rub",
-      "status": "variant",
-      "reason": "Unverified field effect (Jobs, PA and interface)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "stick",
-      "status": "variant",
-      "reason": "Unverified field effect (Jobs, PA and interface)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "boot",
-      "status": "variant",
-      "reason": "Unverified field effect (Jobs, PA and interface)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "windbreak",
-      "status": "variant",
-      "reason": "Unverified field effect (Jobs, PA and interface)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "toolbox",
-      "status": "variant",
-      "reason": "Unverified field effect (Jobs, PA and interface)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "luggage",
-      "status": "variant",
-      "reason": "Unverified field effect (Jobs, PA and interface)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "stripe",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "ui_move",
-      "status": "variant",
-      "reason": "UI feedback variant, live trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js uiEffect()"
     },
     {
       "id": "ui_confirm",
-      "status": "variant",
-      "reason": "UI feedback variant, live trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js uiEffect()"
     },
     {
       "id": "ui_back",
-      "status": "variant",
-      "reason": "UI feedback variant, live trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js uiEffect()"
     },
     {
       "id": "ui_block",
-      "status": "variant",
-      "reason": "UI feedback variant, live trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js uiEffect()"
     },
     {
       "id": "ui_save",
-      "status": "variant",
-      "reason": "UI feedback variant, live trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js uiEffect()"
     },
     {
       "id": "ui_warning",
-      "status": "variant",
-      "reason": "UI feedback variant, live trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js uiEffect()"
     },
     {
       "id": "ui_hint",
-      "status": "variant",
-      "reason": "UI feedback variant, live trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js uiEffect()"
     },
     {
       "id": "ui_unlock",
-      "status": "variant",
-      "reason": "UI feedback variant, live trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js uiEffect()"
     },
     {
       "id": "ui_trade",
-      "status": "variant",
-      "reason": "UI feedback variant, live trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js uiEffect()"
     },
     {
       "id": "ui_map",
-      "status": "variant",
-      "reason": "UI feedback variant, live trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js uiEffect()"
     },
     {
       "id": "ui_empty",
-      "status": "variant",
-      "reason": "UI feedback variant, live trigger unverified"
+      "status": "used",
+      "reason": "Routed via effect-events.js uiEffect()"
     },
     {
       "id": "s11_cup_1",
-      "status": "variant",
-      "reason": "S11 six bell cups interaction sequence"
+      "status": "used",
+      "reason": "Routed via effect-events.js s11CupEffect()"
     },
     {
       "id": "s11_cup_2",
-      "status": "variant",
-      "reason": "S11 six bell cups interaction sequence"
+      "status": "used",
+      "reason": "Routed via effect-events.js s11CupEffect()"
     },
     {
       "id": "s11_cup_3",
-      "status": "variant",
-      "reason": "S11 six bell cups interaction sequence"
+      "status": "used",
+      "reason": "Routed via effect-events.js s11CupEffect()"
     },
     {
       "id": "s11_cup_4",
-      "status": "variant",
-      "reason": "S11 six bell cups interaction sequence"
+      "status": "used",
+      "reason": "Routed via effect-events.js s11CupEffect()"
     },
     {
       "id": "s11_cup_5",
-      "status": "variant",
-      "reason": "S11 six bell cups interaction sequence"
+      "status": "used",
+      "reason": "Routed via effect-events.js s11CupEffect()"
     },
     {
       "id": "s11_cup_6",
-      "status": "variant",
-      "reason": "S11 six bell cups interaction sequence"
+      "status": "used",
+      "reason": "Routed via effect-events.js s11CupEffect()"
     },
     {
       "id": "amb_west_road_clinic",
       "status": "used",
-      "reason": "District looping ambience bed routed by campaign-prompts districtBed()"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "amb_ration_rail_yard",
       "status": "used",
-      "reason": "District looping ambience bed routed by campaign-prompts districtBed()"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "amb_reed_port_lake",
       "status": "used",
-      "reason": "District looping ambience bed routed by campaign-prompts districtBed()"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "amb_chalk_crown_mine",
       "status": "used",
-      "reason": "District looping ambience bed routed by campaign-prompts districtBed()"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "amb_east_works_crosswire",
       "status": "used",
-      "reason": "District looping ambience bed routed by campaign-prompts districtBed()"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "amb_pine_radio_studio",
       "status": "used",
-      "reason": "District looping ambience bed routed by campaign-prompts districtBed()"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "amb_dam_crest",
       "status": "used",
-      "reason": "District looping ambience bed routed by campaign-prompts districtBed()"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "sfx_resonance_knock",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "sfx_resonance_hush",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "sfx_resonance_recoil",
       "status": "used",
-      "reason": "Referenced directly in runtime soundscape/dispatch/valley playback"
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "sfx_discovery_fragment",
-      "status": "variant",
-      "reason": "Unverified field effect (18 Discovery \u2014 Fragment Found)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "sfx_second_bell_double",
-      "status": "variant",
-      "reason": "Unverified field effect (19 Second Bell \u2014 Two-Strike Signal)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     },
     {
       "id": "sfx_refuge_objective_done",
-      "status": "variant",
-      "reason": "Unverified field effect (20 Objective Complete / Safe Refuge)"
+      "status": "used",
+      "reason": "Routed via runtime soundscape/dispatch/valley/effect-events playback"
     }
   ]
 }

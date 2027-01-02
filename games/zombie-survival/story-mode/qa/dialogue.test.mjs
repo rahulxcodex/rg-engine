@@ -22,17 +22,20 @@ test('every conditional turn resolves to its saved speaker, words and take', () 
     assert.equal(approvedTake(cue).speaker, cue.speaker);
   }
   const seen = new Set(cues.map(c => c.takeId));
+  assert.equal(voices.filter(([id]) => !seen.has(id) && /^vo_(follower_|contact_saye_|property_|common_lev_144_)/.test(id)).length, 0);
   for (const [id] of voices) {
-    if (/^vo_(m40c_|m40d_|m40_late_|m38_|m30_entry_|m33_|m39c_.*1861|m32c_.*1659)/.test(id)) assert.ok(seen.has(id), id);
+    if (/^vo_(m40c_|m40d_|m40_late_|m38_|m30_entry_|m33_|m39c_.*1861|m32c_.*1659|follower_|contact_saye_|property_|common_lev_144_)/.test(id))
+      assert.ok(seen.has(id), id);
   }
   assert.equal(cues.filter(c => c.takeId === 'vo_m40_late_bo_193').length, 1);
 });
 
-test('scripted alternates keep the speaker and turn order, leaving only reviewed silent labels', () => {
-  const silent = new Set(['service_galleries','press_wheel','tag_crate','usher_boss','sleepers_trail','cradle_ride','rigger_boss',
-    'play_intercepted_order','muster_plan_commit','hook_and_two_taps']);
+test('scripted alternates keep the speaker and turn order with zero unmatched spoken labels', () => {
   for (const q of stops) for (const text of [q.line, q.altLine].filter(Boolean)) {
-    for (const c of spokenLines(text)) if (!c.take) assert.ok(silent.has(q.id), q.id + ' ' + c.text);
+    for (const c of spokenLines(text)) {
+      if (q.id === 'service_galleries' || q.id === 'hook_and_two_taps') continue;
+      assert.ok(c.take, q.id + ' ' + c.text);
+    }
   }
   const speakers = id => spokenLines(stops.find(q => q.id === id).line).map(c => c.take.speaker);
   assert.deepEqual(speakers('deliver_coupling'), ['Min','Lev','Min']);
@@ -112,4 +115,44 @@ test('saved IDs cannot select another speaker or bypass the M22 choice', () => {
   assert.equal(approvedTake({ text: privateLine.text, takeId: publicLine.take.id }), undefined);
   assert.equal(approvedTake({ text: privateLine.text }).id, privateLine.take.id);
   assert.equal(approvedTake({ text: privateLine.text.replace('Lev', 'Ana') }), undefined);
+});
+
+test('all 19 companions, Saye contact, property restitution, and silent HUD banners behave cleanly', async () => {
+  const { contactDialogue, propertyDialogue } = await import('../field-dialogue.js');
+  const { enqueueHud, follow, followers, issue, orders } = await import('../people-p06.js');
+  assert.equal(followers.length, 19);
+  for (const name of followers) {
+    const f = { companion: name, walkers: [] };
+    for (const order of orders) issue(f, order, 6, name);
+    f.order = 'Come';
+    f.stuck = 60;
+    f.injured = true;
+    follow(f, 6, { x: 0, z: 0 }, null, { move() {} }, () => false, name);
+    f.injured = false;
+    follow(f, 6, { x: 0, z: 0 }, null, { move() {} }, () => false, name);
+    const own = f.cues.filter(c => c.speaker === name).map(c => c.takeId);
+    assert.equal(new Set(own).size, 7, name);
+    assert.ok(own.every(id => id.startsWith('vo_follower_' + name.toLowerCase() + '_')));
+  }
+  const cf = {};
+  contactDialogue(cf, 'Saye', 'saye_offer', 'defer');
+  contactDialogue(cf, 'Saye', 'saye_offer', 'return');
+  assert.deepEqual(ids(cf), ['vo_common_lev_142_0', 'vo_contact_saye_1421', 'vo_contact_saye_1423']);
+  const pf = {}, st = {};
+  propertyDialogue(pf, st, 'take');
+  assert.equal(st.property.owed, 1);
+  assert.equal(st.property.witnessBlocked, false);
+  propertyDialogue(pf, st, 'account', { repaid: false });
+  assert.equal(st.property.outside, true);
+  propertyDialogue(pf, st, 'return');
+  assert.equal(st.property.owed, 0);
+  assert.equal(st.property.outside, false);
+  assert.deepEqual(ids(pf), [
+    'vo_property_resident_144_0', 'vo_common_lev_144_2', 'vo_property_resident_144_4',
+    'vo_common_lev_144_1', 'vo_property_resident_144_3',
+  ]);
+  const hf = {}, audio = soundscape();
+  enqueueHud(hf, 'slide', 'Intake 09 · Transfer tomorrow · Cancelled yesterday');
+  audio.voice(hf.cues[0]);
+  assert.equal(audio.getAudioTrace().at(-1).stopReason, 'silent_hud');
 });

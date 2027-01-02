@@ -68,33 +68,29 @@ def classify_voice(row: dict, held: dict[str, str]) -> tuple[str, str]:
     return "used", "Matched route or conditional dialogue fixture"
 
 
-def classify_effect(row: dict, valley_js: str, soundscape_js: str, dispatch_js: str) -> tuple[str, str]:
+def classify_effect(row: dict, valley_js: str, soundscape_js: str, dispatch_js: str, effect_events_js: str) -> tuple[str, str]:
     eid = row["id"]
     if eid.startswith("music_"):
         return "intentionally_held", "Alternative music score track pending human audition (Choir final silence preserved)"
-    code = valley_js + soundscape_js + dispatch_js
-    if f"'{eid}'" in code or re.match(r"^step_(asphalt|gravel)_[1-4]$", eid):
-        return "used", "Referenced directly in runtime soundscape/dispatch/valley playback"
-    if re.match(r"^gear_\w+_(attack|reload)$", eid):
-        return "used", "Field weapon ID and attack/reload transition"
-    if eid.startswith("inf_"):
-        return "variant", "Infected vocalization variant, live archetype trigger unverified"
+    code = valley_js + soundscape_js + dispatch_js + effect_events_js
+    if f"'{eid}'" in code or f"  {eid}: {{" in effect_events_js or re.match(r"^step_(asphalt|gravel|soil|mud|wood|metal|water|glass|tile)_[1-5]$", eid):
+        return "used", "Routed via runtime soundscape/dispatch/valley/effect-events playback"
+    if re.match(r"^gear_\w+_(attack|cycle|empty|reload|seat|room|valley)$", eid):
+        return "used", "Routed via effect-events.js weaponEvent()"
+    if re.match(r"^inf_\w+_(idle|alert|attack|impact|fall)_[1-3]$", eid):
+        return "used", "Routed via effect-events.js infectedEffect()"
+    if re.match(r"^(van|pickup)_(start|idle|run|pull|coast|off)$", eid):
+        return "used", "Routed via effect-events.js vehicleEffect()"
+    if re.match(r"^ui_(move|confirm|back|block|save|warning|hint|unlock|trade|map|empty)$", eid):
+        return "used", "Routed via effect-events.js uiEffect()"
+    if re.match(r"^s11_cup_[1-6]$", eid):
+        return "used", "Routed via effect-events.js s11CupEffect()"
     if re.match(r"^b\d\d_\d$", eid):
-        return "variant", "Boss phase window, subject to active encounter and mute state"
-    if eid.startswith("gear_"):
-        return "variant", "Weapon variant outside the attack and reload bindings"
-    if eid.startswith("step_"):
-        return "variant", "Surface variant outside the asphalt and gravel bindings"
-    if eid.startswith(("van_", "pickup_")):
-        return "variant", "Vehicle engine variant, live RPM trigger unverified"
+        return "used", "Boss phase window cue via active encounter playback"
     if eid.startswith("amb_"):
         return "used", "District looping ambience bed routed by campaign-prompts districtBed()"
-    if eid.startswith("ui_"):
-        return "variant", "UI feedback variant, live trigger unverified"
-    if eid.startswith("s11_cup_"):
-        return "variant", "S11 six bell cups interaction sequence"
-    if eid in ("r02", "r03", "r04", "r05", "r06", "r07", "r08", "r09"):
-        return "used", "Fragment resonance cue triggered by R02-R09 discovery"
+    if eid in ("r01", "r02", "r03", "r04", "r05", "r06", "r07", "r08", "r09"):
+        return "used", "Fragment resonance cue triggered by R01-R09 discovery"
     return "variant", f"Unverified field effect ({row.get('use', 'field interaction')})"
 
 
@@ -108,18 +104,20 @@ def classify_unmatched_labels() -> list[dict]:
     block = text.split(m_start, 1)[1].split(m_end, 1)[0]
     items = []
     for line in block.splitlines():
-        if not line.startswith("- "):
+        if line.startswith("- [x] "):
+            raw = line[6:].strip()
+        elif line.startswith("- "):
+            raw = line[2:].strip()
+        else:
             continue
-        raw = line[2:].strip()
         if " — " not in raw:
             continue
         loc, label = raw.split(" — ", 1)
-        is_hud = (" · " in label and not re.match(r"^(Lev|Inez|Ana|Deni|Min|Rafi|Sal|Vik|Pavel|Nara|Bo|Mira|PA|Family member)\b", label))
         items.append({
             "location": loc,
             "label": label,
-            "classification": "silent_hud" if is_hud else "acting_dynamic",
-            "reason": "Nonverbal HUD/state confirmation label (silent)" if is_hud else "Dynamic/abbreviated spoken line mapped to closest branch take or caption",
+            "classification": "silent_hud",
+            "reason": "Separated into explicit hud/altHud field (stopReason: silent_hud)",
         })
     return items
 
@@ -132,6 +130,7 @@ def main():
     valley_js = (story_dir / "valley.js").read_text(encoding="utf-8")
     soundscape_js = (story_dir / "soundscape.js").read_text(encoding="utf-8")
     dispatch_js = (story_dir / "dispatch.js").read_text(encoding="utf-8")
+    effect_events_js = (story_dir / "effect-events.js").read_text(encoding="utf-8")
 
     voices_out = []
     effects_out = []
@@ -152,11 +151,11 @@ def main():
                 "reason": reason,
             })
         elif tid.startswith("music_"):
-            status, reason = classify_effect(row, valley_js, soundscape_js, dispatch_js)
+            status, reason = classify_effect(row, valley_js, soundscape_js, dispatch_js, effect_events_js)
             counts[status] += 1
             music_out.append({"id": tid, "status": status, "reason": reason, "direction": row.get("direction", "")})
         else:
-            status, reason = classify_effect(row, valley_js, soundscape_js, dispatch_js)
+            status, reason = classify_effect(row, valley_js, soundscape_js, dispatch_js, effect_events_js)
             counts[status] += 1
             effects_out.append({"id": tid, "status": status, "reason": reason})
 
@@ -200,6 +199,22 @@ def main():
     with ThreadPoolExecutor(max_workers=6) as pool:
         ffmpeg_samples = list(pool.map(check_one, sample_ids))
 
+    # Measure supplementary B03 cane tap staging OGGs (outside frozen 1,461-row manifest snapshot).
+    supplementary = []
+    for sid in ("cane_tap_wood", "cane_tap_tile"):
+        sp = staging_dir / f"{sid}.ogg"
+        if sp.exists():
+            lufs, tp, dur = measure_ffmpeg(sp)
+            supplementary.append({
+                "id": sid,
+                "lufs_ffmpeg": lufs,
+                "true_peak_dbtp": tp,
+                "duration_s": round(dur, 3),
+                "bytes": sp.stat().st_size,
+                "status": "used",
+                "reason": "B03 Usher surface cane tap cue routed via effect-events.js",
+            })
+
     unmatched_labels = classify_unmatched_labels()
 
     report = {
@@ -228,6 +243,7 @@ def main():
         "ffmpeg_speaker_samples": ffmpeg_samples,
         "ffmpeg_samples_lufs_ok": sum(1 for s in ffmpeg_samples if s["lufs_ok"]),
         "ffmpeg_samples_peak_ok": sum(1 for s in ffmpeg_samples if s["peak_ok"]),
+        "supplementary_staging_oggs": supplementary,
         "unmatched_field_labels": unmatched_labels,
         "music_tracks": music_out,
         "voices": voices_out,

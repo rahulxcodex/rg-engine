@@ -3,6 +3,10 @@ import { approvedTake, spokenLines } from './voice-p06.js';
 import { waypoint } from './infected-p05.js';
 
 export const roster = ['CAST_Inez_Tal', 'CAST_Deni_Vale', 'WITNESS_Ladder'];
+export const followers = [
+  'Ana', 'Inez', 'Saye', 'Bo', 'Min', 'Deni', 'Nara', 'Rafi', 'Ota',
+  'Bela', 'Kim', 'Sal', 'Pavel', 'Mira', 'Yara', 'Vik', 'Eda', 'Yun', 'Tavi',
+];
 export const orders = ['Wait', 'Come', 'CoverDoor', 'Return'];
 const hatch = { x: 954.5, z: 960.5 };
 const exits = [
@@ -13,9 +17,12 @@ const exits = [
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const point = (q) => q && Number.isFinite(q.x) && Number.isFinite(q.z);
 const copy = ({ x, z }) => ({ x, z });
+const activeFollower = (s, companion) =>
+  followers.includes(companion) ? companion : followers.includes(s.companion) ? s.companion : 'Inez';
 
 export function restorePeople(s) {
   if (!point(s.escort)) delete s.escort;
+  if (!followers.includes(s.companion)) delete s.companion;
   if (!orders.includes(s.order) || !point(s.rally)) {
     delete s.order;
     delete s.rally;
@@ -43,8 +50,9 @@ export function restorePeople(s) {
   return s;
 }
 
-export function issue(s, order, step) {
+export function issue(s, order, step, companion) {
   if (step < 6 || step > 8 || !orders.includes(order)) return false;
+  const name = activeFollower(s, companion);
   const q = (s.escort ??= copy(hatch));
   s.order = order;
   s.rally = copy(
@@ -60,21 +68,22 @@ export function issue(s, order, step) {
   else delete s.reverse;
   const index = orders.indexOf(order);
   enqueue(s, 'escort_order', 'Lev · ' + ['Wait here.', 'With me.', 'Watch that door.', 'Back to shelter.'][index] +
-    '\nInez · ' + ['I’ll wait.', 'On your left.', 'I’ve got the door.', 'See you at the cot.'][index], order);
+    '\n' + name + ' · ' + ['I’ll wait.', 'On your left.', 'I’ve got the door.', 'See you at the cot.'][index], order);
   s.signal = 60;
   s.stuck = 0;
   return true;
 }
 
-export function follow(s, step, player, pad, world, solid) {
+export function follow(s, step, player, pad, world, solid, companion) {
   s.moving = false;
   if (step < 6 || step > 10) return;
+  const name = activeFollower(s, companion);
   const q = (s.escort ??= copy(hatch));
   const order = s.order ?? 'Come';
   const down = Boolean(s.injured || s.recovering);
   if (down !== Boolean(s.escortDown)) {
     s.escortDown = down;
-    enqueue(s, 'escort_health', down ? 'Inez · Down here. Give me a hand.' : 'Inez · All right. Slow for a minute.');
+    enqueue(s, 'escort_health', down ? name + ' · Down here. Give me a hand.' : name + ' · All right. Slow for a minute.');
   }
   if (order === 'Wait' || s.recovering) return;
   const index = s.waypoint ?? 0;
@@ -107,7 +116,7 @@ export function follow(s, step, player, pad, world, solid) {
   const before = copy(q);
   world.move(q, (target.x - q.x) * stride, (target.z - q.z) * stride, occupied);
   s.moving = dist(before, q) > 0.001;
-  if (s.stuck === 60) enqueue(s, 'escort_blocked', 'Inez · I can’t get a shoulder through.');
+  if (s.stuck === 60) enqueue(s, 'escort_blocked', name + ' · I can’t get a shoulder through.');
   if (s.moving) s.heading = Math.atan2(q.x - before.x, before.z - q.z);
   s.stuck = s.moving && target === next ? 0 : (s.stuck ?? 0) + 1;
   if (s.moving && order === 'CoverDoor') {
@@ -137,6 +146,12 @@ export function enqueue(s, id, text, branch, takeId) {
     }
     (s.cues ??= []).push(cue);
   }
+}
+export function enqueueHud(s, id, text, branch) {
+  if (!text) return;
+  const cue = { id, text, cursor: 0, silent: true };
+  if (branch) cue.branch = branch;
+  (s.cues ??= []).push(cue);
 }
 export function advancePeople(s, positions, clear) {
   if (s.signal > 0 && !s.shot) s.signal--;

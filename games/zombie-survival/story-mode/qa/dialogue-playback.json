@@ -86,9 +86,31 @@
       "event": "voice",
       "branch": "B",
       "cursor": 12,
-      "stopReason": "muted",
+      "stopReason": "transition",
       "channel": "dry",
       "bus": "speech"
+    },
+    {
+      "cueId": "slide",
+      "take": null,
+      "speaker": null,
+      "event": "voice",
+      "branch": null,
+      "cursor": 0,
+      "stopReason": "silent_hud",
+      "channel": "dry",
+      "bus": "speech"
+    },
+    {
+      "cueId": "cane_tap_tile",
+      "take": "./assets/audio/second-bell/staging/cane_tap_tile.ogg",
+      "speaker": null,
+      "event": "b03_cane_tap",
+      "branch": null,
+      "cursor": 0,
+      "stopReason": "started",
+      "channel": "dry",
+      "bus": "action"
     },
     {
       "cueId": "toggle_mute",
@@ -102,6 +124,8 @@
       "bus": "ui"
     }
   ],
-  "decoded": 1454,
-  "chromium": "156.0.8078.79"
+  "decoded": 1456,
+  "sayeTake": "vo_follower_saye_1434",
+  "propertyTake": "vo_property_resident_144_0",
+  "chromium": "158.0.8127.36"
 }

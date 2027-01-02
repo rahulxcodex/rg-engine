@@ -46,7 +46,7 @@
     "label": "Stop the press rollers to separate the listeners",
     "alt": "Restart the rollers to pull the flock back",
     "line": "Lev · Bare feet. They stop when the drum stops.\nBela · Take the wheel outside.",
-    "altLine": "Rollers running · listeners converge on the press deck.",
+    "altHud": "Rollers running · listeners converge on the press deck.",
     "beat": "M13C",
     "mission": 13,
     "anchor": "H2"
@@ -179,7 +179,7 @@
       "z": 3402,
       "label": "Present the confiscation receipt at the Registry"
     },
-    "line": "Dumbwaiter lowering · blank tags clear the dining room.",
+    "hud": "Dumbwaiter lowering · blank tags clear the dining room.",
     "altLine": "Guard · Who wants a box of empty names?\nLev · The people with the keys.",
     "end": true,
     "beat": "M15C",
@@ -227,7 +227,7 @@
     "alt": "Break the two rope buckles or route walkers away with microphones",
     "boss": "B03",
     "line": "Sal · Loop’s feeding back through the stalls!\nLev · Get everyone behind the curtain.",
-    "altLine": "Rope buckles severed · stage cleared for Ana’s roll call.",
+    "altHud": "Rope buckles severed · stage cleared for Ana’s roll call.",
     "end": true,
     "beat": "M16C",
     "mission": 16,
